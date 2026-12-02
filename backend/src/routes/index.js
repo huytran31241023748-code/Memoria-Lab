@@ -1,0 +1,17 @@
+const { Router } = require('express');
+const router = Router();
+router.use(require('./health.routes'));
+router.use('/auth', require('./auth.routes'));
+router.use('/products', require('./products.routes'));
+router.use('/designs', require('./designs.routes'));
+router.use('/cart', require('./cart.routes'));
+router.use('/orders', require('./orders.routes'));
+router.use('/memories', require('./memories.routes'));
+router.use('/payments', require('./payments.routes'));
+router.use('/shipping', require('./shipping.routes'));
+router.use('/vouchers', require('./vouchers.routes'));
+router.use('/uploads', require('./uploads.routes'));
+router.use('/assets', require('./assets.routes'));
+router.use('/reviews', require('./reviews.routes'));
+router.use('/admin', require('./admin.routes'));
+module.exports = router;

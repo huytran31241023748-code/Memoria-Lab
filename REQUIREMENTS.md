@@ -1,5 +1,7 @@
 # Requirements
 
+> Cập nhật triển khai 02/12: HTML/CSS/JavaScript + Node.js/Express + SQL Server, quản trị bằng SSMS đã được nhóm xác nhận. Tám sản phẩm; QR chỉ sản phẩm 7 trong bản đầu; sản phẩm 1 không QR; Scrapbook A5 một mặt có đế; combo hai thiết kế. Không đưa video/link tải tạm vào phần bắt buộc. Đọc [quy ước hiện hành](docs/QUY_UOC_DU_AN.md) và [sáu giai đoạn](docs/ke-hoach/6-giai-doan.md). Các mức phí/giới hạn/chính sách chưa chốt vẫn để mở. Bộ khung không xác nhận chức năng đã xong.
+
 Memoria Lab là website thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm truy cập qua mã QR và đặt in sản phẩm vật lý. Tài liệu là căn cứ phân tích, thiết kế, phát triển và kiểm thử hệ thống trong học phần Phát triển ứng dụng thương mại điện tử.
 
 Phạm vi chức năng được viết theo brainstorm của dự án. Phương thức thanh toán đã được xác nhận: **VNPay Sandbox và COD, trong đó COD áp dụng được cho cả hàng bán sẵn và hàng cá nhân hóa**. Các chính sách hoặc thông số chưa được xác nhận được dẫn tới bảng quyết định tại mục 6.3; không coi những mục này là cam kết đã được thông qua.
@@ -303,7 +305,7 @@ Các luồng cần trình diễn gồm: chụp và tải ảnh dự phòng; ch�
 ### 6.1. Nguồn lực và kỹ thuật
 
 - Nhóm có tám thành viên; tiến độ cụ thể theo PROJECT_PLAN được duyệt và lịch học phần, không tự ghi thời hạn chưa có nguồn.
-- Định hướng brainstorm: React, Node.js và cơ sở dữ liệu quan hệ; công cụ canvas có Fabric.js/Konva.js là các lựa chọn được nêu. Framework backend, công cụ canvas, CSDL/ORM và dịch vụ lưu trữ cần thống nhất tại Q02, không trộn các phương án thành một stack đã chốt.
+- Công nghệ đã xác nhận: HTML/CSS/JavaScript, Node.js/Express và SQL Server, quản trị bằng SSMS. Công cụ canvas, nơi lưu file, email/hosting và ngân sách còn cần thống nhất tại Q02; không chuyển sang React hoặc SQLite theo ghi chú brainstorm cũ.
 - Chỉ sản phẩm phẳng một mặt, preview 2D, Admin kiểm tra trước in. Phát triển đủ chức năng TMĐT bắt buộc đồng thời quản lý phạm vi Photobooth/Studio/QR.
 - Giới hạn gói miễn phí, giá hosting, giấy phép và khả năng tích hợp bên ngoài phải kiểm tra theo nguồn thực tế trước khi chốt; không coi con số dự toán brainstorm là bảo đảm dịch vụ.
 - Không dùng hình/nhạc/sticker không có quyền sử dụng. Dữ liệu demo phải có nguồn hoặc cách tạo; không dùng tài khoản, ảnh hoặc thông tin cá nhân thật khi chưa được phép.
@@ -327,15 +329,15 @@ Giữ mã yêu cầu để các tài liệu khác cập nhật theo. Khi nhóm p
 | Mã | Nội dung cần xác nhận | Ảnh hưởng | Trạng thái |
 |---|---|---|---|
 | Q01 | Chức năng mở rộng trình giảng viên: Studio, Photobooth hay bộ tích hợp; cách ghi nhận Innovation nếu có. | Mục tiêu học phần, tiêu chí demo. | Cần xác nhận với giảng viên; không tự tuyên bố được chấp nhận. |
-| Q02 | Framework backend, canvas, CSDL/ORM, nơi lưu file, email, hosting/domain, ngân sách và người vận hành. | Kiến trúc, tích hợp, quyền ảnh, URL QR. | Cần nhóm xác nhận; giữ lựa chọn brainstorm làm tham khảo. |
-| Q03 | Số sản phẩm/biến thể/template/khung/sticker/bộ lọc, chủ đề và chất liệu cần có khi demo. | Dữ liệu và độ bao phủ kiểm thử. | Cần xác nhận; không tự đặt 2–3 template. |
+| Q02 | Framework backend, canvas, CSDL/ORM, nơi lưu file, email, hosting/domain, ngân sách và người vận hành. | Kiến trúc, tích hợp, quyền ảnh, URL QR. | Đã chốt HTML/CSS/JavaScript, Node.js/Express, SQL Server và SSMS; canvas, lưu file/email/hosting/ngân sách còn mở. |
+| Q03 | Số sản phẩm/biến thể/template/khung/sticker/bộ lọc, chủ đề và chất liệu cần có khi demo. | Dữ liệu và độ bao phủ kiểm thử. | Đã chốt 8 sản phẩm; sản phẩm 1 không QR, sản phẩm 7 QR; Scrapbook kèm đế, combo hai thiết kế. Số template/sticker/bộ lọc màu và chất liệu cụ thể còn mở. |
 | Q04 | MB/ảnh, pixel tối thiểu/tối đa, số ảnh/đối tượng, số chữ/dòng, font/cỡ chữ, quy tắc crop và tràn vùng in. | Upload, Studio, chống quá tải và chất lượng. | Cần xác nhận; không tự đặt 5 MB hoặc giới hạn ký tự. |
-| Q05 | Có làm video quá trình chụp không; tự ghi hay tải lên; thời lượng/định dạng; có link tải tạm không. | FR-PHO-07, FR-MEM-05 và lưu trữ. | Đề xuất: video ngắn không âm thanh, khách bật tùy chọn, không thu microphone. Chưa duyệt. |
+| Q05 | Có làm video quá trình chụp không; tự ghi hay tải lên; thời lượng/định dạng; có link tải tạm không. | FR-PHO-07, FR-MEM-05 và lưu trữ. | Video và link tải tạm không thuộc phạm vi bắt buộc bản đầu; không tự triển khai. |
 | Q06 | Quyền xem QR; bật trang khi nào; có mã bảo vệ không; ai sửa/tắt trang, sửa đến khi nào; QR giữ cùng URL khi cập nhật ra sao. | FR-MEM-01–04 và quyền riêng tư. | Cần xác nhận. Đề xuất trang quà tặng khác link tải tạm. |
 | Q07 | Thời hạn ảnh tạm, giỏ, đơn, trang QR, video; dọn file mồ côi; điều kiện xóa; duy trì link đến khi chấm xong. | Lưu trữ, riêng tư và trải nghiệm quà tặng. | Cần xác nhận; không áp mốc 1–3 ngày cho mọi loại dữ liệu. |
 | Q08 | Pixel/DPI mục tiêu cho từng khổ, độ phân giải ảnh đầu vào, vùng an toàn/bleed, quy tắc QR và tiêu chuẩn thử in. | FR-STU-10, FR-ADM-09. | PNG/khổ vật lý có trong brainstorm; thông số chất lượng cần xác nhận. |
 | Q09 | Loại voucher, mức/trần giảm, đơn tối thiểu, cộng dồn sale, cách tính với ship, làm tròn, giới hạn/giữ/hoàn lượt. | Giá, checkout, voucher và đồng thời. | Cần xác nhận; không tự đặt mức tiền hoặc phần trăm. |
-| Q10 | API GHN hay quy tắc phí được duyệt; vùng/phí, địa chỉ, mã vận đơn; xác nhận thu COD, giao thất bại; vận hành demo hay giao thực. | FR-SHP-01/02, COD, trạng thái. | Cần xác nhận; không tự coi sandbox GHN là đã có. |
+| Q10 | API GHN hay quy tắc phí được duyệt; vùng/phí, địa chỉ, mã vận đơn; xác nhận thu COD, giao thất bại; vận hành demo hay giao thực. | FR-SHP-01/02, COD, trạng thái. | Bản đầu dùng bảng phí được nhóm duyệt, không bắt buộc API hãng vận chuyển. Mức phí/vùng/thu COD/giao thất bại còn cần chốt. |
 | Q11 | Mốc hủy; hoàn/đổi; không phản hồi bản sửa; đơn hỗn hợp; giao thất bại; thanh toán lại/đến muộn, đổi phương thức; bảng trạng thái đầy đủ. | Đơn, payment, sản xuất, hoàn tiền và workflow. | Cần xác nhận. Không tự hạn chế COD hàng cá nhân hóa hoặc tự quyết cutoff hủy. |
 | Q12 | Công thức doanh thu/bán chạy/sản phẩm chờ giao, khoảng thời gian, cách phân biệt giao dịch thử và COD/hoàn. | FR-PRD-02, FR-ADM-07/08. | Cần xác nhận; không trình bày tiền sandbox là tiền thật. |
 | Q13 | Email ngoài xác nhận đơn, nhà cung cấp, nội dung chứa link ảnh/QR và điều kiện gửi lại. | Thông báo và riêng tư. | Email xác nhận đơn có trong brainstorm; phần bổ sung cần xác nhận. |
@@ -346,5 +348,3 @@ Các mục Qxx không phải phần trống được phép bỏ qua khi nghiệm
 ### 6.4. Liên kết hồ sơ Chương 1
 
 REQUIREMENTS đáp ứng phần mục tiêu/phạm vi/người dùng/chức năng/nghiệm thu/phi chức năng/giới hạn theo mẫu đề. Bối cảnh và phạm vi liên quan nhiệm vụ 1; người dùng và FR liên quan nhiệm vụ 5; BW-01 là cơ sở cập nhật nhiệm vụ 6. Phân tích ba website nằm ở `docs/competitor-analysis.md`; phân công và tiến độ ở `PROJECT_PLAN.md`; workflow chi tiết ở `docs/business-workflow.md`; quy tắc hỗ trợ AI ở `AGENTS.md`. Không xem tài liệu này là thay thế toàn bộ các sản phẩm Chương 1. Việc soạn REQUIREMENTS không chứng minh đã hoàn thành khảo sát, thống nhất nhóm, tạo Issues hoặc nộp repository.
-
-

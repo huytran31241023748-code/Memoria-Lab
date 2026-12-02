@@ -1,0 +1,12 @@
+const { Router } = require('express');
+const controller = require('../controllers/admin.controller');
+const { requireAuth } = require('../middlewares/auth.middleware');
+const { requireRole } = require('../middlewares/role.middleware');
+const router = Router();
+router.use(requireAuth, requireRole('admin'));
+router.get('/dashboard', controller.handle);
+router.get('/orders', controller.handle);
+router.post('/orders/:orderId/approve', controller.handle);
+router.post('/orders/:orderId/request-revision', controller.handle);
+router.get('/orders/:orderId/print', controller.handle);
+module.exports = router;

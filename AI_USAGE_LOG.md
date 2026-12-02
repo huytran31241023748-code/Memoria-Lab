@@ -263,3 +263,13 @@ Nội dung đang được cập nhật bởi Vanh (TV5).
 ## Tổ chức nhánh theo chức năng
 
 Codex hỗ trợ đối chiếu main với buoi-3/CSS, tích hợp hai lịch sử và chuẩn bị README riêng cho 15 nhánh. Bản dữ liệu và render mở rộng trên nhánh phát triển được giữ khi giải quyết hai xung đột add/add. Nhóm đã chấp thuận dùng main làm bản tích hợp và nguồn triển khai.
+
+
+## 02/12 — Tổ chức nền tảng cuối kỳ theo sáu giai đoạn
+
+- Yêu cầu: đọc lại lab backend, tham khảo repository TT cộng điểm; chia file theo trách nhiệm, nhánh theo chức năng, PR rồi merge theo quyền người dùng giao.
+- AI hỗ trợ: dựng nền Express/SQL Server, tách module/lớp và vị trí nghiệp vụ chuyên biệt; mẫu đặc tả tám thành viên; bản đồ file, 48 dòng phân công và đối chiếu 230 mục báo cáo. Phân biệt GitHub/Báo cáo/Cả hai.
+- Căn cứ và cách áp dụng: docs/references.md. Không chuyển Node sang ASP.NET hoặc SQLite; không tạo chính sách/giá/giới hạn thay nhóm.
+- Kiểm tra: npm ci phục hồi 134 package; 14 ca nền tảng đạt; cú pháp/liên kết và đủ thành viên/mục báo cáo được kiểm tra bằng npm run check. npm audit không phát hiện lỗ hổng tại thời điểm chạy.
+- Giới hạn: chưa có cấu hình SQL thật; db:check thất bại đúng trạng thái thiếu cấu hình. Schema, seed và nghiệp vụ còn chờ chủ module; mẫu/phiếu không phải công việc đã hoàn thành. Chưa viết thay nội dung Word hoặc tạo Figma.
+- Thành viên phụ trách cần rà, hiểu và hoàn thiện phần mình trước khi nghiệm thu.

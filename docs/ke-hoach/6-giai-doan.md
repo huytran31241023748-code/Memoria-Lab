@@ -1,0 +1,29 @@
+# Sáu giai đoạn hoàn thiện website
+
+02–13/12/2026. Ngày 13 hoàn thành website và nghiệm thu; tổng hợp/dàn trang Word, slide có lịch riêng.
+Mọi dòng phân công là kế hoạch, không ghi nhận thành viên đã hoàn thành. Mỗi giai đoạn có đủ tám người.
+
+| Giai đoạn | Thời gian | Đầu ra bắt buộc | Điều kiện để phần sau bắt đầu |
+| --- | --- | --- | --- |
+| [1. Chuẩn bị](giai-doan-1.md) | 02–03/12 | Đặc tả 02; SQL, cấu trúc và Figma ưu tiên 03 | Chủ module dùng đầu vào đã có phiên bản từ 04 |
+| [2. Luồng cơ bản](giai-doan-2.md) | 04–05/12 | Auth/sản phẩm/file/email/thiết kế mẫu/giỏ/fee/voucher 04; COD 05 | Đơn 05 cho VNPay/Admin; tài nguyên 05 cho Studio 06 |
+| [3. Module và nối từng phần](giai-doan-3.md) | 06–08/12 | Camera/Studio/đơn sửa/duyệt/VNPay 06; nối 07; đủ module 08 | Bản module 08 dùng tích hợp 09 |
+| [4. Tích hợp](giai-doan-4.md) | 09–10/12 | Deploy chung 09; kiểm thử và mô tả chính 10 | Lỗi vòng 10 giao người sửa 11 |
+| [5. Sửa và ứng viên](giai-doan-5.md) | 11–12/12 | Patch 11; ứng viên, backup/restore và đối chiếu 12 | Bản 12 dùng nghiệm thu 13 |
+| [6. Nghiệm thu](giai-doan-6.md) | 13/12 | Tám phiếu trên đúng bản triển khai, lỗi chặn được xử lý/test lại | Tổng hợp Word cuối dựa kết quả đã nhận |
+
+## Ràng buộc không được đảo thứ tự
+
+- Đặc tả nghiệp vụ 02 → SQL 03 → API 04. Ví dụ tổng hợp Quyên 03 không chặn SQL cũng hạn 03.
+- Giá Kim Anh + auth Quang + thiết kế Vanh + fee Vũ Huy + voucher Cường hạn 04 → COD Quyên 05.
+- File/email Yến 04 → tài khoản/QR/email đơn các ngày sau. Huy cung cấp URL môi trường 04 cho Vũ Huy.
+- Tài nguyên Cường 05 → Studio Vanh 06. Camera Kim Anh 06 → nối Studio 07.
+- Đơn/sửa/duyệt và Studio 06 → nối giỏ/QR/phiên bản 07 → full module 08.
+- Module 08 → deploy 09 → test chung 10 → patch 11 → ứng viên 12 → nghiệm thu 13.
+- Figma ưu tiên tự kiểm tra 03 → Yến rà tổng thể 04 → sửa 05; không ép nhận và review xong cùng hạn 03.
+
+Luồng nghiệp vụ: chọn sản phẩm → chụp/tải ảnh → Studio/lưu phiên bản → giỏ → đặt hàng/thanh toán →
+Admin duyệt hoặc yêu cầu sửa/duyệt lại → xuất đúng file → sản xuất/giao/thu COD. QR gắn đúng sản phẩm 7 và bản thiết kế/đơn.
+
+GĐ4 mô tả Chương 3 phải dựa chức năng thực; GĐ5–6 cập nhật thay đổi. Chương 4 và Chương 5 không điền kết luận trước kết quả.
+[Phân loại bàn giao](../ban-giao/README.md) · [Bảng mục lục báo cáo](../bao-cao/phan-cong-muc-luc.csv).

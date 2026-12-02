@@ -551,3 +551,13 @@ Kết quả kiểm thử ở 6.2 **không** đóng các vấn đề V2–V12 ở
 - **V12:** ở viewport hẹp hơn 390px, menu xuống 2 hàng.
 
 Chỉ V1 đã được khắc phục (TH-20, VHuy kiểm thử lại ngày 03/11/2026; menu mobile tiếp tục đạt trên GitHub Pages ngày 04/11/2026).
+
+
+## 02/12 — Bộ khung dự án cuối kỳ
+
+- Nhánh thực hiện: chore/project-structure; tích hợp qua Pull Request. Người dùng đã giao quyền tự merge sau kiểm tra.
+- Baseline: e2ed963ca242f269c519ff71d7534ad1d7145f9f. Giữ nguyên 101 tệp HTML/JS/CSS/ảnh/biểu tượng đã có, đối chiếu blob hash.
+- Bổ sung Node.js/Express, pool SQL Server, API health/readiness, chốt chặn quyền và các module chưa triển khai. Chỉ tài nguyên giao diện được public qua Express.
+- Bổ sung nơi thực hiện sáu giai đoạn và ba loại bàn giao; nội dung báo cáo viết tại tài liệu nhóm theo bảng 230 mục, không thay bằng upload GitHub. Kế hoạch cũ giữ trong docs/lich-su.
+- Kiểm tra: 14 ca nền tảng đạt; npm run check đạt; npm ci phục hồi lockfile. Kiểm tra mọi HTML cũ và đường dẫn ảnh/CSS/JS qua HTTP.
+- Không có backend deploy/SQL thật được xác nhận; chưa nghiệm thu chức năng TMĐT. SQL tạo bảng/seed chủ động chặn cho đến khi Yến hoàn thiện và chạy thử.

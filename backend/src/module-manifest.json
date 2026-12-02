@@ -1,0 +1,344 @@
+[
+  {
+    "name": "auth",
+    "owner": "Quang",
+    "purpose": "tài khoản và xác thực",
+    "plannedDelivery": "03–06/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "authenticationRequired": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "authenticationRequired": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/logout",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/password-reset",
+        "authenticationRequired": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "authenticationRequired": true
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/auth/me",
+        "authenticationRequired": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/addresses",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/addresses",
+        "authenticationRequired": true
+      }
+    ]
+  },
+  {
+    "name": "products",
+    "owner": "Kim Anh",
+    "purpose": "sản phẩm, lựa chọn và giá",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/products",
+        "authenticationRequired": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/products/:productId",
+        "authenticationRequired": false
+      }
+    ]
+  },
+  {
+    "name": "designs",
+    "owner": "Vanh",
+    "purpose": "thiết kế, phiên bản và xuất in",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/designs",
+        "authenticationRequired": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/designs/:designId",
+        "authenticationRequired": true
+      },
+      {
+        "method": "PUT",
+        "path": "/api/designs/:designId",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/designs/:designId/versions",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/designs/:designId/export",
+        "authenticationRequired": true
+      }
+    ]
+  },
+  {
+    "name": "cart",
+    "owner": "Quyên",
+    "purpose": "giỏ theo tài khoản",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/cart",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/cart/items",
+        "authenticationRequired": true
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/cart/items/:itemId",
+        "authenticationRequired": true
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/cart/items/:itemId",
+        "authenticationRequired": true
+      }
+    ]
+  },
+  {
+    "name": "orders",
+    "owner": "Quyên",
+    "purpose": "đặt hàng, bản lưu đơn và chuyển trạng thái",
+    "plannedDelivery": "05–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/orders",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/orders",
+        "authenticationRequired": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/orders/:orderId",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/orders/:orderId/cancel",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/orders/:orderId/revisions",
+        "authenticationRequired": true
+      }
+    ]
+  },
+  {
+    "name": "memories",
+    "owner": "Huy",
+    "purpose": "QR và nội dung kỷ niệm được chia sẻ",
+    "plannedDelivery": "05–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/memories",
+        "authenticationRequired": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/memories/shared/:shareCode",
+        "authenticationRequired": false
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/memories/:memoryId",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/memories/:memoryId/disable",
+        "authenticationRequired": true
+      }
+    ]
+  },
+  {
+    "name": "payments",
+    "owner": "Vũ Huy",
+    "purpose": "VNPay Sandbox, COD và đối soát",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/payments/vnpay/create",
+        "authenticationRequired": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/payments/vnpay/return",
+        "authenticationRequired": false
+      },
+      {
+        "method": "GET",
+        "path": "/api/payments/vnpay/ipn",
+        "authenticationRequired": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/payments/cod",
+        "authenticationRequired": true
+      }
+    ]
+  },
+  {
+    "name": "shipping",
+    "owner": "Vũ Huy",
+    "purpose": "tính phí và vận chuyển",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/shipping/quote",
+        "authenticationRequired": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/shipping/:orderId",
+        "authenticationRequired": true
+      }
+    ]
+  },
+  {
+    "name": "vouchers",
+    "owner": "Cường",
+    "purpose": "kiểm tra và quản lý voucher",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/vouchers/quote",
+        "authenticationRequired": true
+      }
+    ]
+  },
+  {
+    "name": "uploads",
+    "owner": "Yến",
+    "purpose": "ảnh nguồn và quyền truy cập file",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/uploads",
+        "authenticationRequired": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/uploads/:fileId",
+        "authenticationRequired": true
+      }
+    ]
+  },
+  {
+    "name": "assets",
+    "owner": "Cường",
+    "purpose": "mẫu, sticker, nền và phông chữ",
+    "plannedDelivery": "05–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/assets",
+        "authenticationRequired": false
+      }
+    ]
+  },
+  {
+    "name": "reviews",
+    "owner": "Kim Anh",
+    "purpose": "đánh giá sản phẩm hợp lệ",
+    "plannedDelivery": "06–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/reviews/products/:productId",
+        "authenticationRequired": false
+      },
+      {
+        "method": "POST",
+        "path": "/api/reviews/products/:productId",
+        "authenticationRequired": true
+      }
+    ]
+  },
+  {
+    "name": "admin",
+    "owner": "Cường",
+    "purpose": "ghép màn hình quản trị và Dashboard",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/admin/dashboard",
+        "authenticationRequired": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/orders",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/orders/:orderId/approve",
+        "authenticationRequired": true
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/orders/:orderId/request-revision",
+        "authenticationRequired": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/orders/:orderId/print",
+        "authenticationRequired": true
+      }
+    ]
+  }
+]
