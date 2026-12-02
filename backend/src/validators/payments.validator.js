@@ -1,5 +1,9 @@
-const { notImplemented } = require('../utils/app-error');
-// Vũ Huy: viết quy tắc theo đặc tả, sau đó gắn trước controller trong routes.
-// Hiện không cho dữ liệu vượt qua một validator chưa được triển khai.
-function validate() { throw notImplemented('kiểm tra dữ liệu VNPay Sandbox, COD và đối soát'); }
-module.exports = { validate };
+// Điểm nối tương thích. Sửa phần xử lý ở các tệp con, không thêm nghiệp vụ vào đây.
+module.exports = {
+  ...require("./payments/vnpay-request.validator"),
+  ...require("./payments/vnpay-return.validator"),
+  ...require("./payments/vnpay-ipn.validator"),
+  ...require("./payments/cod.validator"),
+  ...require("./payments/signature.validator"),
+  ...require("./payments/idempotency.validator"),
+};

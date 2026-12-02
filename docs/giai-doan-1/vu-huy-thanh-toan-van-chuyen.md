@@ -67,3 +67,7 @@ Ghi link tới đúng mục đã viết khi bàn giao. Các ảnh/bảng kỹ th
 | Sản phẩm | Link/commit | Người nhận | Dùng từ ngày | Phần còn thiếu |
 | --- | --- | --- | --- | --- |
 | Chưa bàn giao | | | | |
+
+## Nơi lập trình sau khi bàn giao đặc tả
+
+Đọc [bản đồ file mới](../architecture/file-map.md). Các điểm nối đã ghi vẫn giữ; xử lý đặt ở tệp con theo trách nhiệm. Người nhận đặc tả không tự đổi cấu trúc dữ liệu/API khi tách file. Hạn và mục báo cáo giữ theo phân công.

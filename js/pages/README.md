@@ -1,5 +1,6 @@
-# Điều khiển các trang mới
-Tệp tương lai: `auth.js`/`account.js` (Quang), `photobooth.js` (Kim Anh), `studio.js` (Vanh),
-`checkout.js`/`orders.js` (Quyên), `memory.js` (Huy), `payment-result.js` (Vũ Huy), `admin.js` (Cường).
-Chỉ tạo/bật trang khi có chức năng và trạng thái lỗi rõ ràng. Các tệp ở đây gọi API qua `../core/api-client.js`.
-Giữ các script sản phẩm/giỏ hiện có hoạt động cho tới khi chủ module chuyển luồng và kiểm tra tương thích.
+# Điểm vào các trang
+
+Các tệp `auth.js`, `account.js`, `photobooth.js`, `studio.js`, `checkout.js`, `orders.js`, `memory.js`,
+`payment-result.js`, `admin.js` đã có và chỉ nối phần chức năng tương ứng. Xem `docs/architecture/file-map.md`.
+Chúng chưa được gắn vào HTML đang chạy; phần nghiệp vụ còn báo NOT_IMPLEMENTED. Chủ module hoàn thiện cùng Figma/API.
+Không dồn toàn bộ công cụ Studio hoặc màn hình Admin vào một tệp page.

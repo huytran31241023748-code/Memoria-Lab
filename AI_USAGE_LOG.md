@@ -273,3 +273,13 @@ Codex hỗ trợ đối chiếu main với buoi-3/CSS, tích hợp hai lịch s�
 - Kiểm tra: npm ci phục hồi 134 package; 14 ca nền tảng đạt; cú pháp/liên kết và đủ thành viên/mục báo cáo được kiểm tra bằng npm run check. npm audit không phát hiện lỗ hổng tại thời điểm chạy.
 - Giới hạn: chưa có cấu hình SQL thật; db:check thất bại đúng trạng thái thiếu cấu hình. Schema, seed và nghiệp vụ còn chờ chủ module; mẫu/phiếu không phải công việc đã hoàn thành. Chưa viết thay nội dung Word hoặc tạo Figma.
 - Thành viên phụ trách cần rà, hiểu và hoàn thiện phần mình trước khi nghiệm thu.
+
+
+## 02/12 — Chia nhỏ chức năng để khoanh vùng và sửa lỗi
+
+- Yêu cầu tiếp nối: cấu trúc cần tách sâu theo trách nhiệm, gồm cả mã giao diện đang chạy và chỗ triển khai chức năng mới; giữ phân công sáu giai đoạn và phân loại GitHub/Báo cáo/Cả hai.
+- Thực hiện: tách thật product-detail/cart/cart-ui; routes backend gọi operation có tên, controller/service/validator theo nhóm thao tác, model theo thực thể. Điểm nối cũ được giữ dưới dạng adapter. Chuẩn bị các file con Studio/Photobooth/checkout/tài khoản/QR/Admin, chưa bật tính năng mới.
+- Tài liệu: bản đồ 326 tệp theo 23 nhóm, ghi người phụ trách/trách nhiệm/trạng thái; cập nhật đường dẫn tham chiếu trong cả 48 dòng thành viên/giai đoạn. Không đổi deadline hoặc người viết/mục báo cáo.
+- Kiểm tra local: npm ci phục hồi 162 package; npm run check đạt 366 tệp JavaScript/678 liên kết/326 trách nhiệm/48 dòng/230 mục; 31 test đạt. Npm audit không phát hiện lỗ hổng.
+- Bằng chứng giữ hành vi: markup sáu trang tương đương baseline khi bỏ script/whitespace; thử tám sản phẩm, chọn/gỡ ảnh, lightbox, số lượng, giỏ và khôi phục. CSS/ảnh không đổi.
+- Giới hạn: jsdom kiểm tra DOM/sự kiện, không thay thử giao diện thực/camera/in/SQL/VNPay. Chức năng nghiệp vụ mới vẫn chưa triển khai; bộ khung không tự được coi là sản phẩm đã nghiệm thu hoặc nội dung Word đã viết.

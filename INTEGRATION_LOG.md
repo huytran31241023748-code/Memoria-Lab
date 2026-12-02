@@ -561,3 +561,13 @@ Chỉ V1 đã được khắc phục (TH-20, VHuy kiểm thử lại ngày 03/11
 - Bổ sung nơi thực hiện sáu giai đoạn và ba loại bàn giao; nội dung báo cáo viết tại tài liệu nhóm theo bảng 230 mục, không thay bằng upload GitHub. Kế hoạch cũ giữ trong docs/lich-su.
 - Kiểm tra: 14 ca nền tảng đạt; npm run check đạt; npm ci phục hồi lockfile. Kiểm tra mọi HTML cũ và đường dẫn ảnh/CSS/JS qua HTTP.
 - Không có backend deploy/SQL thật được xác nhận; chưa nghiệm thu chức năng TMĐT. SQL tạo bảng/seed chủ động chặn cho đến khi Yến hoàn thiện và chạy thử.
+
+
+## 02/12 — Refactor theo từng trách nhiệm
+
+- Nhánh: refactor/functional-modules, gộp qua PR sau kiểm tra theo quyền người dùng đã giao. Baseline main: 0f562e83a19f56494fd27b4ddc534cdcf5f7fe2e.
+- product-detail.js: 411 → 63 dòng; cart.js: 197 → 15; cart-ui.js: 195 → 25. Điểm vào lắp các file con, giữ tên API window và đường dẫn trang.
+- Cập nhật HTML nạp dependency theo thứ tự, cấu hình ES modules cho phần giao diện mới; sáu trang giữ cùng markup ngoài script/whitespace.
+- Backend bỏ handler/execute chung; từng route gắn operation riêng. Tiền, snapshot, hủy/sửa đơn, phiên bản/xuất in, chữ ký/chống payment lặp và màn hình Admin có nơi xử lý riêng.
+- 48 phân công giữ nhiệm vụ, hạn, đầu ra, mục báo cáo và đường dẫn bàn giao cũ; thêm bản đồ file con. Bảng 230 mục báo cáo không đổi.
+- npm ci, check và 31 test local đạt. SQL thật/chức năng mới chưa được nghiệm thu; callback chưa làm vẫn 501 và tài nguyên riêng tư vẫn chặn 401.

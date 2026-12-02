@@ -1,7 +1,7 @@
-const { Router } = require('express');
-const controller = require('../controllers/products.controller');
-const { requireAuth } = require('../middlewares/auth.middleware');
+const { Router } = require("express");
+const controller = require("../controllers/products.controller");
+const { requireAuth } = require("../middlewares/auth.middleware");
 const router = Router();
-router.get('/', controller.handle);
-router.get('/:productId', controller.handle);
+router.get("/", controller.listProducts);
+router.get("/:productId", controller.getProduct);
 module.exports = router;

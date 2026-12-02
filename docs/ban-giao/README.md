@@ -26,3 +26,7 @@ Chưa có username GitHub của thành viên thì không tự gán người lạ
 
 Mỗi giai đoạn có cột GitHub và Báo cáo riêng. [CSV 230 mục](../bao-cao/phan-cong-muc-luc.csv) chỉ là phân công viết,
 không chứng minh Word đã đủ. Bài viết nằm trong tài liệu nhóm; thư mục `docs/bao-cao/` không thay cho bài viết.
+
+## Chia nhỏ theo trách nhiệm
+
+Xem [bản đồ từng file](../architecture/file-map.md). Điểm nối module/trang chỉ lắp các phần; xử lý nằm trong thư mục con theo chức năng. Giao diện sản phẩm/giỏ hiện có đã được tách thật; Studio/Admin và nghiệp vụ mới vẫn cần triển khai theo phân công. Mỗi đầu việc tiếp tục phân biệt GitHub, Báo cáo và Cả hai.

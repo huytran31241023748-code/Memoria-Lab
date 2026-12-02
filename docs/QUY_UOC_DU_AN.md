@@ -35,3 +35,7 @@ Không tự thêm video, blog, wishlist, chatbot hoặc tích điểm vào phạ
 Mỗi nhiệm vụ ghi rõ GitHub, Báo cáo hoặc Cả hai, theo [quy định bàn giao](ban-giao/README.md).
 Mẫu đã tạo chưa được xem là đặc tả hoàn chỉnh; chương trình chạy chưa được xem là chức năng được nghiệm thu.
 Không ghi kết quả kiểm thử hoặc tiến độ thành viên khi chưa có chứng cứ.
+
+## Chia nhỏ theo trách nhiệm
+
+Xem [bản đồ từng file](architecture/file-map.md). Điểm nối module/trang chỉ lắp các phần; xử lý nằm trong thư mục con theo chức năng. Giao diện sản phẩm/giỏ hiện có đã được tách thật; Studio/Admin và nghiệp vụ mới vẫn cần triển khai theo phân công. Mỗi đầu việc tiếp tục phân biệt GitHub, Báo cáo và Cả hai.

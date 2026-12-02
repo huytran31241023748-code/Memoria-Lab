@@ -9,6 +9,14 @@
       "classification": "GitHub",
       "locations": [
         "docs/giai-doan-1/huy-qr-trien-khai.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/memories.md",
+        "docs/architecture/modules/memory.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -29,6 +37,15 @@
       "classification": "GitHub",
       "locations": [
         "docs/giai-doan-1/quang-tai-khoan-phan-quyen.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/account.md",
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/auth.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -49,6 +66,17 @@
       "classification": "GitHub",
       "locations": [
         "docs/giai-doan-1/kim-anh-san-pham.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/photobooth.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/products.md",
+        "docs/architecture/modules/reviews.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -69,6 +97,19 @@
       "classification": "GitHub",
       "locations": [
         "docs/giai-doan-1/quyen-gio-hang-don-hang.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/cart.md",
+        "docs/architecture/modules/cart-ui.md",
+        "docs/architecture/modules/checkout.md",
+        "docs/architecture/modules/order-history.md",
+        "docs/architecture/modules/orders.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/shared.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -89,6 +130,14 @@
       "classification": "GitHub",
       "locations": [
         "docs/giai-doan-1/vanh-thiet-ke-studio.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/designs.md",
+        "docs/architecture/modules/studio.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -109,6 +158,13 @@
       "classification": "GitHub",
       "locations": [
         "docs/giai-doan-1/yen-nen-tang-figma.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/uploads.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -129,6 +185,16 @@
       "classification": "GitHub",
       "locations": [
         "docs/giai-doan-1/vu-huy-thanh-toan-van-chuyen.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/payment-result.md",
+        "docs/architecture/modules/payments.md",
+        "docs/architecture/modules/shipping.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -149,6 +215,15 @@
       "classification": "GitHub",
       "locations": [
         "docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/assets.md",
+        "docs/architecture/modules/vouchers.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -178,6 +253,19 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/trien-khai/phien-ban.md",
         "docs/kiem-thu/nghiem-thu/huy-qr-trien-khai.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/memories.md",
+        "docs/architecture/modules/memory.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/memories/content.service.js",
+        "backend/src/services/memories/sharing.service.js",
+        "backend/src/services/memories/qr-code.service.js"
       ]
     },
     "report": {
@@ -207,6 +295,23 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/quang-tai-khoan-phan-quyen.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/account.md",
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/auth.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/auth/registration.service.js",
+        "backend/src/services/auth/session.service.js",
+        "backend/src/services/auth/password-reset.service.js",
+        "backend/src/services/auth/profile.service.js",
+        "backend/src/services/auth/addresses.service.js",
+        "backend/src/services/auth/users-management.service.js"
       ]
     },
     "report": {
@@ -235,6 +340,25 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/kim-anh-san-pham.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/photobooth.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/products.md",
+        "docs/architecture/modules/reviews.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/products/catalog.service.js",
+        "backend/src/services/products/detail.service.js",
+        "backend/src/services/products/management.service.js",
+        "backend/src/services/reviews/read.service.js",
+        "backend/src/services/reviews/submission.service.js",
+        "backend/src/services/reviews/moderation.service.js"
       ]
     },
     "report": {
@@ -265,6 +389,31 @@
         "docs/kiem-thu/nghiem-thu/quyen-gio-hang-don-hang.md",
         "backend/src/services/order-pricing.service.js",
         "backend/src/services/order-state.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/cart.md",
+        "docs/architecture/modules/cart-ui.md",
+        "docs/architecture/modules/checkout.md",
+        "docs/architecture/modules/order-history.md",
+        "docs/architecture/modules/orders.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/shared.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/cart/read.service.js",
+        "backend/src/services/cart/items.service.js",
+        "backend/src/services/orders/query.service.js",
+        "backend/src/services/orders/checkout.service.js",
+        "backend/src/services/orders/cancellation.service.js",
+        "backend/src/services/orders/revisions.service.js",
+        "backend/src/services/orders/pricing.service.js",
+        "backend/src/services/orders/state.service.js",
+        "backend/src/services/orders/snapshot.service.js",
+        "backend/src/services/orders/confirmation-email.service.js"
       ]
     },
     "report": {
@@ -294,6 +443,20 @@
         "docs/kiem-thu/nghiem-thu/vanh-thiet-ke-studio.md",
         "backend/src/services/design-export.service.js",
         "backend/src/services/design-version.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/designs.md",
+        "docs/architecture/modules/studio.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/designs/persistence.service.js",
+        "backend/src/services/designs/versions.service.js",
+        "backend/src/services/designs/export.service.js",
+        "backend/src/services/designs/preview.service.js"
       ]
     },
     "report": {
@@ -325,6 +488,18 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/yen-nen-tang-figma.md",
         "backend/src/services/email.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/uploads.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/uploads/receive.service.js",
+        "backend/src/services/uploads/access.service.js",
+        "backend/src/services/uploads/validation.service.js"
       ]
     },
     "report": {
@@ -356,6 +531,26 @@
         "backend/src/services/vnpay.service.js",
         "backend/src/services/cod.service.js",
         "backend/src/services/shipping-quote.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/payment-result.md",
+        "docs/architecture/modules/payments.md",
+        "docs/architecture/modules/shipping.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/payments/vnpay-request.service.js",
+        "backend/src/services/payments/vnpay-return.service.js",
+        "backend/src/services/payments/vnpay-ipn.service.js",
+        "backend/src/services/payments/cod.service.js",
+        "backend/src/services/payments/signature.service.js",
+        "backend/src/services/payments/idempotency.service.js",
+        "backend/src/services/shipping/quote.service.js",
+        "backend/src/services/shipping/tracking.service.js"
       ]
     },
     "report": {
@@ -387,6 +582,26 @@
         "docs/kiem-thu/nghiem-thu/cuong-admin-voucher-tai-nguyen.md",
         "backend/src/services/voucher-rules.service.js",
         "backend/src/services/dashboard.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/assets.md",
+        "docs/architecture/modules/vouchers.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/vouchers/eligibility.service.js",
+        "backend/src/services/vouchers/management.service.js",
+        "backend/src/services/vouchers/usage.service.js",
+        "backend/src/services/assets/catalog.service.js",
+        "backend/src/services/assets/management.service.js",
+        "backend/src/services/admin/dashboard.service.js",
+        "backend/src/services/admin/order-list.service.js",
+        "backend/src/services/admin/design-approval.service.js",
+        "backend/src/services/admin/print-access.service.js"
       ]
     },
     "report": {
@@ -416,6 +631,19 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/trien-khai/phien-ban.md",
         "docs/kiem-thu/nghiem-thu/huy-qr-trien-khai.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/memories.md",
+        "docs/architecture/modules/memory.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/memories/content.service.js",
+        "backend/src/services/memories/sharing.service.js",
+        "backend/src/services/memories/qr-code.service.js"
       ]
     },
     "report": {
@@ -445,6 +673,23 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/quang-tai-khoan-phan-quyen.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/account.md",
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/auth.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/auth/registration.service.js",
+        "backend/src/services/auth/session.service.js",
+        "backend/src/services/auth/password-reset.service.js",
+        "backend/src/services/auth/profile.service.js",
+        "backend/src/services/auth/addresses.service.js",
+        "backend/src/services/auth/users-management.service.js"
       ]
     },
     "report": {
@@ -473,6 +718,25 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/kim-anh-san-pham.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/photobooth.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/products.md",
+        "docs/architecture/modules/reviews.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/products/catalog.service.js",
+        "backend/src/services/products/detail.service.js",
+        "backend/src/services/products/management.service.js",
+        "backend/src/services/reviews/read.service.js",
+        "backend/src/services/reviews/submission.service.js",
+        "backend/src/services/reviews/moderation.service.js"
       ]
     },
     "report": {
@@ -503,6 +767,31 @@
         "docs/kiem-thu/nghiem-thu/quyen-gio-hang-don-hang.md",
         "backend/src/services/order-pricing.service.js",
         "backend/src/services/order-state.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/cart.md",
+        "docs/architecture/modules/cart-ui.md",
+        "docs/architecture/modules/checkout.md",
+        "docs/architecture/modules/order-history.md",
+        "docs/architecture/modules/orders.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/shared.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/cart/read.service.js",
+        "backend/src/services/cart/items.service.js",
+        "backend/src/services/orders/query.service.js",
+        "backend/src/services/orders/checkout.service.js",
+        "backend/src/services/orders/cancellation.service.js",
+        "backend/src/services/orders/revisions.service.js",
+        "backend/src/services/orders/pricing.service.js",
+        "backend/src/services/orders/state.service.js",
+        "backend/src/services/orders/snapshot.service.js",
+        "backend/src/services/orders/confirmation-email.service.js"
       ]
     },
     "report": {
@@ -532,6 +821,20 @@
         "docs/kiem-thu/nghiem-thu/vanh-thiet-ke-studio.md",
         "backend/src/services/design-export.service.js",
         "backend/src/services/design-version.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/designs.md",
+        "docs/architecture/modules/studio.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/designs/persistence.service.js",
+        "backend/src/services/designs/versions.service.js",
+        "backend/src/services/designs/export.service.js",
+        "backend/src/services/designs/preview.service.js"
       ]
     },
     "report": {
@@ -563,6 +866,18 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/yen-nen-tang-figma.md",
         "backend/src/services/email.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/uploads.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/uploads/receive.service.js",
+        "backend/src/services/uploads/access.service.js",
+        "backend/src/services/uploads/validation.service.js"
       ]
     },
     "report": {
@@ -594,6 +909,26 @@
         "backend/src/services/vnpay.service.js",
         "backend/src/services/cod.service.js",
         "backend/src/services/shipping-quote.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/payment-result.md",
+        "docs/architecture/modules/payments.md",
+        "docs/architecture/modules/shipping.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/payments/vnpay-request.service.js",
+        "backend/src/services/payments/vnpay-return.service.js",
+        "backend/src/services/payments/vnpay-ipn.service.js",
+        "backend/src/services/payments/cod.service.js",
+        "backend/src/services/payments/signature.service.js",
+        "backend/src/services/payments/idempotency.service.js",
+        "backend/src/services/shipping/quote.service.js",
+        "backend/src/services/shipping/tracking.service.js"
       ]
     },
     "report": {
@@ -625,6 +960,26 @@
         "docs/kiem-thu/nghiem-thu/cuong-admin-voucher-tai-nguyen.md",
         "backend/src/services/voucher-rules.service.js",
         "backend/src/services/dashboard.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/assets.md",
+        "docs/architecture/modules/vouchers.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "focusedEntryFiles": [
+        "backend/src/services/vouchers/eligibility.service.js",
+        "backend/src/services/vouchers/management.service.js",
+        "backend/src/services/vouchers/usage.service.js",
+        "backend/src/services/assets/catalog.service.js",
+        "backend/src/services/assets/management.service.js",
+        "backend/src/services/admin/dashboard.service.js",
+        "backend/src/services/admin/order-list.service.js",
+        "backend/src/services/admin/design-approval.service.js",
+        "backend/src/services/admin/print-access.service.js"
       ]
     },
     "report": {
@@ -654,6 +1009,14 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/trien-khai/phien-ban.md",
         "docs/kiem-thu/nghiem-thu/huy-qr-trien-khai.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/memories.md",
+        "docs/architecture/modules/memory.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -683,6 +1046,15 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/quang-tai-khoan-phan-quyen.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/account.md",
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/auth.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -711,6 +1083,17 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/kim-anh-san-pham.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/photobooth.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/products.md",
+        "docs/architecture/modules/reviews.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -741,6 +1124,19 @@
         "docs/kiem-thu/nghiem-thu/quyen-gio-hang-don-hang.md",
         "backend/src/services/order-pricing.service.js",
         "backend/src/services/order-state.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/cart.md",
+        "docs/architecture/modules/cart-ui.md",
+        "docs/architecture/modules/checkout.md",
+        "docs/architecture/modules/order-history.md",
+        "docs/architecture/modules/orders.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/shared.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -770,6 +1166,14 @@
         "docs/kiem-thu/nghiem-thu/vanh-thiet-ke-studio.md",
         "backend/src/services/design-export.service.js",
         "backend/src/services/design-version.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/designs.md",
+        "docs/architecture/modules/studio.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -801,6 +1205,13 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/yen-nen-tang-figma.md",
         "backend/src/services/email.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/uploads.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -832,6 +1243,16 @@
         "backend/src/services/vnpay.service.js",
         "backend/src/services/cod.service.js",
         "backend/src/services/shipping-quote.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/payment-result.md",
+        "docs/architecture/modules/payments.md",
+        "docs/architecture/modules/shipping.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -863,6 +1284,15 @@
         "docs/kiem-thu/nghiem-thu/cuong-admin-voucher-tai-nguyen.md",
         "backend/src/services/voucher-rules.service.js",
         "backend/src/services/dashboard.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/assets.md",
+        "docs/architecture/modules/vouchers.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -892,6 +1322,14 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/trien-khai/phien-ban.md",
         "docs/kiem-thu/nghiem-thu/huy-qr-trien-khai.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/memories.md",
+        "docs/architecture/modules/memory.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -921,6 +1359,15 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/quang-tai-khoan-phan-quyen.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/account.md",
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/auth.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -949,6 +1396,17 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/kim-anh-san-pham.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/photobooth.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/products.md",
+        "docs/architecture/modules/reviews.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -979,6 +1437,19 @@
         "docs/kiem-thu/nghiem-thu/quyen-gio-hang-don-hang.md",
         "backend/src/services/order-pricing.service.js",
         "backend/src/services/order-state.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/cart.md",
+        "docs/architecture/modules/cart-ui.md",
+        "docs/architecture/modules/checkout.md",
+        "docs/architecture/modules/order-history.md",
+        "docs/architecture/modules/orders.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/shared.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1008,6 +1479,14 @@
         "docs/kiem-thu/nghiem-thu/vanh-thiet-ke-studio.md",
         "backend/src/services/design-export.service.js",
         "backend/src/services/design-version.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/designs.md",
+        "docs/architecture/modules/studio.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1039,6 +1518,13 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/yen-nen-tang-figma.md",
         "backend/src/services/email.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/uploads.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1070,6 +1556,16 @@
         "backend/src/services/vnpay.service.js",
         "backend/src/services/cod.service.js",
         "backend/src/services/shipping-quote.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/payment-result.md",
+        "docs/architecture/modules/payments.md",
+        "docs/architecture/modules/shipping.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1101,6 +1597,15 @@
         "docs/kiem-thu/nghiem-thu/cuong-admin-voucher-tai-nguyen.md",
         "backend/src/services/voucher-rules.service.js",
         "backend/src/services/dashboard.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/assets.md",
+        "docs/architecture/modules/vouchers.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1130,6 +1635,14 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/trien-khai/phien-ban.md",
         "docs/kiem-thu/nghiem-thu/huy-qr-trien-khai.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/memories.md",
+        "docs/architecture/modules/memory.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1159,6 +1672,15 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/quang-tai-khoan-phan-quyen.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/account.md",
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/auth.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1187,6 +1709,17 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/kim-anh-san-pham.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/photobooth.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/products.md",
+        "docs/architecture/modules/reviews.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1217,6 +1750,19 @@
         "docs/kiem-thu/nghiem-thu/quyen-gio-hang-don-hang.md",
         "backend/src/services/order-pricing.service.js",
         "backend/src/services/order-state.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/cart.md",
+        "docs/architecture/modules/cart-ui.md",
+        "docs/architecture/modules/checkout.md",
+        "docs/architecture/modules/order-history.md",
+        "docs/architecture/modules/orders.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/shared.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1246,6 +1792,14 @@
         "docs/kiem-thu/nghiem-thu/vanh-thiet-ke-studio.md",
         "backend/src/services/design-export.service.js",
         "backend/src/services/design-version.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/designs.md",
+        "docs/architecture/modules/studio.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1277,6 +1831,13 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/yen-nen-tang-figma.md",
         "backend/src/services/email.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/uploads.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1308,6 +1869,16 @@
         "backend/src/services/vnpay.service.js",
         "backend/src/services/cod.service.js",
         "backend/src/services/shipping-quote.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/payment-result.md",
+        "docs/architecture/modules/payments.md",
+        "docs/architecture/modules/shipping.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {
@@ -1339,6 +1910,15 @@
         "docs/kiem-thu/nghiem-thu/cuong-admin-voucher-tai-nguyen.md",
         "backend/src/services/voucher-rules.service.js",
         "backend/src/services/dashboard.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/assets.md",
+        "docs/architecture/modules/vouchers.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
       ]
     },
     "report": {

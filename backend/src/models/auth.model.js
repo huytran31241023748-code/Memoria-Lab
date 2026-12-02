@@ -1,5 +1,6 @@
-const { notImplemented } = require('../utils/app-error');
-// Quang: bổ sung truy vấn tham số hóa sau khi Yến chốt SQL.
-// Không đọc req/res và không ghép dữ liệu người dùng vào chuỗi SQL.
-async function query() { throw notImplemented('truy cập dữ liệu tài khoản và xác thực'); }
-module.exports = { query };
+// Điểm nối truy vấn theo thực thể; schema nghiệp vụ chưa được xác nhận.
+module.exports = {
+  ...require("./auth/account.model"),
+  ...require("./auth/address.model"),
+  ...require("./auth/reset-token.model"),
+};

@@ -1,0 +1,31 @@
+# reviews — Tìm đúng file để làm và sửa lỗi
+
+**Trạng thái:** `implemented_refactored` là mã bản nền đã được tách; `adapter` là điểm nối; `not_implemented` là phần phải lập trình theo phân công, chưa phải chức năng hoàn thành. Các adapter frontend chưa gắn vào HTML cũng chưa hoạt động.
+
+**Báo cáo liên quan:** 3.5; 4.3.2. Mã/tệp là phần GitHub; phần giải thích và bằng chứng viết đúng người trong [bảng báo cáo](../../bao-cao/phan-cong-muc-luc.csv). Người làm màn hình con có thể chỉ cung cấp đầu vào cho người viết chính.
+
+| Tệp | Người phụ trách | Trách nhiệm | Trạng thái |
+| --- | --- | --- | --- |
+| [backend/src/services/reviews/read.service.js](../../../backend/src/services/reviews/read.service.js) | Kim Anh | danh sách và điểm tổng hợp hợp lệ | `not_implemented` |
+| [backend/src/controllers/reviews/read.controller.js](../../../backend/src/controllers/reviews/read.controller.js) | Kim Anh | HTTP cho danh sách và điểm tổng hợp hợp lệ | `not_implemented` |
+| [backend/src/validators/reviews/read.validator.js](../../../backend/src/validators/reviews/read.validator.js) | Kim Anh | Đầu vào cho danh sách và điểm tổng hợp hợp lệ | `not_implemented` |
+| [backend/src/services/reviews/submission.service.js](../../../backend/src/services/reviews/submission.service.js) | Kim Anh | điều kiện đã mua, quyền và nội dung đánh giá | `not_implemented` |
+| [backend/src/controllers/reviews/submission.controller.js](../../../backend/src/controllers/reviews/submission.controller.js) | Kim Anh | HTTP cho điều kiện đã mua, quyền và nội dung đánh giá | `not_implemented` |
+| [backend/src/validators/reviews/submission.validator.js](../../../backend/src/validators/reviews/submission.validator.js) | Kim Anh | Đầu vào cho điều kiện đã mua, quyền và nội dung đánh giá | `not_implemented` |
+| [backend/src/services/reviews/moderation.service.js](../../../backend/src/services/reviews/moderation.service.js) | Kim Anh | quản lý đánh giá theo quy tắc đã chốt | `not_implemented` |
+| [backend/src/controllers/reviews/moderation.controller.js](../../../backend/src/controllers/reviews/moderation.controller.js) | Kim Anh | HTTP cho quản lý đánh giá theo quy tắc đã chốt | `not_implemented` |
+| [backend/src/validators/reviews/moderation.validator.js](../../../backend/src/validators/reviews/moderation.validator.js) | Kim Anh | Đầu vào cho quản lý đánh giá theo quy tắc đã chốt | `not_implemented` |
+| [backend/src/controllers/reviews.controller.js](../../../backend/src/controllers/reviews.controller.js) | Kim Anh | Điểm nối các phần controllers | `adapter` |
+| [backend/src/services/reviews.service.js](../../../backend/src/services/reviews.service.js) | Kim Anh | Điểm nối các phần services | `adapter` |
+| [backend/src/validators/reviews.validator.js](../../../backend/src/validators/reviews.validator.js) | Kim Anh | Điểm nối các phần validators | `adapter` |
+| [backend/src/models/reviews/review.model.js](../../../backend/src/models/reviews/review.model.js) | Kim Anh | Truy vấn review | `not_implemented` |
+| [backend/src/models/reviews.model.js](../../../backend/src/models/reviews.model.js) | Kim Anh | Điểm nối truy vấn | `adapter` |
+| [backend/src/routes/reviews.routes.js](../../../backend/src/routes/reviews.routes.js) | Kim Anh | Định tuyến theo thao tác và chốt quyền | `adapter` |
+
+## Cách làm đúng phạm vi
+
+1. Nhận đặc tả/dữ liệu từ giai đoạn trước; mở đúng tệp tại bảng trên.
+2. Chỉ đặt xử lý thuộc trách nhiệm tệp; điểm nối chỉ import/export, không dồn nghiệp vụ trở lại.
+3. Nếu đổi đầu vào/đầu ra, cập nhật người gọi, đặc tả và test cùng PR.
+4. Ghi lỗi theo đường dẫn, hàm, dữ liệu và bước tái hiện; khi sửa kiểm tra phần này và điểm nối liên quan.
+5. Đối chiếu báo cáo: nêu file/lớp, luồng dữ liệu, xử lý và kết quả thật; không chỉ chèn link repository.

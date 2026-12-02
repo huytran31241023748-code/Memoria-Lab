@@ -1,4 +1,2 @@
-const { notImplemented } = require('../utils/app-error');
-// Quyên: kiểm tra quyền/điều kiện và chuyển trạng thái đơn. Chỉ triển khai sau khi có đặc tả và đầu vào liên quan.
-async function transitionOrder(input) { throw notImplemented('kiểm tra quyền/điều kiện và chuyển trạng thái đơn'); }
-module.exports = { transitionOrder };
+// Điểm nối tương thích; xử lý duy nhất tại orders/state.service.js.
+module.exports = require("./orders/state.service");

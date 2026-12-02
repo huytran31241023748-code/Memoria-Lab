@@ -1,0 +1,27 @@
+{
+  "js/cart.js": [
+    "js/cart/identity.js",
+    "js/cart/persistence.js",
+    "js/cart/commands.js",
+    "js/cart/summary.js"
+  ],
+  "js/cart-ui.js": [
+    "js/shared/format.js",
+    "js/cart/header-badge.js",
+    "js/cart/item-view.js",
+    "js/cart/page-view.js",
+    "js/cart/events.js",
+    "js/cart/feedback.js"
+  ],
+  "js/product-detail.js": [
+    "js/product-detail/status.js",
+    "js/product-detail/content.js",
+    "js/product-detail/options.js",
+    "js/product-detail/photo-slot.js",
+    "js/product-detail/photo-upload.js",
+    "js/product-detail/lightbox.js",
+    "js/product-detail/gallery.js",
+    "js/product-detail/related-products.js",
+    "js/product-detail/purchase-controls.js"
+  ]
+}
