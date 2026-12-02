@@ -1,9 +1,6 @@
-const service = require('../services/memories.service');
-async function handle(req, res) {
-  const data = await service.execute({
-    operation: `${req.method} ${req.route.path}`, user: req.user,
-    params: req.params, query: req.query, body: req.body
-  });
-  res.json({ success: true, data });
-}
-module.exports = { handle };
+// Điểm nối tương thích. Sửa phần xử lý ở các tệp con, không thêm nghiệp vụ vào đây.
+module.exports = {
+  ...require("./memories/content.controller"),
+  ...require("./memories/sharing.controller"),
+  ...require("./memories/qr-code.controller"),
+};

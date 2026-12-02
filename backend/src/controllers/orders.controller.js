@@ -1,9 +1,11 @@
-const service = require('../services/orders.service');
-async function handle(req, res) {
-  const data = await service.execute({
-    operation: `${req.method} ${req.route.path}`, user: req.user,
-    params: req.params, query: req.query, body: req.body
-  });
-  res.json({ success: true, data });
-}
-module.exports = { handle };
+// Điểm nối tương thích. Sửa phần xử lý ở các tệp con, không thêm nghiệp vụ vào đây.
+module.exports = {
+  ...require("./orders/query.controller"),
+  ...require("./orders/checkout.controller"),
+  ...require("./orders/cancellation.controller"),
+  ...require("./orders/revisions.controller"),
+  ...require("./orders/pricing.controller"),
+  ...require("./orders/state.controller"),
+  ...require("./orders/snapshot.controller"),
+  ...require("./orders/confirmation-email.controller"),
+};

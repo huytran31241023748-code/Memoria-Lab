@@ -1,5 +1,9 @@
-const { notImplemented } = require('../utils/app-error');
-// Chủ module: Quang. Nghiệp vụ: tài khoản và xác thực. Xem docs/architecture/file-map.md.
-// Chỉ bật sau khi đặc tả GĐ1 và quyền sở hữu dữ liệu được thống nhất.
-async function execute() { throw notImplemented('tài khoản và xác thực'); }
-module.exports = { execute };
+// Điểm nối tương thích. Sửa phần xử lý ở các tệp con, không thêm nghiệp vụ vào đây.
+module.exports = {
+  ...require("./auth/registration.service"),
+  ...require("./auth/session.service"),
+  ...require("./auth/password-reset.service"),
+  ...require("./auth/profile.service"),
+  ...require("./auth/addresses.service"),
+  ...require("./auth/users-management.service"),
+};

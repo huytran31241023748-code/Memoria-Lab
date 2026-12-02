@@ -1,5 +1,6 @@
-const { notImplemented } = require('../utils/app-error');
-// Kim Anh: viết quy tắc theo đặc tả, sau đó gắn trước controller trong routes.
-// Hiện không cho dữ liệu vượt qua một validator chưa được triển khai.
-function validate() { throw notImplemented('kiểm tra dữ liệu sản phẩm, lựa chọn và giá'); }
-module.exports = { validate };
+// Điểm nối tương thích. Sửa phần xử lý ở các tệp con, không thêm nghiệp vụ vào đây.
+module.exports = {
+  ...require("./products/catalog.validator"),
+  ...require("./products/detail.validator"),
+  ...require("./products/management.validator"),
+};

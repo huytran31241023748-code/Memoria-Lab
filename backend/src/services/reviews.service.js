@@ -1,5 +1,6 @@
-const { notImplemented } = require('../utils/app-error');
-// Chủ module: Kim Anh. Nghiệp vụ: đánh giá sản phẩm hợp lệ. Xem docs/architecture/file-map.md.
-// Chỉ bật sau khi đặc tả GĐ1 và quyền sở hữu dữ liệu được thống nhất.
-async function execute() { throw notImplemented('đánh giá sản phẩm hợp lệ'); }
-module.exports = { execute };
+// Điểm nối tương thích. Sửa phần xử lý ở các tệp con, không thêm nghiệp vụ vào đây.
+module.exports = {
+  ...require("./reviews/read.service"),
+  ...require("./reviews/submission.service"),
+  ...require("./reviews/moderation.service"),
+};
