@@ -1,5 +1,7 @@
 # Project Instructions for AI
 
+> Cập nhật 02/12: công nghệ được nhóm xác nhận là HTML/CSS/JavaScript, Node.js/Express và SQL Server (SSMS quản trị). Phân công hiện hành ở `docs/ke-hoach/6-giai-doan.md`; bản đồ file ở `docs/architecture/file-map.md`. Nhánh theo chức năng/nội dung sửa, không theo người hoặc mã task. Mọi bàn giao phân biệt GitHub, Báo cáo và Cả hai theo `docs/ban-giao/README.md`; mã/hình trên GitHub không thay nội dung báo cáo. Những chính sách nghiệp vụ còn mở vẫn cần đầu vào từ người phụ trách. Quyền tạo PR và merge phần dựng cấu trúc đã được người dùng giao trong nhiệm vụ hiện tại.
+
 ## 1. Project context
 
 Memoria Lab là dự án website thương mại điện tử quà tặng kỷ niệm cá nhân hóa của nhóm sinh viên môn Phát triển ứng dụng thương mại điện tử.
