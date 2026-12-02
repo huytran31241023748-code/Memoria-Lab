@@ -24,6 +24,7 @@ Người nhận chỉ bắt đầu phần phụ thuộc khi đầu vào đã có
 | Tiền tố | Ví dụ | Dùng khi |
 | --- | --- | --- |
 | `feature/` | `feature/product-catalog`, `feature/studio-editor`, `feature/order-checkout` | Phát triển chức năng |
+| `refactor/` | `refactor/functional-modules` | Chia lại mã theo trách nhiệm, giữ hành vi |
 | `fix/` | `fix/order-total`, `fix/print-version` | Sửa lỗi xác định |
 | `docs/` | `docs/product-specification` | Đặc tả, hướng dẫn, tài liệu |
 | `test/` | `test/checkout-integration` | Bổ sung kiểm thử |

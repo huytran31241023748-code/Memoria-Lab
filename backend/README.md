@@ -35,3 +35,7 @@ Không tự chạy migration trên DB đang có dữ liệu; đọc hướng d�
 - [Danh mục API và trạng thái](../docs/api/README.md)
 - [Giai đoạn 1](../docs/giai-doan-1/README.md)
 - [Sáu giai đoạn](../docs/ke-hoach/6-giai-doan.md)
+
+## Chia nhỏ theo trách nhiệm
+
+Xem [bản đồ từng file](../docs/architecture/file-map.md). Điểm nối module/trang chỉ lắp các phần; xử lý nằm trong thư mục con theo chức năng. Giao diện sản phẩm/giỏ hiện có đã được tách thật; Studio/Admin và nghiệp vụ mới vẫn cần triển khai theo phân công. Mỗi đầu việc tiếp tục phân biệt GitHub, Báo cáo và Cả hai.

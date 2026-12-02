@@ -18,3 +18,20 @@ Hướng dẫn điền từng bảng/mục tại [tệp đặc tả của tám n
 | Cường | 1. Xác định điều kiện voucher: thời gian, sản phẩm/đơn áp dụng, mức giảm, giới hạn lượt và xử lý khi hủy. 2. Liệt kê từng màn hình Admin và người cung cấp chức năng. 3. Xác định Dashboard cần hiển thị chỉ số nào và lấy từ dữ liệu nào. 4. Lập danh sách template, sticker, nền, font cần chuẩn bị.<br>**Nộp:** `docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md`.<br>**Người nhận:** Yêu cầu voucher gửi Yến, Quyên; danh sách Admin gửi Yến thiết kế Figma, Kim Anh, Quang, Vũ Huy chuẩn bị màn hình; danh sách tài nguyên gửi Vanh đối chiếu. | 2.6.7; đầu vào 2.4.2 cho Quang. Viết vào tài liệu nhóm, không thay bằng link mã. | Yêu cầu voucher/Admin/Dashboard và tài nguyên:  02/12. Bảng hiện trạng và Word:  03/12. |
 
 Số mục báo cáo đầy đủ theo [bảng mục lục hiện hành](../bao-cao/phan-cong-muc-luc.csv); không dùng số mục của bảng phân công cũ.
+
+## Tệp xử lý chi tiết theo người
+
+Điểm nối ở bảng phân công phía trên vẫn dùng được. Khi lập trình/sửa, mở tệp con ở các bản đồ dưới; hạn và sản phẩm bàn giao không thay đổi.
+
+| Người | Mở bản đồ đúng phần mình | Phần phải viết báo cáo |
+| --- | --- | --- |
+| Huy | [memories](../architecture/modules/memories.md); [memory](../architecture/modules/memory.md) | 1.2; 1.4; 2.6.6; nội dung trong tài liệu nhóm |
+| Quang | [account](../architecture/modules/account.md); [admin](../architecture/modules/admin.md); [auth](../architecture/modules/auth.md) | 1.3; 2.5.1–2.5.3; 2.5.5; khung 4.2; nội dung trong tài liệu nhóm |
+| Kim Anh | [admin](../architecture/modules/admin.md); [photobooth](../architecture/modules/photobooth.md); [product-detail](../architecture/modules/product-detail.md); [products](../architecture/modules/products.md); [reviews](../architecture/modules/reviews.md) | 1.1; 2.1.1–2.1.5; 2.6.1; nội dung trong tài liệu nhóm |
+| Quyên | [cart](../architecture/modules/cart.md); [cart-ui](../architecture/modules/cart-ui.md); [checkout](../architecture/modules/checkout.md); [order-history](../architecture/modules/order-history.md); [orders](../architecture/modules/orders.md); [product-detail](../architecture/modules/product-detail.md); [shared](../architecture/modules/shared.md) | 2.5.4; 2.6.3–2.6.4; đầu vào 2.4.1; nội dung trong tài liệu nhóm |
+| Vanh | [designs](../architecture/modules/designs.md); [studio](../architecture/modules/studio.md) | 2.6.2; nội dung trong tài liệu nhóm |
+| Yến | [uploads](../architecture/modules/uploads.md) | 2.7.1–2.7.5; nội dung trong tài liệu nhóm |
+| Vũ Huy | [admin](../architecture/modules/admin.md); [payment-result](../architecture/modules/payment-result.md); [payments](../architecture/modules/payments.md); [shipping](../architecture/modules/shipping.md) | 1.5; 2.6.5; nội dung trong tài liệu nhóm |
+| Cường | [admin](../architecture/modules/admin.md); [assets](../architecture/modules/assets.md); [vouchers](../architecture/modules/vouchers.md) | 2.6.7; đầu vào 2.4.2 cho Quang; nội dung trong tài liệu nhóm |
+
+Đây là cấu trúc phân công và nơi làm, không đổi trạng thái thành viên sang hoàn thành. `not_implemented` phải được lập trình, kiểm tra và cập nhật báo cáo theo mốc.

@@ -79,3 +79,7 @@ Ghi link tới đúng mục đã viết khi bàn giao. Các ảnh/bảng kỹ th
 | Chưa bàn giao | | | | |
 
 Phần Figma/sitemap: GitHub giữ link và phiên bản; báo cáo viết 2.5.4/3.1 theo đúng người và giai đoạn trong bảng mục lục. Hạn bản thiết kế không tự biến thành hạn hoàn thiện toàn bộ Chương 3.
+
+## Nơi lập trình sau khi bàn giao đặc tả
+
+Đọc [bản đồ file mới](../architecture/file-map.md). Các điểm nối đã ghi vẫn giữ; xử lý đặt ở tệp con theo trách nhiệm. Người nhận đặc tả không tự đổi cấu trúc dữ liệu/API khi tách file. Hạn và mục báo cáo giữ theo phân công.

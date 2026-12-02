@@ -18,3 +18,20 @@
 Số mục báo cáo đầy đủ theo [bảng mục lục hiện hành](../bao-cao/phan-cong-muc-luc.csv); không dùng số mục của bảng phân công cũ.
 
 Các tệp nghiệp vụ chuyên biệt (tiền/trạng thái đơn, xuất/phiên bản thiết kế, VNPay/COD, fee, voucher, Dashboard, email) đã có tên và người giữ tại [bản đồ file](../architecture/file-map.md); thực hiện tại đúng tệp để không dồn toàn bộ vào controller.
+
+## Tệp xử lý chi tiết theo người
+
+Điểm nối ở bảng phân công phía trên vẫn dùng được. Khi lập trình/sửa, mở tệp con ở các bản đồ dưới; hạn và sản phẩm bàn giao không thay đổi.
+
+| Người | Mở bản đồ đúng phần mình | Phần phải viết báo cáo |
+| --- | --- | --- |
+| Huy | [memories](../architecture/modules/memories.md); [memory](../architecture/modules/memory.md) | Cập nhật QR/triển khai và bằng chứng sửa; nội dung trong tài liệu nhóm |
+| Quang | [account](../architecture/modules/account.md); [admin](../architecture/modules/admin.md); [auth](../architecture/modules/auth.md) | Cập nhật test tài khoản, lỗi/retest và độ phủ yêu cầu; nội dung trong tài liệu nhóm |
+| Kim Anh | [admin](../architecture/modules/admin.md); [photobooth](../architecture/modules/photobooth.md); [product-detail](../architecture/modules/product-detail.md); [products](../architecture/modules/products.md); [reviews](../architecture/modules/reviews.md) | Cập nhật test sản phẩm/camera/tài nguyên; nội dung trong tài liệu nhóm |
+| Quyên | [cart](../architecture/modules/cart.md); [cart-ui](../architecture/modules/cart-ui.md); [checkout](../architecture/modules/checkout.md); [order-history](../architecture/modules/order-history.md); [orders](../architecture/modules/orders.md); [product-detail](../architecture/modules/product-detail.md); [shared](../architecture/modules/shared.md) | Cập nhật test giỏ/đơn; 4.5.2–4.5.3; nội dung trong tài liệu nhóm |
+| Vanh | [designs](../architecture/modules/designs.md); [studio](../architecture/modules/studio.md) | Cập nhật 4.3.4/4.5.4 và PNG/QR thử; nội dung trong tài liệu nhóm |
+| Yến | [uploads](../architecture/modules/uploads.md) | Cập nhật 4.5.1/4.5.6–4.5.7 và biện pháp bảo mật; nội dung trong tài liệu nhóm |
+| Vũ Huy | [admin](../architecture/modules/admin.md); [payment-result](../architecture/modules/payment-result.md); [payments](../architecture/modules/payments.md); [shipping](../architecture/modules/shipping.md) | Cập nhật 4.3.7–4.3.8 và bảng đối soát; nội dung trong tài liệu nhóm |
+| Cường | [admin](../architecture/modules/admin.md); [assets](../architecture/modules/assets.md); [vouchers](../architecture/modules/vouchers.md) | Cập nhật 4.3.9 và hướng dẫn Admin; nội dung trong tài liệu nhóm |
+
+Đây là cấu trúc phân công và nơi làm, không đổi trạng thái thành viên sang hoàn thành. `not_implemented` phải được lập trình, kiểm tra và cập nhật báo cáo theo mốc.

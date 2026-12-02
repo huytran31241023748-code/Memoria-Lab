@@ -18,3 +18,20 @@
 Số mục báo cáo đầy đủ theo [bảng mục lục hiện hành](../bao-cao/phan-cong-muc-luc.csv); không dùng số mục của bảng phân công cũ.
 
 Các tệp nghiệp vụ chuyên biệt (tiền/trạng thái đơn, xuất/phiên bản thiết kế, VNPay/COD, fee, voucher, Dashboard, email) đã có tên và người giữ tại [bản đồ file](../architecture/file-map.md); thực hiện tại đúng tệp để không dồn toàn bộ vào controller.
+
+## Tệp xử lý chi tiết theo người
+
+Điểm nối ở bảng phân công phía trên vẫn dùng được. Khi lập trình/sửa, mở tệp con ở các bản đồ dưới; hạn và sản phẩm bàn giao không thay đổi.
+
+| Người | Mở bản đồ đúng phần mình | Phần phải viết báo cáo |
+| --- | --- | --- |
+| Huy | [memories](../architecture/modules/memories.md); [memory](../architecture/modules/memory.md) | 2.4.4; bản đầu 3.7.3 và 3.11; nội dung trong tài liệu nhóm |
+| Quang | [account](../architecture/modules/account.md); [admin](../architecture/modules/admin.md); [auth](../architecture/modules/auth.md) | Bản đầu 3.6; cập nhật 4.2; nội dung trong tài liệu nhóm |
+| Kim Anh | [admin](../architecture/modules/admin.md); [photobooth](../architecture/modules/photobooth.md); [product-detail](../architecture/modules/product-detail.md); [products](../architecture/modules/products.md); [reviews](../architecture/modules/reviews.md) | Bản đầu 3.4–3.5 và 3.7.1; nội dung trong tài liệu nhóm |
+| Quyên | [cart](../architecture/modules/cart.md); [cart-ui](../architecture/modules/cart-ui.md); [checkout](../architecture/modules/checkout.md); [order-history](../architecture/modules/order-history.md); [orders](../architecture/modules/orders.md); [product-detail](../architecture/modules/product-detail.md); [shared](../architecture/modules/shared.md) | Bản đầu 3.7.4, 3.8, 3.9.5; Figma phần được giao; nội dung trong tài liệu nhóm |
+| Vanh | [designs](../architecture/modules/designs.md); [studio](../architecture/modules/studio.md) | Bản đầu 3.7.2; Figma 3.1.5; nội dung trong tài liệu nhóm |
+| Yến | [uploads](../architecture/modules/uploads.md) | Bản đầu 3.2–3.3; phần Figma được giao; nội dung trong tài liệu nhóm |
+| Vũ Huy | [admin](../architecture/modules/admin.md); [payment-result](../architecture/modules/payment-result.md); [payments](../architecture/modules/payments.md); [shipping](../architecture/modules/shipping.md) | Bản đầu 3.9.1–3.9.3 và 3.9.6; nội dung trong tài liệu nhóm |
+| Cường | [admin](../architecture/modules/admin.md); [assets](../architecture/modules/assets.md); [vouchers](../architecture/modules/vouchers.md) | Bản đầu 3.9.4 và 3.10; nội dung trong tài liệu nhóm |
+
+Đây là cấu trúc phân công và nơi làm, không đổi trạng thái thành viên sang hoàn thành. `not_implemented` phải được lập trình, kiểm tra và cập nhật báo cáo theo mốc.

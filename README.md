@@ -53,3 +53,7 @@ Viết mã hoặc đưa hình lên GitHub chưa hoàn thành nghĩa vụ viết 
 
 [Quy ước](docs/QUY_UOC_DU_AN.md) · [Cộng tác](CONTRIBUTING.md) · [Phân công](PROJECT_PLAN.md) ·
 [Yêu cầu](REQUIREMENTS.md) · [Nhật ký AI](AI_USAGE_LOG.md) · [Nhật ký tích hợp](INTEGRATION_LOG.md)
+
+## Chia nhỏ theo trách nhiệm
+
+Xem [bản đồ từng file](docs/architecture/file-map.md). Điểm nối module/trang chỉ lắp các phần; xử lý nằm trong thư mục con theo chức năng. Giao diện sản phẩm/giỏ hiện có đã được tách thật; Studio/Admin và nghiệp vụ mới vẫn cần triển khai theo phân công. Mỗi đầu việc tiếp tục phân biệt GitHub, Báo cáo và Cả hai.

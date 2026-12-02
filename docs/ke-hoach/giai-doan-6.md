@@ -18,3 +18,20 @@
 Số mục báo cáo đầy đủ theo [bảng mục lục hiện hành](../bao-cao/phan-cong-muc-luc.csv); không dùng số mục của bảng phân công cũ.
 
 Các tệp nghiệp vụ chuyên biệt (tiền/trạng thái đơn, xuất/phiên bản thiết kế, VNPay/COD, fee, voucher, Dashboard, email) đã có tên và người giữ tại [bản đồ file](../architecture/file-map.md); thực hiện tại đúng tệp để không dồn toàn bộ vào controller.
+
+## Tệp xử lý chi tiết theo người
+
+Điểm nối ở bảng phân công phía trên vẫn dùng được. Khi lập trình/sửa, mở tệp con ở các bản đồ dưới; hạn và sản phẩm bàn giao không thay đổi.
+
+| Người | Mở bản đồ đúng phần mình | Phần phải viết báo cáo |
+| --- | --- | --- |
+| Huy | [memories](../architecture/modules/memories.md); [memory](../architecture/modules/memory.md) | Bằng chứng 3.11/4.3.5; viết 5.1 sau nhận đủ nghiệm thu; nội dung trong tài liệu nhóm |
+| Quang | [account](../architecture/modules/account.md); [admin](../architecture/modules/admin.md); [auth](../architecture/modules/auth.md) | Bằng chứng quyền/tích hợp; tổng hợp 4.1.8/4.4/4.6 và 5.2 sau đầu vào cuối; nội dung trong tài liệu nhóm |
+| Kim Anh | [admin](../architecture/modules/admin.md); [photobooth](../architecture/modules/photobooth.md); [product-detail](../architecture/modules/product-detail.md); [products](../architecture/modules/products.md); [reviews](../architecture/modules/reviews.md) | Bằng chứng 4.3.1–4.3.2/4.5.5 và camera gửi Vanh; nội dung trong tài liệu nhóm |
+| Quyên | [cart](../architecture/modules/cart.md); [cart-ui](../architecture/modules/cart-ui.md); [checkout](../architecture/modules/checkout.md); [order-history](../architecture/modules/order-history.md); [orders](../architecture/modules/orders.md); [product-detail](../architecture/modules/product-detail.md); [shared](../architecture/modules/shared.md) | Bằng chứng 4.3.6/4.5.2–4.5.3 và email gửi Vũ Huy; nội dung trong tài liệu nhóm |
+| Vanh | [designs](../architecture/modules/designs.md); [studio](../architecture/modules/studio.md) | Bằng chứng 4.3.4/4.5.4; đối chiếu Figma sáng tạo; nội dung trong tài liệu nhóm |
+| Yến | [uploads](../architecture/modules/uploads.md) | Bằng chứng 4.5.1/4.5.6–4.5.7 và bảo mật; nội dung trong tài liệu nhóm |
+| Vũ Huy | [admin](../architecture/modules/admin.md); [payment-result](../architecture/modules/payment-result.md); [payments](../architecture/modules/payments.md); [shipping](../architecture/modules/shipping.md) | Bằng chứng 4.3.7–4.3.8 và đối soát; nội dung trong tài liệu nhóm |
+| Cường | [admin](../architecture/modules/admin.md); [assets](../architecture/modules/assets.md); [vouchers](../architecture/modules/vouchers.md) | Bằng chứng 4.3.9; viết 5.3 sau nhận đủ kết quả; nội dung trong tài liệu nhóm |
+
+Đây là cấu trúc phân công và nơi làm, không đổi trạng thái thành viên sang hoàn thành. `not_implemented` phải được lập trình, kiểm tra và cập nhật báo cáo theo mốc.
