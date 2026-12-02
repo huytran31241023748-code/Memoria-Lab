@@ -1,0 +1,13 @@
+const { Router } = require('express');
+const controller = require('../controllers/auth.controller');
+const { requireAuth } = require('../middlewares/auth.middleware');
+const router = Router();
+router.post('/register', controller.handle);
+router.post('/login', controller.handle);
+router.post('/logout', requireAuth, controller.handle);
+router.post('/password-reset', controller.handle);
+router.get('/me', requireAuth, controller.handle);
+router.patch('/me', requireAuth, controller.handle);
+router.get('/addresses', requireAuth, controller.handle);
+router.post('/addresses', requireAuth, controller.handle);
+module.exports = router;

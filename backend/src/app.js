@@ -1,0 +1,36 @@
+const express = require('express');
+const fs = require('node:fs');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const routes = require('./routes');
+const { AppError } = require('./utils/app-error');
+const { errorMiddleware } = require('./middlewares/error.middleware');
+const projectRoot = path.resolve(__dirname, '../..');
+function createApp(options = {}) {
+  const app = express();
+  app.disable('x-powered-by');
+  if (options.probeDatabase) app.locals.probeDatabase = options.probeDatabase;
+  app.use((req, res, next) => {
+    req.requestId = randomUUID();
+    res.set('X-Content-Type-Options', 'nosniff');
+    next();
+  });
+  app.use(express.json());
+  app.use('/api', routes);
+  app.use('/api', (req, res, next) => next(new AppError(404, 'API_NOT_FOUND', 'Không tìm thấy chức năng được yêu cầu.')));
+  // Không express.static(projectRoot): thư mục gốc chứa tài liệu và cấu hình riêng.
+  for (const folder of ['css', 'js', 'images', 'assets']) {
+    if (fs.existsSync(path.join(projectRoot, folder))) {
+      app.use('/' + folder, express.static(path.join(projectRoot, folder), { dotfiles: 'deny', index: false }));
+    }
+  }
+  const pages = fs.readdirSync(projectRoot).filter(file => file.endsWith('.html'));
+  app.get('/', (req, res) => res.sendFile(path.join(projectRoot, 'index.html')));
+  for (const file of [...pages, 'favicon.ico']) {
+    app.get('/' + file, (req, res) => res.sendFile(path.join(projectRoot, file)));
+  }
+  app.use((req, res, next) => next(new AppError(404, 'NOT_FOUND', 'Không tìm thấy trang được yêu cầu.')));
+  app.use(errorMiddleware);
+  return app;
+}
+module.exports = { createApp };

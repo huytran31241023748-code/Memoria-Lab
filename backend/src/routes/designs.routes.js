@@ -1,0 +1,10 @@
+const { Router } = require('express');
+const controller = require('../controllers/designs.controller');
+const { requireAuth } = require('../middlewares/auth.middleware');
+const router = Router();
+router.post('/', requireAuth, controller.handle);
+router.get('/:designId', requireAuth, controller.handle);
+router.put('/:designId', requireAuth, controller.handle);
+router.post('/:designId/versions', requireAuth, controller.handle);
+router.post('/:designId/export', requireAuth, controller.handle);
+module.exports = router;
