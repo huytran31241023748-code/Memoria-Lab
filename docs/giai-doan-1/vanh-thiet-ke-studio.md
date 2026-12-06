@@ -12,26 +12,26 @@ Bảng thiết kế/phiên bản: sản phẩm, mẫu, khổ, ảnh nguồn, v�
 
 **Kết quả cần điền:**
 
-#### 1.1. Bảng đặc tả thiết kế và phiên bản (sản phẩm, mẫu, khổ, ảnh nguồn, vị trí/cắt/xoay, chữ/font/màu, sticker/nền/lớp/vùng khóa/QR, preview và file xuất)
+#### 1.1. Bảng đặc tả thiết kế và phiên bản
 
-| STT | Thành phần | Tên trường | Ý nghĩa chi tiết của trường | Kiểu dự kiến | Bắt buộc | Quy tắc kiểm tra dữ liệu | Ví dụ minh họa |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Định danh thiết kế** | `design_id` | Khóa chính định danh thiết kế | `INT` | Có | Tự tăng, duy nhất | `101` |
-| 2 | **Phiên bản** | `version_id` | Khóa chính định danh từng phiên bản | `INT` | Có | Tự tăng, duy nhất; không ghi đè bản đã đặt đơn | `501` |
-| 3 | **Phiên bản** | `version_no` | Số thứ tự phiên bản (`1, 2, 3...`) | `INT` | Có | Nguyên dương `>= 1`, duy nhất theo `(design_id, version_no)` | `1` |
-| 4 | **Sản phẩm** | `product_id` | Mã sản phẩm áp dụng (1–8) | `INT` | Có | Số nguyên `1..8`, khớp bảng `products` | `7` |
-| 5 | **Mẫu** | `template_id` | Mã mẫu khung thiết kế được chọn | `VARCHAR(50)` | Có | Khớp mã mẫu hợp lệ thuộc `product_id` | `"tpl_qr_01"` |
-| 6 | **Khổ** | `physical_size` | Quy cách khổ vật lý của sản phẩm | `VARCHAR(30)` | Có | Khớp quy cách sản phẩm (`5x15cm`, `10x15cm`, `13x18cm`, `A5`) | `"13x18cm"` |
-| 7 | **Ảnh nguồn** | `source_images` | Danh sách ảnh gốc khách chụp/tải lên | `JSON` | Có | Mảng object `{slot_index, file_path, filter}`; đủ số ô của SP | `[{"slot_index":1,"file_path":"/uploads/src/u12_01.jpg","filter":"warm"}]` |
-| 8 | **Vị trí / Cắt / Xoay** | `image_transforms` | Tọa độ, kích thước, vùng cắt và góc xoay từng ảnh | `JSON` | Có | `x, y` trong vùng làm việc; `width, height > 0`; `crop: {x,y,w,h}` nằm trong ảnh gốc; `rotation` `-360..360` | `{"slot_index":1,"x":100,"y":120,"width":1360,"height":1580,"crop":{"x":0,"y":20,"w":800,"h":600},"rotation":0}` |
-| 9 | **Chữ / Font / Màu** | `text_layers` | Nội dung chữ, phông chữ, cỡ chữ, màu sắc và vị trí | `JSON` | Không | `content` UTF-8 (`1..300` ký tự); `font_family` thuộc bộ font hỗ trợ tiếng Việt; `color` mã Hex `#XXXXXX` | `[{"id":"txt_1","content":"Kỷ niệm Đà Lạt","font_family":"Playfair Display","font_size":44,"color":"#392F32","x":100,"y":1820,"rotation":0}]` |
-| 10 | **Sticker** | `sticker_layers` | Mã sticker, vị trí, kích thước và góc xoay | `JSON` | Không | `asset_id` khớp danh mục sticker; `width, height >= 20px`; `rotation` `-360..360` | `[{"id":"stk_1","asset_id":"stk_heart_01","x":450,"y":1580,"width":80,"height":80,"rotation":-10}]` |
-| 11 | **Nền** | `background` | Loại nền (màu đơn hoặc ảnh nền) và giá trị nền | `JSON` | Có | `type` thuộc `color|image`; `value` là mã Hex hoặc đường dẫn tài nguyên hợp lệ | `{"type":"color","value":"#F7EEE8"}` |
-| 12 | **Lớp (Layer)** | `z_index` | Thứ tự xếp chồng của từng đối tượng trong cấu hình | `INT` | Có | Số nguyên `>= 0`; nền ở lớp `0`, ảnh/chữ/sticker `>= 1`, vùng khóa/QR ở lớp cao nhất | `3` |
-| 13 | **Vùng khóa** | `locked_zones` | Danh sách vùng an toàn hoặc đối tượng bị khóa sửa/xóa | `JSON` | Có | Cờ `locked: true`; chặn thao tác xóa, thu nhỏ dưới ngưỡng hoặc kéo lớp khác đè lên | `[{"id":"safe_margin","x":48,"y":48,"locked":true}]` |
-| 14 | **QR (chỉ SP 7)** | `qr_zone` | Cờ kích hoạt và tọa độ khung chứa mã QR | `JSON` | Không | Chỉ bật khi `product_id = 7`; `width, height >= 130px`, `locked: true`; SP khác để `NULL` | `{"enabled":true,"x":1330,"y":1930,"width":150,"height":150,"locked":true}` |
-| 15 | **Preview** | `preview_url` | Đường dẫn ảnh xem trước hiển thị trên web | `VARCHAR(255)` | Có | Định dạng `.png` hoặc `.webp` | `"/uploads/previews/d101_v1.png"` |
-| 16 | **File xuất** | `print_file_url` | Đường dẫn file PNG độ phân giải gốc dùng để in | `VARCHAR(255)` | Không | Định dạng `.png`, tỉ lệ 1:1 theo `physical_size`; bắt buộc có trước khi thêm giỏ hàng | `"/uploads/prints/d101_v1_print.png"` |
+| Thành phần | Tên trường | Ý nghĩa chi tiết của trường | Kiểu | Bắt buộc | Quy tắc kiểm tra dữ liệu | Ví dụ minh họa |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1. Định danh** | `design_id` | Khóa chính định danh thiết kế | `INT` | Có | Tự tăng, duy nhất | `101` |
+| **2. Phiên bản** | `version_id` | Khóa chính định danh từng phiên bản | `INT` | Có | Tự tăng, duy nhất; không ghi đè bản đã đặt đơn | `501` |
+| **3. Phiên bản** | `version_no` | Số thứ tự phiên bản (`1, 2, 3...`) | `INT` | Có | Nguyên dương `>= 1`, duy nhất theo `(design_id, version_no)` | `1` |
+| **4. Sản phẩm** | `product_id` | Mã sản phẩm áp dụng (1–8) | `INT` | Có | Số nguyên `1..8`, khớp bảng `products` | `7` |
+| **5. Mẫu** | `template_id` | Mã mẫu khung thiết kế được chọn | `VARCHAR(50)` | Có | Khớp mã mẫu hợp lệ thuộc `product_id` | `"tpl_qr_01"` |
+| **6. Khổ** | `physical_size` | Quy cách khổ vật lý của sản phẩm | `VARCHAR(30)` | Có | Khớp quy cách sản phẩm (`5x15cm`, `13x18cm`, `A5`...) | `"13x18cm"` |
+| **7. Ảnh nguồn** | `source_images` | Danh sách ảnh gốc khách chụp/tải lên | `JSON` | Có | Mảng `{slot_index, file_path, filter}`; đủ số ô của SP | `[{"slot_index":1,`<br>`"file_path":"/src/u1.jpg",`<br>`"filter":"warm"}]` |
+| **8. Vị trí / Cắt / Xoay** | `image_transforms` | Tọa độ, kích thước, vùng cắt và góc xoay từng ảnh | `JSON` | Có | `x, y` trong vùng làm việc; `width, height > 0`; `crop` trong ảnh gốc; `rotation` `-360..360` | `{"slot":1,"x":100,"y":120,`<br>`"w":1360,"h":1580,`<br>`"crop":{"x":0,"y":20,"w":800,"h":600},`<br>`"rotation":0}` |
+| **9. Chữ / Font / Màu** | `text_layers` | Nội dung chữ, phông chữ, cỡ chữ, màu sắc và vị trí | `JSON` | Không | `content` UTF-8 (`1..300` ký tự); `font_family` hỗ trợ tiếng Việt; `color` mã Hex | `[{"content":"Kỷ niệm ĐL",`<br>`"font_family":"Playfair Display",`<br>`"font_size":44,"color":"#392F32",`<br>`"x":100,"y":1820,"rotation":0}]` |
+| **10. Sticker** | `sticker_layers` | Mã sticker, vị trí, kích thước và góc xoay | `JSON` | Không | `asset_id` khớp danh mục; `width, height >= 20px`; `rotation` `-360..360` | `[{"asset_id":"stk_heart_01",`<br>`"x":450,"y":1580,"w":80,`<br>`"h":80,"rotation":-10}]` |
+| **11. Nền** | `background` | Loại nền (màu đơn hoặc ảnh nền) và giá trị nền | `JSON` | Có | `type` thuộc `color|image`; `value` là mã Hex hoặc đường dẫn hợp lệ | `{"type":"color",`<br>`"value":"#F7EEE8"}` |
+| **12. Lớp (Layer)** | `z_index` | Thứ tự xếp chồng của từng đối tượng | `INT` | Có | Số nguyên `>= 0`; nền ở lớp `0`, ảnh/chữ/sticker `>= 1`, vùng khóa/QR ở lớp cao nhất | `3` |
+| **13. Vùng khóa** | `locked_zones` | Danh sách vùng an toàn hoặc đối tượng bị khóa sửa/xóa | `JSON` | Có | Cờ `locked: true`; chặn xóa, thu nhỏ dưới ngưỡng hoặc kéo lớp khác đè lên | `[{"id":"safe_margin",`<br>`"x":48,"y":48,"locked":true}]` |
+| **14. QR (chỉ SP 7)** | `qr_zone` | Cờ kích hoạt và tọa độ khung chứa mã QR | `JSON` | Không | Chỉ bật khi `product_id = 7`; `width, height >= 130px`, `locked: true`; SP khác để `NULL` | `{"enabled":true,"x":1330,`<br>`"y":1930,"w":150,"h":150,`<br>`"locked":true}` |
+| **15. Preview** | `preview_url` | Đường dẫn ảnh xem trước hiển thị trên web | `VARCHAR(255)` | Có | Định dạng `.png` hoặc `.webp` | `"/uploads/previews/`<br>`d101_v1.png"` |
+| **16. File xuất** | `print_file_url` | Đường dẫn file PNG độ phân giải gốc dùng để in | `VARCHAR(255)` | Không | Định dạng `.png`, tỉ lệ 1:1 theo `physical_size`; bắt buộc có trước khi thêm giỏ | `"/uploads/prints/`<br>`d101_v1_print.png"` |
 
 #### 1.2. Phân biệt cấu hình chỉnh sửa, ảnh xem trước và PNG in
 
