@@ -19,33 +19,33 @@ Bảng thiết kế/phiên bản: sản phẩm, mẫu, khổ, ảnh nguồn, v�
 
 #### 1.2. Bảng đặc tả Bảng `designs` (Thông tin định danh thiết kế)
 
-| Tên trường | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Quy tắc kiểm tra | Ví dụ |
+| Tên trường | Ý nghĩa chi tiết của trường | Kiểu | Bắt buộc | Quy tắc kiểm tra dữ liệu | Ví dụ minh họa |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `design_id` | Khóa chính định danh thiết kế | `INT` | Có | Tự tăng, duy nhất | `101` |
-| `user_id` | Chủ sở hữu thiết kế (khách hàng đã đăng nhập) | `INT` | Không | Khóa ngoại trỏ tới `users.user_id`; `NULL` nếu khách chưa đăng nhập | `12` |
-| `guest_token` | Mã phiên tạm của khách chưa đăng nhập | `VARCHAR(64)` | Không | Bắt buộc có khi `user_id` là `NULL`; gán về `user_id` ngay khi đăng nhập | `"gst_8a9b7c6d5e"` |
-| `product_id` | Mã sản phẩm áp dụng (1–8) | `INT` | Có | Giá trị nguyên từ `1` đến `8`, khớp bảng `products` | `7` |
-| `template_id` | Mã mẫu khung thiết kế được chọn | `VARCHAR(50)` | Có | Khớp mã mẫu hợp lệ thuộc `product_id` tương ứng | `"tpl_frame_qr_01"` |
-| `physical_size` | Quy cách khổ vật lý của sản phẩm | `VARCHAR(30)` | Có | Lấy theo quy cách sản phẩm (`5x15cm`, `10x15cm`, `13x18cm`, `A5`) | `"13x18cm"` |
-| `current_version_no` | Số hiệu phiên bản mới nhất của thiết kế | `INT` | Có | Nguyên dương `>= 1`, tăng `+1` khi khách gửi bản chỉnh sửa mới | `1` |
-| `status` | Trạng thái xử lý hiện tại của thiết kế | `VARCHAR(30)` | Có | Enum: `draft`, `ready_for_cart`, `pending_review`, `needs_revision`, `approved` | `"ready_for_cart"` |
-| `qr_enabled` | Cờ kích hoạt tính năng trang kỷ niệm QR | `BIT` | Có | Chỉ nhận `1` (`true`) khi `product_id = 7`; các sản phẩm khác bắt buộc `0` | `1` |
-| `created_at` | Thời điểm tạo thiết kế | `DATETIME` | Có | Theo giờ hệ thống | `"2026-12-02 15:00:00"` |
-| `updated_at` | Thời điểm cập nhật gần nhất | `DATETIME` | Có | Lớn hơn hoặc bằng `created_at` | `"2026-12-02 15:20:00"` |
+| `user_id` | Chủ sở hữu thiết kế (khách đã đăng nhập) | `INT` | Không | Khóa ngoại `users.user_id`; `NULL` nếu chưa đăng nhập | `12` |
+| `guest_token` | Mã phiên tạm của khách vãng lai | `VARCHAR(64)` | Không | Bắt buộc nếu `user_id` là `NULL`; gộp vào `user_id` khi đăng nhập | `"gst_8a9b7c"` |
+| `product_id` | Mã sản phẩm áp dụng (từ 1 đến 8) | `INT` | Có | Số nguyên `1..8`, khớp bảng `products` | `7` |
+| `template_id` | Mã mẫu khung thiết kế được chọn | `VARCHAR(50)` | Có | Khớp mã mẫu hợp lệ thuộc `product_id` tương ứng | `"tpl_qr_01"` |
+| `physical_size` | Quy cách khổ vật lý của sản phẩm | `VARCHAR(30)` | Có | Theo quy cách sản phẩm (`5x15cm`, `13x18cm`, `A5`...) | `"13x18cm"` |
+| `current_version_no` | Số hiệu phiên bản mới nhất | `INT` | Có | Nguyên dương `>= 1`, tăng `+1` khi gửi bản sửa mới | `1` |
+| `status` | Trạng thái xử lý hiện tại của thiết kế | `VARCHAR(30)` | Có | `draft`, `ready_for_cart`, `pending_review`, `needs_revision`, `approved` | `"draft"` |
+| `qr_enabled` | Cờ kích hoạt trang kỷ niệm QR | `BIT` | Có | Chỉ bật `1` khi `product_id = 7`; sản phẩm khác ép `0` | `1` |
+| `created_at` | Thời điểm tạo thiết kế | `DATETIME` | Có | Tự động ghi nhận theo giờ hệ thống | `"2026-12-02 15:00"` |
+| `updated_at` | Thời điểm cập nhật gần nhất | `DATETIME` | Có | Lớn hơn hoặc bằng `created_at` | `"2026-12-02 15:20"` |
 
 #### 1.3. Bảng đặc tả Bảng `design_versions` (Lưu từng phiên bản và dữ liệu chi tiết)
 
-| Tên trường | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Quy tắc kiểm tra | Ví dụ |
+| Tên trường | Ý nghĩa chi tiết của trường | Kiểu | Bắt buộc | Quy tắc kiểm tra dữ liệu | Ví dụ minh họa |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `version_id` | Khóa chính định danh phiên bản thiết kế | `INT` | Có | Tự tăng, duy nhất | `501` |
-| `design_id` | Khóa ngoại liên kết tới thiết kế gốc | `INT` | Có | Trỏ tới `designs.design_id`; không ghi đè phiên bản đã gắn vào đơn hàng | `101` |
-| `version_no` | Số thứ tự phiên bản (`1, 2, 3...`) | `INT` | Có | Nguyên dương `>= 1`, duy nhất theo cặp `(design_id, version_no)` | `1` |
-| `source_images_json` | Danh sách ảnh gốc khách đã chụp hoặc tải lên | `NVARCHAR(MAX)` | Có | Chuỗi JSON hợp lệ gồm `slot_index`, `file_path`, `filter`; đủ số ô tối thiểu | `[{"slot_index":1,"file_path":"/uploads/src/u12_01.jpg","filter":"warm"}]` |
-| `canvas_config_json` | Cấu hình chi tiết các lớp thiết kế để mở lại sửa | `NVARCHAR(MAX)` | Có | Chuỗi JSON hợp lệ theo cấu trúc mục 1.4 | `{"width":1560,"height":2160,"background":{...},"layers":[...]}` |
-| `preview_url` | Đường dẫn ảnh xem trước hiển thị trên web | `VARCHAR(255)` | Có | Định dạng `.png` hoặc `.webp` | `"/uploads/previews/d101_v1.png"` |
-| `print_file_url` | Đường dẫn file PNG độ phân giải gốc dùng để in | `VARCHAR(255)` | Không | Bắt buộc có trước khi chuyển trạng thái sang `ready_for_cart` | `"/uploads/prints/d101_v1_print.png"` |
-| `admin_feedback` | Lý do yêu cầu chỉnh sửa từ Admin | `NVARCHAR(500)` | Không | Bắt buộc nhập khi Admin chuyển trạng thái sang `needs_revision` | `"Ảnh bị lệch khỏi vùng an toàn bên phải, vui lòng căn chỉnh lại."` |
-| `created_at` | Thời điểm lưu phiên bản | `DATETIME` | Có | Tự động ghi nhận khi lưu | `"2026-12-02 15:20:00"` |
+| `version_id` | Khóa chính định danh phiên bản | `INT` | Có | Tự tăng, duy nhất | `501` |
+| `design_id` | Khóa ngoại liên kết thiết kế gốc | `INT` | Có | Trỏ tới `designs.design_id`; không ghi đè bản đã đặt đơn | `101` |
+| `version_no` | Số thứ tự phiên bản (`1, 2, 3...`) | `INT` | Có | Nguyên dương `>= 1`, duy nhất theo `(design_id, version_no)` | `1` |
+| `source_images_json` | Danh sách ảnh gốc khách chụp/tải lên | `NVARCHAR(MAX)` | Có | Mảng JSON gồm `slot_index`, `file_path`, `filter`; đủ số ô | `[{"slot":1,"url":"/src/1.jpg"}]` |
+| `canvas_config_json` | Cấu hình các lớp thiết kế để mở lại sửa | `NVARCHAR(MAX)` | Có | Chuỗi JSON hợp lệ theo cấu trúc mục 1.4 | `{"width":1560,"layers":[...]}` |
+| `preview_url` | Đường dẫn ảnh xem trước trên web | `VARCHAR(255)` | Có | Định dạng `.png` hoặc `.webp` | `"/previews/d101_v1.png"` |
+| `print_file_url` | Đường dẫn file PNG độ phân giải gốc để in | `VARCHAR(255)` | Không | Bắt buộc có trước khi chuyển sang `ready_for_cart` | `"/prints/d101_v1.png"` |
+| `admin_feedback` | Lý do yêu cầu chỉnh sửa từ Admin | `NVARCHAR(500)` | Không | Bắt buộc nhập khi Admin chuyển sang `needs_revision` | `"Lệch vùng an toàn phải"` |
+| `created_at` | Thời điểm lưu phiên bản | `DATETIME` | Có | Tự động ghi nhận khi lưu | `"2026-12-02 15:20"` |
 
 #### 1.4. Cấu trúc thuộc tính bên trong `canvas_config_json`
 Toàn bộ đối tượng trên vùng làm việc được lưu theo hệ tọa độ chuẩn của sản phẩm để đảm bảo mở lại sửa hoặc xuất PNG đều khớp vị trí:
