@@ -41,6 +41,11 @@ Bảng thiết kế/phiên bản: sản phẩm, mẫu, khổ, ảnh nguồn, v�
 | **Khả năng chỉnh sửa** | Mở lại được trên Studio để tiếp tục sửa hoặc nhân bản sang `version_no` mới mà không làm hỏng bản cũ. | Không mở lại để chỉnh sửa từng lớp được. | Không dùng để chỉnh sửa lại trên Studio. |
 | **Thành phần hiển thị** | Lưu riêng từng lớp đối tượng, tọa độ và thuộc tính khóa. | Gộp phẳng toàn bộ lớp thành 1 ảnh duy nhất để tải nhanh. | Gộp phẳng toàn bộ lớp nội dung, **loại bỏ** đường viền hướng dẫn/khung lưới giao diện và gắn mã QR thật (với SP 7). |
 | **Mục đích sử dụng** | Lưu trữ trạng thái thiết kế trong CSDL (`design_versions`) phục vụ hoàn tác, sửa lỗi và tạo phiên bản mới. | Hiển thị hình thu nhỏ trong giỏ hàng, chi tiết đơn hàng, lịch sử phiên bản và danh sách duyệt của Admin. | File sản xuất chính thức để Admin tải về in ấn sau khi thiết kế được duyệt. |
+#### 1.3. Phần còn thiếu và người xử lý
+* **Kiểu dữ liệu thực tế và độ dài chuỗi trên SQL Server (Người xử lý: Yến):** Chờ Yến đối chiếu Bảng 1.1 để chốt kiểu lưu trữ vật lý (`NVARCHAR(MAX)` cho các trường JSON, độ dài tối đa của `VARCHAR`) khi khởi tạo bảng `designs` và `design_versions` trong file `create-tables.sql`.
+* **Cơ chế khóa bản ghi phiên bản khi tạo đơn hàng (Người xử lý: Quyên):** Chờ Quyên chốt cách lưu cố định cặp `(design_id, version_id)` vào chi tiết đơn hàng (`order_items`) nhằm ngăn việc khách chỉnh sửa tiếp ở giỏ hàng làm ghi đè lên phiên bản đã đặt.
+* **Quy tắc chuyển trạng thái duyệt và phản hồi sửa lỗi (Người xử lý: Cường):** Chờ Cường thống nhất danh sách mã trạng thái duyệt của Admin (`pending_review`, `needs_revision`, `approved`) và ràng buộc nhập lý do vào `admin_feedback` để Studio hiển thị đúng cảnh báo cho khách.
+* **Thời điểm sinh và chèn ảnh mã QR thật vào `print_file_url` của Sản phẩm 7 (Người xử lý: Huy):** Chờ Huy chốt trong đặc tả QR xem mã QR chính thức được tạo và ghép vào vùng khóa `qr_zone` ngay lúc khách lưu thiết kế vào giỏ hay sau khi đơn hàng thanh toán thành công.
 ## 2. Camera và dữ liệu chuyển vào Studio
 
 **Loại: GitHub** · **DL: 02/12** · **Bàn giao: Kim Anh, Quyên**
@@ -49,8 +54,37 @@ Ghi danh sách ảnh/thứ tự/hiệu ứng cần giữ/sản phẩm-mẫu. Ghi
 
 **Kết quả cần điền:**
 
-_Chưa điền. Chủ phần việc thay dòng này bằng bảng/nội dung thực tế; ghi phần còn thiếu và người xử lý._
+#### 2.1. Bảng đặc tả danh sách ảnh, thứ tự, hiệu ứng cần giữ và sản phẩm – mẫu
 
+| Thành phần | Tên trường | Ý nghĩa chi tiết của trường | Kiểu | Bắt buộc | Quy tắc kiểm tra dữ liệu | Ví dụ minh họa |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Sản phẩm** | `product_id` | Mã sản phẩm khách đã chọn từ trang sản phẩm/camera | `INT` | Có | Số nguyên `1..8`, khớp danh mục sản phẩm | `7` |
+| **Mẫu** | `template_id` | Mã mẫu khung thiết kế đi kèm sản phẩm | `VARCHAR(50)` | Có | Khớp mã mẫu hợp lệ thuộc `product_id` | `"tpl_qr_01"` |
+| **Danh sách ảnh** | `photos[].file_id` | Mã định danh từng file ảnh sau khi chụp hoặc tải lên | `VARCHAR(64)` | Có | Chuỗi duy nhất cho từng ảnh trong phiên | `"img_01"` |
+| **Danh sách ảnh** | `photos[].file_path` | Đường dẫn file ảnh gốc đã lưu trên server | `VARCHAR(255)` | Có | Đường dẫn hợp lệ trên server; không dùng chuỗi `blob:` | `"/uploads/temp/img_01.jpg"` |
+| **Danh sách ảnh** | `photos[].width`, `height` | Kích thước gốc của ảnh tính bằng pixel | `INT` | Có | Số nguyên dương `> 0` | `width: 1200, height: 1600` |
+| **Thứ tự ảnh** | `photos[].slot_index` | Số thứ tự ô khung mà ảnh được gán vào | `INT` | Có | Số nguyên `1..N` (`N` là số ô tối đa của `template_id`), không trùng lặp | `1` |
+| **Hiệu ứng cần giữ** | `photos[].filter` | Bộ lọc màu áp dụng riêng cho từng ảnh lúc chụp/chọn | `VARCHAR(30)` | Không | Thuộc danh sách mã hiệu ứng (`none`, `bw`, `vintage`, `warm`, `cool`); mặc định `"none"` | `"warm"` |
+| **Hiệu ứng cần giữ** | `global_filter` | Bộ lọc màu chung của cả phiên chụp (nếu áp dụng đồng loạt) | `VARCHAR(30)` | Không | Thuộc danh sách mã hiệu ứng hợp lệ; ghi đè lên ảnh chưa chọn filter riêng | `"none"` |
+
+#### 2.2. Cách nhận ảnh khi người dùng từ chối quyền hoặc thiết bị không có camera
+1. **Nhận diện trạng thái camera:** Khi khởi tạo `navigator.mediaDevices.getUserMedia({ video: true })`, nếu trình duyệt trả về lỗi `NotAllowedError` (người dùng từ chối cấp quyền), `NotFoundError` (thiết bị không có webcam/camera) hoặc `NotReadableError` (camera đang bị ứng dụng khác chiếm dụng), hệ thống tự động ẩn khung xem trước trực tiếp và chuyển sang giao diện tải ảnh thủ công.
+2. **Nhận file qua bộ chọn tệp (File Input / Kéo thả):** Hiển thị nút chọn ảnh từ thiết bị (`<input type="file" accept="image/jpeg,image/png,image/webp" multiple>`) hỗ trợ chọn nhiều ảnh cùng lúc hoặc kéo thả trực tiếp vào từng ô khung.
+3. **Kiểm tra hợp lệ và gán thứ tự:**
+   * Chỉ chấp nhận định dạng `.jpg`, `.png`, `.webp` với dung lượng tối đa `10MB/ảnh`.
+   * Tự động gán `slot_index` từ `1` đến `N` theo thứ tự người dùng chọn file (cho phép bấm đổi chỗ 2 ô hoặc chọn lại từng ảnh lẻ trước khi xác nhận).
+   * Áp dụng bộ lọc màu (nếu người dùng chọn) và đóng gói dữ liệu theo đúng cấu trúc Bảng 2.1 để Studio xử lý đồng nhất như ảnh chụp từ camera.
+
+#### 2.3. Cách giữ file để không mất khi chuyển trang (thay thế `Object URL`)
+* **Lý do không dùng `Object URL` đơn thuần:** Đường dẫn tạo từ `URL.createObjectURL(file)` chỉ trỏ tới vùng nhớ tạm của tab trình duyệt hiện tại. Khi chuyển hướng từ trang chụp sang trang thiết kế (`studio.html`), tải lại trang (`F5`) hoặc mở lại từ giỏ hàng, `Object URL` tự hủy và gây lỗi không tải được ảnh.
+* **Giải pháp lưu trữ bền vững gồm 2 bước:**
+  1. **Tải file vật lý lên Server ngay khi chốt ảnh:** Trước khi chuyển trang, frontend gửi toàn bộ file ảnh gốc lên API lưu trữ tạm (`/api/uploads/temp`). Server lưu file xuống ổ đĩa tại thư mục `/uploads/temp/` và trả về `file_id` cùng đường dẫn tĩnh `file_path` cho từng ảnh.
+  2. **Lưu siêu dữ liệu (Metadata) kèm `session_id`:** Toàn bộ thông tin ở Bảng 2.1 (chứa `file_path` trên server, thứ tự `slot_index`, hiệu ứng `filter`, `product_id`, `template_id`) được lưu vào `sessionStorage` dưới khóa `memoria_transfer_{session_id}` và truyền kèm tham số `?session_id=...` trên URL khi chuyển sang `studio.html`. Khi trang Studio mở lên hoặc bị `F5`, hệ thống dùng `session_id` để đọc lại danh sách `file_path` và tải ảnh trực tiếp từ server, đảm bảo không mất file trong suốt quá trình thiết kế và đặt hàng.
+
+#### 2.4. Phần còn thiếu và người xử lý
+* **Danh sách mã `template_id` và số lượng ô ảnh tối đa (`N`) theo từng sản phẩm (Người xử lý: Kim Anh):** Cần Kim Anh chốt bảng ánh xạ giữa `product_id` (1–8), `template_id` và số ô ảnh bắt buộc để màn hình Camera/Upload kiểm tra đủ số lượng file trước khi mở nút chuyển sang Studio.
+* **Cơ chế giữ phiên tạm của khách vãng lai từ Studio sang Giỏ hàng (Người xử lý: Quyên):** Cần Quyên thống nhất cách truyền khóa `session_id` (và `guest_token`) từ trang Studio sang Giỏ hàng để đảm bảo ảnh và cấu hình đã chọn không bị đứt mạch nếu khách chưa đăng nhập.
+* **API lưu ảnh tạm `/api/uploads/temp` và lịch dọn file rác trên server (Người xử lý: Huy):** Chờ Huy mở endpoint nhận file multipart từ Camera/Upload, trả về `file_id` cùng `file_path` tĩnh, và thiết lập tác vụ xóa tự động các ảnh tạm quá 24 giờ chưa được gắn vào bảng `designs`.
 ## 3. Thông số mẫu và xuất in
 
 **Loại: GitHub** · **DL: 02/12** · **Bàn giao: Cường, Kim Anh, Yến, Huy**
@@ -59,8 +93,28 @@ Bảng khổ vật lý/kích thước làm việc/số ô/vùng an toàn/PNG. Đ
 
 **Kết quả cần điền:**
 
-_Chưa điền. Chủ phần việc thay dòng này bằng bảng/nội dung thực tế; ghi phần còn thiếu và người xử lý._
+#### 3.1. Bảng đặc tả thông số mẫu, kích thước và quy cách xuất in theo sản phẩm
 
+| Mã SP | Tên sản phẩm (dự kiến) | Khổ vật lý (`physical_size`) | Kích thước vùng làm việc (px) | Số ô ảnh (`slot_count`) | Vùng an toàn (`safe_margin`) | Quy cách file PNG xuất in (`print_file`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **SP 1** | Photostrip 4 ô dọc | `5x15cm` | `[CHƯA CHỐT]` (Tỉ lệ 1:3) | `4` | `[CHƯA CHỐT - Dự kiến 3mm mỗi cạnh]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
+| **SP 2** | Photostrip 3 ô dọc | `5x15cm` | `[CHƯA CHỐT]` (Tỉ lệ 1:3) | `3` | `[CHƯA CHỐT - Dự kiến 3mm mỗi cạnh]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
+| **SP 3** | Ảnh in lẻ Polaroid / Khổ nhỏ | `10x15cm` | `[CHƯA CHỐT]` (Tỉ lệ 2:3) | `1` | `[CHƯA CHỐT - Dự kiến 5mm mỗi cạnh]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
+| **SP 4** | Khung ảnh để bàn khổ vừa | `13x18cm` | `[CHƯA CHỐT]` (Tỉ lệ 13:18) | `1–4` (theo mẫu) | `[CHƯA CHỐT - Dự kiến 8mm viền khung]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
+| **SP 5** | Khung ảnh ghép nhiều ô | `15x21cm` (`A5`) | `[CHƯA CHỐT]` (Tỉ lệ A5) | `2–6` (theo mẫu) | `[CHƯA CHỐT - Dự kiến 8mm viền khung]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
+| **SP 6** | Bưu thiếp / Thiệp ảnh gấp | `10x15cm` | `[CHƯA CHỐT]` (Tỉ lệ 2:3) | `1–2` (theo mẫu) | `[CHƯA CHỐT - Dự kiến 5mm mỗi cạnh]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
+| **SP 7** | Khung ảnh tích hợp mã QR | `13x18cm` | `[CHƯA CHỐT]` (Tỉ lệ 13:18) | `1–4` (theo mẫu) | `[CHƯA CHỐT]` + **Vùng khóa QR** tối thiểu `2.2x2.2cm` (góc dưới) | Định dạng `.png` có chừa trống/ghép mã QR tại `qr_zone`; DPI `[CHƯA CHỐT]` |
+| **SP 8** | Combo 2 sản phẩm thiết kế riêng | Theo 2 SP thành phần trong gói combo | Tách 2 vùng làm việc độc lập tương ứng 2 SP | Tổng số ô của 2 SP thành phần | Áp dụng riêng theo khổ vật lý từng SP thành phần | Xuất **2 file `.png` độc lập** (`print_file_url_1`, `print_file_url_2`) |
+
+#### 3.2. Đặc tả cấu trúc lưu trữ và truy vết cho sản phẩm Combo (SP 8)
+Đối với sản phẩm Combo gồm 2 thành phần thiết kế độc lập trong cùng một mục chọn:
+* **Hai cấu hình thiết kế riêng biệt:** Hệ thống khởi tạo **2 bản ghi thiết kế tách rời** (`design_id_1` và `design_id_2`, mỗi bản ghi có `product_id`, `template_id`, `version_id` và `canvas_config_json` riêng) được gom nhóm chung dưới một mã liên kết `combo_group_id` (để Quyên hiển thị gộp 1 dòng trong giỏ hàng/đơn hàng nhưng vẫn mở sửa riêng từng món trên Studio).
+* **Hai file xuất in và truy vết độc lập:** Khi xuất bản in và duyệt đơn, hệ thống sinh **2 file PNG riêng biệt** (`print_file_url` của `version_id` 1 và `print_file_url` của `version_id` 2). Admin (Cường) khi tải file sản xuất của đơn Combo sẽ nhận đủ 2 file gắn kèm nhãn định danh theo mã đơn hàng và thứ tự thành phần (`order_{order_id}_combo_item1_v{no}.png` và `order_{order_id}_combo_item2_v{no}.png`) để tránh in nhầm hoặc thiếu bản in.
+
+#### 3.3. Phần còn thiếu và người xử lý
+* **Chốt danh mục khổ vật lý chính thức và số ô ảnh của từng sản phẩm 1–8 (Người xử lý: Kim Anh & Yến):** Đối chiếu với file `kim-anh-san-pham.md` để thay thế các cột dự kiến trong Bảng 3.1 bằng thông số khổ vật lý và số ô ảnh chính thức của từng mẫu.
+* **Chốt chuẩn DPI xuất in, kích thước pixel vùng làm việc và dung lượng file PNG tối đa (Người xử lý: Cường & Huy):** Cường chốt thông số kỹ thuật phù hợp với nhà in (ví dụ 300 DPI hay 150 DPI, độ rộng viền an toàn tính bằng mm/px) và Huy chốt giới hạn dung lượng upload file PNG lên server để Studio khóa kích thước canvas xuất chuẩn.
+* **Chốt kích thước vật lý tối thiểu của vùng khóa QR trên Sản phẩm 7 (Người xử lý: Huy):** Chờ Huy xác nhận kích thước in thực tế (cm/px) của mã QR để đảm bảo máy ảnh điện thoại quét được sau khi lồng khung kính/ép lụa.
 ## 4. Ví dụ và kết quả thử kỹ thuật
 
 **Loại: GitHub** · **DL: 03/12** · **Bàn giao: Yến, Quyên, Cường, Huy**
