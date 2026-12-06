@@ -47,17 +47,36 @@ Bảng thiết kế/phiên bản: sản phẩm, mẫu, khổ, ảnh nguồn, v�
 | `admin_feedback` | Lý do yêu cầu chỉnh sửa từ Admin | `NVARCHAR(500)` | Không | Bắt buộc nhập khi Admin chuyển sang `needs_revision` | `"Lệch vùng an toàn phải"` |
 | `created_at` | Thời điểm lưu phiên bản | `DATETIME` | Có | Tự động ghi nhận khi lưu | `"2026-12-02 15:20"` |
 
-#### 1.4. Cấu trúc thuộc tính bên trong `canvas_config_json`
-Toàn bộ đối tượng trên vùng làm việc được lưu theo hệ tọa độ chuẩn của sản phẩm để đảm bảo mở lại sửa hoặc xuất PNG đều khớp vị trí:
-* **Nền (`background`):** Lưu loại nền (`color` hoặc `image`) và giá trị mã màu hex hoặc đường dẫn nền (`{"type":"color","value":"#F7EEE8"}`).
-* **Lớp ảnh (`image`):** Lưu mã ô (`slot_index`), đường dẫn ảnh nguồn (`src`), tọa độ và kích thước (`x`, `y`, `width`, `height`), vùng cắt (`crop: {x, y, width, height}`), góc xoay (`rotation`), bộ lọc màu (`filter`), thứ tự lớp (`z_index`) và trạng thái khóa (`locked`).
-* **Lớp chữ (`text`):** Lưu nội dung (`text`), tọa độ (`x`, `y`), cỡ chữ (`font_size`), phông chữ (`font_family`), mã màu (`color`), căn lề (`align`), góc xoay (`rotation`), thứ tự lớp (`z_index`) và trạng thái khóa (`locked`).
-* **Lớp sticker (`sticker`):** Lưu mã tài nguyên sticker (`asset_id`), tọa độ (`x`, `y`), kích thước (`width`, `height`), góc xoay (`rotation`), thứ tự lớp (`z_index`) và trạng thái khóa (`locked`).
-* **Vùng khóa & Khung QR (`locked_zone` / `qr_zone`):** Đánh dấu `locked: true` cho viền an toàn (tránh bị khung che) và ô chứa mã QR của sản phẩm 7 (`x`, `y`, `width`, `height`, `z_index` luôn nằm trên cùng). Người dùng không thể xóa, thu nhỏ dưới ngưỡng quét hoặc kéo lớp khác đè lên vùng này.
+#### 1.4. Bảng đặc tả chi tiết các thành phần trong cấu hình thiết kế (`canvas_config_json`)
+Để đảm bảo Studio dựng lại chính xác khi mở sửa và xuất file in không lệch tọa độ, từng đối tượng bên trong `canvas_config_json` được đặc tả thành các trường dữ liệu sau:
 
-#### 1.5. Phần còn thiếu và người xử lý
-* **Liên kết dữ liệu QR chính thức (Người xử lý: Huy):** Chờ Huy chốt thời điểm sinh URL trang kỷ niệm và mã QR (gắn ảnh mã QR thật vào `qr_zone` ngay khi tạo đơn hay sau khi thanh toán thành công) để đồng bộ bước xuất `print_file_url` cho sản phẩm 7.
-* **Kiểu dữ liệu thực tế trên SQL Server (Người xử lý: Yến):** Yến đối chiếu bảng 1.2 và 1.3 để khởi tạo bảng trong `create-tables.sql` ngày 03/12.
+| Nhóm đối tượng | Tên trường | Ý nghĩa chi tiết của trường | Kiểu | Bắt buộc | Quy tắc kiểm tra dữ liệu | Ví dụ minh họa |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Nền** | `background.type` | Loại nền khung thiết kế | `STRING` | Có | Enum: `color` (màu đơn) hoặc `image` (hình nền mẫu) | `"color"` |
+| **Nền** | `background.value` | Giá trị mã màu hoặc đường dẫn ảnh nền | `STRING` | Có | Mã Hex hợp lệ (`#XXXXXX`) hoặc URL/ID tài nguyên hợp lệ | `"#F7EEE8"` |
+| **Ảnh nguồn** | `images[].slot_index` | Số thứ tự ô ảnh trên mẫu khung | `INT` | Có | Số nguyên `>= 1`, không vượt quá số ô tối đa của sản phẩm | `1` |
+| **Ảnh nguồn** | `images[].src` | Đường dẫn file ảnh gốc đã tải lên server | `STRING` | Có | Đường dẫn hợp lệ thuộc thư mục `/uploads/src/` | `"/uploads/src/u12_01.jpg"` |
+| **Vị trí / Cắt / Xoay** | `images[].x`, `y`, `width`, `height` | Tọa độ góc trái trên và kích thước hiển thị (px) | `FLOAT` | Có | Nằm trong kích thước vùng làm việc; `width, height > 0` | `x: 40, y: 50, width: 520, height: 360` |
+| **Vị trí / Cắt / Xoay** | `images[].crop` | Vùng cắt xén từ ảnh gốc `{x, y, width, height}` | `OBJECT` | Không | Tọa độ cắt không vượt quá kích thước thật của ảnh nguồn | `{"x":0,"y":20,"width":800,"height":600}` |
+| **Vị trí / Cắt / Xoay** | `images[].rotation` | Góc xoay của đối tượng (đơn vị: độ) | `FLOAT` | Có | Giá trị từ `-360` đến `360`, mặc định `0` | `0` |
+| **Chữ / Font / Màu** | `texts[].content` | Nội dung lời nhắn hiển thị trên khung | `STRING` | Có | Hỗ trợ đầy đủ ký tự tiếng Việt UTF-8, độ dài `1..300` ký tự | `"Kỷ niệm Đà Lạt 2026"` |
+| **Chữ / Font / Màu** | `texts[].font_family` | Tên phông chữ được chọn | `STRING` | Có | Phải thuộc danh sách font hỗ trợ tiếng Việt của hệ thống | `"Playfair Display"` |
+| **Chữ / Font / Màu** | `texts[].font_size`, `color` | Cỡ chữ (px) và mã màu chữ | `INT` / `STRING` | Có | `font_size` từ `10` đến `120`; `color` là mã Hex hợp lệ | `font_size: 32, color: "#392F32"` |
+| **Sticker** | `stickers[].asset_id` | Mã sticker từ kho tài nguyên của hệ thống | `STRING` | Có | Phải khớp mã sticker hợp lệ từ danh mục tài nguyên | `"stk_heart_01"` |
+| **Sticker** | `stickers[].x`, `y`, `width`, `height`, `rotation` | Vị trí, kích thước và góc xoay của sticker | `FLOAT` | Có | `width, height >= 20`; góc xoay `-360..360` | `x: 450, y: 1580, width: 80, height: 80` |
+| **Lớp (Layer)** | `*.z_index` | Thứ tự xếp chồng của từng đối tượng | `INT` | Có | Số nguyên `>= 1`; nền luôn ở lớp dưới cùng (`0`), QR ở lớp trên cùng | `3` |
+| **Vùng khóa** | `*.locked` | Cờ khóa thao tác chỉnh sửa/xóa đối tượng | `BOOLEAN` | Có | `true` với viền khung cố định và ô QR; người dùng không thể mở khóa | `true` |
+| **QR (chỉ SP 7)** | `qr_zone` | Tọa độ và kích thước vùng dành riêng cho mã QR | `OBJECT` | Không | Bắt buộc khi `product_id = 7`; `width, height >= 130px`, `locked: true` | `{"x":1330,"y":1930,"width":150,"height":150}` |
+
+#### 1.5. Phân định đầu vào bàn giao cho từng thành viên liên quan
+* **Yến (Thiết kế lưu trữ SQL):** Sử dụng Bảng 1.2 (`designs`) và Bảng 1.3 (`design_versions`) để tạo bảng vật lý trên SQL Server, đảm bảo tách biệt bản thiết kế gốc với các phiên bản chỉnh sửa về sau.
+* **Quyên (Nối giỏ hàng và đơn hàng):** Dùng `design_id` và `version_id` để gắn vào dòng giỏ hàng (`cart_items`) và lưu cố định (`snapshot`) vào chi tiết đơn hàng (`order_items`) nhằm tránh việc khách sửa giỏ làm thay đổi đơn đã đặt.
+* **Cường (Chuẩn bị màn hình Admin):** Sử dụng `preview_url`, `print_file_url`, `status` và `admin_feedback` để xây dựng luồng duyệt thiết kế, gửi yêu cầu chỉnh sửa và tải file PNG in ấn đúng phiên bản đã duyệt.
+* **Huy (Liên kết QR - Sản phẩm 7):** Sử dụng cờ `qr_enabled` và tọa độ vùng khóa `qr_zone` (Bảng 1.4) để chèn ảnh mã QR dẫn tới trang kỷ niệm vào đúng vị trí đã chừa sẵn trên bản in của Sản phẩm 7.
+
+#### 1.6. Phần còn thiếu và người xử lý
+* **Thời điểm gắn ảnh mã QR thật vào `qr_zone` (Người xử lý: Huy):** Chờ Huy chốt trong mục Đặc tả QR xem mã QR chính thức được sinh và ghép vào `print_file_url` ngay tại bước tạo đơn hay sau khi thanh toán thành công.
+* **Chốt kiểu dữ liệu thực tế trên SQL Server (Người xử lý: Yến):** Yến đối chiếu và phản hồi nếu cần điều chỉnh độ dài chuỗi (`VARCHAR`/`NVARCHAR`) khi tạo script `create-tables.sql` ngày 03/12.
 
 ## 2. Camera và dữ liệu chuyển vào Studio
 
