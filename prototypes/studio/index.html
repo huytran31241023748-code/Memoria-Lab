@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memoria Lab - Studio Prototype (Giai đoạn 1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Be Vietnam Pro', sans-serif; background: #f7eee8; color: #392f32; margin: 20px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    button, input, select { padding: 8px 12px; border: 1px solid #8a7378; border-radius: 6px; font-family: inherit; }
+    button { background: #392f32; color: #fff; cursor: pointer; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .workspace { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+    canvas { border: 2px solid #392f32; background: #fff; max-height: 540px; width: auto; }
+    textarea { width: 420px; height: 420px; font-family: monospace; font-size: 12px; padding: 10px; }
+    .log { margin-top: 10px; padding: 8px 12px; background: #fff; border-left: 4px solid #392f32; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h2>Thử nghiệm kỹ thuật Studio (Lưu - Mở lại - Xuất PNG - Tiếng Việt - Undo/Redo)</h2>
+
+  <div class="toolbar">
+    <button id="btnLoadPhotostrip">1. Nạp mẫu Photostrip (SP 1)</button>
+    <button id="btnLoadQR">2. Nạp mẫu Khung QR (SP 7)</button>
+    <button id="btnLoadCombo">3. Nạp mẫu Combo 2 thiết kế (SP 8)</button>
+    <select id="comboSlotSelect" style="display:none;">
+      <option value="0">Combo - Thiết kế 1 (Photostrip)</option>
+      <option value="1">Combo - Thiết kế 2 (Khung QR)</option>
+    </select>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="txtInput" value="Kỷ niệm Đà Lạt 2026 - Tiếng Việt có dấu ă â ê ô ơ ư đ" style="width: 340px;" />
+    <select id="fontSelect">
+      <option value="Be Vietnam Pro">Be Vietnam Pro</option>
+      <option value="Playfair Display">Playfair Display</option>
+    </select>
+    <button id="btnUpdateText">Cập nhật chữ</button>
+    <button id="btnUndo" disabled>Hoàn tác (Undo)</button>
+    <button id="btnRedo" disabled>Làm lại (Redo)</button>
+  </div>
+
+  <div class="toolbar">
+    <button id="btnSaveJson">Lưu cấu hình (JSON)</button>
+    <button id="btnReloadJson">Mở lại từ cấu hình đã lưu</button>
+    <button id="btnExportPng">Xuất file PNG in (ẩn khung lưới)</button>
+  </div>
+
+  <div class="workspace">
+    <div>
+      <canvas id="studioCanvas" width="600" height="840"></canvas>
+      <div class="log" id="statusLog">Trạng thái: Sẵn sàng thử nghiệm.</div>
+    </div>
+    <div>
+      <strong>Cấu hình JSON hiện tại (canvas_config_json):</strong><br />
+      <textarea id="jsonViewer" readonly></textarea>
+    </div>
+  </div>
+
+  <script src="./studio-prototype.js"></script>
+</body>
+</html>
