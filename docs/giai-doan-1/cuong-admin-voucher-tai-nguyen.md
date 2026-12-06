@@ -158,10 +158,10 @@ Viết 2.6.7; đầu vào 2.4.2 cho Quang trong [tài liệu nhóm](https://docs
 
 | Sản phẩm | Link/commit | Người nhận | Dùng từ ngày | Phần còn thiếu |
 |---|---|---|---|---|
-| Mục 1 — Voucher | *[(điền link commit/PR sau khi commit)](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Quyên, Yến, Vũ Huy | 03/12 | Mức giảm/trần cụ thể, chính sách hủy sau sản xuất |
-| Mục 2 — Admin | *[(điền link commit/PR sau khi commit)](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quang | 03/12 | Tên trạng thái chính xác (chờ mục 5) |
-| Mục 3 — Dashboard | *[(điền link commit/PR sau khi commit)](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quyên, Vũ Huy | 03/12 | Tên trạng thái chính xác (chờ mục 5) |
-| Mục 4 — Tài nguyên Studio | *[(điền link commit/PR sau khi commit)](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Vanh, Kim Anh | 03/12 | Khổ vật lý, mã sản phẩm chuẩn, file thật (05/12) |
+| Mục 1 — Voucher | *[(link commit)](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Quyên, Yến, Vũ Huy | 03/12 | Mức giảm/trần cụ thể, chính sách hủy sau sản xuất |
+| Mục 2 — Admin | *[(link commit)](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quang | 03/12 | Tên trạng thái chính xác (chờ mục 5) |
+| Mục 3 — Dashboard | *[(link commit)](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quyên, Vũ Huy | 03/12 | Tên trạng thái chính xác (chờ mục 5) |
+| Mục 4 — Tài nguyên Studio | *[(link commit)](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Vanh, Kim Anh | 03/12 | Khổ vật lý, mã sản phẩm chuẩn, file thật (05/12) |
 | Mục 5 — Đối chiếu trạng thái | Chưa bàn giao | Yến, Quyên, Vanh, Vũ Huy, Huy | — | Đang chờ input từ 4 người |
 
 ## Nơi lập trình sau khi bàn giao đặc tả
