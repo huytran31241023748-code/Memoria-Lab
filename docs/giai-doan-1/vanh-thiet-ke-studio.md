@@ -123,7 +123,33 @@ Dữ liệu mẫu Photostrip, QR, combo. Đặt mã thử tại prototypes/studi
 
 **Kết quả cần điền:**
 
-_Chưa điền. Chủ phần việc thay dòng này bằng bảng/nội dung thực tế; ghi phần còn thiếu và người xử lý._
+**4. Ví dụ và kết quả thử kỹ thuật**
+Loại: GitHub · DL: 03/12 · Bàn giao: Yến, Quyên, Cường, Huy
+Link PR/commit: https://github.com/huytran31241023748-code/Memoria-Lab/pull/12
+
+#### 4.1. Vị trí mã nguồn & cách chạy bản thử nghiệm
+* **Thư mục chứa mã thử:** `prototypes/studio/` (nhánh `feature/product-customization`, PR `#12`), gồm 2 tệp `index.html` và `studio-prototype.js`.
+* **Cách chạy:** Kéo nhánh `feature/product-customization` (hoặc tải về từ PR `#12`) và mở trực tiếp tệp `prototypes/studio/index.html` bằng trình duyệt Chrome/Cốc Cốc/Edge (chạy thuần HTML5 Canvas và JavaScript, không cần cài đặt máy chủ hay thư viện ngoài).
+
+#### 4.2. Bảng dữ liệu mẫu & kết quả kiểm thử thực tế
+
+| Hạng mục thử nghiệm | Dữ liệu / Thao tác kiểm thử | Kết quả thực tế ghi nhận | Trạng thái |
+| :--- | :--- | :--- | :--- |
+| **1. Dữ liệu mẫu 3 nhóm SP** | Nạp 3 cấu hình JSON mẫu: Photostrip 4 ô (`product_id: 1`, `5x15cm`), Khung ảnh QR (`product_id: 7`, `13x18cm`, bật `qr_zone`), và Combo 2 thiết kế (`product_id: 8`, mảng 2 thiết kế độc lập). | Khung Canvas đổi kích thước đúng tỉ lệ từng sản phẩm; riêng SP 7 hiển thị và khóa cố định vùng `QR ZONE` góc dưới bên phải, SP 1 và SP 8 tự động ẩn `qr_zone`. | Đạt |
+| **2. Lưu & Mở lại cấu hình** | Bấm **Lưu cấu hình (JSON)** để ghi `canvas_config_json` vào `localStorage`, chuyển sang mẫu khác rồi bấm **Mở lại từ cấu hình đã lưu**. | Khôi phục chính xác toàn bộ tọa độ khung ảnh, nội dung chữ, phông chữ, màu sắc và trạng thái `qr_zone` của bản đã lưu. | Đạt |
+| **3. Xuất file PNG in** | Bấm **Xuất file PNG in (ẩn khung lưới)** trên mẫu SP 7 đang hiển thị viền nét đứt căn lề. | Trình duyệt xuất thành công tệp `design_102_v1_print.png` sạch hoàn toàn viền nét đứt (`showGrid = false`), giữ nguyên ảnh, chữ và ô `QR ZONE`. | Đạt |
+| **4. Hiển thị chữ tiếng Việt** | Nhập chuỗi chứa đầy đủ dấu thanh và nguyên âm tiếng Việt (`Kỷ niệm Đà Lạt - Tiếng Việt ă â ê ô ơ ư đ`) trên 2 phông chữ `Be Vietnam Pro` và `Playfair Display`. | Chữ hiển thị sắc nét cả trên giao diện Canvas lẫn trong tệp PNG xuất ra, không lỗi dấu hay rớt về font hệ thống. | Đạt |
+| **5. Lịch sử Undo / Redo** | Thực hiện liên tiếp nhiều thao tác đổi nội dung/phông chữ, sau đó bấm **Hoàn tác (Undo)** và **Làm lại (Redo)** (bộ đệm tối đa 20 bước). | Con trỏ lịch sử lùi/tiến chính xác từng trạng thái; tự động xóa nhánh tương lai khi phát sinh thao tác mới sau khi Undo; tự khóa nút khi chạm đầu/cuối lịch sử. | Đạt |
+
+#### 4.3. Lỗi ghi nhận, phần chưa thử & người xử lý tiếp theo
+* **Lỗi đã xử lý trong quá trình thử:** Ở lần xuất PNG đầu tiên, khung viền nét đứt (`setLineDash`) hỗ trợ căn lề bị dính vào ảnh in xuất ra; đã khắc phục bằng cờ `renderCanvas(false)` trước khi gọi `canvas.toDataURL('image/png')`.
+* **Phần chưa thử trong phạm vi prototype (chuyển sang Giai đoạn 2):**
+  * Chưa kiểm thử tải ảnh thật dung lượng lớn từ camera/thiết bị và thao tác kéo-thả, phóng to/thu nhỏ, xoay trực tiếp trên Canvas (`js/studio/canvas.js`, `js/studio/upload.js`).
+  * Chưa kiểm thử xuất file PNG độ phân giải in 300 DPI (`1500x2100px` cho khổ `13x18cm`) do chờ chốt thông số DPI chuẩn với xưởng in.
+  * Chưa kiểm thử lưu trữ vào cơ sở dữ liệu máy chủ (mới xác minh lưu cục bộ qua `localStorage`).
+* **Người xử lý:**
+  * **Vanh:** Hoàn thiện thiết kế Figma Trang 03 – Sáng tạo (Giai đoạn 1) và lập trình đầy đủ các mô-đun thao tác Canvas, chữ, sticker, nền, lịch sử ở Giai đoạn 2 (`js/studio/*`).
+  * **Cường & Quyên:** Tiếp nhận cấu trúc `canvas_config_json` để xây dựng bảng lưu thiết kế/phiên bản và luồng truyền dữ liệu sang giỏ hàng/đơn hàng.
 
 ## 5. Figma sáng tạo
 
