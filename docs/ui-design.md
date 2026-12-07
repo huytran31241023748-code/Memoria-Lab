@@ -5,7 +5,7 @@
 Trong Giai đoạn 1, Yến phụ trách điều phối Figma và xây dựng bộ quy chuẩn thiết kế dùng chung cho dự án Memoria Lab. Mục tiêu là tạo một không gian thiết kế thống nhất để Vanh, Quyên và các thành viên có thể tiếp tục thiết kế từng khu vực website mà không tự đặt lại màu sắc, font chữ hay cách trình bày các thành phần giao diện.
 
 **Link Figma chung:**  
-https://www.figma.com/files/team/1711628083346268698/folder/706614131?fuid=1549003121738801622
+https://www.figma.com/team_invite/redeem/xIPc7S22yLHSG4nJIBBRdg?t=Ax1sedQgppOp9jNJ-21
 
 Project Figma được tổ chức thành **2 folder với 5 trang thiết kế**, gồm:
 
