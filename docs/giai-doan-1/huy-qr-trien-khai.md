@@ -155,7 +155,7 @@ Ghi link tới đúng mục đã viết khi bàn giao. Các ảnh/bảng kỹ th
 
 | Sản phẩm | Link/commit | Người nhận | Dùng từ ngày | Phần còn thiếu |
 | --- | --- | --- | --- | --- |
-| Chưa bàn giao | | | | |
+|Đã bàn giao| | | | |
 
 ## Nơi lập trình sau khi bàn giao đặc tả
 
