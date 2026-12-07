@@ -159,8 +159,32 @@ Figma trang 03 – Sáng tạo: Photobooth/chọn mẫu/Studio/preview/memory. G
 
 **Kết quả cần điền:**
 
-_Chưa điền. Chủ phần việc thay dòng này bằng bảng/nội dung thực tế; ghi phần còn thiếu và người xử lý._
+**5. Figma sáng tạo**
+Loại: Cả hai · DL: 03/12 · Bàn giao: Yến, Kim Anh, Quyên, Huy
 
+#### 5.1. Liên kết file & quy chuẩn giao diện áp dụng
+* **Link file Figma chung của nhóm:** https://www.figma.com/design/xrh9faEsLQYTbNbpP9TnQC/01---03.-Quy-chu%E1%BA%A9n-thi%E1%BA%BFt-k%E1%BA%BF--lu%E1%BB%93ng-t%C3%A0i-kho%E1%BA%A3n-v%C3%A0-qu%E1%BA%A3n-tr%E1%BB%8B?node-id=0-1&t=0pairZZI9YjZlQs3-1
+* **Vị trí trang thiết kế:** Page `Trang 03 – Sáng tạo (Vanh)`.
+* **Đồng bộ quy chuẩn & thư viện chung:** Toàn bộ màn hình sử dụng đúng bảng màu, kiểu chữ và bo góc từ `css/style.css` và bộ thành phần chung của Yến (nền `#F7EEE8`, thẻ `#FFFFFF`, viền `#EAD7D5`, chữ chính `#392F32`, màu nhấn `#A84868`, nền nhấn phụ `#FBE9EE`, thông báo lỗi `#9C303A`; font tiêu đề `Playfair Display`, font giao diện `Poppins`; bo góc thẻ `16px`, ảnh `12px`, nút bấm dạng viên thuốc `999px`).
+
+#### 5.2. Bảng chi tiết các màn hình, nút chuyển bước và trạng thái lỗi
+
+| Màn hình / Frame | Thành phần công cụ & nội dung chính | Nút bấm & Điểm đến (Điều hướng) | Trạng thái lỗi & xử lý |
+| :--- | :--- | :--- | :--- |
+| **01. Photobooth (Chụp / Tải ảnh)** | Khung xem trước Camera trực tiếp (`16:9`), bộ đếm ngược (`3s`), nút lật gương, tab chuyển đổi **Chụp Photobooth** / **Tải ảnh từ máy**, dải hiển thị các ô ảnh đã chụp kèm nút chụp lại/xóa từng tấm. | • **Chụp ảnh ngay:** Chụp và đưa ảnh vào ô trống kế tiếp.<br>• **← Quay lại:** Về Trang 02 (Chi tiết sản phẩm) hoặc Trang chủ.<br>• **Tiếp tục chọn mẫu →:** Chuyển sang Frame `02. Chọn mẫu khung` (chỉ mở khóa khi đủ số ảnh tối thiểu). | • **Lỗi Camera:** Cảnh báo khi trình duyệt chặn quyền truy cập hoặc không tìm thấy camera, kèm nút chuyển nhanh sang **Tải ảnh từ máy**.<br>• **Lỗi File:** Cảnh báo khi ảnh sai định dạng (ngoài JPG/PNG/WebP) hoặc vượt quá dung lượng cho phép (`> 15MB`). |
+| **02. Chọn mẫu khung (Template)** | Thanh lọc danh mục (`Tất cả (8)`, `Photostrip`, `Thiệp & Postcard`, `Khung tranh & Scrapbook`, `Combo`), lưới 8 mẫu sản phẩm hiển thị kèm kích thước vật lý (`5×15cm`, `13×18cm`, `A5`, `A6`...) và đơn giá. | • **Chọn mẫu này:** Đánh dấu khung được chọn (`✓ Đã chọn`).<br>• **← Quay lại bước 1:** Quay về Frame `01. Photobooth` (giữ nguyên ảnh đã chụp).<br>• **Vào Studio thiết kế →:** Chuyển sang Frame `03. Studio thiết kế` với cấu hình khung đã chọn. | • **Chưa chọn mẫu:** Khóa nút tiếp tục và hiển thị nhắc chọn 1 mẫu khung trước khi vào Studio. |
+| **03. Studio thiết kế** | Bố cục 2 cột: Cột trái cố định khung Canvas xem trước trực tiếp (riêng SP 7 khóa cố định `QR ZONE` góc dưới phải); cột phải gồm các mục **Mẫu khung**, **Màu nền & Hoa văn**, **Bộ lọc ảnh**, **Sticker & Chữ tiếng Việt** (`Playfair Display` / `Poppins`). | • **← Đổi mẫu:** Quay lại Frame `02. Chọn mẫu khung`.<br>• **Hoàn tác / Làm lại:** Lùi/tiến lịch sử chỉnh sửa (tối đa 20 bước).<br>• **Lưu bản nháp:** Lưu cấu hình thiết kế (`v1, v2...`).<br>• **Tải bản xem trước (PNG):** Xuất nhanh ảnh xem thử.<br>• **Xem trước & Đặt in →:** Chuyển sang Frame `04. Preview`. | • **Lỗi Đăng nhập:** Bật hộp thoại *“Đăng nhập để lưu bản nháp”* khi khách chưa đăng nhập mà bấm lưu (có tùy chọn **Đăng nhập ngay** hoặc **Tiếp tục không lưu**).<br>• **Lỗi Lưu thiết kế:** Hiển thị thông báo lỗi kết nối/hết phiên kèm nút **Thử lại**. |
+| **04. Preview (Xem trước bản in)** | Hiển thị bản thiết kế hoàn chỉnh đã ẩn toàn bộ khung lưới và tay cầm chỉnh sửa; thẻ tóm tắt thông tin sản phẩm, kích thước, mã phiên bản (`v1`), đơn giá và ô tick xác nhận kiểm tra nội dung trước khi in. | • **← Quay lại chỉnh sửa:** Quay về Frame `03. Studio thiết kế` để sửa tiếp.<br>• **Xác nhận & Thêm vào giỏ hàng:** Chốt phiên bản thiết kế và chuyển sang Trang 04 (Giỏ hàng). | • **Chưa xác nhận kiểm tra:** Khóa nút thêm vào giỏ cho đến khi người dùng tick ô *“Tôi đã kiểm tra kỹ ảnh và chữ trước khi in”*. |
+| **05. Trang kỷ niệm (QR Memory)** | Giao diện trang web lưu giữ kỷ niệm số (mở qua liên kết/mã QR trên SP 7): tiêu đề kỷ niệm, ngày tháng, bộ sưu tập ảnh gốc chất lượng cao có phóng to, hộp lời nhắn gửi kèm và mã xác thực QR. | • **Sao chép liên kết chia sẻ:** Copy URL trang kỷ niệm gửi bạn bè.<br>• **Tự tạo kỷ niệm của bạn →:** Điều hướng về Frame `01. Photobooth` để khách mới bắt đầu trải nghiệm. | • **Liên kết / Mã QR không tồn tại:** Hiển thị thông báo trang kỷ niệm không khả dụng và nút quay về Trang chủ. |
+
+#### 5.3. Phần còn thiếu & người xử lý tiếp theo
+* **Phần còn thiếu / cần đồng bộ tiếp:**
+  * Hiện mới gắn link gốc của file Figma nhóm (`node-id=0-1`); cần gắn thêm **link trỏ trực tiếp tới cụm frame Trang 03 (`Copy link to selection`)** sau khi hoàn tất rà soát bố cục cuối cùng.
+  * Cần đối chiếu lại một lượt các component dùng chung (Header, Footer, Modal đăng nhập) sau khi Yến hoàn thiện bản chốt thư viện chung để đảm bảo đồng bộ 100% giữa các trang.
+* **Người xử lý:**
+  * **Vanh:** Hoàn tất rà soát kết nối Prototype (mũi tên chuyển bước), cập nhật link frame chi tiết của Trang 03 và gửi Yến, Kim Anh, Quyên, Huy nghiệm thu.
+  * **Yến & Kim Anh:** Kiểm tra tính nhất quán giữa Trang 03 (Sáng tạo) với Trang 01–02 (Trang chủ, Danh mục & Chi tiết sản phẩm).
+  * **Huy & Quyên:** Tiếp nhận các luồng chuyển trang và trạng thái lỗi đăng nhập/lưu thiết kế để khớp nối với Trang 04 (Giỏ hàng) và Trang 05 (Tài khoản).
 ## Nội dung báo cáo riêng
 
 **Loại: Báo cáo** · **DL: 03/12**
