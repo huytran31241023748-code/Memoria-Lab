@@ -63,13 +63,13 @@ Khi đặt hàng, dữ liệu giỏ được chép sang đơn và giữ cố đ�
 | order_code | Mã đơn cho khách | VARCHAR(20) | Có | Duy nhất, máy chủ tạo | ML20261207-0001 |
 | user_id | Người đặt | INT | Có | Tài khoản đang đăng nhập | 25 |
 | order_status | Trạng thái đơn | VARCHAR(30) | Có | Chỉ giá trị ở mục 4 | pending_review |
-| payment_method | Phương thức | VARCHAR(10) | Có | cod hoặc vnpay | cod |
+| payment_method | Phương thức | VARCHAR(10) | Có | Dùng chung mã `COD` hoặc `VNPAY` với module thanh toán | COD |
 | recipient_name, recipient_phone | Người nhận | NVARCHAR | Có | SĐT 10 số | Nguyễn An, 0901234567 |
-| province, district, ward, address_detail | Địa chỉ lưu cố định lúc đặt, cùng cấu trúc bảng address của Quang | NVARCHAR | Có | Đủ 4 phần | TP.HCM, Q1, Bến Nghé, 12 Lê Lợi | Địa chỉ lưu cố định lúc đặt | NVARCHAR | Có | Đủ 4 phần | 12 Lê Lợi, Bến Nghé, Q1, TP.HCM |
+| province, district, ward, address_detail | Địa chỉ lưu cố định lúc đặt, cùng cấu trúc bảng địa chỉ của Quang | NVARCHAR | Có | Đủ 4 phần | TP.HCM, Q1, Bến Nghé, 12 Lê Lợi |
 | subtotal | Tiền hàng (đã gồm phụ thu) | DECIMAL | Có | ≥ 0 | 238000 |
 | voucher_code, discount_total | Voucher và tiền giảm | VARCHAR, DECIMAL | Không | Theo quy tắc của Cường | MEMORIA10, 23800 |
 | shipping_fee | Phí giao | DECIMAL | Có | ≥ 0 | 30000 |
-| grand_total | Tổng phải trả | DECIMAL | Có | Theo công thức mục 3, ≥ 0 | 244200 |
+| grand_total | Tổng phải trả do backend chốt khi tạo đơn | DECIMAL(19,0), VND | Có | Theo công thức mục 3, ≥ 0. Là nguồn số tiền của thanh toán và thu COD. `amount_due` trong đặc tả Vũ Huy đọc trực tiếp từ trường này. | 244200 |
 | customer_note | Ghi chú đơn | NVARCHAR(500) | Không | ≤ 500 ký tự | |
 | cancel_reason | Lý do hủy | NVARCHAR(300) | Khi hủy | Bắt buộc khi hủy | |
 | created_at, updated_at | Thời điểm | DATETIME | Có | Hệ thống ghi | |
@@ -127,7 +127,7 @@ Giá 8 sản phẩm chốt theo giá đang có trong js/products.js: SP1 89.000�
 | 4 | Tiền hàng | — | Tổng line_total | orders.subtotal |
 | 5 | Giảm giá | Voucher  | Cơ sở tính = tiền hàng của các dòng thuộc phạm vi voucher (scope all thì cả đơn; combo được tính như SP8). percent: min(cơ sở × value%, max_discount); fixed: min(value, cơ sở). Phải đạt min_order. Một voucher mỗi đơn | orders.discount_total |
 | 6 | Phí giao | Vũ Huy | Tạm 30.000đ đồng giá, chờ Vũ Huy chốt. Voucher không giảm phí giao | orders.shipping_fee |
-| 7 | Tổng phải trả | — | Tiền hàng − giảm giá + phí giao, không âm | orders.grand_total |
+| 7 | Tổng phải trả | Quyên | Tiền hàng − giảm giá + phí giao, không âm. Chốt theo đồng VND nguyên khi tạo đơn. Thanh toán đọc giá trị này. | orders.grand_total |
 
 Quy tắc:
 - Làm tròn: tiền theo đồng, không số lẻ; giảm giá percent làm tròn xuống.
@@ -188,10 +188,10 @@ Không gộp 4 nhóm trạng thái: đơn (orders.order_status, Quyên), duyệt
 
 Mọi lần chuyển đều ghi order_status_history (mục 2).
 
-**4.4. Tên trạng thái đề xuất cho phần khác (người phụ trách có thể đổi)**
+**4.4. Trạng thái dùng chung với thanh toán, vận chuyển và duyệt thiết kế**
 - Duyệt thiết kế : pending_review → approved hoặc needs_revision; gửi bản sửa thì về pending_review.
-- Thanh toán (chờ Vũ Huy): unpaid / paid / failed / refund_pending / refunded. COD giữ unpaid đến khi xác nhận thu.
-- Giao hàng (chờ Vũ Huy): not_shipped / shipping / delivered / failed.
+- Thanh toán theo [mục 1.4 và 2.2 của Vũ Huy](vu-huy-thanh-toan-van-chuyen.md). Trạng thái tổng hợp của đơn dùng `unpaid`, `paid`, `needs_review`, `refund_requested`, `refunded`. `failed` thuộc lần thử VNPay. COD mới dùng `payment_status=unpaid`, `collection_status=not_collected`. Chỉ service thanh toán/COD chuyển sang `paid` sau khi xác nhận thu đủ.
+- Vận chuyển lấy mã từ [mục 3.5 của Vũ Huy](vu-huy-thanh-toan-van-chuyen.md): `not_ready`, `ready_to_ship`, `shipping`, `delivered`, `delivery_failed`. Dùng nhãn “Chưa giao” cho `not_ready` và `ready_to_ship` nếu màn hình cần gộp. Việc giao thành công không tự xác nhận đã thu COD.
 - Trả lời Cường: đơn không được hủy sau khi vào sản xuất nên không phát sinh hoàn lượt voucher cho trường hợp này.
 
 ## 5. Ví dụ dữ liệu xuyên suốt
