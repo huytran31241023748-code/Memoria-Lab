@@ -89,9 +89,26 @@ Căn cứ đối chiếu gồm [yêu cầu FR-MEM và Q05–Q08](../../REQUIREME
 
 Điền bảng dịch vụ, mục đích, khả năng chạy Node/SQL, tài khoản quản lý, chi phí dự kiến, tình trạng và việc còn thiếu. Không coi GitHub Pages là nơi chạy backend. Đối chiếu URL callback, quyền file và email; không đưa thông tin bí mật vào bảng.
 
-**Kết quả cần điền:**
+**Kết quả bàn giao**
 
-_Chưa điền. Chủ phần việc thay dòng này bằng bảng/nội dung thực tế; ghi phần còn thiếu và người xử lý._
+Ứng dụng dùng HTML/CSS/JavaScript, Node.js/Express và Konva.js. Backend kết nối SQL Server qua `mssql`. SSMS dùng để quản trị CSDL. Vercel là nền tảng triển khai ứng dụng. GitHub Pages phục vụ giao diện tĩnh hiện có.
+
+| Dịch vụ | Mục đích và hiện trạng | Đầu mối và phần còn chờ | Chi phí dự kiến |
+| --- | --- | --- | --- |
+| Vercel | Chạy frontend và backend Express. Bảng phiên bản chưa có URL môi trường dùng chung đã kiểm tra. | Huy quản lý triển khai, cấu hình dự án và bàn URL HTTPS cho nhóm, QR và VNPay. | Chờ xác nhận gói sử dụng. |
+| SQL Server | Lưu dữ liệu nghiệp vụ và tham chiếu file. Yến đã ghi nhận kết nối SQL Server thành công trên máy local. | Huy thiết lập máy chủ mà Vercel kết nối được và chốt cấu trúc CSDL. Yến bàn lớp kết nối `mssql`/pool và cấu hình mẫu. Các chủ module bàn script SQL và dữ liệu thử của phần mình. | Chờ chọn máy chủ hoặc gói dịch vụ. |
+| Kho file riêng | Lưu ảnh nguồn, ảnh xem trước và PNG in. Backend xác thực quyền, cấp quyền ghi có hạn và lưu `file_id` cùng metadata. | Yến bàn phương án kho, cấu hình mẫu và cách kiểm tra quyền đọc/ghi. Huy cấu hình giá trị thật trong môi trường triển khai. | Chờ chọn nhà cung cấp và xác định dung lượng. |
+| Email qua SMTP | Phục vụ khôi phục mật khẩu và xác nhận đơn. Repo đã có tên biến SMTP mẫu. | Yến bàn phương án SMTP, địa chỉ gửi thử và cách kiểm tra. Huy cấu hình thông tin kết nối trên môi trường triển khai. | Chờ gói dịch vụ và hạn mức gửi. |
+| VNPay Sandbox | Thử luồng thanh toán. Repo đã có tên biến mã merchant, khóa bí mật, Return URL và IPN URL. | Vũ Huy xác nhận tài khoản Sandbox, bàn thông tin cấu hình qua kênh riêng và kiểm tra callback. Huy cung cấp URL HTTPS và cấu hình giá trị thật trong môi trường triển khai. | Chi phí vận hành thực tế chưa xác nhận. |
+
+**Điều kiện bàn giao môi trường thử**
+
+- Huy ghi URL HTTPS, mã commit và kết quả kiểm tra vào [bảng phiên bản triển khai](../trien-khai/phien-ban.md). Thử `GET /api/health` để xác nhận ứng dụng phản hồi và `GET /api/ready` để xác nhận kết nối SQL. Chạy schema và seed trên CSDL thử để kiểm tra cấu trúc nghiệp vụ riêng.
+- Kiểm tra tải và đọc file theo quyền, rồi gửi email thử. Tệp riêng dùng kho bền vững. SQL Server lưu metadata và tham chiếu tài nguyên.
+- Vũ Huy kiểm tra Return và IPN trên URL môi trường do Huy bàn, tương ứng với `/api/payments/vnpay/return` và `/api/payments/vnpay/ipn`. Ghép URL HTTPS ổn định với đường dẫn trang kỷ niệm khi tạo QR cho SP7.
+- Chỉ ghi hạng mục đã chạy vào bảng bàn giao. Giá trị bí mật được lưu trong môi trường triển khai và bàn qua kênh riêng.
+
+Đối chiếu [quyết định kỹ thuật](../quyet-dinh-ky-thuat.md), [hướng dẫn Vercel](../trien-khai/vercel.md), [đầu vào của Yến](yen-nen-tang-figma.md#4-kết-nối-và-kiểm-tra-nền-tảng) và [kiểm tra Sandbox của Vũ Huy](vu-huy-thanh-toan-van-chuyen.md#5-cấu-hình-vnpay-sandbox).
 
 ## 3. Các điểm đã thống nhất và thay đổi cần áp dụng
 
