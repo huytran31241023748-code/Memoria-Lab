@@ -181,7 +181,7 @@ function updateHistoryButtons() {
 function pushHistory(state) {
   const history = getHistory();
   history.undoStack.push(JSON.stringify(state));
-  if (history.undoStack.length > MAX_HISTORY) history.undoStack.shift();
+  if (history.undoStack.length > MAX_HISTORY + 1) history.undoStack.shift();
   history.redoStack.length = 0;
   updateHistoryButtons();
 }
@@ -479,7 +479,7 @@ document.getElementById("btnSaveJson").onclick = () => {
   if (!currentState || !syncStateFromInputs()) return;
   const payload = getSavePayload();
   savedSnapshot = JSON.stringify(payload);
-  localStorage.setItem("memoria_studio_proto_save", savedSnapshot);
+  localStorage.setItem("memoria_studio_proto_save_v2", savedSnapshot);
   updateJsonViewer();
   log(activeComboIndex === null
     ? "Đã lưu cấu hình JSON."
@@ -487,7 +487,7 @@ document.getElementById("btnSaveJson").onclick = () => {
 };
 
 document.getElementById("btnReloadJson").onclick = () => {
-  const raw = localStorage.getItem("memoria_studio_proto_save") || savedSnapshot;
+  const raw = localStorage.getItem("memoria_studio_proto_save_v2") || savedSnapshot;
   if (!raw) {
     log("Chưa có bản lưu nào để mở lại.");
     return;
@@ -620,19 +620,19 @@ document.getElementById("btnExportPng").onclick = async () => {
     if (activeComboIndex === null) {
       const state = clone(currentState);
       const filename = `design_${state.design_id}_v${state.version_no}_print.png`;
+      exported.push(await exportDesign(state, filename));
       state.print_file_url = filename;
       currentState.print_file_url = filename;
-      exported.push(await exportDesign(state, filename));
     } else {
       comboDraftStates[activeComboIndex] = clone(currentState);
       for (let index = 0; index < comboDraftStates.length; index += 1) {
         const state = comboDraftStates[index];
         const filename = `order_demo_combo_item${index + 1}_v${state.version_no}.png`;
+        exported.push(await exportDesign(state, filename));
         state.print_file_url = filename;
         if (index === activeComboIndex) currentState.print_file_url = filename;
-        exported.push(await exportDesign(state, filename));
       }
-      localStorage.setItem("memoria_studio_proto_save", JSON.stringify({
+      localStorage.setItem("memoria_studio_proto_save_v2", JSON.stringify({
         combo_group_id: COMBO_GROUP_ID,
         product_id: 8,
         items: clone(comboDraftStates)
