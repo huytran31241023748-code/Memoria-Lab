@@ -53,7 +53,7 @@ Nhận ảnh từ Photobooth hoặc ảnh tải lên; sử dụng template; thê
 
 Tạo QR liên kết trang kỷ niệm tối ưu cho điện thoại, hỗ trợ ảnh, lời nhắn và nhạc nền. QR là một thành phần có thể đặt trên thiết kế để in lên quà. QR kỷ niệm khác QR thanh toán.
 
-Phương án bổ sung được đề xuất ở mục 4.4: tách link tải ảnh/video tạm khỏi trang kỷ niệm gắn với sản phẩm; video ghi lại trải nghiệm chụp là tùy chọn cần xác nhận. Chưa chốt thời hạn lưu, phạm vi video và cơ chế kích hoạt trang; xem Q05–Q07. Các đề xuất này chưa thay thế quyết định của nhóm.
+Phương án bổ sung được đề xuất ở mục 4.4: tách link tải ảnh/video tạm khỏi trang kỷ niệm gắn với sản phẩm; video ghi lại trải nghiệm chụp là tùy chọn cần xác nhận. Video và tải tạm theo Q05. Quyền xem, cách kích hoạt và thời hạn lưu trang QR SP7 theo Q06–Q07.
 
 **TMĐT và quản trị**
 
@@ -81,7 +81,7 @@ Không tự ý loại bỏ yêu cầu bắt buộc của học phần để bổ
 | Guest | Tìm hiểu sản phẩm, thử Photobooth và Custom Studio | Xem thông tin công khai; sử dụng webcam sau khi cho phép; thử thiết kế trong phiên. Phải đăng nhập để lưu vào giỏ và đặt hàng. |
 | Customer | Mua hàng, quản lý thiết kế và theo dõi đơn | Quản lý hồ sơ, giỏ, thiết kế, đơn và kỷ niệm của mình; thanh toán; gửi bản sửa khi được yêu cầu; đánh giá sản phẩm khi đủ điều kiện. |
 | Admin | Quản lý cửa hàng và xử lý đơn | Quản lý sản phẩm, biến thể, khung, sticker, template, tài khoản, khuyến mãi, đơn; duyệt/yêu cầu sửa; tải file phục vụ in; cập nhật trạng thái và xem Dashboard. |
-| Người nhận hoặc người xem kỷ niệm | Xem nội dung được chủ sở hữu chia sẻ qua QR | Đây là ngữ cảnh truy cập trang kỷ niệm, không nhất thiết là một tài khoản mới. Cách cấp quyền/xác nhận chia sẻ còn chờ Q06; không được truy cập ảnh gốc riêng tư, thiết kế chỉnh sửa hay dữ liệu đơn. |
+| Người nhận hoặc người xem kỷ niệm | Xem nội dung được chủ sở hữu chia sẻ qua QR | Đây là ngữ cảnh truy cập trang kỷ niệm, không nhất thiết là một tài khoản mới. Cách cấp quyền chia sẻ theo Q06; không được truy cập ảnh gốc riêng tư, thiết kế chỉnh sửa hay dữ liệu đơn. |
 
 VNPay và dịch vụ vận chuyển là hệ thống bên ngoài, không phải vai trò có tài khoản sử dụng website. Chưa tách nhân viên xử lý đơn thành vai trò riêng.
 
@@ -109,7 +109,7 @@ Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng 
 - **Must:** bắt buộc trong phạm vi được mô tả của phiên bản đầu; phải có kết quả kiểm thử trước khi nghiệm thu.
 - **Should:** thực hiện sau các mục Must nếu đủ nguồn lực; giữ ưu tiên từ bản gốc, trừ chức năng đã được brainstorm xác định rõ như nền Studio.
 - **Đề xuất chờ xác nhận:** chưa phải yêu cầu cam kết. Không tính là mục đã duyệt dù hướng triển khai có vẻ hợp lý.
-- **Qxx:** quyết định hoặc thông số chưa chốt tại mục 6.3. Must có phụ thuộc Qxx chỉ đủ điều kiện nghiệm thu sau khi Qxx liên quan được xác nhận.
+- **Qxx:** quyết định hoặc thông số có trạng thái tại mục 6.3. Must có phụ thuộc Qxx chỉ đủ điều kiện nghiệm thu sau khi Qxx liên quan được xác nhận.
 - Mỗi yêu cầu có mã, tên, mô tả, người sử dụng, mức ưu tiên và tiêu chí nghiệm thu. Mã cũ được giữ khi còn tương ứng; một số mô tả Studio được thay đổi theo brainstorm, không chỉ thay tên. Các khoảng trống trong mã không biểu thị thiếu chức năng.
 - Trong các bảng, “Khách” là Guest và Customer. Backend vẫn phải kiểm tra lại dữ liệu đã được kiểm tra ở trình duyệt.
 
@@ -149,11 +149,11 @@ Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng 
 | FR-MEM-01 | Nội dung trang kỷ niệm | Tạo nội dung ảnh, lời chúc và nhạc nền gắn với sản phẩm cá nhân hóa. | Customer; Guest chỉ thử trong phiên | Must, phụ thuộc Q05–Q07 | Lưu/đọc lại đúng nội dung của từng sản phẩm; hỗ trợ tiếng Việt; nhạc chỉ phát theo thao tác người xem; nội dung không hợp lệ bị từ chối theo cấu hình đã chốt. |
 | FR-MEM-02 | Tạo và chèn QR | Sinh QR trỏ tới trang kỷ niệm riêng; thêm QR vào thiết kế, gắn đúng dòng giỏ/đơn. | Customer; hệ thống tạo | Must, phụ thuộc Q06 | Quét QR mở đúng trang tương ứng; mã không dùng ID tuần tự để lộ dữ liệu đơn; bố cục/xuất ảnh giữ QR đọc được; thiết kế của hai sản phẩm không trỏ nhầm nội dung. |
 | FR-MEM-03 | Xem kỷ niệm trên điện thoại | Hiển thị ảnh, lời nhắn, nhạc của trang được phép chia sẻ, theo cơ chế quyền và kích hoạt được chốt. | Người xem QR, Customer | Must, phụ thuộc Q06–Q07 | Trang sử dụng được trên mobile; link không hợp lệ/hết hạn/đã tắt có thông báo; không lộ địa chỉ giao hàng, thanh toán, cấu hình thiết kế hay ảnh gốc không được chia sẻ. |
-| FR-MEM-04 | Gắn nội dung với đơn | Liên kết trang kỷ niệm và QR với đúng sản phẩm; không tự thay đổi nội dung đơn đã xác nhận bằng việc sửa giỏ. | Customer, Admin theo quyền | Must, phụ thuộc Q06 | Mỗi dòng đơn truy vết được QR và nội dung liên quan; kiểm tra hai đơn/tài khoản khác nhau không truy cập nhầm; chính sách cập nhật trang sau đặt hàng phải được chốt trước test. |
-| FR-MEM-05 | Tải ảnh và video tạm | Đề xuất tách đường tải kết quả chụp tạm khỏi trang kỷ niệm; hết hạn tải tạm không tự xóa trang quà tặng. | Khách sở hữu phiên, Customer | Đề xuất chờ xác nhận Q05–Q07 | Sau khi được duyệt: hai loại link có vòng đời độc lập; hết hạn tải hiển thị đúng thông báo; không cấp quyền xem toàn bộ dữ liệu tài khoản qua link tải. |
+| FR-MEM-04 | Gắn nội dung với đơn | Liên kết trang kỷ niệm và QR với đúng sản phẩm; không tự thay đổi nội dung đơn đã xác nhận bằng việc sửa giỏ. | Customer, Admin theo quyền | Must, phụ thuộc Q06 | Mỗi dòng đơn truy vết được QR và nội dung liên quan; kiểm tra hai đơn/tài khoản khác nhau không truy cập nhầm; chủ trang sửa nội dung chia sẻ sau đặt hàng theo Q06 và giữ nguyên tham chiếu dòng đơn. |
+| FR-MEM-05 | Tải ảnh và video tạm | Đề xuất tách đường tải kết quả chụp tạm khỏi trang kỷ niệm; hết hạn tải tạm không tự xóa trang quà tặng. | Khách sở hữu phiên, Customer | Đề xuất chờ xác nhận Q05 | Sau khi được duyệt: hai loại link có vòng đời độc lập; hết hạn tải hiển thị đúng thông báo; không cấp quyền xem toàn bộ dữ liệu tài khoản qua link tải. |
 | FR-PHO-07 | Video quá trình chụp | Đề xuất ghi một đoạn video ngắn không âm thanh từ phiên camera để làm kỷ niệm; khách được chọn bật/tắt, không yêu cầu microphone. Chưa bổ sung tải video tùy ý. | Khách | Đề xuất chờ xác nhận Q05 | Sau khi được duyệt: chỉ ghi khi khách chủ động bật; tắt không tạo video; dừng ghi khi chụp xong/rời phiên; lỗi ghi không chặn chụp ảnh; thời lượng/định dạng/lưu trữ theo cấu hình đã duyệt. |
 
-**Phương án QR đề xuất:** dùng QR trên sản phẩm cho trang kỷ niệm thay vì đường tải tạm 1–3 ngày. Trang kỷ niệm cần được duy trì phù hợp ý nghĩa quà tặng và thời gian chấm đồ án. Đường tải ảnh/video tạm có thể dùng thời hạn ngắn riêng. Quyền xem nên giới hạn ở nội dung chủ sở hữu đồng ý chia sẻ; phương án link khó đoán không thay thế bảo vệ ảnh nguồn riêng tư. Chưa chốt số ngày, video, cơ chế chia sẻ hoặc khả năng sửa trang sau đặt hàng. Những nội dung này cần quyết định Q05–Q07, không tự áp dụng như chính sách đã duyệt.
+**QR SP7.** Áp dụng [đặc tả QR của Huy](docs/giai-doan-1/huy-qr-trien-khai.md#13-quy-định-chia-sẻ-và-lưu-dữ-liệu-đã-chốt) cho quyền xem, kích hoạt và thời hạn. Video và link tải tạm theo Q05.
 
 ### 4.5. Custom Studio và file in
 
@@ -324,18 +324,18 @@ Các luồng cần trình diễn gồm: chụp và tải ảnh dự phòng; ch�
 
 Giữ mã yêu cầu để các tài liệu khác cập nhật theo. Khi nhóm phê duyệt thay đổi, ghi ngày, người thông qua, yêu cầu bị ảnh hưởng và tác động tới workflow/kế hoạch/test. Không lấy phản biện AI làm quyết định tự động của nhóm.
 
-### 6.3. Các quyết định cần xác nhận
+### 6.3. Trạng thái các quyết định
 
 | Mã | Nội dung cần xác nhận | Ảnh hưởng | Trạng thái |
 |---|---|---|---|
 | Q01 | Chức năng mở rộng trình giảng viên: Studio, Photobooth hay bộ tích hợp; cách ghi nhận Innovation nếu có. | Mục tiêu học phần, tiêu chí demo. | Cần xác nhận với giảng viên; không tự tuyên bố được chấp nhận. |
 | Q02 | Framework backend, canvas, CSDL/ORM, nơi lưu file, email, hosting/domain, ngân sách và người vận hành. | Kiến trúc, tích hợp, quyền ảnh, URL QR. | Đã chốt HTML/CSS/JavaScript, Node.js/Express, SQL Server và SSMS; Konva.js và Vercel đã chọn; nhà cung cấp SQL Server/kho file/email và ngân sách còn cần thông tin vận hành thực tế. |
 | Q03 | Số sản phẩm/biến thể/template/khung/sticker/bộ lọc, chủ đề và chất liệu cần có khi demo. | Dữ liệu và độ bao phủ kiểm thử. | Đã chốt 8 sản phẩm; sản phẩm 1 không QR, sản phẩm 7 QR; Scrapbook kèm đế, combo hai thiết kế. Số template/sticker/bộ lọc màu và chất liệu cụ thể còn mở. |
-| Q04 | MB/ảnh, pixel tối thiểu/tối đa, số ảnh/đối tượng, số chữ/dòng, font/cỡ chữ, quy tắc crop và tràn vùng in. | Upload, Studio, chống quá tải và chất lượng. | Cần xác nhận; không tự đặt 5 MB hoặc giới hạn ký tự. |
+| Q04 | MB/ảnh, pixel tối thiểu/tối đa, số ảnh/đối tượng, số chữ/dòng, font/cỡ chữ, quy tắc crop và tràn vùng in. | Upload, Studio, chống quá tải và chất lượng. | Ảnh JPG/PNG/WebP tối đa 10 MB/ảnh và số ô từng sản phẩm theo [quy cách Studio của Vanh](docs/giai-doan-1/vanh-thiet-ke-studio.md#3-thông-số-mẫu-và-xuất-in). Các giới hạn khác tiếp tục theo dõi. |
 | Q05 | Có làm video quá trình chụp không; tự ghi hay tải lên; thời lượng/định dạng; có link tải tạm không. | FR-PHO-07, FR-MEM-05 và lưu trữ. | Video và link tải tạm không thuộc phạm vi bắt buộc bản đầu; không tự triển khai. |
-| Q06 | Quyền xem QR; bật trang khi nào; có mã bảo vệ không; ai sửa/tắt trang, sửa đến khi nào; QR giữ cùng URL khi cập nhật ra sao. | FR-MEM-01–04 và quyền riêng tư. | Cần xác nhận. Đề xuất trang quà tặng khác link tải tạm. |
-| Q07 | Thời hạn ảnh tạm, giỏ, đơn, trang QR, video; dọn file mồ côi; điều kiện xóa; duy trì link đến khi chấm xong. | Lưu trữ, riêng tư và trải nghiệm quà tặng. | Cần xác nhận; không áp mốc 1–3 ngày cho mọi loại dữ liệu. |
-| Q08 | Pixel/DPI mục tiêu cho từng khổ, độ phân giải ảnh đầu vào, vùng an toàn/bleed, quy tắc QR và tiêu chuẩn thử in. | FR-STU-10, FR-ADM-09. | PNG/khổ vật lý có trong brainstorm; thông số chất lượng cần xác nhận. |
+| Q06 | Quyền xem QR; bật trang khi nào; có mã bảo vệ không; ai sửa/tắt trang, sửa đến khi nào; QR giữ cùng URL khi cập nhật ra sao. | FR-MEM-01–04 và quyền riêng tư. | Đã chốt cho SP7. Chủ trang chủ động bật khi thiết kế được duyệt và đơn đủ điều kiện sản xuất. Người có link xem khi trang đang bật và còn hạn. Giữ URL khi sửa hoặc tạm tắt, bật lại. Xem [đặc tả QR của Huy](docs/giai-doan-1/huy-qr-trien-khai.md#13-quy-định-chia-sẻ-và-lưu-dữ-liệu-đã-chốt). |
+| Q07 | Thời hạn ảnh tạm, giỏ, đơn, trang QR, video; dọn file mồ côi; điều kiện xóa; duy trì link đến khi chấm xong. | Lưu trữ, riêng tư và trải nghiệm quà tặng. | Đã chốt phần QR SP7. Nháp chưa gắn đơn giữ 7 ngày từ lần cập nhật cuối. Trang giữ 180 ngày từ lần kích hoạt đầu. Hủy đơn hoặc hết hạn khóa chia sẻ ngay. Xem [đặc tả QR của Huy](docs/giai-doan-1/huy-qr-trien-khai.md#13-quy-định-chia-sẻ-và-lưu-dữ-liệu-đã-chốt). Thời hạn phiên, giỏ, đơn và file ngoài QR vẫn mở. |
+| Q08 | Pixel/DPI mục tiêu cho từng khổ, độ phân giải ảnh đầu vào, vùng an toàn/bleed, quy tắc QR và tiêu chuẩn thử in. | FR-STU-10, FR-ADM-09. | Đã chốt quy cách bản đầu cho pixel, 300 ppi, lề 3 mm, dung lượng PNG và QR SP7. Thực hiện thử bản in theo [quy cách Studio của Vanh](docs/giai-doan-1/vanh-thiet-ke-studio.md#3-thông-số-mẫu-và-xuất-in). Bleed riêng của xưởng và ngưỡng pixel ảnh đầu vào còn cần đối chiếu. |
 | Q09 | Loại voucher, mức/trần giảm, đơn tối thiểu, cộng dồn sale, cách tính với ship, làm tròn, giới hạn/giữ/hoàn lượt. | Giá, checkout, voucher và đồng thời. | Cần xác nhận; không tự đặt mức tiền hoặc phần trăm. |
 | Q10 | API GHN hay quy tắc phí được duyệt; vùng/phí, địa chỉ, mã vận đơn; xác nhận thu COD, giao thất bại; vận hành demo hay giao thực. | FR-SHP-01/02, COD, trạng thái. | Bản đầu dùng bảng phí được nhóm duyệt, không bắt buộc API hãng vận chuyển. Mức phí/vùng/thu COD/giao thất bại còn cần chốt. |
 | Q11 | Mốc hủy; hoàn/đổi; không phản hồi bản sửa; đơn hỗn hợp; giao thất bại; thanh toán lại/đến muộn, đổi phương thức; bảng trạng thái đầy đủ. | Đơn, payment, sản xuất, hoàn tiền và workflow. | Cần xác nhận. Không tự hạn chế COD hàng cá nhân hóa hoặc tự quyết cutoff hủy. |
