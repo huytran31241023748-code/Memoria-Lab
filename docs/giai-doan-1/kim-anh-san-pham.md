@@ -12,7 +12,24 @@ Giữ ID 1–8. Từng sản phẩm có tên, loại, khổ vật lý, chất li
 
 **Kết quả cần điền:**
 
-_Chưa điền. Chủ phần việc thay dòng này bằng bảng/nội dung thực tế; ghi phần còn thiếu và người xử lý._
+**Bản đối chiếu tạm do Huy bổ sung, chờ Kim Anh xác nhận.** Giữ nguyên `product_id` 1–8 và mã `category` trong dữ liệu hiện tại. Tên, khổ vật lý và phạm vi QR theo quy cách nhóm đã thống nhất. Với các sản phẩm ghi “hiện có”, số ô lấy từ cấu hình trên website để đối chiếu, giới hạn của template Studio chờ Kim Anh và Vanh xác nhận.
+
+| `product_id` | Tên sản phẩm | `category` | Khổ in và thành phần | Ảnh và bố cục | Chất liệu theo mô tả website | Cá nhân hóa và QR |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Photostrip 1×3 – Hàn Quốc | `photostrip` | 5 × 15 cm | 3 ô, một cột | Giấy ảnh bóng hoặc giấy mỹ thuật nhám | Chọn ảnh, mẫu, chữ và sticker. Bản đầu không có QR. |
+| 2 | Photostrip 1×4 – Vintage | `photostrip` | 5 × 15 cm | 4 ô, một cột | Giấy ảnh mờ | Ảnh và lời nhắn theo tông vintage. Bản đầu không có QR. |
+| 3 | Postcard 2×2 – Y2K | `cards` | 10 × 15 cm, một mặt | 4 ô, bố cục 2×2 | Giấy ảnh | Tùy chỉnh nền, chữ và sticker. Bản đầu không có QR. |
+| 4 | Khung tranh Desktop Custom | `frames` | Ảnh 10 × 15 cm, khung để bàn | Hiện có 1 ô ban đầu và cho thêm ảnh. Giới hạn chờ chốt theo template. | Khung gỗ MDF, mặt trong suốt | Cá nhân hóa ảnh hoặc bố cục. Bản đầu không có QR. |
+| 5 | Thiệp kỷ niệm cá nhân hóa | `cards` | A5, thiệp phẳng in một mặt | Hiện có 1 ô ảnh mặt trước. | Giấy bìa mỹ thuật | Ảnh và lời chúc. Bản đầu không có QR. |
+| 6 | Scrapbook để bàn | `frames` | A5, in một mặt, kèm đế trưng bày | Hiện có 4 ô ban đầu và cho thêm ảnh. Giới hạn chờ chốt theo template. | Giấy mỹ thuật nhám | Chọn mẫu, ảnh, chữ và sticker. Bản đầu không có QR. |
+| 7 | Dải ảnh + QR Digital Keepsake | `photostrip` | Dải ảnh 5 × 15 cm, có vùng QR | Hiện có 3 ô ảnh. Vùng QR tách riêng khỏi các ô ảnh. | Giấy ảnh bóng | QR dẫn tới trang kỷ niệm chứa nội dung được phép chia sẻ theo đặc tả của Huy. |
+| 8 | Set quà combo Photostrip + Frame | `combo` | Một dải 5 × 15 cm và một ảnh 10 × 15 cm trong khung | Hiện có 3 ô cho dải và 1 ô cho ảnh khung. Hai thiết kế thành phần riêng. | Dải giấy ảnh bóng và khung gỗ MDF | Đồng bộ phong cách cho hai thành phần. Bản đầu không có QR. |
+
+**Đầu vào cho Vanh:** dùng các ID, loại sản phẩm và khổ in đã được nhóm thống nhất. `photoUploadGroups[].count` là số ô ban đầu của cấu hình đang hiển thị. Với SP4 và SP6, `allowMore` cho biết có thể thêm ảnh. Giới hạn tối đa và mẫu áp dụng chờ Kim Anh và Vanh xác nhận. Phần này chưa xác nhận Kim Anh đã bàn giao mục 1.
+
+**Điểm lệch còn lại ở giao diện:** `js/products.js` vẫn mô tả QR tùy chọn cho SP1 và phần mô tả SP6 chưa nêu đế. Phạm vi tích hợp của bảng này áp dụng SP1 không QR và SP6 kèm đế. Giá, phụ thu và mã biến thể xử lý tại mục 2 khi có dữ liệu được xác nhận.
+
+Đối chiếu [quy cách đã thống nhất](../quyet-dinh-ky-thuat.md#quy-cách-sản-phẩm-để-đối-chiếu), [cấu hình website hiện tại](../../js/products.js) và [bảng template của Vanh](vanh-thiet-ke-studio.md).
 
 ## 2. Lựa chọn, giá và phụ kiện
 
