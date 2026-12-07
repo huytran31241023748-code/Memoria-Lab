@@ -1,6 +1,6 @@
 # Cường — Đầu vào giai đoạn 1
 
-Trạng thái: đã điền đặc tả kỹ thuật mục 1–4; mục 5 còn chờ input, đánh dấu riêng.
+Trạng thái: đã điền đủ mục 1–5 (mục 5 đã chốt để Vanh, Quyên, Vũ Huy, Quang đối chiếu).
 
 ## 1. Voucher
 Loại: GitHub · DL: 02/12 · Bàn giao: Quyên, Yến, Vũ Huy
@@ -210,7 +210,7 @@ Loại: Báo cáo · DL: 03/12
 
 Viết 2.6.7; đầu vào 2.4.2 cho Quang trong [tài liệu nhóm](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit).
 
-**Trạng thái:** chưa viết — làm sau khi hoàn thiện mục 5 (cần trạng thái nghiệp vụ chính xác cho 2.6.7, và bảng hiện trạng/hạn chế cho 2.4.2).
+**Trạng thái:** Đã viết 2.6.7, bảng hiện trạng/hạn chế cho Quang viết 2.4.2 đã có tại 5.4.
 
 ---
 
@@ -219,10 +219,10 @@ Viết 2.6.7; đầu vào 2.4.2 cho Quang trong [tài liệu nhóm](https://docs
 | Sản phẩm | Link/commit | Người nhận | Dùng từ ngày | Phần còn thiếu |
 |---|---|---|---|---|
 | Mục 1 — Voucher | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Quyên, Yến, Vũ Huy | 03/12 | Mức giảm/trần cụ thể, chính sách hủy sau sản xuất |
-| Mục 2 — Admin | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quang | 03/12 | Tên trạng thái chính xác (chờ mục 5) |
+| Mục 2 — Admin | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quang | 03/12 | đã chốt theo mục 5 |
 | Mục 3 — Dashboard | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quyên, Vũ Huy | 03/12 | Tên trạng thái chính xác (chờ mục 5) |
 | Mục 4 — Tài nguyên Studio | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Vanh, Kim Anh | 03/12 | Khổ vật lý, mã sản phẩm chuẩn, file thật (05/12) |
-| Mục 5 — Đối chiếu trạng thái | Chưa bàn giao | Yến, Quyên, Vanh, Vũ Huy, Huy | — | Đang chờ input từ 4 người |
+| Mục 5 — Đối chiếu trạng thái | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quyên, Vanh, Vũ Huy, Huy | — | Đã tổng hợp xong từ 4 nguồn và chốt quy tắc duyệt; chờ Vanh, Quyên, Vũ Huy rà khớp |
 
 ## Nơi lập trình sau khi bàn giao đặc tả
 
