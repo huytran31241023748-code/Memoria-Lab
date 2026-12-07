@@ -34,7 +34,7 @@ Quy tắc:
 - Trùng toàn bộ khóa thì cộng số lượng (không vượt 10); khác thiết kế thì tách dòng.
 - Giá không lưu trong giỏ: hiển thị theo giá hiện hành, máy chủ tính lại khi đặt hàng.
 - Combo là 1 dòng giữ cả 2 thiết kế; số lượng tính theo bộ.
-- Guest giữ bản nháp trong phiên Studio theo Q07. Khi bấm “Thêm vào giỏ”, yêu cầu đăng nhập. Backend lấy danh tính từ phiên đã xác thực, kiểm tra lại chủ sở hữu và dữ liệu thiết kế rồi mới tạo dòng giỏ. Nếu phiên hết hạn hoặc đổi tài khoản, yêu cầu xác nhận lại dữ liệu nháp. Đối chiếu mục 4 của [đặc tả Quang tại PR #13](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13). Giỏ localStorage của bản nền được thay bằng SQL.
+- Guest giữ bản nháp trong phiên Studio theo Q07. Khi bấm “Thêm vào giỏ”, yêu cầu đăng nhập. Backend lấy danh tính từ phiên đã xác thực, kiểm tra lại chủ sở hữu và dữ liệu thiết kế rồi mới tạo dòng giỏ. Nếu phiên hết hạn hoặc đổi tài khoản, yêu cầu xác nhận lại dữ liệu nháp. Đối chiếu mục 4 của [đặc tả tài khoản trên main](quang-tai-khoan-phan-quyen.md). Giỏ localStorage của bản nền được thay bằng SQL.
 
 Ví dụ cùng sản phẩm khác thiết kế:
 
@@ -75,7 +75,7 @@ Khi đặt hàng, dữ liệu giỏ được chép sang đơn và giữ cố đ�
 | cancel_reason | Lý do hủy | NVARCHAR(300) | Khi hủy | Bắt buộc khi hủy | |
 | created_at, updated_at | Thời điểm | DATETIME | Có | Hệ thống ghi | |
 
-**Ánh xạ từ sổ địa chỉ.** Giỏ, checkout, đơn và vận chuyển dùng `recipient_phone` và `address_detail`. Với tên đang có trong [PR đặc tả tài khoản của Quang](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13), ánh xạ `address.phone` → `recipient_phone` và `address.detail` → `address_detail` ở ranh giới checkout. `recipient_name`, `province`, `ward` và `district` giữ cùng tên. Lưu số điện thoại dạng chuỗi 10 chữ số bắt đầu bằng `0`.
+**Ánh xạ từ sổ địa chỉ.** Giỏ, checkout, đơn và vận chuyển dùng `recipient_phone` và `address_detail`. Với tên trong [đặc tả tài khoản trên main](quang-tai-khoan-phan-quyen.md), ánh xạ `address.phone` → `recipient_phone` và `address.detail` → `address_detail` ở ranh giới checkout. `recipient_name`, `province`, `ward` và `district` giữ cùng tên. Lưu số điện thoại dạng chuỗi 10 chữ số bắt đầu bằng `0`.
 
 **Bảng order_items (dòng đơn)**
 

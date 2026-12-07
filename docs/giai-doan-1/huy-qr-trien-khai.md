@@ -47,7 +47,7 @@ Tên trường dưới đây dùng để đối chiếu với Quyên, Vanh và Y
 | Người có link hoặc quét QR | Không | Chỉ xem ảnh đã chọn để chia sẻ, lời nhắn và nhạc được phép của trang đang hoạt động | Không | Không |
 | Admin | Không | Chỉ dùng dữ liệu và file in được cấp quyền trong quy trình duyệt đơn | Không | Không có thao tác bật/tắt QR thủ công trong bản đầu |
 
-Backend lấy chủ trang từ phiên đăng nhập và kiểm tra quyền trên từng trang, thiết kế và tài nguyên. [PR ma trận quyền của Quang](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) dùng để đối chiếu ca thử đổi ID sang tài nguyên của tài khoản khác.
+Backend lấy chủ trang từ phiên đăng nhập và kiểm tra quyền trên từng trang, thiết kế và tài nguyên. [Ma trận quyền tài khoản trên main](quang-tai-khoan-phan-quyen.md) dùng để đối chiếu ca thử đổi ID sang tài nguyên của tài khoản khác.
 
 ### 1.3. Quy định chia sẻ và lưu dữ liệu đã chốt
 
@@ -81,7 +81,7 @@ Dùng [quy cách PNG và vùng QR trong tệp Vanh](vanh-thiet-ke-studio.md#3-th
 - Thử link trang và link tài nguyên trong từng trạng thái, kể cả đơn hủy, hết hạn và link sai. Mô phỏng mốc 7 ngày, 180 ngày và tác vụ dọn để xác nhận khóa ngay, giữ đúng tham chiếu và dọn đúng loại bản sao.
 - Đối chiếu QR trong PNG với đúng URL trên dòng đơn. Thử bản in vật lý theo tiêu chí trong tệp Vanh và ghi kết quả thực tế.
 
-Căn cứ đối chiếu gồm [yêu cầu FR-MEM và Q05–Q08](../../REQUIREMENTS.md), [quy trình nghiệp vụ](../business-workflow.md), [quyết định kỹ thuật](../quyet-dinh-ky-thuat.md), [đặc tả của Quyên](quyen-gio-hang-don-hang.md), [đặc tả của Vanh](vanh-thiet-ke-studio.md) và [PR ma trận quyền của Quang](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13).
+Căn cứ đối chiếu gồm [yêu cầu FR-MEM và Q05–Q08](../../REQUIREMENTS.md), [quy trình nghiệp vụ](../business-workflow.md), [quyết định kỹ thuật](../quyet-dinh-ky-thuat.md), [đặc tả của Quyên](quyen-gio-hang-don-hang.md), [đặc tả của Vanh](vanh-thiet-ke-studio.md) và [ma trận quyền tài khoản trên main](quang-tai-khoan-phan-quyen.md).
 
 ## 2. Nền tảng triển khai và dịch vụ cần dùng
 
@@ -135,7 +135,7 @@ Chương 2 phân tích hiện trạng theo bản nền [`e2ed963`](https://githu
 
 | Hạng mục | Việc còn chờ và người xử lý |
 | --- | --- |
-| Tài khoản và quyền | [PR #13 của Quang](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) còn mở. Quang và Huy đối chiếu tên khóa người dùng, khóa chủ sở hữu và dữ liệu phiên trước khi tích hợp. Quyên dùng ánh xạ địa chỉ đã ghi trong bảng trên. |
+| Tài khoản và quyền | [Đặc tả tài khoản trên main](quang-tai-khoan-phan-quyen.md) đã có; Quang và Huy đối chiếu tên khóa người dùng, khóa chủ sở hữu và dữ liệu phiên trước khi tích hợp. Quyên dùng ánh xạ địa chỉ đã ghi trong bảng trên. |
 | Combo và duyệt in | Vanh và Quyên bàn cấu trúc lưu cố định cặp `design_id`/`version_id` cho từng thành phần combo. Cường nhận hai tham chiếu file in của đúng hai bản được duyệt. Huy đối chiếu khóa và ràng buộc khi chốt schema. |
 | Prototype, QR và file | [PR #12 của Vanh](https://github.com/huytran31241023748-code/Memoria-Lab/pull/12) còn mở. Vanh, Huy và Cường thử PNG theo quy cách mới và quét QR trên bản in thật 3/3 lần trên Android và 3/3 lần trên iOS. Huy đối chiếu thao tác bật/bật lại và trường thời hạn QR với API và schema. Yến bàn cấu hình kho và quyền file để kiểm tra luồng `file_id`. |
 | Trạng thái và đầu vào tính tiền | Quyên phụ trách trạng thái đơn, Cường phụ trách duyệt thiết kế, Vũ Huy phụ trách thanh toán/COD/vận chuyển, Huy phụ trách trạng thái QR. Cường đối chiếu các nhóm trạng thái trong bảng Admin và cùng Quyên/Vũ Huy thử giữ, trừ, trả lượt voucher. Phí giao và phụ kiện trong ví dụ phải được đối chiếu với bảng giá của Vũ Huy và Kim Anh trước khi dùng làm dữ liệu tích hợp. |
