@@ -283,3 +283,10 @@ Codex hỗ trợ đối chiếu main với buoi-3/CSS, tích hợp hai lịch s�
 - Kiểm tra local: npm ci phục hồi 162 package; npm run check đạt 366 tệp JavaScript/678 liên kết/326 trách nhiệm/48 dòng/230 mục; 31 test đạt. Npm audit không phát hiện lỗ hổng.
 - Bằng chứng giữ hành vi: markup sáu trang tương đương baseline khi bỏ script/whitespace; thử tám sản phẩm, chọn/gỡ ảnh, lightbox, số lượng, giỏ và khôi phục. CSS/ảnh không đổi.
 - Giới hạn: jsdom kiểm tra DOM/sự kiện, không thay thử giao diện thực/camera/in/SQL/VNPay. Chức năng nghiệp vụ mới vẫn chưa triển khai; bộ khung không tự được coi là sản phẩm đã nghiệm thu hoặc nội dung Word đã viết.
+
+## 07/12 — Đặc tả GĐ1 tài khoản và quyền của Quang
+
+- AI hỗ trợ soạn đặc tả dữ liệu tài khoản/địa chỉ/khôi phục, quy tắc nghiệp vụ, ma trận quyền, luồng tiếp tục sau đăng nhập và bộ ca kiểm thử GĐ1 trên nhánh `docs/account-specification`. Bổ sung mục 2.5.1–2.5.3, 2.5.5 và viết lại khung 4.2 trong Google Docs nhóm theo phân công GĐ1; mục 1.3 đã có nội dung trước đó. Mục 4.2 chỉ dùng vai trò, không nêu tên thành viên. Dưới bảng truy vết có chú thích mã ca và URL đầy đủ tới tệp kế hoạch kiểm thử, ghi rõ bản QA-GD1 đang chờ đưa lên GitHub.
+- Căn cứ: `REQUIREMENTS.md`, `docs/business-workflow.md`, phân công GĐ1 và middleware/routes hiện có. Q02, Q06, Q07, Q11, Q14 vẫn chờ nhóm chốt; các trường dữ liệu là đề xuất để Yến đối chiếu, chưa phải schema đã nghiệm thu.
+- Kiểm tra tại máy: `npm run check` và `npm test`; kết quả của bản sau chỉnh sửa được ghi trong bàn giao. Ca nghiệp vụ trong mẫu kiểm thử chưa được chạy trên SQL hoặc bản tích hợp.
+- Quang cần rà nội dung repo và báo cáo, thống nhất với người nhận trước khi bàn giao. Middleware nền chưa tạo `req.user` từ phiên SQL; ca kiểm thử nghiệp vụ và quyết định Qxx còn chờ bản tích hợp.
