@@ -135,8 +135,8 @@ Chương 2 phân tích hiện trạng theo bản nền [`e2ed963`](https://githu
 
 | Hạng mục | Việc còn chờ và người xử lý |
 | --- | --- |
-| Tài khoản và quyền | [Đặc tả tài khoản trên main](quang-tai-khoan-phan-quyen.md) đã có; Quang và Huy đối chiếu tên khóa người dùng, khóa chủ sở hữu và dữ liệu phiên trước khi tích hợp. Quyên dùng ánh xạ địa chỉ đã ghi trong bảng trên. |
-| Combo và duyệt in | Vanh và Quyên bàn cấu trúc lưu cố định cặp `design_id`/`version_id` cho từng thành phần combo. Cường nhận hai tham chiếu file in của đúng hai bản được duyệt. Huy đối chiếu khóa và ràng buộc khi chốt schema. |
+| Tài khoản và quyền | [Đặc tả tài khoản](quang-tai-khoan-phan-quyen.md) dùng phiên máy chủ qua cookie. [Từ điển dữ liệu](../database/tu-dien-du-lieu.md) ghi ánh xạ `users.user_id` → `req.user.id` và cấu trúc `auth_sessions`. Khi tích hợp, Quang và Huy kiểm tra khóa chủ sở hữu và thao tác theo phiên. Quyên dùng ánh xạ địa chỉ đã ghi trong bảng trên. |
+| Combo và duyệt in | [Đặc tả Quyên](quyen-gio-hang-don-hang.md) và [từ điển dữ liệu](../database/tu-dien-du-lieu.md) đã dùng cùng hai cặp `design_id`/`version_id` ở `cart_item_components` và `order_item_components`. Khi tích hợp, đối chiếu khóa của từng thành phần và kiểm tra Cường nhận đủ hai file từ đúng hai bản đã duyệt. |
 | Prototype, QR và file | [PR #12 của Vanh](https://github.com/huytran31241023748-code/Memoria-Lab/pull/12) còn mở. Vanh, Huy và Cường thử PNG theo quy cách mới và quét QR trên bản in thật 3/3 lần trên Android và 3/3 lần trên iOS. Huy đối chiếu thao tác bật/bật lại và trường thời hạn QR với API và schema. Yến bàn cấu hình kho và quyền file để kiểm tra luồng `file_id`. |
 | Trạng thái và đầu vào tính tiền | Quyên phụ trách trạng thái đơn, Cường phụ trách duyệt thiết kế, Vũ Huy phụ trách thanh toán/COD/vận chuyển, Huy phụ trách trạng thái QR. Cường đối chiếu các nhóm trạng thái trong bảng Admin và cùng Quyên/Vũ Huy thử giữ, trừ, trả lượt voucher. Phí giao và phụ kiện trong ví dụ phải được đối chiếu với bảng giá của Vũ Huy và Kim Anh trước khi dùng làm dữ liệu tích hợp. |
 | SQL, API và môi trường | Huy chốt từ điển dữ liệu và cấu trúc SQL chung. Các chủ module đối chiếu tên, kiểu, khóa và dữ liệu thử trong hợp đồng API và script phần mình. Yến bàn `mssql`/pool, kho file và SMTP. Huy cấu hình môi trường thực tế, gồm URL và biến callback. Vũ Huy cung cấp thông số Sandbox, kiểm tra callback và cập nhật đầu mối cấu hình trong tệp thanh toán theo quy ước hiện hành. |
@@ -155,7 +155,10 @@ Ghi link tới đúng mục đã viết khi bàn giao. Các ảnh/bảng kỹ th
 
 | Sản phẩm | Link/commit | Người nhận | Dùng từ ngày | Phần còn thiếu |
 | --- | --- | --- | --- | --- |
-|Đã bàn giao| | | | |
+| Mục 1 – Đặc tả QR và trang kỷ niệm SP7 | [`d00c29c`](https://github.com/huytran31241023748-code/Memoria-Lab/commit/d00c29c552f33ceb742ca426e22e3ba05c4ec012) | Yến, Vanh, Quyên, Quang, Cường | 07/12/2026 | Tích hợp quyền chia sẻ, đối chiếu đúng dòng đơn và kiểm tra QR trên bản in thử. |
+| Mục 2 – Nền tảng triển khai và dịch vụ cần dùng | [`bc0ccce`](https://github.com/huytran31241023748-code/Memoria-Lab/commit/bc0ccced07438697ee6352a965cb1fe02b8d8b99) | Yến, Vũ Huy, cả nhóm | 07/12/2026 | URL HTTPS dùng chung và kết quả thử Vercel, SQL Server, kho file, SMTP, VNPay Sandbox ghi trong [bảng phiên bản](../trien-khai/phien-ban.md) khi có bằng chứng. |
+| Mục 3 – Đối chiếu dữ liệu và quy tắc dùng chung | [`39ee990`](https://github.com/huytran31241023748-code/Memoria-Lab/commit/39ee9905f1f1adce57b50faab4be69aa1ba232b1) | Cả nhóm | 07/12/2026 | Các chủ module dùng commit nguồn trong mục 3 khi đối chiếu SQL và hợp đồng API. |
+| Từ điển dữ liệu SQL Giai đoạn 1 | [`32113e3`](https://github.com/huytran31241023748-code/Memoria-Lab/commit/32113e33b1b628e464dd89cda3e7ca473b239c59), [tệp từ điển](../database/tu-dien-du-lieu.md) | Quang, Yến và các chủ module | 08/12/2026 | Tài liệu đầu vào cho các script theo module. Kết quả chạy schema và seed được ghi riêng sau khi thử trên CSDL kiểm tra. |
 
 ## Nơi lập trình sau khi bàn giao đặc tả
 
