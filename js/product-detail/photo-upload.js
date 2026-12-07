@@ -48,13 +48,21 @@
         Number.isSafeInteger(group.count) && group.count > 0 ? group.count : 1;
       for (let index = 0; index < initialCount; index += 1) addPhotoSlot();
 
+      const maxCount =
+        group.allowMore === true && Number.isSafeInteger(group.maxCount)
+          ? Math.max(initialCount, group.maxCount)
+          : initialCount;
       groupCard.append(groupHeading, grid);
-      if (group.allowMore === true) {
+      if (maxCount > initialCount) {
         const addButton = document.createElement("button");
         addButton.type = "button";
         addButton.className = "photostrip-upload-group__add";
         addButton.textContent = "＋ Thêm ảnh";
-        addButton.addEventListener("click", addPhotoSlot);
+        addButton.addEventListener("click", () => {
+          if (groupState.nextIndex >= maxCount) return;
+          addPhotoSlot();
+          if (groupState.nextIndex >= maxCount) addButton.disabled = true;
+        });
         groupCard.append(addButton);
       }
       groupsContainer.append(groupCard);
