@@ -8,11 +8,11 @@ Phần kỹ thuật điền trực tiếp vào các mục dưới. Mỗi bảng 
 
 **Loại: GitHub** · **DL: 02/12** · **Bàn giao: Yến, Vanh, Quyên, Quang, Cường**
 
-Lập ba bảng: dữ liệu (mã trang/chủ sở hữu/thiết kế hoặc đơn/ảnh/lời nhắn/nhạc/trạng thái/link); quyền tạo-xem-sửa-tắt; vòng đời tạo-kích hoạt-hủy/lưu. Chỉ sản phẩm 7 dùng QR ở bản đầu. Tách nội dung chia sẻ khỏi ảnh nguồn/đơn/địa chỉ. Chính sách chưa rõ phải ghi câu hỏi, người quyết định và bên bị chặn.
+Lập ba bảng: dữ liệu (mã trang/chủ sở hữu/thiết kế hoặc đơn/ảnh/lời nhắn/nhạc/trạng thái/link); quyền tạo-xem-sửa-tắt; vòng đời tạo-kích hoạt-hủy/lưu. Chỉ sản phẩm 7 dùng QR ở bản đầu. Tách nội dung chia sẻ khỏi ảnh nguồn/đơn/địa chỉ. Quy tắc vận hành bản đầu áp dụng theo Q06–Q08 tại mục 1.3.
 
 **Kết quả cần điền:**
 
-**Trạng thái:** Bản đặc tả Giai đoạn 1 để đối chiếu và bàn giao. Các nội dung ghi “Đề xuất” hoặc “Chờ xác nhận” cần được chủ phần việc xác nhận trước khi triển khai phần phụ thuộc.
+**Trạng thái:** Đặc tả Giai đoạn 1 đã chốt để triển khai chính sách QR cho SP7.
 
 ### Phạm vi và điểm nối
 
@@ -28,50 +28,58 @@ Tên trường dưới đây dùng để đối chiếu với Quyên, Vanh và Y
 | --- | --- | --- | --- | --- | --- |
 | `memory_id` | Định danh nội bộ của trang | `INT` | Có khi lưu trang | Duy nhất, do hệ thống sinh. Giỏ và dòng đơn lưu cùng định danh này. | `71` |
 | `owner_user_id` | Tài khoản sở hữu trang | `INT` | Có | Lấy từ tài khoản đã xác thực. Backend đối chiếu quyền khi xem riêng, sửa hoặc đổi trạng thái. | `12` |
-| `public_code` | Mã dùng trong URL chia sẻ | Chuỗi | Có khi tạo link | Do backend sinh, duy nhất và khó đoán. Là giá trị của tham số `:shareCode` trong `GET /api/memories/shared/:shareCode`. `memory_id` là mã nội bộ. Quy tắc giữ hoặc đổi mã sau cập nhật thuộc Q06. | `ma-gia-lap` |
+| `public_code` | Mã dùng trong URL chia sẻ | Chuỗi | Có khi tạo link | Do backend sinh, duy nhất và khó đoán. Là giá trị của tham số `:shareCode` trong `GET /api/memories/shared/:shareCode`. `memory_id` là mã nội bộ. Sinh một lần với ít nhất 128 bit ngẫu nhiên. Giữ cùng mã và URL sau khi sửa nội dung, tạm tắt hoặc bật lại. | `ma-gia-lap` |
 | `design_id` | Thiết kế sản phẩm 7 gắn với trang | `INT` | Có khi liên kết Studio hoặc giỏ | Thiết kế tồn tại, thuộc cùng chủ và đúng sản phẩm 7. | `101` |
 | `version_id` | Phiên bản thiết kế gắn với giỏ/dòng đơn | `INT` | Có khi bàn sang giỏ/đơn | Thuộc đúng `design_id`. Giỏ và dòng đơn tham chiếu bộ `design_id`, `version_id`, `memory_id` tương ứng. | `501` |
 | `shared_photo_ids` | Danh sách ảnh được chủ chọn để chia sẻ, có thứ tự | Danh sách ID | Tùy nội dung | Backend kiểm tra quyền với từng ảnh. Trang công khai chỉ được cung cấp bản ảnh dành cho chia sẻ. Giới hạn ảnh chờ xác nhận. | `[301, 302]` |
 | `message` | Lời nhắn hiển thị trên trang | Unicode | Không | Hiển thị dạng văn bản thuần, hỗ trợ tiếng Việt. Giới hạn độ dài chờ xác nhận. | “Chúc mừng sinh nhật!” |
 | `music_asset_id` | Tham chiếu nhạc nền | `INT` hoặc rỗng | Không | Chỉ dùng tài nguyên đủ quyền chia sẻ. Người xem chủ động bấm phát. | `204` |
-| `share_status` | Trạng thái chia sẻ | Enum | Có | Bộ trạng thái đề xuất gồm `draft`, `active`, `disabled`. Backend kiểm tra trạng thái mỗi lần mở trang hoặc tải nội dung được chia sẻ. | `draft` |
+| `share_status` | Trạng thái chia sẻ | Enum | Có | Bộ trạng thái gồm `draft`, `active`, `disabled`. Backend kiểm tra trạng thái mỗi lần mở trang hoặc tải nội dung được chia sẻ. | `draft` |
 | `share_url` | Đường dẫn HTTPS để sinh QR | URL dẫn xuất | Có khi xuất QR | Backend tạo từ tên miền triển khai và `public_code`. Không dùng URL tải ảnh tạm hoặc lưu trùng toàn bộ URL làm định danh. | `https://example.com/<đường-dẫn>/<mã-chia-sẻ>` |
 
-**Bàn giao cho Quyên và Yến.** Dòng sản phẩm 7 có `memory_id` kiểu `INT`, còn các sản phẩm khác để trống. Studio của Vanh cung cấp cặp `design_id` và `version_id`. Backend kiểm tra trang, chủ sở hữu, sản phẩm và cặp thiết kế/phiên bản khớp nhau trước khi ghi giỏ hoặc tạo đơn. Theo [đặc tả giỏ/đơn của Quyên](quyen-gio-hang-don-hang.md), dòng đơn giữ bộ tham chiếu tại lúc đặt. Sửa giỏ sau đó không đổi liên kết của dòng đơn đã tạo. File in lấy QR từ đúng phiên bản đã duyệt. Việc sửa nội dung trang sau đặt hàng và việc giữ URL trên sản phẩm đã in thuộc Q06.
+**Bàn giao cho Quyên và Yến.** Dòng sản phẩm 7 có `memory_id` kiểu `INT`, còn các sản phẩm khác để trống. Studio của Vanh cung cấp cặp `design_id` và `version_id`. Backend kiểm tra trang, chủ sở hữu, sản phẩm và cặp thiết kế/phiên bản khớp nhau trước khi ghi giỏ hoặc tạo đơn. Theo [đặc tả giỏ/đơn của Quyên](quyen-gio-hang-don-hang.md), dòng đơn giữ bộ tham chiếu tại lúc đặt. Sửa giỏ sau đó không đổi liên kết của dòng đơn đã tạo. File in lấy QR từ đúng phiên bản đã duyệt. Thực hiện sửa nội dung và giữ URL sau đặt hàng theo Q06 dưới đây.
 
 ### 1.2. Quyền thao tác
 
 | Người thực hiện | Tạo và lưu nháp | Xem | Sửa nội dung | Bật hoặc tắt chia sẻ |
 | --- | --- | --- | --- | --- |
-| Khách hàng đã đăng nhập, là chủ trang | Có, cho thiết kế sản phẩm 7 của mình | Xem riêng và xem trước trang của mình | Sửa bản nháp của mình. Điều kiện sửa sau đặt hàng chờ Q06. | Thực hiện theo quy tắc kích hoạt và ngừng chia sẻ sau khi Q06 được xác nhận. |
-| Người có link hoặc quét QR | Không | Chỉ xem ảnh chia sẻ, lời nhắn và nhạc của trang đang được phép chia sẻ, theo điều kiện truy cập của Q06. | Không | Không |
-| Admin | Không tạo thay khách theo bản này | Theo quyền vận hành do Quang và Cường xác nhận. | Chưa đề xuất quyền sửa nội dung thay khách. | Quyền tắt vì lý do quản trị, nếu cần, chờ Quang và Cường xác nhận. |
+| Chủ trang đã đăng nhập | Có, cho thiết kế SP7 của mình | Xem riêng và xem trước | Đổi ảnh chia sẻ, lời nhắn và nhạc trong thời gian còn hiệu lực, kể cả sau đặt hàng | Chủ động bật khi đủ điều kiện, tạm tắt và bật lại theo Q06 |
+| Người có link hoặc quét QR | Không | Chỉ xem ảnh đã chọn để chia sẻ, lời nhắn và nhạc được phép của trang đang hoạt động | Không | Không |
+| Admin | Không | Chỉ dùng dữ liệu và file in được cấp quyền trong quy trình duyệt đơn | Không | Không có thao tác bật/tắt QR thủ công trong bản đầu |
 
-Backend lấy danh tính chủ trang từ phiên đã xác thực và đối chiếu quyền với cả trang lẫn tài nguyên. Người quét QR chỉ nhận nội dung được phép chia sẻ. Link sai, trang nháp hoặc trang đã ngừng chia sẻ chỉ hiện thông báo chung “Trang kỷ niệm không khả dụng”. [Đặc tả quyền của Quang tại PR #13](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) được dùng để đối chiếu quyền sở hữu và ca thử đổi ID sang tài nguyên của tài khoản khác. Cơ chế chia sẻ và kích hoạt vẫn chờ Q06, thời hạn lưu theo Q07.
+Backend lấy chủ trang từ phiên đăng nhập và kiểm tra quyền trên từng trang, thiết kế và tài nguyên. [PR ma trận quyền của Quang](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) dùng để đối chiếu ca thử đổi ID sang tài nguyên của tài khoản khác.
 
-### 1.3. Vòng đời chia sẻ đề xuất
+### 1.3. Quy định chia sẻ và lưu dữ liệu đã chốt
 
-| Bước | Điều kiện và thao tác | Kết quả |
+#### Q06. Kích hoạt, quyền xem và URL
+
+- Khi chủ lưu trang nháp cho SP7, backend tạo `memory_id` và `public_code`. QR dùng URL HTTPS cố định của trang trên tên miền triển khai ổn định. Lưu giỏ, đặt đơn hoặc xuất PNG giữ trạng thái `draft` nếu chủ chưa bật chia sẻ.
+- Chủ trang đăng nhập và chủ động bật sau khi phiên bản in tương ứng được duyệt và đơn đủ điều kiện sản xuất theo [quy tắc đơn hàng của Vũ Huy](vu-huy-thanh-toan-van-chuyen.md). VNPay cần thanh toán thành công đã được backend xác minh. COD đủ điều kiện vẫn có thể bật khi tiền hàng chưa được thu.
+- Người có URL hợp lệ xem được phần đã chia sẻ khi trang `active`, còn hạn và đơn chưa hủy. Bản đầu dùng URL khó đoán và không yêu cầu đăng nhập hay PIN cho người nhận. Nhạc phát theo thao tác. Ảnh nguồn, dữ liệu Studio, đơn hàng, địa chỉ và thanh toán vẫn thuộc phạm vi riêng tư.
+- Sau khi đặt hàng, chủ có thể chỉnh nội dung chia sẻ mà giữ nguyên bộ `design_id`, `version_id`, `memory_id` của dòng đơn và URL trên bản in. Chủ có thể chuyển trang đang bật sang `disabled` để tạm tắt và bật lại trong thời hạn nếu đơn còn đủ điều kiện. Các thao tác này không đặt lại hạn.
+- Kiểm tra trạng thái, hạn và quyền ở mỗi lượt truy cập công khai, gồm cả ảnh và nhạc. Tài nguyên chia sẻ được cấp qua tuyến kiểm tra trạng thái và trả `Cache-Control: no-store`. Link sai, nháp, tạm tắt, đã hủy hoặc hết hạn hiển thị chung “Trang kỷ niệm không khả dụng”.
+
+#### Q07. Thời hạn và xử lý hủy đơn
+
+| Trường hợp | Mốc áp dụng | Xử lý |
 | --- | --- | --- |
-| Tạo và lưu nháp | Chủ trang đăng nhập, chọn thiết kế sản phẩm 7, chọn ảnh chia sẻ và nhập nội dung. | Sinh `memory_id` để chủ trang có thể xem trước. Nếu đã có URL để thử QR, người ngoài vẫn chưa xem được trang. |
-| Liên kết Studio → giỏ → đơn | Backend xác minh chủ, sản phẩm và phiên bản. Quyên nhận `memory_id` cùng `design_id` và `version_id`. | Giỏ liên kết đúng trang. Khi đặt hàng, dòng đơn giữ bộ tham chiếu của đơn. Việc lưu giỏ hoặc tạo đơn chưa tự đổi trạng thái chia sẻ. |
-| Kích hoạt | Hoàn tất kiểm tra nội dung, quyền và điều kiện nghiệp vụ được duyệt ở Q06. | Chuyển sang `active`. Người quét QR thấy đúng nội dung được phép chia sẻ. |
-| Cập nhật nội dung | Chủ trang thực hiện trong phạm vi và thời điểm được Q06 cho phép. | Chỉ cập nhật nội dung được phép. Dòng đơn và phiên bản dùng để duyệt/in giữ nguyên tham chiếu. |
-| Ngừng chia sẻ | Người có quyền tắt theo Q06 thực hiện. | Đề xuất chuyển sang `disabled`. Link cũ và đường dẫn nội dung chia sẻ ngừng phục vụ người xem. Việc lưu hoặc xóa dữ liệu thực hiện theo Q07 sau khi được chốt. |
+| Nháp chưa gắn với dòng đơn | 7 ngày kể từ lần cập nhật cuối | Hết hạn thì khóa trang. Dọn bản sao chỉ dùng để chia sẻ trong vòng 7 ngày sau khi khóa. Kiểm tra tham chiếu giỏ trước khi dọn và yêu cầu làm mới trang nếu khách đặt hàng với nháp đã hết hạn. |
+| Nháp đã gắn với dòng đơn | Chờ kích hoạt hoặc đơn bị hủy | Giữ tham chiếu để duyệt và in. |
+| Trang từng được kích hoạt, kể cả khi chủ tạm tắt | 180 ngày kể từ lần kích hoạt đầu tiên | Ghi thời điểm kích hoạt đầu và hạn hết hiệu lực. Hết hạn thì khóa ngay việc xem trang và tài nguyên. Dọn bản sao chỉ dùng để chia sẻ trong vòng 7 ngày sau khi khóa. |
+| Đơn đã hủy | Ngay khi trạng thái hủy có hiệu lực | Khóa chia sẻ ở mọi trạng thái, kể cả link ảnh và nhạc, và chặn bật lại. Dọn bản sao chỉ dùng để chia sẻ trong vòng 7 ngày. |
 
-### Điểm còn chờ xác nhận
+Mã công khai đã cấp không được cấp lại cho trang khác. Giữ định danh và liên kết cần để truy vết dòng đơn, phiên bản và file in. Khi dọn file, kiểm tra các tham chiếu còn hiệu lực để giữ tài nguyên dùng chung. Q07 tại đây áp dụng riêng cho trang QR và bản sao chia sẻ của SP7.
 
-| Điểm cần chốt | Người phối hợp | Phần phụ thuộc |
-| --- | --- | --- |
-| **Q06.** Điều kiện mở link, có cần mã bảo vệ không, thời điểm kích hoạt, quyền sửa/tắt sau đặt hàng, quy tắc giữ URL và bật lại sau khi tắt. | Huy tổng hợp với Quang, Quyên và Cường. | Phân quyền backend, giao diện trang kỷ niệm và quản trị. |
-| **Q07.** Thời hạn lưu trang và ảnh chia sẻ, xử lý khi hủy đơn hoặc hết hạn, cách ngừng cấp ảnh công khai và quy tắc dọn file. | Huy phối hợp Yến và Quyên. | Lưu trữ và vòng đời dữ liệu. |
-| **Q08.** Kích thước QR khi in, vùng an toàn, độ phân giải và tiêu chí thử quét trên sản phẩm 7 khổ 5 × 15 cm. | Huy phối hợp Vanh, đối chiếu quy cách sản phẩm với Kim Anh. | Template, xuất PNG và nghiệm thu bản in. |
+#### Q08. Bàn giao QR cho Studio và in
 
-### Ca nghiệm thu dự kiến
+Dùng [quy cách PNG và vùng QR trong tệp Vanh](vanh-thiet-ke-studio.md#3-thông-số-mẫu-và-xuất-in). QR trong PNG dùng đúng `share_url` của `memory_id` trên dòng đơn và lấy từ phiên bản đã duyệt.
 
-- Tạo trang cho sản phẩm 7, dùng bộ dữ liệu thử `design_id=101`, `version_id=501`, `memory_id=71`. Xác nhận giỏ và dòng đơn giữ cùng bộ tham chiếu. Thử trang sai chủ, sai phiên bản và sản phẩm ngoài phạm vi.
-- Mở cùng link khi ở trạng thái nháp, đang chia sẻ và đã tắt. Chỉ trạng thái được phép mới trả đúng ảnh chia sẻ, lời nhắn và nhạc. Sau khi tắt, thử cả link trang và đường dẫn tài nguyên chia sẻ.
-- Đối chiếu QR trong PNG với URL của đúng dòng đơn. Thử quét bản in trên điện thoại sau khi chốt thông số Q08. Kết quả ghi theo lần kiểm thử thực tế.
+### Ca nghiệm thu
+
+- Thử hai tài khoản với SP7. Xác nhận đúng bộ định danh trên giỏ và dòng đơn, từ chối trang sai chủ, sai phiên bản hoặc sai sản phẩm.
+- Thử bật trước và sau duyệt với VNPay chưa xác minh/đã xác minh và COD đủ điều kiện. Kiểm tra thao tác sửa nội dung, tạm tắt và bật lại giữ cùng URL, tham chiếu và hạn.
+- Thử link trang và link tài nguyên trong từng trạng thái, kể cả đơn hủy, hết hạn và link sai. Mô phỏng mốc 7 ngày, 180 ngày và tác vụ dọn để xác nhận khóa ngay, giữ đúng tham chiếu và dọn đúng loại bản sao.
+- Đối chiếu QR trong PNG với đúng URL trên dòng đơn. Thử bản in vật lý theo tiêu chí trong tệp Vanh và ghi kết quả thực tế.
 
 Căn cứ đối chiếu gồm [yêu cầu FR-MEM và Q05–Q08](../../REQUIREMENTS.md), [quy trình nghiệp vụ](../business-workflow.md), [quyết định kỹ thuật](../quyet-dinh-ky-thuat.md), [đặc tả của Quyên](quyen-gio-hang-don-hang.md), [đặc tả của Vanh](vanh-thiet-ke-studio.md) và [PR ma trận quyền của Quang](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13).
 
