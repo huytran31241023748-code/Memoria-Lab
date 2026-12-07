@@ -29,7 +29,7 @@ Bảng thiết kế/phiên bản: sản phẩm, mẫu, khổ, ảnh nguồn, v�
 | **11. Nền** | `background` | Loại nền (màu đơn hoặc ảnh nền) và giá trị nền | `JSON` | Có | `type` thuộc `color|image`; `value` là mã Hex hoặc đường dẫn hợp lệ | `{"type":"color",`<br>`"value":"#F7EEE8"}` |
 | **12. Lớp (Layer)** | `z_index` | Thứ tự xếp chồng của từng đối tượng | `INT` | Có | Số nguyên `>= 0`; nền ở lớp `0`, ảnh/chữ/sticker `>= 1`, vùng khóa/QR ở lớp cao nhất | `3` |
 | **13. Vùng khóa** | `locked_zones` | Danh sách vùng an toàn hoặc đối tượng bị khóa sửa/xóa | `JSON` | Có | Cờ `locked: true`; chặn xóa, thu nhỏ dưới ngưỡng hoặc kéo lớp khác đè lên | `[{"id":"safe_margin",`<br>`"x":48,"y":48,"locked":true}]` |
-| **14. QR (chỉ SP 7)** | `qr_zone` | Cờ kích hoạt và tọa độ khung chứa mã QR | `JSON` | Không | Chỉ bật khi `product_id = 7`; `width, height >= 130px`, `locked: true`; SP khác để `NULL` | `{"enabled":true,"x":1330,`<br>`"y":1930,"w":150,"h":150,`<br>`"locked":true}` |
+| **14. QR (chỉ SP 7)** | `qr_zone` | Cờ bật vùng QR và tọa độ khung QR trên thiết kế | `JSON` | Không | Áp dụng cho `product_id = 7`, vùng khóa theo mẫu với `locked: true`. Sản phẩm khác để `NULL`. Kích thước vùng trên bản in chờ xác nhận theo Q08. | Xem dữ liệu mẫu đã thử tại mục 4.2. |
 | **15. Preview** | `preview_url` | Đường dẫn ảnh xem trước hiển thị trên web | `VARCHAR(255)` | Có | Định dạng `.png` hoặc `.webp` | `"/uploads/previews/`<br>`d101_v1.png"` |
 | **16. File xuất** | `print_file_url` | Đường dẫn file PNG độ phân giải gốc dùng để in | `VARCHAR(255)` | Không | Định dạng `.png`, tỉ lệ 1:1 theo `physical_size`; bắt buộc có trước khi thêm giỏ | `"/uploads/prints/`<br>`d101_v1_print.png"` |
 
@@ -43,9 +43,9 @@ Bảng thiết kế/phiên bản: sản phẩm, mẫu, khổ, ảnh nguồn, v�
 | **Mục đích sử dụng** | Lưu trữ trạng thái thiết kế trong CSDL (`design_versions`) phục vụ hoàn tác, sửa lỗi và tạo phiên bản mới. | Hiển thị hình thu nhỏ trong giỏ hàng, chi tiết đơn hàng, lịch sử phiên bản và danh sách duyệt của Admin. | File sản xuất chính thức để Admin tải về in ấn sau khi thiết kế được duyệt. |
 #### 1.3. Phần còn thiếu và người xử lý
 * **Kiểu dữ liệu thực tế và độ dài chuỗi trên SQL Server (Người xử lý: Yến):** Chờ Yến đối chiếu Bảng 1.1 để chốt kiểu lưu trữ vật lý (`NVARCHAR(MAX)` cho các trường JSON, độ dài tối đa của `VARCHAR`) khi khởi tạo bảng `designs` và `design_versions` trong file `create-tables.sql`.
-* **Cơ chế khóa bản ghi phiên bản khi tạo đơn hàng (Người xử lý: Quyên):** Chờ Quyên chốt cách lưu cố định cặp `(design_id, version_id)` vào chi tiết đơn hàng (`order_items`) nhằm ngăn việc khách chỉnh sửa tiếp ở giỏ hàng làm ghi đè lên phiên bản đã đặt.
+* **Phiên bản thiết kế theo dòng đơn (Vanh và Quyên):** Studio gửi `design_id` và `version_id` đúng cặp. Theo [đặc tả giỏ/đơn của Quyên](quyen-gio-hang-don-hang.md), dòng đơn giữ cặp này tại lúc đặt. Sửa thiết kế tạo phiên bản mới. Dòng đơn chỉ cập nhật phiên bản qua luồng khách gửi lại bản sửa sau yêu cầu của Admin và có ghi lịch sử. Với SP8, `combo_group_id` liên kết hai thiết kế, mỗi thành phần giữ phiên bản riêng.
 * **Quy tắc chuyển trạng thái duyệt và phản hồi sửa lỗi (Người xử lý: Cường):** Chờ Cường thống nhất danh sách mã trạng thái duyệt của Admin (`pending_review`, `needs_revision`, `approved`) và ràng buộc nhập lý do vào `admin_feedback` để Studio hiển thị đúng cảnh báo cho khách.
-* **Thời điểm sinh và chèn ảnh mã QR thật vào `print_file_url` của Sản phẩm 7 (Người xử lý: Huy):** Chờ Huy chốt trong đặc tả QR xem mã QR chính thức được tạo và ghép vào vùng khóa `qr_zone` ngay lúc khách lưu thiết kế vào giỏ hay sau khi đơn hàng thanh toán thành công.
+* **Liên kết QR và file in (Huy và Vanh):** SP7 dùng `memory_id` của đúng thiết kế và dòng đơn theo [đặc tả QR của Huy](huy-qr-trien-khai.md). Điều kiện và thời điểm kích hoạt trang tiếp tục chờ Q06. QR dùng để in phải trỏ tới trang kỷ niệm của đúng dòng đơn. File in lấy từ phiên bản đã được duyệt. Quy trình vẫn áp dụng cho đơn COD đủ điều kiện.
 ## 2. Camera và dữ liệu chuyển vào Studio
 
 **Loại: GitHub** · **DL: 02/12** · **Bàn giao: Kim Anh, Quyên**
@@ -95,16 +95,20 @@ Bảng khổ vật lý/kích thước làm việc/số ô/vùng an toàn/PNG. Đ
 
 #### 3.1. Bảng đặc tả thông số mẫu, kích thước và quy cách xuất in theo sản phẩm
 
-| Mã SP | Tên sản phẩm (dự kiến) | Khổ vật lý (`physical_size`) | Kích thước vùng làm việc (px) | Số ô ảnh (`slot_count`) | Vùng an toàn (`safe_margin`) | Quy cách file PNG xuất in (`print_file`) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **SP 1** | Photostrip 4 ô dọc | `5x15cm` | `[CHƯA CHỐT]` (Tỉ lệ 1:3) | `4` | `[CHƯA CHỐT - Dự kiến 3mm mỗi cạnh]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
-| **SP 2** | Photostrip 3 ô dọc | `5x15cm` | `[CHƯA CHỐT]` (Tỉ lệ 1:3) | `3` | `[CHƯA CHỐT - Dự kiến 3mm mỗi cạnh]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
-| **SP 3** | Ảnh in lẻ Polaroid / Khổ nhỏ | `10x15cm` | `[CHƯA CHỐT]` (Tỉ lệ 2:3) | `1` | `[CHƯA CHỐT - Dự kiến 5mm mỗi cạnh]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
-| **SP 4** | Khung ảnh để bàn khổ vừa | `13x18cm` | `[CHƯA CHỐT]` (Tỉ lệ 13:18) | `1–4` (theo mẫu) | `[CHƯA CHỐT - Dự kiến 8mm viền khung]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
-| **SP 5** | Khung ảnh ghép nhiều ô | `15x21cm` (`A5`) | `[CHƯA CHỐT]` (Tỉ lệ A5) | `2–6` (theo mẫu) | `[CHƯA CHỐT - Dự kiến 8mm viền khung]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
-| **SP 6** | Bưu thiếp / Thiệp ảnh gấp | `10x15cm` | `[CHƯA CHỐT]` (Tỉ lệ 2:3) | `1–2` (theo mẫu) | `[CHƯA CHỐT - Dự kiến 5mm mỗi cạnh]` | Định dạng `.png`, không nền giao diện; DPI & dung lượng tối đa `[CHƯA CHỐT]` |
-| **SP 7** | Khung ảnh tích hợp mã QR | `13x18cm` | `[CHƯA CHỐT]` (Tỉ lệ 13:18) | `1–4` (theo mẫu) | `[CHƯA CHỐT]` + **Vùng khóa QR** tối thiểu `2.2x2.2cm` (góc dưới) | Định dạng `.png` có chừa trống/ghép mã QR tại `qr_zone`; DPI `[CHƯA CHỐT]` |
-| **SP 8** | Combo 2 sản phẩm thiết kế riêng | Theo 2 SP thành phần trong gói combo | Tách 2 vùng làm việc độc lập tương ứng 2 SP | Tổng số ô của 2 SP thành phần | Áp dụng riêng theo khổ vật lý từng SP thành phần | Xuất **2 file `.png` độc lập** (`print_file_url_1`, `print_file_url_2`) |
+**Quy cách dùng cho bản tích hợp.** Tên, ID, khổ in và phạm vi QR theo [danh mục nhóm đã thống nhất](../quyet-dinh-ky-thuat.md#quy-cách-sản-phẩm-để-đối-chiếu). [Mục 1 trong tệp Kim Anh](kim-anh-san-pham.md#1-danh-sách-sản-phẩm) lưu bản đối chiếu tạm do Huy bổ sung. Số ô ghi “hiện có” mô tả cấu hình hiện tại, chưa xác nhận giới hạn cho toàn bộ template.
+
+| Mã SP | Tên sản phẩm | Khổ vật lý (`physical_size`) | Vùng làm việc | Số ô ảnh (`slot_count`) | Vùng an toàn | Quy cách xuất PNG |
+| --- | --- | --- | --- | --- | --- | --- |
+| SP1 | Photostrip 1×3 – Hàn Quốc | 5 × 15 cm | Tỉ lệ 1:3, số pixel chờ chốt | 3 ô, một cột | Chờ chốt | PNG, không QR |
+| SP2 | Photostrip 1×4 – Vintage | 5 × 15 cm | Tỉ lệ 1:3, số pixel chờ chốt | 4 ô, một cột | Chờ chốt | PNG |
+| SP3 | Postcard 2×2 – Y2K | 10 × 15 cm, một mặt | Theo chiều đặt mẫu, số pixel chờ chốt | 4 ô, bố cục 2×2 | Chờ chốt | PNG một mặt |
+| SP4 | Khung tranh Desktop Custom | Ảnh 10 × 15 cm | Theo khổ ảnh, số pixel chờ chốt | Hiện có 1 ô ban đầu, cho thêm ảnh. Giới hạn chờ chốt. | Chờ chốt | PNG theo khổ ảnh |
+| SP5 | Thiệp kỷ niệm cá nhân hóa | A5, thiệp phẳng in một mặt | Theo khổ A5, số pixel chờ chốt | Hiện có 1 ô ảnh mặt trước | Chờ chốt | PNG một mặt |
+| SP6 | Scrapbook để bàn | A5, in một mặt, kèm đế | Theo khổ A5, số pixel chờ chốt | Hiện có 4 ô ban đầu, cho thêm ảnh. Giới hạn chờ chốt. | Chờ chốt | PNG một mặt |
+| SP7 | Dải ảnh + QR Digital Keepsake | 5 × 15 cm | Tỉ lệ 1:3, số pixel chờ chốt | Hiện có 3 ô ảnh, vùng QR tách riêng | Kích thước vùng QR chờ Q08 | PNG có QR trỏ đúng trang kỷ niệm |
+| SP8 | Set quà combo Photostrip + Frame | Dải 5 × 15 cm, ảnh khung 10 × 15 cm | Hai vùng làm việc riêng | Hiện có 3 ô cho dải, 1 ô cho ảnh khung | Theo từng khổ, chờ chốt | Hai PNG riêng, mỗi file theo đúng phiên bản thành phần |
+
+DPI, kích thước pixel, vùng an toàn, dung lượng PNG và kích thước QR còn chờ xác nhận. Số liệu và kết quả ở mục 4 thuộc lần chạy prototype trước đợt đồng bộ này.
 
 #### 3.2. Đặc tả cấu trúc lưu trữ và truy vết cho sản phẩm Combo (SP 8)
 Đối với sản phẩm Combo gồm 2 thành phần thiết kế độc lập trong cùng một mục chọn:
@@ -112,9 +116,9 @@ Bảng khổ vật lý/kích thước làm việc/số ô/vùng an toàn/PNG. Đ
 * **Hai file xuất in và truy vết độc lập:** Khi xuất bản in và duyệt đơn, hệ thống sinh **2 file PNG riêng biệt** (`print_file_url` của `version_id` 1 và `print_file_url` của `version_id` 2). Admin (Cường) khi tải file sản xuất của đơn Combo sẽ nhận đủ 2 file gắn kèm nhãn định danh theo mã đơn hàng và thứ tự thành phần (`order_{order_id}_combo_item1_v{no}.png` và `order_{order_id}_combo_item2_v{no}.png`) để tránh in nhầm hoặc thiếu bản in.
 
 #### 3.3. Phần còn thiếu và người xử lý
-* **Chốt danh mục khổ vật lý chính thức và số ô ảnh của từng sản phẩm 1–8 (Người xử lý: Kim Anh & Yến):** Đối chiếu với file `kim-anh-san-pham.md` để thay thế các cột dự kiến trong Bảng 3.1 bằng thông số khổ vật lý và số ô ảnh chính thức của từng mẫu.
+* **Đối chiếu số ô theo template (Kim Anh và Vanh):** Dùng mã và khổ sản phẩm theo bảng 3.1. Xác nhận số ô ban đầu, điều kiện thêm ảnh và số ảnh tối đa của từng mẫu trước khi triển khai hoặc dùng làm tiêu chí nghiệm thu.
 * **Chốt chuẩn DPI xuất in, kích thước pixel vùng làm việc và dung lượng file PNG tối đa (Người xử lý: Cường & Huy):** Cường chốt thông số kỹ thuật phù hợp với nhà in (ví dụ 300 DPI hay 150 DPI, độ rộng viền an toàn tính bằng mm/px) và Huy chốt giới hạn dung lượng upload file PNG lên server để Studio khóa kích thước canvas xuất chuẩn.
-* **Chốt kích thước vật lý tối thiểu của vùng khóa QR trên Sản phẩm 7 (Người xử lý: Huy):** Chờ Huy xác nhận kích thước in thực tế (cm/px) của mã QR để đảm bảo máy ảnh điện thoại quét được sau khi lồng khung kính/ép lụa.
+* **Chốt kích thước QR in trên dải SP7 khổ 5 × 15 cm (Huy và Vanh):** Xác nhận kích thước in, vùng an toàn và thông số pixel theo DPI. Thử quét bản in thực tế trước khi ghi thông số chính thức. Giá trị `130 px` và `2.2 × 2.2 cm` từng ghi trong bản nháp là số dự kiến.
 ## 4. Ví dụ và kết quả thử kỹ thuật
 
 **Loại: GitHub** · **DL: 03/12** · **Bàn giao: Yến, Quyên, Cường, Huy**
