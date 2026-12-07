@@ -88,11 +88,14 @@ Ký hiệu: **Của mình** yêu cầu ID chủ sở hữu từ server trùng t�
 | Tải PNG phục vụ in | Không | Chưa có quyền | Bản đã duyệt, đúng đơn và trạng thái | Không | Chỉ dùng phiên bản được duyệt theo FR-STU-10/FR-ADM-09 |
 | Xem trang kỷ niệm SP7 | Chỉ khi có link, trang `active`, còn hạn và đơn chưa hủy | Chủ trang xem riêng; người khác chỉ xem phần được chia sẻ | Chỉ dữ liệu vận hành được cấp quyền | Như Guest, không cần tài khoản hoặc PIN | QR không mở đơn, thanh toán, thiết kế hoặc ảnh riêng tư; chủ bật sau duyệt và khi đơn đủ điều kiện sản xuất theo Q06–Q07 |
 | Gửi đánh giá | Không | Đúng sản phẩm trong đơn hoàn thành | Không thay khách | Không | Điều kiện và Q14 kiểm tra ở API |
+| Xác nhận thu COD, xem dữ liệu đối soát | Không | Không; chỉ xem tình trạng thanh toán của đơn mình | Admin được giao tác vụ thanh toán/đơn | Không | Kiểm tra vai trò tại API, đơn chọn COD, trạng thái và số phải thu từ server; chỉ ghi đã thu khi có căn cứ xác nhận. Giao thành công không tự cấp quyền ghi đã thu; quy trình, bằng chứng và xử lý chênh lệch còn theo Q10–Q11 |
 | Quản lý sản phẩm, người dùng, voucher và đơn | Không | Không | Theo chức năng Admin | Không | Kiểm tra role và trạng thái tài nguyên cho từng thao tác |
+
+Phân quyền COD ở đây là đầu vào cho [quy tắc C1–C8 và trường thu COD](vu-huy-thanh-toan-van-chuyen.md#2-cod-và-đối-soát), không thay quyết định cách thu/đối soát ở Q10–Q11. Màn hình Admin chi tiết đơn đã liệt kê thao tác xác nhận thu; backend vẫn phải kiểm tra vai trò và điều kiện nghiệp vụ, không dựa vào việc nút chỉ hiện cho Admin.
 
 Ca thay ID của Customer A thành tài nguyên Customer B phải bị từ chối với giỏ, hồ sơ, địa chỉ, thiết kế, đơn và ảnh. Tình huống chưa xác thực trả 401; đã xác thực nhưng thiếu quyền trả 403 hoặc phản hồi che giấu tài nguyên theo hợp đồng API được thống nhất. Quyền QR của SP7 đối chiếu theo Q06/Q07 đã chốt trong đặc tả QR; Q11 còn cần chốt trước khi nghiệm thu các mốc hủy/sửa sau đặt.
 
-**Cần đối chiếu với Huy/Vanh/Quyên/Cường:** áp dụng [Q06/Q07 đã chốt cho QR SP7](huy-qr-trien-khai.md#13-quy-định-chia-sẻ-và-lưu-dữ-liệu-đã-chốt) ở các module; điều kiện thao tác trên đơn theo Q11 và quyền vận hành chi tiết từng màn hình Admin vẫn cần chốt.
+**Cần đối chiếu với Huy/Vanh/Quyên/Cường/Vũ Huy:** áp dụng [Q06/Q07 đã chốt cho QR SP7](huy-qr-trien-khai.md#13-quy-định-chia-sẻ-và-lưu-dữ-liệu-đã-chốt) ở các module; ghi quyền Admin xác nhận thu COD/đối soát vào hợp đồng route và màn hình; điều kiện thao tác trên đơn, cách xác nhận thu và xử lý sai lệch theo Q10–Q11 vẫn cần chốt.
 
 ## 4. Yêu cầu giao diện và tiếp tục thao tác sau đăng nhập
 
@@ -148,7 +151,7 @@ Phần báo cáo GĐ1 đã được viết ở mục 1.3, 2.5.1–2.5.3, 2.5.5 v
 | --- | --- | --- | --- | --- |
 | Mục 1 — Dữ liệu tài khoản/địa chỉ và yêu cầu seed | [Đặc tả trên main](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/quang-tai-khoan-phan-quyen.md#1-dữ-liệu-tài-khoản-và-địa-chỉ) | Yến, Quyên, Vũ Huy | 07/12 | Tên cột/ràng buộc SQL, chuẩn hóa email; dữ liệu seed chưa tạo |
 | Mục 2 — Quy tắc tài khoản và review | Cùng tệp, mục 2 | Kim Anh, Yến, Cường | 07/12 | Thông số phiên/cookie, Q14 và dịch vụ email |
-| Mục 3 — Ma trận quyền | Cùng tệp, mục 3 | Các chủ module | 07/12 | Q11, quyền vận hành Admin chi tiết; Q06/Q07 đã chốt cho SP7 |
+| Mục 3 — Ma trận quyền | Cùng tệp, mục 3 | Các chủ module; Vũ Huy, Quyên, Cường đối chiếu COD | 07/12 | Đã ghi quyền Admin xác nhận thu COD; cách thu/đối soát Q10–Q11 và quyền Admin chi tiết khác cần chốt; Q06/Q07 đã chốt cho SP7 |
 | Mục 4 — Màn hình và tiếp tục sau đăng nhập | Cùng tệp, mục 4 | Yến, Quyên, Vanh | 07/12 | Link Figma tài khoản, cách giữ nháp ngoài QR theo Q07 |
 | Mục 5 — Rà chốt quyền middleware nền | [`auth.middleware.js`](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/backend/src/middlewares/auth.middleware.js), [`role.middleware.js`](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/backend/src/middlewares/role.middleware.js), [ba ca thử nền](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/backend/tests/config.test.js) và cách dùng ở mục 5 tệp này | Các chủ backend | 07/12 | Chưa triển khai phiên máy chủ qua cookie và kiểm tra sở hữu tại service |
 | Mẫu và 12 ca QA-GD1 | [Kế hoạch trên main](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md) | Nhóm kiểm thử, Yến chuẩn bị dữ liệu | 07/12 | Ca nghiệp vụ chưa chạy; cần bản tích hợp và bằng chứng |
