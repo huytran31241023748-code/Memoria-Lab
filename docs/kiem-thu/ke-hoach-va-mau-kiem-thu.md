@@ -1,16 +1,21 @@
 # Kế hoạch và mẫu kiểm thử — Quang
 
-**Mẫu chưa điền kết quả.** Quang lập khung 03/12, bộ ca 07/12; chạy tích hợp 10, retest 12 và nghiệm thu 13.
-Ghi phiên bản/URL, hệ điều hành, trình duyệt/phiên bản, 1366/768/390 khi có thử và dữ liệu/tài khoản từng vai trò.
-Chuẩn bị hai Customer và một Admin; không công khai mật khẩu cố định trên repository.
+**Trạng thái:** đã lập mẫu và 12 ca QA-GD1; ca nghiệp vụ chưa chạy trên SQL/bản tích hợp. Mốc kế hoạch: kiểm thử tích hợp 10/12, kiểm tra lại 12/12, nghiệm thu 13/12. Kết quả chỉ được ghi sau lượt chạy thật.
 
-Mỗi ca: mã yêu cầu, module, điều kiện, dữ liệu nhập, các bước, mong đợi, thực tế, trạng thái,
-người chạy, commit/URL, đường dẫn bằng chứng, lỗi liên quan. Kết quả chưa chạy để **Chưa chạy**, không điền Đạt.
+## Cách dùng mẫu chung
 
-Phải có luồng camera bị từ chối; lưu/mở/PNG/combo; khác thiết kế khác dòng giỏ; đổi giá/sửa giỏ sau đặt;
-COD cá nhân hóa; VNPay thành công/thất bại/hủy/chậm/lặp/sai tiền; sửa/duyệt lại đúng file; quyền file/đơn/QR;
-voucher giới hạn/đồng thời; email lỗi nhưng đơn không mất; backup/restore/máy khác.
-Sổ kết quả [ket-qua.csv](ket-qua.csv), lỗi [loi-va-kiem-tra-lai.csv](loi-va-kiem-tra-lai.csv).
+Mỗi ca có mã, mã yêu cầu, module, điều kiện, dữ liệu, bước thử và kết quả mong đợi trước khi chạy. Khi thực hiện, ghi thêm kết quả thực tế, trạng thái, người chạy, commit hoặc URL, môi trường và bằng chứng vào [sổ kết quả](ket-qua.csv). Một biến thể dữ liệu hoặc một lần kiểm tra lại là một dòng riêng; giữ nguyên mã ca để truy vết. Mật khẩu thử, token, chuỗi kết nối và dữ liệu cá nhân thật không đưa vào repository.
+
+| Thời điểm | Cột cần điền trong `ket-qua.csv` | Cách ghi |
+| --- | --- | --- |
+| Lập ca | `ma_ca`, `ma_yeu_cau`, `module`, `dieu_kien`, `du_lieu`, `cac_buoc`, `mong_doi` | Ghi tài khoản A/B/Admin, chủ sở hữu tài nguyên, trạng thái đơn/thanh toán và từng biến thể đầu vào; ngưỡng Qxx chưa chốt giữ nhãn phụ thuộc. |
+| Trước khi chạy | `commit`, `url` | Xác định bản mã và môi trường. Ca giao diện ghi thêm thiết bị, hệ điều hành, trình duyệt/phiên bản và kích thước 1366/768/390 trong `dieu_kien` hoặc `bang_chung`. |
+| Sau khi chạy | `thuc_te`, `trang_thai`, `nguoi_chay`, `bang_chung` | Chỉ ghi **Đạt** khi thực tế khớp mong đợi và có bằng chứng; lệch là **Không đạt**; chưa có bản chạy hoặc đầu vào là **Chưa chạy** cùng lý do. |
+| Khi có lỗi | `ma_loi` | Ghi cùng mã lỗi tại [sổ lỗi và kiểm tra lại](loi-va-kiem-tra-lai.csv), nêu bước tái hiện, commit lỗi/sửa, người kiểm tra lại và bằng chứng. |
+
+Ví dụ lập QA-GD1-03: Customer A và B có địa chỉ riêng; A sửa địa chỉ của mình rồi gửi yêu cầu với ID địa chỉ của B. Mong đợi API từ chối yêu cầu thứ hai và dữ liệu B không đổi. Khi chưa có API/SQL, để `thuc_te` và `bang_chung` trống, `trang_thai` là **Chưa chạy**, ghi phụ thuộc trong `dieu_kien`; không dùng kết quả test middleware nền để điền **Đạt** cho ca này.
+
+Bộ ca tích hợp của cả nhóm sẽ mở rộng tới camera bị từ chối, lưu/mở/PNG/combo, hai thiết kế thành hai dòng giỏ, COD cá nhân hóa, các trạng thái VNPay, duyệt lại đúng file, quyền file/đơn/QR, voucher đồng thời, email lỗi và sao lưu/khôi phục. Các ca đó cần chủ module bổ sung điều kiện và bằng chứng riêng trước khi nghiệm thu.
 
 ## Bộ ca GĐ1 của Quang
 
