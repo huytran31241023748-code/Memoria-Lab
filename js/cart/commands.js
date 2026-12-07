@@ -92,16 +92,14 @@
     return true;
   }
 
+  // API tương thích ngược: chỉ xóa khi mã sản phẩm có đúng một dòng trong giỏ.
   function removeFromCart(productId) {
     const cleanId = normalizeProductId(productId);
-    const cart = getCart();
-    const next = cart.filter(
-      (item) => normalizeProductId(item.productId) !== cleanId,
+    const matches = getCart().filter(
+      (item) => normalizeProductId(item.productId) === cleanId,
     );
-    if (next.length === cart.length) return false;
-    if (!saveCart(next)) return false;
-    notifyCartUpdated(getCart());
-    return true;
+    if (matches.length !== 1) return false;
+    return removeCartItem(matches[0].cartItemId);
   }
 
   function clearCart() {
