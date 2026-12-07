@@ -17,7 +17,7 @@ Admin kiểm tra thiết kế, yêu cầu khách sửa khi cần, duyệt đúng
 - Chỉ xem trước 2D hoặc phối cảnh phẳng; không bổ sung 3D, NFC, thiết kế bằng AI hay tự động điều khiển máy in.  
 - QR trên quà tặng liên kết nội dung kỷ niệm, khác với mã phục vụ thanh toán. Thời điểm kích hoạt, quyền xem và thời hạn giữ nội dung QR chưa được chốt.  
 - Video quá trình chụp và link tải tạm là các đề xuất chưa được xác nhận, không phải bước bắt buộc của BW-01.  
-- Chưa chốt quy tắc phí ship, voucher, hủy/hoàn, file in và lưu dữ liệu; workflow chỉ nêu điểm áp dụng, không tự đặt chính sách thay nhóm.  
+- Quy tắc QR SP7 và file in theo Q06–Q08. Phí ship, voucher, hủy/hoàn và thời hạn dữ liệu ngoài phạm vi QR tiếp tục theo trạng thái trong REQUIREMENTS.  
 - Sản phẩm bán sẵn có thể bỏ qua Photobooth, Studio, QR và duyệt thiết kế. Quy trình chính dưới đây tập trung vào hàng cá nhân hóa; xử lý giao chung/tách đợt của đơn hỗn hợp còn thuộc Q11.
 
 ## 2. Tác nhân, điều kiện và kết quả
@@ -164,7 +164,7 @@ Các nút “chờ” là điểm dừng của lần xử lý hiện tại, khô
 | 3 | Chọn chụp Photobooth hoặc tải ảnh. | Nhánh webcam yêu cầu quyền; nếu không dùng được camera có đường tải ảnh. Chọn khung 1×3, 1×4 hoặc 2×2 tương thích, bộ lọc và đếm ngược. | Quyền camera do trình duyệt quản lý; trạng thái phiên chụp, khung và bộ lọc. Không tự ghi video. |  
 | 4 | Chụp, xem lại, chụp lại hoặc thay ảnh từ thiết bị. | Chụp đủ số ô; hiệu ứng màu có trong ảnh kết quả; kiểm tra định dạng JPEG/PNG/WebP, dung lượng/kích thước theo Q04; dừng camera khi kết thúc sử dụng. | Ảnh trong phiên và thứ tự ô; không tự coi ảnh đã được công khai hoặc lưu lâu dài. |  
 | 5 | Thiết kế trong Custom Studio. | Cho kéo thả, đổi kích thước, xoay/lật, thêm chữ/sticker, chỉnh nền và thứ tự lớp; bảo vệ phần khóa; kiểm tra đầu vào; cập nhật preview 2D. | Cấu hình đối tượng, vị trí/kích thước, font/màu, lớp, template và tài nguyên trong phiên. |  
-| 6 | Chuẩn bị nội dung kỷ niệm và QR nếu sử dụng. | Gắn ảnh/lời nhắn/nhạc với nội dung tương ứng; chuẩn bị QR trỏ đúng trang. Quyền xem và kích hoạt theo Q06; không mặc định có QR là trang đã công khai. | Nội dung kỷ niệm, định danh/liên kết QR và cấu hình chia sẻ khi được chốt; phân biệt ảnh được chia sẻ với ảnh nguồn riêng tư. |  
+| 6 | Chuẩn bị nội dung kỷ niệm và QR nếu sử dụng. | Gắn ảnh/lời nhắn/nhạc với nội dung tương ứng; chuẩn bị QR trỏ đúng trang. Quyền xem và kích hoạt theo Q06; không mặc định có QR là trang đã công khai. | Nội dung kỷ niệm, định danh/liên kết QR và cấu hình chia sẻ theo Q06; phân biệt ảnh được chia sẻ với ảnh nguồn riêng tư. |  
 | 7 | Kiểm tra preview, điều chỉnh và chọn lưu vào giỏ. | Kiểm tra thiết kế; yêu cầu đăng nhập nếu là Guest; giữ nội dung đang làm trong phiên hợp lệ; không thêm giỏ khi xác thực lỗi. | Cấu hình và preview chuẩn bị lưu; liên kết với Customer sau khi đăng nhập hợp lệ. |  
 | 8 | Customer thêm vào giỏ và kiểm tra lại. | Tạo từng dòng giỏ riêng cho thiết kế khác nhau; cho sửa thiết kế, đổi số lượng/xóa; hiển thị phụ kiện gợi ý nhưng không tự thêm. | Customer, sản phẩm/biến thể, cấu hình thiết kế, template/tài nguyên, preview, nội dung/QR nếu có, số lượng; giữ giỏ khi tải lại. |  
 | 9 | Nhập địa chỉ, voucher và phương thức VNPay Sandbox hoặc COD. | Kiểm tra thông tin; server tính lại giá, mức giảm và phí; có chênh lệch phải để khách kiểm tra/xác nhận. Không chặn COD chỉ vì hàng cá nhân hóa. | Địa chỉ nhận, kết quả voucher, phí/tổng dự kiến, phương thức. Chính sách tính theo Q09/Q10. |  
@@ -177,7 +177,7 @@ Các nút “chờ” là điểm dừng của lần xử lý hiện tại, khô
 | 16 | Chuẩn bị và kiểm tra file in. | Kết xuất PNG đúng khổ và Q08; giữ ảnh/chữ/sticker/nền/QR; kiểm tra font, bố cục, chất lượng và khả năng quét QR. Lỗi không được báo file đạt. | File in và thông tin kiểm tra gắn phiên bản duyệt; preview/mockup và ảnh in được phân biệt. |  
 | 17 | Admin tải file và chuyển Đang sản xuất. | Kiểm tra lại bản duyệt, file đạt và điều kiện phương thức: VNPay thành công đã xác thực hoặc COD hợp lệ chưa thu. | File được tải, trạng thái xử lý và lịch sử; không tự đổi COD thành đã thu. |  
 | 18 | Admin cập nhật Đang giao và kết quả giao. | Hiển thị thông tin giao/mã vận đơn nếu có; ghi đúng kết quả; ghi nhận hoàn thành và thu COD theo quy trình Q10/Q11 được chốt. | Thông tin vận chuyển, kết quả giao, trạng thái đơn và xác nhận thanh toán riêng. |  
-| 19 | Customer theo dõi; người nhận xem trang kỷ niệm. | Customer chỉ xem đơn của mình; trang QR chỉ mở khi đáp ứng cơ chế kích hoạt/quyền tại Q06 và còn hiệu lực theo Q07. Không bắt buộc trang chỉ mở sau hoàn thành nếu chưa có quyết định đó. | Dữ liệu đơn theo quyền; nội dung được phép chia sẻ của đúng trang kỷ niệm. |
+| 19 | Customer theo dõi; người nhận xem trang kỷ niệm. | Customer chỉ xem đơn của mình; trang QR chỉ mở khi đáp ứng cơ chế kích hoạt/quyền tại Q06 và còn hiệu lực theo Q07. Chủ trang có thể bật sau khi thiết kế được duyệt và đơn đủ điều kiện sản xuất. | Dữ liệu đơn theo quyền; nội dung được phép chia sẻ của đúng trang kỷ niệm. |
 
 ### 4.1. Điều kiện chuyển tiếp và quản lý trạng thái
 
@@ -251,16 +251,16 @@ FR-PHO-07 và FR-MEM-05 vẫn là đề xuất chờ xác nhận, không trở t
 - Trạng thái giao, hoàn thành và thu tiền được kiểm tra riêng; hủy/hoàn và giao lỗi theo chính sách đã duyệt.  
 - Mỗi kết quả kiểm tra có dữ liệu, kỳ vọng, thực tế và bằng chứng; chưa có kết quả chạy thì chỉ ghi là kế hoạch kiểm tra.
 
-### 6.3. Các quyết định còn cần nhóm chốt
+### 6.3. Quyết định áp dụng và các mục còn mở
 
 | Quyết định trong REQUIREMENTS | Nội dung ảnh hưởng BW-01 |  
 |---|---|  
 | Q03 | Bộ sản phẩm/biến thể/template/khung/sticker/bộ lọc và dữ liệu demo. |  
 | Q04 | Dung lượng/pixel/số lượng ảnh, giới hạn chữ/đối tượng, vùng thiết kế và crop. |  
 | Q05 | Có video quá trình chụp và link tải tạm hay không; định dạng/thời lượng. Không tự đưa vào nhánh bắt buộc. |  
-| Q06 | Quyền xem, lúc tạo liên kết/kích hoạt, quyền sửa/tắt và vòng đời phiên bản nội dung QR. |  
-| Q07 | Thời hạn phiên/file tạm/ảnh giỏ/ảnh đơn/trang kỷ niệm; xử lý file mồ côi; giữ link phục vụ đánh giá. |  
-| Q08 | Quy cách PNG, pixel/DPI, vùng an toàn/bleed, chất lượng ảnh và tiêu chuẩn QR/thử in. |  
+| Q06 | Đã chốt cho SP7. Áp dụng [quyền truy cập, kích hoạt, sửa, tạm tắt và giữ URL](giai-doan-1/huy-qr-trien-khai.md#q06-kích-hoạt-quyền-xem-và-url). |
+| Q07 | Áp dụng [thời hạn và xử lý hủy đơn cho QR SP7](giai-doan-1/huy-qr-trien-khai.md#q07-thời-hạn-và-xử-lý-hủy-đơn). Quy tắc cho phiên, giỏ, đơn và file tạm khác còn mở. |
+| Q08 | Áp dụng [quy cách PNG, vùng an toàn và tiêu chí thử in SP7](giai-doan-1/vanh-thiet-ke-studio.md#3-thông-số-mẫu-và-xuất-in). Đối chiếu yêu cầu bleed riêng khi thử với xưởng. |
 | Q09 | Công thức voucher/giảm giá, cộng dồn, làm tròn, lượt dùng và hoàn lượt. |  
 | Q10 | Phí ship, dịch vụ/API, xác nhận thu COD, giao lỗi và vận hành demo/giao thực. |  
 | Q11 | Mốc hủy/hoàn/đổi, không phản hồi bản sửa, đơn hỗn hợp, callback tới muộn, thanh toán lại/đổi phương thức và bảng trạng thái đầy đủ. |  
