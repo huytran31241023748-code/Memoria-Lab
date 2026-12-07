@@ -62,4 +62,10 @@ Xem [bản đồ từng file](docs/architecture/file-map.md). Điểm nối modu
 
 ## Trách nhiệm cập nhật ngày 07/12
 
-Huy điều phối cấu trúc CSDL và thứ tự script; chủ module tự làm SQL, Yến giữ kết nối/pool và file/email. [Quy trình CSDL](backend/database/migrations/README.md) · [Trang website, hiệu ứng và người bàn giao](docs/website-refinement.md). Word 3.3.6 do Huy tiếp nhận; 3.3.4 giữ Yến. Đây là phân công cập nhật, không phải xác nhận chức năng đã hoàn thành.
+Huy điều phối cấu trúc CSDL và thứ tự script; chủ module tự làm SQL, Yến chuẩn bị mã kết nối/pool và phụ trách file/email. [Quy trình CSDL](backend/database/migrations/README.md) · [Trang website, hiệu ứng và người bàn giao](docs/website-refinement.md). Word 3.3.6 do Huy tiếp nhận; 3.3.4 giữ Yến. Đây là phân công cập nhật, không phải xác nhận chức năng đã hoàn thành.
+
+### Làm rõ triển khai và kết nối thực tế
+
+Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
+
+Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.

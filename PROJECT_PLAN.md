@@ -12,4 +12,10 @@ không áp thêm một hạn nộp Word chưa được nhóm xác nhận.
 Không dùng phân công theo buổi trước đây cho dự án cuối kỳ. Bản cũ được giữ tại
 [lịch sử](docs/lich-su/PROJECT_PLAN.md-truoc-02-12.md) để tra cứu đóng góp trước đó.
 
-Điều chỉnh 07/12: Huy tiếp nhận cấu trúc CSDL và Word 3.3.6; Yến giữ mssql/pool, upload/email và Figma. Chủ module tự làm SQL. [Giao diện và hiệu ứng](docs/website-refinement.md) ghi người code các trang và phạm vi từng giai đoạn; không dồn tất cả vào GĐ2. Giữ nguyên sản phẩm GĐ1.
+Điều chỉnh 07/12: Huy tiếp nhận cấu trúc CSDL và Word 3.3.6; trực tiếp triển khai Vercel, thiết lập SQL Server và cấu hình kết nối thực tế. Yến chuẩn bị mã lớp kết nối mssql/pool, phụ trách upload/email và Figma. Chủ module tự làm SQL. [Giao diện và hiệu ứng](docs/website-refinement.md) ghi người code các trang và phạm vi từng giai đoạn; không dồn tất cả vào GĐ2. Giữ nguyên sản phẩm GĐ1.
+
+### Làm rõ triển khai và kết nối thực tế
+
+Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
+
+Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.

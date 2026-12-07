@@ -31,11 +31,11 @@
 | [js/admin/products.js](../../../js/admin/products.js) | Kim Anh | Kim Anh cung cấp màn hình quản lý sản phẩm | `not_implemented` |
 | [js/admin/users.js](../../../js/admin/users.js) | Quang | Quang cung cấp màn hình quản lý người dùng | `not_implemented` |
 | [js/admin/assets.js](../../../js/admin/assets.js) | Cường | mẫu, sticker, nền, font và nguồn tài nguyên | `not_implemented` |
-| [js/admin/orders.js](../../../js/admin/orders.js) | Cường | danh sách/chi tiết đơn dùng service đơn chung | `not_implemented` |
+| [js/admin/orders.js](../../../js/admin/orders.js) | Quyên | danh sách/chi tiết đơn dùng service đơn chung | `not_implemented` |
 | [js/admin/approval.js](../../../js/admin/approval.js) | Cường | duyệt hoặc yêu cầu sửa có lý do, đúng phiên bản | `not_implemented` |
 | [js/admin/print.js](../../../js/admin/print.js) | Cường | file in đúng bản được duyệt | `not_implemented` |
 | [js/admin/vouchers.js](../../../js/admin/vouchers.js) | Cường | điều kiện và lượt dùng voucher | `not_implemented` |
-| [js/admin/reviews.js](../../../js/admin/reviews.js) | Cường | quản lý đánh giá theo quy tắc | `not_implemented` |
+| [js/admin/reviews.js](../../../js/admin/reviews.js) | Kim Anh | quản lý đánh giá theo quy tắc | `not_implemented` |
 | [js/admin/payments.js](../../../js/admin/payments.js) | Vũ Huy | Vũ Huy cung cấp màn hình giao dịch/thu COD | `not_implemented` |
 | [js/admin/shipping.js](../../../js/admin/shipping.js) | Vũ Huy | Vũ Huy cung cấp màn hình vận chuyển | `not_implemented` |
 | [js/admin/index.js](../../../js/admin/index.js) | Cường | Điểm nối các phần admin | `adapter_not_mounted` |
@@ -48,3 +48,5 @@
 3. Nếu đổi đầu vào/đầu ra, cập nhật người gọi, đặc tả và test cùng PR.
 4. Ghi lỗi theo đường dẫn, hàm, dữ liệu và bước tái hiện; khi sửa kiểm tra phần này và điểm nối liên quan.
 5. Đối chiếu báo cáo: nêu file/lớp, luồng dữ liệu, xử lý và kết quả thật; không chỉ chèn link repository.
+
+Quyên code màn hình đơn, Kim Anh code màn hình đánh giá; Cường tích hợp vào shell và giữ duyệt/file in. Backend Admin order-list và các adapter quản trị vẫn do Cường cung cấp, gọi nghiệp vụ đơn của Quyên; không chuyển trách nhiệm toàn bộ backend chỉ vì đổi người làm giao diện. HTML/CSS chung dự kiến admin.html/css/admin.css do Cường sửa chính, các chủ màn hình không ghi đè cùng file.

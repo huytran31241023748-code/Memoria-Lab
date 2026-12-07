@@ -98,4 +98,10 @@ Tài liệu liên quan:
 
 ## Điều chỉnh phân công ngày 07/12
 
-Từ GĐ2: Huy kiểm soát cấu trúc CSDL và thứ tự SQL; chủ module tự viết/kiểm thử script; Yến giữ mssql/pool, upload/email và Figma. Huy tiếp nhận Word 3.3.6, Yến giữ 3.3.4. Theo docs/website-refinement.md khi giao việc giao diện; GĐ2 chỉ nền tương tác và phản hồi cơ bản, tinh chỉnh trang thuộc GĐ3. Giữ toàn bộ code, SQL và sản phẩm GĐ1 đã hoàn thành. Đợt đồng bộ tài liệu này được trưởng nhóm chỉ định cập nhật trực tiếp main; đây không phải thay đổi quy trình nhánh chức năng cho công việc tiếp theo.
+Từ GĐ2: Huy kiểm soát cấu trúc CSDL và thứ tự SQL; chủ module tự viết/kiểm thử script; Yến chuẩn bị mã mssql/pool, phụ trách upload/email và Figma. Huy tiếp nhận Word 3.3.6, Yến giữ 3.3.4. Theo docs/website-refinement.md khi giao việc giao diện; GĐ2 chỉ nền tương tác và phản hồi cơ bản, tinh chỉnh trang thuộc GĐ3. Giữ toàn bộ code, SQL và sản phẩm GĐ1 đã hoàn thành. Đợt đồng bộ tài liệu này được trưởng nhóm chỉ định cập nhật trực tiếp main; đây không phải thay đổi quy trình nhánh chức năng cho công việc tiếp theo.
+
+### Làm rõ triển khai và kết nối thực tế
+
+Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
+
+Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.

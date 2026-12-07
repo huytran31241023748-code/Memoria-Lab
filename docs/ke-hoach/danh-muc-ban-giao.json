@@ -237,15 +237,20 @@
   {
     "stage": 2,
     "owner": "Huy",
-    "work": "1. Kết nối repository với Vercel, xác định main là nhánh Production; cấu hình cách chạy ứng dụng và biến môi trường. 2. Kiểm tra bản nền triển khai, kết nối SQL Server và cung cấp URL tích hợp. 3. Xây trang kỷ niệm, lưu nội dung và QR bản đầu từ tiện ích ngày 04. 4. Tiếp nhận schema, ERD và script đã có từ Yến; quản lý bản cấu trúc chung, quan hệ giữa module và thứ tự chạy SQL. Chủ module tự viết, kiểm thử SQL; Huy không làm thay truy vấn của cả nhóm.",
-    "technicalHandoff": "Môi trường và URL cho cả nhóm, đặc biệt Vũ Huy; QR và cách gọi cho Vanh, Quyên, Cường, Quang. Bản cấu trúc đã thống nhất và thứ tự script cho chủ module; SQL cập nhật tại backend/database/, hướng dẫn chạy tại backend/README.md.",
+    "work": "1. Kết nối repository với Vercel, xác định main là nhánh Production; cấu hình cách chạy ứng dụng và biến môi trường. 2. Kiểm tra bản nền triển khai, kết nối SQL Server và cung cấp URL tích hợp. 3. Xây trang kỷ niệm, lưu nội dung và QR bản đầu từ tiện ích ngày 04. 4. Tiếp nhận schema, ERD và script đã có từ Yến; quản lý bản cấu trúc chung, quan hệ giữa module và thứ tự chạy SQL. Chủ module tự viết, kiểm thử SQL; Huy không làm thay truy vấn của cả nhóm. Huy trực tiếp thiết lập SQL Server dùng chung và cấu hình kết nối thực tế cho nhóm; nhận mã kết nối/pool Yến chuẩn bị, cấu hình môi trường phát triển/Preview/Production phù hợp và kiểm tra kết nối trước bàn giao. Các thành viên không tự đổi cấu hình dùng chung.",
+    "technicalHandoff": "Môi trường và URL cho cả nhóm, đặc biệt Vũ Huy; QR và cách gọi cho Vanh, Quyên, Cường, Quang. Bản cấu trúc đã thống nhất và thứ tự script cho chủ module; SQL cập nhật tại backend/database/, hướng dẫn chạy tại backend/README.md. ERD cập nhật tại docs/database/erd.drawio; từ điển tại docs/database/tu-dien-du-lieu.md. Cấu hình mẫu không secret và bằng chứng kết nối thực tế ngày 04 cho Yến viết 3.3.4 ngày 05, cho chủ module kiểm tra từ ngày 05.",
     "deadlineByDeliverable": "Vercel và URL tích hợp: 04/12. Trang kỷ niệm, QR và Word bản đầu: 05/12. Tiếp nhận cấu trúc và chốt thay đổi cho phần tích hợp ngày 05: 04/12; tổng hợp script, hướng dẫn và 3.3.6 bản đầu: 05/12. Thay đổi bàn cuối ngày 05 chỉ được phần phụ thuộc sử dụng từ ngày 06.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/memories.service.js",
         "docs/trien-khai/phien-ban.md",
-        "backend/database/migrations/README.md"
+        "backend/database/migrations/README.md",
+        "backend/.env.example",
+        "backend/README.md",
+        "docs/database/erd.drawio",
+        "docs/database/tu-dien-du-lieu.md",
+        "docs/trien-khai/vercel.md"
       ],
       "moduleMaps": [
         "docs/architecture/modules/memories.md",
@@ -264,6 +269,20 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "memory.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "memory-edit.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/memory.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -310,6 +329,28 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "login.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "register.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "password-reset.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "account.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/account.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -360,7 +401,8 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
-      ]
+      ],
+      "plannedLocations": []
     },
     "report": {
       "classification": "Báo cáo",
@@ -417,6 +459,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "checkout.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/checkout.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -459,6 +511,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "studio.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/studio.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -472,8 +534,8 @@
   {
     "stage": 2,
     "owner": "Yến",
-    "work": "1. Xây upload, kiểm tra và truy cập ảnh theo quyền, với nơi lưu bền vững dùng được trên Vercel. 2. Chuẩn bị tiện ích email. 3. Phụ trách kết nối mssql, pool, lỗi kết nối và dữ liệu file thuộc module upload. Bàn giao schema/ERD/script hiện có cho Huy; không gom SQL và viết tài liệu API thay cả nhóm. 4. Hoàn thiện Figma Admin và rà thiết kế nhận ngày 03.",
-    "technicalHandoff": "Upload cho Vanh, Huy, Cường; email cho Quang, Quyên; kết nối mssql và cách sử dụng cho chủ module; cấu trúc/script đã có và dữ liệu file cho Huy; Figma Admin cho các chủ màn hình.",
+    "work": "1. Xây upload, kiểm tra và truy cập ảnh theo quyền, với nơi lưu bền vững dùng được trên Vercel. 2. Chuẩn bị tiện ích email. 3. Chuẩn bị mã lớp kết nối mssql, pool, xử lý lỗi trong backend và dữ liệu file thuộc module upload. Bàn giao schema/ERD/script hiện có cho Huy; không gom SQL và viết tài liệu API thay cả nhóm. 4. Hoàn thiện Figma Admin và rà thiết kế nhận ngày 03.",
+    "technicalHandoff": "Upload cho Vanh, Huy, Cường; email cho Quang, Quyên; mã lớp kết nối/pool và hướng dẫn cho Huy cấu hình kết nối thực tế, chủ module sử dụng; cấu trúc/script đã có và dữ liệu file cho Huy; Figma Admin cho các chủ màn hình.",
     "deadlineByDeliverable": "Upload, email, kết nối dùng chung và bàn giao cấu trúc đã có: 04/12. Kiểm tra quyền file, Figma Admin và Word của giai đoạn: 05/12.",
     "github": {
       "classification": "GitHub",
@@ -547,7 +609,8 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
-      ]
+      ],
+      "plannedLocations": []
     },
     "report": {
       "classification": "Báo cáo",
@@ -597,6 +660,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "admin.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/admin.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -610,7 +683,7 @@
   {
     "stage": 3,
     "owner": "Huy",
-    "work": "1. Ổn định hợp đồng QR, đường dẫn, quyền và trạng thái chia sẻ từ bản ngày 05. 2. Hoàn thiện trang kỷ niệm trên điện thoại. 3. Nhận Studio và giỏ ngày 07 để kiểm tra QR qua thiết kế-đơn-ảnh xuất; tổng hợp phiên bản sẵn sàng tích hợp. 4. Kiểm soát thay đổi schema và thứ tự chạy script do chủ module bàn giao; thử tạo lại, sao lưu và khôi phục CSDL, ghi rõ phiên bản. Tinh chỉnh trang kỷ niệm và trang chỉnh nội dung tại js/memory/, js/pages/memory.js; HTML/CSS mới của module ghi đường dẫn trong PR trước khi tạo. Có chuyển ảnh/nội dung nhẹ, phản hồi nút và trạng thái tải/lỗi/quyền; nhạc chỉ chạy sau thao tác người xem.",
+    "work": "1. Ổn định hợp đồng QR, đường dẫn, quyền và trạng thái chia sẻ từ bản ngày 05. 2. Hoàn thiện trang kỷ niệm trên điện thoại. 3. Nhận Studio và giỏ ngày 07 để kiểm tra QR qua thiết kế-đơn-ảnh xuất; tổng hợp phiên bản sẵn sàng tích hợp. 4. Kiểm soát thay đổi schema và thứ tự chạy script do chủ module bàn giao; thử tạo lại, sao lưu và khôi phục CSDL, ghi rõ phiên bản. Tinh chỉnh trang kỷ niệm và trang chỉnh nội dung tại js/memory/, js/pages/memory.js; HTML/CSS mới của module ghi đường dẫn trong PR trước khi tạo. Có chuyển ảnh/nội dung nhẹ, phản hồi nút và trạng thái tải/lỗi/quyền; nhạc chỉ chạy sau thao tác người xem. HTML/CSS tại memory.html, memory-edit.html, css/memory.css do Huy thực hiện; dùng điểm vào js/pages/memory.js theo ngữ cảnh và xử lý trong js/memory/.",
     "technicalHandoff": "Hợp đồng QR cho Vanh, Quyên, Cường; trang kỷ niệm cho các bên sử dụng; kết quả và lỗi cho Quang, chủ module; danh sách tiếp nhận cho cả nhóm. Thay đổi cấu trúc phục vụ module ngày 07 chốt ngày 06; bộ SQL, dữ liệu mẫu, hướng dẫn và bằng chứng khôi phục ngày 08 cho đợt triển khai ngày 09.",
     "deadlineByDeliverable": "Hợp đồng QR: 06/12. Trang kỷ niệm và quyền: 07/12. Kiểm tra kết nối, tiếp nhận module và Word: 08/12. Thay đổi SQL phục vụ ngày 07: 06/12; bộ SQL và kết quả tạo lại/khôi phục: 08/12. Script mới nhận cuối ngày 08 chỉ tích hợp từ ngày 09.",
     "github": {
@@ -618,7 +691,12 @@
       "locations": [
         "backend/src/services/memories.service.js",
         "docs/trien-khai/phien-ban.md",
-        "backend/database/migrations/README.md"
+        "backend/database/migrations/README.md",
+        "backend/.env.example",
+        "backend/README.md",
+        "docs/database/erd.drawio",
+        "docs/database/tu-dien-du-lieu.md",
+        "docs/trien-khai/vercel.md"
       ],
       "moduleMaps": [
         "docs/architecture/modules/memories.md",
@@ -637,6 +715,20 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "memory.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "memory-edit.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/memory.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -650,7 +742,7 @@
   {
     "stage": 3,
     "owner": "Quang",
-    "work": "1. Hoàn thiện quản lý người dùng cho Admin. 2. Xây API lịch sử xem và bộ test dùng chung. 3. Nhận API thiết kế, đơn ngày 06 và đánh giá ngày 07 để hoàn thiện khu vực khách hàng, lịch sử và tiếp tục thao tác sau đăng nhập. Tinh chỉnh code đăng ký/đăng nhập, hồ sơ, địa chỉ, mật khẩu, danh sách thiết kế và lịch sử thuộc tài khoản tại js/account/, js/pages/auth.js, js/pages/account.js. Nhận thêm about.html và css/about.css: chỉnh bố cục, hover liên kết/nút và xuất hiện nội dung nhẹ. Không viết lại trang đơn của Quyên.",
+    "work": "1. Hoàn thiện quản lý người dùng cho Admin. 2. Xây API lịch sử xem và bộ test dùng chung. 3. Nhận API thiết kế, đơn ngày 06 và đánh giá ngày 07 để hoàn thiện khu vực khách hàng, lịch sử và tiếp tục thao tác sau đăng nhập. Tinh chỉnh code đăng ký/đăng nhập, hồ sơ, địa chỉ, mật khẩu, danh sách thiết kế và lịch sử thuộc tài khoản tại js/account/, js/pages/auth.js, js/pages/account.js. Nhận thêm about.html và css/about.css: chỉnh bố cục, hover liên kết/nút và xuất hiện nội dung nhẹ. Không viết lại trang đơn của Quyên. HTML/CSS tài khoản: login.html, register.html, password-reset.html, account.html và css/account.css; dùng tab cho hồ sơ/địa chỉ/thiết kế đã lưu. Trang đã dựng ở GĐ2 được tiếp tục sửa, không tạo bản thứ hai.",
     "technicalHandoff": "Quản lý người dùng cho Cường; API lịch sử cho Kim Anh; bộ test cho cả nhóm; khu vực tài khoản cho Huy. Trang đơn liên kết phần Quyên, không xây bản xử lý trùng. Bản sửa about.html và bằng chứng cho Kim Anh viết 3.5.5, Quang/Huy kiểm tra: 07/12. Bộ giao diện tài khoản hoàn thiện: 08/12.",
     "deadlineByDeliverable": "Quản lý người dùng: 06/12. API lịch sử, bộ test và khung Word kiểm thử: 07/12. Khu vực khách hàng và Word chức năng: 08/12. Trang giới thiệu và bằng chứng bàn Kim Anh: 07/12; tinh chỉnh giao diện tài khoản: 08/12.",
     "github": {
@@ -686,6 +778,28 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "login.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "register.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "password-reset.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "account.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/account.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -702,7 +816,7 @@
   {
     "stage": 3,
     "owner": "Kim Anh",
-    "work": "1. Hoàn thiện Photobooth: camera, khung, bộ lọc, đếm ngược, xem lại/chụp lại, tải ảnh thay thế và phản hồi tương ứng. 2. Hoàn thiện lọc, quản lý sản phẩm; bàn API đánh giá và mua kèm. 3. Tinh chỉnh index.html/css/home.css; products.html/css/products.css; cả tám trang product-detail*.html/css/product-detail.css và module JS tương ứng. Trang chủ ưu tiên hover CTA, thẻ/ảnh, mở menu, chuyển banner nếu có nhiều banner, xuất hiện section theo cuộn và phản hồi tải dữ liệu; không thêm slider rỗng chỉ để đủ hiệu ứng. Danh sách có phản hồi lọc/sắp xếp, tải/rỗng/lỗi; chi tiết có đổi ảnh, lightbox, lựa chọn active, hover và thông báo thao tác. 4. Duy trì thành phần dùng chung; nhận trang giới thiệu từ Quang, liên hệ/hướng dẫn từ Vũ Huy để đối chiếu và viết Word, không sửa thay code các trang đó.",
+    "work": "1. Hoàn thiện Photobooth: camera, khung, bộ lọc, đếm ngược, xem lại/chụp lại, tải ảnh thay thế và phản hồi tương ứng. 2. Hoàn thiện lọc, quản lý sản phẩm; bàn API đánh giá và mua kèm. 3. Tinh chỉnh index.html/css/home.css; products.html/css/products.css; cả tám trang product-detail*.html/css/product-detail.css và module JS tương ứng. Trang chủ ưu tiên hover CTA, thẻ/ảnh, mở menu, chuyển banner nếu có nhiều banner, xuất hiện section theo cuộn và phản hồi tải dữ liệu; không thêm slider rỗng chỉ để đủ hiệu ứng. Danh sách có phản hồi lọc/sắp xếp, tải/rỗng/lỗi; chi tiết có đổi ảnh, lightbox, lựa chọn active, hover và thông báo thao tác. 4. Duy trì thành phần dùng chung; nhận trang giới thiệu từ Quang, liên hệ/hướng dẫn từ Vũ Huy để đối chiếu và viết Word, không sửa thay code các trang đó. Lối vào Tạo quà/Photobooth tại photobooth.html, css/photobooth.css; nối js/pages/photobooth.js và js/photobooth/. Kim Anh tạo HTML/CSS còn thiếu khi triển khai, không tạo trang rỗng để báo hoàn thành.",
     "technicalHandoff": "Photobooth và dữ liệu ảnh cho Vanh ngày 06; sản phẩm-đánh giá cho Cường, mua kèm cho Quyên ngày 07; cửa hàng cho Huy, Quang ngày 08. Các trang sản phẩm và hợp đồng ảnh Photobooth bàn theo mốc chức năng; trang chủ cùng hiệu ứng/responsive hoàn thiện ngày 08 cho Huy, Quang. HTML Photobooth/Tạo quà chưa có thì Kim Anh tạo theo sitemap, nối js/pages/photobooth.js và js/photobooth/, ghi tên file trong PR trước khi tạo.",
     "deadlineByDeliverable": "Photobooth: 06/12. Bộ lọc, quản lý sản phẩm, API đánh giá và mua kèm: 07/12. Giao diện hoàn thiện và Word: 08/12. Tinh chỉnh trang chủ, danh sách, tám trang chi tiết và Photobooth: 08/12. Đầu ra trang thông tin nhận ngày 07 để viết Word ngày 08.",
     "github": {
@@ -744,6 +858,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "photobooth.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/photobooth.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -757,7 +881,7 @@
   {
     "stage": 3,
     "owner": "Quyên",
-    "work": "1. Hoàn thiện API đơn, dữ liệu độc lập theo đơn, bản sửa, hủy và lịch sử; kết nối địa chỉ ngày 05. 2. Nhận Studio, Photobooth, VNPay ngày 06 để nối giỏ-checkout. 3. Hoàn thiện combo, gửi bản sửa, kết quả đặt hàng, theo dõi đơn và email. Quyên code cart.html/css/cart.css, js/cart/, js/checkout/, js/order-history/, js/pages/checkout.js và orders.js; trang mới ghi HTML/CSS trong PR. Hiệu ứng gồm hover/focus, nút +/- và xóa có phản hồi, popup xác nhận, trạng thái voucher/đang gửi/lỗi/thành công, tab và trạng thái đơn. Kết quả thanh toán VNPay do Vũ Huy code; Quyên chỉ nối đường dẫn và dữ liệu đơn. Figma/prototype vẫn làm theo phân công hiện có.",
+    "work": "1. Hoàn thiện API đơn, dữ liệu độc lập theo đơn, bản sửa, hủy và lịch sử; kết nối địa chỉ ngày 05. 2. Nhận Studio, Photobooth, VNPay ngày 06 để nối giỏ-checkout. 3. Hoàn thiện combo, gửi bản sửa, kết quả đặt hàng, theo dõi đơn và email. Quyên code cart.html/css/cart.css, js/cart/, js/checkout/, js/order-history/, js/pages/checkout.js và orders.js; trang mới ghi HTML/CSS trong PR. Hiệu ứng gồm hover/focus, nút +/- và xóa có phản hồi, popup xác nhận, trạng thái voucher/đang gửi/lỗi/thành công, tab và trạng thái đơn. Kết quả thanh toán VNPay do Vũ Huy code; Quyên chỉ nối đường dẫn và dữ liệu đơn. Figma/prototype vẫn làm theo phân công hiện có. Giao diện tại checkout.html, order-result.html, orders.html, order-detail.html; CSS riêng css/checkout.css và css/orders.css. Quyên tạo/sửa theo chức năng tương ứng; bản đã dựng ở GĐ2 được tiếp tục hoàn thiện.",
     "technicalHandoff": "API đơn cho Cường, Vanh, Quang; luồng mua hàng ngày 07 cho Huy, Vanh; phần hoàn thiện ngày 08 cho Huy. Nhận kết quả duyệt, combo và vận chuyển ngày 07 trước khi làm phần phụ thuộc ngày 08. Giao diện giỏ/checkout hoạt động cơ bản ngày 07; trang kết quả đặt hàng, theo dõi và sửa đơn hoàn thiện ngày 08 sau khi nhận đầu ra ngày 07. Bằng chứng gửi Quang, Huy.",
     "deadlineByDeliverable": "API đơn và bản sửa: 06/12. Kết nối giỏ-checkout và khung Figma: 07/12. Combo, bản sửa phía khách, email, prototype và Word: 08/12.",
     "github": {
@@ -802,6 +926,32 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "checkout.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "order-result.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "orders.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "order-detail.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/checkout.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/orders.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -815,7 +965,7 @@
   {
     "stage": 3,
     "owner": "Vanh",
-    "work": "1. Hoàn thiện Studio bằng tài nguyên ngày 05, API lưu-đọc-liệt kê và quản lý phiên bản. 2. Nhận ảnh và QR ngày 06; nối Photobooth, QR, combo hai thiết kế và cơ chế xuất theo phiên bản. 3. Kiểm tra bản sửa với kết quả duyệt ngày 07; hoàn thiện Figma sáng tạo. Vanh tinh chỉnh code Studio tại js/studio/, js/pages/studio.js: active công cụ/lớp, mở/đóng bảng, chọn sticker/nền, phản hồi undo/redo, lưu/xuất có tiến trình và lỗi. Kéo-thả/zoom là thao tác thiết kế thực; không thêm chuyển động làm lệch canvas hay sai file in. HTML/CSS Studio mới ghi đường dẫn trong PR, giữ luồng Tạo quà/chụp hoặc tải ảnh đã thống nhất.",
+    "work": "1. Hoàn thiện Studio bằng tài nguyên ngày 05, API lưu-đọc-liệt kê và quản lý phiên bản. 2. Nhận ảnh và QR ngày 06; nối Photobooth, QR, combo hai thiết kế và cơ chế xuất theo phiên bản. 3. Kiểm tra bản sửa với kết quả duyệt ngày 07; hoàn thiện Figma sáng tạo. Vanh tinh chỉnh code Studio tại js/studio/, js/pages/studio.js: active công cụ/lớp, mở/đóng bảng, chọn sticker/nền, phản hồi undo/redo, lưu/xuất có tiến trình và lỗi. Kéo-thả/zoom là thao tác thiết kế thực; không thêm chuyển động làm lệch canvas hay sai file in. HTML/CSS Studio mới ghi đường dẫn trong PR, giữ luồng Tạo quà/chụp hoặc tải ảnh đã thống nhất. HTML/CSS tại studio.html, css/studio.css; chọn mẫu và preview nằm trong luồng Studio do Vanh thực hiện, không tự tách thêm trang ngoài sitemap.",
     "technicalHandoff": "Thiết kế ngày 06 cho Quyên, Cường, Quang; combo và cơ chế xuất ngày 07 cho Quyên, Cường; Figma ngày 07 cho Quyên, Yến; kết quả ngày 08 cho Huy, Quang. Bộ giao diện/hiệu ứng Studio hoàn thiện ngày 08 cho Huy, Quang; hợp đồng ảnh và xuất vẫn bàn ngày 06-07, không đợi phần trang trí.",
     "deadlineByDeliverable": "Studio lõi và API thiết kế: 06/12. Photobooth/QR, combo, cơ chế xuất và Figma: 07/12. Kiểm tra bản sửa, xử lý lỗi và Word: 08/12.",
     "github": {
@@ -844,6 +994,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "studio.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/studio.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -857,7 +1017,7 @@
   {
     "stage": 3,
     "owner": "Yến",
-    "work": "1. Duy trì kết nối mssql, pool, tiện ích file/email và dữ liệu thử thuộc các phần này; gửi script thay đổi cho Huy. Các chủ module tự chuẩn bị dữ liệu thử và kiểm tra quan hệ của mình. 2. Rà Figma, bàn khung tài khoản-Admin và thành phần chung. 3. Kiểm tra sao lưu/khôi phục tài nguyên ngoài DB, quyền file và liên kết với dữ liệu; cập nhật tài liệu API của phần mình.",
+    "work": "1. Duy trì mã lớp kết nối mssql, pool, tiện ích file/email và dữ liệu thử thuộc các phần này; gửi script thay đổi cho Huy. Các chủ module tự chuẩn bị dữ liệu thử và kiểm tra quan hệ của mình. 2. Rà Figma, bàn khung tài khoản-Admin và thành phần chung. 3. Kiểm tra sao lưu/khôi phục tài nguyên ngoài DB, quyền file và liên kết với dữ liệu; cập nhật tài liệu API của phần mình.",
     "technicalHandoff": "Dữ liệu thử file/email và đề nghị thay đổi SQL ngày 06 cho Huy; Figma cho Quyên, Quang; kết quả khôi phục kho tài nguyên, cấu hình và hướng dẫn ngày 08 cho Huy, Quang. Bộ SQL toàn nhóm và khôi phục CSDL do Huy điều phối.",
     "deadlineByDeliverable": "Dữ liệu thử của phần phụ trách, phản hồi Figma và đề nghị SQL phục vụ ngày 07: 06/12. Khung Figma: 07/12. Khôi phục tài nguyên, tài liệu kỹ thuật và Word: 08/12.",
     "github": {
@@ -896,7 +1056,7 @@
   {
     "stage": 3,
     "owner": "Vũ Huy",
-    "work": "1. Kết nối VNPay với đơn ngày 05; xác thực chữ ký, mã đơn, số tiền và thông báo lặp. 2. Hoàn thiện vận chuyển, thu COD và màn hình Admin liên quan. 3. Kiểm tra thất bại, hủy, phản hồi chậm, gửi lặp và đối chiếu tiền. Vũ Huy code trang kết quả thanh toán tại js/payment-result/, js/pages/payment-result.js; phân biệt đang xác minh/thành công/thất bại/hủy, không dùng animation thay xác nhận backend. Tinh chỉnh contact.html/css/contact.css, bổ sung hướng dẫn, FAQ và chính sách theo nội dung đã chốt; tạo mới help.html, css/help.css và JS xử lý FAQ riêng nếu cần để thể hiện mục 3.5.7; liên kết từ footer, không tự đổi menu chính đã chốt. Có focus/validation form nếu có, hover liên kết, accordion FAQ và phản hồi thao tác; không tự bịa chính sách kinh doanh.",
+    "work": "1. Kết nối VNPay với đơn ngày 05; xác thực chữ ký, mã đơn, số tiền và thông báo lặp. 2. Hoàn thiện vận chuyển, thu COD và màn hình Admin liên quan. 3. Kiểm tra thất bại, hủy, phản hồi chậm, gửi lặp và đối chiếu tiền. Vũ Huy code trang kết quả thanh toán tại js/payment-result/, js/pages/payment-result.js; phân biệt đang xác minh/thành công/thất bại/hủy, không dùng animation thay xác nhận backend. Tinh chỉnh contact.html/css/contact.css, bổ sung hướng dẫn, FAQ và chính sách theo nội dung đã chốt; tạo mới help.html, css/help.css và JS xử lý FAQ riêng nếu cần để thể hiện mục 3.5.7; liên kết từ footer, không tự đổi menu chính đã chốt. Có focus/validation form nếu có, hover liên kết, accordion FAQ và phản hồi thao tác; không tự bịa chính sách kinh doanh. Trang kết quả tại payment-result.html, css/payment-result.css, nối js/pages/payment-result.js; help.html/css/help.css do Vũ Huy tạo theo nhiệm vụ đã giao.",
     "technicalHandoff": "VNPay cho Quyên ngày 06; vận chuyển và màn hình cho Quyên, Cường ngày 07; kết quả đối chiếu cho Huy, Quang, Quyên, Cường ngày 08. Code liên hệ, hướng dẫn/FAQ/chính sách và bằng chứng bàn Kim Anh viết 3.5.6-3.5.7 ngày 07. Trang kết quả thanh toán và hiệu ứng hoàn thiện ngày 08 cho Quyên, Huy, Quang; giao tiếp VNPay vẫn bàn ngày 06.",
     "deadlineByDeliverable": "VNPay dùng được: 06/12. Vận chuyển, COD và màn hình Admin: 07/12. Kiểm tra lỗi, đối chiếu và Word: 08/12. Liên hệ, hướng dẫn/FAQ/chính sách và bằng chứng cho Kim Anh: 07/12. Giao diện kết quả thanh toán hoàn thiện: 08/12.",
     "github": {
@@ -940,12 +1100,20 @@
       ],
       "plannedLocations": [
         {
+          "path": "payment-result.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/payment-result.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
           "path": "help.html",
-          "purpose": "Hướng dẫn, FAQ và chính sách; tạo ở GĐ3, chưa xác nhận có code."
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
         },
         {
           "path": "css/help.css",
-          "purpose": "CSS riêng trang hướng dẫn khi xây GĐ3."
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
         }
       ]
     },
@@ -963,7 +1131,7 @@
   {
     "stage": 3,
     "owner": "Cường",
-    "work": "1. Hoàn thiện khung xem đơn-thiết kế và vị trí thao tác. 2. Nhận API đơn và thiết kế ngày 06 để thực hiện duyệt, yêu cầu sửa, duyệt lại; bàn API Dashboard. 3. Nhận màn hình chuyên môn, cơ chế xuất ngày 07 để ghép Admin, tải đúng file và đối chiếu Dashboard. Tinh chỉnh js/admin/shell.js, dashboard.js, approval.js, assets.js, vouchers.js, print.js: sidebar/menu active, hover dòng bảng/nút, modal xác nhận, trạng thái tải/rỗng/lỗi và phản hồi duyệt/xuất. Kim Anh tự làm giao diện Admin sản phẩm/đánh giá; Quang làm người dùng; Quyên làm đơn; Vũ Huy làm payment/shipping trong các file js/admin/ tương ứng. Cường ghép khung và kiểm tra nhất quán, không lập trình lại nghiệp vụ của các bên.",
+    "work": "1. Hoàn thiện khung xem đơn-thiết kế và vị trí thao tác. 2. Nhận API đơn và thiết kế ngày 06 để thực hiện duyệt, yêu cầu sửa, duyệt lại; bàn API Dashboard. 3. Nhận màn hình chuyên môn, cơ chế xuất ngày 07 để ghép Admin, tải đúng file và đối chiếu Dashboard. Tinh chỉnh js/admin/shell.js, dashboard.js, approval.js, assets.js, vouchers.js, print.js: sidebar/menu active, hover dòng bảng/nút, modal xác nhận, trạng thái tải/rỗng/lỗi và phản hồi duyệt/xuất. Kim Anh tự làm giao diện Admin sản phẩm/đánh giá; Quang làm người dùng; Quyên làm đơn; Vũ Huy làm payment/shipping trong các file js/admin/ tương ứng. Cường ghép khung và kiểm tra nhất quán, không lập trình lại nghiệp vụ của các bên. HTML/CSS Admin tại admin.html, css/admin.css do Cường tạo/sửa chính; chủ màn hình làm JS chuyên môn và gửi yêu cầu phần chung cho Cường. Đồng bộ bản đồ file: js/admin/orders.js do Quyên làm, js/admin/reviews.js do Kim Anh làm; Cường tích hợp.",
     "technicalHandoff": "Duyệt mẫu ngày 07 cho Quyên, Vanh; API Dashboard cho Vũ Huy đối chiếu ngày 08; khu Admin, kiểm tra file và số liệu ngày 08 cho Huy, Quang. Chủ màn hình bàn giao giao diện cơ bản cùng đầu ra chuyên môn ngày 07 để Cường ghép ngày 08; lỗi/hiệu ứng không chặn API độc lập. Bộ Admin hoàn thiện gửi Huy, Quang ngày 08.",
     "deadlineByDeliverable": "Khung thao tác: 06/12. Duyệt-sửa-duyệt lại và API Dashboard: 07/12. Ghép Admin, tải file, đối chiếu và Word: 08/12.",
     "github": {
@@ -1005,6 +1173,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "admin.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/admin.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1028,7 +1206,12 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/trien-khai/phien-ban.md",
-        "backend/database/migrations/README.md"
+        "backend/database/migrations/README.md",
+        "backend/.env.example",
+        "backend/README.md",
+        "docs/database/erd.drawio",
+        "docs/database/tu-dien-du-lieu.md",
+        "docs/trien-khai/vercel.md"
       ],
       "moduleMaps": [
         "docs/architecture/modules/memories.md",
@@ -1042,6 +1225,20 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "memory.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "memory-edit.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/memory.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1085,6 +1282,28 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "login.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "register.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "password-reset.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "account.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/account.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1137,6 +1356,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "photobooth.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/photobooth.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1185,6 +1414,32 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "checkout.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "order-result.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "orders.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "order-detail.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/checkout.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/orders.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1223,6 +1478,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "studio.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/studio.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1236,7 +1501,7 @@
   {
     "stage": 4,
     "owner": "Yến",
-    "work": "1. Rà kết nối mssql, cấu hình, kiểm tra đầu vào và quyền file thuộc phần phụ trách. 2. Kiểm tra lưu trữ file trên bản Vercel chung, phối hợp chủ module kiểm tra quyền dữ liệu. 3. Ghi biện pháp bảo mật và lỗi; script sửa phần mình gửi Huy kiểm tra cấu trúc và thứ tự áp dụng. Chủ module tự kiểm tra giao dịch nghiệp vụ của mình.",
+    "work": "1. Rà mã lớp kết nối mssql, cấu hình mẫu, kiểm tra đầu vào và quyền file thuộc phần phụ trách. 2. Kiểm tra lưu trữ file trên bản Vercel chung, phối hợp chủ module kiểm tra quyền dữ liệu. 3. Ghi biện pháp bảo mật và lỗi; script sửa phần mình gửi Huy kiểm tra cấu trúc và thứ tự áp dụng. Chủ module tự kiểm tra giao dịch nghiệp vụ của mình.",
     "technicalHandoff": "Nội dung nền tảng, bảo mật và bằng chứng cho Quang; script phần file/kết nối và hướng dẫn cho Huy; hình và nhận xét Figma cho các bên liên quan. Kết quả cập nhật/khôi phục CSDL nhận từ Huy để mô tả phần kiểm thử liên quan.",
     "deadlineByDeliverable": "Rà nền tảng và mô tả: 09/12. Kết quả bản chung, bảo mật và Word: 10/12.",
     "github": {
@@ -1308,12 +1573,20 @@
       ],
       "plannedLocations": [
         {
+          "path": "payment-result.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/payment-result.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
           "path": "help.html",
-          "purpose": "Hướng dẫn, FAQ và chính sách; tạo ở GĐ3, chưa xác nhận có code."
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
         },
         {
           "path": "css/help.css",
-          "purpose": "CSS riêng trang hướng dẫn khi xây GĐ3."
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
         }
       ]
     },
@@ -1364,6 +1637,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "admin.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/admin.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1387,7 +1670,12 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/trien-khai/phien-ban.md",
-        "backend/database/migrations/README.md"
+        "backend/database/migrations/README.md",
+        "backend/.env.example",
+        "backend/README.md",
+        "docs/database/erd.drawio",
+        "docs/database/tu-dien-du-lieu.md",
+        "docs/trien-khai/vercel.md"
       ],
       "moduleMaps": [
         "docs/architecture/modules/memories.md",
@@ -1401,6 +1689,20 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "memory.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "memory-edit.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/memory.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1444,6 +1746,28 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "login.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "register.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "password-reset.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "account.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/account.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1496,6 +1820,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "photobooth.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/photobooth.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1544,6 +1878,32 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "checkout.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "order-result.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "orders.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "order-detail.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/checkout.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/orders.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1582,6 +1942,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "studio.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/studio.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1595,7 +1965,7 @@
   {
     "stage": 5,
     "owner": "Yến",
-    "work": "1. Sửa kết nối, quyền file, tiện ích dùng chung và cấu hình thuộc phần mình; bàn script liên quan cho Huy ngày 11. 2. Kiểm tra giữ và khôi phục tài nguyên ngoài DB, đối chiếu liên kết file; nhận kết quả khôi phục CSDL từ Huy. 3. Tổng hợp hình Figma-website đã nhận ngày 10.",
+    "work": "1. Sửa mã lớp kết nối, quyền file, tiện ích dùng chung và cấu hình thuộc phần mình; bàn script liên quan cho Huy ngày 11. 2. Kiểm tra giữ và khôi phục tài nguyên ngoài DB, đối chiếu liên kết file; nhận kết quả khôi phục CSDL từ Huy. 3. Tổng hợp hình Figma-website đã nhận ngày 10.",
     "technicalHandoff": "Patch phần phụ trách, SQL liên quan và hướng dẫn ngày 11 cho Huy; kết quả nền tảng/file cho Quang; bản đối chiếu Figma cho cả nhóm. Không tổng hợp migration của toàn bộ module thay Huy.",
     "deadlineByDeliverable": "Patch, SQL và hướng dẫn áp dụng: 11/12. Khôi phục, Figma và Word: 12/12.",
     "github": {
@@ -1667,12 +2037,20 @@
       ],
       "plannedLocations": [
         {
+          "path": "payment-result.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/payment-result.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
           "path": "help.html",
-          "purpose": "Hướng dẫn, FAQ và chính sách; tạo ở GĐ3, chưa xác nhận có code."
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
         },
         {
           "path": "css/help.css",
-          "purpose": "CSS riêng trang hướng dẫn khi xây GĐ3."
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
         }
       ]
     },
@@ -1723,6 +2101,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "admin.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/admin.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1747,7 +2135,12 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/trien-khai/phien-ban.md",
         "docs/kiem-thu/nghiem-thu/huy-qr-trien-khai.md",
-        "backend/database/migrations/README.md"
+        "backend/database/migrations/README.md",
+        "backend/.env.example",
+        "backend/README.md",
+        "docs/database/erd.drawio",
+        "docs/database/tu-dien-du-lieu.md",
+        "docs/trien-khai/vercel.md"
       ],
       "moduleMaps": [
         "docs/architecture/modules/memories.md",
@@ -1761,6 +2154,20 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "memory.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "memory-edit.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/memory.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1805,6 +2212,28 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "login.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "register.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "password-reset.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "account.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/account.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1858,6 +2287,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "photobooth.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/photobooth.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1907,6 +2346,32 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "checkout.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "order-result.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "orders.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "order-detail.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/checkout.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/orders.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1946,6 +2411,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "studio.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/studio.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {
@@ -1959,7 +2434,7 @@
   {
     "stage": 6,
     "owner": "Yến",
-    "work": "Kiểm tra kết nối, quyền file, tiện ích chung, tài nguyên sau cập nhật và khôi phục; rà Figma cuối; nhận kết quả chạy máy khác từ Quang và kết quả nghiệm thu CSDL từ Huy.",
+    "work": "Kiểm tra mã lớp kết nối, quyền file, tiện ích chung, tài nguyên sau cập nhật và khôi phục; rà Figma cuối; nhận kết quả chạy máy khác từ Quang và kết quả nghiệm thu CSDL từ Huy.",
     "technicalHandoff": "Phiếu nền tảng/file, sao lưu tài nguyên và Figma cho Huy, Quang; đối chiếu phiên bản SQL do Huy xác nhận với kho tài nguyên liên quan.",
     "deadlineByDeliverable": "Phiếu và bằng chứng tự kiểm tra: 13/12. Tổng hợp sau đầu vào độc lập.",
     "github": {
@@ -2033,12 +2508,20 @@
       ],
       "plannedLocations": [
         {
+          "path": "payment-result.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/payment-result.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
           "path": "help.html",
-          "purpose": "Hướng dẫn, FAQ và chính sách; tạo ở GĐ3, chưa xác nhận có code."
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
         },
         {
           "path": "css/help.css",
-          "purpose": "CSS riêng trang hướng dẫn khi xây GĐ3."
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
         }
       ]
     },
@@ -2090,6 +2573,16 @@
         "docs/api/README.md",
         "backend/database/migrations/README.md",
         "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "admin.html",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        },
+        {
+          "path": "css/admin.css",
+          "purpose": "Tạo khi làm chức năng theo giai đoạn; tiếp tục bản đã có, không tạo trang rỗng hoặc ghi đã hoàn thành."
+        }
       ]
     },
     "report": {

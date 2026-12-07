@@ -795,14 +795,15 @@
   {
     "path": "js/admin/orders.js",
     "module": "admin",
-    "owner": "Cường",
+    "owner": "Quyên",
     "responsibility": "danh sách/chi tiết đơn dùng service đơn chung",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
     "dependsOn": [
       "js/core/not-implemented.js"
-    ]
+    ],
+    "integrationOwner": "Cường"
   },
   {
     "path": "js/admin/approval.js",
@@ -843,14 +844,15 @@
   {
     "path": "js/admin/reviews.js",
     "module": "admin",
-    "owner": "Cường",
+    "owner": "Kim Anh",
     "responsibility": "quản lý đánh giá theo quy tắc",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
     "dependsOn": [
       "js/core/not-implemented.js"
-    ]
+    ],
+    "integrationOwner": "Cường"
   },
   {
     "path": "js/admin/payments.js",

@@ -36,3 +36,11 @@ Xem [bản đồ từng file](../architecture/file-map.md). Điểm nối module
 - GitHub: script riêng theo module trong backend/database/migrations/, API đúng phần module tại docs/api/README.md; Huy điều phối cấu trúc và merge phần chung.
 - Word: Huy tiếp nhận 3.3.6, Yến giữ 3.3.4. Quang code giới thiệu, Vũ Huy code liên hệ/hướng dẫn; hai người bàn bằng chứng 07/12 cho Kim Anh viết 3.5.5–3.5.7 ngày 08. Không viết bản Word trùng.
 - Code giao diện/hiệu ứng, PR, người nhận và hạn theo [bảng website](../website-refinement.md). Tệp ghi dự kiến không phải sản phẩm đã hoàn thành.
+
+### Làm rõ triển khai và kết nối thực tế
+
+Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
+
+Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.
+
+Trao đổi/đầu vào làm việc ghi trong Docs; kết quả kỹ thuật tại docs/kiem-thu/ket-qua.csv, lỗi/test lại tại docs/kiem-thu/loi-va-kiem-tra-lai.csv, test tự động tại vị trí kiểm thử hiện có. Chương 4 vẫn cần nội dung diễn giải đúng người viết. Huy cập nhật ERD tại docs/database/erd.drawio và từ điển tại docs/database/tu-dien-du-lieu.md. Chủ module bàn ví dụ model/truy vấn ngày 07 cho Yến viết 3.3.5 ngày 08, không giao Yến viết lại model toàn nhóm.

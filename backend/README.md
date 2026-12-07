@@ -25,7 +25,7 @@ Chỉ HTML và css/js/images/assets được phục vụ; tài liệu, .env, SQL
 
 SSMS dùng để kết nối/kiểm tra SQL Server. Dùng SQL Authentication của môi trường nhóm, TCP/IP và cổng thực tế;
 nếu dùng named instance phải xác định cổng phù hợp. Không sao chép cấu hình ASP.NET/Somee làm cấu hình Node.
-Yến hoàn thiện `database/create-tables.sql`, `seed.sql`, ERD và từ điển sau khi nhận đầu vào.
+Yến đã nhận nhiệm vụ chuẩn bị SQL/ERD ở GĐ1. Từ GĐ2, Huy tiếp nhận cấu trúc chung, ERD/từ điển và thứ tự script; mỗi chủ module hoàn thiện SQL và dữ liệu thử của mình. Giữ nguyên nội dung đã bàn, không ghi đè để làm sai lịch sử.
 Hai tệp SQL hiện chủ động báo chưa triển khai: không thể dùng chúng để xác nhận đã có cơ sở dữ liệu nghiệp vụ.
 Không tự chạy migration trên DB đang có dữ liệu; đọc hướng dẫn và sao lưu trước thay đổi có ảnh hưởng dữ liệu.
 
@@ -46,4 +46,6 @@ Xem [bản đồ từng file](../docs/architecture/file-map.md). Điểm nối m
 
 ## Trách nhiệm SQL và bàn giao
 
-Từ GĐ2, Huy điều phối schema/ERD/quan hệ và thứ tự script; chủ module tự viết, kiểm thử truy vấn/script/dữ liệu mẫu của mình. Yến giữ cấu hình mssql, pool, lỗi kết nối và metadata/quyền file. [Quy trình migration](database/migrations/README.md) nêu đầu ra, phụ thuộc và cách cập nhật; merge main không tự chạy SQL.
+Từ GĐ2, Huy điều phối schema/ERD/quan hệ và thứ tự script; chủ module tự viết, kiểm thử truy vấn/script/dữ liệu mẫu của mình. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và lỗi kết nối; phụ trách metadata/quyền file. Huy thiết lập SQL Server dùng chung, cấu hình kết nối ứng dụng thực tế và triển khai Vercel. [Quy trình migration](database/migrations/README.md) nêu đầu ra, phụ thuộc và cách cập nhật; merge main không tự chạy SQL.
+
+Module độc lập ngày 04 dùng lớp kết nối ổn định đã có ở GĐ1; không chờ bản sửa lớp kết nối cũng bàn cuối ngày 04. Yến bàn mã/hướng dẫn cho Huy; thay đổi giao tiếp được bên nhận áp dụng từ ngày 05 hoặc theo mốc thống nhất trước. Huy bàn cấu hình mẫu/bằng chứng kết nối thực tế ngày 04 cho chủ module và Yến, secret qua kênh riêng.

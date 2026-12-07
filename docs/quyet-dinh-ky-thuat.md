@@ -8,7 +8,7 @@ Căn cứ: quyết định của trưởng nhóm và thẻ GĐ1/GĐ2 đã cập 
 | --- | --- | --- |
 | Frontend | HTML/CSS/JavaScript | Chủ giao diện |
 | Backend | Node.js/Express; dùng một ứng dụng chung | Yến và chủ module |
-| Cơ sở dữ liệu | SQL Server; SSMS quản trị | Huy quản lý cấu trúc; chủ module tự làm SQL; Yến giữ kết nối mssql |
+| Cơ sở dữ liệu | SQL Server; SSMS quản trị | Huy quản lý cấu trúc; chủ module tự làm SQL; Yến chuẩn bị mã kết nối mssql |
 | Studio | Konva.js; giữ kết quả prototype cũ đúng lịch sử | Vanh |
 | Thiết kế | Figma chung, Yến điều phối | Yến/Quyên/Vanh |
 | Ứng dụng triển khai | Vercel, GitHub `main` làm Production | Huy |
@@ -79,4 +79,10 @@ Không dùng bản cuối cùng cùng ngày làm đầu vào bắt buộc cho ng
 
 ## Điều chỉnh trách nhiệm từ giai đoạn 2
 
-Huy tiếp nhận quản lý cấu trúc CSDL; mỗi chủ module tự viết script và dữ liệu thử, không dồn cho Cường hoặc Yến. Yến vẫn giữ kết nối, upload/email và Figma. [Quy trình SQL](../backend/database/migrations/README.md) quy định đầu ra và phụ thuộc; [giao diện website](website-refinement.md) phân người code, hiệu ứng và mốc riêng. Các file đã hoàn thành không phải viết lại.
+Huy tiếp nhận quản lý cấu trúc CSDL; mỗi chủ module tự viết script và dữ liệu thử, không dồn cho Cường hoặc Yến. Yến chuẩn bị mã kết nối, phụ trách upload/email và Figma. [Quy trình SQL](../backend/database/migrations/README.md) quy định đầu ra và phụ thuộc; [giao diện website](website-refinement.md) phân người code, hiệu ứng và mốc riêng. Các file đã hoàn thành không phải viết lại.
+
+### Làm rõ triển khai và kết nối thực tế
+
+Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
+
+Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.

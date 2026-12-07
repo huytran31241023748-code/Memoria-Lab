@@ -25,9 +25,9 @@ Các ngày là kế hoạch gốc, không khẳng định nhiệm vụ đã hoà
 | Đăng ký/đăng nhập, hồ sơ/địa chỉ/mật khẩu, thiết kế đã lưu và lịch sử tài khoản | Quang | js/account/, js/pages/auth.js, js/pages/account.js | Focus/validation, ẩn/hiện mật khẩu, đang gửi/disabled, tab, thông báo; liên kết trang đơn của Quyên | Phản hồi cơ bản GĐ2: 05; giao diện đầy đủ GĐ3: 08 |
 | Giỏ, checkout, kết quả đặt hàng, lịch sử/chi tiết đơn và bản sửa | Quyên | cart.html, css/cart.css, js/cart/, js/checkout/, js/order-history/, js/pages/checkout.js, js/pages/orders.js | Phản hồi +/- và xóa, popup xác nhận, active phương thức/voucher, đang gửi/lỗi/thành công, trạng thái đơn | Cơ bản GĐ2: 05; luồng 07, giao diện hoàn thiện 08 sau khi nhận đầu ra 07 |
 | Kết quả thanh toán VNPay | Vũ Huy | js/payment-result/, js/pages/payment-result.js | Đang xác minh/thành công/thất bại/hủy; không tự xác nhận đã thanh toán bằng animation hoặc query string | Hợp đồng 06 cho Quyên; giao diện hoàn thiện 08 |
-| Tạo quà/Photobooth | Kim Anh | js/photobooth/, js/pages/photobooth.js; HTML/CSS mới ghi trong PR trước khi tạo | Camera/loading/quyền, đếm ngược, chụp lại, chọn khung/filter active; có tải ảnh dự phòng | Hợp đồng ảnh 06 cho Vanh dùng 07; tinh chỉnh UI 08 |
-| Custom Studio | Vanh | js/studio/, js/pages/studio.js; HTML/CSS mới ghi trong PR trước khi tạo | Active công cụ/lớp, đóng/mở bảng, chọn sticker/nền, undo/redo có phản hồi, đang lưu/xuất/lỗi | Mẫu GĐ2: 05; API lõi 06, combo/xuất 07, UI hoàn thiện 08 |
-| Trang kỷ niệm và chỉnh nội dung | Huy | js/memory/, js/pages/memory.js; HTML/CSS mới ghi trong PR trước khi tạo | Phản hồi nút, tải/lỗi/quyền, chuyển ảnh/nội dung nhẹ; nhạc chỉ chạy sau thao tác người xem | Bản đầu 05; hợp đồng 06; UI/quyền 07, kiểm tra kết nối 08 |
+| Tạo quà/Photobooth | Kim Anh | js/photobooth/, js/pages/photobooth.js; HTML/CSS theo bảng đường dẫn bên dưới; ghi trong PR | Camera/loading/quyền, đếm ngược, chụp lại, chọn khung/filter active; có tải ảnh dự phòng | Hợp đồng ảnh 06 cho Vanh dùng 07; tinh chỉnh UI 08 |
+| Custom Studio | Vanh | js/studio/, js/pages/studio.js; HTML/CSS theo bảng đường dẫn bên dưới; ghi trong PR | Active công cụ/lớp, đóng/mở bảng, chọn sticker/nền, undo/redo có phản hồi, đang lưu/xuất/lỗi | Mẫu GĐ2: 05; API lõi 06, combo/xuất 07, UI hoàn thiện 08 |
+| Trang kỷ niệm và chỉnh nội dung | Huy | js/memory/, js/pages/memory.js; HTML/CSS theo bảng đường dẫn bên dưới; ghi trong PR | Phản hồi nút, tải/lỗi/quyền, chuyển ảnh/nội dung nhẹ; nhạc chỉ chạy sau thao tác người xem | Bản đầu 05; hợp đồng 06; UI/quyền 07, kiểm tra kết nối 08 |
 | Admin | Cường giữ shell/dashboard/duyệt/tài nguyên/voucher/file in; Kim Anh: sản phẩm/đánh giá; Quang: người dùng; Quyên: đơn; Vũ Huy: payment/shipping | Các file chuyên môn js/admin/; Cường giữ shell.js, dashboard.js, approval.js, assets.js, vouchers.js, print.js | Sidebar/menu active, hover dòng/nút, modal, tải/rỗng/lỗi; phản hồi duyệt và tải file; không viết lại nghiệp vụ của chủ module | Shell cơ bản 04; màn hình chuyên môn 07 để Cường ghép 08; kiểm tra/sửa/nghiệm thu 10–13 |
 
 Trang mới ghi trên đây là đầu ra dự kiến, chưa được tạo bởi lần cập nhật tài liệu này. Chủ module ghi đường dẫn HTML/CSS trong PR trước khi tạo, bám sitemap và điểm vào JS hiện có; không dồn nghiệp vụ vào js/pages/. Chỉ dùng tính năng thuộc phạm vi dự án. Tạo quà dẫn đúng luồng chụp hoặc tải ảnh, không tự mở rộng menu chính; help.html liên kết từ footer theo sitemap.
@@ -44,3 +44,17 @@ Trang mới ghi trên đây là đầu ra dự kiến, chưa được tạo bở
 Không áp một số lượng hiệu ứng bắt buộc. Trang chủ được đầu tư nhiều nhất; trang nghiệp vụ ưu tiên phản hồi rõ, không chuyển động làm sai canvas/file in hoặc che lỗi. Kiểm tra 1366/768/390 px, bàn phím/focus, cảm ứng, giảm chuyển động và nội dung vẫn dùng được khi animation lỗi. Hover có cách thao tác tương ứng trên cảm ứng.
 
 Ghi kết quả vào docs/kiem-thu/ket-qua.csv, lỗi vào docs/kiem-thu/loi-va-kiem-tra-lai.csv theo định dạng hiện có; chưa chạy thì không ghi Đạt. PR bàn code, file, cách thử, người nhận và ảnh/video minh chứng khi cần. Word vẫn viết trong Docs: Kim Anh giữ 3.4–3.5, nhận đầu ra giới thiệu của Quang và liên hệ/hướng dẫn của Vũ Huy ngày 07 để viết ngày 08. Chủ chức năng viết phần hiệu ứng riêng tại mục chức năng của mình; không tạo mục Word trùng.
+
+## HTML/CSS cần tạo hoặc tiếp tục theo chức năng
+
+| Người thực hiện | Đường dẫn dự kiến | Phạm vi |
+| --- | --- | --- |
+| Huy | `memory.html`, `memory-edit.html`, `css/memory.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
+| Quang | `login.html`, `register.html`, `password-reset.html`, `account.html`, `css/account.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
+| Kim Anh | `photobooth.html`, `css/photobooth.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
+| Quyên | `checkout.html`, `order-result.html`, `orders.html`, `order-detail.html`, `css/checkout.css`, `css/orders.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
+| Vanh | `studio.html`, `css/studio.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
+| Vũ Huy | `payment-result.html`, `css/payment-result.css`, `help.html`, `css/help.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
+| Cường | `admin.html`, `css/admin.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
+
+Các đường dẫn mới là đầu ra dự kiến, không phải file đã hoàn thành. Cường sửa HTML/CSS Admin dùng chung; chủ màn hình sửa JS chuyên môn. Các trang chưa có khi cập nhật tài liệu không được thêm vào chỉ mục file đang tồn tại. Huy phối hợp chủ trang cấu hình URL/tài nguyên tĩnh trên Vercel trước tích hợp, giữ link nội bộ đúng và không tự xóa/di chuyển phần đã chạy.

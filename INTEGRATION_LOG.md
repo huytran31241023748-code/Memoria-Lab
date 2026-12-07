@@ -579,3 +579,7 @@ Giữ nguyên tám đặc tả thành viên, mã nguồn, SQL và prototype. Chu
 ## 07/12/2026 — Đồng bộ phân công CSDL và giao diện
 
 Trưởng nhóm yêu cầu AI đối chiếu Docs và cập nhật trực tiếp main. Huy tiếp nhận cấu trúc CSDL/3.3.6; chủ module tự làm SQL; Yến giữ mssql, file/email, Figma và 3.3.4. Đồng bộ phân công GĐ2–6, trang/hiệu ứng website và đầu ra Word/GitHub. Không sửa code, SQL, dependency, ảnh, kết quả kiểm thử hoặc sản phẩm GĐ1. Đây là cập nhật hướng dẫn, không chứng minh các module đã hoàn thành.
+
+## 07/12/2026 — Làm rõ triển khai và rà soát bàn giao
+
+Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hiện Vercel/SQL Server và cấu hình kết nối thực tế; Yến chuẩn bị mã kết nối/pool, giữ upload/email/Figma và viết 3.3.4. Đồng bộ Admin orders → Quyên, reviews → Kim Anh, Cường tích hợp; bổ sung nơi ERD/từ điển, Word 2.5.5, nguồn bằng chứng, file giao diện dự kiến và trách nhiệm khôi phục DB/file. Không sửa code, SQL, dependency, ảnh, kết quả kiểm thử hoặc sản phẩm GĐ1.

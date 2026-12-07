@@ -32,6 +32,12 @@ GĐ4 mô tả Chương 3 phải dựa chức năng thực; GĐ5–6 cập nhật
 
 ## Điều chỉnh 07/12
 
-Huy quản lý cấu trúc CSDL và mục Word 3.3.6; Yến giữ kết nối mssql/pool, upload/email, Figma và 3.3.4. Chủ module tự bàn script/dữ liệu thử, xem [quy trình](../../backend/database/migrations/README.md). Ngày cũ là mốc kế hoạch, phần chưa xong phải ghi trạng thái/hạn bù trước khi bên nhận tích hợp; không ghi hoàn thành hồi tố.
+Huy quản lý cấu trúc CSDL và mục Word 3.3.6; Yến chuẩn bị mã kết nối mssql/pool, phụ trách upload/email, Figma và viết 3.3.4. Chủ module tự bàn script/dữ liệu thử, xem [quy trình](../../backend/database/migrations/README.md). Ngày cũ là mốc kế hoạch, phần chưa xong phải ghi trạng thái/hạn bù trước khi bên nhận tích hợp; không ghi hoàn thành hồi tố.
 
 GĐ2: nền tương tác chung 04 → phản hồi cơ bản của chức năng đang xây 05. GĐ3: trang thông tin và bằng chứng 07 → Kim Anh viết 3.5.5–3.5.7 và hoàn thiện cửa hàng 08 → bản tích hợp 09. [Bảng giao diện](../website-refinement.md) chỉ rõ người code; tương tác Figma tự triển khai theo phân công, không bổ sung quota hiệu ứng.
+
+### Làm rõ triển khai và kết nối thực tế
+
+Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
+
+Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.
