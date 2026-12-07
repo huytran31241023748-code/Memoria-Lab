@@ -1,0 +1,1038 @@
+[
+  {
+    "path": "js/product-detail/status.js",
+    "module": "product-detail",
+    "owner": "Kim Anh",
+    "responsibility": "Thông báo mã sản phẩm thiếu hoặc sai",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/product-detail/content.js",
+    "module": "product-detail",
+    "owner": "Kim Anh",
+    "responsibility": "Tên, mô tả và bảng thông số sản phẩm",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/product-detail/options.js",
+    "module": "product-detail",
+    "owner": "Kim Anh",
+    "responsibility": "Lựa chọn thay đổi và thông số cố định",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/product-detail/photo-slot.js",
+    "module": "product-detail",
+    "owner": "Kim Anh",
+    "responsibility": "Chọn, gỡ, xem ảnh và giải phóng object URL của một ô",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/product-detail/photo-upload.js",
+    "module": "product-detail",
+    "owner": "Kim Anh",
+    "responsibility": "Tạo nhóm ô ảnh theo cấu hình từng sản phẩm",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/product-detail/lightbox.js",
+    "module": "product-detail",
+    "owner": "Kim Anh",
+    "responsibility": "Ảnh toàn màn hình, phím mũi tên, Escape và trả focus",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/product-detail/gallery.js",
+    "module": "product-detail",
+    "owner": "Kim Anh",
+    "responsibility": "Ảnh chính, ảnh nhỏ và lỗi tải ảnh",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/product-detail/related-products.js",
+    "module": "product-detail",
+    "owner": "Kim Anh",
+    "responsibility": "Danh sách sản phẩm liên quan",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/product-detail/purchase-controls.js",
+    "module": "product-detail",
+    "owner": "Quyên",
+    "responsibility": "Số lượng, ghi chú và thao tác thêm giỏ",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/cart/identity.js",
+    "module": "cart-ui",
+    "owner": "Quyên",
+    "responsibility": "Chuẩn hóa dòng giỏ và nhận diện cấu hình của bản nền",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/cart/persistence.js",
+    "module": "cart-ui",
+    "owner": "Quyên",
+    "responsibility": "Đọc, ghi giỏ localStorage và phát sự kiện",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/cart/commands.js",
+    "module": "cart-ui",
+    "owner": "Quyên",
+    "responsibility": "Thêm, đổi số lượng, xóa và làm rỗng giỏ",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/cart/summary.js",
+    "module": "cart-ui",
+    "owner": "Quyên",
+    "responsibility": "Tổng số lượng và tổng tiền hiển thị của bản nền",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/shared/format.js",
+    "module": "shared",
+    "owner": "Quyên",
+    "responsibility": "Định dạng VND và escape HTML cho phần hiển thị cũ",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/cart/header-badge.js",
+    "module": "cart-ui",
+    "owner": "Quyên",
+    "responsibility": "Biểu tượng và số lượng giỏ ở đầu trang",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/cart/item-view.js",
+    "module": "cart-ui",
+    "owner": "Quyên",
+    "responsibility": "HTML hiển thị một dòng giỏ và nội dung cá nhân hóa",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/cart/page-view.js",
+    "module": "cart-ui",
+    "owner": "Quyên",
+    "responsibility": "Danh sách giỏ, trạng thái rỗng và tổng hiển thị",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/cart/events.js",
+    "module": "cart-ui",
+    "owner": "Quyên",
+    "responsibility": "Sự kiện tăng/giảm, nhập số lượng, xóa dòng và xóa giỏ",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/cart/feedback.js",
+    "module": "cart-ui",
+    "owner": "Quyên",
+    "responsibility": "Thông báo thêm giỏ, live region và khôi phục focus",
+    "status": "implemented_refactored",
+    "stage": "Đã có; rà GĐ2–6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/studio/state.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "trạng thái thiết kế và đối tượng đang chọn",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/canvas.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "vùng làm việc, tọa độ và khổ sản phẩm",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/images.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "thêm, cắt, di chuyển và xoay ảnh",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/text.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "chữ tiếng Việt, font, màu và định dạng",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/stickers.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "chọn và đặt sticker",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/background.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "đổi nền theo tài nguyên",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/layers.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "thứ tự lớp, khóa và chọn đối tượng",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/history.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "hoàn tác và làm lại",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/preview.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "xem trước riêng với PNG in",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/persistence.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "lưu/mở cấu hình qua API designs",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/export.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "xuất đúng phiên bản và quy cách đã duyệt",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/qr.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "đặt QR đúng sản phẩm/vùng thiết kế",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/combo.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "hai thiết kế riêng trong một combo",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/studio/index.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "Điểm nối các phần studio",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/studio/state.js",
+      "js/studio/canvas.js",
+      "js/studio/images.js",
+      "js/studio/text.js",
+      "js/studio/stickers.js",
+      "js/studio/background.js",
+      "js/studio/layers.js",
+      "js/studio/history.js",
+      "js/studio/preview.js",
+      "js/studio/persistence.js",
+      "js/studio/export.js",
+      "js/studio/qr.js",
+      "js/studio/combo.js"
+    ]
+  },
+  {
+    "path": "js/photobooth/camera.js",
+    "module": "photobooth",
+    "owner": "Kim Anh",
+    "responsibility": "xin quyền, mở/dừng camera và tải ảnh dự phòng",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.1",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/photobooth/frames.js",
+    "module": "photobooth",
+    "owner": "Kim Anh",
+    "responsibility": "chọn bố cục khung và số ô ảnh",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.1",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/photobooth/filters.js",
+    "module": "photobooth",
+    "owner": "Kim Anh",
+    "responsibility": "hiệu ứng trên ảnh kết quả",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.1",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/photobooth/countdown.js",
+    "module": "photobooth",
+    "owner": "Kim Anh",
+    "responsibility": "đếm ngược và trạng thái chụp",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.1",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/photobooth/capture.js",
+    "module": "photobooth",
+    "owner": "Kim Anh",
+    "responsibility": "chụp ảnh từ nguồn camera đã cho phép",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.1",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/photobooth/review.js",
+    "module": "photobooth",
+    "owner": "Kim Anh",
+    "responsibility": "xem lại và chụp lại",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.1",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/photobooth/transfer.js",
+    "module": "photobooth",
+    "owner": "Kim Anh",
+    "responsibility": "thứ tự ảnh, dữ liệu và chuyển sang Studio",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.1",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/photobooth/index.js",
+    "module": "photobooth",
+    "owner": "Kim Anh",
+    "responsibility": "Điểm nối các phần photobooth",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.7.1",
+    "dependsOn": [
+      "js/photobooth/camera.js",
+      "js/photobooth/frames.js",
+      "js/photobooth/filters.js",
+      "js/photobooth/countdown.js",
+      "js/photobooth/capture.js",
+      "js/photobooth/review.js",
+      "js/photobooth/transfer.js"
+    ]
+  },
+  {
+    "path": "js/account/registration.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "biểu mẫu đăng ký và lỗi email trùng",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/account/login.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "đăng nhập và tiếp tục công việc đang làm",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/account/password-reset.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "yêu cầu và hoàn tất khôi phục",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/account/profile.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "hồ sơ và đổi thông tin",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/account/addresses.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "danh sách địa chỉ thuộc tài khoản",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/account/index.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Điểm nối các phần account",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/account/registration.js",
+      "js/account/login.js",
+      "js/account/password-reset.js",
+      "js/account/profile.js",
+      "js/account/addresses.js"
+    ]
+  },
+  {
+    "path": "js/checkout/address.js",
+    "module": "checkout",
+    "owner": "Quyên",
+    "responsibility": "người nhận và địa chỉ tại lúc đặt",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/checkout/summary.js",
+    "module": "checkout",
+    "owner": "Quyên",
+    "responsibility": "dòng giỏ, lựa chọn và phiên bản thiết kế",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/checkout/voucher.js",
+    "module": "checkout",
+    "owner": "Quyên",
+    "responsibility": "gọi API voucher và hiển thị lỗi",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/checkout/shipping.js",
+    "module": "checkout",
+    "owner": "Quyên",
+    "responsibility": "gọi API phí và hiển thị kết quả",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/checkout/payment.js",
+    "module": "checkout",
+    "owner": "Quyên",
+    "responsibility": "COD hoặc VNPay và điều kiện tiếp tục",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/checkout/submit.js",
+    "module": "checkout",
+    "owner": "Quyên",
+    "responsibility": "tạo đơn, trạng thái đang xử lý và chống gửi lặp phù hợp backend",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/checkout/index.js",
+    "module": "checkout",
+    "owner": "Quyên",
+    "responsibility": "Điểm nối các phần checkout",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/checkout/address.js",
+      "js/checkout/summary.js",
+      "js/checkout/voucher.js",
+      "js/checkout/shipping.js",
+      "js/checkout/payment.js",
+      "js/checkout/submit.js"
+    ]
+  },
+  {
+    "path": "js/order-history/list.js",
+    "module": "order-history",
+    "owner": "Quyên",
+    "responsibility": "danh sách đơn và liên kết chi tiết",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/order-history/detail.js",
+    "module": "order-history",
+    "owner": "Quyên",
+    "responsibility": "bản lưu sản phẩm/giá/thiết kế và các nhóm trạng thái",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/order-history/revision.js",
+    "module": "order-history",
+    "owner": "Quyên",
+    "responsibility": "yêu cầu sửa, bản mới và duyệt lại",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/order-history/index.js",
+    "module": "order-history",
+    "owner": "Quyên",
+    "responsibility": "Điểm nối các phần order-history",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/order-history/list.js",
+      "js/order-history/detail.js",
+      "js/order-history/revision.js"
+    ]
+  },
+  {
+    "path": "js/memory/content.js",
+    "module": "memory",
+    "owner": "Huy",
+    "responsibility": "ảnh, lời nhắn và trạng thái trang chia sẻ",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.3",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/memory/audio.js",
+    "module": "memory",
+    "owner": "Huy",
+    "responsibility": "nhạc chỉ phát sau tương tác người xem",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.3",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/memory/editor.js",
+    "module": "memory",
+    "owner": "Huy",
+    "responsibility": "chủ sở hữu sửa/tắt nội dung qua API",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.3",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/memory/access.js",
+    "module": "memory",
+    "owner": "Huy",
+    "responsibility": "trang sai link, bị tắt hoặc không được xem",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.7.3",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/memory/index.js",
+    "module": "memory",
+    "owner": "Huy",
+    "responsibility": "Điểm nối các phần memory",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.7.3",
+    "dependsOn": [
+      "js/memory/content.js",
+      "js/memory/audio.js",
+      "js/memory/editor.js",
+      "js/memory/access.js"
+    ]
+  },
+  {
+    "path": "js/admin/shell.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "khung điều hướng và vị trí các màn hình",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/admin/dashboard.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "chỉ số với nguồn và khoảng thời gian rõ",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/admin/products.js",
+    "module": "admin",
+    "owner": "Kim Anh",
+    "responsibility": "Kim Anh cung cấp màn hình quản lý sản phẩm",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ],
+    "integrationOwner": "Cường"
+  },
+  {
+    "path": "js/admin/users.js",
+    "module": "admin",
+    "owner": "Quang",
+    "responsibility": "Quang cung cấp màn hình quản lý người dùng",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ],
+    "integrationOwner": "Cường"
+  },
+  {
+    "path": "js/admin/assets.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "mẫu, sticker, nền, font và nguồn tài nguyên",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/admin/orders.js",
+    "module": "admin",
+    "owner": "Quyên",
+    "responsibility": "danh sách/chi tiết đơn dùng service đơn chung",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ],
+    "integrationOwner": "Cường"
+  },
+  {
+    "path": "js/admin/approval.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "duyệt hoặc yêu cầu sửa có lý do, đúng phiên bản",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/admin/print.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "file in đúng bản được duyệt",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/admin/vouchers.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "điều kiện và lượt dùng voucher",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/admin/reviews.js",
+    "module": "admin",
+    "owner": "Kim Anh",
+    "responsibility": "quản lý đánh giá theo quy tắc",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ],
+    "integrationOwner": "Cường"
+  },
+  {
+    "path": "js/admin/payments.js",
+    "module": "admin",
+    "owner": "Vũ Huy",
+    "responsibility": "Vũ Huy cung cấp màn hình giao dịch/thu COD",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ],
+    "integrationOwner": "Cường"
+  },
+  {
+    "path": "js/admin/shipping.js",
+    "module": "admin",
+    "owner": "Vũ Huy",
+    "responsibility": "Vũ Huy cung cấp màn hình vận chuyển",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ],
+    "integrationOwner": "Cường"
+  },
+  {
+    "path": "js/admin/index.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Điểm nối các phần admin",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/admin/shell.js",
+      "js/admin/dashboard.js",
+      "js/admin/products.js",
+      "js/admin/users.js",
+      "js/admin/assets.js",
+      "js/admin/orders.js",
+      "js/admin/approval.js",
+      "js/admin/print.js",
+      "js/admin/vouchers.js",
+      "js/admin/reviews.js",
+      "js/admin/payments.js",
+      "js/admin/shipping.js"
+    ]
+  },
+  {
+    "path": "js/payment-result/result.js",
+    "module": "payment-result",
+    "owner": "Vũ Huy",
+    "responsibility": "đọc kết quả đã được server đối chiếu; không tự ghi đã thu",
+    "status": "not_implemented",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
+    "reportSections": "3.9.1",
+    "dependsOn": [
+      "js/core/not-implemented.js"
+    ]
+  },
+  {
+    "path": "js/payment-result/index.js",
+    "module": "payment-result",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm nối các phần payment-result",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.9.1",
+    "dependsOn": [
+      "js/payment-result/result.js"
+    ]
+  },
+  {
+    "path": "js/pages/auth.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Điểm vào trang auth",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/account/index.js"
+    ]
+  },
+  {
+    "path": "js/pages/account.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Điểm vào trang account",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/account/index.js"
+    ]
+  },
+  {
+    "path": "js/pages/photobooth.js",
+    "module": "photobooth",
+    "owner": "Kim Anh",
+    "responsibility": "Điểm vào trang photobooth",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.7.1",
+    "dependsOn": [
+      "js/photobooth/index.js"
+    ]
+  },
+  {
+    "path": "js/pages/studio.js",
+    "module": "studio",
+    "owner": "Vanh",
+    "responsibility": "Điểm vào trang studio",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.7.2",
+    "dependsOn": [
+      "js/studio/index.js"
+    ]
+  },
+  {
+    "path": "js/pages/checkout.js",
+    "module": "checkout",
+    "owner": "Quyên",
+    "responsibility": "Điểm vào trang checkout",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/checkout/index.js"
+    ]
+  },
+  {
+    "path": "js/pages/orders.js",
+    "module": "order-history",
+    "owner": "Quyên",
+    "responsibility": "Điểm vào trang orders",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.8",
+    "dependsOn": [
+      "js/order-history/index.js"
+    ]
+  },
+  {
+    "path": "js/pages/memory.js",
+    "module": "memory",
+    "owner": "Huy",
+    "responsibility": "Điểm vào trang memory",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.7.3",
+    "dependsOn": [
+      "js/memory/index.js"
+    ]
+  },
+  {
+    "path": "js/pages/payment-result.js",
+    "module": "payment-result",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm vào trang payment-result",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.9.1",
+    "dependsOn": [
+      "js/payment-result/index.js"
+    ]
+  },
+  {
+    "path": "js/pages/admin.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Điểm vào trang admin",
+    "status": "adapter_not_mounted",
+    "stage": "GĐ2–3",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/admin/index.js"
+    ]
+  }
+]

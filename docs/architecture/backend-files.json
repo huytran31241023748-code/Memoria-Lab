@@ -1,0 +1,2503 @@
+[
+  {
+    "path": "backend/src/services/auth/registration.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "đăng ký và xử lý email trùng",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/auth/registration.controller.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "HTTP cho đăng ký và xử lý email trùng",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/auth/registration.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/auth/registration.validator.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Đầu vào cho đăng ký và xử lý email trùng",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/auth/session.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "đăng nhập/đăng xuất và danh tính đã xác thực",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/auth/session.controller.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "HTTP cho đăng nhập/đăng xuất và danh tính đã xác thực",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/auth/session.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/auth/session.validator.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Đầu vào cho đăng nhập/đăng xuất và danh tính đã xác thực",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/auth/password-reset.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "yêu cầu/hoàn tất khôi phục bằng token",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/auth/password-reset.controller.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "HTTP cho yêu cầu/hoàn tất khôi phục bằng token",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/auth/password-reset.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/auth/password-reset.validator.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Đầu vào cho yêu cầu/hoàn tất khôi phục bằng token",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/auth/profile.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "hồ sơ tài khoản hiện tại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/auth/profile.controller.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "HTTP cho hồ sơ tài khoản hiện tại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/auth/profile.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/auth/profile.validator.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Đầu vào cho hồ sơ tài khoản hiện tại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/auth/addresses.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "địa chỉ thuộc tài khoản hiện tại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/auth/addresses.controller.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "HTTP cho địa chỉ thuộc tài khoản hiện tại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/auth/addresses.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/auth/addresses.validator.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Đầu vào cho địa chỉ thuộc tài khoản hiện tại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/auth/users-management.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "quản lý người dùng cho Admin",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/auth/users-management.controller.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "HTTP cho quản lý người dùng cho Admin",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/auth/users-management.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/auth/users-management.validator.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Đầu vào cho quản lý người dùng cho Admin",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/auth.controller.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/auth/registration.controller.js",
+      "backend/src/controllers/auth/session.controller.js",
+      "backend/src/controllers/auth/password-reset.controller.js",
+      "backend/src/controllers/auth/profile.controller.js",
+      "backend/src/controllers/auth/addresses.controller.js",
+      "backend/src/controllers/auth/users-management.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/auth.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/auth/registration.service.js",
+      "backend/src/services/auth/session.service.js",
+      "backend/src/services/auth/password-reset.service.js",
+      "backend/src/services/auth/profile.service.js",
+      "backend/src/services/auth/addresses.service.js",
+      "backend/src/services/auth/users-management.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/auth.validator.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/auth/registration.validator.js",
+      "backend/src/validators/auth/session.validator.js",
+      "backend/src/validators/auth/password-reset.validator.js",
+      "backend/src/validators/auth/profile.validator.js",
+      "backend/src/validators/auth/addresses.validator.js",
+      "backend/src/validators/auth/users-management.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/auth/account.model.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Truy vấn account",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/auth/address.model.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Truy vấn address",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/auth/reset-token.model.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Truy vấn reset-token",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/auth.model.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/auth/account.model.js",
+      "backend/src/models/auth/address.model.js",
+      "backend/src/models/auth/reset-token.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/auth.routes.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/auth.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/products/catalog.service.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "danh sách, tìm kiếm, năm thuộc tính lọc và sắp xếp",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/products/catalog.controller.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "HTTP cho danh sách, tìm kiếm, năm thuộc tính lọc và sắp xếp",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/products/catalog.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/products/catalog.validator.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "Đầu vào cho danh sách, tìm kiếm, năm thuộc tính lọc và sắp xếp",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/products/detail.service.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "chi tiết, lựa chọn và giá của sản phẩm",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/products/detail.controller.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "HTTP cho chi tiết, lựa chọn và giá của sản phẩm",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/products/detail.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/products/detail.validator.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "Đầu vào cho chi tiết, lựa chọn và giá của sản phẩm",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/products/management.service.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "quản lý dữ liệu sản phẩm cho Admin",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/products/management.controller.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "HTTP cho quản lý dữ liệu sản phẩm cho Admin",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/products/management.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/products/management.validator.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "Đầu vào cho quản lý dữ liệu sản phẩm cho Admin",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/products.controller.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/products/catalog.controller.js",
+      "backend/src/controllers/products/detail.controller.js",
+      "backend/src/controllers/products/management.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/products.service.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/products/catalog.service.js",
+      "backend/src/services/products/detail.service.js",
+      "backend/src/services/products/management.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/products.validator.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/products/catalog.validator.js",
+      "backend/src/validators/products/detail.validator.js",
+      "backend/src/validators/products/management.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/products/product.model.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "Truy vấn product",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/products/variant.model.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "Truy vấn variant",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/products.model.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/products/product.model.js",
+      "backend/src/models/products/variant.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/products.routes.js",
+    "module": "products",
+    "owner": "Kim Anh",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/products.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/designs/persistence.service.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "lưu/mở dữ liệu chỉnh sửa và quyền sở hữu",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/designs/persistence.controller.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "HTTP cho lưu/mở dữ liệu chỉnh sửa và quyền sở hữu",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/designs/persistence.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/designs/persistence.validator.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Đầu vào cho lưu/mở dữ liệu chỉnh sửa và quyền sở hữu",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/designs/versions.service.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "phiên bản thiết kế và bản sửa",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/designs/versions.controller.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "HTTP cho phiên bản thiết kế và bản sửa",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/designs/versions.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/designs/versions.validator.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Đầu vào cho phiên bản thiết kế và bản sửa",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/designs/export.service.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "xuất PNG đúng phiên bản được duyệt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/designs/export.controller.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "HTTP cho xuất PNG đúng phiên bản được duyệt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/designs/export.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/designs/export.validator.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Đầu vào cho xuất PNG đúng phiên bản được duyệt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/designs/preview.service.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "tạo ảnh xem trước riêng với file in",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/designs/preview.controller.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "HTTP cho tạo ảnh xem trước riêng với file in",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/designs/preview.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/designs/preview.validator.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Đầu vào cho tạo ảnh xem trước riêng với file in",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/designs.controller.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/designs/persistence.controller.js",
+      "backend/src/controllers/designs/versions.controller.js",
+      "backend/src/controllers/designs/export.controller.js",
+      "backend/src/controllers/designs/preview.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/designs.service.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/designs/persistence.service.js",
+      "backend/src/services/designs/versions.service.js",
+      "backend/src/services/designs/export.service.js",
+      "backend/src/services/designs/preview.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/designs.validator.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/designs/persistence.validator.js",
+      "backend/src/validators/designs/versions.validator.js",
+      "backend/src/validators/designs/export.validator.js",
+      "backend/src/validators/designs/preview.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/designs/design.model.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Truy vấn design",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/designs/version.model.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Truy vấn version",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/designs/print-file.model.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Truy vấn print-file",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/designs.model.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/designs/design.model.js",
+      "backend/src/models/designs/version.model.js",
+      "backend/src/models/designs/print-file.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/designs.routes.js",
+    "module": "designs",
+    "owner": "Vanh",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/designs.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/cart/read.service.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "đọc giỏ thuộc tài khoản",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/cart/read.controller.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "HTTP cho đọc giỏ thuộc tài khoản",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/cart/read.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/cart/read.validator.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "Đầu vào cho đọc giỏ thuộc tài khoản",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/cart/items.service.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "thêm/đổi/xóa dòng với định danh thiết kế",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/cart/items.controller.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "HTTP cho thêm/đổi/xóa dòng với định danh thiết kế",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/cart/items.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/cart/items.validator.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "Đầu vào cho thêm/đổi/xóa dòng với định danh thiết kế",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/cart.controller.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/cart/read.controller.js",
+      "backend/src/controllers/cart/items.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/cart.service.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/cart/read.service.js",
+      "backend/src/services/cart/items.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/cart.validator.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/cart/read.validator.js",
+      "backend/src/validators/cart/items.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/cart/cart.model.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "Truy vấn cart",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/cart/cart-item.model.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "Truy vấn cart-item",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/cart.model.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/cart/cart.model.js",
+      "backend/src/models/cart/cart-item.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/cart.routes.js",
+    "module": "cart",
+    "owner": "Quyên",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/cart.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/orders/query.service.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "đọc đơn và lịch sử theo quyền",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/orders/query.controller.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "HTTP cho đọc đơn và lịch sử theo quyền",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/orders/query.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/orders/query.validator.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Đầu vào cho đọc đơn và lịch sử theo quyền",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/orders/checkout.service.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "điều phối tạo đơn bằng transaction",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/orders/checkout.controller.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "HTTP cho điều phối tạo đơn bằng transaction",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/orders/checkout.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/orders/checkout.validator.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Đầu vào cho điều phối tạo đơn bằng transaction",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/orders/cancellation.service.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "điều kiện hủy và ảnh hưởng các phần liên quan",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/orders/cancellation.controller.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "HTTP cho điều kiện hủy và ảnh hưởng các phần liên quan",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/orders/cancellation.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/orders/cancellation.validator.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Đầu vào cho điều kiện hủy và ảnh hưởng các phần liên quan",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/orders/revisions.service.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "gửi bản sửa và yêu cầu duyệt lại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/orders/revisions.controller.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "HTTP cho gửi bản sửa và yêu cầu duyệt lại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/orders/revisions.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/orders/revisions.validator.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Đầu vào cho gửi bản sửa và yêu cầu duyệt lại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/orders/pricing.service.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "công thức tiền duy nhất tại server",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/orders/pricing.controller.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "HTTP cho công thức tiền duy nhất tại server",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/orders/pricing.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/orders/pricing.validator.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Đầu vào cho công thức tiền duy nhất tại server",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/orders/state.service.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "kiểm tra quyền/điều kiện chuyển trạng thái đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/orders/state.controller.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "HTTP cho kiểm tra quyền/điều kiện chuyển trạng thái đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/orders/state.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/orders/state.validator.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Đầu vào cho kiểm tra quyền/điều kiện chuyển trạng thái đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/orders/snapshot.service.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "bản lưu giá, địa chỉ, lựa chọn và thiết kế lúc đặt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/orders/snapshot.controller.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "HTTP cho bản lưu giá, địa chỉ, lựa chọn và thiết kế lúc đặt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/orders/snapshot.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/orders/snapshot.validator.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Đầu vào cho bản lưu giá, địa chỉ, lựa chọn và thiết kế lúc đặt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/orders/confirmation-email.service.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "nội dung xác nhận đơn, dùng tiện ích gửi email chung",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/orders/confirmation-email.controller.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "HTTP cho nội dung xác nhận đơn, dùng tiện ích gửi email chung",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/orders/confirmation-email.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/orders/confirmation-email.validator.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Đầu vào cho nội dung xác nhận đơn, dùng tiện ích gửi email chung",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/orders.controller.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/orders/query.controller.js",
+      "backend/src/controllers/orders/checkout.controller.js",
+      "backend/src/controllers/orders/cancellation.controller.js",
+      "backend/src/controllers/orders/revisions.controller.js",
+      "backend/src/controllers/orders/pricing.controller.js",
+      "backend/src/controllers/orders/state.controller.js",
+      "backend/src/controllers/orders/snapshot.controller.js",
+      "backend/src/controllers/orders/confirmation-email.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/orders.service.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/orders/query.service.js",
+      "backend/src/services/orders/checkout.service.js",
+      "backend/src/services/orders/cancellation.service.js",
+      "backend/src/services/orders/revisions.service.js",
+      "backend/src/services/orders/pricing.service.js",
+      "backend/src/services/orders/state.service.js",
+      "backend/src/services/orders/snapshot.service.js",
+      "backend/src/services/orders/confirmation-email.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/orders.validator.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/orders/query.validator.js",
+      "backend/src/validators/orders/checkout.validator.js",
+      "backend/src/validators/orders/cancellation.validator.js",
+      "backend/src/validators/orders/revisions.validator.js",
+      "backend/src/validators/orders/pricing.validator.js",
+      "backend/src/validators/orders/state.validator.js",
+      "backend/src/validators/orders/snapshot.validator.js",
+      "backend/src/validators/orders/confirmation-email.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/orders/order.model.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Truy vấn order",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/orders/order-item.model.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Truy vấn order-item",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/orders/snapshot.model.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Truy vấn snapshot",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/orders/state-history.model.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Truy vấn state-history",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/orders.model.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/orders/order.model.js",
+      "backend/src/models/orders/order-item.model.js",
+      "backend/src/models/orders/snapshot.model.js",
+      "backend/src/models/orders/state-history.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/orders.routes.js",
+    "module": "orders",
+    "owner": "Quyên",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/orders.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/memories/content.service.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "nội dung ảnh/lời nhắn/nhạc và quyền sửa/tắt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/memories/content.controller.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "HTTP cho nội dung ảnh/lời nhắn/nhạc và quyền sửa/tắt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/memories/content.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/memories/content.validator.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "Đầu vào cho nội dung ảnh/lời nhắn/nhạc và quyền sửa/tắt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/memories/sharing.service.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "chỉ đọc nội dung được chia sẻ, không ảnh nguồn/đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/memories/sharing.controller.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "HTTP cho chỉ đọc nội dung được chia sẻ, không ảnh nguồn/đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/memories/sharing.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/memories/sharing.validator.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "Đầu vào cho chỉ đọc nội dung được chia sẻ, không ảnh nguồn/đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/memories/qr-code.service.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "mã QR gắn đường dẫn nội dung phù hợp",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/memories/qr-code.controller.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "HTTP cho mã QR gắn đường dẫn nội dung phù hợp",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/memories/qr-code.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/memories/qr-code.validator.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "Đầu vào cho mã QR gắn đường dẫn nội dung phù hợp",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/memories.controller.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/memories/content.controller.js",
+      "backend/src/controllers/memories/sharing.controller.js",
+      "backend/src/controllers/memories/qr-code.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/memories.service.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/memories/content.service.js",
+      "backend/src/services/memories/sharing.service.js",
+      "backend/src/services/memories/qr-code.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/memories.validator.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/memories/content.validator.js",
+      "backend/src/validators/memories/sharing.validator.js",
+      "backend/src/validators/memories/qr-code.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/memories/memory.model.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "Truy vấn memory",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/memories/share.model.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "Truy vấn share",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/memories.model.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/memories/memory.model.js",
+      "backend/src/models/memories/share.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/memories.routes.js",
+    "module": "memories",
+    "owner": "Huy",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/memories.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/payments/vnpay-request.service.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "tạo yêu cầu thanh toán từ số tiền đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/payments/vnpay-request.controller.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP cho tạo yêu cầu thanh toán từ số tiền đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/payments/vnpay-request.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/payments/vnpay-request.validator.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Đầu vào cho tạo yêu cầu thanh toán từ số tiền đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/payments/vnpay-return.service.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "hiển thị kết quả trở về, không tự ghi đã thu",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/payments/vnpay-return.controller.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP cho hiển thị kết quả trở về, không tự ghi đã thu",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/payments/vnpay-return.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/payments/vnpay-return.validator.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Đầu vào cho hiển thị kết quả trở về, không tự ghi đã thu",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/payments/vnpay-ipn.service.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "xử lý thông báo xác minh phía server",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/payments/vnpay-ipn.controller.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP cho xử lý thông báo xác minh phía server",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/payments/vnpay-ipn.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/payments/vnpay-ipn.validator.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Đầu vào cho xử lý thông báo xác minh phía server",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/payments/cod.service.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "đăng ký COD và ghi nhận khoản thu theo quyền",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/payments/cod.controller.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP cho đăng ký COD và ghi nhận khoản thu theo quyền",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/payments/cod.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/payments/cod.validator.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Đầu vào cho đăng ký COD và ghi nhận khoản thu theo quyền",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/payments/signature.service.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "xác minh chữ ký theo cấu hình VNPay",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/payments/signature.controller.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP cho xác minh chữ ký theo cấu hình VNPay",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/payments/signature.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/payments/signature.validator.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Đầu vào cho xác minh chữ ký theo cấu hình VNPay",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/payments/idempotency.service.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "đối chiếu tiền/mã đơn và chống ghi nhận lặp",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/payments/idempotency.controller.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP cho đối chiếu tiền/mã đơn và chống ghi nhận lặp",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/payments/idempotency.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/payments/idempotency.validator.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Đầu vào cho đối chiếu tiền/mã đơn và chống ghi nhận lặp",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/payments.controller.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/payments/vnpay-request.controller.js",
+      "backend/src/controllers/payments/vnpay-return.controller.js",
+      "backend/src/controllers/payments/vnpay-ipn.controller.js",
+      "backend/src/controllers/payments/cod.controller.js",
+      "backend/src/controllers/payments/signature.controller.js",
+      "backend/src/controllers/payments/idempotency.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/payments.service.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/payments/vnpay-request.service.js",
+      "backend/src/services/payments/vnpay-return.service.js",
+      "backend/src/services/payments/vnpay-ipn.service.js",
+      "backend/src/services/payments/cod.service.js",
+      "backend/src/services/payments/signature.service.js",
+      "backend/src/services/payments/idempotency.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/payments.validator.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/payments/vnpay-request.validator.js",
+      "backend/src/validators/payments/vnpay-return.validator.js",
+      "backend/src/validators/payments/vnpay-ipn.validator.js",
+      "backend/src/validators/payments/cod.validator.js",
+      "backend/src/validators/payments/signature.validator.js",
+      "backend/src/validators/payments/idempotency.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/payments/attempt.model.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Truy vấn attempt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/payments/event.model.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Truy vấn event",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/payments/cod-collection.model.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Truy vấn cod-collection",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/payments.model.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/payments/attempt.model.js",
+      "backend/src/models/payments/event.model.js",
+      "backend/src/models/payments/cod-collection.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/payments.routes.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/payments.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/shipping/quote.service.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "phí từ bảng đã được nhóm duyệt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/shipping/quote.controller.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP cho phí từ bảng đã được nhóm duyệt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/shipping/quote.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/shipping/quote.validator.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Đầu vào cho phí từ bảng đã được nhóm duyệt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/shipping/tracking.service.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "trạng thái giao hàng và ghi nhận giao thất bại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/shipping/tracking.controller.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP cho trạng thái giao hàng và ghi nhận giao thất bại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/shipping/tracking.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/shipping/tracking.validator.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Đầu vào cho trạng thái giao hàng và ghi nhận giao thất bại",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/shipping.controller.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/shipping/quote.controller.js",
+      "backend/src/controllers/shipping/tracking.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/shipping.service.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/shipping/quote.service.js",
+      "backend/src/services/shipping/tracking.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/shipping.validator.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/shipping/quote.validator.js",
+      "backend/src/validators/shipping/tracking.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/shipping/rate.model.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Truy vấn rate",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/shipping/shipment.model.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Truy vấn shipment",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/shipping.model.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/shipping/rate.model.js",
+      "backend/src/models/shipping/shipment.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/shipping.routes.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/shipping.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/vouchers/eligibility.service.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "điều kiện và số tiền được giảm",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/vouchers/eligibility.controller.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "HTTP cho điều kiện và số tiền được giảm",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/vouchers/eligibility.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/vouchers/eligibility.validator.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "Đầu vào cho điều kiện và số tiền được giảm",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/vouchers/management.service.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "quản lý voucher",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/vouchers/management.controller.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "HTTP cho quản lý voucher",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/vouchers/management.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/vouchers/management.validator.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "Đầu vào cho quản lý voucher",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/vouchers/usage.service.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "giữ/trừ/hoàn lượt an toàn theo chính sách",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/vouchers/usage.controller.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "HTTP cho giữ/trừ/hoàn lượt an toàn theo chính sách",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/vouchers/usage.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/vouchers/usage.validator.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "Đầu vào cho giữ/trừ/hoàn lượt an toàn theo chính sách",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/vouchers.controller.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/vouchers/eligibility.controller.js",
+      "backend/src/controllers/vouchers/management.controller.js",
+      "backend/src/controllers/vouchers/usage.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/vouchers.service.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/vouchers/eligibility.service.js",
+      "backend/src/services/vouchers/management.service.js",
+      "backend/src/services/vouchers/usage.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/vouchers.validator.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/vouchers/eligibility.validator.js",
+      "backend/src/validators/vouchers/management.validator.js",
+      "backend/src/validators/vouchers/usage.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/vouchers/voucher.model.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "Truy vấn voucher",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/vouchers/usage.model.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "Truy vấn usage",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/vouchers.model.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/vouchers/voucher.model.js",
+      "backend/src/models/vouchers/usage.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/vouchers.routes.js",
+    "module": "vouchers",
+    "owner": "Cường",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/vouchers.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/uploads/receive.service.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "tiếp nhận và ghi thông tin file",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/uploads/receive.controller.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "HTTP cho tiếp nhận và ghi thông tin file",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/uploads/receive.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/uploads/receive.validator.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "Đầu vào cho tiếp nhận và ghi thông tin file",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/uploads/access.service.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "đọc file riêng tư đúng quyền",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/uploads/access.controller.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "HTTP cho đọc file riêng tư đúng quyền",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/uploads/access.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/uploads/access.validator.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "Đầu vào cho đọc file riêng tư đúng quyền",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/uploads/validation.service.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "kiểm tra định dạng thực và giới hạn đã chốt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/uploads/validation.controller.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "HTTP cho kiểm tra định dạng thực và giới hạn đã chốt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/uploads/validation.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/uploads/validation.validator.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "Đầu vào cho kiểm tra định dạng thực và giới hạn đã chốt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/uploads.controller.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/uploads/receive.controller.js",
+      "backend/src/controllers/uploads/access.controller.js",
+      "backend/src/controllers/uploads/validation.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/uploads.service.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/uploads/receive.service.js",
+      "backend/src/services/uploads/access.service.js",
+      "backend/src/services/uploads/validation.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/uploads.validator.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/uploads/receive.validator.js",
+      "backend/src/validators/uploads/access.validator.js",
+      "backend/src/validators/uploads/validation.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/uploads/file.model.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "Truy vấn file",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/uploads.model.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/uploads/file.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/uploads.routes.js",
+    "module": "uploads",
+    "owner": "Yến",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/uploads.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/assets/catalog.service.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "đọc tài nguyên thiết kế công khai",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/assets/catalog.controller.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "HTTP cho đọc tài nguyên thiết kế công khai",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/assets/catalog.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/assets/catalog.validator.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "Đầu vào cho đọc tài nguyên thiết kế công khai",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/assets/management.service.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "quản lý nguồn/manifest/tệp tài nguyên",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/assets/management.controller.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "HTTP cho quản lý nguồn/manifest/tệp tài nguyên",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/assets/management.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/assets/management.validator.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "Đầu vào cho quản lý nguồn/manifest/tệp tài nguyên",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/assets.controller.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/assets/catalog.controller.js",
+      "backend/src/controllers/assets/management.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/assets.service.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/assets/catalog.service.js",
+      "backend/src/services/assets/management.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/assets.validator.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/assets/catalog.validator.js",
+      "backend/src/validators/assets/management.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/assets/asset.model.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "Truy vấn asset",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/assets.model.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/assets/asset.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/assets.routes.js",
+    "module": "assets",
+    "owner": "Cường",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/assets.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/reviews/read.service.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "danh sách và điểm tổng hợp hợp lệ",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/reviews/read.controller.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "HTTP cho danh sách và điểm tổng hợp hợp lệ",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/reviews/read.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/reviews/read.validator.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "Đầu vào cho danh sách và điểm tổng hợp hợp lệ",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/reviews/submission.service.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "điều kiện đã mua, quyền và nội dung đánh giá",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/reviews/submission.controller.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "HTTP cho điều kiện đã mua, quyền và nội dung đánh giá",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/reviews/submission.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/reviews/submission.validator.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "Đầu vào cho điều kiện đã mua, quyền và nội dung đánh giá",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/reviews/moderation.service.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "quản lý đánh giá theo quy tắc đã chốt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/reviews/moderation.controller.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "HTTP cho quản lý đánh giá theo quy tắc đã chốt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/reviews/moderation.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/reviews/moderation.validator.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "Đầu vào cho quản lý đánh giá theo quy tắc đã chốt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/reviews.controller.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/reviews/read.controller.js",
+      "backend/src/controllers/reviews/submission.controller.js",
+      "backend/src/controllers/reviews/moderation.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/reviews.service.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/reviews/read.service.js",
+      "backend/src/services/reviews/submission.service.js",
+      "backend/src/services/reviews/moderation.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/reviews.validator.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/reviews/read.validator.js",
+      "backend/src/validators/reviews/submission.validator.js",
+      "backend/src/validators/reviews/moderation.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/reviews/review.model.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "Truy vấn review",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/reviews.model.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/reviews/review.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/reviews.routes.js",
+    "module": "reviews",
+    "owner": "Kim Anh",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/reviews.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/admin/dashboard.service.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "chỉ số theo trạng thái/thời gian, tách Sandbox và tiền thu",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/admin/dashboard.controller.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "HTTP cho chỉ số theo trạng thái/thời gian, tách Sandbox và tiền thu",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/admin/dashboard.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/admin/dashboard.validator.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Đầu vào cho chỉ số theo trạng thái/thời gian, tách Sandbox và tiền thu",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/admin/order-list.service.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "danh sách đơn quản trị",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/admin/order-list.controller.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "HTTP cho danh sách đơn quản trị",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/admin/order-list.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/admin/order-list.validator.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Đầu vào cho danh sách đơn quản trị",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/admin/design-approval.service.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/admin/design-approval.controller.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "HTTP cho duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/admin/design-approval.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/admin/design-approval.validator.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Đầu vào cho duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/admin/print-access.service.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "chỉ cho tải file đúng bản duyệt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/admin/print-access.controller.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "HTTP cho chỉ cho tải file đúng bản duyệt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": [
+      "backend/src/services/admin/print-access.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/admin/print-access.validator.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Đầu vào cho chỉ cho tải file đúng bản duyệt",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/admin.controller.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Điểm nối các phần controllers",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/admin/dashboard.controller.js",
+      "backend/src/controllers/admin/order-list.controller.js",
+      "backend/src/controllers/admin/design-approval.controller.js",
+      "backend/src/controllers/admin/print-access.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/admin.service.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Điểm nối các phần services",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/services/admin/dashboard.service.js",
+      "backend/src/services/admin/order-list.service.js",
+      "backend/src/services/admin/design-approval.service.js",
+      "backend/src/services/admin/print-access.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/admin.validator.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Điểm nối các phần validators",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/validators/admin/dashboard.validator.js",
+      "backend/src/validators/admin/order-list.validator.js",
+      "backend/src/validators/admin/design-approval.validator.js",
+      "backend/src/validators/admin/print-access.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/admin/metrics.model.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Truy vấn metrics",
+    "stage": "GĐ2–3",
+    "status": "not_implemented",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/admin.model.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Điểm nối truy vấn",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/models/admin/metrics.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/routes/admin.routes.js",
+    "module": "admin",
+    "owner": "Cường",
+    "responsibility": "Định tuyến theo thao tác và chốt quyền",
+    "stage": "GĐ2–3",
+    "status": "adapter",
+    "dependsOn": [
+      "backend/src/controllers/admin.controller.js"
+    ]
+  }
+]

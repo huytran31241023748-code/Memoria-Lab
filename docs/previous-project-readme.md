@@ -31,7 +31,7 @@ Mở thư mục dự án bằng Live Server và truy cập `index.html`. Có th�
 
 ### B2.1. Giới thiệu
 
-Website giới thiệu cửa hàng quà tặng kỷ niệm cá nhân hóa Memoria Lab, xây dựng bằng HTML5 và CSS3 theo đặc tả giao diện trong [docs/sketching.md](docs/sketching.md). Bốn trang dùng chung header, footer, bảng màu (Dusty Rose, Deep Rose, Lavender, Warm Cream), font Playfair Display/Poppins và kiểu thẻ sản phẩm. Danh mục gồm 8 sản phẩm minh họa; giá chỉ mang tính minh họa.
+Website giới thiệu cửa hàng quà tặng kỷ niệm cá nhân hóa Memoria Lab, xây dựng bằng HTML5 và CSS3 theo đặc tả giao diện trong [docs/sketching.md](../docs/sketching.md). Bốn trang dùng chung header, footer, bảng màu (Dusty Rose, Deep Rose, Lavender, Warm Cream), font Playfair Display/Poppins và kiểu thẻ sản phẩm. Danh mục gồm 8 sản phẩm minh họa; giá chỉ mang tính minh họa.
 
 ### B2.2. Cấu trúc thư mục
 
@@ -206,11 +206,11 @@ Video quá trình chụp và link tải ảnh/video tạm là **đề xuất ch�
 - Tổ chức mã nguồn theo module, có hướng dẫn chạy, lịch sử commit và đóng góp kiểm chứng được.
 - Ưu tiên các yêu cầu Must; Should được cân nhắc theo nguồn lực. Chưa đưa 3D, NFC, AI thiết kế, cộng tác thời gian thực hoặc tự động kết nối máy in vào phiên bản đầu.
 
-Mã chức năng, tiêu chí nghiệm thu và các chính sách/thông số chờ xác nhận được quản lý trong [REQUIREMENTS.md](REQUIREMENTS.md).
+Mã chức năng, tiêu chí nghiệm thu và các chính sách/thông số chờ xác nhận được quản lý trong [REQUIREMENTS.md](../REQUIREMENTS.md).
 
 ## 4. Thành viên
 
-Nhóm gồm 8 thành viên. Phân công chi tiết, nhiệm vụ và tiến độ nằm trong [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Nhóm gồm 8 thành viên. Phân công chi tiết, nhiệm vụ và tiến độ nằm trong [PROJECT_PLAN.md](../PROJECT_PLAN.md).
 
 | STT | Thành viên | Vai trò và trách nhiệm Chương 1 | Vai trò và trách nhiệm phát triển |
 |---|---|---|---|
@@ -267,7 +267,7 @@ Các giai đoạn có phần thời gian chồng nhau; module được tích h�
 - **Trước 21:00 ngày 21/10/2026:** mục tiêu nộp sớm của nhóm.
 - **23:00 ngày 21/10/2026:** hạn nộp Chương 1.
 
-Task, người phụ trách, trạng thái và rủi ro được theo dõi trong [PROJECT_PLAN.md](PROJECT_PLAN.md) và [GitHub Issues](https://github.com/huytran31241023748-code/memoria-craft/issues).
+Task, người phụ trách, trạng thái và rủi ro được theo dõi trong [PROJECT_PLAN.md](../PROJECT_PLAN.md) và [GitHub Issues](https://github.com/huytran31241023748-code/memoria-craft/issues).
 
 ## 7. Liên kết
 
@@ -275,12 +275,12 @@ Task, người phụ trách, trạng thái và rủi ro được theo dõi trong
 
 | Tài liệu | Nội dung |
 |---|---|
-| [REQUIREMENTS.md](REQUIREMENTS.md) | Mục tiêu, phạm vi, vai trò/quyền, FR/NFR, nghiệm thu và quyết định cần chốt. |
-| [PROJECT_PLAN.md](PROJECT_PLAN.md) | Thành viên, sáu giai đoạn, công việc, tiến độ và rủi ro. |
-| [docs/competitor-analysis.md](docs/competitor-analysis.md) | Phân tích ít nhất ba website, bảng so sánh và đề xuất áp dụng. |
-| [docs/business-workflow.md](docs/business-workflow.md) | Quy trình chính BW-01, sơ đồ, dữ liệu, ngoại lệ và truy vết yêu cầu. |
-| [AGENTS.md](AGENTS.md) | Nguyên tắc AI hỗ trợ trong phạm vi, quy trình, bảo mật và giao tiếp. |
-| [AI_USAGE_LOG.md](AI_USAGE_LOG.md) | Ghi nhận công cụ, mục đích, prompt, phản biện và quyết định của nhóm. |
+| [REQUIREMENTS.md](../REQUIREMENTS.md) | Mục tiêu, phạm vi, vai trò/quyền, FR/NFR, nghiệm thu và quyết định cần chốt. |
+| [PROJECT_PLAN.md](../PROJECT_PLAN.md) | Thành viên, sáu giai đoạn, công việc, tiến độ và rủi ro. |
+| [docs/competitor-analysis.md](../docs/competitor-analysis.md) | Phân tích ít nhất ba website, bảng so sánh và đề xuất áp dụng. |
+| [docs/business-workflow.md](../docs/business-workflow.md) | Quy trình chính BW-01, sơ đồ, dữ liệu, ngoại lệ và truy vết yêu cầu. |
+| [AGENTS.md](../AGENTS.md) | Nguyên tắc AI hỗ trợ trong phạm vi, quy trình, bảo mật và giao tiếp. |
+| [AI_USAGE_LOG.md](../AI_USAGE_LOG.md) | Ghi nhận công cụ, mục đích, prompt, phản biện và quyết định của nhóm. |
 
 ### 7.2. Repository và sản phẩm
 

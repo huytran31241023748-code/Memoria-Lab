@@ -1,0 +1,162 @@
+# Quang — Đầu vào giai đoạn 1
+
+**Trạng thái:** đã hoàn thiện đặc tả logic tài khoản/địa chỉ, quy tắc, ma trận quyền, yêu cầu màn hình và mẫu QA-GD1 trên `main` ngày 07/12. Đã rà middleware nền và ghi đúng phần nó kiểm tra; phiên đăng nhập SQL chưa có. Phương án phiên máy chủ qua cookie đã được người phụ trách chọn để bàn giao; các thông số triển khai và chính sách còn mở được ghi ở từng mục. Q06/Q07 đã chốt cho QR sản phẩm 7.
+
+Tài liệu này mô tả đầu vào GĐ1 cho tài khoản, quyền truy cập và các module phụ thuộc. Bảng dữ liệu ghi ý nghĩa, kiểu dự kiến, điều kiện bắt buộc, kiểm tra và ví dụ; các quyết định còn mở được đánh dấu tại mục tương ứng.
+
+## 1. Dữ liệu tài khoản và địa chỉ
+
+**Loại: GitHub** · **DL: 02/12** · **Bàn giao: Yến và các chủ module**
+
+Ba thực thể dưới đây là hợp đồng dữ liệu logic cho GĐ1, chưa phải tên bảng/cột SQL đã duyệt. ID tài khoản dùng kiểu `INT` để khớp `user_id` của giỏ/đơn và `owner_user_id` của trang QR; tên khóa vật lý cần thống nhất trong từ điển dữ liệu.
+
+### Tài khoản
+
+| Trường logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Kiểm tra và phạm vi trả về | Ví dụ thử |
+| --- | --- | --- | --- | --- | --- |
+| `account.id` | Khóa tài khoản | `INT` | Có | Server tạo; cùng định danh với `user_id`/`owner_user_id` ở module nhận | `25` |
+| `account.email` | Email đăng nhập | chuỗi | Có | Duy nhất sau chuẩn hóa; chỉ trả cho chính chủ hoặc Admin có quyền | `khach.a@example.test` |
+| `account.password_hash` | Bản băm mật khẩu | chuỗi | Có | Server ghi và so khớp; không trả qua API, không lưu mật khẩu rõ | không đưa vào tài liệu |
+| `account.role` | Vai trò | `customer`/`admin` | Có | Server gán; đăng ký công khai chỉ tạo Customer | `customer` |
+| `account.display_name` | Tên hiển thị | Unicode | Theo biểu mẫu được duyệt | Chủ tài khoản sửa; kiểm tra rỗng/độ dài sau khi nhóm chốt ngưỡng | `Khách mẫu A` |
+| `account.phone` | Số liên hệ | chuỗi | Theo biểu mẫu được duyệt | Giữ số 0 đầu; chỉ trả cho chính chủ/Admin có quyền | `0900000000` |
+| `account.status` | Trạng thái sử dụng | giá trị trạng thái | Có | Không nhận từ form công khai; quy tắc khóa/mở cần đối chiếu với Admin | `active` minh họa |
+
+### Sổ địa chỉ
+
+| Trường logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Kiểm tra và phạm vi trả về | Ví dụ thử |
+| --- | --- | --- | --- | --- | --- |
+| `address.id` | Khóa địa chỉ | `INT` | Có | Server tạo; chỉ truy cập kèm chủ sở hữu | `51` |
+| `address.account_id` | Chủ sở hữu | `INT` | Có | Lấy từ danh tính đã xác thực, không lấy từ body/query | `25` |
+| `address.recipient_name` | Người nhận | Unicode | Có khi dùng giao hàng | Kiểm tra rỗng; chỉ chủ tài khoản xem/sửa | `Người nhận mẫu` |
+| `address.phone` | Số người nhận | chuỗi | Có khi dùng giao hàng | Đúng 10 chữ số bắt đầu bằng `0`; ánh xạ sang `recipient_phone` ở checkout | `0900000000` |
+| `address.province`, `address.ward`, `address.detail` | Tỉnh/thành, phường/xã, địa chỉ chi tiết | Unicode | Theo hợp đồng địa chỉ | `address.detail` ánh xạ sang `address_detail`; đơn giữ bản chụp tại lúc đặt | `Địa chỉ thử nghiệm` |
+| `address.district` | Quận/huyện | Unicode hoặc `NULL` | Không | Dùng `NULL` nếu địa danh không có cấp quận/huyện | `NULL` |
+| `address.is_default` | Địa chỉ mặc định nếu giao diện dùng | boolean | Chờ xác nhận | Cần quy tắc đổi/xóa địa chỉ mặc định trước khi triển khai | `true` minh họa |
+
+### Yêu cầu khôi phục mật khẩu (FR-AUTH-04, Should)
+
+| Trường logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc khi triển khai | Kiểm tra và phạm vi trả về | Ví dụ thử |
+| --- | --- | --- | --- | --- | --- |
+| `reset_request.account_id` | Tài khoản yêu cầu | `INT` | Có | Khóa ngoại tới tài khoản; không tiết lộ email tồn tại qua phản hồi công khai | `25` |
+| `reset_request.token_hash` | Bản băm token dùng một lần | chuỗi | Có | Không lưu token rõ hoặc trả token/hash trong API danh sách | không đưa vào tài liệu |
+| `reset_request.expires_at` | Thời điểm hết hạn | ngày giờ | Có | Chỉ chấp nhận trước hạn; thời lượng thuộc Q14 | chờ Q14 |
+| `reset_request.used_at` | Thời điểm đã dùng | ngày giờ hoặc rỗng | Có sau khi dùng | Từ chối dùng lại token; ghi thời điểm dùng | rỗng trước khi dùng |
+
+API hồ sơ trả `id`, `email`, `role`, `display_name` và `phone` cho chính chủ; không trả `password_hash`, token hoặc dữ liệu khách khác. Cập nhật hồ sơ chỉ nhận `display_name`/`phone` theo biểu mẫu đã duyệt; đổi email/mật khẩu đi qua luồng xác minh riêng. API địa chỉ luôn lọc theo tài khoản trong phiên, chỉ nhận trường địa chỉ được phép và bỏ qua hoặc từ chối `account_id` do client tự khai. Danh sách người dùng của Admin cũng không trả hash/token.
+
+**Dữ liệu thử gửi Yến:** Customer A (`user_id=25`), Customer B (`user_id=26`) và Admin (`user_id=27`) dùng email `example.test`; mỗi Customer có địa chỉ, thiết kế và đơn riêng để thử truy cập chéo. Đây là yêu cầu seed, chưa khẳng định tài khoản/SQL đã được tạo; mật khẩu thử cấp qua môi trường riêng, không đưa vào GitHub.
+
+Khi đặt hàng, Quyên chụp địa chỉ vào đơn theo FR-ORD-01/FR-AUTH-03; sửa sổ địa chỉ sau đó không đổi đơn cũ. Không dùng các ID/email ví dụ trong bảng làm dữ liệu sản xuất. Cách chuẩn hóa email, ngưỡng trường và thời hạn phiên/token còn cần xác nhận trước khi tạo ràng buộc SQL.
+
+**Cần đối chiếu với Yến/Quyên/Vũ Huy:** tên cột, khóa và ràng buộc SQL; ánh xạ sổ địa chỉ với checkout/vận chuyển theo quy tắc số điện thoại và `district` đã thống nhất; cách chuẩn hóa email và trạng thái tài khoản. Thời hạn token thuộc Q14.
+
+## 2. Quy tắc tài khoản và đánh giá
+
+**Loại: GitHub** · **DL: 02/12** · **Bàn giao: Kim Anh, Yến, Cường**
+
+Các quy tắc nghiệp vụ đã có căn cứ được tách khỏi thông số chưa chốt để Kim Anh, Cường và các chủ backend dùng cùng một điều kiện.
+
+| Nghiệp vụ | Quy tắc đã có căn cứ | Điểm chờ xác nhận |
+| --- | --- | --- |
+| Đăng ký (FR-AUTH-01) | Email không trùng, đầu vào hợp lệ; tài khoản mới là Customer; băm mật khẩu phía server | Quy tắc chuẩn hóa email, độ dài/định dạng từng trường và xác minh email nếu nhóm yêu cầu |
+| Đăng nhập/đăng xuất (FR-AUTH-01) | Xác thực bằng dữ liệu server; dùng phiên máy chủ qua cookie theo lựa chọn của người phụ trách; vai trò lấy từ tài khoản; đăng xuất làm phiên cũ mất hiệu lực | Nơi lưu phiên, thời hạn, thuộc tính cookie, bảo vệ CSRF và giới hạn thử sai cần nhóm xác nhận trước khi triển khai GĐ2 |
+| Hồ sơ/địa chỉ (FR-AUTH-03) | Chủ tài khoản xem/sửa dữ liệu của mình; Admin cũng chỉ sửa hồ sơ của chính mình qua luồng hồ sơ; địa chỉ đơn đã đặt là snapshot | Trường địa chỉ và định dạng do Yến, Quyên, Vũ Huy đối chiếu |
+| Đổi/khôi phục mật khẩu (FR-AUTH-04, Should) | Xác minh chủ tài khoản; token khôi phục dùng một lần, hết hạn; phản hồi không làm lộ mật khẩu | Thời hạn token và cấu hình Q14; dịch vụ email Q02/Q13 |
+| Đánh giá (FR-PRD-09) | Customer phải mua đúng sản phẩm trong đơn hoàn thành; API tự kiểm tra điều kiện; Admin không đánh giá thay khách | Thang điểm, số lượt/sửa, kiểm duyệt theo Q14; Kim Anh và Cường đối chiếu |
+
+Chưa dùng các giá trị minh họa trong bảng dữ liệu làm giới hạn đầu vào hay chính sách sản phẩm.
+
+**Cần chốt với Kim Anh/Cường:** thang điểm, số lượt, quyền sửa và kiểm duyệt review theo Q14. FR-AUTH-04 vẫn ở mức Should.
+
+## 3. Ma trận quyền
+
+**Loại: GitHub** · **DL: 02/12** · **Bàn giao: Tất cả chủ module**
+
+Ma trận ghi cả vai trò, chủ sở hữu và trạng thái tài nguyên. Thay ID của khách A bằng ID tài nguyên khách B là ca kiểm tra bắt buộc tại API.
+
+Ký hiệu: **Của mình** yêu cầu ID chủ sở hữu từ server trùng tài khoản trong phiên. **Đúng trạng thái** yêu cầu kiểm tra trạng thái hiện lưu, không tin giá trị client gửi. Quyền Admin chỉ áp dụng cho tác vụ vận hành được giao, vẫn kiểm tra tài nguyên và điều kiện nghiệp vụ.
+
+| Thao tác | Guest | Customer | Admin | Người xem QR | Điều kiện kiểm tra tại server |
+| --- | --- | --- | --- | --- | --- |
+| Xem sản phẩm công khai, thử Photobooth/Studio | Có | Có | Có | Như Guest | Camera cần người dùng cho phép; thử thiết kế không cấp quyền lưu giỏ |
+| Đăng ký/đăng nhập | Có | Đăng nhập lại theo phiên | Đăng nhập theo tài khoản đã cấp | Như Guest | Role không lấy từ biểu mẫu đăng ký |
+| Xem/sửa hồ sơ, địa chỉ | Không | Của mình | Hồ sơ của mình; quản lý người dùng qua tác vụ Admin riêng | Không | Đối chiếu chủ sở hữu cả khi thay ID đường dẫn |
+| Lưu thiết kế/giỏ, đặt hàng | Đăng nhập trước | Của mình | Không thuộc tác vụ Admin | Không | Giỏ, ảnh, thiết kế thuộc cùng tài khoản; snapshot đơn khi đặt |
+| Xem/sửa thiết kế đơn | Không | Của mình, chỉ sửa trong phạm vi yêu cầu sửa và gửi duyệt lại | Duyệt/yêu cầu sửa theo quyền vận hành | Không | Kiểm tra dòng đơn, phiên bản và trạng thái; không ghi đè bản duyệt |
+| Xem đơn, trạng thái và ảnh nguồn | Không | Của mình | Theo quyền vận hành | Không | Kiểm tra quyền trên từng đơn/file, không dựa tên file khó đoán |
+| Tải PNG phục vụ in | Không | Chưa có quyền | Bản đã duyệt, đúng đơn và trạng thái | Không | Chỉ dùng phiên bản được duyệt theo FR-STU-10/FR-ADM-09 |
+| Xem trang kỷ niệm SP7 | Chỉ khi có link, trang `active`, còn hạn và đơn chưa hủy | Chủ trang xem riêng; người khác chỉ xem phần được chia sẻ | Chỉ dữ liệu vận hành được cấp quyền | Như Guest, không cần tài khoản hoặc PIN | QR không mở đơn, thanh toán, thiết kế hoặc ảnh riêng tư; chủ bật sau duyệt và khi đơn đủ điều kiện sản xuất theo Q06–Q07 |
+| Gửi đánh giá | Không | Đúng sản phẩm trong đơn hoàn thành | Không thay khách | Không | Điều kiện và Q14 kiểm tra ở API |
+| Xác nhận thu COD, xem dữ liệu đối soát | Không | Không; chỉ xem tình trạng thanh toán của đơn mình | Admin được giao tác vụ thanh toán/đơn | Không | Kiểm tra vai trò tại API, đơn chọn COD, trạng thái và số phải thu từ server; chỉ ghi đã thu khi có căn cứ xác nhận. Giao thành công không tự cấp quyền ghi đã thu; quy trình, bằng chứng và xử lý chênh lệch còn theo Q10–Q11 |
+| Quản lý sản phẩm, người dùng, voucher và đơn | Không | Không | Theo chức năng Admin | Không | Kiểm tra role và trạng thái tài nguyên cho từng thao tác |
+
+Phân quyền COD ở đây là đầu vào cho [quy tắc C1–C8 và trường thu COD](vu-huy-thanh-toan-van-chuyen.md#2-cod-và-đối-soát), không thay quyết định cách thu/đối soát ở Q10–Q11. Màn hình Admin chi tiết đơn đã liệt kê thao tác xác nhận thu; backend vẫn phải kiểm tra vai trò và điều kiện nghiệp vụ, không dựa vào việc nút chỉ hiện cho Admin.
+
+Ca thay ID của Customer A thành tài nguyên Customer B phải bị từ chối với giỏ, hồ sơ, địa chỉ, thiết kế, đơn và ảnh. Tình huống chưa xác thực trả 401; đã xác thực nhưng thiếu quyền trả 403 hoặc phản hồi che giấu tài nguyên theo hợp đồng API được thống nhất. Quyền QR của SP7 đối chiếu theo Q06/Q07 đã chốt trong đặc tả QR; Q11 còn cần chốt trước khi nghiệm thu các mốc hủy/sửa sau đặt.
+
+**Cần đối chiếu với Huy/Vanh/Quyên/Cường/Vũ Huy:** áp dụng [Q06/Q07 đã chốt cho QR SP7](huy-qr-trien-khai.md#13-quy-định-chia-sẻ-và-lưu-dữ-liệu-đã-chốt) ở các module; ghi quyền Admin xác nhận thu COD/đối soát vào hợp đồng route và màn hình; điều kiện thao tác trên đơn, cách xác nhận thu và xử lý sai lệch theo Q10–Q11 vẫn cần chốt.
+
+## 4. Yêu cầu giao diện và tiếp tục thao tác sau đăng nhập
+
+**Loại: GitHub** · **DL: 02/12** · **Bàn giao: Yến, Quyên, Vanh**
+
+Bảng dưới đây là đầu vào thiết kế Figma tài khoản và điểm nối Studio/giỏ. Luồng khôi phục mật khẩu thuộc FR-AUTH-04 mức Should.
+
+| Màn hình | Trường và thao tác chính | Lỗi cần hiển thị | Điểm đến khi thành công |
+| --- | --- | --- | --- |
+| Đăng ký | Email, mật khẩu, tên và trường đã duyệt; gửi đăng ký | Thiếu/sai dữ liệu, email trùng; không giữ mật khẩu trong URL | Đăng nhập hoặc phiên Customer theo cách nhóm chốt |
+| Đăng nhập | Email, mật khẩu, nút đăng nhập và khôi phục | Sai thông tin, hết phiên, lỗi mạng | Quay về thao tác đang chờ nếu còn hợp lệ |
+| Hồ sơ và địa chỉ | Xem/sửa trường được phép; danh sách, thêm/sửa địa chỉ | Địa chỉ không hợp lệ, tài nguyên không thuộc mình | Hồ sơ hoặc checkout với dữ liệu vừa lưu |
+| Đổi/khôi phục mật khẩu | Yêu cầu email, mở link khôi phục, đặt mật khẩu mới theo FR-AUTH-04 | Link sai/hết hạn/đã dùng; thông báo yêu cầu email không tiết lộ tài khoản tồn tại | Đăng nhập lại theo cơ chế phiên được chốt |
+| Phiên hết hạn | Hiển thị yêu cầu đăng nhập lại | Trạng thái lưu thiết kế/giỏ chưa hoàn tất | Quay lại hành động trước đó sau khi server kiểm tra lại quyền/dữ liệu |
+
+Khi Guest đang thiết kế rồi bấm lưu giỏ, giao diện giữ bản nháp trong phiên hợp lệ theo Q07, ghi nhớ hành động định thực hiện và mở đăng nhập. Đăng nhập thành công thì kiểm tra lại tài nguyên, gắn đúng Customer và chỉ tạo dòng giỏ sau khi server xác nhận. Đăng nhập lỗi không tạo dòng giỏ. Nếu đổi tài khoản, hết hạn phiên hoặc dữ liệu tạm không còn hợp lệ, yêu cầu người dùng chọn/kiểm tra lại trước khi lưu; không tự chuyển ảnh của người khác. Yến và Vanh cần thống nhất cách lưu nháp, Quyên cần xác nhận điểm quay lại giỏ/checkout.
+
+**Cần nhận từ Yến/Vanh/Quyên:** Figma tài khoản, cách giữ bản nháp trong phiên Q07 và điểm quay lại giỏ/checkout để xác nhận màn hình thực tế.
+
+## 5. Cách gắn kiểm tra đăng nhập và quyền
+
+**Loại: GitHub** · **DL: 03/12** · **Bàn giao: Các thành viên backend**
+
+Phần GĐ1 rà chốt quyền nền ở `backend/src/middlewares/` và cách các module gọi chung; phiên SQL và dịch vụ đăng nhập là đầu việc GĐ2. Không coi việc qua middleware là đã kiểm tra quyền sở hữu tài nguyên.
+
+**Kết quả kiểm tra bản nền:**
+
+Hiện `requireAuth` chỉ kiểm tra `req.user`, `requireRole("admin")` chỉ kiểm tra role. Chưa có đăng nhập SQL/session tạo `req.user`; các route nghiệp vụ vẫn trả 501 khi qua chốt quyền. Đây là điểm nối cho GĐ2, chưa được ghi là đã hoàn thành FR-AUTH-01.
+
+Hợp đồng tích hợp đã xác định: sau khi xác thực email/mật khẩu bằng dữ liệu SQL, server tạo phiên và gửi cookie phiên. Thành phần xác thực phía server phải xác minh phiên ở mỗi request và gắn `req.user` tối thiểu gồm `id` kiểu `INT` và `role` lấy từ tài khoản. `requireAuth`/`requireRole` chặn trước controller; service kiểm tra tiếp quyền sở hữu và trạng thái. Đăng xuất phải làm mất hiệu lực phiên cũ. Không lấy ID/role từ body, query, header tự khai hoặc `localStorage`. Nơi lưu phiên, thời hạn, thuộc tính cookie và cách chống CSRF cần nhóm chốt trước khi triển khai; Q02 chỉ quyết định các dịch vụ/công nghệ liên quan.
+
+Ví dụ hiện có: `GET /api/cart` dùng `requireAuth`; route Admin dùng `requireAuth` và `requireRole("admin")`. Ba ca chốt quyền tối thiểu là chưa đăng nhập → 401, Customer gọi Admin → 403, Admin qua middleware → controller nghiệp vụ (hiện trả 501). Ca thứ ba chỉ chứng minh chốt quyền, chưa chứng minh nghiệp vụ Admin chạy. Mọi route nhận ID tài nguyên còn phải kiểm tra sở hữu và trạng thái tại service/model, kể cả khi middleware cho qua.
+
+| Đầu vào thử | Cách kiểm tra hiện có | Kết quả bản nền | Giới hạn |
+| --- | --- | --- | --- |
+| Chưa có `req.user` | `requireAuth` trong `backend/tests/config.test.js` | Middleware trả 401 | Chưa kiểm tra phiên SQL |
+| Customer gọi quyền Admin | `requireRole("admin")` trong cùng test | Middleware trả 403 | Role trong test được gắn trực tiếp |
+| Admin qua chốt quyền | `requireRole("admin")` trong cùng test | Middleware gọi tiếp | Controller nghiệp vụ còn 501 |
+
+**Bàn giao GĐ1 cho các chủ backend:** dùng `requireAuth` và `requireRole` tại route, tham khảo ba ca trong `backend/tests/config.test.js`; service vẫn phải kiểm tra quyền sở hữu và trạng thái. GĐ2 cần triển khai phiên máy chủ qua cookie theo phương án đã chọn, chốt thông số phiên và nhận schema tài khoản để tạo `req.user` từ phiên thật. Kết quả GĐ1 chứng minh chốt quyền nền, chưa chứng minh đăng nhập SQL hay quyền sở hữu xuyên module.
+
+## Nội dung báo cáo riêng
+
+**Loại: Báo cáo** · **DL: 03/12**
+
+Phần báo cáo GĐ1 đã được viết ở mục 1.3, 2.5.1–2.5.3, 2.5.5 và khung 4.2 của [tài liệu nhóm](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit). Các mục mô tả yêu cầu và thiết kế dự kiến, tách khỏi kết quả đã chạy. Đường dẫn đến từng tab nằm trong bảng bàn giao bên dưới.
+
+**Trạng thái đối chiếu 07/12:** mục [1.3](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.r5vzm08j43si) đã được rà và bổ sung giới hạn Guest/QR; các mục [2.5.1–2.5.3 và 2.5.5](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.m1n5buvdz6h0) và [khung 4.2](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.8qien5xnywbb) đã được viết trong tab riêng của tài liệu nhóm. Nhóm cần rà quyết định Qxx và ma trận quyền trước khi chấp nhận bản báo cáo.
+
+## Xác nhận bàn giao
+
+| Sản phẩm | Link/commit | Người nhận | Dùng từ ngày | Phần còn thiếu |
+| --- | --- | --- | --- | --- |
+| Mục 1 — Dữ liệu tài khoản/địa chỉ và yêu cầu seed | [Đặc tả trên main](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/quang-tai-khoan-phan-quyen.md#1-dữ-liệu-tài-khoản-và-địa-chỉ) | Yến, Quyên, Vũ Huy | 07/12 | Tên cột/ràng buộc SQL, chuẩn hóa email; dữ liệu seed chưa tạo |
+| Mục 2 — Quy tắc tài khoản và review | Cùng tệp, mục 2 | Kim Anh, Yến, Cường | 07/12 | Thông số phiên/cookie, Q14 và dịch vụ email |
+| Mục 3 — Ma trận quyền | Cùng tệp, mục 3 | Các chủ module; Vũ Huy, Quyên, Cường đối chiếu COD | 07/12 | Đã ghi quyền Admin xác nhận thu COD; cách thu/đối soát Q10–Q11 và quyền Admin chi tiết khác cần chốt; Q06/Q07 đã chốt cho SP7 |
+| Mục 4 — Màn hình và tiếp tục sau đăng nhập | Cùng tệp, mục 4 | Yến, Quyên, Vanh | 07/12 | Link Figma tài khoản, cách giữ nháp ngoài QR theo Q07 |
+| Mục 5 — Rà chốt quyền middleware nền | [`auth.middleware.js`](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/backend/src/middlewares/auth.middleware.js), [`role.middleware.js`](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/backend/src/middlewares/role.middleware.js), [ba ca thử nền](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/backend/tests/config.test.js) và cách dùng ở mục 5 tệp này | Các chủ backend | 07/12 | Chưa triển khai phiên máy chủ qua cookie và kiểm tra sở hữu tại service |
+| Mẫu và 12 ca QA-GD1 | [Kế hoạch trên main](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md) | Nhóm kiểm thử, Yến chuẩn bị dữ liệu | 07/12 | Ca nghiệp vụ chưa chạy; cần bản tích hợp và bằng chứng |
+| Nội dung báo cáo GĐ1 | [Mục 1.3](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.r5vzm08j43si), [mục 2.5](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.m1n5buvdz6h0), [khung 4.2](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.8qien5xnywbb) | Nhóm biên tập báo cáo | 07/12 | Rà lại với quyết định Qxx và kết quả kiểm thử tích hợp |
+
+## Nơi lập trình sau khi bàn giao đặc tả
+
+Đọc [bản đồ file mới](../architecture/file-map.md). Các điểm nối đã ghi vẫn giữ; xử lý đặt ở tệp con theo trách nhiệm. Người nhận đặc tả không tự đổi cấu trúc dữ liệu/API khi tách file. Hạn và mục báo cáo giữ theo phân công.

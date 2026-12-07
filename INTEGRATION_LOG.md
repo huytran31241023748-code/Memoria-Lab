@@ -551,3 +551,35 @@ Kết quả kiểm thử ở 6.2 **không** đóng các vấn đề V2–V12 ở
 - **V12:** ở viewport hẹp hơn 390px, menu xuống 2 hàng.
 
 Chỉ V1 đã được khắc phục (TH-20, VHuy kiểm thử lại ngày 03/11/2026; menu mobile tiếp tục đạt trên GitHub Pages ngày 04/11/2026).
+
+
+## 02/12 — Bộ khung dự án cuối kỳ
+
+- Nhánh thực hiện: chore/project-structure; tích hợp qua Pull Request. Người dùng đã giao quyền tự merge sau kiểm tra.
+- Baseline: e2ed963ca242f269c519ff71d7534ad1d7145f9f. Giữ nguyên 101 tệp HTML/JS/CSS/ảnh/biểu tượng đã có, đối chiếu blob hash.
+- Bổ sung Node.js/Express, pool SQL Server, API health/readiness, chốt chặn quyền và các module chưa triển khai. Chỉ tài nguyên giao diện được public qua Express.
+- Bổ sung nơi thực hiện sáu giai đoạn và ba loại bàn giao; nội dung báo cáo viết tại tài liệu nhóm theo bảng 230 mục, không thay bằng upload GitHub. Kế hoạch cũ giữ trong docs/lich-su.
+- Kiểm tra: 14 ca nền tảng đạt; npm run check đạt; npm ci phục hồi lockfile. Kiểm tra mọi HTML cũ và đường dẫn ảnh/CSS/JS qua HTTP.
+- Không có backend deploy/SQL thật được xác nhận; chưa nghiệm thu chức năng TMĐT. SQL tạo bảng/seed chủ động chặn cho đến khi Yến hoàn thiện và chạy thử.
+
+
+## 02/12 — Refactor theo từng trách nhiệm
+
+- Nhánh: refactor/functional-modules, gộp qua PR sau kiểm tra theo quyền người dùng đã giao. Baseline main: 0f562e83a19f56494fd27b4ddc534cdcf5f7fe2e.
+- product-detail.js: 411 → 63 dòng; cart.js: 197 → 15; cart-ui.js: 195 → 25. Điểm vào lắp các file con, giữ tên API window và đường dẫn trang.
+- Cập nhật HTML nạp dependency theo thứ tự, cấu hình ES modules cho phần giao diện mới; sáu trang giữ cùng markup ngoài script/whitespace.
+- Backend bỏ handler/execute chung; từng route gắn operation riêng. Tiền, snapshot, hủy/sửa đơn, phiên bản/xuất in, chữ ký/chống payment lặp và màn hình Admin có nơi xử lý riêng.
+- 48 phân công giữ nhiệm vụ, hạn, đầu ra, mục báo cáo và đường dẫn bàn giao cũ; thêm bản đồ file con. Bảng 230 mục báo cáo không đổi.
+- npm ci, check và 31 test local đạt. SQL thật/chức năng mới chưa được nghiệm thu; callback chưa làm vẫn 501 và tài nguyên riêng tư vẫn chặn 401.
+
+## 07/12/2026 — Đồng bộ tài liệu trên nhánh docs/sync-project-guidance
+
+Giữ nguyên tám đặc tả thành viên, mã nguồn, SQL và prototype. Chuẩn hóa mốc API 06 → duyệt/xuất 07 → ghép 08; module 08 → Vercel 09 → test 10 → patch 11 → ứng viên 12 → nghiệm thu 13. Kết quả địa phương của thành viên được giữ; script SQL trên main vẫn cần chủ phần việc bàn bản đã chạy thực tế.
+
+## 07/12/2026 — Đồng bộ phân công CSDL và giao diện
+
+Trưởng nhóm yêu cầu AI đối chiếu Docs và cập nhật trực tiếp main. Huy tiếp nhận cấu trúc CSDL/3.3.6; chủ module tự làm SQL; Yến giữ mssql, file/email, Figma và 3.3.4. Đồng bộ phân công GĐ2–6, trang/hiệu ứng website và đầu ra Word/GitHub. Không sửa code, SQL, dependency, ảnh, kết quả kiểm thử hoặc sản phẩm GĐ1. Đây là cập nhật hướng dẫn, không chứng minh các module đã hoàn thành.
+
+## 07/12/2026 — Làm rõ triển khai và rà soát bàn giao
+
+Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hiện Vercel/SQL Server và cấu hình kết nối thực tế; Yến chuẩn bị mã kết nối/pool, giữ upload/email/Figma và viết 3.3.4. Đồng bộ Admin orders → Quyên, reviews → Kim Anh, Cường tích hợp; bổ sung nơi ERD/từ điển, Word 2.5.5, nguồn bằng chứng, file giao diện dự kiến và trách nhiệm khôi phục DB/file. Không sửa code, SQL, dependency, ảnh, kết quả kiểm thử hoặc sản phẩm GĐ1.

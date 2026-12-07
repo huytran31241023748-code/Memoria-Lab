@@ -1,0 +1,6 @@
+import { notImplemented } from "../core/not-implemented.js";
+// Huy: nhạc chỉ phát sau tương tác người xem. Chưa gắn vào giao diện đang chạy.
+// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.7.3; không trả thành công giả.
+export function controlMemoryAudio(context) {
+  throw notImplemented("nhạc chỉ phát sau tương tác người xem");
+}
