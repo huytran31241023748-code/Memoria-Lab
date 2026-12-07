@@ -65,7 +65,8 @@ Khi đặt hàng, dữ liệu giỏ được chép sang đơn và giữ cố đ�
 | order_status | Trạng thái đơn | VARCHAR(30) | Có | Chỉ giá trị ở mục 4 | pending_review |
 | payment_method | Phương thức | VARCHAR(10) | Có | Dùng chung mã `COD` hoặc `VNPAY` với module thanh toán | COD |
 | recipient_name, recipient_phone | Người nhận | NVARCHAR | Có | SĐT 10 số | Nguyễn An, 0901234567 |
-| province, district, ward, address_detail | Địa chỉ lưu cố định lúc đặt, cùng cấu trúc bảng địa chỉ của Quang | NVARCHAR | Có | Đủ 4 phần | TP.HCM, Q1, Bến Nghé, 12 Lê Lợi |
+| province, ward, address_detail | Tỉnh/thành, phường/xã và địa chỉ chi tiết trong bản lưu của đơn | NVARCHAR | Có | Khớp danh mục địa chỉ và có số nhà/đường hoặc địa chỉ chi tiết tương đương | TP.HCM, Bến Nghé, 12 Lê Lợi |
+| district | Quận/huyện trong bản lưu của đơn | NVARCHAR | Không | Lưu khi nguồn địa chỉ có cấp này, dùng NULL khi không có | Q1 |
 | subtotal | Tiền hàng (đã gồm phụ thu) | DECIMAL | Có | ≥ 0 | 238000 |
 | voucher_code, discount_total | Voucher và tiền giảm | VARCHAR, DECIMAL | Không | Theo quy tắc của Cường | MEMORIA10, 23800 |
 | shipping_fee | Phí giao | DECIMAL | Có | ≥ 0 | 30000 |
@@ -73,6 +74,8 @@ Khi đặt hàng, dữ liệu giỏ được chép sang đơn và giữ cố đ�
 | customer_note | Ghi chú đơn | NVARCHAR(500) | Không | ≤ 500 ký tự | |
 | cancel_reason | Lý do hủy | NVARCHAR(300) | Khi hủy | Bắt buộc khi hủy | |
 | created_at, updated_at | Thời điểm | DATETIME | Có | Hệ thống ghi | |
+
+**Ánh xạ từ sổ địa chỉ.** Giỏ, checkout, đơn và vận chuyển dùng `recipient_phone` và `address_detail`. Với tên đang có trong [PR đặc tả tài khoản của Quang](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13), ánh xạ `address.phone` → `recipient_phone` và `address.detail` → `address_detail` ở ranh giới checkout. `recipient_name`, `province`, `ward` và `district` giữ cùng tên. Lưu số điện thoại dạng chuỗi 10 chữ số bắt đầu bằng `0`.
 
 **Bảng order_items (dòng đơn)**
 
@@ -134,7 +137,7 @@ Quy tắc:
 - Backend tính lại toàn bộ, không tin tổng từ client.
 - Đổi giá trước khi đặt: nếu tổng máy chủ khác tổng khách đã thấy, hiển thị số mới để khách xác nhận rồi mới tạo đơn (FR-ORD-02).
 - Voucher hết hạn/không đủ điều kiện lúc đặt: bỏ voucher, báo lý do, không tự tạo đơn.
-- Lượt voucher (Cường): giữ lượt khi tạo đơn; COD trừ lượt khi tạo đơn thành công, VNPay trừ khi thanh toán thành công; trả lại lượt đã giữ khi hủy trước sản xuất hoặc VNPay thất bại/hết hạn.
+- Lượt voucher (Cường): giữ lượt khi tạo đơn; COD trừ lượt khi tạo đơn thành công, VNPay trừ khi thanh toán thành công; giữ chỗ qua lần VNPay thất bại, bị hủy tại cổng hoặc hết hạn nếu đơn còn được thử lại. Trả lượt khi đơn bị hủy trước sản xuất hoặc hết hạn chờ thanh toán. Đồng bộ với [quy tắc voucher của Cường](cuong-admin-voucher-tai-nguyen.md#1-voucher).
 
 ## 4. Trạng thái và thao tác với đơn
 
@@ -166,7 +169,7 @@ Không gộp 4 nhóm trạng thái: đơn (orders.order_status, Quyên), duyệt
 | 1 | Giỏ hàng | Đặt hàng COD | Khách | Đã đăng nhập; thiết kế hợp lệ; đủ địa chỉ; máy chủ tính xong tiền | pending_review | Không tạo đơn, báo lỗi |
 | 2 | Giỏ hàng | Đặt hàng VNPay | Khách | Như dòng 1 | awaiting_payment | Không tạo đơn |
 | 3 | awaiting_payment | VNPay báo thành công | Hệ thống | Vũ Huy xác thực chữ ký và số tiền | pending_review | Giữ nguyên |
-| 4 | awaiting_payment | VNPay thất bại/khách hủy thanh toán | Hệ thống | — | Giữ awaiting_payment, cho thanh toán lại | — |
+| 4 | awaiting_payment | Lần thử VNPay thất bại, bị hủy tại cổng hoặc hết hạn | Hệ thống | Đơn còn hiệu lực | Giữ awaiting_payment, giữ lượt voucher và cho thanh toán lại | — |
 | 5 | awaiting_payment | Quá 24 giờ chưa trả hoặc khách hủy đơn | Hệ thống/Khách | — | cancelled, trả lại lượt voucher đã giữ | — |
 | 6 | pending_review | Duyệt | Admin | Tất cả dòng approved | approved | Còn dòng chưa duyệt thì giữ nguyên |
 | 7 | pending_review | Yêu cầu sửa | Admin | Bắt buộc nhập lý do | needs_revision | Không có lý do thì không gửi được |
@@ -214,7 +217,7 @@ Số minh họa: giá đã chốt ở mục 3, voucher mẫu MEMORIA10 của Cư
 | Voucher | MEMORIA10 đủ điều kiện: giảm 23.800đ |
 | Phí giao | 30.000đ |
 | Tổng | 238.000 − 23.800 + 30.000 = 244.200đ |
-| Đơn đầu ra | ML20261207-0001, cod, order_status pending_review, payment unpaid, dòng đơn khóa version 501 |
+| Đơn đầu ra | ML20261207-0001, `payment_method=COD`, `order_status=pending_review`, `payment_status=unpaid`, dòng đơn khóa version 501 |
 
 **Ví dụ B – Combo hai thiết kế, VNPay**
 
@@ -226,7 +229,7 @@ Số minh họa: giá đã chốt ở mục 3, voucher mẫu MEMORIA10 của Cư
 | Voucher | Không dùng |
 | Phí giao | 30.000đ |
 | Tổng | 299.000đ |
-| Đơn đầu ra | ML20261207-0002, vnpay, awaiting_payment; VNPay thành công thì pending_review; Admin duyệt từng thiết kế của combo |
+| Đơn đầu ra | ML20261207-0002, `payment_method=VNPAY`, `order_status=awaiting_payment`; VNPay thành công thì pending_review; Admin duyệt từng thiết kế của combo |
 
 ## 6. Sitemap và liên kết màn hình
 
@@ -267,7 +270,7 @@ flowchart LR
 | Trang kỷ niệm QR | Quét QR | Không có menu | — | Người xem QR | Dự kiến | Huy |
 | Admin | Đường dẫn riêng | Menu riêng | — | Admin | Dự kiến | Cường |
 
-**Checkout gồm:** thông tin người nhận và địa chỉ (tỉnh/quận/phường); danh sách dòng kèm preview; ô voucher và thông báo kết quả; phí giao; chọn COD hoặc VNPay; tiền hàng, giảm giá, phí, tổng; thông báo lỗi (thiếu trường, voucher không hợp lệ, giá thay đổi, thiết kế chưa hợp lệ, lỗi tạo đơn).
+**Checkout gồm:** thông tin người nhận và địa chỉ (tỉnh/thành, phường/xã, địa chỉ chi tiết và quận/huyện nếu danh mục có cấp này); danh sách dòng kèm preview; ô voucher và thông báo kết quả; phí giao; chọn COD hoặc VNPay; tiền hàng, giảm giá, phí, tổng; thông báo lỗi (thiếu trường, voucher không hợp lệ, giá thay đổi, thiết kế chưa hợp lệ, lỗi tạo đơn).
 
 **Quy tắc điều hướng:** menu chính chỉ có Trang chủ, Sản phẩm, Tạo quà, Giới thiệu, Liên hệ, biểu tượng Giỏ và Tài khoản. Checkout, Kết quả, Studio không đưa lên menu. Người xem QR chỉ thấy trang kỷ niệm; Admin có khu vực riêng.
 
