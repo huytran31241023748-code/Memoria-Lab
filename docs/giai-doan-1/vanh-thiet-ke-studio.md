@@ -29,7 +29,7 @@ Bảng thiết kế/phiên bản: sản phẩm, mẫu, khổ, ảnh nguồn, v�
 | **11. Nền** | `background` | Loại nền (màu đơn hoặc ảnh nền) và giá trị nền | `JSON` | Có | `type` thuộc `color|image`; `value` là mã Hex hoặc đường dẫn hợp lệ | `{"type":"color",`<br>`"value":"#F7EEE8"}` |
 | **12. Lớp (Layer)** | `z_index` | Thứ tự xếp chồng của từng đối tượng | `INT` | Có | Số nguyên `>= 0`; nền ở lớp `0`, ảnh/chữ/sticker `>= 1`, vùng khóa/QR ở lớp cao nhất | `3` |
 | **13. Vùng khóa** | `locked_zones` | Danh sách vùng an toàn hoặc đối tượng bị khóa sửa/xóa | `JSON` | Có | Cờ `locked: true`; chặn xóa, thu nhỏ dưới ngưỡng hoặc kéo lớp khác đè lên | `[{"id":"safe_margin",`<br>`"x":48,"y":48,"locked":true}]` |
-| **14. QR (chỉ SP 7)** | `qr_zone` | Cờ bật vùng QR và tọa độ khung QR trên thiết kế | `JSON` | Không | Áp dụng cho `product_id = 7`, vùng khóa theo mẫu với `locked: true`. Sản phẩm khác để `NULL`. Kích thước vùng trên bản in chờ xác nhận theo Q08. | Xem dữ liệu mẫu đã thử tại mục 4.2. |
+| **14. QR (chỉ SP 7)** | `qr_zone` | Cờ bật vùng QR và tọa độ khung QR trên thiết kế | `JSON` | Không | Áp dụng cho `product_id = 7`, vùng khóa theo mẫu với `locked: true`. Sản phẩm khác để `NULL`. Kích thước in và vùng đệm theo Q08 tại mục 3.1. | Xem dữ liệu mẫu đã thử tại mục 4.2. |
 | **15. Preview** | `preview_url` | Đường dẫn ảnh xem trước hiển thị trên web | `VARCHAR(255)` | Có | Định dạng `.png` hoặc `.webp` | `"/uploads/previews/`<br>`d101_v1.png"` |
 | **16. File xuất** | `print_file_url` | Đường dẫn file PNG độ phân giải gốc dùng để in | `VARCHAR(255)` | Không | Định dạng `.png`, tỉ lệ 1:1 theo `physical_size`; bắt buộc có trước khi thêm giỏ | `"/uploads/prints/`<br>`d101_v1_print.png"` |
 
@@ -45,7 +45,7 @@ Bảng thiết kế/phiên bản: sản phẩm, mẫu, khổ, ảnh nguồn, v�
 * **Kiểu dữ liệu thực tế và độ dài chuỗi trên SQL Server (Người xử lý: Yến):** Chờ Yến đối chiếu Bảng 1.1 để chốt kiểu lưu trữ vật lý (`NVARCHAR(MAX)` cho các trường JSON, độ dài tối đa của `VARCHAR`) khi khởi tạo bảng `designs` và `design_versions` trong file `create-tables.sql`.
 * **Phiên bản thiết kế theo dòng đơn (Vanh và Quyên):** Studio gửi `design_id` và `version_id` đúng cặp. Theo [đặc tả giỏ/đơn của Quyên](quyen-gio-hang-don-hang.md), dòng đơn giữ cặp này tại lúc đặt. Sửa thiết kế tạo phiên bản mới. Dòng đơn chỉ cập nhật phiên bản qua luồng khách gửi lại bản sửa sau yêu cầu của Admin và có ghi lịch sử. Với SP8, `combo_group_id` liên kết hai thiết kế, mỗi thành phần giữ phiên bản riêng.
 * **Quy tắc chuyển trạng thái duyệt và phản hồi sửa lỗi (Người xử lý: Cường):** Chờ Cường thống nhất danh sách mã trạng thái duyệt của Admin (`pending_review`, `needs_revision`, `approved`) và ràng buộc nhập lý do vào `admin_feedback` để Studio hiển thị đúng cảnh báo cho khách.
-* **Liên kết QR và file in (Huy và Vanh):** SP7 dùng `memory_id` của đúng thiết kế và dòng đơn theo [đặc tả QR của Huy](huy-qr-trien-khai.md). Điều kiện và thời điểm kích hoạt trang tiếp tục chờ Q06. QR dùng để in phải trỏ tới trang kỷ niệm của đúng dòng đơn. File in lấy từ phiên bản đã được duyệt. Quy trình vẫn áp dụng cho đơn COD đủ điều kiện.
+* **Liên kết QR và file in (Huy và Vanh):** SP7 dùng `memory_id` của đúng thiết kế và dòng đơn theo [đặc tả QR của Huy](huy-qr-trien-khai.md). Điều kiện và thời điểm kích hoạt trang theo Q06 trong tệp Huy. QR dùng để in phải trỏ tới trang kỷ niệm của đúng dòng đơn. File in lấy từ phiên bản đã được duyệt. Quy trình vẫn áp dụng cho đơn COD đủ điều kiện.
 ## 2. Camera và dữ liệu chuyển vào Studio
 
 **Loại: GitHub** · **DL: 02/12** · **Bàn giao: Kim Anh, Quyên**
@@ -71,7 +71,7 @@ Ghi danh sách ảnh/thứ tự/hiệu ứng cần giữ/sản phẩm-mẫu. Ghi
 1. **Nhận diện trạng thái camera:** Khi khởi tạo `navigator.mediaDevices.getUserMedia({ video: true })`, nếu trình duyệt trả về lỗi `NotAllowedError` (người dùng từ chối cấp quyền), `NotFoundError` (thiết bị không có webcam/camera) hoặc `NotReadableError` (camera đang bị ứng dụng khác chiếm dụng), hệ thống tự động ẩn khung xem trước trực tiếp và chuyển sang giao diện tải ảnh thủ công.
 2. **Nhận file qua bộ chọn tệp (File Input / Kéo thả):** Hiển thị nút chọn ảnh từ thiết bị (`<input type="file" accept="image/jpeg,image/png,image/webp" multiple>`) hỗ trợ chọn nhiều ảnh cùng lúc hoặc kéo thả trực tiếp vào từng ô khung.
 3. **Kiểm tra hợp lệ và gán thứ tự:**
-   * Chỉ chấp nhận định dạng `.jpg`, `.png`, `.webp` với dung lượng tối đa `10MB/ảnh`.
+   * Chỉ chấp nhận định dạng `.jpg`, `.png`, `.webp` với dung lượng tối đa 10 MB/ảnh (10.000.000 byte), kiểm tra trước khi tải và khi xác nhận lưu. Ảnh vượt giới hạn bị từ chối.
    * Tự động gán `slot_index` từ `1` đến `N` theo thứ tự người dùng chọn file (cho phép bấm đổi chỗ 2 ô hoặc chọn lại từng ảnh lẻ trước khi xác nhận).
    * Áp dụng bộ lọc màu (nếu người dùng chọn) và đóng gói dữ liệu theo đúng cấu trúc Bảng 2.1 để Studio xử lý đồng nhất như ảnh chụp từ camera.
 
@@ -89,36 +89,38 @@ Ghi danh sách ảnh/thứ tự/hiệu ứng cần giữ/sản phẩm-mẫu. Ghi
 
 **Loại: GitHub** · **DL: 02/12** · **Bàn giao: Cường, Kim Anh, Yến, Huy**
 
-Bảng khổ vật lý/kích thước làm việc/số ô/vùng an toàn/PNG. Đánh dấu thông số chưa chốt thay vì tự đặt DPI/dung lượng/giới hạn. Combo có hai cấu hình và hai file xuất cần truy vết.
+**Quy cách Giai đoạn 1 dùng để triển khai.** Danh mục và số ô theo [tệp Kim Anh](kim-anh-san-pham.md#1-danh-sách-sản-phẩm). Kiểm tra số ảnh tối thiểu trước khi vào Studio và số ảnh tối đa khi thêm ô hoặc lưu. Camera, tải ảnh và Studio áp dụng cùng giới hạn. SP4 bắt đầu với 1 ô, SP6 bắt đầu với 4 ô. Ở combo, kiểm tra riêng số ảnh cho từng thành phần.
 
-**Kết quả cần điền:**
+#### 3.1. Quy cách mẫu và xuất PNG (Q08)
 
-#### 3.1. Bảng đặc tả thông số mẫu, kích thước và quy cách xuất in theo sản phẩm
+| Mã SP | Tên sản phẩm | Khổ cắt | Pixel bản in chiều dọc | Số ô ảnh | Kết quả xuất |
+| --- | --- | --- | --- | --- | --- |
+| SP1 | Photostrip 1×3 – Hàn Quốc | 5 × 15 cm | 591 × 1772 | 3 ô một cột | Một PNG |
+| SP2 | Photostrip 1×4 – Vintage | 5 × 15 cm | 591 × 1772 | 4 ô một cột | Một PNG |
+| SP3 | Postcard 2×2 – Y2K | 10 × 15 cm | 1181 × 1772 | 4 ô, bố cục 2×2 | Một PNG |
+| SP4 | Khung tranh Desktop Custom | 10 × 15 cm | 1181 × 1772 | 1–4 ô | Một PNG |
+| SP5 | Thiệp kỷ niệm cá nhân hóa | A5 (148 × 210 mm) | 1748 × 2480 | 1 ô mặt trước | Một PNG |
+| SP6 | Scrapbook để bàn | A5 (148 × 210 mm) | 1748 × 2480 | 4–8 ô | Một PNG |
+| SP7 | Dải ảnh + QR Digital Keepsake | 5 × 15 cm | 591 × 1772 | 3 ô ảnh và vùng QR riêng | Một PNG có QR |
+| SP8 | Set quà combo Photostrip + Frame | 5 × 15 cm và 10 × 15 cm | 591 × 1772 và 1181 × 1772 | 3 ô cho dải và 1 ô cho ảnh khung | Hai PNG riêng |
 
-**Quy cách dùng cho bản tích hợp.** Tên, ID, khổ in và phạm vi QR theo [danh mục nhóm đã thống nhất](../quyet-dinh-ky-thuat.md#quy-cách-sản-phẩm-để-đối-chiếu). [Mục 1 trong tệp Kim Anh](kim-anh-san-pham.md#1-danh-sách-sản-phẩm) lưu bản đối chiếu tạm do Huy bổ sung. Số ô ghi “hiện có” mô tả cấu hình hiện tại, chưa xác nhận giới hạn cho toàn bộ template.
+- Xuất PNG sRGB ở **300 ppi** theo khổ cắt trong bảng. Mẫu ngang đảo chiều rộng và chiều cao theo cùng khổ. Giữ chữ, chi tiết quan trọng và toàn bộ QR cách mép cắt **ít nhất 3 mm** (36 px ở 300 ppi). Màu nền có thể phủ tới mép cắt. Kích thước trong bảng là kích thước file thành phẩm. Yêu cầu bleed riêng của xưởng được đối chiếu khi thử in.
+- **Tối đa 20 MiB (20.971.520 byte) mỗi PNG bản in.** Ảnh đầu vào JPG/PNG/WebP tối đa **10 MB (10.000.000 byte)/ảnh**. Tệp gửi trực tiếp lên kho riêng qua quyền ghi có thời hạn do backend cấp. Backend xác nhận kích thước, định dạng và quyền trước khi ghi tham chiếu. API Vercel xử lý quyền và metadata, vì [giới hạn mặc định của Vercel Functions](https://vercel.com/docs/functions/limitations) là 4,5 MB cho body request hoặc response.
+- SP7 giữ vùng QR khóa trong mẫu. Cạnh vùng QR **tối thiểu 25 mm khi in** (dành ít nhất **296 × 296 px** ở 300 ppi), bao gồm vùng trắng trống **ít nhất 4 mô-đun mỗi cạnh**. Dùng mô-đun vuông đen trên nền trắng, kích thước mô-đun nguyên pixel khi kết xuất. Tăng vùng nếu cần để đạt cả kích thước tối thiểu và lưới nguyên pixel. Giữ toàn bộ vùng này trong lề an toàn 3 mm. [Hướng dẫn vùng trống QR của DENSO WAVE](https://www.denso-wave.com/fsys/en/adcd/download/category/catalog/autoid_products/2022_05.pdf#page=45).
+- PNG phải lấy từ phiên bản đã duyệt, đúng khổ, đủ ảnh/chữ/lớp và đúng URL của dòng đơn SP7. Kiểm tra kích thước pixel, font, chất lượng ảnh và lề trước khi in. In thử đúng khổ ở tỷ lệ 100% rồi quét đúng URL **3/3 lần trên Android và 3/3 lần trên iOS**. Ghi mẫu, kích thước đo thực tế, thiết bị và kết quả. Chỉ ghi đạt sau lần thử thực tế.
 
-| Mã SP | Tên sản phẩm | Khổ vật lý (`physical_size`) | Vùng làm việc | Số ô ảnh (`slot_count`) | Vùng an toàn | Quy cách xuất PNG |
-| --- | --- | --- | --- | --- | --- | --- |
-| SP1 | Photostrip 1×3 – Hàn Quốc | 5 × 15 cm | Tỉ lệ 1:3, số pixel chờ chốt | 3 ô, một cột | Chờ chốt | PNG, không QR |
-| SP2 | Photostrip 1×4 – Vintage | 5 × 15 cm | Tỉ lệ 1:3, số pixel chờ chốt | 4 ô, một cột | Chờ chốt | PNG |
-| SP3 | Postcard 2×2 – Y2K | 10 × 15 cm, một mặt | Theo chiều đặt mẫu, số pixel chờ chốt | 4 ô, bố cục 2×2 | Chờ chốt | PNG một mặt |
-| SP4 | Khung tranh Desktop Custom | Ảnh 10 × 15 cm | Theo khổ ảnh, số pixel chờ chốt | Hiện có 1 ô ban đầu, cho thêm ảnh. Giới hạn chờ chốt. | Chờ chốt | PNG theo khổ ảnh |
-| SP5 | Thiệp kỷ niệm cá nhân hóa | A5, thiệp phẳng in một mặt | Theo khổ A5, số pixel chờ chốt | Hiện có 1 ô ảnh mặt trước | Chờ chốt | PNG một mặt |
-| SP6 | Scrapbook để bàn | A5, in một mặt, kèm đế | Theo khổ A5, số pixel chờ chốt | Hiện có 4 ô ban đầu, cho thêm ảnh. Giới hạn chờ chốt. | Chờ chốt | PNG một mặt |
-| SP7 | Dải ảnh + QR Digital Keepsake | 5 × 15 cm | Tỉ lệ 1:3, số pixel chờ chốt | Hiện có 3 ô ảnh, vùng QR tách riêng | Kích thước vùng QR chờ Q08 | PNG có QR trỏ đúng trang kỷ niệm |
-| SP8 | Set quà combo Photostrip + Frame | Dải 5 × 15 cm, ảnh khung 10 × 15 cm | Hai vùng làm việc riêng | Hiện có 3 ô cho dải, 1 ô cho ảnh khung | Theo từng khổ, chờ chốt | Hai PNG riêng, mỗi file theo đúng phiên bản thành phần |
-
-DPI, kích thước pixel, vùng an toàn, dung lượng PNG và kích thước QR còn chờ xác nhận. Số liệu và kết quả ở mục 4 thuộc lần chạy prototype trước đợt đồng bộ này.
+Số liệu và kết quả ở mục 4 ghi theo lần chạy prototype cũ. Các kích thước tham khảo trước đây như `130 px` hoặc `2.2 × 2.2 cm` không dùng cho bản in SP7.
 
 #### 3.2. Đặc tả cấu trúc lưu trữ và truy vết cho sản phẩm Combo (SP 8)
 Đối với sản phẩm Combo gồm 2 thành phần thiết kế độc lập trong cùng một mục chọn:
 * **Hai cấu hình thiết kế riêng biệt:** Hệ thống khởi tạo **2 bản ghi thiết kế tách rời** (`design_id_1` và `design_id_2`, mỗi bản ghi có `product_id`, `template_id`, `version_id` và `canvas_config_json` riêng) được gom nhóm chung dưới một mã liên kết `combo_group_id` (để Quyên hiển thị gộp 1 dòng trong giỏ hàng/đơn hàng nhưng vẫn mở sửa riêng từng món trên Studio).
 * **Hai file xuất in và truy vết độc lập:** Khi xuất bản in và duyệt đơn, hệ thống sinh **2 file PNG riêng biệt** (`print_file_url` của `version_id` 1 và `print_file_url` của `version_id` 2). Admin (Cường) khi tải file sản xuất của đơn Combo sẽ nhận đủ 2 file gắn kèm nhãn định danh theo mã đơn hàng và thứ tự thành phần (`order_{order_id}_combo_item1_v{no}.png` và `order_{order_id}_combo_item2_v{no}.png`) để tránh in nhầm hoặc thiếu bản in.
 
-#### 3.3. Phần còn thiếu và người xử lý
-* **Đối chiếu số ô theo template (Kim Anh và Vanh):** Dùng mã và khổ sản phẩm theo bảng 3.1. Xác nhận số ô ban đầu, điều kiện thêm ảnh và số ảnh tối đa của từng mẫu trước khi triển khai hoặc dùng làm tiêu chí nghiệm thu.
-* **Chốt chuẩn DPI xuất in, kích thước pixel vùng làm việc và dung lượng file PNG tối đa (Người xử lý: Cường & Huy):** Cường chốt thông số kỹ thuật phù hợp với nhà in (ví dụ 300 DPI hay 150 DPI, độ rộng viền an toàn tính bằng mm/px) và Huy chốt giới hạn dung lượng upload file PNG lên server để Studio khóa kích thước canvas xuất chuẩn.
-* **Chốt kích thước QR in trên dải SP7 khổ 5 × 15 cm (Huy và Vanh):** Xác nhận kích thước in, vùng an toàn và thông số pixel theo DPI. Thử quét bản in thực tế trước khi ghi thông số chính thức. Giá trị `130 px` và `2.2 × 2.2 cm` từng ghi trong bản nháp là số dự kiến.
+#### 3.3. Kiểm tra khi tích hợp
+
+- Kim Anh và Vanh dùng cùng số ô trong bảng 3.1 cho cấu hình sản phẩm và template. Mã template thực tế được đối chiếu khi nhập dữ liệu.
+- Vanh kiểm tra kết xuất, Huy kiểm tra URL QR theo dòng đơn và Cường kiểm tra bản in thử. Ghi kết quả theo ca nghiệm thu ở mục 3.1.
+
 ## 4. Ví dụ và kết quả thử kỹ thuật
 
 **Loại: GitHub** · **DL: 03/12** · **Bàn giao: Yến, Quyên, Cường, Huy**
@@ -175,7 +177,7 @@ Loại: Cả hai · DL: 03/12 · Bàn giao: Yến, Kim Anh, Quyên, Huy
 
 | Màn hình / Frame | Thành phần công cụ & nội dung chính | Nút bấm & Điểm đến (Điều hướng) | Trạng thái lỗi & xử lý |
 | :--- | :--- | :--- | :--- |
-| **01. Photobooth (Chụp / Tải ảnh)** | Khung xem trước Camera trực tiếp (`16:9`), bộ đếm ngược (`3s`), nút lật gương, tab chuyển đổi **Chụp Photobooth** / **Tải ảnh từ máy**, dải hiển thị các ô ảnh đã chụp kèm nút chụp lại/xóa từng tấm. | • **Chụp ảnh ngay:** Chụp và đưa ảnh vào ô trống kế tiếp.<br>• **← Quay lại:** Về Trang 02 (Chi tiết sản phẩm) hoặc Trang chủ.<br>• **Tiếp tục chọn mẫu →:** Chuyển sang Frame `02. Chọn mẫu khung` (chỉ mở khóa khi đủ số ảnh tối thiểu). | • **Lỗi Camera:** Cảnh báo khi trình duyệt chặn quyền truy cập hoặc không tìm thấy camera, kèm nút chuyển nhanh sang **Tải ảnh từ máy**.<br>• **Lỗi File:** Cảnh báo khi ảnh sai định dạng (ngoài JPG/PNG/WebP) hoặc vượt quá dung lượng cho phép (`> 15MB`). |
+| **01. Photobooth (Chụp / Tải ảnh)** | Khung xem trước Camera trực tiếp (`16:9`), bộ đếm ngược (`3s`), nút lật gương, tab chuyển đổi **Chụp Photobooth** / **Tải ảnh từ máy**, dải hiển thị các ô ảnh đã chụp kèm nút chụp lại/xóa từng tấm. | • **Chụp ảnh ngay:** Chụp và đưa ảnh vào ô trống kế tiếp.<br>• **← Quay lại:** Về Trang 02 (Chi tiết sản phẩm) hoặc Trang chủ.<br>• **Tiếp tục chọn mẫu →:** Chuyển sang Frame `02. Chọn mẫu khung` (chỉ mở khóa khi đủ số ảnh tối thiểu). | • **Lỗi Camera:** Cảnh báo khi trình duyệt chặn quyền truy cập hoặc không tìm thấy camera, kèm nút chuyển nhanh sang **Tải ảnh từ máy**.<br>• **Lỗi File:** Cảnh báo khi ảnh sai định dạng (ngoài JPG/PNG/WebP) hoặc vượt quá dung lượng cho phép (trên 10 MB/ảnh). |
 | **02. Chọn mẫu khung (Template)** | Thanh lọc danh mục (`Tất cả (8)`, `Photostrip`, `Thiệp & Postcard`, `Khung tranh & Scrapbook`, `Combo`), lưới 8 mẫu sản phẩm hiển thị kèm kích thước vật lý (`5×15cm`, `13×18cm`, `A5`, `A6`...) và đơn giá. | • **Chọn mẫu này:** Đánh dấu khung được chọn (`✓ Đã chọn`).<br>• **← Quay lại bước 1:** Quay về Frame `01. Photobooth` (giữ nguyên ảnh đã chụp).<br>• **Vào Studio thiết kế →:** Chuyển sang Frame `03. Studio thiết kế` với cấu hình khung đã chọn. | • **Chưa chọn mẫu:** Khóa nút tiếp tục và hiển thị nhắc chọn 1 mẫu khung trước khi vào Studio. |
 | **03. Studio thiết kế** | Bố cục 2 cột: Cột trái cố định khung Canvas xem trước trực tiếp (riêng SP 7 khóa cố định `QR ZONE` góc dưới phải); cột phải gồm các mục **Mẫu khung**, **Màu nền & Hoa văn**, **Bộ lọc ảnh**, **Sticker & Chữ tiếng Việt** (`Playfair Display` / `Poppins`). | • **← Đổi mẫu:** Quay lại Frame `02. Chọn mẫu khung`.<br>• **Hoàn tác / Làm lại:** Lùi/tiến lịch sử chỉnh sửa (tối đa 20 bước).<br>• **Lưu bản nháp:** Lưu cấu hình thiết kế (`v1, v2...`).<br>• **Tải bản xem trước (PNG):** Xuất nhanh ảnh xem thử.<br>• **Xem trước & Đặt in →:** Chuyển sang Frame `04. Preview`. | • **Lỗi Đăng nhập:** Bật hộp thoại *“Đăng nhập để lưu bản nháp”* khi khách chưa đăng nhập mà bấm lưu (có tùy chọn **Đăng nhập ngay** hoặc **Tiếp tục không lưu**).<br>• **Lỗi Lưu thiết kế:** Hiển thị thông báo lỗi kết nối/hết phiên kèm nút **Thử lại**. |
 | **04. Preview (Xem trước bản in)** | Hiển thị bản thiết kế hoàn chỉnh đã ẩn toàn bộ khung lưới và tay cầm chỉnh sửa; thẻ tóm tắt thông tin sản phẩm, kích thước, mã phiên bản (`v1`), đơn giá và ô tick xác nhận kiểm tra nội dung trước khi in. | • **← Quay lại chỉnh sửa:** Quay về Frame `03. Studio thiết kế` để sửa tiếp.<br>• **Xác nhận & Thêm vào giỏ hàng:** Chốt phiên bản thiết kế và chuyển sang Trang 04 (Giỏ hàng). | • **Chưa xác nhận kiểm tra:** Khóa nút thêm vào giỏ cho đến khi người dùng tick ô *“Tôi đã kiểm tra kỹ ảnh và chữ trước khi in”*. |
@@ -201,7 +203,7 @@ Ghi link tới đúng mục đã viết khi bàn giao. Các ảnh/bảng kỹ th
 
 | Sản phẩm | Link/commit | Người nhận | Dùng từ ngày | Phần còn thiếu |
 | --- | --- | --- | --- | --- |
-| **1. Đặc tả kỹ thuật Studio & dữ liệu thiết kế** (`docs/giai-doan-1/vanh-thiet-ke-studio.md`) | [Tệp đặc tả trên nhánh `main`](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/vanh-thiet-ke-studio.md) | Huy, Quyên, Cường, Yến, Kim Anh | 07/12/2026 | Chờ chốt thông số DPI xuất file in chuẩn với xưởng in và khớp bảng lưu thiết kế với Cường/Quyên ở Giai đoạn 2. |
+| **1. Đặc tả kỹ thuật Studio & dữ liệu thiết kế** (`docs/giai-doan-1/vanh-thiet-ke-studio.md`) | [Tệp đặc tả trên nhánh `main`](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/vanh-thiet-ke-studio.md) | Huy, Quyên, Cường, Yến, Kim Anh | 07/12/2026 | Quy cách xuất in đã chốt tại mục 3. Còn thử bản in thực tế và đối chiếu bảng lưu thiết kế với Cường/Quyên ở Giai đoạn 2. |
 | **2. Prototype kỹ thuật Studio** (`prototypes/studio/index.html` & `studio-prototype.js`) | [Commits PR `#12` (`feature/product-customization`)](https://github.com/huytran31241023748-code/Memoria-Lab/pull/12/commits) | Yến, Quyên, Cường, Huy | 03/12/2026 | Chưa kiểm thử tải ảnh dung lượng lớn, thao tác kéo/xoay/phóng to trực tiếp trên Canvas và lưu CSDL máy chủ (chuyển sang Giai đoạn 2). |
 | **3. Thiết kế Figma Trang 03 – Sáng tạo** (Photobooth, Chọn mẫu, Studio, Preview, Trang kỷ niệm & các trạng thái lỗi) | [Figma nhóm – Trang 03 (`Vanh`)](https://www.figma.com/design/xrh9faEsLQYTbNbpP9TnQC/01---03.-Quy-chu%E1%BA%A9n-thi%E1%BA%BFt-k%E1%BA%BF--lu%E1%BB%93ng-t%C3%A0i-kho%E1%BA%A3n-v%C3%A0-qu%E1%BA%A3n-tr%E1%BB%8B?node-id=0-1&t=0pairZZI9YjZlQs3-1) | Yến, Kim Anh, Quyên, Huy | 07/12/2026 | Cần gắn link trỏ trực tiếp tới cụm frame Trang 03 (`Copy link to selection`) và đối chiếu lại thư viện component chung sau khi Yến chốt bản cuối. |
 
