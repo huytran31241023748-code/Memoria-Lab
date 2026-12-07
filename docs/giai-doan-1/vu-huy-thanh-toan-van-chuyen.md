@@ -343,8 +343,8 @@ Ví dụ cấu hình chỉ dùng placeholder:
 VNPAY_TMN_CODE=<ma-website-sandbox>
 VNPAY_HASH_SECRET=<khong-commit-gia-tri-that>
 VNPAY_PAYMENT_URL=<endpoint-sandbox>          # tên biến đề xuất, chờ Yến
-VNPAY_RETURN_URL=<APP_BASE_URL>/<duong-dan-trang-ket-qua>
-VNPAY_IPN_URL=<APP_BASE_URL>/<tien-to-router-payments>/vnpay/ipn
+VNPAY_RETURN_URL=<APP_BASE_URL>/api/payments/vnpay/return
+VNPAY_IPN_URL=<APP_BASE_URL>/api/payments/vnpay/ipn
 ```
 
 ---
