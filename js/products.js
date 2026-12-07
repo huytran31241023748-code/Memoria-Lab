@@ -12,8 +12,7 @@ window.products = [
       "images/products/gallery/photostrip-lifestyle.webp"
     ],
     "previewOptions": {
-      "Chất liệu": ["Giấy ảnh bóng", "Giấy mỹ thuật nhám"],
-      "Kỷ niệm số": ["Không gắn mã QR", "Gắn mã QR"]
+      "Chất liệu": ["Giấy ảnh bóng", "Giấy mỹ thuật nhám"]
     },
     "description": "Dải ảnh cá nhân hóa 3 khung, phong cách Hàn Quốc; phù hợp lưu giữ khoảnh khắc cùng bạn bè hoặc người thương.",
     "specs": {
@@ -21,12 +20,11 @@ window.products = [
       "Kích thước / quy cách": "5 × 15 cm",
       "Bố cục / thành phần": "1 cột × 3 ô ảnh",
       "Chất liệu": "Giấy ảnh bóng hoặc giấy mỹ thuật nhám",
-      "Cá nhân hóa": "Tải ảnh, chọn template, thêm chữ và sticker.",
-      "Kỷ niệm số": "Mã QR tùy chọn"
+      "Cá nhân hóa": "Tải ảnh, chọn template, thêm chữ và sticker."
     },
     "detailDescription": [
       "Lưu giữ những khoảnh khắc đáng nhớ trong một dải ảnh nhỏ xinh mang phong cách Hàn Quốc. Photostrip 1×3 cho phép bạn chọn ba bức ảnh yêu thích, thêm lời nhắn, sticker và khung trang trí để tạo nên món quà mang dấu ấn riêng.",
-      "Bạn có thể xem trước thiết kế trước khi đặt in và tùy chọn gắn mã QR để kết nối với trang kỷ niệm số."
+      "Bạn có thể xem trước thiết kế trước khi đặt in."
     ]
   },
   {
@@ -82,7 +80,7 @@ window.products = [
     "name": "Khung tranh Desktop Custom",
     "price": 159000,
     "category": "frames",
-    "photoUploadGroups": [{"label":"Ảnh cho khung để bàn","count":1,"layout":"single","allowMore":true}],
+    "photoUploadGroups": [{"label":"Ảnh cho khung để bàn","count":1,"layout":"single","allowMore":true,"maxCount":4}],
     "image": "images/products/gallery/frame-overview.webp",
     "gallery": [
       "images/products/gallery/frame-detail.webp",
@@ -133,17 +131,17 @@ window.products = [
     "name": "Scrapbook để bàn",
     "price": 149000,
     "category": "frames",
-    "photoUploadGroups": [{"label":"Ảnh cho Scrapbook A5","count":4,"layout":"grid-2","allowMore":true}],
+    "photoUploadGroups": [{"label":"Ảnh cho Scrapbook A5","count":4,"layout":"grid-2","allowMore":true,"maxCount":8}],
     "image": "images/products/gallery/scrapbook-overview.webp",
     "gallery": [
       "images/products/gallery/scrapbook-detail.webp",
       "images/products/gallery/scrapbook-lifestyle.webp"
     ],
-    "description": "Một trang kỷ niệm khổ A5 kết hợp nhiều ảnh, ghi chú và sticker theo chủ đề của bạn.",
+    "description": "Một trang kỷ niệm khổ A5 kèm đế trưng bày, kết hợp ảnh, ghi chú và sticker theo chủ đề của bạn.",
     "specs": {
       "Loại sản phẩm": "Ấn phẩm scrapbook cá nhân hóa",
       "Kích thước / quy cách": "Khổ A5",
-      "Bố cục / thành phần": "Ấn phẩm phẳng, in một mặt",
+      "Bố cục / thành phần": "Ấn phẩm phẳng, in một mặt, kèm đế trưng bày",
       "Chất liệu": "Giấy mỹ thuật nhám",
       "Cá nhân hóa": "Chọn template; tùy chỉnh ảnh, văn bản và sticker."
     },
