@@ -33,7 +33,7 @@ Bảng mã/loại/giá trị/đơn tối thiểu/trần/thời gian/sản phẩm
 | Cộng dồn | Không, mỗi đơn một voucher |
 | Giữ lượt | Khi tạo đơn |
 | Trừ lượt | COD: khi tạo đơn thành công. VNPay: khi thanh toán thành công |
-| Hoàn lượt | Khi hủy đơn trước sản xuất, hoặc VNPay thất bại/hết hạn |
+| Trả lượt | Khi đơn bị hủy trước sản xuất hoặc hết hạn chờ thanh toán. Một lần VNPay thất bại, bị hủy tại cổng hoặc hết hạn vẫn giữ chỗ nếu đơn còn được thử lại. Lần thử lại dùng cùng lượt đã giữ của đơn. |
 | Hủy sau khi vào sản xuất | Chưa chốt, cần Huy/Quyên quyết |
 | Tính lại | Backend tính lại giảm giá khi checkout, không tin số từ giao diện |
 
