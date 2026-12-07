@@ -1,6 +1,6 @@
 # Triển khai Memoria Lab trên Vercel
 
-Huy giữ cấu hình triển khai; Yến giữ SQL Server và kho file; chủ module cung cấp biến môi trường và cách kiểm tra. Tài liệu này chốt hướng triển khai, chưa xác nhận cấu hình, dịch vụ hoặc website đã hoạt động.
+Huy giữ cấu hình triển khai, cấu trúc CSDL và thứ tự áp dụng script; Yến giữ kết nối mssql/pool và kho file. Chủ module tự làm SQL, cung cấp biến môi trường và cách kiểm tra. Tài liệu này chốt hướng triển khai, chưa xác nhận cấu hình, dịch vụ hoặc website đã hoạt động.
 
 ## Các phần cần có
 

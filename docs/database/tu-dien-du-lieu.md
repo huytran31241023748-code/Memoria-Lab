@@ -1,4 +1,6 @@
-# Từ điển dữ liệu — Yến
+# Từ điển dữ liệu — Huy tiếp nhận từ Yến
+
+Điều chỉnh 07/12: giữ nguyên nội dung và đóng góp Yến đã bàn ở GĐ1. Huy quản lý bản cấu trúc chung từ GĐ2; chủ module cung cấp trường, ràng buộc và script của mình theo [quy trình SQL](../../backend/database/migrations/README.md). ERD nháp ghi người xây ban đầu không tự chuyển thành ERD đã nghiệm thu. Yến tiếp tục phụ trách kết nối mssql và dữ liệu file thuộc upload.
 
 **Loại: Cả hai. DL: 03/12. Trạng thái: Chưa hoàn thiện.**
 Nhận bảng trường từ tám đặc tả ngày 02; đối chiếu ERD/SQL. Tên nhóm thực thể trong ERD hiện chỉ là bản nháp tổ chức.

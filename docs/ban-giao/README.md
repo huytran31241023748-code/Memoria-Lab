@@ -30,3 +30,9 @@ không chứng minh Word đã đủ. Bài viết nằm trong tài liệu nhóm; 
 ## Chia nhỏ theo trách nhiệm
 
 Xem [bản đồ từng file](../architecture/file-map.md). Điểm nối module/trang chỉ lắp các phần; xử lý nằm trong thư mục con theo chức năng. Giao diện sản phẩm/giỏ hiện có đã được tách thật; Studio/Admin và nghiệp vụ mới vẫn cần triển khai theo phân công. Mỗi đầu việc tiếp tục phân biệt GitHub, Báo cáo và Cả hai.
+
+## CSDL và giao diện từ GĐ2
+
+- GitHub: script riêng theo module trong backend/database/migrations/, API đúng phần module tại docs/api/README.md; Huy điều phối cấu trúc và merge phần chung.
+- Word: Huy tiếp nhận 3.3.6, Yến giữ 3.3.4. Quang code giới thiệu, Vũ Huy code liên hệ/hướng dẫn; hai người bàn bằng chứng 07/12 cho Kim Anh viết 3.5.5–3.5.7 ngày 08. Không viết bản Word trùng.
+- Code giao diện/hiệu ứng, PR, người nhận và hạn theo [bảng website](../website-refinement.md). Tệp ghi dự kiến không phải sản phẩm đã hoàn thành.

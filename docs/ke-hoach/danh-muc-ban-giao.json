@@ -237,14 +237,15 @@
   {
     "stage": 2,
     "owner": "Huy",
-    "work": "1. Cấu hình ứng dụng trên Vercel từ nền giai đoạn 1, kết nối GitHub/main, Preview/Production, biến môi trường, điểm vào Express và tài nguyên tĩnh; kiểm tra kết nối SQL Server bên ngoài. 2. Bàn URL cho Vũ Huy cấu hình return/IPN ngày 05. 3. Ngày 05 nhận auth/file ngày 04 để làm trang kỷ niệm và QR bản đầu; ghi rõ phiên bản đã tích hợp.",
-    "technicalHandoff": "Địa chỉ môi trường thử và hướng dẫn gửi cả nhóm, đặc biệt Vũ Huy, Yến. Trang kỷ niệm, QR dùng được và cách gọi gửi Vanh, Quyên, Cường, Quang.",
-    "deadlineByDeliverable": "Vercel, URL và cấu hình nền: 04/12. QR, rà PR ngày 04 và Word bản đầu: 05/12.",
+    "work": "1. Kết nối repository với Vercel, xác định main là nhánh Production; cấu hình cách chạy ứng dụng và biến môi trường. 2. Kiểm tra bản nền triển khai, kết nối SQL Server và cung cấp URL tích hợp. 3. Xây trang kỷ niệm, lưu nội dung và QR bản đầu từ tiện ích ngày 04. 4. Tiếp nhận schema, ERD và script đã có từ Yến; quản lý bản cấu trúc chung, quan hệ giữa module và thứ tự chạy SQL. Chủ module tự viết, kiểm thử SQL; Huy không làm thay truy vấn của cả nhóm.",
+    "technicalHandoff": "Môi trường và URL cho cả nhóm, đặc biệt Vũ Huy; QR và cách gọi cho Vanh, Quyên, Cường, Quang. Bản cấu trúc đã thống nhất và thứ tự script cho chủ module; SQL cập nhật tại backend/database/, hướng dẫn chạy tại backend/README.md.",
+    "deadlineByDeliverable": "Vercel và URL tích hợp: 04/12. Trang kỷ niệm, QR và Word bản đầu: 05/12. Tiếp nhận cấu trúc và chốt thay đổi cho phần tích hợp ngày 05: 04/12; tổng hợp script, hướng dẫn và 3.3.6 bản đầu: 05/12. Thay đổi bàn cuối ngày 05 chỉ được phần phụ thuộc sử dụng từ ngày 06.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/memories.service.js",
-        "docs/trien-khai/phien-ban.md"
+        "docs/trien-khai/phien-ban.md",
+        "backend/database/migrations/README.md"
       ],
       "moduleMaps": [
         "docs/architecture/modules/memories.md",
@@ -258,28 +259,35 @@
         "backend/src/services/memories/content.service.js",
         "backend/src/services/memories/sharing.service.js",
         "backend/src/services/memories/qr-code.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Ghi triển khai 3.11 và QR 3.7.3",
+      "sections": "Viết bản đầu 3.7.3.1-3.7.3.2; ghi triển khai ban đầu tại 3.11.1, 3.11.3-3.11.4. Tiếp nhận, bổ sung 3.3.6 từ nội dung Yến đã viết, dựa trên script và kết quả thử của từng chủ module.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 2,
     "owner": "Quang",
-    "work": "1. Dùng cơ sở dữ liệu Yến giao ngày 03 để xây đăng ký, đăng nhập, đăng xuất; kiểm tra trùng, lưu mật khẩu đã băm và giữ phiên. 2. Xây hồ sơ, địa chỉ, đổi/khôi phục mật khẩu; dùng tiện ích email của Yến. 3. Kiểm tra thiết kế tài khoản do Yến bàn giao. Phiên dùng trên Vercel theo cơ chế đã chốt, không phụ thuộc riêng bộ nhớ tiến trình. Ngày 05 đối chiếu sitemap ngày 03 để bổ sung 2.5.5; không viết lại yêu cầu đã hoàn thành.",
-    "technicalHandoff": "Chức năng xác thực và tài khoản thử gửi cả nhóm. Địa chỉ nhận hàng gửi Quyên; chức năng quản lý tài khoản gửi Cường. Phản hồi Figma gửi Yến.",
-    "deadlineByDeliverable": "Đăng ký/đăng nhập/đăng xuất:  04/12. Hồ sơ, địa chỉ, mật khẩu và ghi chú:  05/12.",
+    "work": "1. Xây đăng ký, đăng nhập, đăng xuất và quản lý phiên dùng được trong môi trường triển khai. 2. Xây hồ sơ, địa chỉ, đổi/khôi phục mật khẩu; nhận tiện ích email ngày 04. 3. Kiểm tra giao diện tài khoản theo Figma. Trên form tài khoản đang xây, bổ sung focus, trạng thái gửi/khóa nút và thông báo lỗi/thành công; giai đoạn này chưa nhận việc tinh chỉnh trang giới thiệu.",
+    "technicalHandoff": "Xác thực cho các chủ module; địa chỉ bàn ngày 05 để Quyên sử dụng từ ngày 06; thông tin quản lý người dùng cho Cường.",
+    "deadlineByDeliverable": "Đăng ký, đăng nhập, đăng xuất và phiên: 04/12. Hồ sơ, địa chỉ, mật khẩu và Word: 05/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/auth.service.js",
         "backend/src/middlewares/auth.middleware.js",
-        "docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md"
+        "docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md",
+        "js/pages/auth.js",
+        "js/pages/account.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/account.md",
@@ -297,27 +305,37 @@
         "backend/src/services/auth/profile.service.js",
         "backend/src/services/auth/addresses.service.js",
         "backend/src/services/auth/users-management.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bản đầu 3.6.1–3.6.4; viết 2.4.2 từ đầu vào 03; bổ sung 2.5.5 theo sitemap (05/12).",
+      "sections": "Viết bản đầu 3.6.1-3.6.4; viết 2.4.2 từ hiện trạng ngày 03; đối chiếu, bổ sung 2.5.5 với sitemap đã nhận.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 2,
     "owner": "Kim Anh",
-    "work": "1. Xây chức năng đọc danh sách, chi tiết, biến thể, giá và thuộc tính sản phẩm từ SQL Server. 2. Cung cấp cách lấy sản phẩm/giá hợp lệ cho Quyên. 3. Nối giao diện sản phẩm theo Figma của Quyên; kiểm tra ảnh, lựa chọn, số lượng và thông tin từng sản phẩm.",
-    "technicalHandoff": "Chức năng dữ liệu sản phẩm và ví dụ gửi Quyên, Vanh, Cường. Các trang sản phẩm dùng dữ liệu thực gửi Huy, Quang; phản hồi thiết kế gửi Quyên, Yến.",
-    "deadlineByDeliverable": "Chức năng sản phẩm/giá:  04/12. Giao diện đã nối và phân tích luồng Product:  05/12.",
+    "work": "1. Xây API danh sách, chi tiết, lựa chọn, giá và thuộc tính sản phẩm từ SQL Server. 2. Cung cấp cách lấy sản phẩm và giá hợp lệ. 3. Kết nối các trang sản phẩm với dữ liệu thực. Giai đoạn 2 chỉ xây phản hồi và hiệu ứng cơ bản trên các trang sản phẩm đang nối dữ liệu; chưa yêu cầu hoàn thiện trang chủ hay toàn bộ trang thông tin.",
+    "technicalHandoff": "API và ví dụ cho Quyên, Vanh, Cường; giao diện sản phẩm cho Huy, Quang; phản hồi Figma cho Quyên, Yến. Kim Anh bàn CSS/trợ giúp tương tác dùng chung ngày 04 để chủ trang dùng từ ngày 05; code và cách dùng trong PR, không chờ API để bàn quy ước.",
+    "deadlineByDeliverable": "API sản phẩm và giá: 04/12. Giao diện kết nối dữ liệu và Word: 05/12. Nền hover/focus, trạng thái nút và cách dùng thành phần chung: 04/12; áp dụng cơ bản cho trang sản phẩm: 05/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/products.service.js",
-        "backend/src/services/reviews.service.js"
+        "backend/src/services/reviews.service.js",
+        "products.html",
+        "css/products.css",
+        "css/product-detail.css",
+        "css/style.css",
+        "js/render-products.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/admin.md",
@@ -337,29 +355,38 @@
         "backend/src/services/reviews/read.service.js",
         "backend/src/services/reviews/submission.service.js",
         "backend/src/services/reviews/moderation.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "2.3.1; ghi sản phẩm 3.5",
+      "sections": "Viết 2.3.1 theo phiên bản nền; bản đầu 3.5.1.4, 3.5.2.1, 3.5.3.1-3.5.3.2, 3.5.4 và 3.4.1-3.4.3 theo phần thực tế.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
-    "status": "planned_not_confirmed"
+    "status": "planned_not_confirmed",
+    "implementationNotes": "Nền hover/focus và trạng thái dùng chung bàn 04/12; áp dụng cơ bản trên sản phẩm ngày 05. Chưa tinh chỉnh toàn bộ trang chủ/trang thông tin. Chủ trang chỉ sửa CSS/JS riêng; yêu cầu sửa phần chung gửi Kim Anh."
   },
   {
     "stage": 2,
     "owner": "Quyên",
-    "work": "1. Xây giỏ theo tài khoản, lưu đúng thiết kế, số lượng, lựa chọn; hai thiết kế khác nhau phải thành hai dòng. 2. Nhận giá, đăng nhập, thiết kế, voucher và phí hạn 04/12 để xây đặt hàng COD. Máy chủ tính lại tổng, tạo mã đơn và lưu riêng thông tin tại lúc đặt. 3. Hoàn thiện Figma theo dõi đơn, kết quả thanh toán và trang hỗ trợ.",
-    "technicalHandoff": "Giỏ thực gửi Vanh, Huy, Quang. Chức năng tạo đơn COD, đọc đơn và xử lý trạng thái gửi Vũ Huy nối VNPay, Cường xây Admin. Figma bổ sung gửi Yến và các chủ màn hình.",
-    "deadlineByDeliverable": "Giỏ theo tài khoản:  04/12. Đặt COD cơ bản, Figma bổ sung và phần mô tả:  05/12.",
+    "work": "1. Xây module giỏ và checkout độc lập bằng hợp đồng, dữ liệu thử giai đoạn 1. 2. Nhận xác thực, giá, thiết kế mẫu, voucher và phí ngày 04 để kết nối giỏ thật, tính tiền server và tạo đơn COD. 3. Hoàn thiện Figma kết quả và theo dõi đơn. Quyên cung cấp cách tham gia transaction tạo đơn ngày 04; Cường dùng cùng transaction cho voucher. Quyên quyết định commit/rollback của thao tác tạo đơn. Bổ sung trạng thái hover/focus, cập nhật số lượng/tổng tiền có phản hồi và khóa nút khi gửi cho giỏ/checkout đang xây; chưa đưa toàn bộ trang đơn vào giai đoạn 2.",
+    "technicalHandoff": "Giỏ, tạo và đọc đơn COD cho Vũ Huy, Cường, Quang; luồng mua hàng cho Huy, Vanh; Figma cho Yến. Đơn cơ bản có thể nhập địa chỉ, chưa phụ thuộc API địa chỉ bàn cuối ngày 05.",
+    "deadlineByDeliverable": "Module giỏ, giao tiếp checkout và cách dùng transaction cho voucher: 04/12. Kết nối dữ liệu thật, COD, Figma bổ sung và Word: 05/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/cart.service.js",
         "backend/src/services/orders.service.js",
         "backend/src/services/order-pricing.service.js",
-        "backend/src/services/order-state.service.js"
+        "backend/src/services/order-state.service.js",
+        "cart.html",
+        "css/cart.css",
+        "js/pages/checkout.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/cart.md",
@@ -385,28 +412,34 @@
         "backend/src/services/orders/state.service.js",
         "backend/src/services/orders/snapshot.service.js",
         "backend/src/services/orders/confirmation-email.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "2.3.2–2.3.3; ghi 3.8",
+      "sections": "Viết 2.3.2-2.3.3 theo phiên bản nền; bổ sung 2.4.1; viết bản đầu 3.8.1.1-3.8.1.4, 3.8.2.1-3.8.2.5.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 2,
     "owner": "Vanh",
-    "work": "1. Dùng Konva.js, mssql chung và cấu trúc ngày 03 để lưu/đọc thiết kế mẫu có phiên bản, preview và PNG truy xuất ổn định ngày 04; dùng danh tính/tài nguyên thử giai đoạn 1, không chờ auth/upload cùng hạn 04. 2. Ngày 05 nối auth và upload ngày 04, xây công cụ ảnh/chữ/sticker/nền/lớp cơ bản. 3. Sửa Figma theo nhận xét ngày 04; nhận tài nguyên ngày 05 để tích hợp từ 06. Không gọi PNG thử là bản in đã duyệt.",
-    "technicalHandoff": "Chức năng thiết kế mẫu, mã thiết kế/lần lưu, ảnh xem trước và PNG gửi Quyên, Cường, Huy. Bộ thao tác chỉnh sửa và Figma cập nhật gửi Yến, Kim Anh, Quang.",
-    "deadlineByDeliverable": "Lưu/đọc thiết kế, xem trước và PNG cơ bản:  04/12. Thao tác chỉnh sửa và Figma bổ sung:  05/12.",
+    "work": "1. Dùng Konva.js xây mẫu Studio và cơ chế lưu-đọc thiết kế, preview, PNG cơ bản. 2. Bàn rõ mã thiết kế và phiên bản để giỏ sử dụng. 3. Ngày 05 kết nối upload nhận ngày 04, bổ sung công cụ và trạng thái Figma. Bổ sung trạng thái đang chọn công cụ, chờ lưu/xuất, lỗi và thành công trên mẫu Studio hiện có; chưa đặt hạn hoàn thiện toàn bộ hiệu ứng sáng tạo ở giai đoạn 2.",
+    "technicalHandoff": "Thiết kế mẫu, phiên bản, preview và PNG cho Quyên, Cường, Huy; thao tác chỉnh sửa và Figma cho Yến, Kim Anh, Quang.",
+    "deadlineByDeliverable": "Lưu-đọc mẫu, preview và PNG: 04/12. Kết nối upload, công cụ cơ bản, Figma và Word: 05/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/designs.service.js",
         "backend/src/services/design-export.service.js",
-        "backend/src/services/design-version.service.js"
+        "backend/src/services/design-version.service.js",
+        "js/pages/studio.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/designs.md",
@@ -421,29 +454,32 @@
         "backend/src/services/designs/versions.service.js",
         "backend/src/services/designs/export.service.js",
         "backend/src/services/designs/preview.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Ghi Studio 3.7.2",
+      "sections": "Viết bản đầu 3.7.2.1-3.7.2.3, 3.7.2.5-3.7.2.6. Phân biệt kết quả mẫu với bộ công cụ hoàn chỉnh.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 2,
     "owner": "Yến",
-    "work": "1. Bàn upload vào kho file bền vững, metadata SQL, quyền đọc và tiện ích email ngày 04; thử riêng bằng dữ liệu giai đoạn 1, nối auth từ 05. 2. Bàn hàm/hướng dẫn transaction mssql, rollback và lỗi cho Quyên/Cường ngày 04. 3. Rà Figma ngày 03, phản hồi ngày 04 để sửa 05; hoàn thiện Figma Admin và tài liệu nền ngày 05. Không dùng thư mục tạm Vercel làm nơi lưu cuối cùng.",
-    "technicalHandoff": "Chức năng ảnh gửi Vanh, Huy, Cường; tiện ích email gửi Quang, Quyên. Hướng dẫn dữ liệu gửi cả nhóm. Figma Admin gửi Cường, Kim Anh, Quang, Vũ Huy.",
-    "deadlineByDeliverable": "Upload, email, transaction và phản hồi Figma: 04/12. Nối auth, hướng dẫn, Figma Admin và Word: 05/12.",
+    "work": "1. Xây upload, kiểm tra và truy cập ảnh theo quyền, với nơi lưu bền vững dùng được trên Vercel. 2. Chuẩn bị tiện ích email. 3. Phụ trách kết nối mssql, pool, lỗi kết nối và dữ liệu file thuộc module upload. Bàn giao schema/ERD/script hiện có cho Huy; không gom SQL và viết tài liệu API thay cả nhóm. 4. Hoàn thiện Figma Admin và rà thiết kế nhận ngày 03.",
+    "technicalHandoff": "Upload cho Vanh, Huy, Cường; email cho Quang, Quyên; kết nối mssql và cách sử dụng cho chủ module; cấu trúc/script đã có và dữ liệu file cho Huy; Figma Admin cho các chủ màn hình.",
+    "deadlineByDeliverable": "Upload, email, kết nối dùng chung và bàn giao cấu trúc đã có: 04/12. Kiểm tra quyền file, Figma Admin và Word của giai đoạn: 05/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/uploads.service.js",
         "backend/src/config/database.js",
-        "backend/database/create-tables.sql",
-        "backend/database/seed.sql",
         "backend/src/services/email.service.js"
       ],
       "moduleMaps": [
@@ -457,22 +493,27 @@
         "backend/src/services/uploads/receive.service.js",
         "backend/src/services/uploads/access.service.js",
         "backend/src/services/uploads/validation.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "2.2.1–2.2.4, 2.4.3; bản đầu 3.2.1–3.2.2, 3.3.4, 3.3.6 (05/12). Nhận ba luồng ngày 05; 2.3.4 tổng hợp ngày 08.",
+      "sections": "Hoàn thiện 2.2.1-2.2.4; viết 2.4.3; bản đầu 3.2.1-3.2.2 và 3.3.4. Bàn nội dung 3.3.6 đã có cho Huy tiếp tục, không viết bản trùng. Nhận ba luồng nền ngày 05 để tổng hợp 2.3.4 vào ngày 08.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 2,
     "owner": "Vũ Huy",
-    "work": "1. Xây tính phí giao hàng và cách ghi nhận COD; trả kết quả để Quyên tính tổng. 2. Kiểm tra cấu hình VNPay, địa chỉ Huy cung cấp, trường dữ liệu phải gửi và cách nhận kết quả. Chưa cần đợi đơn hoàn chỉnh để chuẩn bị phần này.",
-    "technicalHandoff": "Hàm/chức năng phí và COD cùng ví dụ gửi Quyên, Cường, Quang. Danh sách cấu hình VNPay đã kiểm tra và vấn đề cần xử lý gửi Huy, Yến.",
-    "deadlineByDeliverable": "Tính phí và COD cho checkout:  04/12. Chuẩn bị kết nối VNPay và mô tả:  05/12.",
+    "work": "1. Xây tính phí và xử lý COD để checkout sử dụng. 2. Nhận URL Vercel ngày 04 để kiểm tra cấu hình VNPay, yêu cầu thanh toán và cách nhận kết quả.",
+    "technicalHandoff": "Phí và COD ngày 04 cho Quyên; ví dụ cho Cường, Quang; tình trạng cấu hình ngày 05 cho Huy, Yến.",
+    "deadlineByDeliverable": "Phí và COD: 04/12. Kiểm tra cấu hình VNPay và Word: 05/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
@@ -501,22 +542,27 @@
         "backend/src/services/payments/idempotency.service.js",
         "backend/src/services/shipping/quote.service.js",
         "backend/src/services/shipping/tracking.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Ghi 3.9.1–3.9.3",
+      "sections": "Viết bản đầu 3.9.1.1, 3.9.2-3.9.3; phân biệt phần cấu hình với giao dịch đã chạy.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 2,
     "owner": "Cường",
-    "work": "1. Xây kiểm tra voucher và tính số tiền được giảm để Quyên sử dụng. 2. Tạo bố cục Admin theo Figma Yến giao ngày 03, quy định chỗ gắn từng màn hình. 3. Chuẩn bị template, sticker, nền, font đúng cấu trúc Vanh đã yêu cầu; xây quản lý voucher. Hàm giữ/trừ/hoàn lượt nhận transaction do Quyên điều phối, không tự commit đơn; bàn ngày 04 để checkout ngày 05 dùng được.",
-    "technicalHandoff": "Kết quả voucher gửi Quyên; khung Admin gửi Kim Anh, Quang, Vũ Huy. Tài nguyên có file, ảnh xem trước, cấu hình và nguồn gửi Vanh để sử dụng từ 06/12.",
-    "deadlineByDeliverable": "Kiểm tra voucher và khung Admin:  04/12. Bộ tài nguyên và quản lý voucher:  05/12.",
+    "work": "1. Xây kiểm tra, tính giảm và thao tác giữ/trừ/hoàn lượt voucher theo hợp đồng đã thống nhất. 2. Tạo khung Admin để các chủ màn hình kết nối. 3. Hoàn thiện quản lý voucher và chuẩn bị tài nguyên Studio đúng cấu trúc. Khung Admin có hover/focus, menu đang chọn và đóng/mở sidebar cơ bản; từng chủ màn hình tiếp tục chịu trách nhiệm trang chuyên môn, không giao Cường tinh chỉnh thay mọi trang.",
+    "technicalHandoff": "Voucher cho Quyên sử dụng ngày 05; khung Admin cho Kim Anh, Quang, Vũ Huy; tài nguyên thực cho Vanh dùng ngày 06.",
+    "deadlineByDeliverable": "Voucher dùng cho checkout và khung Admin: 04/12. Quản lý voucher, tài nguyên và Word: 05/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
@@ -524,7 +570,8 @@
         "backend/src/services/assets.service.js",
         "backend/src/services/admin.service.js",
         "backend/src/services/voucher-rules.service.js",
-        "backend/src/services/dashboard.service.js"
+        "backend/src/services/dashboard.service.js",
+        "js/admin/shell.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/admin.md",
@@ -545,27 +592,33 @@
         "backend/src/services/admin/order-list.service.js",
         "backend/src/services/admin/design-approval.service.js",
         "backend/src/services/admin/print-access.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Ghi 3.9.4 và 3.10",
+      "sections": "Viết bản đầu 3.9.4.1-3.9.4.3, 3.10.1, 3.10.4, 3.10.6. Các giá trị thử phải được nhận diện rõ.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 3,
     "owner": "Huy",
-    "work": "1. Hoàn thiện trang kỷ niệm trên điện thoại: ảnh, lời nhắn, nhạc và quyền xem/sửa/tắt theo chính sách. 2. Gắn nội dung với đúng thiết kế/dòng đơn; sửa giỏ không tự đổi nội dung của đơn cũ. 3. Nhận thiết kế đã nối từ Vanh/Quyên ngày 07, kiểm tra QR từ Studio tới file in. Hợp đồng QR từ bản ngày 05 phải ổn định ngày 06 để Vanh nối ngày 07; ngày 08 kiểm tra PNG qua cơ chế xuất ngày 07, không chờ màn tải file Admin cuối ngày 08.",
-    "technicalHandoff": "Trang kỷ niệm hoàn chỉnh gửi Vanh, Quyên, Cường, Quang. Kết quả QR đúng nội dung và các bản sửa gửi Vanh, Quyên; danh sách phần sẵn sàng tích hợp gửi cả nhóm.",
-    "deadlineByDeliverable": "Hợp đồng QR: 06/12. Trang kỷ niệm/quyền: 07/12. Kiểm tra nối, danh sách tiếp nhận và Word bản đầu: 08/12.",
+    "work": "1. Ổn định hợp đồng QR, đường dẫn, quyền và trạng thái chia sẻ từ bản ngày 05. 2. Hoàn thiện trang kỷ niệm trên điện thoại. 3. Nhận Studio và giỏ ngày 07 để kiểm tra QR qua thiết kế-đơn-ảnh xuất; tổng hợp phiên bản sẵn sàng tích hợp. 4. Kiểm soát thay đổi schema và thứ tự chạy script do chủ module bàn giao; thử tạo lại, sao lưu và khôi phục CSDL, ghi rõ phiên bản. Tinh chỉnh trang kỷ niệm và trang chỉnh nội dung tại js/memory/, js/pages/memory.js; HTML/CSS mới của module ghi đường dẫn trong PR trước khi tạo. Có chuyển ảnh/nội dung nhẹ, phản hồi nút và trạng thái tải/lỗi/quyền; nhạc chỉ chạy sau thao tác người xem.",
+    "technicalHandoff": "Hợp đồng QR cho Vanh, Quyên, Cường; trang kỷ niệm cho các bên sử dụng; kết quả và lỗi cho Quang, chủ module; danh sách tiếp nhận cho cả nhóm. Thay đổi cấu trúc phục vụ module ngày 07 chốt ngày 06; bộ SQL, dữ liệu mẫu, hướng dẫn và bằng chứng khôi phục ngày 08 cho đợt triển khai ngày 09.",
+    "deadlineByDeliverable": "Hợp đồng QR: 06/12. Trang kỷ niệm và quyền: 07/12. Kiểm tra kết nối, tiếp nhận module và Word: 08/12. Thay đổi SQL phục vụ ngày 07: 06/12; bộ SQL và kết quả tạo lại/khôi phục: 08/12. Script mới nhận cuối ngày 08 chỉ tích hợp từ ngày 09.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/memories.service.js",
-        "docs/trien-khai/phien-ban.md"
+        "docs/trien-khai/phien-ban.md",
+        "backend/database/migrations/README.md"
       ],
       "moduleMaps": [
         "docs/architecture/modules/memories.md",
@@ -579,28 +632,38 @@
         "backend/src/services/memories/content.service.js",
         "backend/src/services/memories/sharing.service.js",
         "backend/src/services/memories/qr-code.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "2.4.4; bổ sung 3.7.3.1–3.7.3.2, viết 3.7.3.3–3.7.3.4; bản đầu 3.11.2/3.11.5 (08/12)",
+      "sections": "Viết 2.4.4; bổ sung 3.7.3.1-3.7.3.2, viết 3.7.3.3-3.7.3.4; bản đầu 3.11.2, 3.11.5. Bổ sung 3.3.6 từ kết quả cập nhật, tái tạo và khôi phục CSDL thực tế; gửi bằng chứng cho Yến viết phần kiểm thử lưu trữ liên quan.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 3,
     "owner": "Quang",
-    "work": "1. Xây màn hình quản lý người dùng trong khung Admin của Cường. 2. Lập bộ kiểm thử toàn nhóm: dữ liệu, thao tác, kết quả mong đợi và người kiểm tra. 3. Nhận chức năng đơn/thiết kế hạn 06/12 để hoàn thiện khu vực khách hàng, lịch sử, thiết kế đã lưu và đơn. API lịch sử xem bàn ngày 07 để Kim Anh gắn ngày 08; dùng API thiết kế ngày 06, đánh giá ngày 07. Không xây trang đơn thứ hai thay phần Quyên.",
-    "technicalHandoff": "Quản lý người dùng gửi Cường. Bộ test gửi cả nhóm. Khu vực khách hàng gửi Huy, dữ liệu được Quyên/Vanh đối chiếu; phản hồi Figma gửi Yến/Quyên.",
-    "deadlineByDeliverable": "Quản lý người dùng: 06/12. API lịch sử, bộ test, khung 4.1.8/4.4: 07/12. Khu khách hàng và Word chức năng: 08/12.",
+    "work": "1. Hoàn thiện quản lý người dùng cho Admin. 2. Xây API lịch sử xem và bộ test dùng chung. 3. Nhận API thiết kế, đơn ngày 06 và đánh giá ngày 07 để hoàn thiện khu vực khách hàng, lịch sử và tiếp tục thao tác sau đăng nhập. Tinh chỉnh code đăng ký/đăng nhập, hồ sơ, địa chỉ, mật khẩu, danh sách thiết kế và lịch sử thuộc tài khoản tại js/account/, js/pages/auth.js, js/pages/account.js. Nhận thêm about.html và css/about.css: chỉnh bố cục, hover liên kết/nút và xuất hiện nội dung nhẹ. Không viết lại trang đơn của Quyên.",
+    "technicalHandoff": "Quản lý người dùng cho Cường; API lịch sử cho Kim Anh; bộ test cho cả nhóm; khu vực tài khoản cho Huy. Trang đơn liên kết phần Quyên, không xây bản xử lý trùng. Bản sửa about.html và bằng chứng cho Kim Anh viết 3.5.5, Quang/Huy kiểm tra: 07/12. Bộ giao diện tài khoản hoàn thiện: 08/12.",
+    "deadlineByDeliverable": "Quản lý người dùng: 06/12. API lịch sử, bộ test và khung Word kiểm thử: 07/12. Khu vực khách hàng và Word chức năng: 08/12. Trang giới thiệu và bằng chứng bàn Kim Anh: 07/12; tinh chỉnh giao diện tài khoản: 08/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/auth.service.js",
         "backend/src/middlewares/auth.middleware.js",
-        "docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md"
+        "docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md",
+        "about.html",
+        "css/about.css",
+        "js/pages/auth.js",
+        "js/pages/account.js",
+        "js/admin/users.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/account.md",
@@ -618,27 +681,45 @@
         "backend/src/services/auth/profile.service.js",
         "backend/src/services/auth/addresses.service.js",
         "backend/src/services/auth/users-management.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bổ sung 4.2, lập khung 4.1.8/4.4 (07/12); viết 3.6.5–3.6.7, bổ sung 3.6.1–3.6.4 (08/12)",
+      "sections": "Bổ sung 4.2, lập khung 4.1.8, 4.4 ngày 07. Viết 3.6.5-3.6.7, bổ sung 3.6.1-3.6.4 ngày 08.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào.",
+      "providedInputs": [
+        "Code và bằng chứng about.html cho Kim Anh viết 3.5.5; bản đầu bàn 07/12."
+      ]
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 3,
     "owner": "Kim Anh",
-    "work": "1. Xây Photobooth: xin quyền camera, chọn khung/bộ lọc, đếm ngược, chụp đủ ảnh, xem lại/chụp lại; có tải ảnh thay thế. 2. Hoàn thiện lọc theo loại, khổ, chất liệu, khoảng giá, chủ đề; xây quản lý sản phẩm trong Admin. 3. Hoàn thiện review đã mua, mua kèm/liên quan, khuyến mãi và nội dung hướng dẫn. API đánh giá, điều kiện đã mua và dữ liệu mua kèm bàn ngày 07 cho Quang/Quyên/Cường dùng ngày 08; UI hoàn thiện ngày 08.",
-    "technicalHandoff": "Photobooth và cách chuyển ảnh gửi Vanh để nối ngày 07. Quản lý sản phẩm gửi Cường. Cửa hàng hoàn chỉnh gửi Huy/Quang; nội dung mua kèm gửi Quyên; ảnh Figma phản hồi gửi Quyên.",
-    "deadlineByDeliverable": "Photobooth và hợp đồng ảnh: 06/12. Lọc, quản lý sản phẩm, API đánh giá/mua kèm: 07/12. Giao diện và Word bản đầu: 08/12.",
+    "work": "1. Hoàn thiện Photobooth: camera, khung, bộ lọc, đếm ngược, xem lại/chụp lại, tải ảnh thay thế và phản hồi tương ứng. 2. Hoàn thiện lọc, quản lý sản phẩm; bàn API đánh giá và mua kèm. 3. Tinh chỉnh index.html/css/home.css; products.html/css/products.css; cả tám trang product-detail*.html/css/product-detail.css và module JS tương ứng. Trang chủ ưu tiên hover CTA, thẻ/ảnh, mở menu, chuyển banner nếu có nhiều banner, xuất hiện section theo cuộn và phản hồi tải dữ liệu; không thêm slider rỗng chỉ để đủ hiệu ứng. Danh sách có phản hồi lọc/sắp xếp, tải/rỗng/lỗi; chi tiết có đổi ảnh, lightbox, lựa chọn active, hover và thông báo thao tác. 4. Duy trì thành phần dùng chung; nhận trang giới thiệu từ Quang, liên hệ/hướng dẫn từ Vũ Huy để đối chiếu và viết Word, không sửa thay code các trang đó.",
+    "technicalHandoff": "Photobooth và dữ liệu ảnh cho Vanh ngày 06; sản phẩm-đánh giá cho Cường, mua kèm cho Quyên ngày 07; cửa hàng cho Huy, Quang ngày 08. Các trang sản phẩm và hợp đồng ảnh Photobooth bàn theo mốc chức năng; trang chủ cùng hiệu ứng/responsive hoàn thiện ngày 08 cho Huy, Quang. HTML Photobooth/Tạo quà chưa có thì Kim Anh tạo theo sitemap, nối js/pages/photobooth.js và js/photobooth/, ghi tên file trong PR trước khi tạo.",
+    "deadlineByDeliverable": "Photobooth: 06/12. Bộ lọc, quản lý sản phẩm, API đánh giá và mua kèm: 07/12. Giao diện hoàn thiện và Word: 08/12. Tinh chỉnh trang chủ, danh sách, tám trang chi tiết và Photobooth: 08/12. Đầu ra trang thông tin nhận ngày 07 để viết Word ngày 08.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/products.service.js",
-        "backend/src/services/reviews.service.js"
+        "backend/src/services/reviews.service.js",
+        "index.html",
+        "products.html",
+        "css/home.css",
+        "css/products.css",
+        "css/product-detail.css",
+        "css/style.css",
+        "js/render-products.js",
+        "js/pages/photobooth.js",
+        "js/admin/products.js",
+        "js/admin/reviews.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/admin.md",
@@ -658,29 +739,39 @@
         "backend/src/services/reviews/read.service.js",
         "backend/src/services/reviews/submission.service.js",
         "backend/src/services/reviews/moderation.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Viết 3.7.1; viết phần còn lại và bổ sung phần đã có trong 3.4–3.5 (08/12)",
+      "sections": "Viết 3.7.1.1-3.7.1.5; viết các mục còn lại và bổ sung các mục đã có trong 3.4-3.5, bao gồm đủ các heading con. Mục 3.5.5 dùng đầu ra about của Quang, 3.5.6-3.5.7 dùng đầu ra liên hệ/hướng dẫn của Vũ Huy bàn ngày 07; Kim Anh vẫn viết chính. Mô tả hiệu ứng chung tại 3.4, hiệu ứng riêng tại mục trang, không tạo mục Word trùng.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 3,
     "owner": "Quyên",
-    "work": "1. Hoàn thiện bản lưu riêng của đơn, combo hai thiết kế, gửi bản sửa, hủy và lịch sử thay đổi; phân biệt trạng thái đơn/thanh toán/giao hàng. 2. Nhận Studio và Photobooth ngày 06 để nối thiết kế thật vào giỏ; tải lại vẫn giữ đúng dữ liệu. 3. Hoàn thiện theo dõi đơn, kết quả thanh toán và email xác nhận.",
-    "technicalHandoff": "Chức năng đơn và sửa thiết kế gửi Cường, Vanh, Vũ Huy, Quang. Luồng thiết kế thật-giỏ-đặt hàng gửi Huy/Vanh. Email và màn hình theo dõi gửi Quang/Cường.",
-    "deadlineByDeliverable": "Đơn, lần chỉnh sửa và điều kiện xử lý:  06/12. Kết nối Studio vào giỏ:  07/12. Theo dõi đơn/email/kết quả thanh toán:  08/12.",
+    "work": "1. Hoàn thiện API đơn, dữ liệu độc lập theo đơn, bản sửa, hủy và lịch sử; kết nối địa chỉ ngày 05. 2. Nhận Studio, Photobooth, VNPay ngày 06 để nối giỏ-checkout. 3. Hoàn thiện combo, gửi bản sửa, kết quả đặt hàng, theo dõi đơn và email. Quyên code cart.html/css/cart.css, js/cart/, js/checkout/, js/order-history/, js/pages/checkout.js và orders.js; trang mới ghi HTML/CSS trong PR. Hiệu ứng gồm hover/focus, nút +/- và xóa có phản hồi, popup xác nhận, trạng thái voucher/đang gửi/lỗi/thành công, tab và trạng thái đơn. Kết quả thanh toán VNPay do Vũ Huy code; Quyên chỉ nối đường dẫn và dữ liệu đơn. Figma/prototype vẫn làm theo phân công hiện có.",
+    "technicalHandoff": "API đơn cho Cường, Vanh, Quang; luồng mua hàng ngày 07 cho Huy, Vanh; phần hoàn thiện ngày 08 cho Huy. Nhận kết quả duyệt, combo và vận chuyển ngày 07 trước khi làm phần phụ thuộc ngày 08. Giao diện giỏ/checkout hoạt động cơ bản ngày 07; trang kết quả đặt hàng, theo dõi và sửa đơn hoàn thiện ngày 08 sau khi nhận đầu ra ngày 07. Bằng chứng gửi Quang, Huy.",
+    "deadlineByDeliverable": "API đơn và bản sửa: 06/12. Kết nối giỏ-checkout và khung Figma: 07/12. Combo, bản sửa phía khách, email, prototype và Word: 08/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/cart.service.js",
         "backend/src/services/orders.service.js",
         "backend/src/services/order-pricing.service.js",
-        "backend/src/services/order-state.service.js"
+        "backend/src/services/order-state.service.js",
+        "cart.html",
+        "css/cart.css",
+        "js/pages/checkout.js",
+        "js/pages/orders.js",
+        "js/admin/orders.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/cart.md",
@@ -706,28 +797,34 @@
         "backend/src/services/orders/state.service.js",
         "backend/src/services/orders/snapshot.service.js",
         "backend/src/services/orders/confirmation-email.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Viết 3.7.4, 3.8.1.5/3.8.2.6/3.8.3–3.8.7 và 3.9.5; bổ sung giỏ/checkout đã viết; bản đầu 3.1.3/3.1.4/3.1.7 (08/12)",
+      "sections": "Viết 3.7.4, 3.8.1.5, 3.8.2.6, 3.8.3-3.8.7, 3.9.5; bổ sung phần giỏ-checkout đã có; viết bản đầu 3.1.3, 3.1.4, 3.1.7.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 3,
     "owner": "Vanh",
-    "work": "1. Nhận tài nguyên Cường giao ngày 05, hoàn thiện Studio dùng ảnh thật: chỉnh ảnh/chữ/sticker/nền/lớp, vùng khóa, lưu/mở và xuất PNG. 2. Nhận Photobooth ngày 06 và QR của Huy để đưa vào Studio. 3. Hoàn thiện combo hai thiết kế; mở bản sửa và xuất đúng lần thiết kế được duyệt. API lưu/đọc/liệt kê bàn ngày 06; combo và cơ chế xuất theo phiên bản bàn ngày 07 để Quyên/Cường dùng ngày 08. Xuất không tự cấp trạng thái duyệt.",
-    "technicalHandoff": "Studio gửi Quyên để nối giỏ từ ngày 07. Luồng sáng tạo có QR gửi Huy/Quyên. File in và cách truy vết thiết kế gửi Cường/Quang.",
-    "deadlineByDeliverable": "Studio lõi và API thiết kế: 06/12. Nối Photobooth/QR, combo, cơ chế xuất và Figma: 07/12. Kiểm tra bản sửa/lỗi và Word bản đầu: 08/12.",
+    "work": "1. Hoàn thiện Studio bằng tài nguyên ngày 05, API lưu-đọc-liệt kê và quản lý phiên bản. 2. Nhận ảnh và QR ngày 06; nối Photobooth, QR, combo hai thiết kế và cơ chế xuất theo phiên bản. 3. Kiểm tra bản sửa với kết quả duyệt ngày 07; hoàn thiện Figma sáng tạo. Vanh tinh chỉnh code Studio tại js/studio/, js/pages/studio.js: active công cụ/lớp, mở/đóng bảng, chọn sticker/nền, phản hồi undo/redo, lưu/xuất có tiến trình và lỗi. Kéo-thả/zoom là thao tác thiết kế thực; không thêm chuyển động làm lệch canvas hay sai file in. HTML/CSS Studio mới ghi đường dẫn trong PR, giữ luồng Tạo quà/chụp hoặc tải ảnh đã thống nhất.",
+    "technicalHandoff": "Thiết kế ngày 06 cho Quyên, Cường, Quang; combo và cơ chế xuất ngày 07 cho Quyên, Cường; Figma ngày 07 cho Quyên, Yến; kết quả ngày 08 cho Huy, Quang. Bộ giao diện/hiệu ứng Studio hoàn thiện ngày 08 cho Huy, Quang; hợp đồng ảnh và xuất vẫn bàn ngày 06-07, không đợi phần trang trí.",
+    "deadlineByDeliverable": "Studio lõi và API thiết kế: 06/12. Photobooth/QR, combo, cơ chế xuất và Figma: 07/12. Kiểm tra bản sửa, xử lý lỗi và Word: 08/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/designs.service.js",
         "backend/src/services/design-export.service.js",
-        "backend/src/services/design-version.service.js"
+        "backend/src/services/design-version.service.js",
+        "js/pages/studio.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/designs.md",
@@ -742,29 +839,32 @@
         "backend/src/services/designs/versions.service.js",
         "backend/src/services/designs/export.service.js",
         "backend/src/services/designs/preview.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bổ sung 3.7.2.1–3.7.2.3/3.7.2.5–3.7.2.6; viết 3.7.2.4/3.7.2.7–3.7.2.8 và bản đầu 3.1.5 (08/12)",
+      "sections": "Bổ sung 3.7.2.1-3.7.2.3, 3.7.2.5-3.7.2.6; viết 3.7.2.4, 3.7.2.7-3.7.2.8 và bản đầu 3.1.5.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 3,
     "owner": "Yến",
-    "work": "1. Kiểm tra ảnh-thiết kế-giỏ-đơn liên kết đúng; hỗ trợ lưu nhiều bước và hoàn tác nếu lỗi. 2. Chuẩn hóa dữ liệu thử cho các trạng thái đơn/payment/thiết kế; thử tạo DB mới và khôi phục. 3. Nhận Figma cập nhật từ Vanh/Quyên, sửa điểm không thống nhất và xác định bản thiết kế chung. Dữ liệu thử theo trạng thái bàn ngày 06 cho bộ test ngày 07. Module ngày 06 dùng cấu trúc ổn định ngày 05; thay đổi SQL bàn ngày 06 chỉ dùng ở phần phụ thuộc từ 07.",
-    "technicalHandoff": "Các thay đổi DB có hướng dẫn gửi Quyên, Vanh, Huy, Cường. Bộ dữ liệu thử gửi Quang, bộ triển khai gửi Huy. Bản Figma chung gửi cả nhóm.",
-    "deadlineByDeliverable": "Dữ liệu thử, thay đổi SQL cho ngày 07, phản hồi Figma: 06/12. Khung Figma tài khoản/Admin: 07/12. SQL/backup/restore, tài liệu và Word bản đầu: 08/12.",
+    "work": "1. Duy trì kết nối mssql, pool, tiện ích file/email và dữ liệu thử thuộc các phần này; gửi script thay đổi cho Huy. Các chủ module tự chuẩn bị dữ liệu thử và kiểm tra quan hệ của mình. 2. Rà Figma, bàn khung tài khoản-Admin và thành phần chung. 3. Kiểm tra sao lưu/khôi phục tài nguyên ngoài DB, quyền file và liên kết với dữ liệu; cập nhật tài liệu API của phần mình.",
+    "technicalHandoff": "Dữ liệu thử file/email và đề nghị thay đổi SQL ngày 06 cho Huy; Figma cho Quyên, Quang; kết quả khôi phục kho tài nguyên, cấu hình và hướng dẫn ngày 08 cho Huy, Quang. Bộ SQL toàn nhóm và khôi phục CSDL do Huy điều phối.",
+    "deadlineByDeliverable": "Dữ liệu thử của phần phụ trách, phản hồi Figma và đề nghị SQL phục vụ ngày 07: 06/12. Khung Figma: 07/12. Khôi phục tài nguyên, tài liệu kỹ thuật và Word: 08/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
         "backend/src/services/uploads.service.js",
         "backend/src/config/database.js",
-        "backend/database/create-tables.sql",
-        "backend/database/seed.sql",
         "backend/src/services/email.service.js"
       ],
       "moduleMaps": [
@@ -778,22 +878,27 @@
         "backend/src/services/uploads/receive.service.js",
         "backend/src/services/uploads/access.service.js",
         "backend/src/services/uploads/validation.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "2.3.4; bản đầu đầy đủ 3.2–3.3 và Figma 3.1.1/3.1.2/3.1.6 (08/12), hoàn thiện 09/12.",
+      "sections": "Viết 2.3.4; hoàn thiện bản đầu 3.2-3.3 và các mục cấp 4 thuộc phần phụ trách, trừ 3.3.6 do Huy tiếp nhận; viết 3.1.1, 3.1.2, 3.1.6. Mục đã có được bổ sung tại chỗ.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 3,
     "owner": "Vũ Huy",
-    "work": "1. Nhận đơn ngày 05 để kết nối VNPay Sandbox; kiểm tra mã đơn, số tiền, chữ ký, kết quả thành công/thất bại/hủy và thông báo lặp. 2. Xây theo dõi giao hàng, ghi nhận thu COD và màn hình Admin liên quan. 3. Kiểm tra thanh toán lại, phản hồi đến muộn, giao thất bại và COD cá nhân hóa.",
-    "technicalHandoff": "VNPay gửi Quyên nối checkout, Cường nối Admin. Màn hình payment/giao hàng gửi Cường. Bộ tình huống và chứng cứ thử gửi Quang/Huy.",
-    "deadlineByDeliverable": "VNPay hoạt động với đơn:  06/12. Giao hàng/thu COD/Admin:  07/12. Các trường hợp lỗi và đối chiếu:  08/12.",
+    "work": "1. Kết nối VNPay với đơn ngày 05; xác thực chữ ký, mã đơn, số tiền và thông báo lặp. 2. Hoàn thiện vận chuyển, thu COD và màn hình Admin liên quan. 3. Kiểm tra thất bại, hủy, phản hồi chậm, gửi lặp và đối chiếu tiền. Vũ Huy code trang kết quả thanh toán tại js/payment-result/, js/pages/payment-result.js; phân biệt đang xác minh/thành công/thất bại/hủy, không dùng animation thay xác nhận backend. Tinh chỉnh contact.html/css/contact.css, bổ sung hướng dẫn, FAQ và chính sách theo nội dung đã chốt; tạo mới help.html, css/help.css và JS xử lý FAQ riêng nếu cần để thể hiện mục 3.5.7; liên kết từ footer, không tự đổi menu chính đã chốt. Có focus/validation form nếu có, hover liên kết, accordion FAQ và phản hồi thao tác; không tự bịa chính sách kinh doanh.",
+    "technicalHandoff": "VNPay cho Quyên ngày 06; vận chuyển và màn hình cho Quyên, Cường ngày 07; kết quả đối chiếu cho Huy, Quang, Quyên, Cường ngày 08. Code liên hệ, hướng dẫn/FAQ/chính sách và bằng chứng bàn Kim Anh viết 3.5.6-3.5.7 ngày 07. Trang kết quả thanh toán và hiệu ứng hoàn thiện ngày 08 cho Quyên, Huy, Quang; giao tiếp VNPay vẫn bàn ngày 06.",
+    "deadlineByDeliverable": "VNPay dùng được: 06/12. Vận chuyển, COD và màn hình Admin: 07/12. Kiểm tra lỗi, đối chiếu và Word: 08/12. Liên hệ, hướng dẫn/FAQ/chính sách và bằng chứng cho Kim Anh: 07/12. Giao diện kết quả thanh toán hoàn thiện: 08/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
@@ -801,7 +906,12 @@
         "backend/src/services/shipping.service.js",
         "backend/src/services/vnpay.service.js",
         "backend/src/services/cod.service.js",
-        "backend/src/services/shipping-quote.service.js"
+        "backend/src/services/shipping-quote.service.js",
+        "contact.html",
+        "css/contact.css",
+        "js/pages/payment-result.js",
+        "js/admin/payments.js",
+        "js/admin/shipping.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/admin.md",
@@ -822,22 +932,40 @@
         "backend/src/services/payments/idempotency.service.js",
         "backend/src/services/shipping/quote.service.js",
         "backend/src/services/shipping/tracking.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "help.html",
+          "purpose": "Hướng dẫn, FAQ và chính sách; tạo ở GĐ3, chưa xác nhận có code."
+        },
+        {
+          "path": "css/help.css",
+          "purpose": "CSS riêng trang hướng dẫn khi xây GĐ3."
+        }
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bản đầu 3.9.1–3.9.3 và 3.9.6",
+      "sections": "Bổ sung 3.9.1.1, 3.9.2-3.9.3; viết 3.9.1.2-3.9.1.5, 3.9.6. Cung cấp mô tả màn hình cho Cường viết phần Admin.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào.",
+      "providedInputs": [
+        "Code/bằng chứng liên hệ, hướng dẫn cho Kim Anh viết 3.5.6–3.5.7; bản đầu bàn 07/12."
+      ]
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 3,
     "owner": "Cường",
-    "work": "1. Ngày 06 hoàn thiện khung xem đơn/thiết kế và vị trí thao tác trên dữ liệu cơ bản. 2. Nhận API đơn và thiết kế ngày 06 để bàn duyệt/yêu cầu sửa/duyệt lại và API Dashboard ngày 07. 3. Ngày 08 ghép quản trị từ API sản phẩm/đánh giá/payment/ship ngày 07, người dùng ngày 06; dùng cơ chế xuất Vanh bàn 07 để tải đúng bản đã duyệt. Gọi service đơn của Quyên, không viết trạng thái đơn thứ hai.",
-    "technicalHandoff": "Duyệt đơn/thiết kế gửi Quyên, Vanh, Quang. Dashboard có bảng đối chiếu gửi Vũ Huy/Quang. Admin hoàn chỉnh gửi Huy; vấn đề thiết kế gửi Yến.",
-    "deadlineByDeliverable": "Khung thao tác: 06/12. Duyệt/sửa/duyệt lại và API Dashboard: 07/12. Ghép Admin, tải file, đối chiếu và Word bản đầu: 08/12.",
+    "work": "1. Hoàn thiện khung xem đơn-thiết kế và vị trí thao tác. 2. Nhận API đơn và thiết kế ngày 06 để thực hiện duyệt, yêu cầu sửa, duyệt lại; bàn API Dashboard. 3. Nhận màn hình chuyên môn, cơ chế xuất ngày 07 để ghép Admin, tải đúng file và đối chiếu Dashboard. Tinh chỉnh js/admin/shell.js, dashboard.js, approval.js, assets.js, vouchers.js, print.js: sidebar/menu active, hover dòng bảng/nút, modal xác nhận, trạng thái tải/rỗng/lỗi và phản hồi duyệt/xuất. Kim Anh tự làm giao diện Admin sản phẩm/đánh giá; Quang làm người dùng; Quyên làm đơn; Vũ Huy làm payment/shipping trong các file js/admin/ tương ứng. Cường ghép khung và kiểm tra nhất quán, không lập trình lại nghiệp vụ của các bên.",
+    "technicalHandoff": "Duyệt mẫu ngày 07 cho Quyên, Vanh; API Dashboard cho Vũ Huy đối chiếu ngày 08; khu Admin, kiểm tra file và số liệu ngày 08 cho Huy, Quang. Chủ màn hình bàn giao giao diện cơ bản cùng đầu ra chuyên môn ngày 07 để Cường ghép ngày 08; lỗi/hiệu ứng không chặn API độc lập. Bộ Admin hoàn thiện gửi Huy, Quang ngày 08.",
+    "deadlineByDeliverable": "Khung thao tác: 06/12. Duyệt-sửa-duyệt lại và API Dashboard: 07/12. Ghép Admin, tải file, đối chiếu và Word: 08/12.",
     "github": {
       "classification": "GitHub",
       "locations": [
@@ -845,7 +973,13 @@
         "backend/src/services/assets.service.js",
         "backend/src/services/admin.service.js",
         "backend/src/services/voucher-rules.service.js",
-        "backend/src/services/dashboard.service.js"
+        "backend/src/services/dashboard.service.js",
+        "js/admin/shell.js",
+        "js/admin/dashboard.js",
+        "js/admin/approval.js",
+        "js/admin/assets.js",
+        "js/admin/vouchers.js",
+        "js/admin/print.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/admin.md",
@@ -866,566 +1000,27 @@
         "backend/src/services/admin/order-list.service.js",
         "backend/src/services/admin/design-approval.service.js",
         "backend/src/services/admin/print-access.service.js"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bổ sung 3.9.4/3.10.1/3.10.4/3.10.6; viết 3.10.2/3.10.3/3.10.5/3.10.7–3.10.8 (08/12)",
+      "sections": "Viết 3.10.2, 3.10.3, 3.10.5, 3.10.7-3.10.8, đủ heading con; bổ sung 3.10.1, 3.10.4, 3.10.6 và 3.9.4.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 4,
     "owner": "Huy",
-    "work": "1. Nhận mã các module hạn 08/12, cùng chủ phần việc xử lý xung đột và triển khai bản chung. 2. Kiểm tra website mở được, đăng nhập, đọc dữ liệu và tạo đơn cơ bản. 3. Theo dõi lỗi tích hợp; hoàn thiện README, cách chạy và cách triển khai. Bản chung triển khai trên Vercel; ghi commit ứng dụng, phiên bản SQL áp dụng riêng và kho file. Chỉ nhận module ngày 08 để phát hành ngày 09.",
-    "technicalHandoff": "Bản tích hợp có địa chỉ, mã phiên bản và DB tương ứng gửi cả nhóm để kiểm tra ngày 10. Hướng dẫn và danh sách lỗi gửi Quang/chủ module.",
-    "deadlineByDeliverable": "Bản tích hợp trực tuyến:  09/12. Hướng dẫn và nội dung kỹ thuật:  10/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/memories.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "docs/trien-khai/phien-ban.md"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/memories.md",
-        "docs/architecture/modules/memory.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Hoàn thiện 3.7.3, 3.11; ghi 4.1.5/4.3.5",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 4,
-    "owner": "Quang",
-    "work": "1. Chuẩn bị tài khoản/dữ liệu/test cho bản tích hợp. 2. Ngày 10 chạy các luồng tài khoản, mua hàng, thiết kế, thanh toán và Admin; thử truy cập dữ liệu người khác. 3. Ghi lỗi rõ bước tái hiện, mức ảnh hưởng và người sửa; báo ngay lỗi chặn.",
-    "technicalHandoff": "Bộ điều kiện kiểm tra gửi cả nhóm. Bảng kết quả/lỗi gửi Huy và từng người xử lý, để sửa từ ngày 11.",
-    "deadlineByDeliverable": "Nội dung tài khoản/kế hoạch test:  09/12. Kết quả vòng kiểm thử tích hợp:  10/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/auth.service.js",
-        "backend/src/middlewares/auth.middleware.js",
-        "docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/account.md",
-        "docs/architecture/modules/admin.md",
-        "docs/architecture/modules/auth.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Hoàn thiện 3.6/4.2; ghi quyền, lỗi và kiểm thử tích hợp",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Kết quả người khác bàn cuối 10/12 được tổng hợp từ 11/12; ngày 10 chỉ ghi phần đã tự kiểm tra."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 4,
-    "owner": "Kim Anh",
-    "work": "1. Rà mã cửa hàng/Photobooth và đối chiếu cả 8 sản phẩm. 2. Trên bản chung, kiểm tra tìm/lọc/sắp xếp, giá, ảnh, lựa chọn, review, camera và chuyển ảnh. 3. Sửa lỗi thuộc phần mình, gửi thay đổi đầu ra ảnh cho Vanh nếu có.",
-    "technicalHandoff": "Bảng kiểm tra sản phẩm, Photobooth và mã sửa gửi Huy/Quang. Phản hồi giao diện gửi Quyên/Yến; thay đổi ảnh gửi Vanh.",
-    "deadlineByDeliverable": "Mô tả chức năng và rà dữ liệu:  09/12. Kiểm tra bản chung và bản sửa:  10/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/products.service.js",
-        "backend/src/services/reviews.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/admin.md",
-        "docs/architecture/modules/photobooth.md",
-        "docs/architecture/modules/product-detail.md",
-        "docs/architecture/modules/products.md",
-        "docs/architecture/modules/reviews.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Hoàn thiện 3.4–3.5, 3.7.1; ghi 4.3.1–4.3.2",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 4,
-    "owner": "Quyên",
-    "work": "1. Đối chiếu Figma với các màn hình mua sắm đã làm. 2. Chạy Studio-giỏ-đặt đơn-thanh toán-duyệt/sửa-theo dõi. 3. Thử thay giá, thêm trùng, hết phiên, sửa giỏ sau đặt và combo; sửa lỗi đơn/UI.",
-    "technicalHandoff": "Kịch bản và kết quả dữ liệu gửi Quang/Huy; lỗi giao tiếp gửi Vanh, Vũ Huy, Cường. Hình đối chiếu Figma gửi Yến.",
-    "deadlineByDeliverable": "Nội dung mô tả và đối chiếu thiết kế:  09/12. Kiểm tra toàn luồng và bản sửa:  10/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/cart.service.js",
-        "backend/src/services/orders.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "backend/src/services/order-pricing.service.js",
-        "backend/src/services/order-state.service.js"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/cart.md",
-        "docs/architecture/modules/cart-ui.md",
-        "docs/architecture/modules/checkout.md",
-        "docs/architecture/modules/order-history.md",
-        "docs/architecture/modules/orders.md",
-        "docs/architecture/modules/product-detail.md",
-        "docs/architecture/modules/shared.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Hoàn thiện 3.7.4/3.8/3.9.5; ghi 4.3.6 và phần Figma được giao",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 4,
-    "owner": "Vanh",
-    "work": "1. Đối chiếu Figma sáng tạo với Studio/Photobooth/QR thực tế. 2. Trên bản chung thử lưu-mở, font tiếng Việt, ảnh/lớp, hai thiết kế combo và file in. 3. Kiểm tra QR không bị che/mờ và đúng trang; sửa lỗi thuộc Studio.",
-    "technicalHandoff": "Hình thiết kế-triển khai, PNG mẫu và kết quả gửi Yến, Quang, Huy; xác nhận phiên bản/file gửi Quyên/Cường.",
-    "deadlineByDeliverable": "Nội dung và đối chiếu Figma sáng tạo:  09/12. Kiểm tra bản chung, file mẫu và bản sửa:  10/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/designs.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "backend/src/services/design-export.service.js",
-        "backend/src/services/design-version.service.js"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/designs.md",
-        "docs/architecture/modules/studio.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Hoàn thiện 3.7.2/3.1.5; ghi 4.3.4",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Kết quả người khác bàn cuối 10/12 được tổng hợp từ 11/12; ngày 10 chỉ ghi phần đã tự kiểm tra."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 4,
-    "owner": "Yến",
-    "work": "1. Rà kiểm tra đầu vào, truy vấn DB, quyền file, cấu hình và giới hạn xử lý ảnh trên phần đã có. 2. Xác định bản Figma được đối chiếu với website. 3. Kiểm tra DB/file trên bản chung; hỗ trợ sửa lỗi dữ liệu và cập nhật hướng dẫn.",
-    "technicalHandoff": "Bảng rủi ro-biện pháp-vị trí mã gửi Quang; bản sửa/nâng cấp DB gửi Huy và chủ module; Figma thống nhất gửi cả nhóm.",
-    "deadlineByDeliverable": "Rà bảo mật/nền tảng và nội dung mô tả:  09/12. Kết quả kiểm tra bản chung và hướng dẫn cập nhật:  10/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/uploads.service.js",
-        "backend/src/config/database.js",
-        "backend/database/create-tables.sql",
-        "backend/database/seed.sql",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "backend/src/services/email.service.js"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/uploads.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Hoàn thiện 3.2–3.3; bảo mật 4.1.3/4.1.4/4.1.7; phần Figma được giao",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 4,
-    "owner": "Vũ Huy",
-    "work": "1. Rà cấu hình và các tình huống thanh toán/vận chuyển. 2. Trên bản chung, đối chiếu giá tại server, số tiền gửi VNPay, đơn, thu COD và số liệu Admin. 3. Thử thành công/thất bại/hủy/lặp/sai dữ liệu và sửa lỗi.",
-    "technicalHandoff": "Chứng cứ sandbox/COD, bảng đối chiếu và mã sửa gửi Quang/Huy; chênh lệch gửi Quyên/Cường.",
-    "deadlineByDeliverable": "Mô tả thanh toán/vận chuyển:  09/12. Kiểm tra bản chung và bản sửa:  10/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/payments.service.js",
-        "backend/src/services/shipping.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "backend/src/services/vnpay.service.js",
-        "backend/src/services/cod.service.js",
-        "backend/src/services/shipping-quote.service.js"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/admin.md",
-        "docs/architecture/modules/payment-result.md",
-        "docs/architecture/modules/payments.md",
-        "docs/architecture/modules/shipping.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Hoàn thiện 3.9.1–3.9.3/3.9.6; ghi 4.1.6/4.3.7–4.3.8",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Kết quả người khác bàn cuối 10/12 được tổng hợp từ 11/12; ngày 10 chỉ ghi phần đã tự kiểm tra."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 4,
-    "owner": "Cường",
-    "work": "1. Rà hướng dẫn Admin và các màn hình đã ghép. 2. Trên bản chung thử voucher hết hạn/sai điều kiện/vượt lượt; duyệt/sửa/in; quản lý dữ liệu và Dashboard. 3. Đối chiếu số liệu với đơn và sửa lỗi.",
-    "technicalHandoff": "Kết quả Admin/voucher và bảng số liệu gửi Quang/Huy; vấn đề tiền/trạng thái gửi Quyên/Vũ Huy; lệch thiết kế gửi Yến.",
-    "deadlineByDeliverable": "Mô tả và hướng dẫn bản đầu:  09/12. Kiểm tra bản chung và bản sửa:  10/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/vouchers.service.js",
-        "backend/src/services/assets.service.js",
-        "backend/src/services/admin.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "backend/src/services/voucher-rules.service.js",
-        "backend/src/services/dashboard.service.js"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/admin.md",
-        "docs/architecture/modules/assets.md",
-        "docs/architecture/modules/vouchers.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Hoàn thiện 3.9.4/3.10; ghi 4.3.9",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 5,
-    "owner": "Huy",
-    "work": "1. Ghép các bản sửa đủ điều kiện hạn ngày 10 và đưa bản kiểm tra ngày 11 lên môi trường thử. 2. Sửa QR/tích hợp thuộc mình. 3. Ngày 12 nhận các patch hạn 11, sao lưu, phát hành bản ứng viên và kiểm tra khởi động/truy cập. Ngày 12 kiểm tra patch ngày 11 hoặc bản triển khai ghi rõ phiên bản; bản ứng viên Huy bàn cuối ngày 12 được nghiệm thu ngày 13, không mặc định đã test toàn bộ bản đó ngày 12.",
-    "technicalHandoff": "Bản kiểm tra ngày 11 gửi cả nhóm. Bản ứng viên ngày 12 có địa chỉ, phiên bản, dữ liệu và cách khôi phục gửi cả 8 người để nghiệm thu ngày 13.",
-    "deadlineByDeliverable": "Bản kiểm tra:  11/12. Bản ứng viên cuối:  12/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/memories.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "docs/trien-khai/phien-ban.md"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/memories.md",
-        "docs/architecture/modules/memory.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Cập nhật QR/triển khai và bằng chứng sửa",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 5,
-    "owner": "Quang",
-    "work": "1. Sửa lỗi tài khoản/quyền và kiểm tra lại các ca trọng yếu. 2. Tiếp tục theo dõi lỗi các module, không tự sửa thay người sở hữu. 3. Ngày 12 nhận kết quả sửa hạn 11, kiểm tra lại trên bản kiểm tra có thể sử dụng và ghi đúng phiên bản. Ngày 12 kiểm tra patch ngày 11 hoặc bản triển khai ghi rõ phiên bản; bản ứng viên Huy bàn cuối ngày 12 được nghiệm thu ngày 13, không mặc định đã test toàn bộ bản đó ngày 12.",
-    "technicalHandoff": "Mã sửa tài khoản gửi Huy; bảng lỗi còn mở gửi chủ module. Ma trận yêu cầu-test-bằng chứng gửi Huy/cả nhóm.",
-    "deadlineByDeliverable": "Mã sửa và kiểm tra tài khoản:  11/12. Bảng kiểm tra lại và độ phủ:  12/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/auth.service.js",
-        "backend/src/middlewares/auth.middleware.js",
-        "docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/account.md",
-        "docs/architecture/modules/admin.md",
-        "docs/architecture/modules/auth.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Cập nhật test tài khoản, lỗi/retest và độ phủ yêu cầu",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 5,
-    "owner": "Kim Anh",
-    "work": "1. Sửa lỗi cửa hàng/Photobooth từ ngày 10. 2. Kiểm tra lại ảnh, giá, khổ, phụ kiện, QR sản phẩm, Scrapbook và combo. 3. Kiểm tra nội dung hướng dẫn phù hợp cách website thực hiện. Ngày 12 kiểm tra patch ngày 11 hoặc bản triển khai ghi rõ phiên bản; bản ứng viên Huy bàn cuối ngày 12 được nghiệm thu ngày 13, không mặc định đã test toàn bộ bản đó ngày 12.",
-    "technicalHandoff": "Mã sửa gửi Huy, kết quả gửi Quang; thay đổi đầu ra ảnh gửi Vanh. Danh sách tài nguyên/nội dung cuối gửi Quyên/Huy.",
-    "deadlineByDeliverable": "Mã sửa:  11/12. Rà nội dung, ảnh và minh chứng:  12/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/products.service.js",
-        "backend/src/services/reviews.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/admin.md",
-        "docs/architecture/modules/photobooth.md",
-        "docs/architecture/modules/product-detail.md",
-        "docs/architecture/modules/products.md",
-        "docs/architecture/modules/reviews.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Cập nhật test sản phẩm/camera/tài nguyên",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 5,
-    "owner": "Quyên",
-    "work": "1. Sửa lỗi giỏ, đặt hàng, bản thiết kế trong đơn, email và giao diện. 2. Thử lại khi thay đổi giá/thiết kế, đặt lặp và mất phiên. 3. Ngày 12 kiểm tra giao diện 1366/768/390, bàn phím, thông báo và những tương tác UX đã chọn. Ngày 12 kiểm tra patch ngày 11 hoặc bản triển khai ghi rõ phiên bản; bản ứng viên Huy bàn cuối ngày 12 được nghiệm thu ngày 13, không mặc định đã test toàn bộ bản đó ngày 12.",
-    "technicalHandoff": "Mã sửa gửi Huy; ảnh hưởng dữ liệu gửi Vanh/Cường/Vũ Huy. Kết quả UI và ảnh gửi Quang/Yến.",
-    "deadlineByDeliverable": "Mã sửa giỏ/đơn/email:  11/12. Kiểm tra UI/UX và minh chứng:  12/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/cart.service.js",
-        "backend/src/services/orders.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "backend/src/services/order-pricing.service.js",
-        "backend/src/services/order-state.service.js"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/cart.md",
-        "docs/architecture/modules/cart-ui.md",
-        "docs/architecture/modules/checkout.md",
-        "docs/architecture/modules/order-history.md",
-        "docs/architecture/modules/orders.md",
-        "docs/architecture/modules/product-detail.md",
-        "docs/architecture/modules/shared.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Cập nhật test giỏ/đơn; 4.5.2–4.5.3",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 5,
-    "owner": "Vanh",
-    "work": "1. Sửa lỗi Studio, lưu/mở, combo, font và PNG. 2. Nếu sửa nội dung thiết kế đã duyệt thì phải tạo lần sửa và duyệt lại đúng quy trình. 3. Ngày 12 kiểm tra xuất từng khổ và quét QR trên điện thoại; đối chiếu Figma sáng tạo. Ngày 12 kiểm tra patch ngày 11 hoặc bản triển khai ghi rõ phiên bản; bản ứng viên Huy bàn cuối ngày 12 được nghiệm thu ngày 13, không mặc định đã test toàn bộ bản đó ngày 12.",
-    "technicalHandoff": "Mã sửa/file trước-sau gửi Huy/Quang; file in chuẩn gửi Cường; thay đổi dữ liệu gửi Quyên; Figma gửi Yến.",
-    "deadlineByDeliverable": "Mã sửa:  11/12. File mẫu, kết quả kiểm tra và Figma cập nhật:  12/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/designs.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "backend/src/services/design-export.service.js",
-        "backend/src/services/design-version.service.js"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/designs.md",
-        "docs/architecture/modules/studio.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Cập nhật 4.3.4/4.5.4 và PNG/QR thử",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 5,
-    "owner": "Yến",
-    "work": "1. Sửa lỗi DB, quyền ảnh, cấu hình và giới hạn file. 2. Kiểm tra thay đổi không phá đơn/thiết kế cũ. 3. Ngày 12 thử tạo lại DB, khôi phục, giữ dữ liệu và rà tính thống nhất Figma. Ngày 12 kiểm tra patch ngày 11 hoặc bản triển khai ghi rõ phiên bản; bản ứng viên Huy bàn cuối ngày 12 được nghiệm thu ngày 13, không mặc định đã test toàn bộ bản đó ngày 12.",
-    "technicalHandoff": "Mã sửa và chương trình cập nhật gửi Huy/chủ module; kết quả nền tảng gửi Quang; hướng dẫn khôi phục gửi Huy/Cường; Figma gửi cả nhóm.",
-    "deadlineByDeliverable": "Mã sửa nền tảng:  11/12. Kiểm tra khôi phục/cấu hình và Figma:  12/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/uploads.service.js",
-        "backend/src/config/database.js",
-        "backend/database/create-tables.sql",
-        "backend/database/seed.sql",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "backend/src/services/email.service.js"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/uploads.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Cập nhật 4.5.1/4.5.6–4.5.7 và biện pháp bảo mật",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 5,
-    "owner": "Vũ Huy",
-    "work": "1. Sửa lỗi payment/ship; thử lại chữ ký, số tiền, thông báo lặp và COD. 2. Ngày 12 nhận sửa đổi đơn/voucher hạn 11 để đối chiếu tổng tiền, phí, giảm, payment và thu COD. 3. Chuẩn bị kịch bản demo thanh toán. Ngày 12 kiểm tra patch ngày 11 hoặc bản triển khai ghi rõ phiên bản; bản ứng viên Huy bàn cuối ngày 12 được nghiệm thu ngày 13, không mặc định đã test toàn bộ bản đó ngày 12.",
-    "technicalHandoff": "Mã sửa gửi Huy; giao dịch/test gửi Quang. Bảng đối chiếu gửi Quyên/Cường, kịch bản gửi cả nhóm.",
-    "deadlineByDeliverable": "Mã sửa thanh toán/vận chuyển:  11/12. Đối chiếu tiền và kịch bản:  12/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/payments.service.js",
-        "backend/src/services/shipping.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "backend/src/services/vnpay.service.js",
-        "backend/src/services/cod.service.js",
-        "backend/src/services/shipping-quote.service.js"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/admin.md",
-        "docs/architecture/modules/payment-result.md",
-        "docs/architecture/modules/payments.md",
-        "docs/architecture/modules/shipping.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Cập nhật 4.3.7–4.3.8 và bảng đối soát",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 5,
-    "owner": "Cường",
-    "work": "1. Sửa lỗi voucher/Admin/Dashboard, kiểm tra đúng lượt và file được duyệt. 2. Ngày 12 nhận sửa đổi đơn/payment để đối chiếu lại thống kê. 3. Hoàn thiện hướng dẫn khách/Admin trên bản kiểm tra; phản hồi Figma Admin cho Yến. Ngày 12 kiểm tra patch ngày 11 hoặc bản triển khai ghi rõ phiên bản; bản ứng viên Huy bàn cuối ngày 12 được nghiệm thu ngày 13, không mặc định đã test toàn bộ bản đó ngày 12.",
-    "technicalHandoff": "Mã sửa gửi Huy; test gửi Quang. Bảng số liệu và hướng dẫn gửi cả nhóm, lỗi giao tiếp gửi Quyên/Vũ Huy.",
-    "deadlineByDeliverable": "Mã sửa voucher/Admin:  11/12. Đối chiếu số liệu và hướng dẫn:  12/12.",
-    "github": {
-      "classification": "Cả hai",
-      "locations": [
-        "backend/src/services/vouchers.service.js",
-        "backend/src/services/assets.service.js",
-        "backend/src/services/admin.service.js",
-        "docs/kiem-thu/ket-qua.csv",
-        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "backend/src/services/voucher-rules.service.js",
-        "backend/src/services/dashboard.service.js"
-      ],
-      "moduleMaps": [
-        "docs/architecture/modules/admin.md",
-        "docs/architecture/modules/assets.md",
-        "docs/architecture/modules/vouchers.md"
-      ],
-      "fileResponsibilityIndexes": [
-        "docs/architecture/backend-files.json",
-        "docs/architecture/frontend-files.json"
-      ]
-    },
-    "report": {
-      "classification": "Báo cáo",
-      "sections": "Cập nhật 4.3.9 và hướng dẫn Admin",
-      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ."
-    },
-    "status": "planned_not_confirmed"
-  },
-  {
-    "stage": 6,
-    "owner": "Huy",
-    "work": "Kiểm tra địa chỉ truy cập, QR, cấu hình, README, dữ liệu demo và khả năng khôi phục. Theo dõi website trong ngày. Nếu có lỗi chặn, điều phối đúng chủ module sửa, có người review và Quang kiểm tra lại trước khi chốt bản mới.",
-    "technicalHandoff": "Phiếu kiểm tra triển khai/QR, phiên bản cuối và tình trạng sự cố gửi cả nhóm. Nhận phiếu riêng của từng thành viên để xác định mức hoàn thành thực tế.",
-    "deadlineByDeliverable": "Kiểm tra triển khai, xử lý sự cố và bàn giao phiên bản:  13/12.",
+    "work": "1. Tích hợp mã, cấu hình Vercel, áp dụng SQL tương ứng và triển khai bản chung. 2. Kiểm tra truy cập, cấu hình, QR và luồng cơ bản. 3. Hoàn thiện hướng dẫn chạy, triển khai, lưu trữ và khôi phục; điều phối lỗi tích hợp. Chủ module bàn script và kết quả chạy từ ngày 08; Huy kiểm soát cấu trúc, thứ tự áp dụng và đối chiếu phiên bản CSDL với bản mã triển khai.",
+    "technicalHandoff": "URL Production, phiên bản và dữ liệu tương ứng cho cả nhóm ngày 09; hướng dẫn, kết quả QR và lỗi cho Quang, chủ module ngày 10. Bản ngày 09 phải gồm các trang và hiệu ứng đã nhận ngày 08; ghi rõ file/PR còn thiếu, không xác nhận giao diện hoàn thiện chỉ vì API chạy.",
+    "deadlineByDeliverable": "Bản tích hợp trên Vercel: 09/12. Hướng dẫn, kiểm tra và Word: 10/12.",
     "github": {
       "classification": "Cả hai",
       "locations": [
@@ -1433,7 +1028,7 @@
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/trien-khai/phien-ban.md",
-        "docs/kiem-thu/nghiem-thu/huy-qr-trien-khai.md"
+        "backend/database/migrations/README.md"
       ],
       "moduleMaps": [
         "docs/architecture/modules/memories.md",
@@ -1442,22 +1037,27 @@
       "fileResponsibilityIndexes": [
         "docs/architecture/backend-files.json",
         "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bằng chứng 3.11/4.3.5; viết 5.1 sau nhận đủ nghiệm thu",
+      "sections": "Hoàn thiện 3.7.3, 3.11.1-3.11.7; viết 4.1.5, 4.3.5 theo phần đã thực hiện và kiểm tra. Hoàn thiện 3.3.6 từ bộ SQL và kết quả triển khai thực tế ngày 09; tiếp nhận nội dung đã có, không tạo bản viết trùng.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Phiếu riêng hạn 13/12; phần tổng hợp phụ thuộc phiếu người khác hoàn thiện sau khi nhận đủ, không đặt hạn trước đầu vào."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
-    "stage": 6,
+    "stage": 4,
     "owner": "Quang",
-    "work": "Kiểm thử độc lập trên website: đăng ký/đăng nhập, hết phiên, quyền truy cập, các luồng chính và lỗi đã sửa. Thử bằng máy/thiết bị khác; ghi rõ ca chưa kiểm tra được.",
-    "technicalHandoff": "Phiếu nghiệm thu chung thuộc phần Quang; danh sách lỗi và bằng chứng gửi Huy/cả nhóm. Lỗi chặn báo ngay khi phát hiện.",
-    "deadlineByDeliverable": "Kiểm thử chấp nhận và phiếu kết quả:  13/12.",
+    "work": "1. Chuẩn bị tài khoản, điều kiện và bộ test cho bản chung. 2. Kiểm thử tài khoản, quyền dữ liệu và các luồng tích hợp. 3. Ghi bước tái hiện, mức ảnh hưởng, người sửa và phần chưa kiểm tra được. Rà toàn bộ trang Customer/Admin: hover/focus, menu, gallery, accordion/modal, nút đang gửi, tải/rỗng/lỗi/thành công; thử 1366/768/390 px, bàn phím, cảm ứng và giảm chuyển động. Đối chiếu với danh sách trang, không chỉ kiểm tra trang chủ. Quang tự kiểm tra và sửa about.html thuộc phần mới nhận; các kết quả trang thông tin gửi Kim Anh để cập nhật 3.5.5.",
+    "technicalHandoff": "Điều kiện kiểm tra cho cả nhóm; kết quả và bảng lỗi ngày 10 cho Huy, các chủ module để sửa ngày 11.",
+    "deadlineByDeliverable": "Nội dung tài khoản và điều kiện kiểm thử: 09/12. Kết quả kiểm tra, lỗi và Word tương ứng: 10/12.",
     "github": {
       "classification": "Cả hai",
       "locations": [
@@ -1466,7 +1066,11 @@
         "docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md",
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "docs/kiem-thu/nghiem-thu/quang-tai-khoan-phan-quyen.md"
+        "about.html",
+        "css/about.css",
+        "js/pages/auth.js",
+        "js/pages/account.js",
+        "js/admin/users.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/account.md",
@@ -1476,22 +1080,30 @@
       "fileResponsibilityIndexes": [
         "docs/architecture/backend-files.json",
         "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bằng chứng quyền/tích hợp; tổng hợp 4.1.8/4.4/4.6 và 5.2 sau đầu vào cuối",
+      "sections": "Hoàn thiện 3.6 ngày 09. Viết 4.1.1-4.1.2, 4.3.3, cập nhật 4.2 ngày 10. Kết quả các thành viên bàn ngày 10 được tổng hợp vào 4.4, 4.6 từ ngày 11.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Phiếu riêng hạn 13/12; phần tổng hợp phụ thuộc phiếu người khác hoàn thiện sau khi nhận đủ, không đặt hạn trước đầu vào."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào.",
+      "providedInputs": [
+        "Code và bằng chứng about.html cho Kim Anh viết 3.5.5; bản đầu bàn 07/12."
+      ]
     },
     "status": "planned_not_confirmed"
   },
   {
-    "stage": 6,
+    "stage": 4,
     "owner": "Kim Anh",
-    "work": "Kiểm tra toàn bộ 8 sản phẩm, ảnh, lựa chọn, lọc/sắp xếp, giá/khuyến mãi, review và liên kết. Thử Photobooth, từ chối camera và tải ảnh thay thế; chuyển ảnh sang Studio.",
-    "technicalHandoff": "Phiếu nghiệm thu cửa hàng/Photobooth, ảnh và lỗi gửi Quang/Huy; lỗi chuyển ảnh gửi Vanh, lỗi giao diện gửi Quyên.",
-    "deadlineByDeliverable": "Kiểm tra cửa hàng/Photobooth và bàn giao kết quả:  13/12.",
+    "work": "1. Rà mã, dữ liệu cửa hàng và Photobooth. 2. Trên bản chung kiểm tra trang công khai, sản phẩm, lọc, giá, đánh giá, camera và chuyển ảnh. 3. Ghi lỗi và gửi phản hồi cho đúng phần phụ trách.",
+    "technicalHandoff": "Kết quả cửa hàng cho Huy, Quang; bằng chứng camera cho Vanh; hình đối chiếu Figma cho Yến, Quyên.",
+    "deadlineByDeliverable": "Mô tả chức năng và rà dữ liệu: 09/12. Kiểm tra bản chung, bằng chứng và Word kiểm thử: 10/12.",
     "github": {
       "classification": "Cả hai",
       "locations": [
@@ -1499,7 +1111,16 @@
         "backend/src/services/reviews.service.js",
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
-        "docs/kiem-thu/nghiem-thu/kim-anh-san-pham.md"
+        "index.html",
+        "products.html",
+        "css/home.css",
+        "css/products.css",
+        "css/product-detail.css",
+        "css/style.css",
+        "js/render-products.js",
+        "js/pages/photobooth.js",
+        "js/admin/products.js",
+        "js/admin/reviews.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/admin.md",
@@ -1511,22 +1132,748 @@
       "fileResponsibilityIndexes": [
         "docs/architecture/backend-files.json",
         "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bằng chứng 4.3.1–4.3.2/4.5.5 và camera gửi Vanh",
+      "sections": "Hoàn thiện 3.4, 3.5, 3.7.1 ngày 09. Viết bản đầu 4.3.1, 4.3.2.1-4.3.2.3 ngày 10; gửi kết quả Photobooth cho Vanh tổng hợp 4.3.4.1.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Phiếu riêng hạn 13/12; phần tổng hợp phụ thuộc phiếu người khác hoàn thiện sau khi nhận đủ, không đặt hạn trước đầu vào."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 4,
+    "owner": "Quyên",
+    "work": "1. Rà giỏ, đơn, email và Figma mua hàng. 2. Trên bản chung kiểm tra COD/VNPay, combo, bản sửa, hủy, đặt lặp, hết phiên và thay đổi giá. 3. Đối chiếu dữ liệu khách hàng-Admin, ghi lỗi giao tiếp.",
+    "technicalHandoff": "Kết quả giỏ-đơn cho Huy, Quang; bằng chứng email cho Vũ Huy; hình Figma cho Yến; lỗi cho Vanh, Cường, Vũ Huy.",
+    "deadlineByDeliverable": "Mô tả và rà luồng: 09/12. Kết quả bản chung và Word kiểm thử: 10/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/cart.service.js",
+        "backend/src/services/orders.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "backend/src/services/order-pricing.service.js",
+        "backend/src/services/order-state.service.js",
+        "cart.html",
+        "css/cart.css",
+        "js/pages/checkout.js",
+        "js/pages/orders.js",
+        "js/admin/orders.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/cart.md",
+        "docs/architecture/modules/cart-ui.md",
+        "docs/architecture/modules/checkout.md",
+        "docs/architecture/modules/order-history.md",
+        "docs/architecture/modules/orders.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/shared.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Hoàn thiện 3.1.3, 3.1.4, 3.1.7, 3.7.4, 3.8, 3.9.5 ngày 09. Viết bản đầu 4.3.6 ngày 10.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 4,
+    "owner": "Vanh",
+    "work": "1. Rà Studio, phiên bản và quy cách xuất. 2. Kiểm tra công cụ, lưu-mở, font, combo, bản sửa, PNG và kết nối Photobooth trên bản chung. 3. Đối chiếu file xuất với đúng thiết kế được duyệt.",
+    "technicalHandoff": "Kết quả và PNG cho Huy, Quang, Cường; hình Figma cho Yến; thông tin kết nối thiết kế cho Quyên.",
+    "deadlineByDeliverable": "Mô tả Studio và Figma: 09/12. File mẫu, kết quả kiểm tra và Word: 10/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/designs.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "backend/src/services/design-export.service.js",
+        "backend/src/services/design-version.service.js",
+        "js/pages/studio.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/designs.md",
+        "docs/architecture/modules/studio.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Hoàn thiện 3.1.5, 3.7.2 ngày 09. Viết bản đầu 4.3.4.1-4.3.4.4 ngày 10 từ phần đã kiểm tra; nhận thêm kết quả camera cuối ngày 10 để bổ sung ngày 11.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 4,
+    "owner": "Yến",
+    "work": "1. Rà kết nối mssql, cấu hình, kiểm tra đầu vào và quyền file thuộc phần phụ trách. 2. Kiểm tra lưu trữ file trên bản Vercel chung, phối hợp chủ module kiểm tra quyền dữ liệu. 3. Ghi biện pháp bảo mật và lỗi; script sửa phần mình gửi Huy kiểm tra cấu trúc và thứ tự áp dụng. Chủ module tự kiểm tra giao dịch nghiệp vụ của mình.",
+    "technicalHandoff": "Nội dung nền tảng, bảo mật và bằng chứng cho Quang; script phần file/kết nối và hướng dẫn cho Huy; hình và nhận xét Figma cho các bên liên quan. Kết quả cập nhật/khôi phục CSDL nhận từ Huy để mô tả phần kiểm thử liên quan.",
+    "deadlineByDeliverable": "Rà nền tảng và mô tả: 09/12. Kết quả bản chung, bảo mật và Word: 10/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/uploads.service.js",
+        "backend/src/config/database.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "backend/src/services/email.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/uploads.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Hoàn thiện 3.2-3.3 trừ 3.3.6, cùng 3.1.1, 3.1.2, 3.1.6 ngày 09. Viết 4.1.3, 4.1.4, 4.1.7 ngày 10; gửi bằng chứng để Quang tổng hợp 4.1.8. Huy cung cấp bằng chứng CSDL, Yến vẫn là người viết chính các mục kiểm thử này.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 4,
+    "owner": "Vũ Huy",
+    "work": "1. Rà cấu hình và kịch bản thanh toán-vận chuyển. 2. Kiểm tra VNPay/COD, chữ ký, số tiền, phản hồi lặp và đối chiếu đơn-Admin. 3. Ghi lỗi và trường hợp cần đối soát. Kiểm tra contact.html/help.html, accordion FAQ và hướng dẫn/chính sách đã nhận; gửi bằng chứng cho Kim Anh cập nhật 3.5.6-3.5.7.",
+    "technicalHandoff": "Giao dịch thử và bảng đối chiếu cho Quang, Huy, Quyên, Cường; lỗi giao tiếp chuyển đúng chủ module.",
+    "deadlineByDeliverable": "Mô tả thanh toán-vận chuyển: 09/12. Giao dịch, đối chiếu và Word: 10/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/payments.service.js",
+        "backend/src/services/shipping.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "backend/src/services/vnpay.service.js",
+        "backend/src/services/cod.service.js",
+        "backend/src/services/shipping-quote.service.js",
+        "contact.html",
+        "css/contact.css",
+        "js/pages/payment-result.js",
+        "js/admin/payments.js",
+        "js/admin/shipping.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/payment-result.md",
+        "docs/architecture/modules/payments.md",
+        "docs/architecture/modules/shipping.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "help.html",
+          "purpose": "Hướng dẫn, FAQ và chính sách; tạo ở GĐ3, chưa xác nhận có code."
+        },
+        {
+          "path": "css/help.css",
+          "purpose": "CSS riêng trang hướng dẫn khi xây GĐ3."
+        }
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Hoàn thiện 3.9.1-3.9.3, 3.9.6 ngày 09. Viết 4.1.6, 4.3.7 và phần đã tự kiểm tra của 4.3.8 ngày 10; bổ sung voucher/email sau khi nhận bằng chứng ngày 10.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào.",
+      "providedInputs": [
+        "Code/bằng chứng liên hệ, hướng dẫn cho Kim Anh viết 3.5.6–3.5.7; bản đầu bàn 07/12."
+      ]
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 4,
+    "owner": "Cường",
+    "work": "1. Rà Admin và hướng dẫn thao tác. 2. Trên bản chung kiểm tra quản lý dữ liệu, voucher, duyệt-sửa-in và Dashboard. 3. Đối chiếu số liệu với đơn, thanh toán và ghi lỗi.",
+    "technicalHandoff": "Kết quả Admin cho Huy, Quang; ca voucher cho Vũ Huy; ảnh Admin cho Yến; sai lệch trạng thái và tiền cho Quyên, Vũ Huy.",
+    "deadlineByDeliverable": "Mô tả và hướng dẫn Admin: 09/12. Kết quả kiểm tra, đối chiếu và Word: 10/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/vouchers.service.js",
+        "backend/src/services/assets.service.js",
+        "backend/src/services/admin.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "backend/src/services/voucher-rules.service.js",
+        "backend/src/services/dashboard.service.js",
+        "js/admin/shell.js",
+        "js/admin/dashboard.js",
+        "js/admin/approval.js",
+        "js/admin/assets.js",
+        "js/admin/vouchers.js",
+        "js/admin/print.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/assets.md",
+        "docs/architecture/modules/vouchers.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Hoàn thiện 3.9.4, 3.10.1-3.10.8 ngày 09. Viết bản đầu 4.3.9 ngày 10.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 5,
+    "owner": "Huy",
+    "work": "1. Sửa QR, cấu hình và tích hợp thuộc mình; duy trì bản kiểm tra từ đầu ra ngày 10. 2. Nhận patch ngày 11, áp dụng SQL tương ứng và triển khai bản ứng viên trên Vercel ngày 12. 3. Xác định phiên bản cuối, dữ liệu và cách khôi phục. Chủ module tự sửa SQL thuộc chức năng mình và bàn cùng patch ngày 11; Huy đối chiếu schema, thứ tự áp dụng và kiểm tra cập nhật/khôi phục CSDL trước khi phát hành bản ứng viên.",
+    "technicalHandoff": "Patch cho Quang; bản ứng viên có URL, phiên bản và hướng dẫn cho cả nhóm nghiệm thu ngày 13. Bộ SQL đúng phiên bản và bằng chứng cập nhật/khôi phục cho Quang, Yến; kết quả kiểm tra CSDL của bản ứng viên: 12/12.",
+    "deadlineByDeliverable": "Patch của Huy: 11/12. Bản ứng viên và Word cập nhật: 12/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/memories.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "docs/trien-khai/phien-ban.md",
+        "backend/database/migrations/README.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/memories.md",
+        "docs/architecture/modules/memory.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Bổ sung 3.7.3, 3.11, 4.1.5, 4.3.5 theo thay đổi và kết quả đã có. Bổ sung 3.3.6 theo script và kết quả cập nhật CSDL của bản ứng viên.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 5,
+    "owner": "Quang",
+    "work": "1. Sửa lỗi tài khoản-quyền. 2. Tổng hợp kết quả ngày 10 và phân người sửa. 3. Kiểm tra lại patch ngày 11, ghi rõ phiên bản và đối chiếu yêu cầu-test-bằng chứng. Phân lỗi giao diện/animation đúng chủ trang; kiểm tra lại việc dùng CSS/JS chung, không để bản sửa làm hỏng trang khác. Quang chịu trách nhiệm sửa trang giới thiệu; bàn patch ngày 11, kết quả kiểm tra lại ngày 12 cho Huy và Kim Anh.",
+    "technicalHandoff": "Mã sửa cho Huy; bảng lỗi, kiểm tra lại và các ca còn phải nghiệm thu cho cả nhóm.",
+    "deadlineByDeliverable": "Patch và bản tổng hợp đầu: 11/12. Kiểm tra lại, độ phủ và Word cập nhật: 12/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/auth.service.js",
+        "backend/src/middlewares/auth.middleware.js",
+        "docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "about.html",
+        "css/about.css",
+        "js/pages/auth.js",
+        "js/pages/account.js",
+        "js/admin/users.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/account.md",
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/auth.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Ngày 11 viết bản tổng hợp đầu 4.4.1-4.4.8, 4.6.1-4.6.5, bổ sung 4.1.8. Ngày 12 cập nhật 4.2, 4.3.3 và kết quả sửa.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào.",
+      "providedInputs": [
+        "Code và bằng chứng about.html cho Kim Anh viết 3.5.5; bản đầu bàn 07/12."
+      ]
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 5,
+    "owner": "Kim Anh",
+    "work": "1. Sửa lỗi cửa hàng, sản phẩm, đánh giá và Photobooth từ ngày 10. 2. Kiểm tra lại dữ liệu, tài nguyên, nội dung và chuyển ảnh. 3. Bàn kết quả camera theo trình duyệt đã thử.",
+    "technicalHandoff": "Patch cho Huy; kết quả cửa hàng cho Quang; camera cho Vanh; thay đổi liên quan cho Quyên, Yến.",
+    "deadlineByDeliverable": "Patch: 11/12. Kiểm tra lại, bằng chứng và Word: 12/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/products.service.js",
+        "backend/src/services/reviews.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "index.html",
+        "products.html",
+        "css/home.css",
+        "css/products.css",
+        "css/product-detail.css",
+        "css/style.css",
+        "js/render-products.js",
+        "js/pages/photobooth.js",
+        "js/admin/products.js",
+        "js/admin/reviews.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/photobooth.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/products.md",
+        "docs/architecture/modules/reviews.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Bổ sung 4.3.1-4.3.2, viết 4.5.5; cập nhật 3.4, 3.5, 3.7.1 nếu cách thực hiện thay đổi.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 5,
+    "owner": "Quyên",
+    "work": "1. Sửa giỏ, đơn, bản sửa thiết kế, email và giao diện mua hàng. 2. Kiểm tra lại dữ liệu, đặt lặp và hết phiên. 3. Kiểm tra 1366/768/390 px, cảm ứng, bàn phím và thông báo trên phiên bản xác định.",
+    "technicalHandoff": "Patch cho Huy; kết quả giỏ và UI cho Quang; hình cho Yến; kết quả email cho Vũ Huy.",
+    "deadlineByDeliverable": "Patch: 11/12. Kiểm tra UI, bằng chứng và Word: 12/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/cart.service.js",
+        "backend/src/services/orders.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "backend/src/services/order-pricing.service.js",
+        "backend/src/services/order-state.service.js",
+        "cart.html",
+        "css/cart.css",
+        "js/pages/checkout.js",
+        "js/pages/orders.js",
+        "js/admin/orders.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/cart.md",
+        "docs/architecture/modules/cart-ui.md",
+        "docs/architecture/modules/checkout.md",
+        "docs/architecture/modules/order-history.md",
+        "docs/architecture/modules/orders.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/shared.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Bổ sung 4.3.6, viết 4.5.2-4.5.3; cập nhật phần chương 3 phụ trách nếu thay đổi.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 5,
+    "owner": "Vanh",
+    "work": "1. Sửa Studio, lưu-mở, phiên bản, combo và PNG. 2. Kiểm tra đúng bản được duyệt, xuất từng khổ và quét QR. 3. Kiểm tra camera/upload/xuất ảnh theo trình duyệt; cập nhật Figma sáng tạo nếu cần.",
+    "technicalHandoff": "Patch cho Huy; file và kết quả cho Quang, Cường; thông tin thiết kế cho Quyên; Figma cho Yến.",
+    "deadlineByDeliverable": "Patch và bổ sung kết quả đầu vào: 11/12. File mẫu, kiểm tra lại và Word: 12/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/designs.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "backend/src/services/design-export.service.js",
+        "backend/src/services/design-version.service.js",
+        "js/pages/studio.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/designs.md",
+        "docs/architecture/modules/studio.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Ngày 11 nhận kết quả Photobooth ngày 10 để bổ sung 4.3.4. Ngày 12 viết 4.5.4, cập nhật 3.7.2, 3.1.5 nếu thay đổi.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 5,
+    "owner": "Yến",
+    "work": "1. Sửa kết nối, quyền file, tiện ích dùng chung và cấu hình thuộc phần mình; bàn script liên quan cho Huy ngày 11. 2. Kiểm tra giữ và khôi phục tài nguyên ngoài DB, đối chiếu liên kết file; nhận kết quả khôi phục CSDL từ Huy. 3. Tổng hợp hình Figma-website đã nhận ngày 10.",
+    "technicalHandoff": "Patch phần phụ trách, SQL liên quan và hướng dẫn ngày 11 cho Huy; kết quả nền tảng/file cho Quang; bản đối chiếu Figma cho cả nhóm. Không tổng hợp migration của toàn bộ module thay Huy.",
+    "deadlineByDeliverable": "Patch, SQL và hướng dẫn áp dụng: 11/12. Khôi phục, Figma và Word: 12/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/uploads.service.js",
+        "backend/src/config/database.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "backend/src/services/email.service.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/uploads.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Viết 3.1.8, 4.5.1, 4.5.6-4.5.7; bổ sung 4.1.3, 4.1.4, 4.1.7. Kết quả máy khác ngày 13 được bổ sung sau khi nhận.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 5,
+    "owner": "Vũ Huy",
+    "work": "1. Sửa payment-shipping. 2. Nhận ca voucher, email ngày 10 để bổ sung kiểm tra. 3. Đối chiếu lại tiền, phí, giảm giá, thanh toán và thu COD với patch ngày 11. Vũ Huy sửa liên hệ, hướng dẫn/FAQ/chính sách và trang kết quả thanh toán thuộc phần mình; patch ngày 11, kiểm tra lại ngày 12, bằng chứng trang thông tin gửi Kim Anh.",
+    "technicalHandoff": "Patch cho Huy; bằng chứng cho Quang; bảng đối chiếu cho Quyên, Cường; kịch bản demo cho cả nhóm.",
+    "deadlineByDeliverable": "Patch và bổ sung đầu vào kiểm thử: 11/12. Đối chiếu, kịch bản và Word: 12/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/payments.service.js",
+        "backend/src/services/shipping.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "backend/src/services/vnpay.service.js",
+        "backend/src/services/cod.service.js",
+        "backend/src/services/shipping-quote.service.js",
+        "contact.html",
+        "css/contact.css",
+        "js/pages/payment-result.js",
+        "js/admin/payments.js",
+        "js/admin/shipping.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/payment-result.md",
+        "docs/architecture/modules/payments.md",
+        "docs/architecture/modules/shipping.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "help.html",
+          "purpose": "Hướng dẫn, FAQ và chính sách; tạo ở GĐ3, chưa xác nhận có code."
+        },
+        {
+          "path": "css/help.css",
+          "purpose": "CSS riêng trang hướng dẫn khi xây GĐ3."
+        }
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Ngày 11 bổ sung voucher/email trong 4.3.8. Ngày 12 cập nhật 4.1.6, 4.3.7-4.3.8 và mô tả chức năng thay đổi.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào.",
+      "providedInputs": [
+        "Code/bằng chứng liên hệ, hướng dẫn cho Kim Anh viết 3.5.6–3.5.7; bản đầu bàn 07/12."
+      ]
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 5,
+    "owner": "Cường",
+    "work": "1. Sửa voucher, Admin, duyệt mẫu và Dashboard. 2. Nhận patch đơn/payment ngày 11 để đối chiếu lại số liệu. 3. Kiểm tra file đúng bản duyệt và hoàn thiện hướng dẫn Admin.",
+    "technicalHandoff": "Patch cho Huy; kết quả cho Quang; số liệu cho Vũ Huy, Quyên; hướng dẫn và ảnh Admin cho Yến, cả nhóm.",
+    "deadlineByDeliverable": "Patch: 11/12. Đối chiếu, hướng dẫn và Word: 12/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/vouchers.service.js",
+        "backend/src/services/assets.service.js",
+        "backend/src/services/admin.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "backend/src/services/voucher-rules.service.js",
+        "backend/src/services/dashboard.service.js",
+        "js/admin/shell.js",
+        "js/admin/dashboard.js",
+        "js/admin/approval.js",
+        "js/admin/assets.js",
+        "js/admin/vouchers.js",
+        "js/admin/print.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/assets.md",
+        "docs/architecture/modules/vouchers.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Bổ sung 4.3.9, 3.9.4, 3.10 theo bản sửa và kết quả thực tế.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 6,
+    "owner": "Huy",
+    "work": "Kiểm tra URL Vercel, QR, cấu hình, dữ liệu demo và hướng dẫn khôi phục. Theo dõi website; điều phối lỗi chặn và ghi nhận phiên bản sửa cần kiểm tra lại. Xác nhận phiên bản schema, bộ script và khôi phục CSDL; nhận phiếu kiểm tra dữ liệu từ từng chủ module, gửi kết quả CSDL cho Yến.",
+    "technicalHandoff": "Phiếu QR-triển khai, phiên bản cuối và tình trạng sự cố cho Quang, cả nhóm. Phiếu CSDL và kết quả khôi phục cho Yến viết phần kiểm thử, Quang tổng hợp nghiệm thu.",
+    "deadlineByDeliverable": "Phiếu, bằng chứng và phiên bản: 13/12. Tổng hợp 5.1 sau khi nhận đủ đầu vào.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/memories.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "docs/trien-khai/phien-ban.md",
+        "docs/kiem-thu/nghiem-thu/huy-qr-trien-khai.md",
+        "backend/database/migrations/README.md"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/memories.md",
+        "docs/architecture/modules/memory.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Cập nhật 3.3.6, 3.11, 4.1.5, 4.3.5; viết 5.1 sau khi nhận đủ kết quả nghiệm thu.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 6,
+    "owner": "Quang",
+    "work": "Kiểm tra độc lập tài khoản, quyền và các luồng xuyên suốt trên bản Vercel; thử trên máy khác; ghi phần đạt, chưa đạt và chưa kiểm tra được. Nghiệm thu đủ các trang đã phân, hiệu ứng và responsive trên bản cuối; ghi phiên bản, trạng thái thật và bằng chứng. Kiểm tra trang giới thiệu cuối và bàn bằng chứng cho Kim Anh; không chuyển trách nhiệm code về Kim Anh.",
+    "technicalHandoff": "Phiếu kiểm tra, lỗi và kết quả tích hợp cho Huy; kết quả máy khác cho Yến.",
+    "deadlineByDeliverable": "Kiểm tra và bàn bằng chứng: 13/12. Tổng hợp cuối sau khi nhận đủ phiếu.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/auth.service.js",
+        "backend/src/middlewares/auth.middleware.js",
+        "docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "docs/kiem-thu/nghiem-thu/quang-tai-khoan-phan-quyen.md",
+        "about.html",
+        "css/about.css",
+        "js/pages/auth.js",
+        "js/pages/account.js",
+        "js/admin/users.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/account.md",
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/auth.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Cập nhật kết quả tài khoản và môi trường; hoàn thiện 4.1.8, 4.2, 4.4, 4.6, viết 5.2 sau khi nhận đủ phiếu.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào.",
+      "providedInputs": [
+        "Code và bằng chứng about.html cho Kim Anh viết 3.5.5; bản đầu bàn 07/12."
+      ]
+    },
+    "status": "planned_not_confirmed"
+  },
+  {
+    "stage": 6,
+    "owner": "Kim Anh",
+    "work": "Kiểm tra tám sản phẩm, dữ liệu, lựa chọn, lọc, đánh giá, liên kết và Photobooth; thử từ chối camera, tải ảnh thay thế và chuyển ảnh vào Studio.",
+    "technicalHandoff": "Phiếu cửa hàng cho Quang, Huy; bằng chứng Photobooth cho Vanh; lỗi giao tiếp cho chủ module.",
+    "deadlineByDeliverable": "Phiếu, bằng chứng và nội dung kiểm tra của mình: 13/12.",
+    "github": {
+      "classification": "Cả hai",
+      "locations": [
+        "backend/src/services/products.service.js",
+        "backend/src/services/reviews.service.js",
+        "docs/kiem-thu/ket-qua.csv",
+        "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+        "docs/kiem-thu/nghiem-thu/kim-anh-san-pham.md",
+        "index.html",
+        "products.html",
+        "css/home.css",
+        "css/products.css",
+        "css/product-detail.css",
+        "css/style.css",
+        "js/render-products.js",
+        "js/pages/photobooth.js",
+        "js/admin/products.js",
+        "js/admin/reviews.js"
+      ],
+      "moduleMaps": [
+        "docs/architecture/modules/admin.md",
+        "docs/architecture/modules/photobooth.md",
+        "docs/architecture/modules/product-detail.md",
+        "docs/architecture/modules/products.md",
+        "docs/architecture/modules/reviews.md"
+      ],
+      "fileResponsibilityIndexes": [
+        "docs/architecture/backend-files.json",
+        "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ]
+    },
+    "report": {
+      "classification": "Báo cáo",
+      "sections": "Cập nhật 4.3.1-4.3.2, 4.5.5; cung cấp bằng chứng camera để Vanh hoàn thiện 4.3.4.",
+      "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 6,
     "owner": "Quyên",
-    "work": "Chạy giỏ-checkout-COD/VNPay-theo dõi đơn; thử combo, sửa thiết kế, tải lại và email. Kiểm tra màn hình mua sắm trên điện thoại; đối chiếu với Figma chung.",
-    "technicalHandoff": "Phiếu nghiệm thu giỏ/đơn/UI gửi Quang/Huy; lỗi trạng thái/thiết kế/payment chuyển Cường/Vanh/Vũ Huy; kết quả Figma gửi Yến.",
-    "deadlineByDeliverable": "Kiểm tra mua hàng/UI và bàn giao kết quả:  13/12.",
+    "work": "Chạy giỏ-checkout-COD/VNPay-theo dõi đơn; kiểm tra combo, bản sửa, hủy, email, dữ liệu sau tải lại và giao diện mua hàng.",
+    "technicalHandoff": "Phiếu giỏ-đơn-UI cho Quang, Huy; kết quả email cho Vũ Huy; Figma cho Yến.",
+    "deadlineByDeliverable": "Phiếu, bằng chứng và nội dung kiểm tra của mình: 13/12.",
     "github": {
       "classification": "Cả hai",
       "locations": [
@@ -1536,7 +1883,12 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/quyen-gio-hang-don-hang.md",
         "backend/src/services/order-pricing.service.js",
-        "backend/src/services/order-state.service.js"
+        "backend/src/services/order-state.service.js",
+        "cart.html",
+        "css/cart.css",
+        "js/pages/checkout.js",
+        "js/pages/orders.js",
+        "js/admin/orders.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/cart.md",
@@ -1550,22 +1902,27 @@
       "fileResponsibilityIndexes": [
         "docs/architecture/backend-files.json",
         "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bằng chứng 4.3.6/4.5.2–4.5.3 và email gửi Vũ Huy",
+      "sections": "Cập nhật 4.3.6, 4.5.2-4.5.3; gửi bằng chứng để Quang tổng hợp 4.4, không viết thêm bản 4.4 riêng.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Phiếu riêng hạn 13/12; phần tổng hợp phụ thuộc phiếu người khác hoàn thiện sau khi nhận đủ, không đặt hạn trước đầu vào."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 6,
     "owner": "Vanh",
-    "work": "Chạy Photobooth/tải ảnh-Studio-lưu/mở-giỏ; thử chữ tiếng Việt, sticker/lớp, combo và lần sửa thiết kế. Xuất PNG đúng bản được duyệt, quét QR và đối chiếu Figma sáng tạo.",
-    "technicalHandoff": "Phiếu nghiệm thu sáng tạo, PNG/QR mẫu gửi Quang/Huy/Cường; kết quả tích hợp gửi Quyên, Figma gửi Yến.",
-    "deadlineByDeliverable": "Kiểm tra sáng tạo/file in và bàn giao kết quả:  13/12.",
+    "work": "Kiểm tra Studio, lưu-mở, chữ, sticker, lớp, combo và bản sửa; xuất đúng phiên bản được duyệt, kiểm tra QR và tương thích trình duyệt.",
+    "technicalHandoff": "Phiếu sáng tạo, PNG và QR mẫu cho Quang, Huy, Cường; kết quả giao diện cho Yến.",
+    "deadlineByDeliverable": "Phiếu và file mẫu: 13/12. Phần tổng hợp cập nhật sau khi nhận đủ bằng chứng.",
     "github": {
       "classification": "Cả hai",
       "locations": [
@@ -1574,7 +1931,8 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/vanh-thiet-ke-studio.md",
         "backend/src/services/design-export.service.js",
-        "backend/src/services/design-version.service.js"
+        "backend/src/services/design-version.service.js",
+        "js/pages/studio.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/designs.md",
@@ -1583,29 +1941,32 @@
       "fileResponsibilityIndexes": [
         "docs/architecture/backend-files.json",
         "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bằng chứng 4.3.4/4.5.4; đối chiếu Figma sáng tạo",
+      "sections": "Cập nhật 4.3.4, 4.5.4; nhận bằng chứng Photobooth cuối của Kim Anh rồi hoàn thiện phần tổng hợp liên quan.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Phiếu riêng hạn 13/12; phần tổng hợp phụ thuộc phiếu người khác hoàn thiện sau khi nhận đủ, không đặt hạn trước đầu vào."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 6,
     "owner": "Yến",
-    "work": "Kiểm tra DB, quyền file, dữ liệu sau cập nhật và khả năng khôi phục. Rà bản Figma cuối: đủ nhóm màn hình, cùng quy định giao diện, có luồng và không còn bản thiết kế nhầm là bản chính.",
-    "technicalHandoff": "Phiếu nghiệm thu nền tảng, tình trạng sao lưu và liên kết Figma chính thức gửi Huy/Quang/cả nhóm.",
-    "deadlineByDeliverable": "Kiểm tra nền tảng, chốt Figma và bàn giao kết quả:  13/12.",
+    "work": "Kiểm tra kết nối, quyền file, tiện ích chung, tài nguyên sau cập nhật và khôi phục; rà Figma cuối; nhận kết quả chạy máy khác từ Quang và kết quả nghiệm thu CSDL từ Huy.",
+    "technicalHandoff": "Phiếu nền tảng/file, sao lưu tài nguyên và Figma cho Huy, Quang; đối chiếu phiên bản SQL do Huy xác nhận với kho tài nguyên liên quan.",
+    "deadlineByDeliverable": "Phiếu và bằng chứng tự kiểm tra: 13/12. Tổng hợp sau đầu vào độc lập.",
     "github": {
       "classification": "Cả hai",
       "locations": [
         "backend/src/services/uploads.service.js",
         "backend/src/config/database.js",
-        "backend/database/create-tables.sql",
-        "backend/database/seed.sql",
         "docs/kiem-thu/ket-qua.csv",
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/yen-nen-tang-figma.md",
@@ -1617,22 +1978,27 @@
       "fileResponsibilityIndexes": [
         "docs/architecture/backend-files.json",
         "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bằng chứng 4.5.1/4.5.6–4.5.7 và bảo mật",
+      "sections": "Cập nhật 3.1.8, 4.5.1, 4.5.6-4.5.7 và phần bảo mật phụ trách; bổ sung kết quả độc lập sau khi nhận.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Phiếu riêng hạn 13/12; phần tổng hợp phụ thuộc phiếu người khác hoàn thiện sau khi nhận đủ, không đặt hạn trước đầu vào."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 6,
     "owner": "Vũ Huy",
-    "work": "Thực hiện VNPay Sandbox trên bản triển khai; thử các kết quả và thông báo lặp cần kiểm tra lại. Kiểm tra COD cá nhân hóa, phí, giao hàng và ghi nhận thu tiền đúng điều kiện.",
-    "technicalHandoff": "Phiếu nghiệm thu payment/ship, chứng cứ giao dịch và bảng đối chiếu gửi Quang/Huy/Quyên/Cường.",
-    "deadlineByDeliverable": "Kiểm tra thanh toán/vận chuyển và bàn giao kết quả:  13/12.",
+    "work": "Thực hiện VNPay Sandbox, kiểm tra COD cá nhân hóa, phí, vận chuyển và xác nhận thu; đối chiếu đơn-payment-Admin trên bản cuối. Nghiệm thu thêm trang kết quả thanh toán, liên hệ và help.html; gửi bằng chứng trang thông tin cho Kim Anh.",
+    "technicalHandoff": "Phiếu giao dịch, vận chuyển và đối chiếu cho Quang, Huy, Quyên, Cường.",
+    "deadlineByDeliverable": "Phiếu và bằng chứng tự kiểm tra: 13/12. Tổng hợp sau khi nhận đủ đầu vào.",
     "github": {
       "classification": "Cả hai",
       "locations": [
@@ -1643,7 +2009,12 @@
         "docs/kiem-thu/nghiem-thu/vu-huy-thanh-toan-van-chuyen.md",
         "backend/src/services/vnpay.service.js",
         "backend/src/services/cod.service.js",
-        "backend/src/services/shipping-quote.service.js"
+        "backend/src/services/shipping-quote.service.js",
+        "contact.html",
+        "css/contact.css",
+        "js/pages/payment-result.js",
+        "js/admin/payments.js",
+        "js/admin/shipping.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/admin.md",
@@ -1654,22 +2025,40 @@
       "fileResponsibilityIndexes": [
         "docs/architecture/backend-files.json",
         "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
+      ],
+      "plannedLocations": [
+        {
+          "path": "help.html",
+          "purpose": "Hướng dẫn, FAQ và chính sách; tạo ở GĐ3, chưa xác nhận có code."
+        },
+        {
+          "path": "css/help.css",
+          "purpose": "CSS riêng trang hướng dẫn khi xây GĐ3."
+        }
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bằng chứng 4.3.7–4.3.8 và đối soát",
+      "sections": "Cập nhật 4.1.6, 4.3.7-4.3.8; nhận bằng chứng voucher/email cuối rồi hoàn thiện phần tổng hợp.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Phiếu riêng hạn 13/12; phần tổng hợp phụ thuộc phiếu người khác hoàn thiện sau khi nhận đủ, không đặt hạn trước đầu vào."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào.",
+      "providedInputs": [
+        "Code/bằng chứng liên hệ, hướng dẫn cho Kim Anh viết 3.5.6–3.5.7; bản đầu bàn 07/12."
+      ]
     },
     "status": "planned_not_confirmed"
   },
   {
     "stage": 6,
     "owner": "Cường",
-    "work": "Dùng Admin xử lý đơn, yêu cầu sửa, duyệt lại, tải file in; kiểm tra sản phẩm/người dùng/voucher/review/payment/ship/Dashboard. Thử khách không có quyền truy cập Admin.",
-    "technicalHandoff": "Phiếu nghiệm thu Admin, bảng đối chiếu và hướng dẫn đã kiểm tra gửi Quang/Huy; lỗi chuyên môn chuyển đúng chủ module.",
-    "deadlineByDeliverable": "Kiểm tra Admin và bàn giao kết quả:  13/12.",
+    "work": "Dùng Admin quản lý dữ liệu, xử lý đơn, yêu cầu sửa, duyệt lại và tải file; kiểm tra voucher, Dashboard và truy cập sai quyền.",
+    "technicalHandoff": "Phiếu Admin và số liệu cho Quang, Huy; bằng chứng voucher cho Vũ Huy; lỗi chuyên môn cho đúng chủ module.",
+    "deadlineByDeliverable": "Phiếu và bằng chứng: 13/12. Tổng hợp 5.3 sau khi có đủ kết quả.",
     "github": {
       "classification": "Cả hai",
       "locations": [
@@ -1680,7 +2069,13 @@
         "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
         "docs/kiem-thu/nghiem-thu/cuong-admin-voucher-tai-nguyen.md",
         "backend/src/services/voucher-rules.service.js",
-        "backend/src/services/dashboard.service.js"
+        "backend/src/services/dashboard.service.js",
+        "js/admin/shell.js",
+        "js/admin/dashboard.js",
+        "js/admin/approval.js",
+        "js/admin/assets.js",
+        "js/admin/vouchers.js",
+        "js/admin/print.js"
       ],
       "moduleMaps": [
         "docs/architecture/modules/admin.md",
@@ -1690,13 +2085,18 @@
       "fileResponsibilityIndexes": [
         "docs/architecture/backend-files.json",
         "docs/architecture/frontend-files.json"
+      ],
+      "technicalDocumentation": [
+        "docs/api/README.md",
+        "backend/database/migrations/README.md",
+        "docs/website-refinement.md"
       ]
     },
     "report": {
       "classification": "Báo cáo",
-      "sections": "Bằng chứng 4.3.9; viết 5.3 sau nhận đủ kết quả",
+      "sections": "Cập nhật 4.3.9; viết 5.3 từ kết quả nghiệm thu và hạn chế thực tế đã nhận.",
       "destination": "https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit",
-      "note": "Chưa viết nội dung thay thành viên. Viết tại đúng mục; nghiệm thu cuối ngày 13 là đầu vào, phần tổng hợp viết sau khi nhận đủ. Phiếu riêng hạn 13/12; phần tổng hợp phụ thuộc phiếu người khác hoàn thiện sau khi nhận đủ, không đặt hạn trước đầu vào."
+      "note": "Viết tại đúng mục trong Docs; kế thừa nội dung đã có. Người cung cấp code/bằng chứng không viết bản Word trùng. Phần tổng hợp sau khi nhận đủ đầu vào."
     },
     "status": "planned_not_confirmed"
   }

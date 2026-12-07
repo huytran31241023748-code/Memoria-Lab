@@ -95,3 +95,7 @@ Tài liệu liên quan:
 - Trình bày bằng tiếng Việt rõ ràng, giữ nguyên mã yêu cầu, tên file và thuật ngữ cần thiết. Nội dung giao diện phải phù hợp người sử dụng, không đưa chi tiết lập trình không cần thiết vào luồng khách hàng.
 - Tài liệu nộp giảng viên viết trực tiếp theo cấu trúc yêu cầu; không thêm lời dẫn hội thoại, nhận xét về quá trình AI soạn hoặc tuyên bố kết quả chưa được kiểm chứng.
 - Không tự liên hệ giảng viên, gửi thông báo cho thành viên hoặc đăng bình luận bên ngoài nếu chưa được nhóm giao thực hiện.
+
+## Điều chỉnh phân công ngày 07/12
+
+Từ GĐ2: Huy kiểm soát cấu trúc CSDL và thứ tự SQL; chủ module tự viết/kiểm thử script; Yến giữ mssql/pool, upload/email và Figma. Huy tiếp nhận Word 3.3.6, Yến giữ 3.3.4. Theo docs/website-refinement.md khi giao việc giao diện; GĐ2 chỉ nền tương tác và phản hồi cơ bản, tinh chỉnh trang thuộc GĐ3. Giữ toàn bộ code, SQL và sản phẩm GĐ1 đã hoàn thành. Đợt đồng bộ tài liệu này được trưởng nhóm chỉ định cập nhật trực tiếp main; đây không phải thay đổi quy trình nhánh chức năng cho công việc tiếp theo.

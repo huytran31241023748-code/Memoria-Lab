@@ -29,3 +29,9 @@ Patch 11 → bản ứng viên 12 → nghiệm thu 13; kiểm tra ngày 12 phả
 
 GĐ4 mô tả Chương 3 phải dựa chức năng thực; GĐ5–6 cập nhật thay đổi. Chương 4 và Chương 5 không điền kết luận trước kết quả.
 [Phân loại bàn giao](../ban-giao/README.md) · [Bảng mục lục báo cáo](../bao-cao/phan-cong-muc-luc.csv).
+
+## Điều chỉnh 07/12
+
+Huy quản lý cấu trúc CSDL và mục Word 3.3.6; Yến giữ kết nối mssql/pool, upload/email, Figma và 3.3.4. Chủ module tự bàn script/dữ liệu thử, xem [quy trình](../../backend/database/migrations/README.md). Ngày cũ là mốc kế hoạch, phần chưa xong phải ghi trạng thái/hạn bù trước khi bên nhận tích hợp; không ghi hoàn thành hồi tố.
+
+GĐ2: nền tương tác chung 04 → phản hồi cơ bản của chức năng đang xây 05. GĐ3: trang thông tin và bằng chứng 07 → Kim Anh viết 3.5.5–3.5.7 và hoàn thiện cửa hàng 08 → bản tích hợp 09. [Bảng giao diện](../website-refinement.md) chỉ rõ người code; tương tác Figma tự triển khai theo phân công, không bổ sung quota hiệu ứng.

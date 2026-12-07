@@ -59,3 +59,7 @@ Viết mã hoặc đưa hình lên GitHub chưa hoàn thành nghĩa vụ viết 
 ## Chia nhỏ theo trách nhiệm
 
 Xem [bản đồ từng file](docs/architecture/file-map.md). Điểm nối module/trang chỉ lắp các phần; xử lý nằm trong thư mục con theo chức năng. Giao diện sản phẩm/giỏ hiện có đã được tách thật; Studio/Admin và nghiệp vụ mới vẫn cần triển khai theo phân công. Mỗi đầu việc tiếp tục phân biệt GitHub, Báo cáo và Cả hai.
+
+## Trách nhiệm cập nhật ngày 07/12
+
+Huy điều phối cấu trúc CSDL và thứ tự script; chủ module tự làm SQL, Yến giữ kết nối/pool và file/email. [Quy trình CSDL](backend/database/migrations/README.md) · [Trang website, hiệu ứng và người bàn giao](docs/website-refinement.md). Word 3.3.6 do Huy tiếp nhận; 3.3.4 giữ Yến. Đây là phân công cập nhật, không phải xác nhận chức năng đã hoàn thành.

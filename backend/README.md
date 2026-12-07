@@ -43,3 +43,7 @@ Không tự chạy migration trên DB đang có dữ liệu; đọc hướng d�
 ## Chia nhỏ theo trách nhiệm
 
 Xem [bản đồ từng file](../docs/architecture/file-map.md). Điểm nối module/trang chỉ lắp các phần; xử lý nằm trong thư mục con theo chức năng. Giao diện sản phẩm/giỏ hiện có đã được tách thật; Studio/Admin và nghiệp vụ mới vẫn cần triển khai theo phân công. Mỗi đầu việc tiếp tục phân biệt GitHub, Báo cáo và Cả hai.
+
+## Trách nhiệm SQL và bàn giao
+
+Từ GĐ2, Huy điều phối schema/ERD/quan hệ và thứ tự script; chủ module tự viết, kiểm thử truy vấn/script/dữ liệu mẫu của mình. Yến giữ cấu hình mssql, pool, lỗi kết nối và metadata/quyền file. [Quy trình migration](database/migrations/README.md) nêu đầu ra, phụ thuộc và cách cập nhật; merge main không tự chạy SQL.

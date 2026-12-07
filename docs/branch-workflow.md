@@ -37,3 +37,7 @@ Vercel theo dõi `main` làm Production; nhánh chức năng dùng Preview khi d
 Sau merge, ghi commit và trạng thái triển khai thực tế; branch có file không chứng minh tính năng đã hoàn thành.
 
 README `main` giữ tổng quan; hướng dẫn chi tiết của nhánh đặt vào tài liệu module trước merge để không ghi đè tổng quan.
+
+## Vai trò nhánh và đợt đồng bộ tài liệu 07/12
+
+Nhánh tách các thay đổi để kiểm tra/review trước khi gộp; sau merge, main chứa nội dung đó và lịch sử đóng góp. Nhánh không phải bản dự án triển khai riêng bắt buộc. Riêng đợt đồng bộ tài liệu phân công 07/12, trưởng nhóm yêu cầu cập nhật trực tiếp main. Quy trình chức năng/fix của các thành viên vẫn dùng nhánh và PR; không dùng quyền cập nhật tài liệu này để tự sửa code hoặc bỏ review chức năng.

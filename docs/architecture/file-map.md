@@ -60,5 +60,5 @@ Các phần Studio/Admin/tài khoản/checkout mới dùng module ES tại thư 
 Mỗi module có bảng tệp, chủ phần việc và phần báo cáo ở các liên kết trên. Dữ liệu kiểm tra máy nằm trong
 [backend-files.json](backend-files.json), [frontend-files.json](frontend-files.json), [thứ tự script](script-load-order.json).
 
-Nền tảng giữ `backend/src/app.js`, `server.js`, `config/`, `middlewares/`, SQL và storage do Yến/Quang quản lý như phân công.
+Nền tảng: Yến giữ app/server, kết nối `mssql`, pool và storage; Quang giữ xác thực/middleware quyền. Từ GĐ2, Huy điều phối cấu trúc CSDL, quan hệ và thứ tự script; mỗi chủ module tự viết/kiểm thử SQL của mình. Giữ nguyên đóng góp GĐ1. Xem [quy trình SQL](../../backend/database/migrations/README.md) và [trách nhiệm giao diện](../website-refinement.md).
 [Sáu giai đoạn](../ke-hoach/6-giai-doan.md) · [GitHub/Báo cáo/Cả hai](../ban-giao/README.md).

@@ -575,3 +575,7 @@ Chỉ V1 đã được khắc phục (TH-20, VHuy kiểm thử lại ngày 03/11
 ## 07/12/2026 — Đồng bộ tài liệu trên nhánh docs/sync-project-guidance
 
 Giữ nguyên tám đặc tả thành viên, mã nguồn, SQL và prototype. Chuẩn hóa mốc API 06 → duyệt/xuất 07 → ghép 08; module 08 → Vercel 09 → test 10 → patch 11 → ứng viên 12 → nghiệm thu 13. Kết quả địa phương của thành viên được giữ; script SQL trên main vẫn cần chủ phần việc bàn bản đã chạy thực tế.
+
+## 07/12/2026 — Đồng bộ phân công CSDL và giao diện
+
+Trưởng nhóm yêu cầu AI đối chiếu Docs và cập nhật trực tiếp main. Huy tiếp nhận cấu trúc CSDL/3.3.6; chủ module tự làm SQL; Yến giữ mssql, file/email, Figma và 3.3.4. Đồng bộ phân công GĐ2–6, trang/hiệu ứng website và đầu ra Word/GitHub. Không sửa code, SQL, dependency, ảnh, kết quả kiểm thử hoặc sản phẩm GĐ1. Đây là cập nhật hướng dẫn, không chứng minh các module đã hoàn thành.

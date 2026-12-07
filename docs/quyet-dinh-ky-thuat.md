@@ -8,7 +8,7 @@ Căn cứ: quyết định của trưởng nhóm và thẻ GĐ1/GĐ2 đã cập 
 | --- | --- | --- |
 | Frontend | HTML/CSS/JavaScript | Chủ giao diện |
 | Backend | Node.js/Express; dùng một ứng dụng chung | Yến và chủ module |
-| Cơ sở dữ liệu | SQL Server; `mssql` qua kết nối chung; SSMS quản trị | Yến |
+| Cơ sở dữ liệu | SQL Server; SSMS quản trị | Huy quản lý cấu trúc; chủ module tự làm SQL; Yến giữ kết nối mssql |
 | Studio | Konva.js; giữ kết quả prototype cũ đúng lịch sử | Vanh |
 | Thiết kế | Figma chung, Yến điều phối | Yến/Quyên/Vanh |
 | Ứng dụng triển khai | Vercel, GitHub `main` làm Production | Huy |
@@ -20,8 +20,8 @@ Căn cứ: quyết định của trưởng nhóm và thẻ GĐ1/GĐ2 đã cập 
 
 - Giữ nguyên mã, SQL, prototype, ảnh và tám tệp trong `docs/giai-doan-1/` đã có người phụ trách. Không thay ghi nhận thử thực tế bằng nội dung mẫu.
 - Trưởng nhóm xác nhận GĐ1 đã thực hiện. Việc xác nhận này không tự chứng minh script đang nằm trên GitHub đã có đầy đủ. Trong bản kiểm tra ngày 07/12, `create-tables.sql` và `seed.sql` vẫn có chốt `THROW`; readiness chỉ kiểm tra kết nối.
-- Nếu Yến có bản SQL/ERD/từ điển hoàn thiện trên máy, bàn bản đó bằng PR, kèm cách chạy DB trống và kết quả thật. Không xóa `THROW` để biến kiểm tra chưa thực hiện thành thành công; không ghi đè DB đang có dữ liệu.
-- Bảng CSV phân công ghi đủ vị trí viết, không thay nội dung Word. Giữ người viết chính; kết quả từ người khác chỉ là đầu vào.
+- Yến bàn bản SQL/ERD/từ điển đã làm cho Huy tiếp nhận; chủ module cung cấp phần còn thiếu bằng PR, kèm cách chạy DB trống và kết quả thật. Không xóa `THROW` để biến kiểm tra chưa thực hiện thành thành công; không ghi đè DB đang có dữ liệu.
+- Bảng CSV ghi vị trí viết, không thay nội dung Word. Theo điều chỉnh 07/12, Huy tiếp nhận 3.3.6 từ Yến; Yến giữ 3.3.4. Các mục khác giữ người viết chính; Quang/Vũ Huy bàn code trang thông tin cho Kim Anh viết 3.5.5–3.5.7.
 
 ## Quy cách sản phẩm để đối chiếu
 
@@ -76,3 +76,7 @@ Từ điển SQL/API phải ánh xạ tên trường logic sang tên vật lý; 
 | Phiếu nghiệm thu của từng người | 13/12 | Phần tổng hợp báo cáo sau khi nhận đủ |
 
 Không dùng bản cuối cùng cùng ngày làm đầu vào bắt buộc cho người nhận. Các module hạn 04 có thể thử độc lập trên dữ liệu giai đoạn 1; luồng thật nối ngày 05. Nếu đầu vào còn thiếu, ghi chặn và người cung cấp; không lùi ngày ghi nhận hoặc tự báo hoàn thành. Các mốc đã qua là kế hoạch gốc, không phải yêu cầu nộp lại sản phẩm đã xong.
+
+## Điều chỉnh trách nhiệm từ giai đoạn 2
+
+Huy tiếp nhận quản lý cấu trúc CSDL; mỗi chủ module tự viết script và dữ liệu thử, không dồn cho Cường hoặc Yến. Yến vẫn giữ kết nối, upload/email và Figma. [Quy trình SQL](../backend/database/migrations/README.md) quy định đầu ra và phụ thuộc; [giao diện website](website-refinement.md) phân người code, hiệu ứng và mốc riêng. Các file đã hoàn thành không phải viết lại.
