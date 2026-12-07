@@ -52,7 +52,7 @@ Quan hệ dự kiến **[Đề xuất, chờ xác nhận: Yến]**: một đơn 
 | --- | --- | --- | --- | --- | --- |
 | `payment_method` | Phương thức khách chọn khi đặt | enum | Có | Chỉ `COD` hoặc `VNPAY`; đổi phương thức sau đặt theo chính sách chưa chốt | `VNPAY` |
 | `payment_status` | Tình trạng nghĩa vụ thanh toán | enum | Có | Xem 1.4; chỉ service thanh toán/COD được ghi | `unpaid` |
-| `amount_due` | Số tiền phải trả (snapshot do Quyên tính) | số nguyên VND | Có | ≥ 0; phần thanh toán không tự tính lại tổng | `278000` |
+| `amount_due` | Tên logic của tổng phải trả, đọc từ `orders.grand_total` của [Quyên](quyen-gio-hang-don-hang.md) | Số nguyên VND | Có | Dùng giá trị đã chốt lúc đặt. Không tính lại ở module thanh toán hoặc tạo thêm cột tổng tương đương trên đơn. | `278000` |
 | `payment_status_updated_at` | Thời điểm đổi trạng thái thanh toán gần nhất | ngày giờ ISO 8601 | Có | Tự ghi khi đổi | `2026-12-10T03:15:00Z` |
 
 ### 1.3. Trường dữ liệu của lần thanh toán
@@ -85,9 +85,9 @@ Tên tham số VNPay (`vnp_TxnRef`, `vnp_TransactionNo`, `vnp_ResponseCode`, `vn
 
 Nhật ký phản hồi `payment_events` **[Đề xuất]**: `attempt_id`, `source` (`return`/`ipn`/`manual_query`), `received_at`, `raw_params` (đã loại bỏ chữ ký và mọi giá trị bí mật), `signature_valid`, `processing_result` (`applied`/`duplicate`/`rejected`), `note`. Mọi phản hồi đều được lưu, kể cả phản hồi lặp hoặc bị từ chối.
 
-### 1.4. Trạng thái đề xuất
+### 1.4. Trạng thái thanh toán dùng chung
 
-Tên chính thức **[Chờ xác nhận: Cường, Yến]**.
+Dùng các mã dưới đây cho checkout, đơn hàng và Admin. Trạng thái lần thử VNPay, thanh toán của đơn và thu COD được ghi riêng.
 
 **Lần thanh toán**
 
@@ -104,10 +104,8 @@ Tên chính thức **[Chờ xác nhận: Cường, Yến]**.
 
 | Mã | Áp dụng | Nghĩa | Hiển thị gợi ý |
 | --- | --- | --- | --- |
-| `unpaid` | VNPay | Chưa có lần thanh toán hợp lệ | Chưa thanh toán |
-| `paid` | VNPay | Có đúng một lần `succeeded` | Đã thanh toán (Sandbox) |
-| `cod_pending` | COD | Chưa có xác nhận thu | Thanh toán khi nhận hàng – chưa thu |
-| `cod_collected` | COD | Đã xác nhận thu đủ | Đã thanh toán khi nhận hàng |
+| `unpaid` | Cả hai | VNPay chưa có lần thanh toán hợp lệ, hoặc COD chưa xác nhận thu đủ | Chưa thanh toán |
+| `paid` | Cả hai | VNPay đã xác nhận lần thử hợp lệ, hoặc COD đã xác nhận thu đủ | Đã thanh toán |
 | `needs_review` | Cả hai | Cần đối soát | Đang kiểm tra thanh toán |
 | `refund_requested` | Cả hai | Có yêu cầu hoàn, chưa hoàn xong | Đang xử lý hoàn tiền |
 | `refunded` | Cả hai | Có xác nhận hoàn thực tế | Đã hoàn tiền |
@@ -142,7 +140,7 @@ Tên chính thức **[Chờ xác nhận: Cường, Yến]**.
 
 | # | Quy tắc | Nhãn |
 | --- | --- | --- |
-| C1 | Đặt đơn COD không có nghĩa đã thu tiền; đơn COD mới ở tình trạng chưa thu (mã đề xuất `cod_pending`). | [Đã xác nhận] nguyên tắc; mã trạng thái [Đề xuất] |
+| C1 | Đơn COD mới có `payment_status=unpaid` và `collection_status=not_collected`. Khi xác nhận thu đủ, service COD ghi `collection_status=collected` và chuyển `payment_status=paid`. Giao hàng thành công chỉ cập nhật vận chuyển. | Dùng chung cho đơn, thanh toán và Admin |
 | C2 | COD áp dụng cho hàng bán sẵn, hàng cá nhân hóa và đơn hỗn hợp; không từ chối COD vì hàng cá nhân hóa. | [Đã xác nhận] |
 | C3 | Đơn COD cá nhân hóa chưa thu vẫn đi tiếp sau khi thiết kế được duyệt và file in đạt; không yêu cầu thanh toán giả lập trước. | [Đã xác nhận] |
 | C4 | Không tự ghi đã thu khi tạo đơn, duyệt, sản xuất, bàn giao vận chuyển hoặc khi trạng thái giao là `delivered`. | [Đã xác nhận] |
@@ -248,9 +246,9 @@ Sửa địa chỉ trong sổ địa chỉ tài khoản không thay đổi đị
 
 Phương án cập nhật **[Đề xuất, chờ xác nhận: Huy]**: Admin cập nhật thủ công. Đây không phải theo dõi thời gian thực và không phải tích hợp hãng vận chuyển.
 
-### 3.5. Trạng thái vận chuyển đề xuất
+### 3.5. Trạng thái vận chuyển dùng chung
 
-Tên chính thức **[Chờ xác nhận: Cường]**.
+Bản tích hợp dùng năm mã `not_ready`, `ready_to_ship`, `shipping`, `delivered`, `delivery_failed`. Các mã hoàn hàng ở cuối bảng được giữ làm đầu vào cho quy trình hoàn hàng.
 
 | Mã | Nghĩa | Chuyển từ | Người cập nhật | Ghi chú |
 | --- | --- | --- | --- | --- |
@@ -265,14 +263,14 @@ Tên chính thức **[Chờ xác nhận: Cường]**.
 
 | Nhóm | Chủ nghiệp vụ | Chủ schema | Được cập nhật bởi |
 | --- | --- | --- | --- |
-| Trạng thái đơn | Quyên | Yến | Hệ thống/Admin theo quy tắc của Quyên |
-| Duyệt thiết kế | Cường (phối hợp Vanh) | Yến | Admin |
-| Lần thanh toán | Vũ Huy | Yến | **Chỉ** service VNPay (IPN); Admin chỉ ghi đối soát |
-| Thanh toán của đơn | Vũ Huy | Yến | Service thanh toán/COD |
-| Vận chuyển | Vũ Huy | Yến | Admin (màn hình do Cường ghép) |
-| Thu COD | Vũ Huy | Yến | Vai trò được phân quyền xác nhận thu **[Chờ xác nhận: Quang]** |
+| Trạng thái đơn | Quyên | Huy | Hệ thống/Admin theo quy tắc của Quyên |
+| Duyệt thiết kế | Cường (phối hợp Vanh) | Huy | Admin |
+| Lần thanh toán | Vũ Huy | Huy | **Chỉ** service VNPay (IPN); Admin chỉ ghi đối soát |
+| Thanh toán của đơn | Vũ Huy | Huy | Service thanh toán/COD |
+| Vận chuyển | Vũ Huy | Huy | Admin (màn hình do Cường ghép) |
+| Thu COD | Vũ Huy | Huy | Vai trò được phân quyền xác nhận thu **[Chờ xác nhận: Quang]** |
 
-**Điều kiện thanh toán để chuyển sản xuất** **[Đã xác nhận]**: đơn VNPay có thanh toán thành công đã được backend xác thực, hoặc đơn COD hợp lệ dù chưa thu tiền. Biểu diễn bằng mã trạng thái đề xuất: (`VNPAY` và `paid`) hoặc (`COD` và `cod_pending`) **[Đề xuất]**. Điều kiện này kết hợp với điều kiện duyệt thiết kế và file in do Cường/Vanh quản lý.
+**Điều kiện thanh toán để chuyển sản xuất**: đơn `VNPAY` cần `payment_status=paid` đã được backend xác nhận. Đơn `COD` hợp lệ có thể đi tiếp khi `payment_status=unpaid` và `collection_status=not_collected`. Cả hai trường hợp đều phải đáp ứng điều kiện duyệt thiết kế và file in.
 
 ---
 
@@ -331,8 +329,8 @@ Phân loại tình trạng: **Có biến, chưa có giá trị** – tên biến
 | TMN Code (`VNPAY_TMN_CODE`) | Có biến, chưa có giá trị | Vũ Huy, sau khi có tài khoản | Yến (cấu hình môi trường) | |
 | Hash Secret (`VNPAY_HASH_SECRET`) | Có biến, chưa có giá trị | Vũ Huy, chuyển riêng cho người cấu hình | Yến / Huy | Không commit, không ghi vào tài liệu, log |
 | Payment URL (endpoint Sandbox) | Chưa có biến | Vũ Huy (theo tài liệu VNPay) | Yến | Tên biến đề xuất `VNPAY_PAYMENT_URL` **[Chờ xác nhận: Yến]** |
-| Return URL (`VNPAY_RETURN_URL`) | Có biến, chưa có giá trị | Huy (URL môi trường) | Yến | Đường dẫn trang kết quả **[Chờ xác nhận: Yến, Huy]** |
-| IPN URL (`VNPAY_IPN_URL`) | Có biến, chưa có giá trị | Huy (URL môi trường) | Yến | Phải là URL công khai, HTTPS, VNPay gọi tới được; `localhost` không dùng được. Route khung trong `backend/src/routes/payments.routes.js`: `GET /vnpay/ipn`; tiền tố gắn router payments **[Chưa xác minh nguồn]** |
+| Return URL (`VNPAY_RETURN_URL`) | Đã có đường dẫn API, cần URL môi trường | Huy bàn URL HTTPS | Yến cấu hình, Vũ Huy kiểm tra | Dùng URL đầy đủ của `GET /api/payments/vnpay/return` theo [hợp đồng API](../api/README.md). |
+| IPN URL (`VNPAY_IPN_URL`) | Đã có đường dẫn API, cần URL môi trường | Huy bàn URL HTTPS | Yến cấu hình, Vũ Huy kiểm tra | Dùng URL đầy đủ của `GET /api/payments/vnpay/ipn` theo [hợp đồng API](../api/README.md). Thử callback trên đúng môi trường Sandbox. |
 | `APP_BASE_URL` | Có biến, chưa có giá trị; chưa xác minh đã được cung cấp | Huy | Yến | Cần có trước khi đăng ký Return/IPN URL |
 | Thời hạn URL thanh toán | Chưa chốt | Huy | Vũ Huy | Quyết định giá trị `expires_at` |
 | Cách tra cứu khi không nhận IPN | Chưa chốt | Vũ Huy đề xuất, Huy duyệt | Vũ Huy | Đối soát thủ công hoặc API truy vấn của cổng |
