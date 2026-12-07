@@ -20,9 +20,9 @@ Bảng thiết kế/phiên bản: sản phẩm, mẫu, khổ, ảnh nguồn, v�
 | **2. Phiên bản** | `version_id` | Khóa chính định danh từng phiên bản | `INT` | Có | Tự tăng, duy nhất; không ghi đè bản đã đặt đơn | `501` |
 | **3. Phiên bản** | `version_no` | Số thứ tự phiên bản (`1, 2, 3...`) | `INT` | Có | Nguyên dương `>= 1`, duy nhất theo `(design_id, version_no)` | `1` |
 | **4. Sản phẩm** | `product_id` | Mã sản phẩm áp dụng (1–8) | `INT` | Có | Số nguyên `1..8`, khớp bảng `products` | `7` |
-| **5. Mẫu** | `template_id` | Mã mẫu khung thiết kế được chọn | `VARCHAR(50)` | Có | Khớp mã mẫu hợp lệ thuộc `product_id` | `"tpl_qr_01"` |
-| **6. Khổ** | `physical_size` | Quy cách khổ vật lý của sản phẩm | `VARCHAR(30)` | Có | Khớp quy cách sản phẩm (`5x15cm`, `13x18cm`, `A5`...) | `"13x18cm"` |
-| **7. Ảnh nguồn** | `source_images` | Danh sách ảnh gốc khách chụp/tải lên | `JSON` | Có | Mảng `{slot_index, file_path, filter}`; đủ số ô của SP | `[{"slot_index":1,`<br>`"file_path":"/src/u1.jpg",`<br>`"filter":"warm"}]` |
+| **5. Mẫu** | `template_id` | Mã mẫu khung thiết kế được chọn | `VARCHAR(50)` | Có | Khớp mã mẫu hợp lệ thuộc `product_id` | `"TPL-QR-01"` |
+| **6. Khổ** | `physical_size` | Quy cách khổ vật lý của sản phẩm | `VARCHAR(30)` | Có | Khớp quy cách sản phẩm (`5x15cm`, `10x15cm`, `A5`) | `"5x15cm"` |
+| **7. Ảnh nguồn** | `source_images` | Danh sách ảnh gốc khách chụp/tải lên | `JSON` | Có | Mảng `{slot_index, file_id, filter}`; đủ số ô của SP | `[{"slot_index":1,`<br>`"file_id":"img_01",`<br>`"filter":"warm"}]` |
 | **8. Vị trí / Cắt / Xoay** | `image_transforms` | Tọa độ, kích thước, vùng cắt và góc xoay từng ảnh | `JSON` | Có | `x, y` trong vùng làm việc; `width, height > 0`; `crop` trong ảnh gốc; `rotation` `-360..360` | `{"slot":1,"x":100,"y":120,`<br>`"w":1360,"h":1580,`<br>`"crop":{"x":0,"y":20,"w":800,"h":600},`<br>`"rotation":0}` |
 | **9. Chữ / Font / Màu** | `text_layers` | Nội dung chữ, phông chữ, cỡ chữ, màu sắc và vị trí | `JSON` | Không | `content` UTF-8 (`1..300` ký tự); `font_family` hỗ trợ tiếng Việt; `color` mã Hex | `[{"content":"Kỷ niệm ĐL",`<br>`"font_family":"Playfair Display",`<br>`"font_size":44,"color":"#392F32",`<br>`"x":100,"y":1820,"rotation":0}]` |
 | **10. Sticker** | `sticker_layers` | Mã sticker, vị trí, kích thước và góc xoay | `JSON` | Không | `asset_id` khớp danh mục; `width, height >= 20px`; `rotation` `-360..360` | `[{"asset_id":"stk_heart_01",`<br>`"x":450,"y":1580,"w":80,`<br>`"h":80,"rotation":-10}]` |
@@ -59,9 +59,8 @@ Ghi danh sách ảnh/thứ tự/hiệu ứng cần giữ/sản phẩm-mẫu. Ghi
 | Thành phần | Tên trường | Ý nghĩa chi tiết của trường | Kiểu | Bắt buộc | Quy tắc kiểm tra dữ liệu | Ví dụ minh họa |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Sản phẩm** | `product_id` | Mã sản phẩm khách đã chọn từ trang sản phẩm/camera | `INT` | Có | Số nguyên `1..8`, khớp danh mục sản phẩm | `7` |
-| **Mẫu** | `template_id` | Mã mẫu khung thiết kế đi kèm sản phẩm | `VARCHAR(50)` | Có | Khớp mã mẫu hợp lệ thuộc `product_id` | `"tpl_qr_01"` |
+| **Mẫu** | `template_id` | Mã mẫu khung thiết kế đi kèm sản phẩm | `VARCHAR(50)` | Có | Khớp mã mẫu hợp lệ thuộc `product_id` | `"TPL-QR-01"` |
 | **Danh sách ảnh** | `photos[].file_id` | Mã định danh từng file ảnh sau khi chụp hoặc tải lên | `VARCHAR(64)` | Có | Chuỗi duy nhất cho từng ảnh trong phiên | `"img_01"` |
-| **Danh sách ảnh** | `photos[].file_path` | Đường dẫn file ảnh gốc đã lưu trên server | `VARCHAR(255)` | Có | Đường dẫn hợp lệ trên server; không dùng chuỗi `blob:` | `"/uploads/temp/img_01.jpg"` |
 | **Danh sách ảnh** | `photos[].width`, `height` | Kích thước gốc của ảnh tính bằng pixel | `INT` | Có | Số nguyên dương `> 0` | `width: 1200, height: 1600` |
 | **Thứ tự ảnh** | `photos[].slot_index` | Số thứ tự ô khung mà ảnh được gán vào | `INT` | Có | Số nguyên `1..N` (`N` là số ô tối đa của `template_id`), không trùng lặp | `1` |
 | **Hiệu ứng cần giữ** | `photos[].filter` | Bộ lọc màu áp dụng riêng cho từng ảnh lúc chụp/chọn | `VARCHAR(30)` | Không | Thuộc danh sách mã hiệu ứng (`none`, `bw`, `vintage`, `warm`, `cool`); mặc định `"none"` | `"warm"` |
@@ -77,14 +76,13 @@ Ghi danh sách ảnh/thứ tự/hiệu ứng cần giữ/sản phẩm-mẫu. Ghi
 
 #### 2.3. Cách giữ file để không mất khi chuyển trang (thay thế `Object URL`)
 * **Lý do không dùng `Object URL` đơn thuần:** Đường dẫn tạo từ `URL.createObjectURL(file)` chỉ trỏ tới vùng nhớ tạm của tab trình duyệt hiện tại. Khi chuyển hướng từ trang chụp sang trang thiết kế (`studio.html`), tải lại trang (`F5`) hoặc mở lại từ giỏ hàng, `Object URL` tự hủy và gây lỗi không tải được ảnh.
-* **Giải pháp lưu trữ bền vững gồm 2 bước:**
-  1. **Tải file vật lý lên Server ngay khi chốt ảnh:** Trước khi chuyển trang, frontend gửi toàn bộ file ảnh gốc lên API lưu trữ tạm (`/api/uploads/temp`). Server lưu file xuống ổ đĩa tại thư mục `/uploads/temp/` và trả về `file_id` cùng đường dẫn tĩnh `file_path` cho từng ảnh.
-  2. **Lưu siêu dữ liệu (Metadata) kèm `session_id`:** Toàn bộ thông tin ở Bảng 2.1 (chứa `file_path` trên server, thứ tự `slot_index`, hiệu ứng `filter`, `product_id`, `template_id`) được lưu vào `sessionStorage` dưới khóa `memoria_transfer_{session_id}` và truyền kèm tham số `?session_id=...` trên URL khi chuyển sang `studio.html`. Khi trang Studio mở lên hoặc bị `F5`, hệ thống dùng `session_id` để đọc lại danh sách `file_path` và tải ảnh trực tiếp từ server, đảm bảo không mất file trong suốt quá trình thiết kế và đặt hàng.
+* **Lưu ảnh và chuyển cấu hình:** Khi khách đã đăng nhập, dùng API upload hiện có để xin quyền ghi có thời hạn và tải ảnh trực tiếp lên kho riêng theo mục 3.1. Backend xác nhận file và trả `file_id`. Đọc lại ảnh bằng tuyến có kiểm tra quyền theo [hợp đồng API](../api/README.md).
+* **Dữ liệu chuyển trang:** Dùng `sessionStorage` để giữ thứ tự ô, bộ lọc, sản phẩm, mẫu và `file_id` của ảnh đã lưu. Trong lúc chưa đăng nhập, ảnh vẫn thuộc phiên thao tác trên trình duyệt. Sau khi đăng nhập mới chuyển ảnh lên kho riêng và nhận `file_id` để lưu thiết kế.
 
 #### 2.4. Phần còn thiếu và người xử lý
 * **Danh sách mã `template_id` và số lượng ô ảnh tối đa (`N`) theo từng sản phẩm (Người xử lý: Kim Anh):** Cần Kim Anh chốt bảng ánh xạ giữa `product_id` (1–8), `template_id` và số ô ảnh bắt buộc để màn hình Camera/Upload kiểm tra đủ số lượng file trước khi mở nút chuyển sang Studio.
 * **Cơ chế giữ phiên tạm của khách vãng lai từ Studio sang Giỏ hàng (Người xử lý: Quyên):** Cần Quyên thống nhất cách truyền khóa `session_id` (và `guest_token`) từ trang Studio sang Giỏ hàng để đảm bảo ảnh và cấu hình đã chọn không bị đứt mạch nếu khách chưa đăng nhập.
-* **API lưu ảnh tạm `/api/uploads/temp` và lịch dọn file rác trên server (Người xử lý: Huy):** Chờ Huy mở endpoint nhận file multipart từ Camera/Upload, trả về `file_id` cùng `file_path` tĩnh, và thiết lập tác vụ xóa tự động các ảnh tạm quá 24 giờ chưa được gắn vào bảng `designs`.
+* **Điểm nối upload (Vanh và Yến, phối hợp Huy):** Dùng `file_id` từ API upload để gắn ảnh vào thiết kế. Kho riêng lưu file và API kiểm tra quyền khi đọc. Thời hạn dọn ảnh tạm ngoài QR theo quy tắc của module upload.
 ## 3. Thông số mẫu và xuất in
 
 **Loại: GitHub** · **DL: 02/12** · **Bàn giao: Cường, Kim Anh, Yến, Huy**
