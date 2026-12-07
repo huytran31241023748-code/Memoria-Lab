@@ -1,54 +1,147 @@
-const SAMPLES = {
-  photostrip: {
-    design_id: 101,
-    version_id: 501,
+const PREVIEW_SIZE = { strip: { width: 400, height: 1200 }, frame: { width: 800, height: 1200 } };
+const PRINT_SIZE = {
+  "5x15cm": { width: 591, height: 1772 },
+  "10x15cm": { width: 1181, height: 1772 }
+};
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const MAX_HISTORY = 20;
+const QR_SHARE_URL = "https://memorialab.vn/memory/mem_101";
+
+function makeTransforms(slotCount, dimensions, startY, slotHeight, gap) {
+  return Array.from({ length: slotCount }, (_, index) => ({
+    slot: index + 1,
+    x: dimensions.x,
+    y: startY + index * (slotHeight + gap),
+    w: dimensions.w,
+    h: slotHeight,
+    crop: { x: 0, y: 0, w: 1, h: 1 },
+    rotation: 0
+  }));
+}
+
+function makeDesign({
+  designId,
+  versionId,
+  productId,
+  templateId,
+  physicalSize,
+  imageTransforms,
+  text,
+  textY,
+  qrZone = null,
+  comboGroupId = null
+}) {
+  return {
+    design_id: designId,
+    version_id: versionId,
+    combo_group_id: comboGroupId,
     version_no: 1,
-    product_id: 1,
-    template_id: "tpl_strip_4_01",
-    physical_size: "5x15cm",
-    canvas: { width: 400, height: 1200 },
+    product_id: productId,
+    template_id: templateId,
+    physical_size: physicalSize,
+    source_images: imageTransforms.map((transform) => ({
+      slot_index: transform.slot,
+      file_id: `file_demo_${designId}_${transform.slot}`,
+      filter: "none"
+    })),
+    image_transforms: imageTransforms,
+    text_layers: [{
+      content: text,
+      zone: "free",
+      font_family: "Be Vietnam Pro",
+      font_size: 20,
+      color: "#392f32",
+      x: 40,
+      y: textY,
+      rotation: 0
+    }],
+    sticker_layers: [],
     background: { type: "color", value: "#F7EEE8" },
-    slots: [
-      { slot_index: 1, x: 30, y: 40, width: 340, height: 240, color: "#D8C3B8", label: "Ảnh 1" },
-      { slot_index: 2, x: 30, y: 300, width: 340, height: 240, color: "#C9B1A6", label: "Ảnh 2" },
-      { slot_index: 3, x: 30, y: 560, width: 340, height: 240, color: "#B89F94", label: "Ảnh 3" },
-      { slot_index: 4, x: 30, y: 820, width: 340, height: 240, color: "#A68D82", label: "Ảnh 4" }
-    ],
-    text_layer: { content: "Memoria Photostrip 2026", font_family: "Be Vietnam Pro", font_size: 20, color: "#392F32", x: 30, y: 1120 },
-    qr_zone: null
-  },
-  qr: {
-    design_id: 102,
-    version_id: 502,
-    version_no: 1,
-    product_id: 7,
-    template_id: "tpl_qr_01",
-    physical_size: "13x18cm",
-    canvas: { width: 600, height: 840 },
-    background: { type: "color", value: "#FFFDFB" },
-    slots: [
-      { slot_index: 1, x: 40, y: 40, width: 520, height: 580, color: "#E2D2C8", label: "Ảnh chính SP 7" }
-    ],
-    text_layer: { content: "Kỷ niệm Đà Lạt - Tiếng Việt ă â ê ô ơ ư đ", font_family: "Playfair Display", font_size: 22, color: "#392F32", x: 40, y: 680 },
-    qr_zone: { enabled: true, x: 450, y: 690, width: 110, height: 110, locked: true }
-  }
+    z_index: {
+      background: 0,
+      images: imageTransforms.map((transform) => transform.slot),
+      stickers: [],
+      text: [imageTransforms.length + 1],
+      qr: qrZone ? imageTransforms.length + 2 : null
+    },
+    locked_zones: qrZone ? [{ type: "qr", ...qrZone }] : [],
+    qr_zone: qrZone,
+    preview_url: null,
+    print_file_url: null
+  };
+}
+
+const stripTransforms = makeTransforms(3, { x: 40, w: 320 }, 40, 220, 40);
+const qrTransforms = makeTransforms(3, { x: 40, w: 320 }, 40, 190, 30);
+
+const SAMPLES = {
+  photostrip: makeDesign({
+    designId: "dsg_101",
+    versionId: "ver_101_v1",
+    productId: 1,
+    templateId: "TPL-PS-01",
+    physicalSize: "5x15cm",
+    imageTransforms: stripTransforms,
+    text: "Memoria Photostrip 2026",
+    textY: 1050
+  }),
+  qr: makeDesign({
+    designId: "dsg_701",
+    versionId: "ver_701_v1",
+    productId: 7,
+    templateId: "TPL-QR-01",
+    physicalSize: "5x15cm",
+    imageTransforms: qrTransforms,
+    text: "Kỷ niệm Đà Lạt - Tiếng Việt ă â ê ô ơ ư đ",
+    textY: 1120,
+    qrZone: {
+      x: 90,
+      y: 790,
+      w: 220,
+      h: 220,
+      share_url: QR_SHARE_URL,
+      locked: true
+    }
+  })
 };
 
-// Mẫu Combo (SP 8) gồm 2 cấu hình thiết kế tách rời chung combo_group_id
+const COMBO_GROUP_ID = "cmb_801";
 const COMBO_SAMPLE = {
-  combo_group_id: "cmb_20261203_01",
+  combo_group_id: COMBO_GROUP_ID,
   product_id: 8,
   items: [
-    JSON.parse(JSON.stringify(SAMPLES.photostrip)),
-    JSON.parse(JSON.stringify(SAMPLES.qr))
+    makeDesign({
+      designId: "dsg_801",
+      versionId: "ver_801_v1",
+      productId: 8,
+      templateId: "TPL-PS-01",
+      physicalSize: "5x15cm",
+      imageTransforms: makeTransforms(3, { x: 40, w: 320 }, 40, 220, 40),
+      text: "Combo Photostrip",
+      textY: 1050,
+      comboGroupId: COMBO_GROUP_ID
+    }),
+    makeDesign({
+      designId: "dsg_802",
+      versionId: "ver_802_v1",
+      productId: 8,
+      templateId: "TPL-FR-01",
+      physicalSize: "10x15cm",
+      imageTransforms: makeTransforms(1, { x: 60, w: 680 }, 60, 820, 0),
+      text: "Combo Khung ảnh",
+      textY: 1040,
+      comboGroupId: COMBO_GROUP_ID
+    })
   ]
 };
 
 let currentState = null;
 let savedSnapshot = null;
+let activeComboIndex = null;
+let comboDraftStates = [];
+let comboHistories = [];
 let undoStack = [];
 let redoStack = [];
-const MAX_HISTORY = 30;
 
 const canvas = document.getElementById("studioCanvas");
 const ctx = canvas.getContext("2d");
@@ -57,135 +150,340 @@ const statusLog = document.getElementById("statusLog");
 const btnUndo = document.getElementById("btnUndo");
 const btnRedo = document.getElementById("btnRedo");
 const comboSelect = document.getElementById("comboSlotSelect");
+const txtInput = document.getElementById("txtInput");
+const zoneSelect = document.getElementById("layerZoneSelect");
+const fontSelect = document.getElementById("fontSelect");
+const fontSizeInput = document.getElementById("fontSizeInput");
+const colorInput = document.getElementById("colorInput");
+const slotSelect = document.getElementById("slotSelect");
+const filterSelect = document.getElementById("filterSelect");
 
-function log(msg) {
-  statusLog.textContent = "Trạng thái: " + msg;
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
 }
 
-function pushHistory(state) {
-  undoStack.push(JSON.stringify(state));
-  if (undoStack.length > MAX_HISTORY) undoStack.shift();
-  redoStack = [];
-  updateHistoryButtons();
+function log(message) {
+  statusLog.textContent = `Trạng thái: ${message}`;
+}
+
+function getHistory() {
+  return activeComboIndex === null
+    ? { undoStack, redoStack }
+    : comboHistories[activeComboIndex];
 }
 
 function updateHistoryButtons() {
-  btnUndo.disabled = undoStack.length <= 1;
-  btnRedo.disabled = redoStack.length === 0;
+  const history = getHistory();
+  btnUndo.disabled = !history || history.undoStack.length <= 1;
+  btnRedo.disabled = !history || history.redoStack.length === 0;
+}
+
+function pushHistory(state) {
+  const history = getHistory();
+  history.undoStack.push(JSON.stringify(state));
+  if (history.undoStack.length > MAX_HISTORY) history.undoStack.shift();
+  history.redoStack.length = 0;
+  updateHistoryButtons();
+}
+
+function updateJsonViewer() {
+  if (!currentState) {
+    jsonViewer.value = "";
+    return;
+  }
+  if (activeComboIndex === null) {
+    jsonViewer.value = JSON.stringify(currentState, null, 2);
+    return;
+  }
+  const items = comboDraftStates.map((state, index) =>
+    index === activeComboIndex ? clone(currentState) : clone(state)
+  );
+  jsonViewer.value = JSON.stringify({
+    combo_group_id: COMBO_GROUP_ID,
+    product_id: 8,
+    items
+  }, null, 2);
+}
+
+function syncInputsFromState() {
+  if (!currentState) return;
+  const layer = currentState.text_layers[0];
+  txtInput.value = layer.content;
+  txtInput.maxLength = layer.zone === "caption" ? 60 : 300;
+  zoneSelect.value = layer.zone;
+  fontSelect.value = layer.font_family;
+  fontSizeInput.value = String(layer.font_size);
+  colorInput.value = layer.color;
+  const selectedSlot = Number(slotSelect.value);
+  const image = currentState.source_images.find((source) => source.slot_index === selectedSlot)
+    || currentState.source_images[0];
+  if (image) {
+    slotSelect.value = String(image.slot_index);
+    filterSelect.value = image.filter;
+  }
+  const availableSlots = new Set(currentState.source_images.map((source) => String(source.slot_index)));
+  Array.from(slotSelect.options).forEach((option) => {
+    option.hidden = !availableSlots.has(option.value);
+  });
+  updateJsonViewer();
+}
+
+function syncStateFromInputs() {
+  if (!currentState) return false;
+  const limit = zoneSelect.value === "caption" ? 60 : 300;
+  if (txtInput.value.length > limit) {
+    log(`Nội dung ${zoneSelect.value === "caption" ? "caption" : "lớp chữ"} vượt giới hạn ${limit} ký tự.`);
+    return false;
+  }
+  const layer = currentState.text_layers[0];
+  layer.content = txtInput.value;
+  layer.zone = zoneSelect.value;
+  layer.font_family = fontSelect.value;
+  layer.font_size = Number(fontSizeInput.value);
+  layer.color = colorInput.value;
+  const source = currentState.source_images.find((image) =>
+    image.slot_index === Number(slotSelect.value)
+  );
+  if (source) source.filter = filterSelect.value;
+  return true;
+}
+
+function getPrintSize(state) {
+  const size = PRINT_SIZE[state.physical_size];
+  if (!size) throw new Error(`Chưa cấu hình kích thước in cho ${state.physical_size}.`);
+  return size;
+}
+
+function getPreviewSize(state) {
+  return state.physical_size === "10x15cm" ? PREVIEW_SIZE.frame : PREVIEW_SIZE.strip;
+}
+
+function applyFilterColor(color, filter) {
+  if (filter === "grayscale") return "#AAA39F";
+  if (filter === "sepia") return "#C9A987";
+  return color;
+}
+
+function renderQRCode(context, state, scaleX, scaleY) {
+  const zone = state.qr_zone;
+  if (!zone) return;
+  if (typeof window.qrcode !== "function") {
+    throw new Error("Không tải được thư viện QR; hãy kiểm tra kết nối rồi thử lại.");
+  }
+  const code = window.qrcode(0, "M");
+  code.addData(zone.share_url);
+  code.make();
+
+  const moduleCount = code.getModuleCount();
+  const quietModules = 4;
+  const totalModules = moduleCount + quietModules * 2;
+  const boxWidth = Math.floor(zone.w * scaleX);
+  const boxHeight = Math.floor(zone.h * scaleY);
+  const moduleSize = Math.floor(Math.min(boxWidth, boxHeight) / totalModules);
+  if ((scaleX > 1 || scaleY > 1) && moduleSize * totalModules < 296) {
+    throw new Error("Vùng QR phải rộng ít nhất 296 px ở kích thước in.");
+  }
+  const qrSize = moduleSize * totalModules;
+  const x = Math.round(zone.x * scaleX + (boxWidth - qrSize) / 2);
+  const y = Math.round(zone.y * scaleY + (boxHeight - qrSize) / 2);
+
+  context.fillStyle = "#FFFFFF";
+  context.fillRect(x, y, qrSize, qrSize);
+  context.fillStyle = "#000000";
+  for (let row = 0; row < moduleCount; row += 1) {
+    for (let column = 0; column < moduleCount; column += 1) {
+      if (code.isDark(row, column)) {
+        context.fillRect(
+          x + (column + quietModules) * moduleSize,
+          y + (row + quietModules) * moduleSize,
+          moduleSize,
+          moduleSize
+        );
+      }
+    }
+  }
+}
+
+function renderDesign(context, state, width, height, showSafeArea) {
+  const previewSize = getPreviewSize(state);
+  const scaleX = width / previewSize.width;
+  const scaleY = height / previewSize.height;
+  context.fillStyle = state.background.value;
+  context.fillRect(0, 0, width, height);
+
+  state.image_transforms.forEach((transform, index) => {
+    const source = state.source_images.find((image) => image.slot_index === transform.slot);
+    const x = transform.x * scaleX;
+    const y = transform.y * scaleY;
+    const w = transform.w * scaleX;
+    const h = transform.h * scaleY;
+    context.save();
+    context.translate(x + w / 2, y + h / 2);
+    context.rotate((transform.rotation * Math.PI) / 180);
+    context.fillStyle = applyFilterColor(["#D8C3B8", "#C9B1A6", "#B89F94"][index % 3], source?.filter);
+    context.fillRect(-w / 2, -h / 2, w, h);
+    context.fillStyle = "#392F32";
+    context.font = `600 ${Math.max(12, 16 * scaleY)}px 'Be Vietnam Pro', sans-serif`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`Ảnh ${transform.slot}${source?.file_id ? ` · ${source.file_id}` : ""}`, 0, 0, w - 20);
+    context.restore();
+  });
+
+  state.text_layers.forEach((layer) => {
+    context.save();
+    context.translate(layer.x * scaleX, layer.y * scaleY);
+    context.rotate((layer.rotation * Math.PI) / 180);
+    context.fillStyle = layer.color;
+    context.font = `600 ${layer.font_size * scaleY}px '${layer.font_family}', sans-serif`;
+    context.textAlign = "left";
+    context.textBaseline = "alphabetic";
+    context.fillText(layer.content, 0, 0, width - layer.x * scaleX - 36);
+    context.restore();
+  });
+
+  renderQRCode(context, state, scaleX, scaleY);
+
+  if (showSafeArea) {
+    context.save();
+    context.strokeStyle = "#D9534F";
+    context.lineWidth = 2;
+    context.setLineDash([6, 4]);
+    context.strokeRect(36, 36, width - 72, height - 72);
+    context.restore();
+  }
 }
 
 function renderCanvas(state, isExportMode = false) {
   if (!state) return;
-  canvas.width = state.canvas.width;
-  canvas.height = state.canvas.height;
-
-  // 1. Nền
-  ctx.fillStyle = state.background.value;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // 2. Viền an toàn (chỉ hiện khi chỉnh sửa, ẩn khi xuất PNG)
-  if (!isExportMode) {
-    ctx.save();
-    ctx.strokeStyle = "#D9534F";
-    ctx.setLineDash([6, 4]);
-    ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
-    ctx.restore();
-  }
-
-  // 3. Các ô ảnh nguồn
-  state.slots.forEach((slot) => {
-    ctx.fillStyle = slot.color;
-    ctx.fillRect(slot.x, slot.y, slot.width, slot.height);
-    ctx.fillStyle = "#392F32";
-    ctx.font = "600 16px 'Be Vietnam Pro', sans-serif";
-    ctx.fillText(slot.label, slot.x + 14, slot.y + 30);
-  });
-
-  // 4. Chữ tiếng Việt
-  const t = state.text_layer;
-  ctx.fillStyle = t.color;
-  ctx.font = `600 ${t.font_size}px '${t.font_family}', sans-serif`;
-  ctx.fillText(t.content, t.x, t.y);
-
-  // 5. Vùng khóa QR (nếu là SP 7)
-  if (state.qr_zone && state.qr_zone.enabled) {
-    const q = state.qr_zone;
-    ctx.fillStyle = "#392F32";
-    ctx.fillRect(q.x, q.y, q.width, q.height);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "600 14px 'Be Vietnam Pro', sans-serif";
-    ctx.fillText("QR ZONE", q.x + 20, q.y + 60);
-  }
-
-  jsonViewer.value = JSON.stringify(state, null, 2);
+  const { width, height } = getPreviewSize(state);
+  canvas.width = width;
+  canvas.height = height;
+  renderDesign(ctx, state, width, height, !isExportMode);
+  updateJsonViewer();
 }
 
-function loadDesign(designObj, label) {
-  currentState = JSON.parse(JSON.stringify(designObj));
+function renderAndSync() {
+  syncInputsFromState();
+  renderCanvas(currentState, false);
+}
+
+function resetHistory() {
   undoStack = [];
   redoStack = [];
   pushHistory(currentState);
-  document.getElementById("txtInput").value = currentState.text_layer.content;
-  document.getElementById("fontSelect").value = currentState.text_layer.font_family;
-  renderCanvas(currentState, false);
-  log("Đã nạp " + label);
+}
+
+function loadDesign(design, label) {
+  activeComboIndex = null;
+  comboDraftStates = [];
+  comboHistories = [];
+  comboSelect.style.display = "none";
+  currentState = clone(design);
+  resetHistory();
+  renderAndSync();
+  log(`Đã nạp ${label}`);
 }
 
 document.getElementById("btnLoadPhotostrip").onclick = () => {
-  comboSelect.style.display = "none";
-  loadDesign(SAMPLES.photostrip, "mẫu Photostrip 4 ô (SP 1)");
+  loadDesign(SAMPLES.photostrip, "mẫu Photostrip 3 ô (SP 1)");
 };
 
 document.getElementById("btnLoadQR").onclick = () => {
-  comboSelect.style.display = "none";
-  loadDesign(SAMPLES.qr, "mẫu Khung QR (SP 7)");
+  loadDesign(SAMPLES.qr, "mẫu Dải ảnh QR 3 ô (SP 7)");
 };
 
 document.getElementById("btnLoadCombo").onclick = () => {
+  comboDraftStates = clone(COMBO_SAMPLE.items);
+  comboHistories = comboDraftStates.map((state) => ({
+    undoStack: [JSON.stringify(state)],
+    redoStack: []
+  }));
+  activeComboIndex = 0;
   comboSelect.style.display = "inline-block";
   comboSelect.value = "0";
-  loadDesign(COMBO_SAMPLE.items[0], "mẫu Combo (SP 8) - Thiết kế 1");
+  currentState = clone(comboDraftStates[0]);
+  renderAndSync();
+  updateHistoryButtons();
+  log("Đã nạp Combo SP 8 gồm dải ảnh 3 ô và khung ảnh 1 ô.");
 };
 
-comboSelect.onchange = (e) => {
-  const idx = Number(e.target.value);
-  loadDesign(COMBO_SAMPLE.items[idx], `mẫu Combo (SP 8) - Thiết kế ${idx + 1}`);
+comboSelect.onchange = (event) => {
+  if (activeComboIndex !== null && !syncStateFromInputs()) {
+    comboSelect.value = String(activeComboIndex);
+    return;
+  }
+  if (activeComboIndex !== null) {
+    comboDraftStates[activeComboIndex] = clone(currentState);
+  }
+  activeComboIndex = Number(event.target.value);
+  currentState = clone(comboDraftStates[activeComboIndex]);
+  renderAndSync();
+  updateHistoryButtons();
+  log(`Đã chuyển sang thành phần Combo ${activeComboIndex + 1}; thay đổi của từng thành phần được giữ riêng.`);
+};
+
+zoneSelect.onchange = () => {
+  txtInput.maxLength = zoneSelect.value === "caption" ? 60 : 300;
+};
+
+slotSelect.onchange = () => {
+  const source = currentState?.source_images.find((image) =>
+    image.slot_index === Number(slotSelect.value)
+  );
+  if (source) filterSelect.value = source.filter;
 };
 
 document.getElementById("btnUpdateText").onclick = () => {
-  if (!currentState) return;
-  currentState.text_layer.content = document.getElementById("txtInput").value;
-  currentState.text_layer.font_family = document.getElementById("fontSelect").value;
+  if (!currentState || !syncStateFromInputs()) return;
   pushHistory(currentState);
   renderCanvas(currentState, false);
-  log("Đã cập nhật chữ tiếng Việt và đẩy vào lịch sử Undo.");
+  if (activeComboIndex !== null) comboDraftStates[activeComboIndex] = clone(currentState);
+  log("Đã cập nhật cấu hình và lưu trạng thái vào lịch sử Undo.");
 };
 
 btnUndo.onclick = () => {
-  if (undoStack.length <= 1) return;
-  const current = undoStack.pop();
-  redoStack.push(current);
-  currentState = JSON.parse(undoStack[undoStack.length - 1]);
-  renderCanvas(currentState, false);
+  const history = getHistory();
+  if (!history || history.undoStack.length <= 1) return;
+  history.redoStack.push(history.undoStack.pop());
+  currentState = JSON.parse(history.undoStack[history.undoStack.length - 1]);
+  if (activeComboIndex !== null) comboDraftStates[activeComboIndex] = clone(currentState);
+  renderAndSync();
   updateHistoryButtons();
-  log("Đã hoàn tác (Undo) về trạng thái trước đó.");
+  log("Đã hoàn tác; canvas và toàn bộ ô nhập đã được đồng bộ.");
 };
 
 btnRedo.onclick = () => {
-  if (redoStack.length === 0) return;
-  const next = redoStack.pop();
-  undoStack.push(next);
+  const history = getHistory();
+  if (!history || history.redoStack.length === 0) return;
+  const next = history.redoStack.pop();
+  history.undoStack.push(next);
   currentState = JSON.parse(next);
-  renderCanvas(currentState, false);
+  if (activeComboIndex !== null) comboDraftStates[activeComboIndex] = clone(currentState);
+  renderAndSync();
   updateHistoryButtons();
-  log("Đã làm lại (Redo) thao tác.");
+  log("Đã làm lại; canvas và toàn bộ ô nhập đã được đồng bộ.");
 };
 
+function getSavePayload() {
+  if (activeComboIndex === null) return clone(currentState);
+  comboDraftStates[activeComboIndex] = clone(currentState);
+  return {
+    combo_group_id: COMBO_GROUP_ID,
+    product_id: 8,
+    items: clone(comboDraftStates)
+  };
+}
+
 document.getElementById("btnSaveJson").onclick = () => {
-  if (!currentState) return;
-  savedSnapshot = JSON.stringify(currentState);
+  if (!currentState || !syncStateFromInputs()) return;
+  const payload = getSavePayload();
+  savedSnapshot = JSON.stringify(payload);
   localStorage.setItem("memoria_studio_proto_save", savedSnapshot);
-  log("Đã lưu cấu hình JSON vào bộ nhớ trình duyệt.");
+  updateJsonViewer();
+  log(activeComboIndex === null
+    ? "Đã lưu cấu hình JSON."
+    : `Đã lưu Combo ${COMBO_GROUP_ID} với design_id/version_id độc lập cho từng thành phần.`);
 };
 
 document.getElementById("btnReloadJson").onclick = () => {
@@ -194,23 +492,160 @@ document.getElementById("btnReloadJson").onclick = () => {
     log("Chưa có bản lưu nào để mở lại.");
     return;
   }
-  currentState = JSON.parse(raw);
-  pushHistory(currentState);
-  renderCanvas(currentState, false);
-  log("Đã khôi phục đúng toàn bộ lớp từ cấu hình JSON đã lưu.");
+  const parsed = JSON.parse(raw);
+  if (parsed.product_id === 8 && Array.isArray(parsed.items)) {
+    comboDraftStates = clone(parsed.items);
+    comboHistories = comboDraftStates.map((state) => ({
+      undoStack: [JSON.stringify(state)],
+      redoStack: []
+    }));
+    activeComboIndex = 0;
+    comboSelect.style.display = "inline-block";
+    comboSelect.value = "0";
+    currentState = clone(comboDraftStates[0]);
+    updateHistoryButtons();
+  } else {
+    currentState = parsed;
+    activeComboIndex = null;
+    comboDraftStates = [];
+    comboHistories = [];
+    comboSelect.style.display = "none";
+    resetHistory();
+  }
+  renderAndSync();
+  log("Đã khôi phục cấu hình JSON đã lưu.");
 };
 
-document.getElementById("btnExportPng").onclick = () => {
-  if (!currentState) return;
-  renderCanvas(currentState, true); // Tắt viền hướng dẫn trước khi xuất
-  const dataUrl = canvas.toDataURL("image/png");
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  link.download = `design_${currentState.design_id}_v${currentState.version_no}_print.png`;
-  link.href = dataUrl;
+  link.download = filename;
+  link.href = url;
   link.click();
-  renderCanvas(currentState, false); // Bật lại viền hướng dẫn trên giao diện
-  log("Đã xuất file PNG in (đã ẩn đường viền an toàn giao diện).");
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function crc32(bytes) {
+  let crc = 0xFFFFFFFF;
+  bytes.forEach((byte) => {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc >>> 1) ^ ((crc & 1) ? 0xEDB88320 : 0);
+    }
+  });
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function makePngChunk(type, data) {
+  const chunk = new Uint8Array(12 + data.length);
+  const view = new DataView(chunk.buffer);
+  view.setUint32(0, data.length);
+  for (let index = 0; index < 4; index += 1) {
+    chunk[index + 4] = type.charCodeAt(index);
+  }
+  chunk.set(data, 8);
+  view.setUint32(8 + data.length, crc32(chunk.subarray(4, 8 + data.length)));
+  return chunk;
+}
+
+async function setPngResolution300Ppi(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+  if (!signature.every((byte, index) => bytes[index] === byte)) {
+    throw new Error("Trình duyệt không tạo được PNG hợp lệ.");
+  }
+
+  const pixelsPerMeter = 11811;
+  const physicalData = new Uint8Array(9);
+  const physicalView = new DataView(physicalData.buffer);
+  physicalView.setUint32(0, pixelsPerMeter);
+  physicalView.setUint32(4, pixelsPerMeter);
+  physicalData[8] = 1;
+  const physicalChunk = makePngChunk("pHYs", physicalData);
+  const chunks = [bytes.subarray(0, 8)];
+  let offset = 8;
+  let foundHeader = false;
+
+  while (offset + 12 <= bytes.length) {
+    const length = new DataView(bytes.buffer, bytes.byteOffset + offset, 4).getUint32(0);
+    const end = offset + length + 12;
+    if (end > bytes.length) throw new Error("PNG không hợp lệ: chunk bị cắt cụt.");
+    const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
+    if (type !== "pHYs") chunks.push(bytes.subarray(offset, end));
+    if (type === "IHDR") {
+      foundHeader = true;
+      chunks.push(physicalChunk);
+    }
+    offset = end;
+    if (type === "IEND") break;
+  }
+
+  if (!foundHeader) throw new Error("PNG không hợp lệ: thiếu chunk IHDR.");
+  return new Blob(chunks, { type: "image/png" });
+}
+
+function canvasToBlob(printCanvas) {
+  return new Promise((resolve, reject) => {
+    printCanvas.toBlob(async (blob) => {
+      try {
+        if (!blob) throw new Error("Trình duyệt không tạo được PNG.");
+        const printBlob = await setPngResolution300Ppi(blob);
+        if (printBlob.size > MAX_FILE_SIZE) {
+          throw new Error(`File PNG vượt giới hạn 20 MiB (${printBlob.size} byte); không thể tải xuống.`);
+        }
+        resolve(printBlob);
+      } catch (error) {
+        reject(error);
+      }
+    }, "image/png");
+  });
+}
+
+async function exportDesign(state, filename) {
+  const size = getPrintSize(state);
+  const printCanvas = document.createElement("canvas");
+  printCanvas.width = size.width;
+  printCanvas.height = size.height;
+  const printContext = printCanvas.getContext("2d");
+  renderDesign(printContext, state, size.width, size.height, false);
+  const blob = await canvasToBlob(printCanvas);
+  downloadBlob(blob, filename);
+  return { filename, design_id: state.design_id, version_id: state.version_id, size };
+}
+
+document.getElementById("btnExportPng").onclick = async () => {
+  if (!currentState || !syncStateFromInputs()) return;
+  try {
+    const exported = [];
+    if (activeComboIndex === null) {
+      const state = clone(currentState);
+      const filename = `design_${state.design_id}_v${state.version_no}_print.png`;
+      state.print_file_url = filename;
+      currentState.print_file_url = filename;
+      exported.push(await exportDesign(state, filename));
+    } else {
+      comboDraftStates[activeComboIndex] = clone(currentState);
+      for (let index = 0; index < comboDraftStates.length; index += 1) {
+        const state = comboDraftStates[index];
+        const filename = `order_demo_combo_item${index + 1}_v${state.version_no}.png`;
+        state.print_file_url = filename;
+        if (index === activeComboIndex) currentState.print_file_url = filename;
+        exported.push(await exportDesign(state, filename));
+      }
+      localStorage.setItem("memoria_studio_proto_save", JSON.stringify({
+        combo_group_id: COMBO_GROUP_ID,
+        product_id: 8,
+        items: clone(comboDraftStates)
+      }));
+    }
+    renderAndSync();
+    log(`Đã xuất PNG: ${exported.map((file) =>
+      `${file.filename} → ${file.design_id}/${file.version_id} (${file.size.width}×${file.size.height} px)`
+    ).join("; ")}.`);
+  } catch (error) {
+    log(`Lỗi xuất PNG: ${error.message}`);
+    window.alert(`Không thể xuất PNG: ${error.message}`);
+  }
 };
 
-// Tự động nạp mẫu QR khi mở trang
-loadDesign(SAMPLES.qr, "mẫu Khung QR (SP 7)");
+loadDesign(SAMPLES.qr, "mẫu Dải ảnh QR 3 ô (SP 7)");

@@ -15,7 +15,8 @@
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     .workspace { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
     canvas { border: 2px solid #392f32; background: #fff; max-height: 540px; width: auto; }
-    textarea { width: 420px; height: 420px; font-family: monospace; font-size: 12px; padding: 10px; }
+    #txtInput { width: 340px; height: 72px; font-family: inherit; font-size: inherit; }
+    #jsonViewer { width: 420px; height: 420px; font-family: monospace; font-size: 12px; padding: 10px; }
     .log { margin-top: 10px; padding: 8px 12px; background: #fff; border-left: 4px solid #392f32; font-size: 13px; }
   </style>
 </head>
@@ -24,21 +25,37 @@
 
   <div class="toolbar">
     <button id="btnLoadPhotostrip">1. Nạp mẫu Photostrip (SP 1)</button>
-    <button id="btnLoadQR">2. Nạp mẫu Khung QR (SP 7)</button>
+    <button id="btnLoadQR">2. Nạp mẫu Dải ảnh QR (SP 7)</button>
     <button id="btnLoadCombo">3. Nạp mẫu Combo 2 thiết kế (SP 8)</button>
     <select id="comboSlotSelect" style="display:none;">
       <option value="0">Combo - Thiết kế 1 (Photostrip)</option>
-      <option value="1">Combo - Thiết kế 2 (Khung QR)</option>
+      <option value="1">Combo - Thiết kế 2 (Khung ảnh)</option>
     </select>
   </div>
 
   <div class="toolbar">
-    <input type="text" id="txtInput" value="Kỷ niệm Đà Lạt 2026 - Tiếng Việt có dấu ă â ê ô ơ ư đ" style="width: 340px;" />
-    <select id="fontSelect">
+    <textarea id="txtInput" maxlength="300" aria-label="Nội dung chữ">Kỷ niệm Đà Lạt 2026 - Tiếng Việt có dấu ă â ê ô ơ ư đ</textarea>
+    <select id="layerZoneSelect" aria-label="Vùng chữ">
+      <option value="free">Lớp chữ tự do (tối đa 300 ký tự)</option>
+      <option value="caption">Lời nhắn caption (tối đa 60 ký tự)</option>
+    </select>
+    <select id="fontSelect" aria-label="Phông chữ">
       <option value="Be Vietnam Pro">Be Vietnam Pro</option>
       <option value="Playfair Display">Playfair Display</option>
     </select>
-    <button id="btnUpdateText">Cập nhật chữ</button>
+    <input type="number" id="fontSizeInput" min="8" max="120" value="20" aria-label="Cỡ chữ" />
+    <input type="color" id="colorInput" value="#392f32" aria-label="Màu chữ" />
+    <select id="slotSelect" aria-label="Ô ảnh">
+      <option value="1">Ô ảnh 1</option>
+      <option value="2">Ô ảnh 2</option>
+      <option value="3">Ô ảnh 3</option>
+    </select>
+    <select id="filterSelect" aria-label="Bộ lọc ảnh">
+      <option value="none">Không bộ lọc</option>
+      <option value="grayscale">Đen trắng</option>
+      <option value="sepia">Sepia</option>
+    </select>
+    <button id="btnUpdateText">Cập nhật thiết kế</button>
     <button id="btnUndo" disabled>Hoàn tác (Undo)</button>
     <button id="btnRedo" disabled>Làm lại (Redo)</button>
   </div>
@@ -51,7 +68,7 @@
 
   <div class="workspace">
     <div>
-      <canvas id="studioCanvas" width="600" height="840"></canvas>
+      <canvas id="studioCanvas" width="400" height="1200"></canvas>
       <div class="log" id="statusLog">Trạng thái: Sẵn sàng thử nghiệm.</div>
     </div>
     <div>
@@ -60,6 +77,7 @@
     </div>
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script src="./studio-prototype.js"></script>
 </body>
 </html>
