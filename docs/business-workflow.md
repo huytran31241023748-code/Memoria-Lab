@@ -270,3 +270,7 @@ FR-PHO-07 và FR-MEM-05 vẫn là đề xuất chờ xác nhận, không trở t
 
 Đề Chương 1 yêu cầu ít nhất một quy trình nghiệp vụ bằng danh sách bước hoặc sơ đồ. BW-01 cung cấp cả hai, kèm tác nhân, điều kiện, phản hồi, dữ liệu, kết quả, ngoại lệ và truy vết yêu cầu; không thay thế việc triển khai hay minh chứng demo ở giai đoạn sau.
 
+
+## Bổ sung phối hợp hiện hành
+
+[Quyết định kỹ thuật và trách nhiệm](quyet-dinh-ky-thuat.md) làm rõ công nghệ, mã sản phẩm, quyền sửa trạng thái và điểm nối; không thay đổi chính sách hủy/hoàn, phí hoặc giới hạn chưa được duyệt. Những khác biệt trong tệp bàn giao được ghi ở đó để chủ phần việc đối chiếu; giữ nguyên dữ liệu và kết quả cũ.

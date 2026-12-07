@@ -1,5 +1,7 @@
 # Kế hoạch dự án cuối kỳ Memoria Lab
 
+[Mục lục chính thức](docs/report-outline.md) · [Quyết định kỹ thuật](docs/quyet-dinh-ky-thuat.md).
+
 Kế hoạch hiện hành: [sáu giai đoạn 02–13/12](docs/ke-hoach/6-giai-doan.md).
 Mỗi giai đoạn có đủ tám thành viên, đầu ra kỹ thuật, mục báo cáo và hạn theo từng sản phẩm.
 Giai đoạn 1 dùng hướng dẫn chi tiết tại [docs/giai-doan-1](docs/giai-doan-1/README.md).

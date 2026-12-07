@@ -1,6 +1,8 @@
 # Memoria Lab
 
-Website quà tặng cá nhân hóa: HTML/CSS/JavaScript, Node.js/Express và SQL Server; SSMS dùng quản trị CSDL.
+Website quà tặng cá nhân hóa: HTML/CSS/JavaScript, Node.js/Express, SQL Server qua `mssql`; SSMS quản trị CSDL; Studio dùng Konva.js. Ứng dụng triển khai trên Vercel.
+
+[Mục lục chính thức](docs/report-outline.md) · [Quyết định kỹ thuật và bàn giao](docs/quyet-dinh-ky-thuat.md) · [Hướng dẫn Vercel](docs/trien-khai/vercel.md).
 
 ## Bắt đầu làm việc
 
@@ -30,7 +32,7 @@ Mở `http://localhost:3000`. Sao chép `backend/.env.example` thành `backend/.
 - **Chưa có backend nghiệp vụ hoàn chỉnh, schema/seed đã nghiệm thu, Studio hoặc thanh toán hoạt động.**
   API chưa làm trả 501; API riêng tư trả 401 khi chưa xác thực. Các tệp đặc tả là mẫu cần chủ phần việc hoàn thiện.
 - GitHub Pages chỉ xem [giao diện tĩnh](https://huytran31241023748-code.github.io/Memoria-Lab/), không chạy Node.js/SQL Server.
-  Hosting backend, nơi lưu file và dịch vụ email còn được Huy/Yến xác định ở giai đoạn 1.
+  Nền tảng triển khai đã chọn là Vercel; máy chủ SQL Server, kho file và email cần cấu hình thực tế theo [hướng dẫn](docs/trien-khai/vercel.md). Đây là lựa chọn triển khai, chưa xác nhận đã có backend public.
 
 ## Cấu trúc chính
 

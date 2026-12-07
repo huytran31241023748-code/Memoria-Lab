@@ -29,6 +29,10 @@ Yến hoàn thiện `database/create-tables.sql`, `seed.sql`, ERD và từ đi�
 Hai tệp SQL hiện chủ động báo chưa triển khai: không thể dùng chúng để xác nhận đã có cơ sở dữ liệu nghiệp vụ.
 Không tự chạy migration trên DB đang có dữ liệu; đọc hướng dẫn và sao lưu trước thay đổi có ảnh hưởng dữ liệu.
 
+## Triển khai đã chọn
+
+Ứng dụng dùng Vercel; xem [hướng dẫn](../docs/trien-khai/vercel.md). Kết nối SQL Server qua `mssql` trong `src/config/database.js`; không thêm Sequelize/SQLite làm lớp dữ liệu song song. Giữ nguyên mã đang hoạt động. Những điều chỉnh entrypoint/tài nguyên/upload thuộc đầu việc triển khai, chưa được xem là đã làm chỉ vì tài liệu này được cập nhật.
+
 ## Tài liệu triển khai tiếp
 
 - [Bản đồ file, chủ module và thời điểm](../docs/architecture/file-map.md)

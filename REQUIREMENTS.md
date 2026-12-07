@@ -1,6 +1,6 @@
 # Requirements
 
-> Cập nhật triển khai 02/12: HTML/CSS/JavaScript + Node.js/Express + SQL Server, quản trị bằng SSMS đã được nhóm xác nhận. Tám sản phẩm; QR chỉ sản phẩm 7 trong bản đầu; sản phẩm 1 không QR; Scrapbook A5 một mặt có đế; combo hai thiết kế. Không đưa video/link tải tạm vào phần bắt buộc. Đọc [quy ước hiện hành](docs/QUY_UOC_DU_AN.md) và [sáu giai đoạn](docs/ke-hoach/6-giai-doan.md). Các mức phí/giới hạn/chính sách chưa chốt vẫn để mở. Bộ khung không xác nhận chức năng đã xong.
+> Cập nhật triển khai 02/12: HTML/CSS/JavaScript + Node.js/Express + SQL Server, quản trị bằng SSMS đã được nhóm xác nhận. Lớp dữ liệu dùng `mssql`, Studio dùng Konva.js, triển khai ứng dụng trên Vercel. Đọc [quyết định kỹ thuật hiện hành](docs/quyet-dinh-ky-thuat.md); các ghi chú chọn canvas/hosting cũ không còn là quyết định mở cho hai phần này. Tám sản phẩm; QR chỉ sản phẩm 7 trong bản đầu; sản phẩm 1 không QR; Scrapbook A5 một mặt có đế; combo hai thiết kế. Không đưa video/link tải tạm vào phần bắt buộc. Đọc [quy ước hiện hành](docs/QUY_UOC_DU_AN.md) và [sáu giai đoạn](docs/ke-hoach/6-giai-doan.md). Các mức phí/giới hạn/chính sách chưa chốt vẫn để mở. Bộ khung không xác nhận chức năng đã xong.
 
 Memoria Lab là website thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm truy cập qua mã QR và đặt in sản phẩm vật lý. Tài liệu là căn cứ phân tích, thiết kế, phát triển và kiểm thử hệ thống trong học phần Phát triển ứng dụng thương mại điện tử.
 
@@ -305,7 +305,7 @@ Các luồng cần trình diễn gồm: chụp và tải ảnh dự phòng; ch�
 ### 6.1. Nguồn lực và kỹ thuật
 
 - Nhóm có tám thành viên; tiến độ cụ thể theo PROJECT_PLAN được duyệt và lịch học phần, không tự ghi thời hạn chưa có nguồn.
-- Công nghệ đã xác nhận: HTML/CSS/JavaScript, Node.js/Express và SQL Server, quản trị bằng SSMS. Công cụ canvas, nơi lưu file, email/hosting và ngân sách còn cần thống nhất tại Q02; không chuyển sang React hoặc SQLite theo ghi chú brainstorm cũ.
+- Công nghệ đã xác nhận: HTML/CSS/JavaScript, Node.js/Express và SQL Server, quản trị bằng SSMS. Konva.js, mssql và Vercel đã chọn; nhà cung cấp SQL Server, kho file, email và ngân sách cần thông tin vận hành tại Q02; không chuyển sang React hoặc SQLite theo ghi chú brainstorm cũ.
 - Chỉ sản phẩm phẳng một mặt, preview 2D, Admin kiểm tra trước in. Phát triển đủ chức năng TMĐT bắt buộc đồng thời quản lý phạm vi Photobooth/Studio/QR.
 - Giới hạn gói miễn phí, giá hosting, giấy phép và khả năng tích hợp bên ngoài phải kiểm tra theo nguồn thực tế trước khi chốt; không coi con số dự toán brainstorm là bảo đảm dịch vụ.
 - Không dùng hình/nhạc/sticker không có quyền sử dụng. Dữ liệu demo phải có nguồn hoặc cách tạo; không dùng tài khoản, ảnh hoặc thông tin cá nhân thật khi chưa được phép.
@@ -329,7 +329,7 @@ Giữ mã yêu cầu để các tài liệu khác cập nhật theo. Khi nhóm p
 | Mã | Nội dung cần xác nhận | Ảnh hưởng | Trạng thái |
 |---|---|---|---|
 | Q01 | Chức năng mở rộng trình giảng viên: Studio, Photobooth hay bộ tích hợp; cách ghi nhận Innovation nếu có. | Mục tiêu học phần, tiêu chí demo. | Cần xác nhận với giảng viên; không tự tuyên bố được chấp nhận. |
-| Q02 | Framework backend, canvas, CSDL/ORM, nơi lưu file, email, hosting/domain, ngân sách và người vận hành. | Kiến trúc, tích hợp, quyền ảnh, URL QR. | Đã chốt HTML/CSS/JavaScript, Node.js/Express, SQL Server và SSMS; canvas, lưu file/email/hosting/ngân sách còn mở. |
+| Q02 | Framework backend, canvas, CSDL/ORM, nơi lưu file, email, hosting/domain, ngân sách và người vận hành. | Kiến trúc, tích hợp, quyền ảnh, URL QR. | Đã chốt HTML/CSS/JavaScript, Node.js/Express, SQL Server và SSMS; Konva.js và Vercel đã chọn; nhà cung cấp SQL Server/kho file/email và ngân sách còn cần thông tin vận hành thực tế. |
 | Q03 | Số sản phẩm/biến thể/template/khung/sticker/bộ lọc, chủ đề và chất liệu cần có khi demo. | Dữ liệu và độ bao phủ kiểm thử. | Đã chốt 8 sản phẩm; sản phẩm 1 không QR, sản phẩm 7 QR; Scrapbook kèm đế, combo hai thiết kế. Số template/sticker/bộ lọc màu và chất liệu cụ thể còn mở. |
 | Q04 | MB/ảnh, pixel tối thiểu/tối đa, số ảnh/đối tượng, số chữ/dòng, font/cỡ chữ, quy tắc crop và tràn vùng in. | Upload, Studio, chống quá tải và chất lượng. | Cần xác nhận; không tự đặt 5 MB hoặc giới hạn ký tự. |
 | Q05 | Có làm video quá trình chụp không; tự ghi hay tải lên; thời lượng/định dạng; có link tải tạm không. | FR-PHO-07, FR-MEM-05 và lưu trữ. | Video và link tải tạm không thuộc phạm vi bắt buộc bản đầu; không tự triển khai. |

@@ -571,3 +571,7 @@ Chỉ V1 đã được khắc phục (TH-20, VHuy kiểm thử lại ngày 03/11
 - Backend bỏ handler/execute chung; từng route gắn operation riêng. Tiền, snapshot, hủy/sửa đơn, phiên bản/xuất in, chữ ký/chống payment lặp và màn hình Admin có nơi xử lý riêng.
 - 48 phân công giữ nhiệm vụ, hạn, đầu ra, mục báo cáo và đường dẫn bàn giao cũ; thêm bản đồ file con. Bảng 230 mục báo cáo không đổi.
 - npm ci, check và 31 test local đạt. SQL thật/chức năng mới chưa được nghiệm thu; callback chưa làm vẫn 501 và tài nguyên riêng tư vẫn chặn 401.
+
+## 07/12/2026 — Đồng bộ tài liệu trên nhánh docs/sync-project-guidance
+
+Giữ nguyên tám đặc tả thành viên, mã nguồn, SQL và prototype. Chuẩn hóa mốc API 06 → duyệt/xuất 07 → ghép 08; module 08 → Vercel 09 → test 10 → patch 11 → ứng viên 12 → nghiệm thu 13. Kết quả địa phương của thành viên được giữ; script SQL trên main vẫn cần chủ phần việc bàn bản đã chạy thực tế.
