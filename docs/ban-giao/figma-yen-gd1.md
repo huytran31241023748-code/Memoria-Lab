@@ -4,7 +4,7 @@
 |---|---|
 | **Tên sản phẩm** | Memoria Lab – UI/UX Design System |
 | **Loại** | File thiết kế Figma |
-| **Link sản phẩm** | https://www.figma.com/files/team/1711628083346268698/folder/706614131?fuid=1549003121738801622 |
+| **Link sản phẩm** | https://www.figma.com/team_invite/redeem/xIPc7S22yLHSG4nJIBBRdg?t=Ax1sedQgppOp9jNJ-21 |
 | **Link tệp bàn giao** | `docs/giai-doan-1/Figma-Yen-GD1.md` |
 | **Link mục báo cáo** | `docs/giai-doan-1/yen-nen-tang-figma.md` |
 | **Người nhận** | Vanh, Quyên và các thành viên trong nhóm |
