@@ -141,7 +141,67 @@ Nhận trạng thái đơn từ Quyên, thiết kế từ Vanh, payment/ship t�
 
 **Kết quả cần điền:**
 
-Chưa điền — đang chờ input: trạng thái đơn (Quyên), trạng thái thiết kế (Vanh), trạng thái payment/ship (Vũ Huy), thông tin QR (Huy). Dự kiến hoàn thành sau khi nhận đủ, hạn 03/12.
+### 5.1. Tổng hợp mã trạng thái theo 4 nhóm nghiệp vụ
+
+| Nhóm trạng thái | Mã trạng thái | Ý nghĩa | Nguồn dữ liệu / Chủ nghiệp vụ |
+| :--- | :--- | :--- | :--- |
+| **Đơn hàng** | `awaiting_payment` | Chờ thanh toán (áp dụng cho đơn VNPay chưa xác thực `paid`) | Quyên (`quyen-gio-hang-don-hang.md`) |
+| | `pending_review` | Chờ Admin duyệt thiết kế (COD mới tạo hoặc VNPay đã `paid`) | Quyên |
+| | `needs_revision` | Có ít nhất 1 thiết kế trong đơn bị yêu cầu chỉnh sửa | Quyên |
+| | `approved` | Toàn bộ thiết kế trong đơn đã được duyệt, chờ chuyển sản xuất | Quyên |
+| | `in_production` | Đang sản xuất (đã bàn giao file in chuẩn; khách không được hủy) | Quyên |
+| | `handed_over` | Đã bàn giao cho đơn vị vận chuyển | Quyên |
+| | `completed` | Đơn hoàn tất | Quyên |
+| | `cancelled` | Đơn đã hủy | Quyên |
+| **Duyệt thiết kế** | *(Chưa vào luồng duyệt)* | Bản nháp/trong giỏ hoặc thuộc đơn VNPay đang `awaiting_payment` | Cường chốt (Vanh follow) |
+| | `pending_review` | Đã vào hàng đợi chờ Admin kiểm duyệt | Cường chốt (Vanh follow) |
+| | `needs_revision` | Admin yêu cầu khách sửa (bắt buộc có `admin_feedback`) | Cường chốt (Vanh follow) |
+| | `approved` | Thiết kế đạt yêu cầu, được phép xuất/tải file in | Cường chốt (Vanh follow) |
+| **Thanh toán** | `unpaid` | Chưa thanh toán (mặc định với đơn COD) | Vũ Huy (`vu-huy-thanh-toan-van-chuyen.md`) |
+| | `pending_vnpay` | Đang chờ cổng VNPay phản hồi | Vũ Huy |
+| | `paid` | Đã thanh toán thành công (VNPay IPN hợp lệ hoặc đã xác nhận thu COD) | Vũ Huy |
+| | `failed` | Giao dịch VNPay thất bại | Vũ Huy |
+| | `expired` | Quá hạn thanh toán VNPay | Vũ Huy |
+| | `refund_pending` | Đang chờ xử lý hoàn tiền | Vũ Huy |
+| | `refunded` | Đã hoàn tiền thực tế (có chứng từ/mã đối soát) | Vũ Huy |
+| **Vận chuyển** | `not_ready` | Chưa sẵn sàng giao (đang chờ duyệt/sản xuất) | Vũ Huy |
+| | `ready_to_ship` | Đã sản xuất xong, sẵn sàng giao hàng | Vũ Huy |
+| | `shipping` | Đang vận chuyển | Vũ Huy |
+| | `delivered` | Giao thành công (không tự động chuyển thanh toán COD thành `paid`) | Vũ Huy |
+| | `delivery_failed` | Giao thất bại (ghi nhận lý do và lần giao) | Vũ Huy |
+| | `returning` | Đang hoàn hàng (kích hoạt khi quy trình hoàn hàng được chốt) | Vũ Huy |
+| | `returned` | Đã hoàn hàng về cửa hàng | Vũ Huy |
+| **Trang kỷ niệm QR** | `draft` | Bản nháp chưa kích hoạt chia sẻ công khai | Huy (`huy-qr-trien-khai.md`) |
+| | `active` | Đang mở chia sẻ công khai qua link/QR | Huy |
+| | `disabled` | Đã tắt chia sẻ (do chủ trang tắt hoặc đơn bị hủy theo Q06–Q07) | Huy |
+
+### 5.2. Quy tắc hiển thị và nút thao tác trong Admin
+
+| Nhóm / Màn hình | Trạng thái đầu vào | Nút thao tác hiển thị trên Admin | Điều kiện & Quyền thực hiện (kiểm tra ở server) |
+| :--- | :--- | :--- | :--- |
+| **Danh sách chờ duyệt** | Đơn `awaiting_payment` | **Ẩn khỏi hàng đợi duyệt** (chỉ xem ở danh sách đơn) | Không cho Admin duyệt thiết kế khi đơn VNPay chưa `paid`. |
+| **Duyệt thiết kế** | Dòng đơn / thành phần `pending_review` | **Duyệt (`approved`)** / **Yêu cầu sửa (`needs_revision`)** | Vai trò `Admin` (`requireRole('admin')`). Chọn `needs_revision` bắt buộc nhập `admin_feedback` khác rỗng; lưu `reviewed_by`, `reviewed_at`. |
+| **Chuyển sản xuất & Tải file in** | Đơn `approved` (mọi thành phần đã `approved`) | **Tải file in PNG** / **Chuyển sang `in_production`** | Chỉ lấy `print_file_url` của đúng `version_id` đã `approved`. Với VNPay bắt buộc đã `paid`; với COD không cần thu tiền trước. |
+| **Vận chuyển** | Đơn `in_production` → `ready_to_ship` → `shipping` | **Cập nhật vận đơn & trạng thái giao** | Vai trò `Admin`. Nhập đơn vị vận chuyển, mã vận đơn, ghi nhận lý do nếu `delivery_failed`. |
+| **Xác nhận thu COD** | Đơn COD và thanh toán `unpaid` | **Xác nhận đã thu COD (`paid`)** | **Admin được giao tác vụ thanh toán/đơn** (theo chốt quyền của Quang tại commit `0c7705d`). Bắt buộc nhập số tiền thực thu và căn cứ/mã đối soát; giao `delivered` không tự chuyển `paid`. |
+| **Hủy đơn & Hoàn tiền** | Trước `in_production` (hoặc theo Q11) | **Hủy đơn** / **Tạo yêu cầu hoàn tiền** / **Xác nhận đã hoàn** | `refund_pending` → `refunded` chỉ thực hiện khi có chứng từ/mã hoàn thực tế. |
+| **Trang kỷ niệm QR (SP7)** | `draft` / `active` / `disabled` | **Chỉ xem trạng thái liên kết** (không có nút bật/tắt) | Admin không có thao tác bật/tắt QR thủ công ở bản đầu; quyền bật/tắt thuộc chủ trang hoặc tự khóa khi hủy đơn. |
+
+### 5.3. Quy tắc bổ sung cho duyệt thiết kế & Combo SP8 (Cường chốt cho Vanh & Quyên)
+
+* **Kích hoạt duyệt:** Dòng đơn chỉ chuyển sang `pending_review` khi đơn COD hợp lệ được tạo hoặc đơn VNPay đã nhận kết quả `paid`.
+* **Phản hồi sửa lỗi (`admin_feedback`):** Bắt buộc nhập lý do khi chuyển sang `needs_revision`; xóa trống hoặc không bắt buộc khi `approved`. Studio của Vanh đọc trạng thái `needs_revision` và `admin_feedback` mới nhất để hiển thị cảnh báo lỗi cho khách; khách chỉ được gửi bản sửa mới khi dòng đơn ở trạng thái `needs_revision`.
+* **Duyệt và sửa từng phần đối với Combo (SP8):** Admin duyệt độc lập từng thành phần (`design_id_1`, `design_id_2` trong `combo_group_id`). Nếu chỉ 1 thành phần bị đánh `needs_revision`, thành phần còn lại giữ nguyên `approved` và khóa chỉnh sửa; đơn chỉ chuyển sang `approved` khi cả 2 thành phần đều đạt.
+
+### 5.4. Bảng hạn chế chức năng/dữ liệu bàn giao Quang viết mục 2.4.2
+
+| Hạng mục | Hiện trạng bản nền (`e2ed963`) | Ảnh hưởng & Hướng khắc phục ở phiên bản mới |
+| :--- | :--- | :--- |
+| **Xác thực & phân quyền** | Chưa có tài khoản, đăng nhập hay phân vai Admin/Customer. | Xây dựng auth/role middleware trên SQL Server; kiểm tra quyền sở hữu và vai trò tại API. |
+| **Lưu trữ dữ liệu nghiệp vụ** | Sản phẩm đọc từ mảng JS (`window.products`); giỏ hàng lưu `localStorage`. | Chuyển toàn bộ dữ liệu sản phẩm, giỏ, thiết kế, đơn, thanh toán sang SQL Server qua `mssql`. |
+| **Công cụ cá nhân hóa & QR** | Chưa có Photobooth, Custom Studio, quản lý phiên bản và trang kỷ niệm QR. | Xây Photobooth + Studio Konva.js, quản lý `version_id` bất biến và luồng trang QR cho SP7. |
+| **Đặt hàng, thanh toán & Admin** | Chưa có checkout, VNPay/COD, vận chuyển, voucher và khu vực quản trị. | Xây checkout tính tiền ở server, tích hợp VNPay Sandbox/COD, voucher và trang quản trị duyệt mẫu/đơn. |
+| **Điểm chính sách còn chờ chốt** | Chưa có quy định chi tiết cho hoàn hàng, thu/đối soát COD (Q10–Q11), thời hạn phiên/QR (Q06–Q07) và thống nhất giới hạn file (`10 MB` vs `15 MB`). | Ghi nhận rõ phạm vi chờ quyết định trong tài liệu để kiểm thử và cập nhật ở giai đoạn 2–3. |
 
 ---
 
