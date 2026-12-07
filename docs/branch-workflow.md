@@ -33,6 +33,7 @@ Người nhận chỉ bắt đầu phần phụ thuộc khi đầu vào đã có
 
 Không có tên người hoặc `task-1`, `giai-doan-2` trong tên nhánh. Mỗi PR có phạm vi rõ và README nhánh.
 Tệp dùng chung chỉ một người sửa chính; người khác gửi yêu cầu/đầu vào. Không force-push nhánh của người khác.
+Vercel theo dõi `main` làm Production; nhánh chức năng dùng Preview khi dự án đã được kết nối. Kiểm tra Preview và quyền trước merge; không tạo mỗi người một cấu hình triển khai riêng. Thay đổi SQL áp dụng bằng script riêng, không mặc định tự chạy khi merge.
 Sau merge, ghi commit và trạng thái triển khai thực tế; branch có file không chứng minh tính năng đã hoàn thành.
 
 README `main` giữ tổng quan; hướng dẫn chi tiết của nhánh đặt vào tài liệu module trước merge để không ghi đè tổng quan.

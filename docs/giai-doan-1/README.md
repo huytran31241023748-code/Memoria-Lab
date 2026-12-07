@@ -15,5 +15,7 @@ Tên người chỉ dùng để tìm tệp phân công; **nhánh Git không đ�
 | Cường | [cuong-admin-voucher-tai-nguyen.md](cuong-admin-voucher-tai-nguyen.md) | 2.6.7; đầu vào 2.4.2 cho Quang |
 
 Yến dùng đặc tả 02 để bàn SQL 03; không đợi ví dụ Quyên cũng hạn 03. Người nhận đầu ra cuối 03 làm phần phụ thuộc từ 04.
+Đọc [bổ sung hiện hành](../quyet-dinh-ky-thuat.md) khi gặp khác biệt công nghệ, sản phẩm hoặc trách nhiệm. Tệp đã có kết quả phải được giữ nguyên; phần hướng dẫn bổ sung không phải yêu cầu làm lại. Vũ Huy giữ phần Word 1.5/2.6.5; Quyên là người viết 2.4.1 (không chỉ cung cấp đầu vào).
+
 Các tệp là **mẫu hướng dẫn**, có sẵn thư mục chưa chứng minh đã giao dữ liệu. Điền kết quả và gắn phiên bản trong PR.
 Figma: Yến điều phối, Vanh/Quyên làm trang được giao; link Figma ghi trong tệp Yến, link frame ghi trong tệp người thiết kế.

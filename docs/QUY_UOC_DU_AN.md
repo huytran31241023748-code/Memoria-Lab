@@ -2,7 +2,7 @@
 
 ## Công nghệ và phạm vi đã xác nhận
 
-HTML/CSS/JavaScript, Node.js/Express, SQL Server; SSMS là công cụ quản trị. Không chuyển sang ASP.NET hoặc SQLite.
+HTML/CSS/JavaScript, Node.js/Express, SQL Server qua `mssql`; SSMS là công cụ quản trị; Konva.js cho Studio; Vercel cho ứng dụng. [Quyết định và điểm nối](quyet-dinh-ky-thuat.md) là bổ sung hiện hành; không sửa đè tệp bàn giao đã hoàn thành. Không chuyển sang ASP.NET hoặc SQLite.
 Giữ repository và giao diện hiện có. Tám mã sản phẩm 1–8; sản phẩm 1 không QR, sản phẩm 7 có QR trong bản đầu;
 Scrapbook A5 một mặt kèm đế; combo có hai thiết kế 5×15 và 10×15 cm. VNPay Sandbox và COD gồm hàng cá nhân hóa.
 Không tự thêm video, blog, wishlist, chatbot hoặc tích điểm vào phạm vi bắt buộc.

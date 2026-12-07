@@ -283,3 +283,7 @@ Codex hỗ trợ đối chiếu main với buoi-3/CSS, tích hợp hai lịch s�
 - Kiểm tra local: npm ci phục hồi 162 package; npm run check đạt 366 tệp JavaScript/678 liên kết/326 trách nhiệm/48 dòng/230 mục; 31 test đạt. Npm audit không phát hiện lỗ hổng.
 - Bằng chứng giữ hành vi: markup sáu trang tương đương baseline khi bỏ script/whitespace; thử tám sản phẩm, chọn/gỡ ảnh, lightbox, số lượng, giỏ và khôi phục. CSS/ảnh không đổi.
 - Giới hạn: jsdom kiểm tra DOM/sự kiện, không thay thử giao diện thực/camera/in/SQL/VNPay. Chức năng nghiệp vụ mới vẫn chưa triển khai; bộ khung không tự được coi là sản phẩm đã nghiệm thu hoặc nội dung Word đã viết.
+
+## 07/12/2026 — Đồng bộ hướng dẫn
+
+AI hỗ trợ đồng bộ outline, kế hoạch, trách nhiệm và hướng dẫn Vercel/mssql/Konva.js theo Docs. Không thay mã ứng dụng, dependency, SQL, ảnh hoặc tám tệp bàn giao thành viên. Các kiểm tra nguồn và kế hoạch không chứng minh nghiệp vụ/SQL/Vercel đã được nghiệm thu.

@@ -1,5 +1,7 @@
 # API nền tảng và hợp đồng cần hoàn thiện
 
+Đọc [điểm nối và trách nhiệm](../quyet-dinh-ky-thuat.md). Danh mục bên dưới mô tả route hiện có; không tự thêm endpoint chỉ vì một ví dụ trong đặc tả thành viên khác dùng tên khác. Chủ module và Yến chốt tên vật lý/serialization trước phần sử dụng. Các kết quả/endpoint đã chạy phải được giữ nguyên khi cập nhật tài liệu.
+
 Thành công `{success:true,data:...}`; lỗi `{success:false,error:{code,message},requestId}`.
 Tiền VND là số nguyên, không nhận tổng tiền client làm giá chuẩn. Tên trường cuối phải khớp đặc tả và từ điển SQL.
 `401` chưa xác thực, `403` sai quyền, `400` đầu vào sai, `404` không tồn tại, `501` chưa triển khai, `503` dịch vụ chưa sẵn sàng.
