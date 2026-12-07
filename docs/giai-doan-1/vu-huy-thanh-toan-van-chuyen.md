@@ -117,7 +117,7 @@ Dùng các mã dưới đây cho checkout, đơn hàng và Admin. Trạng thái 
 | # | Tình huống | Điều kiện | Phản hồi cho khách | Ảnh hưởng payment | Ảnh hưởng đơn | Việc của Admin |
 | --- | --- | --- | --- | --- | --- | --- |
 | P1 | Thành công | IPN hợp lệ: chữ ký đúng, `txn_ref` đúng lần thử của đơn, số tiền khớp, mã thành công | "Thanh toán thành công" **sau khi** backend xác nhận; hiển thị mã đơn | Lần thử → `succeeded`; đơn → `paid`; ghi đúng một lần | Đủ điều kiện thanh toán để sang duyệt/sản xuất | Không |
-| P2 | Thất bại | IPN hợp lệ, mã không thành công | "Thanh toán chưa thành công", nút Thử lại trên chính đơn đó | Lần thử → `failed`; đơn giữ `unpaid` | Không tự hủy đơn; chưa đủ điều kiện sản xuất | Không |
+| P2 | Thất bại | IPN hợp lệ, mã không thành công | "Thanh toán chưa thành công", nút Thử lại trên chính đơn đó | Lần thử → `failed`; đơn giữ `unpaid` | Giữ đơn và lượt voucher nếu đơn còn được thử lại. Đơn chưa đủ điều kiện sản xuất | Không |
 | P3 | Khách hủy | Khách hủy tại cổng | "Bạn đã hủy thanh toán", nút Thử lại | Lần thử → `cancelled`; đơn giữ `unpaid` | Như P2 | Không |
 | P4 | Phản hồi chậm | Khách quay về trước khi IPN đến | "Đang chờ xác minh", trang tự kiểm tra lại từ server | Giữ `pending`; không đổi đơn theo Return URL | Giữ nguyên | Quá hạn vẫn không có IPN: tra cứu/đối soát → `expired` hoặc `needs_review` |
 | P5 | IPN lặp | Cổng gửi lại IPN đã xử lý | Không ảnh hưởng | Không ghi lại, không cộng tiền; ghi event `duplicate` | Không đổi | Không |
@@ -213,16 +213,16 @@ Quyết định cần Huy (leader) chốt: phương án áp dụng; tỉnh/thàn
 
 ### 3.3. Dữ liệu người nhận (snapshot trong đơn)
 
-Quyên lưu snapshot; phần vận chuyển sử dụng.
+Vận chuyển đọc bản lưu của đơn do Quyên ghi. Dùng chung `recipient_phone`, `address_detail` và quy tắc `district` tùy chọn theo [đặc tả checkout](quyen-gio-hang-don-hang.md#2-đơn-và-chi-tiết-đơn).
 
 | Tên logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Kiểm tra / quy tắc | Ví dụ |
 | --- | --- | --- | --- | --- | --- |
 | `recipient_name` | Họ tên người nhận | chuỗi ≤ 100 | Có | Không rỗng | `Nguyễn Văn A` |
 | `recipient_phone` | Số điện thoại | chuỗi | Có | 10 chữ số, bắt đầu bằng `0` | `0900000000` |
 | `province` | Tỉnh/thành | mã/chuỗi | Có | Thuộc danh mục hành chính | `TP. Hồ Chí Minh` |
-| `district` | Quận/huyện | mã/chuỗi | Theo danh mục | **[Chờ xác nhận: Yến, Quang]** danh mục địa giới đang dùng có cấp quận/huyện hay không | — |
+| `district` | Quận/huyện | mã/chuỗi | Không | Lưu khi nguồn địa chỉ có cấp quận/huyện, dùng NULL khi không có | — |
 | `ward` | Phường/xã | mã/chuỗi | Có | Thuộc tỉnh đã chọn | `Phường Bến Nghé` |
-| `address_line` | Số nhà, đường | chuỗi ≤ 255 | Có | Không rỗng | `12 Đường A` |
+| `address_detail` | Số nhà, đường | chuỗi ≤ 255 | Có | Không rỗng | `12 Đường A` |
 | `delivery_note` | Ghi chú giao hàng | chuỗi ≤ 255 | Không | Lọc ký tự nguy hiểm (XSS) | `Gọi trước khi giao` |
 | `address_snapshot_at` | Thời điểm chụp địa chỉ vào đơn | ngày giờ | Có | Bằng thời điểm tạo đơn | |
 
