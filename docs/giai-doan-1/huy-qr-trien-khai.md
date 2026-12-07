@@ -22,13 +22,13 @@ Trang kỷ niệm có định danh nội bộ `memory_id` dạng `INT` để Quy
 
 ### 1.1. Dữ liệu đề xuất
 
-Tên trường dưới đây dùng để đối chiếu với Quyên, Vanh và Yến. Yến chốt tên bảng, kiểu cột và ràng buộc thực tế trong từ điển dữ liệu. Mọi giá trị ví dụ đều là dữ liệu thử.
+Tên trường dưới đây dùng để đối chiếu với Quyên, Vanh và Yến. Huy chốt tên bảng, kiểu cột và ràng buộc trong từ điển dữ liệu sau khi đối chiếu với các chủ module. Yến bàn giao phần CSDL GĐ1 đã làm và phụ trách kết nối `mssql`/pool. Mọi giá trị ví dụ đều là dữ liệu thử.
 
 | Trường | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Quy tắc kiểm tra | Ví dụ |
 | --- | --- | --- | --- | --- | --- |
 | `memory_id` | Định danh nội bộ của trang | `INT` | Có khi lưu trang | Duy nhất, do hệ thống sinh. Giỏ và dòng đơn lưu cùng định danh này. | `71` |
 | `owner_user_id` | Tài khoản sở hữu trang | `INT` | Có | Lấy từ tài khoản đã xác thực. Backend đối chiếu quyền khi xem riêng, sửa hoặc đổi trạng thái. | `12` |
-| `public_code` | Mã dùng trong URL chia sẻ | Chuỗi | Có khi tạo link | Do backend sinh, duy nhất, khó đoán và độc lập với ID nội bộ. Quy tắc giữ hoặc đổi mã sau cập nhật thuộc Q06. | `ma-gia-lap` |
+| `public_code` | Mã dùng trong URL chia sẻ | Chuỗi | Có khi tạo link | Do backend sinh, duy nhất và khó đoán. Là giá trị của tham số `:shareCode` trong `GET /api/memories/shared/:shareCode`. `memory_id` là mã nội bộ. Quy tắc giữ hoặc đổi mã sau cập nhật thuộc Q06. | `ma-gia-lap` |
 | `design_id` | Thiết kế sản phẩm 7 gắn với trang | `INT` | Có khi liên kết Studio hoặc giỏ | Thiết kế tồn tại, thuộc cùng chủ và đúng sản phẩm 7. | `101` |
 | `version_id` | Phiên bản thiết kế gắn với giỏ/dòng đơn | `INT` | Có khi bàn sang giỏ/đơn | Thuộc đúng `design_id`. Giỏ và dòng đơn tham chiếu bộ `design_id`, `version_id`, `memory_id` tương ứng. | `501` |
 | `shared_photo_ids` | Danh sách ảnh được chủ chọn để chia sẻ, có thứ tự | Danh sách ID | Tùy nội dung | Backend kiểm tra quyền với từng ảnh. Trang công khai chỉ được cung cấp bản ảnh dành cho chia sẻ. Giới hạn ảnh chờ xác nhận. | `[301, 302]` |
@@ -37,7 +37,7 @@ Tên trường dưới đây dùng để đối chiếu với Quyên, Vanh và Y
 | `share_status` | Trạng thái chia sẻ | Enum | Có | Bộ trạng thái đề xuất gồm `draft`, `active`, `disabled`. Backend kiểm tra trạng thái mỗi lần mở trang hoặc tải nội dung được chia sẻ. | `draft` |
 | `share_url` | Đường dẫn HTTPS để sinh QR | URL dẫn xuất | Có khi xuất QR | Backend tạo từ tên miền triển khai và `public_code`. Không dùng URL tải ảnh tạm hoặc lưu trùng toàn bộ URL làm định danh. | `https://example.com/<đường-dẫn>/<mã-chia-sẻ>` |
 
-**Bàn giao cho Quyên và Yến.** Theo đặc tả của Quyên, dòng sản phẩm 7 có `memory_id`, còn các sản phẩm khác để trống. Backend kiểm tra trang, chủ sở hữu, sản phẩm và cặp thiết kế/phiên bản khớp nhau trước khi ghi giỏ hoặc tạo đơn. Khi tạo đơn, dòng đơn giữ bộ tham chiếu tại thời điểm đặt. Sửa giỏ sau đó không được đổi liên kết của dòng đơn đã tạo. File in lấy QR từ đúng phiên bản thiết kế được duyệt. Việc sửa nội dung trang sau đặt hàng và việc giữ URL trên sản phẩm đã in thuộc Q06.
+**Bàn giao cho Quyên và Yến.** Dòng sản phẩm 7 có `memory_id` kiểu `INT`, còn các sản phẩm khác để trống. Studio của Vanh cung cấp cặp `design_id` và `version_id`. Backend kiểm tra trang, chủ sở hữu, sản phẩm và cặp thiết kế/phiên bản khớp nhau trước khi ghi giỏ hoặc tạo đơn. Theo [đặc tả giỏ/đơn của Quyên](quyen-gio-hang-don-hang.md), dòng đơn giữ bộ tham chiếu tại lúc đặt. Sửa giỏ sau đó không đổi liên kết của dòng đơn đã tạo. File in lấy QR từ đúng phiên bản đã duyệt. Việc sửa nội dung trang sau đặt hàng và việc giữ URL trên sản phẩm đã in thuộc Q06.
 
 ### 1.2. Quyền thao tác
 
@@ -47,7 +47,7 @@ Tên trường dưới đây dùng để đối chiếu với Quyên, Vanh và Y
 | Người có link hoặc quét QR | Không | Chỉ xem ảnh chia sẻ, lời nhắn và nhạc của trang đang được phép chia sẻ, theo điều kiện truy cập của Q06. | Không | Không |
 | Admin | Không tạo thay khách theo bản này | Theo quyền vận hành do Quang và Cường xác nhận. | Chưa đề xuất quyền sửa nội dung thay khách. | Quyền tắt vì lý do quản trị, nếu cần, chờ Quang và Cường xác nhận. |
 
-Backend kiểm tra quyền và trạng thái cho cả trang và tài nguyên chia sẻ. Link sai, trang nháp hoặc trang đã ngừng chia sẻ chỉ hiện thông báo chung “Trang kỷ niệm không khả dụng”. Phản hồi công khai chỉ trả nội dung được phép chia sẻ.
+Backend lấy danh tính chủ trang từ phiên đã xác thực và đối chiếu quyền với cả trang lẫn tài nguyên. Người quét QR chỉ nhận nội dung được phép chia sẻ. Link sai, trang nháp hoặc trang đã ngừng chia sẻ chỉ hiện thông báo chung “Trang kỷ niệm không khả dụng”. [Đặc tả quyền của Quang tại PR #13](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) được dùng để đối chiếu quyền sở hữu và ca thử đổi ID sang tài nguyên của tài khoản khác. Cơ chế chia sẻ và kích hoạt vẫn chờ Q06, thời hạn lưu theo Q07.
 
 ### 1.3. Vòng đời chia sẻ đề xuất
 
