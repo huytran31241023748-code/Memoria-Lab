@@ -1,6 +1,6 @@
 # Quyên — Đầu vào giai đoạn 1
 
-**Trạng thái: đã điền đặc tả mục 1–6 (07/12). Phí giao chờ Vũ Huy; memory_id chờ Huy; link Figma chờ file chung của Yến.**
+**Trạng thái: đã điền đặc tả mục 1–6 (07/12). Phí giao chờ Vũ Huy, liên kết `memory_id` đã đối chiếu với đặc tả QR của Huy, link Figma chờ file chung của Yến.**
 
 Phần kỹ thuật điền trực tiếp vào các mục dưới. Mỗi bảng trường có tên, nghĩa, kiểu dự kiến, bắt buộc, kiểm tra và ví dụ. Mỗi mục ghi link PR/commit người nhận dùng được.
 
@@ -25,7 +25,7 @@ Căn cứ: REQUIREMENTS.md (FR-CART-01/03, Guest phải đăng nhập mới thê
 | version_id | Phiên bản thiết kế đang dùng | INT | Có, trừ combo | Thuộc design_id; đã có preview và print_file_url | 501 |
 | combo_group_id | Nhóm 2 thiết kế của combo | INT | Chỉ SP8 | Đủ 2 thiết kế (photostrip + khung) | 301 |
 | preview_url | Ảnh xem trước | — | — | Không lưu riêng, đọc theo version_id từ design_versions | /uploads/previews/d101_v1.png |
-| memory_id | Trang kỷ niệm QR | INT | Bắt buộc với SP7, để trống với SP khác | Chờ đặc tả QR của Huy | 71 |
+| memory_id | Trang kỷ niệm QR | INT | Bắt buộc với SP7, để trống với SP khác | Trang phải khớp chủ sở hữu, sản phẩm và cặp thiết kế/phiên bản theo [đặc tả QR của Huy](huy-qr-trien-khai.md) | 71 |
 | personal_note | Ghi chú của khách | NVARCHAR(500) | Không | Tối đa 500 ký tự | "In đậm tên" |
 | created_at / updated_at | Thời điểm tạo/sửa | DATETIME | Có | Hệ thống ghi | 07/12/2026 10:30 |
 
@@ -34,7 +34,7 @@ Quy tắc:
 - Trùng toàn bộ khóa thì cộng số lượng (không vượt 10); khác thiết kế thì tách dòng.
 - Giá không lưu trong giỏ: hiển thị theo giá hiện hành, máy chủ tính lại khi đặt hàng.
 - Combo là 1 dòng giữ cả 2 thiết kế; số lượng tính theo bộ.
-- Guest không có giỏ: thiết kế giữ tạm trong phiên Studio theo Q07; bấm "Thêm vào giỏ" phải đăng nhập rồi mới tạo dòng cho đúng tài khoản (trả lời Vanh về session_id/guest_token; khớp mục 4 đặc tả tài khoản của Quang, PR #13). Giỏ localStorage của bản nền được thay bằng SQL. thiết kế giữ tạm trong phiên Studio; bấm "Thêm vào giỏ" phải đăng nhập rồi mới tạo dòng cho đúng tài khoản (trả lời Vanh về session_id/guest_token). Giỏ localStorage của bản nền được thay bằng SQL.
+- Guest giữ bản nháp trong phiên Studio theo Q07. Khi bấm “Thêm vào giỏ”, yêu cầu đăng nhập. Backend lấy danh tính từ phiên đã xác thực, kiểm tra lại chủ sở hữu và dữ liệu thiết kế rồi mới tạo dòng giỏ. Nếu phiên hết hạn hoặc đổi tài khoản, yêu cầu xác nhận lại dữ liệu nháp. Đối chiếu mục 4 của [đặc tả Quang tại PR #13](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13). Giỏ localStorage của bản nền được thay bằng SQL.
 
 Ví dụ cùng sản phẩm khác thiết kế:
 
@@ -90,7 +90,7 @@ Khi đặt hàng, dữ liệu giỏ được chép sang đơn và giữ cố đ�
 | design_id, version_id | Thiết kế bị khóa theo đơn | INT | Có, trừ combo | Phiên bản đủ điều kiện đặt | 101, 501 |
 | combo_group_id | Hai thiết kế của combo | INT | Chỉ SP8 | Đủ 2 thiết kế | 301 |
 | design_status | Trạng thái duyệt thiết kế của dòng | VARCHAR(30) | Có | Giá trị ở mục 4.4 | pending_review |
-| memory_id | Trang kỷ niệm QR | INT | Chỉ SP7 | Chờ Huy | 71 |
+| memory_id | Trang kỷ niệm QR gắn với dòng đơn | INT | Bắt buộc với SP7, để trống với SP khác | Lưu tham chiếu của trang đã kiểm tra cùng thiết kế và phiên bản tại lúc đặt. Sửa giỏ sau đó không đổi liên kết của dòng đơn đã tạo. | 71 |
 
 **Bảng order_status_history (lịch sử)**: history_id, order_id, order_item_id (nếu chỉ đổi một dòng), from_status, to_status, actor (customer/admin/system), reason, created_at.
 
