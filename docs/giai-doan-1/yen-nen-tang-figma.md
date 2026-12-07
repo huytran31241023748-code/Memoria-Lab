@@ -18,12 +18,13 @@ _Chưa điền. Chủ phần việc thay dòng này bằng bảng/nội dung th�
 
 **Loại: Cả hai** · **DL: 02/12** · **Bàn giao: Vanh, Quyên, cả nhóm**
 
-Tạo một file Figma, cấp quyền, ghi link. Các page: 00 Quy chuẩn/thành phần; 01 Tài khoản; 02 Mua sắm; 03 Sáng tạo; 04 Quản trị. Trích nhận diện css/style.css, chung header/footer/nút/input/card/thông báo. Có thể dùng AI tạo nháp nhưng phải chỉnh theo dữ liệu và component chung.
+Tạo project Figma chung gồm 5 page: 00 Quy chuẩn; 01 Tài khoản; 02 Mua sắm; 03 Sáng tạo; 04 Quản trị. Trích xuất màu sắc, font chữ từ `css/style.css`, xây dựng Design System với bảng màu, typography, icon và các Component dùng chung. Cấp quyền truy cập để thành viên sử dụng quy chuẩn và thiết kế theo page được phân công.
 
 **Kết quả cần điền:**
 
-_Chưa điền. Chủ phần việc thay dòng này bằng bảng/nội dung thực tế; ghi phần còn thiếu và người xử lý._
-
+- **Link Figma:** [Memoria Lab – Figma](https://www.figma.com/files/team/1711628083346268698/folder/706614131?fuid=1549003121738801622)
+- **Kết quả:** Đã tạo project gồm 5 page; trang Quy chuẩn có bảng màu, font chữ, icon, Button và Product Card. Các Component đã xuất hiện trong tab Assets và có thể tái sử dụng.
+- **Lưu ý:** Thành viên tiếp tục hoàn thiện page được phân công. Khi thay đổi Component dùng chung, cần trao đổi với Yến để đảm bảo thống nhất giao diện.
 ## 3. SQL, ERD và từ điển dữ liệu
 
 **Loại: GitHub** · **DL: 03/12** · **Bàn giao: Các chủ module**
@@ -38,12 +39,31 @@ _Chưa điền. Chủ phần việc thay dòng này bằng bảng/nội dung th�
 
 **Loại: GitHub** · **DL: 03/12** · **Bàn giao: Cả nhóm**
 
-Điền cấu hình riêng ngoài Git; chạy npm run db:check trên SQL thật. Ghi môi trường và kết quả trong README; thử tạo lại từ script. Phối hợp Huy kiểm tra hosting/email/file; thiếu dịch vụ ghi người xử lý.
+Cài đặt và kiểm tra Node.js v26.13.1, npm v11.20.0, Git v2.51.0; sử dụng VS Code chạy source code, `npm run check` và `npm test`. Kiểm tra SQL Server Express, cấu hình TCP/IP, SQL Server Authentication và kết nối bằng SSMS. Cấu hình `.env` riêng, chạy `npm run db:check` để kiểm tra kết nối backend. Thử tạo database phát triển và xác định phương án kết nối chung cho nhóm.
 
 **Kết quả cần điền:**
 
-_Chưa điền. Chủ phần việc thay dòng này bằng bảng/nội dung thực tế; ghi phần còn thiếu và người xử lý._
+| Nội dung | Kết quả thực tế |
+|---|---|
+| Công cụ và phiên bản | Node.js v26.13.1, npm v11.20.0, Git v2.51.0; sử dụng VS Code và SSMS |
+| Kiểm tra source code | `npm run check` thành công; `npm test` đạt 31/31 test |
+| Kiểm tra SQL Server | Dịch vụ SQL Server (SQLEXPRESS) hoạt động; TCP/IP bật, sử dụng cổng 1433 |
+| Kết nối SSMS | Kết nối thành công đến `tcp:localhost,1433` bằng SQL Server Authentication. Truy vấn xác nhận tài khoản `memoria_dev`, giao thức TCP và cổng 1433 |
+| Kết nối backend | `npm run db:check` thành công sau khi cấu hình `SQL_TRUST_SERVER_CERTIFICATE=true` cho môi trường local |
+| Tạo database | Đã tạo database `MemoriaLab_Dev` thành công trên SQL Server local |
+| Cấu hình môi trường | File `.env` đã cấu hình đầy đủ thông tin kết nối, không đưa lên GitHub |
+| Phương án làm việc nhóm | Database local không tự chia sẻ khi tải code. Đề xuất triển khai SQL Server trên máy chủ chung để các thành viên cùng kết nối database |
+| Phần còn thiếu | Kiểm tra phương án hosting, email và lưu trữ file; phối hợp Huy nếu cần triển khai các dịch vụ này |
 
+**Lưu ý khi thực hiện:**
+
+- **Thiết lập SSMS:** SQL Server cần được cài đặt và dịch vụ `SQL Server (SQLEXPRESS)` phải ở trạng thái Running. Khi kết nối bằng SQL Server Authentication, cần bật chế độ Mixed Mode và sử dụng đúng tài khoản đăng nhập.
+- **Địa chỉ kết nối:** Đã kết nối thành công bằng `tcp:localhost,1433`. Cần bật TCP/IP và cấu hình cổng 1433 trong SQL Server Configuration Manager. Nếu kết nối bằng `localhost` không thành công, thử `tcp:localhost,1433`.
+- **Xác thực tài khoản:** Windows Authentication và SQL Server Authentication là hai phương thức khác nhau. Khi kiểm tra tài khoản `memoria_dev`, cần chọn SQL Server Authentication để xác nhận đúng tài khoản.
+- **Cấu hình backend:** File `.env` phải được tạo từ cấu hình mẫu và điền thông tin SQL Server tương ứng với máy cá nhân. Đối với môi trường local, đã sử dụng `SQL_TRUST_SERVER_CERTIFICATE=true` để xử lý vấn đề chứng chỉ khi kết nối.
+- **Quyền database:** Khi tạo database bằng tài khoản SQL riêng, cần đảm bảo tài khoản có quyền tạo database. Database `MemoriaLab_Dev` đã được tạo thành công sau quá trình thiết lập.
+- **Làm việc nhóm:** SSMS chỉ là công cụ quản lý SQL Server, không phải nơi lưu trữ database dùng chung. Database hiện tại nằm trên máy local; nếu muốn cả nhóm cùng truy cập dữ liệu, cần thiết lập SQL Server trên máy chủ chung và cấp quyền kết nối cho từng thành viên.
+- **Bảo mật:** Không đưa file `.env`, mật khẩu SQL Server hoặc thông tin kết nối nhạy cảm lên GitHub.
 ## 5. Figma tài khoản và Admin ưu tiên
 
 **Loại: Cả hai** · **DL: 03/12** · **Bàn giao: Quang, Cường**
