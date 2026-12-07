@@ -27,7 +27,7 @@ Giữ ID 1–8. Từng sản phẩm có tên, loại, khổ vật lý, chất li
 
 **Đầu vào cho Vanh:** dùng các ID, loại sản phẩm và khổ in đã được nhóm thống nhất. `photoUploadGroups[].count` là số ô ban đầu của cấu hình đang hiển thị. Với SP4 và SP6, `allowMore` cho biết có thể thêm ảnh. SP4 và SP6 giới hạn lần lượt 4 và 8 ô. Camera, tải ảnh và Studio áp dụng cùng giới hạn theo [bảng template và file in của Vanh](vanh-thiet-ke-studio.md#3-thông-số-mẫu-và-xuất-in). Phần này chưa xác nhận Kim Anh đã bàn giao mục 1.
 
-**Điểm lệch còn lại ở giao diện:** `js/products.js` vẫn mô tả QR tùy chọn cho SP1 và phần mô tả SP6 chưa nêu đế. Phạm vi tích hợp của bảng này áp dụng SP1 không QR và SP6 kèm đế. Giá, phụ thu và mã biến thể xử lý tại mục 2 khi có dữ liệu được xác nhận.
+**Đối chiếu giao diện:** `js/products.js` áp dụng SP1 không QR, SP6 có đế và cùng giới hạn ô ảnh cho SP4/SP6 như bảng trên. Giá, phụ thu và mã biến thể xử lý tại mục 2 khi có dữ liệu được xác nhận.
 
 Đối chiếu [quy cách đã thống nhất](../quyet-dinh-ky-thuat.md#quy-cách-sản-phẩm-để-đối-chiếu), [cấu hình website hiện tại](../../js/products.js) và [bảng template của Vanh](vanh-thiet-ke-studio.md).
 
