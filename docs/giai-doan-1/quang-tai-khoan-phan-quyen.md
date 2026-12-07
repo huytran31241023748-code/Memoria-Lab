@@ -1,6 +1,6 @@
 # Quang — Đầu vào giai đoạn 1
 
-**Trạng thái:** đã điền đặc tả đề xuất mục 1–4 và ghi cách dùng, kết quả kiểm tra middleware nền tại mục 5. Việc tạo phiên đăng nhập SQL thuộc GĐ2. Q02, Q06, Q07, Q11 và Q14 chờ nhóm xác nhận. Chưa bàn giao chính thức.
+**Trạng thái:** đã điền đặc tả đề xuất mục 1–4 và ghi cách dùng, kết quả kiểm tra middleware nền tại mục 5. Đã gửi [PR #13](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) để nhóm review. Việc tạo phiên đăng nhập SQL thuộc GĐ2. Q02, Q06, Q07, Q11 và Q14 chờ nhóm xác nhận.
 
 Tài liệu này mô tả đầu vào GĐ1 cho tài khoản, quyền truy cập và các module phụ thuộc. Bảng dữ liệu ghi ý nghĩa, kiểu dự kiến, điều kiện bắt buộc, kiểm tra và ví dụ; các quyết định còn mở được đánh dấu tại mục tương ứng.
 
@@ -145,12 +145,12 @@ Ghi link tới đúng mục đã viết khi bàn giao. Các ảnh/bảng kỹ th
 
 | Sản phẩm | Link/commit | Người nhận | Dùng từ ngày | Phần còn thiếu |
 | --- | --- | --- | --- | --- |
-| Mục 1 — Dữ liệu tài khoản/địa chỉ | Chưa bàn giao; tệp này trên nhánh `docs/account-specification` | Yến, Quyên, Vũ Huy | Sau khi Quang xác nhận và có commit/PR | Schema, cấu trúc địa chỉ, Q14 |
-| Mục 2 — Quy tắc tài khoản/review | Chưa bàn giao; tệp này trên nhánh `docs/account-specification` | Kim Anh, Yến, Cường | Sau khi Quang xác nhận và có commit/PR | Q14, cấu hình phiên/email |
-| Mục 3 — Ma trận quyền | Chưa bàn giao; tệp này trên nhánh `docs/account-specification` | Các chủ module | Sau khi Quang xác nhận và có commit/PR | Q06/Q07/Q11, quyền Admin chi tiết |
-| Mục 4 — Màn hình/tiếp tục đăng nhập | Chưa bàn giao; tệp này trên nhánh `docs/account-specification` | Yến, Quyên, Vanh | Sau khi Quang xác nhận và có commit/PR | Figma, Q07, luồng quay lại |
-| Mục 5 — Kiểm tra đăng nhập/quyền dùng chung | Middleware nền và ba ca kiểm tra đã có tại `backend/src/middlewares/`, `backend/tests/config.test.js`; chờ commit/PR | Các thành viên backend | Sau khi nhóm nhận bản GĐ1 | GĐ2 gắn phiên SQL, CSRF và kiểm tra sở hữu |
-| Mẫu kiểm thử GĐ1 | Chưa bàn giao; `docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md` | Quang và nhóm kiểm thử | Sau khi Quang xác nhận và có commit/PR | Tài khoản thử, bản tích hợp và bằng chứng thực chạy |
+| Mục 1 — Dữ liệu tài khoản/địa chỉ | [PR #13 — chờ review](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) | Yến, Quyên, Vũ Huy | Sau khi nhóm xác nhận đặc tả | Schema, cấu trúc địa chỉ, Q14 |
+| Mục 2 — Quy tắc tài khoản/review | [PR #13 — chờ review](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) | Kim Anh, Yến, Cường | Sau khi nhóm xác nhận đặc tả | Q14, cấu hình phiên/email |
+| Mục 3 — Ma trận quyền | [PR #13 — chờ review](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) | Các chủ module | Sau khi nhóm xác nhận đặc tả | Q06/Q07/Q11, quyền Admin chi tiết |
+| Mục 4 — Màn hình/tiếp tục đăng nhập | [PR #13 — chờ review](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) | Yến, Quyên, Vanh | Sau khi nhóm xác nhận đặc tả | Figma, Q07, luồng quay lại |
+| Mục 5 — Kiểm tra đăng nhập/quyền dùng chung | Middleware nền và ba ca kiểm tra tại `backend/src/middlewares/`, `backend/tests/config.test.js`; cách dùng ghi trong [PR #13](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) | Các thành viên backend | Sau khi nhóm xác nhận đặc tả | GĐ2 gắn phiên SQL, CSRF và kiểm tra sở hữu |
+| Mẫu kiểm thử GĐ1 | [PR #13 — chờ review](https://github.com/huytran31241023748-code/Memoria-Lab/pull/13) | Quang và nhóm kiểm thử | Sau khi nhóm xác nhận bộ ca | Tài khoản thử, bản tích hợp và bằng chứng thực chạy |
 | Nội dung báo cáo GĐ1 | Đã viết trong [mục 1.3](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.r5vzm08j43si), [mục 2.5](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.m1n5buvdz6h0) và [khung 4.2](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.8qien5xnywbb); chờ Quang rà | Nhóm biên tập báo cáo | Sau khi nhóm chấp nhận | Qxx còn mở và kết quả kiểm thử tích hợp chưa có |
 
 ## Nơi lập trình sau khi bàn giao đặc tả
