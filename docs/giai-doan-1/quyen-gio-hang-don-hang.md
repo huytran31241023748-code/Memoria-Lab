@@ -1,6 +1,6 @@
 # Quyên — Đầu vào giai đoạn 1
 
-**Trạng thái: đã điền đặc tả mục 1–6 (07/12). Phí giao chờ Vũ Huy, liên kết `memory_id` đã đối chiếu với đặc tả QR của Huy, link Figma chờ file chung của Yến.**
+**Trạng thái: đã điền đặc tả mục 1–6 (07/12). Phí giao 30.000đ là số tạm, chờ Vũ Huy/Huy chốt biểu phí. Combo lưu cố định 2 cặp design_id/version_id ở cart_item_components và order_item_components, khớp mục 3.2 tệp Vanh và mục 5.3 tệp Cường.**
 
 Phần kỹ thuật điền trực tiếp vào các mục dưới. Mỗi bảng trường có tên, nghĩa, kiểu dự kiến, bắt buộc, kiểm tra và ví dụ. Mỗi mục ghi link PR/commit người nhận dùng được.
 
@@ -23,17 +23,28 @@ Căn cứ: REQUIREMENTS.md (FR-CART-01/03, Guest phải đăng nhập mới thê
 | quantity | Số lượng | INT | Có | Số nguyên 1–10 | 2 |
 | design_id | Thiết kế (sản phẩm thường) | INT | Có, trừ combo | Thuộc đúng user và đúng product_id | 101 |
 | version_id | Phiên bản thiết kế đang dùng | INT | Có, trừ combo | Thuộc design_id; đã có preview và print_file_url | 501 |
-| combo_group_id | Nhóm 2 thiết kế của combo | INT | Chỉ SP8 | Đủ 2 thiết kế (photostrip + khung) | 301 |
+| combo_group_id | Nhóm 2 thiết kế của combo (mục 3.2 tệp Vanh) | INT | Chỉ SP8 | Thuộc đúng user; 2 cặp thiết kế/phiên bản lưu ở cart_item_components | 301 |
 | preview_url | Ảnh xem trước | — | — | Không lưu riêng, đọc theo version_id từ design_versions | /uploads/previews/d101_v1.png |
 | memory_id | Trang kỷ niệm QR | INT | Bắt buộc với SP7, để trống với SP khác | Trang phải khớp chủ sở hữu, sản phẩm và cặp thiết kế/phiên bản theo [đặc tả QR của Huy](huy-qr-trien-khai.md) | 71 |
 | personal_note | Ghi chú của khách | NVARCHAR(500) | Không | Tối đa 500 ký tự | "In đậm tên" |
 | created_at / updated_at | Thời điểm tạo/sửa | DATETIME | Có | Hệ thống ghi | 07/12/2026 10:30 |
 
 Quy tắc:
-- Khóa nhận diện dòng = user_id + product_id + options_json + (design_id, version_id) hoặc combo_group_id. Không dùng productId đơn độc.
+- Khóa nhận diện dòng = user_id + product_id + options_json + (design_id, version_id), hoặc với combo là 2 cặp (design_id, version_id) trong cart_item_components. Không dùng productId đơn độc.
 - Trùng toàn bộ khóa thì cộng số lượng (không vượt 10); khác thiết kế thì tách dòng.
 - Giá không lưu trong giỏ: hiển thị theo giá hiện hành, máy chủ tính lại khi đặt hàng.
-- Combo là 1 dòng giữ cả 2 thiết kế; số lượng tính theo bộ.
+- Combo là 1 dòng giữ cả 2 thiết kế; số lượng tính theo bộ. Mỗi dòng combo có đúng 2 bản ghi trong cart_item_components (1 photostrip, 1 frame). Khách mở combo từ giỏ và sửa trong Studio thì thành phần được sửa nhận version_id mới; dòng giỏ chỉ đổi sang version mới khi khách bấm cập nhật giỏ.
+
+**Bảng cart_item_components (thành phần combo trong giỏ, chỉ SP8)**
+
+| Tên trường | Nghĩa | Kiểu dự kiến | Bắt buộc | Kiểm tra | Ví dụ |
+| --- | --- | --- | --- | --- | --- |
+| cart_item_id | Dòng giỏ combo | INT | Có | Có trong cart_items, product_id = 8 | 1003 |
+| component_no | Thứ tự thành phần | TINYINT | Có | 1 = photostrip 5 × 15 cm (design_id_1), 2 = frame 10 × 15 cm (design_id_2); khớp file combo_item1/combo_item2 của Vanh | 1 |
+| design_id | Thiết kế của thành phần | INT | Có | Thuộc đúng user và đúng combo_group_id | 201 |
+| version_id | Phiên bản đang dùng | INT | Có | Thuộc design_id; đã có preview và print_file_url | 601 |
+
+Khóa chính (cart_item_id, component_no). Thiếu 1 trong 2 thành phần thì không cho thêm vào giỏ.
 - Guest giữ bản nháp trong phiên Studio theo Q07. Khi bấm “Thêm vào giỏ”, yêu cầu đăng nhập. Backend lấy danh tính từ phiên đã xác thực, kiểm tra lại chủ sở hữu và dữ liệu thiết kế rồi mới tạo dòng giỏ. Nếu phiên hết hạn hoặc đổi tài khoản, yêu cầu xác nhận lại dữ liệu nháp. Đối chiếu mục 4 của [đặc tả tài khoản trên main](quang-tai-khoan-phan-quyen.md). Giỏ localStorage của bản nền được thay bằng SQL.
 
 Ví dụ cùng sản phẩm khác thiết kế:
@@ -69,7 +80,7 @@ Khi đặt hàng, dữ liệu giỏ được chép sang đơn và giữ cố đ�
 | district | Quận/huyện trong bản lưu của đơn | NVARCHAR | Không | Lưu khi nguồn địa chỉ có cấp này, dùng NULL khi không có | Q1 |
 | subtotal | Tiền hàng (đã gồm phụ thu) | DECIMAL | Có | ≥ 0 | 238000 |
 | voucher_code, discount_total | Voucher và tiền giảm | VARCHAR, DECIMAL | Không | Theo quy tắc của Cường | MEMORIA10, 23800 |
-| shipping_fee | Phí giao | DECIMAL | Có | ≥ 0 | 30000 |
+| shipping_fee | Phí giao | DECIMAL | Có | ≥ 0; lấy theo biểu phí của Vũ Huy, lưu cố định khi tạo đơn | 30000 (số tạm) |
 | grand_total | Tổng phải trả do backend chốt khi tạo đơn | DECIMAL(19,0), VND | Có | Theo công thức mục 3, ≥ 0. Là nguồn số tiền của thanh toán và thu COD. `amount_due` trong đặc tả Vũ Huy đọc trực tiếp từ trường này. | 244200 |
 | customer_note | Ghi chú đơn | NVARCHAR(500) | Không | ≤ 500 ký tự | |
 | cancel_reason | Lý do hủy | NVARCHAR(300) | Khi hủy | Bắt buộc khi hủy | |
@@ -91,14 +102,14 @@ Khi đặt hàng, dữ liệu giỏ được chép sang đơn và giữ cố đ�
 | quantity | Số lượng | INT | Có | 1–10 | 2 |
 | line_total | Thành tiền dòng | DECIMAL | Có | (unit_price + surcharge_per_unit) × quantity | 238000 |
 | design_id, version_id | Thiết kế bị khóa theo đơn | INT | Có, trừ combo | Phiên bản đủ điều kiện đặt | 101, 501 |
-| combo_group_id | Hai thiết kế của combo | INT | Chỉ SP8 | Đủ 2 thiết kế | 301 |
-| design_status | Trạng thái duyệt thiết kế của dòng | VARCHAR(30) | Có | Giá trị ở mục 4.4 | pending_review |
+| combo_group_id | Nhóm thiết kế combo | INT | Chỉ SP8 | 2 cặp thiết kế/phiên bản bị khóa ở order_item_components | 301 |
+| design_status | Trạng thái duyệt thiết kế của dòng | VARCHAR(30) | Không | NULL khi đơn còn awaiting_payment; pending_review / needs_revision / approved theo mục 5.3 tệp Cường. Với combo là trạng thái tổng hợp: approved khi cả 2 thành phần approved | pending_review |
 | memory_id | Trang kỷ niệm QR gắn với dòng đơn | INT | Bắt buộc với SP7, để trống với SP khác | Lưu tham chiếu của trang đã kiểm tra cùng thiết kế và phiên bản tại lúc đặt. Sửa giỏ sau đó không đổi liên kết của dòng đơn đã tạo. | 71 |
 
-**Bảng order_status_history (lịch sử)**: history_id, order_id, order_item_id (nếu chỉ đổi một dòng), from_status, to_status, actor (customer/admin/system), reason, created_at.
+**Bảng order_item_components (thành phần combo trong đơn, chỉ SP8)**: order_item_id, component_no (1 photostrip, 2 frame), design_id, version_id, design_status, admin_feedback, reviewed_by, reviewed_at. Chép từ cart_item_components khi tạo đơn, cùng giao dịch DB với orders và order_items. Admin duyệt riêng từng thành phần theo mục 5.3 tệp Cường; thành phần đã approved giữ nguyên version, chỉ thành phần needs_revision được gửi bản sửa.  **Bảng order_status_history (lịch sử)**: history_id, order_id, order_item_id (nếu chỉ đổi một dòng), from_status, to_status, actor (customer/admin/system), reason, created_at.
 
 Quy tắc:
-- Khóa phiên bản : order_items lưu cặp (design_id, version_id) lúc đặt. Khách sửa trong Studio thì tạo version mới, đơn giữ bản cũ. Dòng đơn chỉ đổi sang version mới qua quy trình "gửi bản sửa" khi Admin yêu cầu (mục 4), mỗi lần đổi ghi lịch sử.
+- Khóa phiên bản : order_items lưu cặp (design_id, version_id) lúc đặt; combo lưu 2 cặp ở order_item_components. Khách sửa trong Studio thì tạo version mới, đơn giữ bản cũ. Dòng đơn chỉ đổi sang version mới qua quy trình "gửi bản sửa" khi Admin yêu cầu (mục 4), mỗi lần đổi ghi lịch sử.
 - Tạo đơn trong một giao dịch DB: orders, order_items, giữ lượt voucher và xóa các dòng giỏ đã đặt. Lỗi một bước thì hoàn tác toàn bộ.
 - Quan hệ thanh toán/giao hàng: payments và shipments (Vũ Huy) liên kết qua order_id; một đơn có thể có nhiều lần thanh toán VNPay. Đơn không tự ghi "đã trả".
 
@@ -192,7 +203,7 @@ Không gộp 4 nhóm trạng thái: đơn (orders.order_status, Quyên), duyệt
 Mọi lần chuyển đều ghi order_status_history (mục 2).
 
 **4.4. Trạng thái dùng chung với thanh toán, vận chuyển và duyệt thiết kế**
-- Duyệt thiết kế : pending_review → approved hoặc needs_revision; gửi bản sửa thì về pending_review.
+- Duyệt thiết kế theo [mục 5.3 tệp Cường](cuong-admin-voucher-tai-nguyen.md): pending_review → approved hoặc needs_revision; gửi bản sửa thì về pending_review. Combo duyệt riêng từng thành phần ở order_item_components.
 - Thanh toán theo [mục 1.4 và 2.2 của Vũ Huy](vu-huy-thanh-toan-van-chuyen.md). Trạng thái tổng hợp của đơn dùng `unpaid`, `paid`, `needs_review`, `refund_requested`, `refunded`. `failed` thuộc lần thử VNPay. COD mới dùng `payment_status=unpaid`, `collection_status=not_collected`. Chỉ service thanh toán/COD chuyển sang `paid` sau khi xác nhận thu đủ.
 - Vận chuyển lấy mã từ [mục 3.5 của Vũ Huy](vu-huy-thanh-toan-van-chuyen.md): `not_ready`, `ready_to_ship`, `shipping`, `delivered`, `delivery_failed`. Dùng nhãn “Chưa giao” cho `not_ready` và `ready_to_ship` nếu màn hình cần gộp. Việc giao thành công không tự xác nhận đã thu COD.
 - Trả lời Cường: đơn không được hủy sau khi vào sản xuất nên không phát sinh hoàn lượt voucher cho trường hợp này.
@@ -205,7 +216,7 @@ Một sản phẩm cá nhân hóa và một combo: đầu vào từ sản phẩm
 
 **Kết quả cần điền:**
 
-Số minh họa: giá đã chốt ở mục 3, voucher mẫu MEMORIA10 của Cường (10%, tối đa 50.000đ, đơn từ 200.000đ), phí giao tạm 30.000đ., voucher mẫu MEMORIA10 của Cường (10%, tối đa 50.000đ, đơn từ 200.000đ), phí giao tạm 30.000đ.
+Số minh họa: giá đã chốt ở mục 3, voucher mẫu MEMORIA10 của Cường (10%, tối đa 50.000đ, đơn từ 200.000đ), phí giao tạm 30.000đ.
 
 **Ví dụ A – Sản phẩm cá nhân hóa có QR, COD**
 
@@ -224,12 +235,12 @@ Số minh họa: giá đã chốt ở mục 3, voucher mẫu MEMORIA10 của Cư
 | Bước | Dữ liệu |
 | --- | --- |
 | Thiết kế | combo_group_id 301: photostrip 201/v601 (3 ảnh) và khung 202/v602 (1 ảnh) |
-| Dòng giỏ | 1 dòng: product_id 8, quantity 1, combo_group_id 301, {"gift_box":"kraft"} |
+| Dòng giỏ | 1 dòng cart_item_id 1003: product_id 8, quantity 1, combo_group_id 301, {"gift_box":"kraft"}; cart_item_components: (1, 201, 601) và (2, 202, 602) |
 | Tiền hàng | (249.000 + 20.000) × 1 = 269.000đ |
 | Voucher | Không dùng |
 | Phí giao | 30.000đ |
 | Tổng | 299.000đ |
-| Đơn đầu ra | ML20261207-0002, `payment_method=VNPAY`, `order_status=awaiting_payment`; VNPay thành công thì pending_review; Admin duyệt từng thiết kế của combo |
+| Đơn đầu ra | ML20261207-0002, `payment_method=VNPAY`, `order_status=awaiting_payment`; VNPay thành công thì pending_review; dòng đơn khóa 2 cặp 201/v601 và 202/v602 ở order_item_components; Admin duyệt riêng từng thành phần |
 
 ## 6. Sitemap và liên kết màn hình
 
@@ -288,9 +299,9 @@ Ghi link tới đúng mục đã viết khi bàn giao. Các ảnh/bảng kỹ th
 
 | Sản phẩm | Link/commit | Người nhận | Dùng từ ngày | Phần còn thiếu |
 | --- | --- | --- | --- | --- |
-| Mục 1–2: Dòng giỏ, đơn và chi tiết đơn | [quyen-gio-hang-don-hang.md](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/quyen-gio-hang-don-hang.md) | Yến, Vanh, Vũ Huy, Cường, Quang | 07/12 | memory_id chờ Huy |
-| Mục 3: Cách tính tiền | Cùng tệp | Yến, Vũ Huy, Cường, Kim Anh | 07/12 | Phí giao chờ Vũ Huy |
-| Mục 4: Trạng thái đơn | Cùng tệp | Cường, Vanh, Vũ Huy, Quang | 07/12 | Tên trạng thái payment/ship chờ Vũ Huy |
+| Mục 1–2: Dòng giỏ, đơn và chi tiết đơn | [quyen-gio-hang-don-hang.md](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/quyen-gio-hang-don-hang.md) | Yến, Vanh, Vũ Huy, Cường, Quang | 07/12 | Đã khớp combo với Vanh (3.2) và Cường (5.3) |
+| Mục 3: Cách tính tiền | Cùng tệp | Yến, Vũ Huy, Cường, Kim Anh | 07/12 | Phí giao 30.000đ là số tạm, chờ Vũ Huy/Huy chốt |
+| Mục 4: Trạng thái đơn | Cùng tệp | Cường, Vanh, Vũ Huy, Quang | 07/12 | Đã khớp mục 5.3 tệp Cường |
 | Mục 5: Hai ví dụ | Cùng tệp | Cả nhóm | 07/12 | Số minh họa |
 | Mục 6: Sitemap | Cùng tệp | Yến, Kim Anh, Quang, Vanh | 07/12 | Link Figma chờ file chung của Yến |
 
