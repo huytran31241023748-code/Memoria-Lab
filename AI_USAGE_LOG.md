@@ -295,3 +295,10 @@ Trưởng nhóm yêu cầu AI đối chiếu Docs và cập nhật trực tiếp
 ## 07/12/2026 — Làm rõ triển khai và rà soát bàn giao
 
 Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hiện Vercel/SQL Server và cấu hình kết nối thực tế; Yến chuẩn bị mã kết nối/pool, giữ upload/email/Figma và viết 3.3.4. Đồng bộ Admin orders → Quyên, reviews → Kim Anh, Cường tích hợp; bổ sung nơi ERD/từ điển, Word 2.5.5, nguồn bằng chứng, file giao diện dự kiến và trách nhiệm khôi phục DB/file. Không sửa code, SQL, dependency, ảnh, kết quả kiểm thử hoặc sản phẩm GĐ1.
+
+## 07/12/2026 — Đặc tả GĐ1 tài khoản và phân quyền
+
+- AI hỗ trợ hoàn thiện đặc tả dữ liệu tài khoản/địa chỉ, ma trận quyền, luồng tiếp tục sau đăng nhập và bộ ca kiểm thử QA-GD1. Nội dung báo cáo nhóm được bổ sung tại 2.5.1–2.5.3, 2.5.5, 4.2; mục 1.3 được rà và sửa giới hạn Guest/QR. Phần báo cáo chỉ dùng vai trò, không nêu tên thành viên trong nội dung trình bày.
+- Theo luồng nộp được chỉnh ngày 07/12, các tệp tài liệu được đưa trực tiếp lên `main`; PR #13 của nhánh tài liệu cũ không phải bản nộp chính. Các hướng dẫn quy trình trong repository được cập nhật tương ứng. Không sửa mã ứng dụng, schema hay API.
+- Căn cứ: `REQUIREMENTS.md`, `docs/business-workflow.md`, phân công GĐ1 và middleware/routes nền. Q06/Q07 đã chốt cho QR sản phẩm 7; thời hạn phiên, giỏ và dữ liệu ngoài QR còn mở. Q02, Q11, Q14 vẫn cần nhóm chốt phần liên quan; trường dữ liệu là đề xuất đối chiếu SQL, chưa phải schema đã nghiệm thu.
+- Kiểm tra sau khi ghép vào `main` mới nhất: `npm run check` đạt (366 tệp JavaScript, 769 liên kết, 326 tệp có trách nhiệm, 48 dòng thành viên/giai đoạn, 230 mục báo cáo); `npm test` đạt 31/31; `git diff --check` sạch. Ca nghiệp vụ QA-GD1 chưa chạy trên SQL hoặc bản tích hợp. Middleware nền chưa tạo `req.user` từ phiên SQL.

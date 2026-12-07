@@ -2,7 +2,7 @@
 
 | Loại | Nộp ở đâu | Thế nào mới đủ |
 | --- | --- | --- |
-| **GitHub** | Đúng tệp/thư mục, trên nhánh chức năng và PR | Có mã/dữ liệu/hướng dẫn thực dùng được, phiên bản, người nhận, cách kiểm tra; không chỉ có tên file |
+| **GitHub** | Đúng tệp/thư mục; tài liệu thuần nội dung trên `main`, mã/cấu hình/SQL/test qua nhánh chức năng và PR | Có mã/dữ liệu/hướng dẫn thực dùng được, phiên bản, người nhận, cách kiểm tra; không chỉ có tên file |
 | **Báo cáo** | Đúng mục trong [tài liệu nhóm](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit) | Có nội dung viết, phân tích, bảng/sơ đồ/chú thích theo mục; link GitHub không thay nội dung này |
 | **Cả hai** | Có sản phẩm/bằng chứng trên GitHub **và** phần trình bày tương ứng trong báo cáo | Hai bên đối chiếu cùng phiên bản; nêu cách làm, dữ liệu, kết quả thật và giới hạn |
 
@@ -21,7 +21,7 @@
 ## Khi bàn giao
 
 Ghi tên sản phẩm; loại; link tệp/PR/commit; link mục báo cáo nếu có; người nhận; DL từng sản phẩm;
-đầu vào/đầu ra và cách sử dụng; đã kiểm tra gì; còn thiếu gì. Gửi link qua PR/Issue trong phạm vi nhóm được giao.
+đầu vào/đầu ra và cách sử dụng; đã kiểm tra gì; còn thiếu gì. Tài liệu thuần nội dung gửi link tệp/commit trên `main`; thay đổi mã gửi link PR/Issue trong phạm vi nhóm được giao.
 Chưa có username GitHub của thành viên thì không tự gán người lạ hoặc dùng tên gần giống.
 
 Mỗi giai đoạn có cột GitHub và Báo cáo riêng. [CSV 230 mục](../bao-cao/phan-cong-muc-luc.csv) chỉ là phân công viết,

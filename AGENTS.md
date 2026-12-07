@@ -1,6 +1,6 @@
 # Project Instructions for AI
 
-> Cập nhật 02/12: công nghệ được nhóm xác nhận là HTML/CSS/JavaScript, Node.js/Express và SQL Server (SSMS quản trị). Lớp dữ liệu dùng `mssql`; Studio dùng Konva.js; ứng dụng triển khai trên Vercel, SQL Server và file bền vững đặt ở dịch vụ phù hợp bên ngoài runtime. Đọc `docs/quyet-dinh-ky-thuat.md`; giữ nguyên mọi sản phẩm và kết quả thành viên đã bàn giao. Phân công hiện hành ở `docs/ke-hoach/6-giai-doan.md`; bản đồ file ở `docs/architecture/file-map.md`. Nhánh theo chức năng/nội dung sửa, không theo người hoặc mã task. Mọi bàn giao phân biệt GitHub, Báo cáo và Cả hai theo `docs/ban-giao/README.md`; mã/hình trên GitHub không thay nội dung báo cáo. Những chính sách nghiệp vụ còn mở vẫn cần đầu vào từ người phụ trách. Quyền tạo PR và merge phần dựng cấu trúc đã được người dùng giao trong nhiệm vụ hiện tại.
+> Cập nhật 02/12: công nghệ được nhóm xác nhận là HTML/CSS/JavaScript, Node.js/Express và SQL Server (SSMS quản trị). Lớp dữ liệu dùng `mssql`; Studio dùng Konva.js; ứng dụng triển khai trên Vercel, SQL Server và file bền vững đặt ở dịch vụ phù hợp bên ngoài runtime. Đọc `docs/quyet-dinh-ky-thuat.md`; giữ nguyên mọi sản phẩm và kết quả thành viên đã bàn giao. Phân công hiện hành ở `docs/ke-hoach/6-giai-doan.md`; bản đồ file ở `docs/architecture/file-map.md`. Theo cập nhật luồng nộp 07/12, tài liệu thuần nội dung lên thẳng `main`; thay đổi mã/cấu hình/SQL/test dùng nhánh theo chức năng và PR, không theo người hoặc mã task. Mọi bàn giao phân biệt GitHub, Báo cáo và Cả hai theo `docs/ban-giao/README.md`; mã/hình trên GitHub không thay nội dung báo cáo. Những chính sách nghiệp vụ còn mở vẫn cần đầu vào từ người phụ trách. Quyền tạo PR và merge phần dựng cấu trúc đã được người dùng giao trong nhiệm vụ hiện tại.
 
 ## 1. Project context
 
@@ -55,7 +55,7 @@ Tài liệu liên quan:
 
 ### Khi thực hiện
 
-1. Làm trên nhánh và quy trình review theo PROJECT_PLAN.md; không tự hợp nhất hoặc đẩy thay đổi lên repository nếu chưa được giao quyền thực hiện.
+1. Tài liệu thuần nội dung cập nhật trực tiếp trên `main`; thay đổi mã, cấu hình, SQL hoặc test làm trên nhánh chức năng và qua PR. Không tự hợp nhất hoặc đẩy thay đổi lên repository nếu chưa được giao quyền thực hiện.
 2. Chỉ sửa phần đã được xác nhận. Khi gặp yêu cầu chưa rõ, lỗi dữ liệu hoặc phụ thuộc ngoài dự kiến, báo lại trước khi mở rộng thay đổi.
 3. Kiểm tra phù hợp với thay đổi: chức năng chính, dữ liệu biên, trường hợp lỗi, quyền truy cập và tích hợp liên quan.
 4. Không vô hiệu hóa kiểm tra bảo mật hoặc bỏ qua lỗi để làm test/demo có vẻ thành công.
