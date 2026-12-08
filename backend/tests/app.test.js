@@ -35,9 +35,14 @@ test('giỏ và Admin không nhận danh tính tự khai từ trình duyệt', a
     assert.equal(res.status, 401);
   }
 });
-test('callback VNPay chưa làm không báo đã thanh toán', async () => {
+test('callback VNPay chưa cấu hình không báo đã thanh toán', async () => {
+  // Handler IPN đã triển khai (Vũ Huy); khi chưa có cấu hình VNPay thì trả 503, không xác nhận thanh toán.
   const res = await fetch(base + '/api/payments/vnpay/ipn?vnp_ResponseCode=00');
-  assert.equal(res.status, 501);
+  assert.equal(res.status, 503);
+  const payload = await res.json();
+  assert.equal(payload.success, false);
+  assert.equal(payload.error.code, 'VNPAY_NOT_CONFIGURED');
+  assert.equal(payload.RspCode, undefined);
 });
 test('từ chối JSON hỏng và trả lỗi nhất quán', async () => {
   const res = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{bad' });
