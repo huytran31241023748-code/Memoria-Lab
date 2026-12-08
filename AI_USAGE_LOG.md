@@ -1,3 +1,7 @@
+# Nhật ký sửa PR #16 ngày 09/12/2026
+
+AI hỗ trợ chuẩn hóa ID mẫu, trường hình học/lớp/file, QR chỉ SP7, lề preview, lưu nháp v3 và bài kiểm thử prototype theo quy ước nhóm. Không nối API, chạy SQL, thay Studio chính thức hoặc thêm liên kết tới trang chưa có. Kiểm thử Canvas/QR giả lập không chứng minh quét/in thực tế. Giữ lịch sử thành viên; trưởng nhóm tự merge.
+
 # AI USAGE LOG – MEMORIA LAB
 **Dự án: Memoria Lab**
 
