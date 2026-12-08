@@ -49,3 +49,58 @@ Xem [bản đồ từng file](../docs/architecture/file-map.md). Điểm nối m
 Từ GĐ2, Huy điều phối schema/ERD/quan hệ và thứ tự script; chủ module tự viết, kiểm thử truy vấn/script/dữ liệu mẫu của mình. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và lỗi kết nối; phụ trách metadata/quyền file. Huy thiết lập SQL Server dùng chung, cấu hình kết nối ứng dụng thực tế và triển khai Vercel. [Quy trình migration](database/migrations/README.md) nêu đầu ra, phụ thuộc và cách cập nhật; merge main không tự chạy SQL.
 
 Module độc lập ngày 04 dùng lớp kết nối ổn định đã có ở GĐ1; không chờ bản sửa lớp kết nối cũng bàn cuối ngày 04. Yến bàn mã/hướng dẫn cho Huy; thay đổi giao tiếp được bên nhận áp dụng từ ngày 05 hoặc theo mốc thống nhất trước. Huy bàn cấu hình mẫu/bằng chứng kết nối thực tế ngày 04 cho chủ module và Yến, secret qua kênh riêng.
+
+## Kết nối Azure SQL dùng chung
+
+Môi trường phát triển dùng chung: `memorialab-dev-huy-jp.database.windows.net`, database `MemoriaLab_Dev`, cổng `1433`. Database chạy trên Azure, độc lập với máy Huy; SSMS chỉ là công cụ quản trị. Kết nối thành công chưa xác nhận bảng và dữ liệu nghiệp vụ đã đủ.
+
+### 1. Đăng ký IP và nhận tài khoản
+
+Mở https://api4.ipify.org bằng máy và mạng đang làm việc, gửi IPv4 cho Huy. Huy thêm đúng IP vào firewall Azure. Khi đổi mạng, nếu không kết nối được, gửi lại IP hiện tại; không cần tạo database mới. Huy gửi riêng mật khẩu tài khoản ứng dụng `memorialab_app`; không dùng tài khoản quản trị để cấu hình ứng dụng.
+
+### 2. Tạo cấu hình trên máy thành viên
+
+Trong VS Code, sao chép `backend/.env.example` thành `backend/.env`, đặt trực tiếp trong thư mục `backend`, không đặt trong `tests`. Nếu đã có `.env`, chỉ cập nhật phần SQL và giữ các cấu hình khác đang dùng.
+
+```dotenv
+SQL_SERVER=memorialab-dev-huy-jp.database.windows.net
+SQL_PORT=1433
+SQL_DATABASE=MemoriaLab_Dev
+SQL_USER=memorialab_app
+SQL_PASSWORD="MAT_KHAU_NHAN_RIENG_TU_HUY"
+SQL_ENCRYPT=true
+SQL_TRUST_SERVER_CERTIFICATE=false
+```
+
+Thay mật khẩu mẫu bằng mật khẩu nhận riêng; giữ giá trị trong dấu nháy kép. Mỗi biến chỉ xuất hiện một lần. Lưu file trước khi chạy. Không commit `.env` hoặc mật khẩu thật.
+
+### 3. Cài và kiểm tra kết nối
+
+Mở Terminal tại thư mục gốc có `package.json` và thư mục `backend`. Trên PowerShell Windows chạy:
+
+```powershell
+npm.cmd ci
+npm.cmd run db:check
+```
+
+Nếu đã cài phụ thuộc đúng phiên bản thì chỉ chạy lệnh kiểm tra. Trên terminal không gặp lỗi PowerShell có thể dùng `npm ci` và `npm run db:check`.
+
+Kết quả mong đợi là `Kết nối SQL Server thành công. Chưa xác nhận schema hoặc chức năng thương mại.` Gửi Huy kết quả cùng tên người kiểm tra; nếu lỗi, gửi phần lỗi Terminal, không gửi ảnh mật khẩu. Kiểm tra IP đã được cho phép, đường dẫn/file `.env`, mật khẩu và việc lưu file trước khi báo lỗi. Không đổi sang database local để coi như đã kiểm tra Azure.
+
+### 4. Kết nối bằng SSMS khi cần
+
+Chọn Database Engine, Server name `memorialab-dev-huy-jp.database.windows.net`, SQL Server Authentication, Login `memorialab_app` và mật khẩu nhận riêng. Trong Connection Properties nhập Connect to database là `MemoriaLab_Dev`; bật mã hóa và không bật Trust server certificate. Mở New Query từ đúng kết nối Azure, không dùng lại tab query đang nối localhost.
+
+```sql
+SELECT @@SERVERNAME AS server_name,
+       DB_NAME() AS database_name,
+       CURRENT_USER AS database_user;
+```
+
+Kết quả phải đúng máy chủ Azure, database `MemoriaLab_Dev` và tài khoản ứng dụng. Thành viên có thể làm việc qua backend mà không cần mở SSMS.
+
+### 5. Bảng dữ liệu và bàn giao
+
+Tài khoản ứng dụng được dùng đọc/ghi dữ liệu trong phạm vi đã cấp, không dùng để tự đổi cấu trúc database. Chủ module nộp SQL và dữ liệu thử tại `backend/database/migrations/`, kèm phụ thuộc, cách chạy và cách kiểm tra trong PR. Huy kiểm tra quan hệ/thứ tự, áp dụng vào Azure và công bố bảng, migration, dữ liệu thử đã sẵn sàng. Merge GitHub không tự chạy SQL. Không tự xóa bảng, chạy lại seed hoặc ghi đè dữ liệu nhóm đang sử dụng.
+
+Yến nhận bằng chứng kết nối của Huy để bổ sung mục báo cáo 3.3.4; Huy tiếp tục nội dung migration 3.3.6. Hướng dẫn kỹ thuật ở GitHub không thay nội dung báo cáo tại Google Docs.
