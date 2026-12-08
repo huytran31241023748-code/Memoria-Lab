@@ -4,7 +4,7 @@ const { spawnSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    if ([".git", "node_modules", "storage"].includes(entry.name)) return [];
+    if ([".git", ".vercel", "node_modules", "storage", "public"].includes(entry.name)) return [];
     const file = path.join(dir, entry.name);
     return entry.isDirectory() ? walk(file) : [file];
   });

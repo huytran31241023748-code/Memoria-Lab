@@ -33,6 +33,12 @@ Không tự chạy migration trên DB đang có dữ liệu; đọc hướng d�
 
 Ứng dụng dùng Vercel; xem [hướng dẫn](../docs/trien-khai/vercel.md). Kết nối SQL Server qua `mssql` trong `src/config/database.js`; không thêm Sequelize/SQLite làm lớp dữ liệu song song. Giữ nguyên mã đang hoạt động. Những điều chỉnh entrypoint/tài nguyên/upload thuộc đầu việc triển khai, chưa được xem là đã làm chỉ vì tài liệu này được cập nhật.
 
+### Điểm vào Vercel và build frontend
+
+Từ gốc chạy `npm run build` để tạo `public/`; tiếp tục sửa HTML/CSS/JS/ảnh tại vị trí nguồn đã phân, không sửa hoặc commit thư mục sinh tự động này. `app.js` ở gốc xuất Express cho Vercel, dùng `createApp({ serveFrontend: false })`; API giữ `/api/...`, frontend do CDN phục vụ. `backend/src/server.js` vẫn là điểm chạy local qua `npm start`/`npm run dev`. Root Directory của dự án Vercel là gốc repository, Framework Express và các lệnh trong `vercel.json`.
+
+Sau build chạy `npm run check` và `npm test`. Kiểm tra local không xác nhận kết nối Azure từ Vercel; cần cấu hình môi trường/firewall và kiểm tra URL thật trước khi ghi deployment thành công. Các module còn trả 401/501 vẫn giữ đúng trạng thái, không được đổi thành thành công để deploy.
+
 ## Tài liệu triển khai tiếp
 
 - [Bản đồ file, chủ module và thời điểm](../docs/architecture/file-map.md)

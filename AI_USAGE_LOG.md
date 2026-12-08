@@ -1,6 +1,13 @@
 # AI USAGE LOG – MEMORIA LAB
 **Dự án: Memoria Lab**
 
+## Bổ sung 08/12/2026 — Chuẩn bị triển khai Vercel
+
+- Công cụ: ChatGPT/Codex; người yêu cầu và phụ trách triển khai: Huy.
+- Yêu cầu: giữ vị trí file thành viên, thêm build tạo `public/` và điểm vào backend phù hợp Vercel; thay đổi mã/cấu hình qua nhánh chức năng và PR.
+- Phạm vi: điểm vào Express, script xuất frontend, cấu hình/lệnh build, kiểm thử và hướng dẫn liên quan. Giữ cơ chế xác thực, trạng thái API chưa triển khai và SQL hiện có; không chạy migration hoặc tự cấu hình dịch vụ có phí.
+- Kiểm chứng local: `npm ci` thành công; `npm run build` tạo 161 file công khai; `npm run check` đạt; `npm test` đạt 34/34, không bỏ qua ca nào; `git diff --check` đạt. Có test giữ trang/API/quyền và loại file nội bộ/symlink khỏi public. Kết quả local không thay kết quả hosting/kết nối Azure từ Vercel.
+
 ## Lần sử dụng 1
 
 ### Công cụ
