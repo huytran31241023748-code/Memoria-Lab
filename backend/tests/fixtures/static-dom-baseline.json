@@ -1,11 +1,12 @@
 {
-  "commit": "0f562e83a19f56494fd27b4ddc534cdcf5f7fe2e",
+  "commit": "61c1c3d",
   "pages": {
-    "index.html": "f5b3cf3a94d102404f2b22d7115df7ad7cd4923635399830615bcd2e304863a6",
-    "products.html": "9ce3166e65806231b11c3a310f5807c560ecbcf58b06abbc1d8c76abe5bdf7ef",
-    "product-detail.html": "68ca28cb3f4ea99188140f925bfe2859752b3c74385d4bc3ee1abe83f4e6d368",
-    "cart.html": "efd7d98a14ffd0e0772059408b8aa3dc0d8375bca04a4b646d3c2e25408d8ce5",
-    "about.html": "8a33a1ca03a4b5fc119c21aee3c84d62ee531763046c99f057d0943b8f44e120",
-    "contact.html": "25a97ae652feef90e1a3054e8074cabb1feeb235d91d678117bedbdafbc77bdd"
-  }
+    "index.html": "255c9e0bfa34bcdbf0fe448d433d252893b6a1efb3f14881df456f54ad7672c2",
+    "products.html": "bf44d8f1a0b0fa72771e1a0e6e2ce8ca00d8ffa39767ed27c51519de0d7d52e8",
+    "product-detail.html": "56f29b27f9427985456d5d2bab32ba5a7276fae66c1122c810ea0c188755bdbe",
+    "cart.html": "881f2d72df38c3599813df3df913f22acfa872da0a09f163f61cb95c687f1d78",
+    "about.html": "30f82d5c62de5b950fbc19e53514c9d698ab680cd3b5d4f522387d86c169348f",
+    "contact.html": "1e9fba9c8b2097870983720b53f5be9749a42703726222fc73d9148513516884"
+  },
+  "note": "Snapshot cập nhật cho sửa giao diện được trưởng nhóm yêu cầu 09/12: logo, CSS footer chung, hỗ trợ, CTA chờ tích hợp và thông báo trạng thái; giữ bài kiểm tra hồi quy."
 }

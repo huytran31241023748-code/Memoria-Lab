@@ -27,11 +27,10 @@
     quantityInput.addEventListener("input", updateQuantityControls);
     decreaseButton.addEventListener("click", () => changeQuantity(-1));
     increaseButton.addEventListener("click", () => changeQuantity(1));
-    $("#detail-customize").addEventListener("click", () => {
-      $("#personal-note").focus();
-      purchaseNote.textContent =
-        "Bạn có thể chọn quy cách và ghi chú cá nhân hóa trước khi thêm vào giỏ.";
-    });
+    const customizeButton = $("#detail-customize");
+    customizeButton.dataset.productId = String(product.id);
+    customizeButton.disabled = true;
+    purchaseNote.textContent = "Công cụ thiết kế đang được hoàn thiện. Bạn có thể xem mẫu và ghi chú yêu cầu.";
 
     addButton.addEventListener("click", () => {
       const quantity = quantityInput.valueAsNumber;

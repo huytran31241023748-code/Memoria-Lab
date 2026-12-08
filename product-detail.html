@@ -27,9 +27,10 @@
   <script src="js/product-detail/related-products.js?v=modules-20261202" defer></script>
   <script src="js/product-detail/purchase-controls.js?v=modules-20261202" defer></script>
   <script src="js/product-detail.js?v=modules-20261202" defer></script>
+  <link rel="stylesheet" href="css/site-components.css?v=20261209">
 </head><body><header class="site-header">
 <div class="container site-header__inner">
-<a aria-label="Memoria Lab - Trang chủ" class="brand" href="index.html"><span class="brand__name">Memoria Lab</span></a>
+<a aria-label="Memoria Lab - Trang chủ" class="brand" href="index.html"><img class="brand__mark" src="images/memoria-favicon.svg" width="32" height="32" alt=""><span class="brand__name">Memoria Lab</span></a>
 <nav aria-label="Điều hướng chính" class="site-nav">
 <a class="nav-link" href="index.html">Trang chủ</a><a class="nav-link nav-link--active" href="products.html">Sản phẩm</a><a class="nav-link" href="about.html">Về chúng tôi</a><a class="nav-link" href="contact.html">Liên hệ</a></nav>
 <div aria-label="Tiện ích" class="header-actions"><a aria-label="Tìm kiếm sản phẩm" class="icon-button" href="products.html#product-search">⌕</a><button aria-label="Giỏ hàng" class="icon-button" type="button">🛒</button></div></div></header><main class="detail-page"><div class="container product-detail-notice" hidden="" id="product-detail-notice" role="status"></div><div class="container">
@@ -63,29 +64,29 @@
   <div>
     <label class="field-title" for="personal-note">Ghi chú cá nhân hóa</label>
     <textarea id="personal-note" name="personal-note" placeholder="Nhập lời nhắn, phong cách hoặc yêu cầu thiết kế…" maxlength="500" aria-describedby="customization-note"></textarea>
-    <p class="demo-note" id="customization-note">Các lựa chọn cá nhân hóa và ghi chú dùng để xem thử trên trang này.</p>
+    <p class="demo-note" id="customization-note">Các lựa chọn cá nhân hóa và ghi chú dùng để xem thử trên trang này. Giá phụ kiện sẽ được xác nhận trước khi đặt hàng.</p>
   </div>
 </div>
 <div class="purchase-actions">
-  <button class="btn btn--primary" id="detail-customize" type="button">Tùy chỉnh thiết kế</button>
+  <button class="btn btn--primary" id="detail-customize" disabled aria-describedby="purchase-note" type="button">Tùy chỉnh thiết kế</button>
   <button class="btn btn--secondary" id="detail-add-to-cart" type="button">🛒 Thêm vào giỏ</button>
 </div>
 <p class="demo-note" id="purchase-note" role="status"></p>
 <a class="back-link" href="products.html">← Quay lại danh sách sản phẩm</a></div></section>
 <section aria-label="Thông tin chi tiết" class="product-tabs" hidden=""><input aria-label="Mô tả" checked="" class="tab-input" id="tab-description" name="product-tab" type="radio"/><input aria-label="Thông tin sản phẩm" class="tab-input" id="tab-specs" name="product-tab" type="radio"/><input aria-label="Đánh giá" class="tab-input" id="tab-reviews" name="product-tab" type="radio"/><div class="tab-bar"><label for="tab-description">Mô tả</label><label for="tab-specs">Thông tin sản phẩm</label><label for="tab-reviews">Đánh giá</label></div><div class="tab-panel" id="description-panel"></div><div class="tab-panel" id="specs-panel"><h2>Thông tin sản phẩm</h2><dl class="spec-list"></dl></div><div class="tab-panel" id="reviews-panel"><h2>Đánh giá sản phẩm</h2><p>Chưa có đánh giá.</p></div></section>
 <section aria-labelledby="related-title" class="related-products" hidden=""><p class="eyebrow">CÙNG LƯU GIỮ KỶ NIỆM</p><h2 id="related-title">Có thể bạn cũng thích</h2><div class="related-grid"></div></section></div></main><footer class="site-footer"><div class="container"><div class="site-footer__inner">
-<div class="site-footer__brand"><a aria-label="Memoria Lab - Quay về trang chủ" class="brand brand--footer" href="index.html">Memoria Lab</a><p class="site-footer__tagline">Capture Moments · Design Memories · Print Your Story</p><p class="site-footer__desc">Nền tảng thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm QR và dịch vụ đặt in.</p></div>
+<div class="site-footer__brand"><a aria-label="Memoria Lab - Quay về trang chủ" class="brand brand--footer" href="index.html"><img class="brand__mark" src="images/memoria-favicon.svg" width="32" height="32" alt="">Memoria Lab</a><p class="site-footer__tagline">Capture Moments · Design Memories · Print Your Story</p><p class="site-footer__desc">Nền tảng thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm QR và dịch vụ đặt in.</p></div>
 <div class="site-footer__nav"><h3 class="site-footer__title">Liên kết nhanh</h3><nav aria-label="Liên kết chân trang" class="footer-links"><a class="footer-link" href="index.html">Trang chủ</a><a class="footer-link" href="products.html">Sản phẩm</a><a class="footer-link" href="about.html">Về chúng tôi</a><a class="footer-link" href="contact.html">Liên hệ</a></nav></div>
 <div class="site-footer__contact">
   <h3 class="site-footer__title">Kết nối</h3>
   <ul class="footer-contact">
     <li>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-      <span><span class="footer-contact__label">Email </span>memorialab.contact@gmail.com</span>
+      <a href="mailto:memorialab.contact@gmail.com"><span class="footer-contact__label">Email </span>memorialab.contact@gmail.com</a>
     </li>
     <li>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 2a13 13 0 0 1-6-6l2-2-2-5Z"/></svg>
-      <span><span class="footer-contact__label">Điện thoại </span>0349 800 003</span>
+      <a href="tel:+84349800003"><span class="footer-contact__label">Điện thoại </span>0349 800 003</a>
     </li>
     <li>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M13 21v-9h3m-6 0h3V9a2 2 0 0 1 2-2h1"/></svg>

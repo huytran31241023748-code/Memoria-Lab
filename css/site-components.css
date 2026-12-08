@@ -1,0 +1,49 @@
+/* Nhận diện và liên hệ dùng chung cho các trang, gồm giỏ hàng. */
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand__mark { width: 32px; height: 32px; flex: 0 0 32px; }
+.site-footer__contact .site-footer__title {
+  color: #f2bdcf;
+}
+
+.footer-contact {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #eadfdf;
+  font-size: 14px;
+}
+
+.footer-contact li {
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.footer-contact svg {
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
+  color: #f2bdcf;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.footer-contact__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.footer-contact a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.footer-contact a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.cart-summary__hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.cart-summary__checkout:disabled, #detail-customize:disabled { opacity: .65; cursor: not-allowed; }

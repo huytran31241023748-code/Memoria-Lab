@@ -64,3 +64,5 @@ Mỗi module có bảng tệp, chủ phần việc và phần báo cáo ở các
 
 Nền tảng: Yến chuẩn bị mã app/server, lớp kết nối `mssql`, pool và phụ trách storage; Huy thiết lập SQL Server, cấu hình kết nối thực tế và triển khai Vercel; Quang giữ xác thực/middleware quyền. Từ GĐ2, Huy điều phối cấu trúc CSDL, quan hệ và thứ tự script; mỗi chủ module tự viết/kiểm thử SQL của mình. Giữ nguyên đóng góp GĐ1. Xem [quy trình SQL](../../backend/database/migrations/README.md) và [trách nhiệm giao diện](../website-refinement.md).
 [Sáu giai đoạn](../ke-hoach/6-giai-doan.md) · [GitHub/Báo cáo/Cả hai](../ban-giao/README.md).
+
+Thành phần nhận diện/liên hệ dùng chung: `css/site-components.css`. Điểm nối CTA giỏ/Studio và phạm vi xem thử ảnh: [bàn giao giao diện](../trien-khai/storefront-handoff.md).

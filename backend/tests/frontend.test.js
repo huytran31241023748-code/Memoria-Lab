@@ -30,7 +30,7 @@ test("các điểm vào mới import được toàn bộ file con theo chức n�
   }
 });
 
-test("tách script giữ nguyên markup của sáu trang so với bản main trước sửa", () => {
+test("markup sáu trang khớp snapshot giao diện đã rà soát", () => {
   for (const [file, expectedHash] of Object.entries(staticBaseline.pages)) {
     const dom = new JSDOM(fs.readFileSync(path.join(root, file), "utf8"));
     const document = dom.window.document;
@@ -243,4 +243,42 @@ test("sáu trang chính nạp đủ dependency, không lỗi khởi tạo", asyn
       page.close();
     }
   }
+});
+
+
+test("ảnh quá 10 MB bị từ chối, ảnh lỗi giải mã được gỡ và giải phóng URL", async () => {
+  const page = await openPage("product-detail.html", "?id=7");
+  try {
+    const { window, document } = page;
+    const input = document.querySelector(".photostrip-upload-slot input");
+    const slot = input.closest(".photostrip-upload-slot");
+    function choose(size) {
+      Object.defineProperty(input, "files", { configurable: true, value: [{ name: "test.png", type: "image/png", size }] });
+      input.dispatchEvent(new window.Event("change", { bubbles: true }));
+    }
+    choose(10 * 1024 * 1024 + 1);
+    assert.equal(slot.querySelector("img").hidden, true);
+    assert.match(document.querySelector(".photostrip-customizer__status").textContent, /10 MB/);
+    assert.equal(page.revoked.length, 0);
+    choose(10 * 1024 * 1024);
+    assert.equal(slot.querySelector("img").hidden, false);
+    slot.querySelector("img").dispatchEvent(new window.Event("error"));
+    assert.equal(slot.querySelector("img").hidden, true);
+    assert.deepEqual(page.revoked, ["blob:memoria-1"]);
+    assert.match(document.querySelector(".photostrip-customizer__status").textContent, /Không đọc được ảnh/);
+  } finally { page.close(); }
+});
+
+test("điểm nối checkout và Studio chưa kích hoạt không giả chức năng đã hoạt động", async () => {
+  const cart = await openPage("cart.html");
+  const detail = await openPage("product-detail.html", "?id=8");
+  try {
+    cart.window.addToCart(1, 1);
+    assert.equal(cart.document.querySelector("#cart-checkout").disabled, true);
+    assert.equal(cart.document.querySelector("#cart-content").hidden, false);
+    const customize = detail.document.querySelector("#detail-customize");
+    assert.equal(customize.disabled, true);
+    assert.equal(customize.dataset.productId, "8");
+    assert.match(detail.document.querySelector("#purchase-note").textContent, /đang được hoàn thiện/);
+  } finally { cart.close(); detail.close(); }
 });

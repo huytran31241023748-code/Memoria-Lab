@@ -334,3 +334,11 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 - Kiểm tra local: npm ci, npm run build (161 file), npm run check (369 tệp JS, 799 liên kết), npm test 34/34, git diff --check đều đạt.
 - Preview thật từ b82c5bb: https://memoria-bmjad473g-limloop-ueh.vercel.app/; Vercel Ready, Node 24.x, 161 file. Đã mở Trang chủ, Sản phẩm, Chi tiết combo 8, Giỏ, Giới thiệu, Liên hệ; stylesheet/JS hoạt động, ảnh có nguồn không ghi nhận lỗi tải. Health báo server running; Cart yêu cầu đăng nhập; Products báo chưa triển khai; backend/.env, mã backend, package.json và tài liệu không được phục vụ. Đây là kiểm tra triển khai, chưa phải nghiệm thu toàn bộ nghiệp vụ.
 - Chưa nhập mật khẩu SQL vào Vercel; ready báo DB_UNAVAILABLE. Chưa xác nhận kết nối Azure, schema hay nghiệp vụ. Production đang giữ bản main cũ; trưởng nhóm tự merge PR rồi kiểm tra lại URL chính thức.
+
+
+## 09/12/2026 — Rà và sửa nền giao diện trước tích hợp
+
+- Trưởng nhóm yêu cầu sửa các lỗi còn tồn theo quyết định chung; gom nhánh chức năng để tự review/merge. Sửa footer-contact bằng CSS dùng chung cho sáu trang; dùng lại favicon M làm nhận diện header/footer, liên kết email/điện thoại và hỗ trợ khách thay liên kết GitHub. Không thay ảnh/giá tám sản phẩm hoặc mã nghiệp vụ thành viên.
+- Thêm CTA checkout vô hiệu hóa có thông báo thật, bỏ handler Studio giả đưa con trỏ vào ghi chú; bàn điểm nối và người nhận ở docs/trien-khai/storefront-handoff.md. Giữ luồng upload hiện tại là xem thử, bổ sung giới hạn ảnh 10 MB và giải phóng object URL khi ảnh giải mã lỗi. Không tự tạo đơn/thiết kế/QR giả hoặc mở trang chưa có.
+- Thông báo trên Giới thiệu/Trang chủ phản ánh chức năng đang hoàn thiện; giỏ ghi tạm tính, không tự thêm giá phụ kiện chưa chốt. Giữ QR SP7 có ảnh/lời nhắn/nhạc, Q06–Q07 và COD/VNPay như đặc tả.
+- npm run build xuất 162 file, npm test đạt 107/107 (gồm biên dung lượng ảnh, giải mã lỗi và điểm nối chưa bật), npm run check đạt, git diff --check sạch. Snapshot markup cập nhật có chủ đích cho thay đổi giao diện, giữ các kiểm thử tương tác và quyền. Chưa xác nhận module thương mại/SQL/Sandbox hay mobile thật hoàn chỉnh.

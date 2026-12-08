@@ -23,12 +23,13 @@
   <script src="js/cart/events.js?v=modules-20261202" defer></script>
   <script src="js/cart/feedback.js?v=modules-20261202" defer></script>
   <script src="js/cart-ui.js?v=modules-20261202" defer></script>
+  <link rel="stylesheet" href="css/site-components.css?v=20261209">
 </head>
 <body>
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ">
-        <span class="brand__name">Memoria Lab</span>
+        <img class="brand__mark" src="images/memoria-favicon.svg" width="32" height="32" alt=""><span class="brand__name">Memoria Lab</span>
       </a>
       <nav class="site-nav" aria-label="Điều hướng chính">
         <a class="nav-link" href="index.html">Trang chủ</a>
@@ -60,11 +61,11 @@
         <dl>
           <div>
             <dt>Email</dt>
-            <dd>memorialab.contact@gmail.com</dd>
+            <dd><a href="mailto:memorialab.contact@gmail.com">memorialab.contact@gmail.com</a></dd>
           </div>
           <div>
             <dt>Điện thoại</dt>
-            <dd>0349 800 003</dd>
+            <dd><a href="tel:+84349800003">0349 800 003</a></dd>
           </div>
           <div>
             <dt>Facebook</dt>
@@ -78,9 +79,9 @@
         <a href="products.html">Xem danh sách sản phẩm →</a>
       </article>
       <article>
-        <h2>Góp ý về website</h2>
-        <p>Nếu gặp lỗi, hãy ghi lại trang đang mở và thao tác dẫn đến lỗi để nhóm có thể kiểm tra.</p>
-        <a href="https://github.com/huytran31241023748-code/Memoria-Lab/issues">Góp ý kỹ thuật trên GitHub →</a>
+        <h2>Hỗ trợ sử dụng</h2>
+        <p>Nếu cần hỗ trợ chọn sản phẩm hoặc gặp khó khăn khi sử dụng, hãy gửi câu hỏi qua email để được hướng dẫn.</p>
+        <a href="mailto:memorialab.contact@gmail.com">Gửi yêu cầu hỗ trợ →</a>
       </article>
     </section>
 
@@ -97,7 +98,7 @@
         </details>
         <details>
           <summary>Có thể gửi ảnh và lời nhắn qua website lúc này không?</summary>
-          <p>Trang chi tiết cho phép xem thử các tùy chọn và nhập ghi chú tại chỗ. Ở phiên bản hiện tại, giỏ hàng lưu sản phẩm và số lượng trên trình duyệt.</p>
+          <p>Bạn có thể chọn ảnh để xem trước trên trang chi tiết; ảnh chưa được gửi lên máy chủ hoặc lưu kèm giỏ. Giỏ hiện lưu sản phẩm, số lượng, lựa chọn và ghi chú trên trình duyệt. Chức năng thiết kế và đặt hàng đang được hoàn thiện.</p>
         </details>
       </div>
     </section>
@@ -107,7 +108,7 @@
     <div class="container">
       <div class="site-footer__inner">
         <div class="site-footer__brand">
-          <a class="brand brand--footer" href="index.html">Memoria Lab</a>
+          <a class="brand brand--footer" href="index.html"><img class="brand__mark" src="images/memoria-favicon.svg" width="32" height="32" alt="">Memoria Lab</a>
           <p class="site-footer__desc">Quà tặng kỷ niệm cá nhân hóa từ ảnh và lời nhắn.</p>
         </div>
         <div class="site-footer__nav">
@@ -124,11 +125,11 @@
           <ul class="footer-contact">
             <li>
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-              <span><span class="footer-contact__label">Email </span>memorialab.contact@gmail.com</span>
+              <a href="mailto:memorialab.contact@gmail.com"><span class="footer-contact__label">Email </span>memorialab.contact@gmail.com</a>
             </li>
             <li>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 2a13 13 0 0 1-6-6l2-2-2-5Z"/></svg>
-              <span><span class="footer-contact__label">Điện thoại </span>0349 800 003</span>
+              <a href="tel:+84349800003"><span class="footer-contact__label">Điện thoại </span>0349 800 003</a>
             </li>
             <li>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M13 21v-9h3m-6 0h3V9a2 2 0 0 1 2-2h1"/></svg>

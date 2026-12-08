@@ -60,6 +60,11 @@
         status.textContent = "Vui lòng chọn ảnh JPG, PNG hoặc WebP.";
         return;
       }
+      if (file.size > 10 * 1024 * 1024) {
+        clearSlot();
+        status.textContent = "Mỗi ảnh không được vượt quá 10 MB.";
+        return;
+      }
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
         temporaryUrls.delete(objectUrl);
@@ -74,6 +79,10 @@
       status.textContent = `Đã chọn ${file.name} cho vị trí ${slotNumber}.`;
     });
 
+    preview.addEventListener("error", () => {
+      clearSlot();
+      status.textContent = "Không đọc được ảnh. Vui lòng chọn ảnh JPG, PNG hoặc WebP hợp lệ.";
+    });
     removeButton.addEventListener("click", clearSlot);
     picker.append(preview, prompt, input);
     slot.append(picker, caption, removeButton);
