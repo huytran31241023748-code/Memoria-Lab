@@ -334,3 +334,8 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 - Kiểm tra local: npm ci, npm run build (161 file), npm run check (369 tệp JS, 799 liên kết), npm test 34/34, git diff --check đều đạt.
 - Preview thật từ b82c5bb: https://memoria-bmjad473g-limloop-ueh.vercel.app/; Vercel Ready, Node 24.x, 161 file. Đã mở Trang chủ, Sản phẩm, Chi tiết combo 8, Giỏ, Giới thiệu, Liên hệ; stylesheet/JS hoạt động, ảnh có nguồn không ghi nhận lỗi tải. Health báo server running; Cart yêu cầu đăng nhập; Products báo chưa triển khai; backend/.env, mã backend, package.json và tài liệu không được phục vụ. Đây là kiểm tra triển khai, chưa phải nghiệm thu toàn bộ nghiệp vụ.
 - Chưa nhập mật khẩu SQL vào Vercel; ready báo DB_UNAVAILABLE. Chưa xác nhận kết nối Azure, schema hay nghiệp vụ. Production đang giữ bản main cũ; trưởng nhóm tự merge PR rồi kiểm tra lại URL chính thức.
+
+## 09/12/2026 — Rà PR #21 theo quy ước chung
+
+- Theo yêu cầu trưởng nhóm, AI bỏ lựa chọn QR SP1 (chỉ SP7 có QR), xác nhận phụ thu demo phong bì SP5 5.000đ/hộp SP8 20.000đ, chuẩn hóa mã gift_box và trả lại tiêu đề README tổng thể. Giữ giá cơ bản, bộ lọc và lịch sử thành viên.
+- Đây là sửa dữ liệu nền; chưa bổ sung công thức tính phụ thu vào giỏ hoặc backend, chưa tuyên bố chức năng giá phụ kiện đã hoàn tất. Không thêm nút/liên kết tới trang chưa có.
