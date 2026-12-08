@@ -6,6 +6,8 @@ Không coi số lượng file hoặc chỗ giữ hàm là bằng chứng chức 
 
 ## Mở phần đang phụ trách
 
+Nền triển khai do Huy phụ trách: [app.js](../../app.js) là điểm vào Vercel, [vercel.json](../../vercel.json) cấu hình dự án, [build-public.js](../../scripts/build-public.js) sinh `public/`, [deployment.test.js](../../backend/tests/deployment.test.js) kiểm tra phạm vi file công khai và đường API/quyền. Thành viên giữ vị trí nguồn hiện tại; `public/` là bản sinh tự động, không phải nơi nhận task mới. Xem [hướng dẫn triển khai](../trien-khai/vercel.md).
+
 | Nhóm | Bản đồ file chi tiết | Vai trò |
 | --- | --- | --- |
 | `account` | [account](modules/account.md) | Backend/giao diện theo trách nhiệm ghi trong bảng |
