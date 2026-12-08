@@ -326,3 +326,11 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
   - Chưa hoàn tất tích hợp với checkout của Quyên và Admin của Cường.
   - Phụ thuộc về schema, dữ liệu thử, quyền người dùng và cấu hình môi trường còn chờ thành viên liên quan xác nhận.
 - **Trách nhiệm:** Vũ Huy đọc, rà soát, hiểu và xác nhận toàn bộ nội dung trước khi bàn giao, tự commit, push và tạo PR. Huy duyệt cấu trúc SQL, thứ tự migration và thay đổi dùng chung, gồm hai file test `backend/tests/app.test.js`, `backend/tests/route-contracts.test.js`. Các thành viên liên quan xác nhận hợp đồng tích hợp thuộc module của mình. Kết quả kiểm thử giả lập không được dùng để tuyên bố đã kiểm thử trên môi trường thật.
+
+## 08/12/2026 — Sửa đóng gói tài nguyên Vercel sau lần triển khai đầu
+
+- Vercel tạo Production từ commit 444a0df; `/api/health` trả thành công nhưng `/` trả NOT_FOUND. Build log tạo 161 file, danh sách Resources chỉ có một Function và chưa có static assets. Kiểm thử mô phỏng local trước đó chưa phát hiện lỗi đóng gói này.
+- Sửa riêng vercel.json: dùng static-build để thu public sau build và node builder cho Express; filesystem trước fallback. Giữ nguồn giao diện, API, SQL và phân công. Cố định Node 24.x thay >=24 vì lần triển khai đầu tự chọn Node 26.x.
+- Kiểm tra local: npm ci, npm run build (161 file), npm run check (369 tệp JS, 799 liên kết), npm test 34/34, git diff --check đều đạt.
+- Preview thật từ b82c5bb: https://memoria-bmjad473g-limloop-ueh.vercel.app/; Vercel Ready, Node 24.x, 161 file. Đã mở Trang chủ, Sản phẩm, Chi tiết combo 8, Giỏ, Giới thiệu, Liên hệ; stylesheet/JS hoạt động, ảnh có nguồn không ghi nhận lỗi tải. Health báo server running; Cart yêu cầu đăng nhập; Products báo chưa triển khai; backend/.env, mã backend, package.json và tài liệu không được phục vụ. Đây là kiểm tra triển khai, chưa phải nghiệm thu toàn bộ nghiệp vụ.
+- Chưa nhập mật khẩu SQL vào Vercel; ready báo DB_UNAVAILABLE. Chưa xác nhận kết nối Azure, schema hay nghiệp vụ. Production đang giữ bản main cũ; trưởng nhóm tự merge PR rồi kiểm tra lại URL chính thức.

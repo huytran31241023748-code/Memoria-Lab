@@ -10,7 +10,7 @@ Tiền VND là số nguyên, không nhận tổng tiền client làm giá chuẩ
 Không có tài khoản đăng nhập hoạt động trong bộ khung. Đường riêng tư chặn trước service; đường công khai chưa làm trả 501.
 Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt buộc** xác minh chữ ký/số tiền/mã đơn và chống lặp.
 
-**Đặc tả auth bổ sung 08/12, chưa triển khai:** [mục 6 đặc tả tài khoản](../giai-doan-1/quang-tai-khoan-phan-quyen.md#6-đặc-tả-kỹ-thuật-auth-và-điểm-cần-phối-hợp) ghi thiết kế scrypt, mã phiên và bảo vệ cookie thuộc module auth; các phần này không cần nhóm duyệt lại từng chi tiết. Chính sách email/đầu vào/thử sai, luồng đăng ký/địa chỉ, hợp đồng phản hồi `409`/`429`, header `X-Memoria-Request` và biến môi trường còn cần các bên liên quan xác nhận trước tích hợp. Giữ một nguồn đặc tả để các chủ module đối chiếu; chưa đổi route hoặc trạng thái chưa triển khai trong bảng dưới đây. Biến thể kiểm thử nằm trong [kế hoạch chung](../kiem-thu/ke-hoach-va-mau-kiem-thu.md#biến-thể-kiểm-thử-kỹ-thuật-và-chính-sách-auth).
+**Chuẩn bị GĐ2, chưa triển khai:** [thiết kế auth và biến thể kiểm thử](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2) ghi phần nghiên cứu kỹ thuật, chính sách còn mở và giao tiếp cần phối hợp khi xây xác thực. Đầu vào GĐ1 vẫn ở [đặc tả tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md), mẫu chung tại [kế hoạch kiểm thử](../kiem-thu/ke-hoach-va-mau-kiem-thu.md). Tài liệu chuẩn bị GĐ2 chưa công bố API hoạt động hoặc bổ sung điều kiện nghiệm thu GĐ1.
 
 | Phương thức | Đường dẫn | Chủ module | Trạng thái |
 | --- | --- | --- | --- |

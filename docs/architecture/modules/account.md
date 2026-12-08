@@ -26,3 +26,7 @@
 5. Đối chiếu báo cáo: nêu file/lớp, luồng dữ liệu, xử lý và kết quả thật; không chỉ chèn link repository.
 
 HTML/CSS Quang phụ trách tại [bảng đường dẫn giao diện](../../website-refinement.md). Giữ các điểm vào JS hiện có; file chưa có được tạo khi triển khai chức năng tương ứng, không tạo bản rỗng hoặc đánh dấu Đạt.
+
+## Phối hợp với backend auth ở GĐ2
+
+Thiết kế phiên, cookie, hợp đồng auth và biến thể kiểm thử nằm tại [module auth](auth.md#chuẩn-bị-triển-khai-gđ2). Phần giao diện tài khoản dùng hợp đồng đã được xác nhận, đối chiếu biểu mẫu/đích sau đăng nhập và trạng thái phiên; không lưu danh tính tự khai để cấp quyền. Trạng thái các file trong bảng trên chỉ cập nhật sau khi triển khai và kiểm tra thực tế.

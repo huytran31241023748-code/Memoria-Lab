@@ -12,7 +12,7 @@ Thành viên tiếp tục sửa HTML ở gốc và các thư mục `css/`, `js/`
 | [backend/src/app.js](../../backend/src/app.js) | Tạo ứng dụng chung; chế độ local giữ phục vụ trang nguồn, chế độ Vercel để CDN phục vụ frontend | Nền tảng; Huy điều chỉnh triển khai |
 | [backend/src/server.js](../../backend/src/server.js) | Chạy local qua `npm start`, giữ nguyên cách mở/đóng server | Nền tảng |
 | [scripts/build-public.js](../../scripts/build-public.js) | `npm run build` tạo lại `public/` từ HTML gốc, favicon và tài nguyên công khai | Huy |
-| [vercel.json](../../vercel.json) | Chọn Express, cài phụ thuộc và build từ gốc repository | Huy |
+| [vercel.json](../../vercel.json) | Đóng gói riêng frontend sinh tự động và Function Express từ gốc repository | Huy |
 
 `public/` là đầu ra sinh tự động và đã được bỏ qua trong Git. Build lấy cả các trang HTML mới thêm ở gốc; giữ đường dẫn tương đối và nội dung nguồn. Chỉ lấy các định dạng frontend cho phép trong bốn thư mục công khai; bỏ file ẩn, README/SQL và `package.json`, từ chối symlink. Không lấy `backend/`, `docs/`, `.env`, `node_modules/` hoặc `backend/storage/` vào bản công khai. Muốn thêm định dạng công khai mới, cập nhật danh sách trong script và kiểm tra phạm vi xuất file.
 
@@ -29,7 +29,7 @@ npm test
 
 ## Các phần cần có
 
-- Vercel chạy frontend và Express trong cùng dự án. Chọn Root Directory là gốc repository, không phải `backend/`; Framework là Express theo `vercel.json`. Build tạo `public/` để CDN phục vụ, điểm vào gốc xử lý `/api/...`. Không cấu hình chỉ xuất một website tĩnh hoặc rewrite mọi API về `index.html`.
+- Vercel chạy frontend và Express trong cùng dự án. Chọn Root Directory là gốc repository, không phải `backend/`; `vercel.json` dùng hai builder: `@vercel/static-build` chạy build rồi thu `public/` lên CDN; `@vercel/node` đóng gói `app.js` cho Express. Tuyến filesystem ưu tiên file công khai, các đường còn lại chuyển vào Express. Không cấu hình chỉ xuất một website tĩnh hoặc rewrite mọi API về `index.html`.
 - SQL Server chạy trên máy chủ mà Vercel kết nối được; SSMS local không tự cung cấp database public. Local và môi trường triển khai có cấu hình, quyền và dữ liệu riêng phù hợp.
 - Ảnh khách, thiết kế/PNG phát sinh dùng kho file bền vững; SQL giữ metadata và quyền. Không dùng ổ tạm của Function hoặc public folder để lưu ảnh riêng tư.
 - Phiên đăng nhập theo cơ chế Quang chốt phải dùng được qua các lần gọi; không phụ thuộc duy nhất vào bộ nhớ một tiến trình.
@@ -38,7 +38,7 @@ npm test
 ## Thiết lập một lần và cập nhật sau đó
 
 1. Huy kết nối repository, chọn `main` làm Production; kiểm tra quyền kết nối GitHub/Vercel.
-2. Dùng Root Directory gốc, Framework Express, Install Command `npm ci`, Build Command `npm run build` theo `vercel.json`; không ghi đè Output Directory sang riêng `backend/` hoặc ép chế độ static. Runtime phải tương thích Node.js của dự án (`.nvmrc`).
+2. Dùng Root Directory gốc; hai builder và thứ tự route do `vercel.json` quyết định. Không ghi đè Output Directory sang `backend/` hoặc `public/` trong Dashboard. Builder tài nguyên tĩnh chạy `npm run build` và xuất `public/`; builder Node đóng gói `app.js`. Node.js cố định 24.x trong hai package.json và khớp `.nvmrc`. Với cấu hình `builds`, Vercel có thể báo các thiết lập Build trong Dashboard không được áp dụng; cấu hình builder trong Git là căn cứ.
 3. Điền biến SQL, kho file, email, auth và VNPay trong môi trường phù hợp. SQL theo mục Azure trong [backend/README.md](../../backend/README.md#kết-nối-azure-sql-dùng-chung). Secret không vào Git. Preview không mặc định dùng chung dữ liệu Production. Kết nối từ laptop thành công chưa chứng minh Vercel truy cập được Azure: kiểm tra chính sách firewall cho nguồn kết nối Vercel; không dùng IP laptop thay IP đầu ra Vercel và không tự mở toàn Internet hay bật gói mạng có phí.
 4. Kiểm tra HTTPS, health/readiness, tài nguyên tĩnh và API. `ready` thành công chỉ chứng minh kết nối SQL, không chứng minh schema/seed hoặc nghiệp vụ đã đủ.
 5. Bàn URL ổn định cho VNPay return/IPN và QR. Kiểm tra callback đến đúng môi trường; quyền xem Preview không được vô tình chặn callback dùng để thử.
