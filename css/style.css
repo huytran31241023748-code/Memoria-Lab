@@ -1478,3 +1478,34 @@ h3 {
   .photostrip-upload-grid { width: min(100%, 220px); gap: 6px; }
   .photostrip-upload-slot__prompt { font-size: 11px; }
 }
+
+/* GĐ2 — Trạng thái dùng chung cho nút và điều khiển bằng bàn phím.
+   Chỉ tạo trạng thái trình bày; nghiệp vụ vẫn do từng module xử lý. */
+button:focus-visible:not(.icon-button) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+button:disabled,
+button[aria-disabled="true"],
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+  box-shadow: none;
+  filter: saturate(0.65);
+}
+
+button:disabled:hover,
+button:disabled:active,
+button[aria-disabled="true"]:hover,
+button[aria-disabled="true"]:active,
+.btn:disabled:hover,
+.btn:disabled:active,
+.btn[aria-disabled="true"]:hover,
+.btn[aria-disabled="true"]:active {
+  transform: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
