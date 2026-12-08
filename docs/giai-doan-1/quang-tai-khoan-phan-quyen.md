@@ -1,6 +1,6 @@
 # Quang — Đầu vào giai đoạn 1
 
-**Trạng thái:** đã hoàn thiện đặc tả logic tài khoản/địa chỉ, quy tắc, ma trận quyền, yêu cầu màn hình và mẫu QA-GD1 trên `main` ngày 07/12. Đã rà middleware nền và ghi đúng phần nó kiểm tra; phiên đăng nhập SQL chưa có. Phương án phiên máy chủ qua cookie đã được người phụ trách chọn để bàn giao; các thông số triển khai và chính sách còn mở được ghi ở từng mục. Q06/Q07 đã chốt cho QR sản phẩm 7.
+**Trạng thái:** đầu vào GĐ1 đã nộp ngày 07/12; cập nhật đối chiếu ngày 08/12 theo [Tab 32](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.mgha787qj4d8) và [QUY ƯỚC CHUNG](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit?tab=t.apc0p7agda47) của nhóm. Các giá trị mới dưới đây là quy ước để triển khai GĐ2, không phải kết quả SQL/API đã chạy ở GĐ1. Middleware nền đã được rà; phiên đăng nhập SQL vẫn chưa có.
 
 Tài liệu này mô tả đầu vào GĐ1 cho tài khoản, quyền truy cập và các module phụ thuộc. Bảng dữ liệu ghi ý nghĩa, kiểu dự kiến, điều kiện bắt buộc, kiểm tra và ví dụ; các quyết định còn mở được đánh dấu tại mục tương ứng.
 
@@ -8,48 +8,63 @@ Tài liệu này mô tả đầu vào GĐ1 cho tài khoản, quyền truy cập 
 
 **Loại: GitHub** · **DL: 02/12** · **Bàn giao: Yến và các chủ module**
 
-Ba thực thể dưới đây là hợp đồng dữ liệu logic cho GĐ1, chưa phải tên bảng/cột SQL đã duyệt. ID tài khoản dùng kiểu `INT` để khớp `user_id` của giỏ/đơn và `owner_user_id` của trang QR; tên khóa vật lý cần thống nhất trong từ điển dữ liệu.
+Tên logic trong đặc tả GĐ1 ánh xạ vào cấu trúc dùng chung mới: `account.id` → `users.user_id`, `address.id` → `addresses.address_id`, `address.account_id` → `addresses.user_id`, `reset_request.*` → `password_reset_requests.*`. Mọi FK tài khoản dùng `user_id`, riêng `memories.owner_user_id` giữ tên theo hợp đồng QR; chúng cùng trỏ một người dùng `INT`. Đây là hợp đồng dữ liệu để viết SQL GĐ2, chưa khẳng định script đã chạy.
 
 ### Tài khoản
 
 | Trường logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Kiểm tra và phạm vi trả về | Ví dụ thử |
 | --- | --- | --- | --- | --- | --- |
-| `account.id` | Khóa tài khoản | `INT` | Có | Server tạo; cùng định danh với `user_id`/`owner_user_id` ở module nhận | `25` |
+| `account.id` → `users.user_id` | Khóa tài khoản | `INT` | Có | Server tạo; cùng định danh với `user_id`/`owner_user_id` ở module nhận | `25` |
 | `account.email` | Email đăng nhập | chuỗi | Có | Duy nhất sau chuẩn hóa; chỉ trả cho chính chủ hoặc Admin có quyền | `khach.a@example.test` |
 | `account.password_hash` | Bản băm mật khẩu | chuỗi | Có | Server ghi và so khớp; không trả qua API, không lưu mật khẩu rõ | không đưa vào tài liệu |
 | `account.role` | Vai trò | `customer`/`admin` | Có | Server gán; đăng ký công khai chỉ tạo Customer | `customer` |
 | `account.display_name` | Tên hiển thị | Unicode | Theo biểu mẫu được duyệt | Chủ tài khoản sửa; kiểm tra rỗng/độ dài sau khi nhóm chốt ngưỡng | `Khách mẫu A` |
 | `account.phone` | Số liên hệ | chuỗi | Theo biểu mẫu được duyệt | Giữ số 0 đầu; chỉ trả cho chính chủ/Admin có quyền | `0900000000` |
-| `account.status` | Trạng thái sử dụng | giá trị trạng thái | Có | Không nhận từ form công khai; quy tắc khóa/mở cần đối chiếu với Admin | `active` minh họa |
+| `account.status` | Trạng thái sử dụng | `active`/`locked` | Có | Server/Admin có quyền quản lý; tài khoản `locked` không được tạo phiên mới; không nhận từ form công khai | `active` |
+| `account.created_at`, `account.updated_at` | Ngày tạo/cập nhật tài khoản | `DATETIME2` UTC | Có | Server ghi; dùng ngày tạo để đối chiếu thống kê khách mới, không nhận từ form | dữ liệu thử |
 
 ### Sổ địa chỉ
 
 | Trường logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Kiểm tra và phạm vi trả về | Ví dụ thử |
 | --- | --- | --- | --- | --- | --- |
-| `address.id` | Khóa địa chỉ | `INT` | Có | Server tạo; chỉ truy cập kèm chủ sở hữu | `51` |
-| `address.account_id` | Chủ sở hữu | `INT` | Có | Lấy từ danh tính đã xác thực, không lấy từ body/query | `25` |
+| `address.id` → `addresses.address_id` | Khóa địa chỉ | `INT` | Có | Server tạo; chỉ truy cập kèm chủ sở hữu | `51` |
+| `address.account_id` → `addresses.user_id` | Chủ sở hữu | `INT` | Có | Lấy từ danh tính đã xác thực, không lấy từ body/query | `25` |
 | `address.recipient_name` | Người nhận | Unicode | Có khi dùng giao hàng | Kiểm tra rỗng; chỉ chủ tài khoản xem/sửa | `Người nhận mẫu` |
 | `address.phone` | Số người nhận | chuỗi | Có khi dùng giao hàng | Đúng 10 chữ số bắt đầu bằng `0`; ánh xạ sang `recipient_phone` ở checkout | `0900000000` |
-| `address.province`, `address.ward`, `address.detail` | Tỉnh/thành, phường/xã, địa chỉ chi tiết | Unicode | Theo hợp đồng địa chỉ | `address.detail` ánh xạ sang `address_detail`; đơn giữ bản chụp tại lúc đặt | `Địa chỉ thử nghiệm` |
+| `address.province_code`, `address.ward`, `address.detail` | Mã tỉnh/thành, phường/xã, địa chỉ chi tiết | mã tỉnh, Unicode | Theo hợp đồng địa chỉ | Mã tỉnh phải tồn tại trong danh mục đã duyệt; `address.detail` ánh xạ sang `address_detail`; đơn giữ bản chụp tại lúc đặt | `Địa chỉ thử nghiệm` |
 | `address.district` | Quận/huyện | Unicode hoặc `NULL` | Không | Dùng `NULL` nếu địa danh không có cấp quận/huyện | `NULL` |
-| `address.is_default` | Địa chỉ mặc định nếu giao diện dùng | boolean | Chờ xác nhận | Cần quy tắc đổi/xóa địa chỉ mặc định trước khi triển khai | `true` minh họa |
+| `address.is_default` | Địa chỉ mặc định | boolean | Có | Mỗi tài khoản tối đa một địa chỉ mặc định; đề xuất unique có lọc để Huy duyệt khi viết SQL. Cách chuyển/xóa địa chỉ mặc định cần xác nhận trong hợp đồng API | `true` minh họa |
+
+### Phiên đăng nhập, khôi phục mật khẩu và lần đăng nhập sai
+
+Phiên máy chủ qua cookie: trình duyệt giữ mã phiên ngẫu nhiên; SQL chỉ lưu băm của mã. Backend tra phiên ở mỗi request, kiểm tra hạn không hoạt động **30 phút** và hạn tuyệt đối **24 giờ**, rồi mới tạo `req.user = { id, role }` từ tài khoản. Đăng xuất thu hồi phiên; khóa tài khoản hoặc đổi/đặt lại mật khẩu phải làm mất hiệu lực các phiên liên quan. Thuộc tính cookie và cơ chế CSRF cần ghi trong hợp đồng triển khai GĐ2.
+
+| Bảng, trường | Ý nghĩa và kiểu dự kiến | Quy tắc |
+| --- | --- | --- |
+| `auth_sessions.session_token_hash` | Khóa chính `BINARY(32)` | Băm SHA-256 mã phiên; không lưu hoặc trả mã phiên rõ qua API/log |
+| `auth_sessions.user_id` | FK `INT` → `users.user_id` | Một tài khoản có thể có nhiều phiên; chỉ dùng phiên của tài khoản `active` |
+| `auth_sessions.created_at`, `expires_at`, `absolute_expires_at` | `DATETIME2` UTC | Server ghi; hạn không hoạt động 30 phút, hạn tối đa 24 giờ; kiểm tra cả hai hạn |
+| `auth_sessions.revoked_at` | `DATETIME2` UTC hoặc `NULL` | Thu hồi khi đăng xuất hoặc sự kiện bảo mật liên quan |
 
 ### Yêu cầu khôi phục mật khẩu (FR-AUTH-04, Should)
 
 | Trường logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc khi triển khai | Kiểm tra và phạm vi trả về | Ví dụ thử |
 | --- | --- | --- | --- | --- | --- |
-| `reset_request.account_id` | Tài khoản yêu cầu | `INT` | Có | Khóa ngoại tới tài khoản; không tiết lộ email tồn tại qua phản hồi công khai | `25` |
-| `reset_request.token_hash` | Bản băm token dùng một lần | chuỗi | Có | Không lưu token rõ hoặc trả token/hash trong API danh sách | không đưa vào tài liệu |
-| `reset_request.expires_at` | Thời điểm hết hạn | ngày giờ | Có | Chỉ chấp nhận trước hạn; thời lượng thuộc Q14 | chờ Q14 |
-| `reset_request.used_at` | Thời điểm đã dùng | ngày giờ hoặc rỗng | Có sau khi dùng | Từ chối dùng lại token; ghi thời điểm dùng | rỗng trước khi dùng |
+| `reset_request.account_id` → `password_reset_requests.user_id` | Tài khoản yêu cầu | `INT` | Có | FK → `users.user_id`; không tiết lộ email tồn tại qua phản hồi công khai | `25` |
+| `reset_request.token_hash` → `password_reset_requests.token_hash` | Bản băm token dùng một lần | chuỗi băm | Có | Đề xuất khóa chính để Huy duyệt; không lưu token rõ hoặc trả token/hash trong API danh sách | không đưa vào tài liệu |
+| `password_reset_requests.created_at` | Thời điểm tạo | `DATETIME2` UTC | Có | Server ghi; tính thời hạn từ thời điểm này | dữ liệu thử |
+| `reset_request.expires_at` → `password_reset_requests.expires_at` | Thời điểm hết hạn | `DATETIME2` UTC | Có | Hết hạn sau 30 phút; chỉ dùng trước hạn | 30 phút |
+| `reset_request.used_at` → `password_reset_requests.used_at` | Thời điểm đã dùng | `DATETIME2` UTC hoặc `NULL` | Có sau khi dùng | Từ chối dùng lại token; ghi thời điểm dùng | rỗng trước khi dùng |
 
-API hồ sơ trả `id`, `email`, `role`, `display_name` và `phone` cho chính chủ; không trả `password_hash`, token hoặc dữ liệu khách khác. Cập nhật hồ sơ chỉ nhận `display_name`/`phone` theo biểu mẫu đã duyệt; đổi email/mật khẩu đi qua luồng xác minh riêng. API địa chỉ luôn lọc theo tài khoản trong phiên, chỉ nhận trường địa chỉ được phép và bỏ qua hoặc từ chối `account_id` do client tự khai. Danh sách người dùng của Admin cũng không trả hash/token.
+`login_attempts` lưu `attempt_key`, `failure_count`, `window_started_at` và `blocked_until` trong SQL Server để nhiều phiên chạy trên Vercel dùng chung kết quả. Bảng QUY ƯỚC CHUNG chưa ấn định cách lập `attempt_key`, số lần sai và khoảng thời gian khóa; không tự đặt các ngưỡng này trong GĐ1.
+
+API hồ sơ trả `id` (từ `users.user_id`), `email`, `role`, `display_name` và `phone` cho chính chủ; không trả `password_hash`, token hoặc dữ liệu khách khác. Cập nhật hồ sơ chỉ nhận `display_name`/`phone` theo biểu mẫu đã duyệt; đổi email/mật khẩu đi qua luồng xác minh riêng. API địa chỉ luôn lọc theo `users.user_id` trong phiên, chỉ nhận trường địa chỉ được phép và bỏ qua hoặc từ chối `user_id` do client tự khai. Danh sách người dùng của Admin cũng không trả hash/token.
 
 **Dữ liệu thử gửi Yến:** Customer A (`user_id=25`), Customer B (`user_id=26`) và Admin (`user_id=27`) dùng email `example.test`; mỗi Customer có địa chỉ, thiết kế và đơn riêng để thử truy cập chéo. Đây là yêu cầu seed, chưa khẳng định tài khoản/SQL đã được tạo; mật khẩu thử cấp qua môi trường riêng, không đưa vào GitHub.
 
-Khi đặt hàng, Quyên chụp địa chỉ vào đơn theo FR-ORD-01/FR-AUTH-03; sửa sổ địa chỉ sau đó không đổi đơn cũ. Không dùng các ID/email ví dụ trong bảng làm dữ liệu sản xuất. Cách chuẩn hóa email, ngưỡng trường và thời hạn phiên/token còn cần xác nhận trước khi tạo ràng buộc SQL.
+Khi đặt hàng, Quyên chụp địa chỉ vào đơn theo FR-ORD-01/FR-AUTH-03; sửa sổ địa chỉ sau đó không đổi đơn cũ. Không dùng các ID/email ví dụ trong bảng làm dữ liệu sản xuất. Thời hạn phiên và token khôi phục đã có trong bảng mới ngày 08/12; cách chuẩn hóa email, ngưỡng trường và giới hạn đăng nhập sai vẫn cần xác nhận trước khi tạo ràng buộc/chính sách tương ứng.
 
-**Cần đối chiếu với Yến/Quyên/Vũ Huy:** tên cột, khóa và ràng buộc SQL; ánh xạ sổ địa chỉ với checkout/vận chuyển theo quy tắc số điện thoại và `district` đã thống nhất; cách chuẩn hóa email và trạng thái tài khoản. Thời hạn token thuộc Q14.
+**Cần đối chiếu với Huy/Yến/Quyên/Vũ Huy:** tên cột/quan hệ cuối và thứ tự script SQL; ánh xạ sổ địa chỉ với checkout/vận chuyển theo quy tắc số điện thoại, `province_code` và `district`; cách chuẩn hóa email, chuyển/xóa địa chỉ mặc định và giới hạn đăng nhập sai. Thời hạn phiên/reset lấy theo bảng QUY ƯỚC CHUNG đã xác nhận.
 
 ## 2. Quy tắc tài khoản và đánh giá
 
@@ -60,14 +75,14 @@ Các quy tắc nghiệp vụ đã có căn cứ được tách khỏi thông s�
 | Nghiệp vụ | Quy tắc đã có căn cứ | Điểm chờ xác nhận |
 | --- | --- | --- |
 | Đăng ký (FR-AUTH-01) | Email không trùng, đầu vào hợp lệ; tài khoản mới là Customer; băm mật khẩu phía server | Quy tắc chuẩn hóa email, độ dài/định dạng từng trường và xác minh email nếu nhóm yêu cầu |
-| Đăng nhập/đăng xuất (FR-AUTH-01) | Xác thực bằng dữ liệu server; dùng phiên máy chủ qua cookie theo lựa chọn của người phụ trách; vai trò lấy từ tài khoản; đăng xuất làm phiên cũ mất hiệu lực | Nơi lưu phiên, thời hạn, thuộc tính cookie, bảo vệ CSRF và giới hạn thử sai cần nhóm xác nhận trước khi triển khai GĐ2 |
+| Đăng nhập/đăng xuất (FR-AUTH-01) | Xác thực bằng dữ liệu server; phiên máy chủ qua cookie lưu băm mã trong SQL; vai trò lấy từ tài khoản; hết hạn sau 30 phút không hoạt động hoặc 24 giờ tuyệt đối; đăng xuất làm phiên cũ mất hiệu lực | Thuộc tính cookie, bảo vệ CSRF, cách chuẩn hóa email, số lần sai và thời gian khóa cần xác nhận trước khi triển khai GĐ2 |
 | Hồ sơ/địa chỉ (FR-AUTH-03) | Chủ tài khoản xem/sửa dữ liệu của mình; Admin cũng chỉ sửa hồ sơ của chính mình qua luồng hồ sơ; địa chỉ đơn đã đặt là snapshot | Trường địa chỉ và định dạng do Yến, Quyên, Vũ Huy đối chiếu |
-| Đổi/khôi phục mật khẩu (FR-AUTH-04, Should) | Xác minh chủ tài khoản; token khôi phục dùng một lần, hết hạn; phản hồi không làm lộ mật khẩu | Thời hạn token và cấu hình Q14; dịch vụ email Q02/Q13 |
-| Đánh giá (FR-PRD-09) | Customer phải mua đúng sản phẩm trong đơn hoàn thành; API tự kiểm tra điều kiện; Admin không đánh giá thay khách | Thang điểm, số lượt/sửa, kiểm duyệt theo Q14; Kim Anh và Cường đối chiếu |
+| Đổi/khôi phục mật khẩu (FR-AUTH-04, Should) | Xác minh chủ tài khoản; token khôi phục dùng một lần, hết hạn sau 30 phút; phản hồi không làm lộ mật khẩu; thu hồi phiên sau khi đổi/đặt lại mật khẩu | Cấu hình dịch vụ email Q02/Q13; cách triển khai luồng cần đối chiếu khi làm GĐ2 |
+| Đánh giá (FR-PRD-09) | Customer được đánh giá từng dòng đơn đã hoàn thành mà mình đã mua; điểm 1–5 sao, tối đa một đánh giá cho mỗi khách trên mỗi dòng đơn; API kiểm tra quyền, Admin không đánh giá thay khách | Quyền sửa và kiểm duyệt review còn chờ Q14; Kim Anh và Cường đối chiếu |
 
 Chưa dùng các giá trị minh họa trong bảng dữ liệu làm giới hạn đầu vào hay chính sách sản phẩm.
 
-**Cần chốt với Kim Anh/Cường:** thang điểm, số lượt, quyền sửa và kiểm duyệt review theo Q14. FR-AUTH-04 vẫn ở mức Should.
+**Cần chốt với Kim Anh/Cường:** quyền sửa và kiểm duyệt review theo Q14. Thang 1–5 sao và một review trên mỗi dòng đơn đã hoàn thành lấy từ QUY ƯỚC CHUNG; FR-AUTH-04 vẫn ở mức Should.
 
 ## 3. Ma trận quyền
 
@@ -87,8 +102,8 @@ Ký hiệu: **Của mình** yêu cầu ID chủ sở hữu từ server trùng t�
 | Xem đơn, trạng thái và ảnh nguồn | Không | Của mình | Theo quyền vận hành | Không | Kiểm tra quyền trên từng đơn/file, không dựa tên file khó đoán |
 | Tải PNG phục vụ in | Không | Chưa có quyền | Bản đã duyệt, đúng đơn và trạng thái | Không | Chỉ dùng phiên bản được duyệt theo FR-STU-10/FR-ADM-09 |
 | Xem trang kỷ niệm SP7 | Chỉ khi có link, trang `active`, còn hạn và đơn chưa hủy | Chủ trang xem riêng; người khác chỉ xem phần được chia sẻ | Chỉ dữ liệu vận hành được cấp quyền | Như Guest, không cần tài khoản hoặc PIN | QR không mở đơn, thanh toán, thiết kế hoặc ảnh riêng tư; chủ bật sau duyệt và khi đơn đủ điều kiện sản xuất theo Q06–Q07 |
-| Gửi đánh giá | Không | Đúng sản phẩm trong đơn hoàn thành | Không thay khách | Không | Điều kiện và Q14 kiểm tra ở API |
-| Xác nhận thu COD, xem dữ liệu đối soát | Không | Không; chỉ xem tình trạng thanh toán của đơn mình | Admin được giao tác vụ thanh toán/đơn | Không | Kiểm tra vai trò tại API, đơn chọn COD, trạng thái và số phải thu từ server; chỉ ghi đã thu khi có căn cứ xác nhận. Giao thành công không tự cấp quyền ghi đã thu; quy trình, bằng chứng và xử lý chênh lệch còn theo Q10–Q11 |
+| Gửi đánh giá | Không | Mỗi dòng đơn đã hoàn thành của mình, tối đa một review 1–5 sao | Không thay khách | Không | Kiểm tra `user_id` và `order_item_id` ở API; quyền sửa/kiểm duyệt còn theo Q14 |
+| Xác nhận thu COD, xem dữ liệu đối soát | Không | Không; chỉ xem tình trạng thanh toán của đơn mình | Admin | Không | Kiểm tra vai trò tại API, đúng đơn COD và số phải thu từ server; chỉ xác nhận thu đủ có căn cứ mới chuyển `paid` + `collected`. Số thu lệch đưa `payment_status=needs_review`, không đổi `order_status`; giao thành công không tự ghi đã thu. Cách thu/giao lỗi chi tiết còn theo Q10–Q11 |
 | Quản lý sản phẩm, người dùng, voucher và đơn | Không | Không | Theo chức năng Admin | Không | Kiểm tra role và trạng thái tài nguyên cho từng thao tác |
 
 Phân quyền COD ở đây là đầu vào cho [quy tắc C1–C8 và trường thu COD](vu-huy-thanh-toan-van-chuyen.md#2-cod-và-đối-soát), không thay quyết định cách thu/đối soát ở Q10–Q11. Màn hình Admin chi tiết đơn đã liệt kê thao tác xác nhận thu; backend vẫn phải kiểm tra vai trò và điều kiện nghiệp vụ, không dựa vào việc nút chỉ hiện cho Admin.
@@ -125,7 +140,7 @@ Phần GĐ1 rà chốt quyền nền ở `backend/src/middlewares/` và cách c�
 
 Hiện `requireAuth` chỉ kiểm tra `req.user`, `requireRole("admin")` chỉ kiểm tra role. Chưa có đăng nhập SQL/session tạo `req.user`; các route nghiệp vụ vẫn trả 501 khi qua chốt quyền. Đây là điểm nối cho GĐ2, chưa được ghi là đã hoàn thành FR-AUTH-01.
 
-Hợp đồng tích hợp đã xác định: sau khi xác thực email/mật khẩu bằng dữ liệu SQL, server tạo phiên và gửi cookie phiên. Thành phần xác thực phía server phải xác minh phiên ở mỗi request và gắn `req.user` tối thiểu gồm `id` kiểu `INT` và `role` lấy từ tài khoản. `requireAuth`/`requireRole` chặn trước controller; service kiểm tra tiếp quyền sở hữu và trạng thái. Đăng xuất phải làm mất hiệu lực phiên cũ. Không lấy ID/role từ body, query, header tự khai hoặc `localStorage`. Nơi lưu phiên, thời hạn, thuộc tính cookie và cách chống CSRF cần nhóm chốt trước khi triển khai; Q02 chỉ quyết định các dịch vụ/công nghệ liên quan.
+Hợp đồng tích hợp đã xác định: sau khi xác thực email/mật khẩu bằng dữ liệu SQL, server tạo phiên, lưu băm mã phiên trong `auth_sessions` và gửi cookie phiên. Thành phần xác thực phía server phải tra phiên ở mỗi request, kiểm tra 30 phút không hoạt động, hạn tuyệt đối 24 giờ, trạng thái `users.status=active` rồi gắn `req.user` tối thiểu gồm `id` từ `users.user_id` kiểu `INT` và `role` lấy từ tài khoản. `requireAuth`/`requireRole` chặn trước controller; service kiểm tra tiếp quyền sở hữu và trạng thái. Đăng xuất phải làm mất hiệu lực phiên cũ. Không lấy ID/role từ body, query, header tự khai hoặc `localStorage`. Thuộc tính cookie và cách chống CSRF cần nhóm chốt trước khi triển khai; Q02 chỉ quyết định các dịch vụ/công nghệ liên quan.
 
 Ví dụ hiện có: `GET /api/cart` dùng `requireAuth`; route Admin dùng `requireAuth` và `requireRole("admin")`. Ba ca chốt quyền tối thiểu là chưa đăng nhập → 401, Customer gọi Admin → 403, Admin qua middleware → controller nghiệp vụ (hiện trả 501). Ca thứ ba chỉ chứng minh chốt quyền, chưa chứng minh nghiệp vụ Admin chạy. Mọi route nhận ID tài nguyên còn phải kiểm tra sở hữu và trạng thái tại service/model, kể cả khi middleware cho qua.
 
@@ -135,7 +150,7 @@ Ví dụ hiện có: `GET /api/cart` dùng `requireAuth`; route Admin dùng `req
 | Customer gọi quyền Admin | `requireRole("admin")` trong cùng test | Middleware trả 403 | Role trong test được gắn trực tiếp |
 | Admin qua chốt quyền | `requireRole("admin")` trong cùng test | Middleware gọi tiếp | Controller nghiệp vụ còn 501 |
 
-**Bàn giao GĐ1 cho các chủ backend:** dùng `requireAuth` và `requireRole` tại route, tham khảo ba ca trong `backend/tests/config.test.js`; service vẫn phải kiểm tra quyền sở hữu và trạng thái. GĐ2 cần triển khai phiên máy chủ qua cookie theo phương án đã chọn, chốt thông số phiên và nhận schema tài khoản để tạo `req.user` từ phiên thật. Kết quả GĐ1 chứng minh chốt quyền nền, chưa chứng minh đăng nhập SQL hay quyền sở hữu xuyên module.
+**Bàn giao GĐ1 cho các chủ backend:** dùng `requireAuth` và `requireRole` tại route, tham khảo ba ca trong `backend/tests/config.test.js`; service vẫn phải kiểm tra quyền sở hữu và trạng thái. GĐ2 cần triển khai phiên máy chủ qua cookie và schema tài khoản theo bảng QUY ƯỚC CHUNG để tạo `req.user` từ phiên thật; chủ API cần bổ sung hợp đồng route đổi mật khẩu, xác nhận token khôi phục, sửa/xóa địa chỉ và xác nhận thu COD theo mục B13 của Tab 32. Kết quả GĐ1 chứng minh chốt quyền nền, chưa chứng minh đăng nhập SQL hay quyền sở hữu xuyên module.
 
 ## Nội dung báo cáo riêng
 
@@ -149,8 +164,8 @@ Phần báo cáo GĐ1 đã được viết ở mục 1.3, 2.5.1–2.5.3, 2.5.5 v
 
 | Sản phẩm | Link/commit | Người nhận | Dùng từ ngày | Phần còn thiếu |
 | --- | --- | --- | --- | --- |
-| Mục 1 — Dữ liệu tài khoản/địa chỉ và yêu cầu seed | [Đặc tả trên main](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/quang-tai-khoan-phan-quyen.md#1-dữ-liệu-tài-khoản-và-địa-chỉ) | Yến, Quyên, Vũ Huy | 07/12 | Tên cột/ràng buộc SQL, chuẩn hóa email; dữ liệu seed chưa tạo |
-| Mục 2 — Quy tắc tài khoản và review | Cùng tệp, mục 2 | Kim Anh, Yến, Cường | 07/12 | Thông số phiên/cookie, Q14 và dịch vụ email |
+| Mục 1 — Dữ liệu tài khoản/địa chỉ và yêu cầu seed | [Đặc tả trên main](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/quang-tai-khoan-phan-quyen.md#1-dữ-liệu-tài-khoản-và-địa-chỉ) | Yến, Quyên, Vũ Huy | 07/12; đối chiếu 08/12 | Chờ người phụ trách SQL duyệt ràng buộc và seed; chuẩn hóa email, cách chuyển/xóa địa chỉ mặc định chưa chốt |
+| Mục 2 — Quy tắc tài khoản và review | Cùng tệp, mục 2 | Kim Anh, Yến, Cường | 07/12; đối chiếu 08/12 | Cookie/CSRF, giới hạn đăng nhập sai, sửa/kiểm duyệt review theo Q14 và dịch vụ email |
 | Mục 3 — Ma trận quyền | Cùng tệp, mục 3 | Các chủ module; Vũ Huy, Quyên, Cường đối chiếu COD | 07/12 | Đã ghi quyền Admin xác nhận thu COD; cách thu/đối soát Q10–Q11 và quyền Admin chi tiết khác cần chốt; Q06/Q07 đã chốt cho SP7 |
 | Mục 4 — Màn hình và tiếp tục sau đăng nhập | Cùng tệp, mục 4 | Yến, Quyên, Vanh | 07/12 | Link Figma tài khoản, cách giữ nháp ngoài QR theo Q07 |
 | Mục 5 — Rà chốt quyền middleware nền | [`auth.middleware.js`](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/backend/src/middlewares/auth.middleware.js), [`role.middleware.js`](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/backend/src/middlewares/role.middleware.js), [ba ca thử nền](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/backend/tests/config.test.js) và cách dùng ở mục 5 tệp này | Các chủ backend | 07/12 | Chưa triển khai phiên máy chủ qua cookie và kiểm tra sở hữu tại service |
