@@ -2,6 +2,7 @@
 /* Memoria Lab: dữ liệu sản phẩm thống nhất.
  * Quy cách, lựa chọn và giá sản phẩm được quản lý tại đây.
  * surcharge: null nghĩa là chưa được xác nhận giá phụ thu.
+ * proposedSurcharge: mức phụ thu đã được tổng hợp nhưng chưa xác nhận chính thức.
  */
 
 window.products = [
@@ -13,7 +14,7 @@ window.products = [
 
     photoUploadGroups: [
       {
-        label: "Ảnh cho dải Photostrip(1×3)",
+        label: "Ảnh cho dải Photostrip (1×3)",
         count: 3,
         layout: "strip-3"
       }
@@ -24,11 +25,11 @@ window.products = [
       "images/products/gallery/photostrip-detail.webp",
       "images/products/gallery/photostrip-lifestyle.webp"
     ],
- previewOptions: {
+
+    previewOptions: {
       "Chất liệu": ["Giấy ảnh bóng", "Giấy mỹ thuật nhám"],
       "Kỷ niệm số": ["Không gắn mã QR", "Gắn mã QR"]
     },
-  
 
     description:
       "Dải ảnh cá nhân hóa 3 khung, phong cách Hàn Quốc; phù hợp lưu giữ khoảnh khắc cùng bạn bè hoặc người thương.",
@@ -111,7 +112,7 @@ window.products = [
       "Loại sản phẩm": "Bưu thiếp ảnh cá nhân hóa",
       "Kích thước / quy cách": "10 × 15 cm",
       "Bố cục / thành phần": "2 × 2 ô ảnh; thiết kế một mặt",
-      "Chất liệu": "Giấy ảnh.",
+      "Chất liệu": "Giấy ảnh",
       "Cá nhân hóa": "Tùy chỉnh nền, chữ và sticker."
     },
 
@@ -122,7 +123,6 @@ window.products = [
   },
 
   {
-
     id: 4,
     name: "Khung tranh Desktop Custom",
     price: 159000,
@@ -140,7 +140,6 @@ window.products = [
 
     image: "images/products/gallery/frame-overview.webp",
     gallery: [
-
       "images/products/gallery/frame-detail.webp",
       "images/products/gallery/frame-lifestyle.webp"
     ],
@@ -195,13 +194,17 @@ window.products = [
         code: "CARD_ENVELOPE_NONE",
         group: "envelope",
         label: "Không thêm phong bì",
-        surcharge: 0
+        surcharge: 0,
+        surchargeStatus: "documented"
       },
       {
         code: "CARD_ENVELOPE_KRAFT",
         group: "envelope",
         label: "Thêm phong bì giấy kraft",
-        surcharge: null
+        accessoryCode: "KRAFT_ENVELOPE",
+        surcharge: null,
+        proposedSurcharge: 5000,
+        surchargeStatus: "pending_confirmation"
       }
     ],
 
@@ -224,7 +227,6 @@ window.products = [
   },
 
   {
-
     id: 6,
     name: "Scrapbook để bàn",
     price: 149000,
@@ -250,7 +252,6 @@ window.products = [
       "Một trang kỷ niệm khổ A5 kèm đế trưng bày, kết hợp ảnh, ghi chú và sticker theo chủ đề của bạn.",
 
     specs: {
-
       "Loại sản phẩm": "Ấn phẩm scrapbook cá nhân hóa",
       "Kích thước / quy cách": "Khổ A5",
       "Bố cục / thành phần": "Ấn phẩm phẳng, in một mặt, kèm đế trưng bày",
@@ -339,13 +340,17 @@ window.products = [
         code: "COMBO_GIFTBOX_NONE",
         group: "giftbox",
         label: "Không thêm hộp quà",
-        surcharge: 0
+        surcharge: 0,
+        surchargeStatus: "documented"
       },
       {
         code: "COMBO_GIFTBOX_KRAFT",
         group: "giftbox",
         label: "Thêm hộp giấy kraft",
-        surcharge: null
+        accessoryCode: "KRAFT_GIFT_BOX",
+        surcharge: null,
+        proposedSurcharge: 20000,
+        surchargeStatus: "pending_confirmation"
       }
     ],
 
