@@ -1,8 +1,8 @@
 
 /* Memoria Lab: dữ liệu sản phẩm thống nhất.
  * Quy cách, lựa chọn và giá sản phẩm được quản lý tại đây.
- * surcharge: null nghĩa là chưa được xác nhận giá phụ thu.
- * proposedSurcharge: mức phụ thu đã được tổng hợp nhưng chưa xác nhận chính thức.
+ * Phụ thu demo đã chốt: phong bì kraft 5.000đ, hộp quà kraft 20.000đ mỗi sản phẩm.
+ * Backend tính lại giá khi đặt hàng; dữ liệu trình duyệt chỉ dùng hiển thị.
  * filterAttributes: thuộc tính dùng riêng cho bộ lọc sản phẩm.
  */
 
@@ -34,8 +34,7 @@ window.products = [
     ],
 
     previewOptions: {
-      "Chất liệu": ["Giấy ảnh bóng", "Giấy mỹ thuật nhám"],
-      "Kỷ niệm số": ["Không gắn mã QR", "Gắn mã QR"]
+      "Chất liệu": ["Giấy ảnh bóng", "Giấy mỹ thuật nhám"]
     },
 
     description:
@@ -233,9 +232,8 @@ window.products = [
         group: "envelope",
         label: "Thêm phong bì giấy kraft",
         accessoryCode: "KRAFT_ENVELOPE",
-        surcharge: null,
-        proposedSurcharge: 5000,
-        surchargeStatus: "pending_confirmation"
+        surcharge: 5000,
+        surchargeStatus: "confirmed"
       }
     ],
 
@@ -387,19 +385,18 @@ window.products = [
     options: [
       {
         code: "COMBO_GIFTBOX_NONE",
-        group: "giftbox",
+        group: "gift_box",
         label: "Không thêm hộp quà",
         surcharge: 0,
         surchargeStatus: "documented"
       },
       {
         code: "COMBO_GIFTBOX_KRAFT",
-        group: "giftbox",
+        group: "gift_box",
         label: "Thêm hộp giấy kraft",
         accessoryCode: "KRAFT_GIFT_BOX",
-        surcharge: null,
-        proposedSurcharge: 20000,
-        surchargeStatus: "pending_confirmation"
+        surcharge: 20000,
+        surchargeStatus: "confirmed"
       }
     ],
 
