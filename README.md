@@ -1,4 +1,4 @@
-# Memoria Lab — Dữ liệu sản phẩm
+# Memoria Lab
 
 Website quà tặng cá nhân hóa: HTML/CSS/JavaScript, Node.js/Express, SQL Server qua `mssql`; SSMS quản trị CSDL; Studio dùng Konva.js. Ứng dụng triển khai trên Vercel.
 
