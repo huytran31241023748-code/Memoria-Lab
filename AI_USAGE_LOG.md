@@ -320,3 +320,13 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 - Kiểm tra local: npm ci, npm run build (161 file), npm run check (369 tệp JS, 799 liên kết), npm test 34/34, git diff --check đều đạt.
 - Preview thật từ b82c5bb: https://memoria-bmjad473g-limloop-ueh.vercel.app/; Vercel Ready, Node 24.x, 161 file. Đã mở Trang chủ, Sản phẩm, Chi tiết combo 8, Giỏ, Giới thiệu, Liên hệ; stylesheet/JS hoạt động, ảnh có nguồn không ghi nhận lỗi tải. Health báo server running; Cart yêu cầu đăng nhập; Products báo chưa triển khai; backend/.env, mã backend, package.json và tài liệu không được phục vụ. Đây là kiểm tra triển khai, chưa phải nghiệm thu toàn bộ nghiệp vụ.
 - Chưa nhập mật khẩu SQL vào Vercel; ready báo DB_UNAVAILABLE. Chưa xác nhận kết nối Azure, schema hay nghiệp vụ. Production đang giữ bản main cũ; trưởng nhóm tự merge PR rồi kiểm tra lại URL chính thức.
+
+## 08–09/12/2026 — Tài khoản và xác thực GĐ2
+
+- **Công cụ và phụ trách:** ChatGPT/Codex hỗ trợ phần tài khoản của Quang; người phụ trách cần rà và chịu trách nhiệm về đầu ra.
+- **Yêu cầu:** triển khai xác thực theo đặc tả/quy ước nhóm, nối giao diện đăng nhập/đăng ký/khôi phục và chuẩn bị SQL, dữ liệu, kiểm thử dùng chung.
+- **AI hỗ trợ:** viết băm mật khẩu, phiên cookie phía server, middleware/quyền, validation, bộ đếm thử sai, luồng reset và hàng đợi email; soạn schema/seed/hướng dẫn API; nối biểu mẫu responsive và header hai trạng thái. account.html chỉ là khung, nội dung tài khoản làm sau.
+- **Đối chiếu và sửa:** áp dụng chính sách được xác nhận, phản hồi khôi phục chung và email_outbox dùng chung; sửa collation seed sau lỗi SQL 468. Cấu hình SQL riêng sau khi người dùng cho phép, giữ cấu hình Azure và secret ngoài Git. Test runner chạy từng file để tránh thiếu bộ nhớ scrypt, giữ tham số băm và ca đồng thời.
+- **Kiểm chứng cuối:** npm run check đạt; npm test có 104 test, 103 đạt, 1 bỏ qua symlink Windows. SQL riêng có 15/15 ca auth đạt với hai Customer/một Admin; Edge có 75/75 lượt header/điều hướng trên desktop/mobile đạt. Đã thử chạy lại ba script tài khoản/phiên/token; không áp dụng SQL hoặc gửi email thật trên Azure.
+- **Giới hạn:** chưa nghiệm thu Azure/Vercel hoặc SMTP; reset có code/test giả lập nhưng chưa thử SQL/email xuyên suốt. Hồ sơ, CRUD địa chỉ và đổi mật khẩu bằng phiên còn khung. Không dùng kết quả local để ghi toàn bộ GĐ2 hoàn thành.
+- **Chi tiết:** [kế hoạch và kết quả kiểm thử](docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md), [sổ kết quả](docs/kiem-thu/ket-qua.csv), [sổ lỗi](docs/kiem-thu/loi-va-kiem-tra-lai.csv) và [bàn giao auth](backend/database/migrations/auth-handoff.md). Các lượt kiểm tra/sửa trung gian được giữ tại đây, không lặp lại trong nhật ký AI.

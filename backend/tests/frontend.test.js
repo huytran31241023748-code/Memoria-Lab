@@ -30,10 +30,13 @@ test("các điểm vào mới import được toàn bộ file con theo chức n�
   }
 });
 
-test("tách script giữ nguyên markup của sáu trang so với bản main trước sửa", () => {
+test("sáu trang giữ markup nền ngoài điểm vào tài khoản được bổ sung", () => {
   for (const [file, expectedHash] of Object.entries(staticBaseline.pages)) {
     const dom = new JSDOM(fs.readFileSync(path.join(root, file), "utf8"));
     const document = dom.window.document;
+    // Bổ sung có chủ đích: chỉ loại đúng icon tài khoản và CSS riêng khỏi so sánh baseline.
+    // Nội dung/nút giỏ/điều hướng còn lại vẫn phải khớp; icon được kiểm tra riêng bên dưới.
+    document.querySelectorAll('[data-account-entry], [data-account-guest], link[href="css/account-entry.css"]').forEach(node => node.remove());
     document.querySelectorAll("script").forEach((node) => node.remove());
     const walker = document.createTreeWalker(
       document.documentElement,
@@ -50,6 +53,53 @@ test("tách script giữ nguyên markup của sáu trang so với bản main tr�
     dom.window.close();
     assert.equal(actualHash, expectedHash, file);
   }
+});
+
+test('header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phiên và tìm kiếm/giỏ hàng đúng thứ tự', () => {
+  for (const file of fs.readdirSync(root).filter(file => file.endsWith('.html'))) {
+    const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'));
+    try {
+      const links = dom.window.document.querySelectorAll('header .header-actions a[aria-label="Tài khoản"]');
+      if (dom.window.document.querySelector('meta[http-equiv="refresh"]')) {
+        const target = dom.window.document.querySelector('link[rel="canonical"]').getAttribute('href').split('?')[0];
+        assert.equal(target, 'product-detail.html', file);
+        continue;
+      }
+      assert.equal(links.length, 1, file);
+      assert.equal(links[0].getAttribute('href'), 'account.html', file);
+      assert.equal(links[0].hidden, true, file);
+      const guest = dom.window.document.querySelector('[data-account-guest]');
+      assert.deepEqual([...guest.querySelectorAll('a')].map(a => a.getAttribute('href')), ['login.html', 'register.html'], file);
+      const actions = links[0].parentElement;
+      assert.deepEqual([...actions.children].map(node => node.hasAttribute('data-account-guest') ? 'guest'
+        : node.hasAttribute('data-account-entry') ? 'account' : node.getAttribute('aria-label')), ['guest','account','Tìm kiếm sản phẩm','Giỏ hàng'], file);
+      assert.ok(links[0].querySelector('svg[aria-hidden="true"]'), file);
+      if (!dom.window.document.body.classList.contains('account-page')) {
+        assert.ok(dom.window.document.querySelector('link[href="css/account-entry.css"]'), file);
+      }
+    } finally { dom.window.close(); }
+  }
+});
+
+test('trang auth dùng cùng markup header/footer của trang chủ ngoài trạng thái trang đang chọn', () => {
+  function normalize(node) {
+    for (const entry of node.querySelectorAll('.nav-link--active, .footer-link--active')) {
+      entry.classList.remove('nav-link--active', 'footer-link--active');
+      entry.removeAttribute('aria-current');
+    }
+    return node.outerHTML.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/> </g, '><').trim();
+  }
+  const home = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
+  try {
+    for (const file of ['login.html', 'register.html', 'password-reset.html']) {
+      const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'));
+      try {
+        for (const selector of ['header', 'footer']) {
+          assert.equal(normalize(dom.window.document.querySelector(selector)), normalize(home.window.document.querySelector(selector)), `${file}: ${selector}`);
+        }
+      } finally { dom.window.close(); }
+    }
+  } finally { home.window.close(); }
 });
 
 async function openPage(file, query = "", storedCart) {
@@ -79,6 +129,8 @@ async function openPage(file, query = "", storedCart) {
       !source.startsWith("http"),
       "Chỉ dùng script nội bộ trong fixture",
     );
+    // jsdom không thực thi module; menu phiên có kiểm thử DOM riêng trong auth-header.test.js.
+    if (script.type === 'module') continue;
     window.eval(
       fs.readFileSync(path.join(root, source), "utf8") +
         `\n//# sourceURL=${source}`,

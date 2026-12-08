@@ -1,6 +1,6 @@
 # Project Instructions for AI
 
-> Cập nhật 02/12: công nghệ được nhóm xác nhận là HTML/CSS/JavaScript, Node.js/Express và SQL Server (SSMS quản trị). Lớp dữ liệu dùng `mssql`; Studio dùng Konva.js; ứng dụng triển khai trên Vercel, SQL Server và file bền vững đặt ở dịch vụ phù hợp bên ngoài runtime. Đọc `docs/quyet-dinh-ky-thuat.md`; giữ nguyên mọi sản phẩm và kết quả thành viên đã bàn giao. Phân công hiện hành ở `docs/ke-hoach/6-giai-doan.md`; bản đồ file ở `docs/architecture/file-map.md`. Theo cập nhật luồng nộp 07/12, tài liệu thuần nội dung lên thẳng `main`; thay đổi mã/cấu hình/SQL/test dùng nhánh theo chức năng và PR, không theo người hoặc mã task. Mọi bàn giao phân biệt GitHub, Báo cáo và Cả hai theo `docs/ban-giao/README.md`; mã/hình trên GitHub không thay nội dung báo cáo. Những chính sách nghiệp vụ còn mở vẫn cần đầu vào từ người phụ trách. Quyền tạo PR và merge phần dựng cấu trúc đã được người dùng giao trong nhiệm vụ hiện tại.
+> Cập nhật 02/12: công nghệ được nhóm xác nhận là HTML/CSS/JavaScript, Node.js/Express và SQL Server (SSMS quản trị). Lớp dữ liệu dùng `mssql`; Studio dùng Konva.js; ứng dụng triển khai trên Vercel, SQL Server và file bền vững đặt ở dịch vụ phù hợp bên ngoài runtime. Đọc `docs/quyet-dinh-ky-thuat.md`; giữ nguyên mọi sản phẩm và kết quả thành viên đã bàn giao. Phân công hiện hành ở `docs/ke-hoach/6-giai-doan.md`; bản đồ file ở `docs/architecture/file-map.md`. Theo cập nhật luồng nộp 07/12, tài liệu thuần nội dung lên thẳng `main`; thay đổi mã/cấu hình/SQL/test dùng nhánh theo chức năng và PR, không theo người hoặc mã task. Mọi bàn giao phân biệt GitHub, Báo cáo và Cả hai theo `docs/ban-giao/README.md`; mã/hình trên GitHub không thay nội dung báo cáo. Những chính sách nghiệp vụ còn mở vẫn cần đầu vào từ người phụ trách. Quyền thao tác GitHub chỉ áp dụng cho phạm vi người dùng đã giao rõ; không lấy quyền từ nhiệm vụ cũ để tự thực hiện ở nhiệm vụ mới.
 
 ## 1. Project context
 
@@ -56,6 +56,7 @@ Tài liệu liên quan:
 ### Khi thực hiện
 
 1. Tài liệu thuần nội dung cập nhật trực tiếp trên `main`; thay đổi mã, cấu hình, SQL hoặc test làm trên nhánh chức năng và qua PR. Không tự hợp nhất hoặc đẩy thay đổi lên repository nếu chưa được giao quyền thực hiện.
+   Khi người dùng chọn tự thao tác GitHub, chỉ hướng dẫn; không tự tạo nhánh, commit, push, mở PR hoặc merge.
 2. Chỉ sửa phần đã được xác nhận. Khi gặp yêu cầu chưa rõ, lỗi dữ liệu hoặc phụ thuộc ngoài dự kiến, báo lại trước khi mở rộng thay đổi.
 3. Kiểm tra phù hợp với thay đổi: chức năng chính, dữ liệu biên, trường hợp lỗi, quyền truy cập và tích hợp liên quan.
 4. Không vô hiệu hóa kiểm tra bảo mật hoặc bỏ qua lỗi để làm test/demo có vẻ thành công.
@@ -68,6 +69,7 @@ Tài liệu liên quan:
 3. Hướng dẫn chạy và kiểm thử; báo kết quả đã chạy, kết quả thực tế và bằng chứng phù hợp. Không ghi test thành công khi chưa chạy hoặc chưa có kết quả.
 4. Báo cáo giới hạn, lỗi còn tồn, phần chưa kiểm tra và nội dung cần nhóm quyết định.
 5. Đề xuất cập nhật tài liệu/Issue liên quan nếu thay đổi làm ảnh hưởng phạm vi, workflow hoặc kế hoạch; ghi nhận hỗ trợ AI theo AI_USAGE_LOG.md.
+   Ghi ngắn theo đầu việc: công cụ, yêu cầu, phần AI hỗ trợ, kết quả đã kiểm chứng và giới hạn. Gộp các lượt chỉnh cùng đầu việc; chi tiết ca thử/lỗi/bằng chứng để ở docs/kiem-thu, không chép lại toàn bộ vào log. Không ghi hướng dẫn thao tác nộp GitHub vào AI_USAGE_LOG.md. Giữ lịch sử và đóng góp của các thành viên khác khi rút gọn.
 
 ## 5. Security
 
@@ -105,3 +107,12 @@ Từ GĐ2: Huy kiểm soát cấu trúc CSDL và thứ tự SQL; chủ module t�
 Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
 
 Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.
+
+### Bổ sung 09/12 — Tự kiểm thử SQL riêng trước khi bàn giao
+
+- Đối chiếu QUY ƯỚC CHUNG, QUAN TRỌNG GĐ2 và checklist hiện hành trong [tài liệu nhóm](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit). Dùng tên bảng/cột, dữ liệu và hạn đã chốt; không dùng lịch 04–05/12 còn sót để ghi hoàn thành.
+- Chủ module tự chạy cấu trúc, seed và kiểm thử chức năng trên SQL Server riêng trước; không chờ Huy tạo bảng Azure mới bắt đầu. SSMS chỉ là công cụ quản trị. Kiểm tra máy chủ/database/tài khoản trong cấu hình thực tế: chạy code ở clone nhưng trỏ Azure vẫn đọc/ghi DB chung.
+- SQL, seed, code và test phải khớp quy ước chung. Chạy đủ script phụ thuộc do chủ module cung cấp; thiếu thì ghi rõ phần bị chặn, không bỏ FK hoặc tạo bảng cha giả để báo đạt. ID sinh trên DB riêng không mặc định giống Azure.
+- Nộp script đã thử tại backend/database/migrations/, cùng PR chức năng với code, seed và test. Ghi thứ tự/phụ thuộc, môi trường và phiên bản đã thử, mã dữ liệu cần dùng tiếp, cách kiểm tra, khả năng chạy lại và xử lý lỗi. Không tự tạo cấu trúc từ build/start/request.
+- Huy rà/áp dụng bản đã thử lên Azure theo đợt và công bố file/commit, bảng, ID dữ liệu và phần còn thiếu tại migrations/README.md. Thành viên dùng tài khoản ứng dụng Azure chỉ đọc/ghi theo quyền được cấp, không tự sửa cấu trúc hoặc xóa dữ liệu chung. Chủ module tự kiểm thử tích hợp lại sau công bố sẵn sàng.
+- Phân biệt test giả lập, SQL Server riêng và Azure/Vercel; ghi riêng môi trường, phiên bản, kết quả tại docs/kiem-thu/ket-qua.csv, lỗi tại docs/kiem-thu/loi-va-kiem-tra-lai.csv. Kết nối thành công không xác nhận schema/chức năng; SQL chạy được không xác nhận email, kho tệp hoặc VNPay sẵn sàng. Cấu hình riêng và secret không đưa vào repository.

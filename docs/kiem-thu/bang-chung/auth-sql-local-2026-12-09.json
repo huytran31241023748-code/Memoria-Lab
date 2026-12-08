@@ -1,0 +1,542 @@
+{
+  "date": "2026-12-09",
+  "version": "working tree feature/auth-session; base 04151a4; chưa commit",
+  "environment": {
+    "server": "127.0.0.1",
+    "port": 14333,
+    "instance": "SQLEXPRESS02",
+    "database": "MemoriaLab_AuthTest",
+    "azure": false
+  },
+  "coreColumns": [
+    {
+      "table_name": "auth_sessions",
+      "column_name": "absolute_expires_at",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "auth_sessions",
+      "column_name": "created_at",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "auth_sessions",
+      "column_name": "expires_at",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "auth_sessions",
+      "column_name": "revoked_at",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 1,
+      "actual_nullable": true,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "auth_sessions",
+      "column_name": "session_token_hash",
+      "expected_type": "binary",
+      "actual_type": "binary",
+      "expected_length_bytes": 32,
+      "actual_length_bytes": 32,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "auth_sessions",
+      "column_name": "user_id",
+      "expected_type": "int",
+      "actual_type": "int",
+      "expected_length_bytes": 4,
+      "actual_length_bytes": 4,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "login_attempts",
+      "column_name": "attempt_key",
+      "expected_type": "char",
+      "actual_type": "char",
+      "expected_length_bytes": 64,
+      "actual_length_bytes": 64,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": "Latin1_General_100_BIN2",
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "login_attempts",
+      "column_name": "blocked_until",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 1,
+      "actual_nullable": true,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "login_attempts",
+      "column_name": "failure_count",
+      "expected_type": "int",
+      "actual_type": "int",
+      "expected_length_bytes": 4,
+      "actual_length_bytes": 4,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "login_attempts",
+      "column_name": "window_started_at",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "users",
+      "column_name": "created_at",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": "(sysutcdatetime())",
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "users",
+      "column_name": "display_name",
+      "expected_type": "nvarchar",
+      "actual_type": "nvarchar",
+      "expected_length_bytes": 400,
+      "actual_length_bytes": 400,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": "SQL_Latin1_General_CP1_CI_AS",
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "users",
+      "column_name": "email",
+      "expected_type": "varchar",
+      "actual_type": "varchar",
+      "expected_length_bytes": 254,
+      "actual_length_bytes": 254,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": "Latin1_General_100_BIN2",
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "users",
+      "column_name": "password_hash",
+      "expected_type": "varchar",
+      "actual_type": "varchar",
+      "expected_length_bytes": 255,
+      "actual_length_bytes": 255,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": "SQL_Latin1_General_CP1_CI_AS",
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "users",
+      "column_name": "phone",
+      "expected_type": "varchar",
+      "actual_type": "varchar",
+      "expected_length_bytes": 10,
+      "actual_length_bytes": 10,
+      "expected_nullable": 1,
+      "actual_nullable": true,
+      "is_identity": false,
+      "collation_name": "SQL_Latin1_General_CP1_CI_AS",
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "users",
+      "column_name": "role",
+      "expected_type": "varchar",
+      "actual_type": "varchar",
+      "expected_length_bytes": 16,
+      "actual_length_bytes": 16,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": "Latin1_General_100_BIN2",
+      "default_definition": "('customer')",
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "users",
+      "column_name": "status",
+      "expected_type": "varchar",
+      "actual_type": "varchar",
+      "expected_length_bytes": 16,
+      "actual_length_bytes": 16,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": "Latin1_General_100_BIN2",
+      "default_definition": "('active')",
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "users",
+      "column_name": "updated_at",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": "(sysutcdatetime())",
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "users",
+      "column_name": "user_id",
+      "expected_type": "int",
+      "actual_type": "int",
+      "expected_length_bytes": 4,
+      "actual_length_bytes": 4,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": true,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    }
+  ],
+  "tokenColumns": [
+    {
+      "table_name": "password_reset_requests",
+      "column_name": "created_at",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "password_reset_requests",
+      "column_name": "expires_at",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "password_reset_requests",
+      "column_name": "token_hash",
+      "expected_type": "binary",
+      "actual_type": "binary",
+      "expected_length_bytes": 32,
+      "actual_length_bytes": 32,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "password_reset_requests",
+      "column_name": "used_at",
+      "expected_type": "datetime2",
+      "actual_type": "datetime2",
+      "expected_length_bytes": 8,
+      "actual_length_bytes": 8,
+      "expected_nullable": 1,
+      "actual_nullable": true,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    },
+    {
+      "table_name": "password_reset_requests",
+      "column_name": "user_id",
+      "expected_type": "int",
+      "actual_type": "int",
+      "expected_length_bytes": 4,
+      "actual_length_bytes": 4,
+      "expected_nullable": 0,
+      "actual_nullable": false,
+      "is_identity": false,
+      "collation_name": null,
+      "default_definition": null,
+      "column_result": "MATCH_COLUMN_ONLY"
+    }
+  ],
+  "indexes": [
+    {
+      "table_name": "auth_sessions",
+      "index_name": "IX_auth_sessions_user_id",
+      "is_primary_key": false,
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "column_name": "user_id",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "auth_sessions",
+      "index_name": "PK_auth_sessions",
+      "is_primary_key": true,
+      "is_unique": true,
+      "has_filter": false,
+      "filter_definition": null,
+      "column_name": "session_token_hash",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "login_attempts",
+      "index_name": "PK_login_attempts",
+      "is_primary_key": true,
+      "is_unique": true,
+      "has_filter": false,
+      "filter_definition": null,
+      "column_name": "attempt_key",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "password_reset_requests",
+      "index_name": "IX_password_reset_requests_user",
+      "is_primary_key": false,
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "column_name": "user_id",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "password_reset_requests",
+      "index_name": "IX_password_reset_requests_user",
+      "is_primary_key": false,
+      "is_unique": false,
+      "has_filter": false,
+      "filter_definition": null,
+      "column_name": "expires_at",
+      "key_ordinal": 2
+    },
+    {
+      "table_name": "password_reset_requests",
+      "index_name": "PK_password_reset_requests",
+      "is_primary_key": true,
+      "is_unique": true,
+      "has_filter": false,
+      "filter_definition": null,
+      "column_name": "token_hash",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "users",
+      "index_name": "PK_users",
+      "is_primary_key": true,
+      "is_unique": true,
+      "has_filter": false,
+      "filter_definition": null,
+      "column_name": "user_id",
+      "key_ordinal": 1
+    },
+    {
+      "table_name": "users",
+      "index_name": "UQ_users_email",
+      "is_primary_key": false,
+      "is_unique": true,
+      "has_filter": false,
+      "filter_definition": null,
+      "column_name": "email",
+      "key_ordinal": 1
+    }
+  ],
+  "checks": [
+    {
+      "table_name": "users",
+      "check_name": "CK_users_role",
+      "definition": "([role]='admin' OR [role]='customer')",
+      "is_disabled": false,
+      "is_not_trusted": false
+    },
+    {
+      "table_name": "users",
+      "check_name": "CK_users_status",
+      "definition": "([status]='locked' OR [status]='active')",
+      "is_disabled": false,
+      "is_not_trusted": false
+    },
+    {
+      "table_name": "users",
+      "check_name": "CK_users_email_normalized",
+      "definition": "(datalength([email])=datalength(ltrim(rtrim([email]))) AND [email]=(lower([email])) collate Latin1_General_100_BIN2 AND NOT [email] like '% %')",
+      "is_disabled": false,
+      "is_not_trusted": false
+    },
+    {
+      "table_name": "users",
+      "check_name": "CK_users_phone",
+      "definition": "([phone] IS NULL OR datalength([phone])=(10) AND [phone] like '0%' AND NOT [phone] like '%[^0-9]%')",
+      "is_disabled": false,
+      "is_not_trusted": false
+    },
+    {
+      "table_name": "login_attempts",
+      "check_name": "CK_login_attempts_count",
+      "definition": "([failure_count]>=(0) AND [failure_count]<=(5))",
+      "is_disabled": false,
+      "is_not_trusted": false
+    },
+    {
+      "table_name": "login_attempts",
+      "check_name": "CK_login_attempts_block",
+      "definition": "([blocked_until] IS NULL OR [blocked_until]>=[window_started_at])",
+      "is_disabled": false,
+      "is_not_trusted": false
+    },
+    {
+      "table_name": "auth_sessions",
+      "check_name": "CK_auth_sessions_lifetime",
+      "definition": "([created_at]<=[expires_at] AND [expires_at]<=[absolute_expires_at] AND [absolute_expires_at]<=dateadd(hour,(24),[created_at]) AND ([revoked_at] IS NULL OR [revoked_at]>=[created_at]))",
+      "is_disabled": false,
+      "is_not_trusted": false
+    },
+    {
+      "table_name": "password_reset_requests",
+      "check_name": "CK_password_reset_requests_time",
+      "definition": "([expires_at]>[created_at] AND [expires_at]<=dateadd(minute,(30),[created_at]) AND ([used_at] IS NULL OR [used_at]>=[created_at]))",
+      "is_disabled": false,
+      "is_not_trusted": false
+    }
+  ],
+  "foreignKeys": [
+    {
+      "table_name": "auth_sessions",
+      "fk_name": "FK_auth_sessions_users",
+      "referenced_table": "users",
+      "is_disabled": false,
+      "is_not_trusted": false
+    },
+    {
+      "table_name": "password_reset_requests",
+      "fk_name": "FK_password_reset_requests_users",
+      "referenced_table": "users",
+      "is_disabled": false,
+      "is_not_trusted": false
+    }
+  ],
+  "fixtures": [
+    {
+      "user_id": 1,
+      "email": "khach.a@example.test",
+      "role": "customer"
+    },
+    {
+      "user_id": 2,
+      "email": "khach.b@example.test",
+      "role": "customer"
+    },
+    {
+      "user_id": 3,
+      "email": "admin.qa@example.test",
+      "role": "admin"
+    }
+  ],
+  "notApplied": [
+    "addresses: thiếu provinces từ bộ phụ thuộc",
+    "email_outbox: thiếu orders từ bộ phụ thuộc"
+  ],
+  "sqlIntegration": {
+    "command": "npm.cmd run test:auth-sql",
+    "tests": 15,
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 15566.3864
+  },
+  "limits": [
+    "Chưa nghiệm thu Azure/Vercel",
+    "Chưa gửi email thật",
+    "Dashboard Admin còn 501; chỉ xác nhận middleware",
+    "Chưa triển khai sửa hồ sơ/CRUD địa chỉ/đổi mật khẩu bằng phiên"
+  ]
+}

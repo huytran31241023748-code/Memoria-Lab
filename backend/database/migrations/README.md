@@ -25,3 +25,32 @@ Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không c
 5. SQL dùng cho phần tích hợp ngày 05 phải có trước từ ngày 04; thay đổi bàn cuối 05 dùng từ 06. Module ngày 06 dùng cấu trúc ổn định ngày 05; thay đổi cuối 06 dùng từ 07. Bộ SQL ngày 08 phục vụ triển khai 09; patch SQL 11 phục vụ ứng viên 12 và nghiệm thu 13.
 
 Các ngày là kế hoạch gốc; phần còn thiếu ghi trạng thái/hạn bù thống nhất trước khi bên nhận tích hợp, không ghi hồi tố. Yến và chủ module cung cấp nội dung/bằng chứng để Huy tiếp tục Word 3.3.6; không yêu cầu viết lại phần đã hoàn thành. Quyên bàn cách nhận transaction/rollback ngày 04 cho Cường; voucher tham gia transaction đó, không tự commit đơn. Yến không phải viết lại transaction nghiệp vụ thay Quyên.
+
+## Bộ SQL và dữ liệu thử auth GĐ2
+
+Xem [phiếu bàn giao](auth-handoff.md) và [nội dung PR của module](auth-pr-description.md). Theo thẻ QUAN TRỌNG GĐ2, chủ module tự chạy cấu trúc/seed và kiểm thử chức năng trên SQL Server riêng trước khi bàn giao bản đã chốt. SQL, dữ liệu thử, wrapper và backend/UI đi cùng PR trên nhánh chức năng hiện tại. Huy rà và áp dụng bản đã thử lên Azure chung theo đợt; chủ module tự kiểm thử tích hợp lại sau công bố sẵn sàng. Không cần chờ Huy tạo bảng Azure mới bắt đầu tự thử, không tự chạy cấu trúc/seed vào DB nhóm.
+
+DB riêng phải thực sự khác DB chung: kiểm tra server/database trong SSMS và cấu hình backend đang dùng, dùng tài khoản cục bộ và đúng cổng TCP thực tế. Clone chỉ tách mã nguồn, không tách dữ liệu. Hai lượt SQL Server riêng và Azure phải ghi riêng môi trường, phiên bản/commit và kết quả tại docs/kiem-thu/ket-qua.csv; không coi test giả lập là đã chạy SQL. Lượt 09/12 trên MemoriaLab_AuthTest đã chạy/rerun schema tài khoản, thử sai, phiên và token; seed hai Customer/một Admin, 15/15 ca HTTP/T-SQL đạt. Xem [bằng chứng local](../../../docs/kiem-thu/bang-chung/auth-sql-local-2026-12-09.json). Địa chỉ/email và lượt Azure chưa chạy; bảng sẵn sàng Azure dưới đây giữ nguyên trạng thái chờ xác nhận.
+
+| Phần | Tệp | Phụ thuộc |
+| --- | --- | --- |
+| Tài khoản, thử sai | [auth-accounts-and-attempts.draft.sql](auth-accounts-and-attempts.draft.sql) | Database đã được phép |
+| Phiên | [auth-sessions.draft.sql](auth-sessions.draft.sql) | users |
+| Dữ liệu hai Customer/một Admin | [auth-seed-accounts.sql](auth-seed-accounts.sql), wrapper [seed-auth.js](../../scripts/seed-auth.js) | users và cấu hình seed riêng; không chạy lặp |
+| Token khôi phục | [auth-password-reset.draft.sql](auth-password-reset.draft.sql) | users/auth_sessions |
+| Địa chỉ | [auth-addresses.draft.sql](auth-addresses.draft.sql) | users và provinces do phần vận chuyển bàn |
+| Dữ liệu địa chỉ A/B | [auth-seed-addresses.sql](auth-seed-addresses.sql), wrapper [seed-auth-addresses.js](../../scripts/seed-auth-addresses.js) | Tài khoản thử, addresses, mã tỉnh thực tế trong danh mục; không chạy lặp |
+| Email dùng chung | [auth-email-outbox.draft.sql](auth-email-outbox.draft.sql) | users/orders; đối chiếu với script email Yến đã có, không tạo bảng riêng cho auth |
+| Xác minh chỉ đọc | [auth-verify.sql](auth-verify.sql) | core_only=1: 19 cột auth; =0: 43 cột cả địa chỉ/reset/email |
+
+Các tên .draft chưa được tự đánh số migration toàn nhóm; Huy thống nhất thứ tự trước khi gộp. Không sửa baseline create-tables.sql/seed.sql. Seed nhận mật khẩu từ môi trường riêng, bind hash vào SQL; kết quả chỉ công bố ID SQL cấp/email giả/role hoặc ID địa chỉ, không công bố mật khẩu/hash/token.
+
+### Bản ghi sẵn sàng Azure do bên triển khai cập nhật
+
+| Phần | Tệp/commit đã áp dụng | Bảng và dữ liệu đã có | ID fixture đã công bố | Phần còn thiếu | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| Auth tài khoản/phiên | Chưa xác nhận | Chưa xác nhận | Chưa seed | Huy rà/áp dụng và công bố quyền đọc ghi | Chờ áp dụng |
+| Địa chỉ | Chưa xác nhận | Chưa xác nhận | Chưa seed | provinces, schema địa chỉ và mã tỉnh thử | Chờ phụ thuộc |
+| Reset/email | Chưa xác nhận | Chưa xác nhận | Không seed token đang hoạt động | email_outbox, dịch vụ email chung/cấu hình/worker | Chờ phụ thuộc |
+
+Chỉ ghi đã áp dụng Azure khi có kết quả thật; bảng này không chặn việc chủ module tự tạo/test DB riêng. SQL kết nối được không chứng minh có bảng/dữ liệu hay SMTP hoạt động. Chủ module cập nhật kết quả đọc/ghi thật trên DB riêng trước khi bàn giao, rồi ghi lượt Azure riêng sau khi môi trường chung được công bố sẵn sàng tại docs/kiem-thu/ket-qua.csv; bản ghi này không thay báo cáo Word.

@@ -52,7 +52,7 @@ Phiên máy chủ qua cookie: trình duyệt giữ mã phiên ngẫu nhiên; SQL
 
 | Trường logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc khi triển khai | Kiểm tra và phạm vi trả về | Ví dụ thử |
 | --- | --- | --- | --- | --- | --- |
-| `reset_request.account_id` → `password_reset_requests.user_id` | Tài khoản yêu cầu | `INT` | Có | FK → `users.user_id`; không tiết lộ email tồn tại qua phản hồi công khai | `25` |
+| `reset_request.account_id` → `password_reset_requests.user_id` | Tài khoản yêu cầu | `INT` | Có | FK → `users.user_id`; đối chiếu bằng email chuẩn hóa, không lấy chủ tài khoản do client tự khai | `25` |
 | `reset_request.token_hash` → `password_reset_requests.token_hash` | Bản băm token dùng một lần | chuỗi băm | Có | Dùng định danh yêu cầu reset; khóa/ràng buộc vật lý thể hiện trong schema chung; không lưu token rõ hoặc trả token/hash qua API danh sách | không đưa vào tài liệu |
 | `password_reset_requests.created_at` | Thời điểm tạo | `DATETIME2` UTC | Có | Server ghi; tính thời hạn từ thời điểm này | dữ liệu thử |
 | `reset_request.expires_at` → `password_reset_requests.expires_at` | Thời điểm hết hạn | `DATETIME2` UTC | Có | Hết hạn sau 30 phút; chỉ dùng trước hạn | 30 phút |
@@ -133,8 +133,32 @@ Bảng dưới đây là đầu vào thiết kế Figma tài khoản và điểm
 | Đăng ký | Email, mật khẩu, tên và các trường theo biểu mẫu được duyệt; gửi đăng ký | Thiếu/sai dữ liệu, email trùng; không giữ mật khẩu trong URL | Thông báo thành công và chuyển tiếp theo luồng tài khoản được triển khai ở GĐ2 |
 | Đăng nhập | Email, mật khẩu, nút đăng nhập và khôi phục | Sai thông tin, hết phiên, lỗi mạng | Quay về thao tác đang chờ nếu còn hợp lệ |
 | Hồ sơ và địa chỉ | Xem/sửa trường được phép; danh sách, thêm/sửa địa chỉ | Địa chỉ không hợp lệ, tài nguyên không thuộc mình | Hồ sơ hoặc checkout với dữ liệu vừa lưu |
-| Đổi/khôi phục mật khẩu | Yêu cầu email, mở link khôi phục, đặt mật khẩu mới theo FR-AUTH-04 | Link sai/hết hạn/đã dùng; thông báo yêu cầu email không tiết lộ tài khoản tồn tại | Đăng nhập lại theo cơ chế phiên được chốt |
+| Đổi/khôi phục mật khẩu | Yêu cầu email, mở link khôi phục, đặt mật khẩu mới theo FR-AUTH-04 | Link sai/hết hạn/đã dùng; phản hồi công khai thống nhất cho email tồn tại/không tồn tại theo QUY ƯỚC CHUNG | Đăng nhập lại theo cơ chế phiên được chốt |
 | Phiên hết hạn | Hiển thị yêu cầu đăng nhập lại | Trạng thái lưu thiết kế/giỏ chưa hoàn tất | Quay lại hành động trước đó sau khi server kiểm tra lại quyền/dữ liệu |
+
+### Phản hồi biểu mẫu đăng nhập
+
+| Trường hợp | Backend xử lý | Giao diện phản hồi |
+| --- | --- | --- |
+| Bỏ trống email hoặc mật khẩu | Từ chối vì thiếu dữ liệu, không tạo phiên | Nhắc nhập trường còn thiếu |
+| Email sai định dạng | Từ chối dữ liệu đầu vào trước xác thực | Nhắc nhập email đúng định dạng |
+| Mật khẩu sai định dạng | Từ chối nếu dưới 8 hoặc trên 16 ký tự, thiếu chữ hoa, chữ thường, số hoặc ký tự đặc biệt; không trim/cắt mật khẩu | Báo tại ô mật khẩu: “Mật khẩu phải có 8–16 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.” |
+| Email chưa đăng ký | Xác thực thất bại, không tạo phiên | “Email hoặc mật khẩu không đúng.” |
+| Email đã đăng ký, mật khẩu đúng định dạng nhưng không khớp | So khớp bản băm thất bại, không tạo phiên | “Email hoặc mật khẩu không đúng.” |
+| Email và mật khẩu đều đúng | Tạo phiên từ dữ liệu SQL và trả thông tin hiển thị được phép | Chuyển sang trạng thái đã đăng nhập |
+| Sai thông tin xác thực nhiều lần | Bộ đếm SQL: 5 lần trong 15 phút thì chặn 15 phút; đây là chính sách đã xác nhận khi triển khai GĐ2 | Báo thử lại sau; không ghi đã nghiệm thu SQL nếu chỉ mới thử local |
+| Lỗi hệ thống hoặc không truy cập được SQL | Trả lỗi hệ thống, không xác nhận đăng nhập thành công | Báo không thể đăng nhập lúc này và cho thử lại |
+| Phiên hết hạn hoặc đã đăng xuất | Từ chối chức năng yêu cầu đăng nhập, không cấp lại quyền từ danh tính client tự khai | Trở về trạng thái khách và xóa thông tin cá nhân đang hiển thị |
+
+Kiểm tra định dạng áp dụng cho mọi biểu mẫu có trường tương ứng: đăng ký, đăng nhập, yêu cầu khôi phục và đặt lại mật khẩu. Chuẩn hóa email dùng cùng quy tắc trim/chữ thường; chỉ đối chiếu tài khoản tồn tại bằng truy vấn SQL. Đúng định dạng không đồng nghĩa đã có tài khoản hoặc đã xác minh quyền sở hữu email. Đăng ký chấp nhận email mới và từ chối email đã dùng. Mật khẩu xác nhận ở đăng ký/đặt lại phải khớp với mật khẩu mới.
+
+### Đầu vào cho dịch vụ email khôi phục
+
+GĐ1 bàn giao đặc tả nội dung và điều kiện gửi; triển khai SMTP/dịch vụ email và kiểm thử gửi thật thuộc GĐ2. Yêu cầu gửi email gồm `to`, `subject`, `text`; dịch vụ trả `{accepted: true}` hoặc danh sách `accepted` chứa người nhận khi đã nhận gửi, hoặc ném lỗi có thể xử lý; không trả thành công giả khi chưa cấu hình. Kết quả tiếp nhận gửi chưa chứng minh thư đã đến hộp thư.
+
+- Phản hồi yêu cầu khôi phục dùng thông báo chung, không tiết lộ email có tồn tại. Công việc email chỉ được tạo cho tài khoản phù hợp trong hàng đợi dùng chung; email khôi phục gửi tới địa chỉ đã đăng ký, chứa link đặt lại bằng token ngẫu nhiên dùng một lần, hết hạn sau 30 phút từ lúc sinh. Mở link chưa tiêu thụ token; không gửi mật khẩu hiện tại hoặc đưa token vào thông báo lỗi/log công khai.
+- Sau khi lưu mật khẩu mới thành công và thu hồi phiên cũ, gửi email thông báo đã đổi mật khẩu; không chứa mật khẩu mới. Nếu gửi thông báo lỗi, phải phân biệt với kết quả đổi mật khẩu và có đường xử lý gửi lại.
+- Địa chỉ người gửi và thông tin xác thực SMTP cấu hình riêng trong môi trường. Không đưa khóa thật vào tài liệu/GitHub. Code gửi email dùng chung vẫn cần tích hợp và xác minh ở GĐ2.
 
 Khi Guest đang thiết kế rồi bấm lưu giỏ, giao diện giữ bản nháp trong phiên hợp lệ theo Q07, ghi nhớ hành động định thực hiện và mở đăng nhập. Đăng nhập thành công thì kiểm tra lại tài nguyên, gắn đúng Customer và chỉ tạo dòng giỏ sau khi server xác nhận. Đăng nhập lỗi không tạo dòng giỏ. Nếu đổi tài khoản, hết hạn phiên hoặc dữ liệu tạm không còn hợp lệ, yêu cầu người dùng chọn/kiểm tra lại trước khi lưu; không tự chuyển ảnh của người khác. Yến và Vanh cần thống nhất cách lưu nháp, Quyên cần xác nhận điểm quay lại giỏ/checkout.
 

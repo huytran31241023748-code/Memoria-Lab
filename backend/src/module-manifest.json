@@ -4,7 +4,7 @@
     "owner": "Quang",
     "purpose": "tài khoản và xác thực",
     "plannedDelivery": "03–06/12",
-    "status": "not_implemented",
+    "status": "partially_implemented",
     "routes": [
       {
         "method": "POST",
@@ -32,6 +32,13 @@
         "path": "/api/auth/password-reset",
         "authenticationRequired": false,
         "operation": "requestPasswordReset",
+        "implementationFile": "backend/src/services/auth/password-reset.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/password-reset/complete",
+        "authenticationRequired": false,
+        "operation": "completePasswordReset",
         "implementationFile": "backend/src/services/auth/password-reset.service.js"
       },
       {
