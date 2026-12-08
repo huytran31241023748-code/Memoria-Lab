@@ -3,6 +3,7 @@
  * Quy cách, lựa chọn và giá sản phẩm được quản lý tại đây.
  * surcharge: null nghĩa là chưa được xác nhận giá phụ thu.
  * proposedSurcharge: mức phụ thu đã được tổng hợp nhưng chưa xác nhận chính thức.
+ * filterAttributes: thuộc tính dùng riêng cho bộ lọc sản phẩm.
  */
 
 window.products = [
@@ -11,6 +12,12 @@ window.products = [
     name: "Photostrip 1×3 – Hàn Quốc",
     price: 89000,
     category: "photostrip",
+
+    filterAttributes: {
+      materials: ["Giấy ảnh bóng", "Giấy mỹ thuật nhám"],
+      sizes: ["5 × 15 cm"],
+      styles: ["Hàn Quốc"]
+    },
 
     photoUploadGroups: [
       {
@@ -54,6 +61,12 @@ window.products = [
     price: 99000,
     category: "photostrip",
 
+    filterAttributes: {
+      materials: ["Giấy ảnh mờ"],
+      sizes: ["5 × 15 cm"],
+      styles: ["Vintage"]
+    },
+
     photoUploadGroups: [
       {
         label: "Ảnh cho dải Photostrip (1×4)",
@@ -91,6 +104,12 @@ window.products = [
     price: 129000,
     category: "cards",
 
+    filterAttributes: {
+      materials: ["Giấy ảnh"],
+      sizes: ["10 × 15 cm"],
+      styles: ["Y2K"]
+    },
+
     photoUploadGroups: [
       {
         label: "Ảnh cho Postcard (2×2)",
@@ -127,6 +146,12 @@ window.products = [
     name: "Khung tranh Desktop Custom",
     price: 159000,
     category: "frames",
+
+    filterAttributes: {
+      materials: ["Gỗ MDF"],
+      sizes: ["10 × 15 cm"],
+      styles: []
+    },
 
     photoUploadGroups: [
       {
@@ -167,6 +192,12 @@ window.products = [
     name: "Thiệp kỷ niệm cá nhân hóa",
     price: 69000,
     category: "cards",
+
+    filterAttributes: {
+      materials: ["Giấy bìa mỹ thuật"],
+      sizes: ["A5"],
+      styles: []
+    },
 
     photoUploadGroups: [
       {
@@ -232,6 +263,12 @@ window.products = [
     price: 149000,
     category: "frames",
 
+    filterAttributes: {
+      materials: ["Giấy mỹ thuật nhám"],
+      sizes: ["A5"],
+      styles: []
+    },
+
     photoUploadGroups: [
       {
         label: "Ảnh cho Scrapbook A5",
@@ -271,6 +308,12 @@ window.products = [
     price: 119000,
     category: "photostrip",
 
+    filterAttributes: {
+      materials: ["Giấy ảnh bóng"],
+      sizes: ["5 × 15 cm"],
+      styles: []
+    },
+
     photoUploadGroups: [
       {
         label: "Ảnh cho dải ảnh + QR",
@@ -308,6 +351,12 @@ window.products = [
     name: "Set quà combo Photostrip + Frame",
     price: 249000,
     category: "combo",
+
+    filterAttributes: {
+      materials: ["Giấy ảnh bóng", "Gỗ MDF"],
+      sizes: ["5 × 15 cm", "10 × 15 cm"],
+      styles: []
+    },
 
     photoUploadGroups: [
       {
