@@ -1,59 +1,53 @@
-# Quy trình nhánh Memoria Lab
+# Quy trình nộp tài liệu và nhánh chức năng
 
-## Danh mục nhánh
+`main` là bản tích hợp. Thay đổi chỉ gồm nội dung tài liệu được cập nhật trực tiếp trên `main`; thay đổi mã, cấu hình, SQL, test hoặc tài nguyên chạy dùng nhánh chức năng và Pull Request. Tài liệu đi kèm thay đổi mã nằm trong cùng PR. Công việc trên nhánh lấy từ `main` hiện hành, tên nhánh theo chức năng/nội dung sửa.
+Các nhánh theo buổi và nhánh cũ được giữ để tra cứu; không dùng bảng người phụ trách cũ cho phân công cuối kỳ.
 
-Main là bản tích hợp và nhánh được chọn để triển khai website. Mười lăm nhánh công việc có README riêng.
+## Tài liệu thuần nội dung
 
-| Nhánh | Phần việc | Phụ trách theo công việc hiện có |
-|---|---|---|
-| [feature/homepage](https://github.com/huytran31241023748-code/Memoria-Lab/tree/feature/homepage) | Trang chủ | KAnh và THuy |
-| [feature/product-data](https://github.com/huytran31241023748-code/Memoria-Lab/tree/feature/product-data) | Dữ liệu sản phẩm | THuy |
-| [feature/product-catalog](https://github.com/huytran31241023748-code/Memoria-Lab/tree/feature/product-catalog) | Danh sách sản phẩm | KAnh |
-| [feature/search-filter-sort](https://github.com/huytran31241023748-code/Memoria-Lab/tree/feature/search-filter-sort) | Tìm kiếm, lọc và sắp xếp | Quyên |
-| [feature/product-detail](https://github.com/huytran31241023748-code/Memoria-Lab/tree/feature/product-detail) | Chi tiết và ảnh sản phẩm | Quang |
-| [feature/product-customization](https://github.com/huytran31241023748-code/Memoria-Lab/tree/feature/product-customization) | Cá nhân hóa sản phẩm | THuy điều phối, phối hợp Quang và Vanh |
-| [feature/shopping-cart](https://github.com/huytran31241023748-code/Memoria-Lab/tree/feature/shopping-cart) | Giỏ hàng | Vanh và Yến |
-| [feature/cart-storage](https://github.com/huytran31241023748-code/Memoria-Lab/tree/feature/cart-storage) | Lưu trữ giỏ hàng | VHuy |
-| [feature/about-contact](https://github.com/huytran31241023748-code/Memoria-Lab/tree/feature/about-contact) | Giới thiệu và liên hệ | THuy điều phối, phối hợp Vanh và Yến |
-| [style/responsive-accessibility](https://github.com/huytran31241023748-code/Memoria-Lab/tree/style/responsive-accessibility) | Responsive và khả năng tiếp cận | THuy điều phối, phối hợp Yến và Cường |
-| [fix/cart-feedback](https://github.com/huytran31241023748-code/Memoria-Lab/tree/fix/cart-feedback) | Phản hồi thêm giỏ | THuy điều phối, phối hợp Vanh và Yến |
-| [test/integration](https://github.com/huytran31241023748-code/Memoria-Lab/tree/test/integration) | Kiểm thử tích hợp | Cường, phối hợp các thành viên |
-| [docs/project-report](https://github.com/huytran31241023748-code/Memoria-Lab/tree/docs/project-report) | Báo cáo và tài liệu | THuy và Cường, thành viên bổ sung phần phụ trách |
-| [chore/repository-setup](https://github.com/huytran31241023748-code/Memoria-Lab/tree/chore/repository-setup) | Tổ chức repository | THuy |
-| [release/submission](https://github.com/huytran31241023748-code/Memoria-Lab/tree/release/submission) | Bản bàn giao | THuy, Cường kiểm tra và các thành viên xác nhận |
+```sh
+git switch main
+git pull --ff-only origin main
+# Sửa và kiểm tra tài liệu.
+git add <tep-tai-lieu-thuc-su-da-sua>
+git commit -m "docs: cập nhật tài liệu"
+git push origin main
+```
 
-Tên phụ trách kế thừa bảng công việc của dự án. Những phạm vi nhóm chưa giao riêng được THuy điều phối, phối hợp chủ file liên quan. Lịch sử commit ghi nhận tác giả thực tế.
+## Thay đổi mã hoặc cấu hình
 
-## Bản nền và lịch sử
+```sh
+git switch main
+git pull --ff-only origin main
+git switch -c feature/account-auth
+# Sửa và kiểm tra phần tài khoản.
+git add <tep-thuc-su-da-sua>
+git commit -m "feat: thêm xác thực tài khoản"
+git push -u origin feature/account-auth
+```
 
-Các nhánh chức năng được tạo từ cùng bản main sau tích hợp. Chức năng hiện có nằm trong bản nền. README từng nhánh mô tả phạm vi tiếp tục phát triển và kiểm thử. Commit khởi tạo đánh dấu thời điểm tổ chức nhánh.
+Trên GitHub chọn **Compare & pull request**, base `main`, compare nhánh vừa push. Điền mẫu PR.
+Khi chưa xong nhưng cần cung cấp đầu vào, gửi link nhánh/commit và ghi **bản nháp**, không giả đã merge.
+Người nhận chỉ bắt đầu phần phụ thuộc khi đầu vào đã có phiên bản dùng được, không chỉ có tên file.
 
-Hai nhánh buoi-2/HTML và buoi-3/CSS lưu lịch sử theo buổi. Công việc mới dùng danh mục nhánh chức năng trên.
+## Tên và phạm vi
 
-## Phát triển và tích hợp
+| Tiền tố | Ví dụ | Dùng khi |
+| --- | --- | --- |
+| `feature/` | `feature/product-catalog`, `feature/studio-editor`, `feature/order-checkout` | Phát triển chức năng |
+| `refactor/` | `refactor/functional-modules` | Chia lại mã theo trách nhiệm, giữ hành vi |
+| `fix/` | `fix/order-total`, `fix/print-version` | Sửa lỗi xác định |
+| `test/` | `test/checkout-integration` | Bổ sung kiểm thử |
+| `chore/` | `chore/project-structure` | Cấu trúc, công cụ, cấu hình |
+| `release/` | `release/final-acceptance` | Chuẩn bị bản phát hành đã được giao |
 
-1. Cập nhật main và nhánh phụ trách trước khi nhận việc.
-2. Kiểm tra tên nhánh trước khi sửa hoặc upload file.
-3. Trao đổi với người phụ trách khi cùng sửa file dùng chung như js/products.js, js/product-detail.js, js/cart-ui.js hoặc css/style.css.
-4. Commit rõ nội dung và push lên nhánh công việc.
-5. Tạo Pull Request với base là main, compare là nhánh công việc. Ghi file thay đổi, cách thử, kết quả và minh chứng.
-6. Review, giải quyết xung đột và kiểm thử phần liên quan, sau đó merge vào main.
-7. Xác nhận kết quả triển khai và website trước khi báo đã hoàn thành.
+Không có tên người hoặc `task-1`, `giai-doan-2` trong tên nhánh. Mỗi PR mã/cấu hình có phạm vi rõ và README nhánh.
+Tệp dùng chung chỉ một người sửa chính; người khác gửi yêu cầu/đầu vào. Không force-push nhánh của người khác.
+Vercel theo dõi `main` làm Production; nhánh chức năng dùng Preview khi dự án đã được kết nối. Kiểm tra Preview và quyền trước merge; không tạo mỗi người một cấu hình triển khai riêng. Thay đổi SQL áp dụng bằng script riêng, không mặc định tự chạy khi merge.
+Sau merge, ghi commit và trạng thái triển khai thực tế; branch có file không chứng minh tính năng đã hoàn thành.
 
-Commit mới cập nhật nhánh công việc và Pull Request đang mở. Main nhận thay đổi qua merge. Các nhánh còn lại cần cập nhật từ main khi tiếp tục phát triển.
+README `main` giữ tổng quan; hướng dẫn chi tiết của nhánh đặt vào tài liệu module trước merge để không ghi đè tổng quan.
 
-## README riêng
+## Vai trò nhánh và đợt đồng bộ tài liệu 07/12
 
-Mỗi nhánh có README.md ở thư mục gốc. Khi tích hợp vào main, rà phần README trong Pull Request và giữ README tổng quan của main. Nội dung bàn giao cần lưu được chuyển vào tài liệu chức năng trong docs trước khi merge. Khi cập nhật main vào nhánh công việc, giữ README phạm vi của nhánh và bổ sung trạng thái mới.
-
-Các nhánh có đầy đủ website để chạy. Bảng phạm vi xác định những file cần sửa chính.
-
-## Bản bàn giao
-
-Release/submission được cập nhật từ main đã kiểm tra trước đợt nộp. Nhóm ghi mã commit và thời điểm của bản chốt trong README khi xác nhận bàn giao.
-
-## Kiểm tra bản tích hợp trước khi đẩy GitHub
-
-Đã chạy kiểm tra bằng Chromium trên bản làm việc. Kết quả đạt cho danh sách, tìm kiếm không dấu, danh mục từ URL, tám trang chi tiết và vùng tải ảnh, mã sản phẩm sai, thêm hai cấu hình khác nhau vào giỏ, tải lại, tăng số lượng, xóa dòng và JSON giỏ hỏng. Sáu trang chính đã được kiểm tra tràn ngang tại 390, 768 và 1366 px. Trình duyệt không ghi nhận lỗi JavaScript trong các thao tác này.
-
-Việc xác minh các nhánh trên GitHub, nhánh mặc định và nguồn triển khai được thực hiện khi có kết nối ghi thành công.
+Nhánh tách các thay đổi để kiểm tra/review trước khi gộp; sau merge, main chứa nội dung đó và lịch sử đóng góp. Nhánh không phải bản dự án triển khai riêng bắt buộc. Riêng đợt đồng bộ tài liệu phân công 07/12, trưởng nhóm yêu cầu cập nhật trực tiếp main. Quy trình chức năng/fix của các thành viên vẫn dùng nhánh và PR; không dùng quyền cập nhật tài liệu này để tự sửa code hoặc bỏ review chức năng.

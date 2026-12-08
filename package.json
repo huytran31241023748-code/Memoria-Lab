@@ -1,0 +1,23 @@
+{
+  "name": "memoria-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Memoria Lab: giao diện hiện có và nền tảng Express/SQL Server",
+  "workspaces": [
+    "backend"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "npm --workspace backend start",
+    "dev": "npm --workspace backend run dev",
+    "build": "node scripts/build-public.js",
+    "check": "node scripts/check-project.js",
+    "test": "npm --workspace backend test",
+    "db:check": "npm --workspace backend run db:check"
+  },
+  "dependencies": {
+    "express": "5.3.0"
+  }
+}

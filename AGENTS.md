@@ -1,5 +1,7 @@
 # Project Instructions for AI
 
+> Cập nhật 02/12: công nghệ được nhóm xác nhận là HTML/CSS/JavaScript, Node.js/Express và SQL Server (SSMS quản trị). Lớp dữ liệu dùng `mssql`; Studio dùng Konva.js; ứng dụng triển khai trên Vercel, SQL Server và file bền vững đặt ở dịch vụ phù hợp bên ngoài runtime. Đọc `docs/quyet-dinh-ky-thuat.md`; giữ nguyên mọi sản phẩm và kết quả thành viên đã bàn giao. Phân công hiện hành ở `docs/ke-hoach/6-giai-doan.md`; bản đồ file ở `docs/architecture/file-map.md`. Theo cập nhật luồng nộp 07/12, tài liệu thuần nội dung lên thẳng `main`; thay đổi mã/cấu hình/SQL/test dùng nhánh theo chức năng và PR, không theo người hoặc mã task. Mọi bàn giao phân biệt GitHub, Báo cáo và Cả hai theo `docs/ban-giao/README.md`; mã/hình trên GitHub không thay nội dung báo cáo. Những chính sách nghiệp vụ còn mở vẫn cần đầu vào từ người phụ trách. Quyền tạo PR và merge phần dựng cấu trúc đã được người dùng giao trong nhiệm vụ hiện tại.
+
 ## 1. Project context
 
 Memoria Lab là dự án website thương mại điện tử quà tặng kỷ niệm cá nhân hóa của nhóm sinh viên môn Phát triển ứng dụng thương mại điện tử.
@@ -53,7 +55,7 @@ Tài liệu liên quan:
 
 ### Khi thực hiện
 
-1. Làm trên nhánh và quy trình review theo PROJECT_PLAN.md; không tự hợp nhất hoặc đẩy thay đổi lên repository nếu chưa được giao quyền thực hiện.
+1. Tài liệu thuần nội dung cập nhật trực tiếp trên `main`; thay đổi mã, cấu hình, SQL hoặc test làm trên nhánh chức năng và qua PR. Không tự hợp nhất hoặc đẩy thay đổi lên repository nếu chưa được giao quyền thực hiện.
 2. Chỉ sửa phần đã được xác nhận. Khi gặp yêu cầu chưa rõ, lỗi dữ liệu hoặc phụ thuộc ngoài dự kiến, báo lại trước khi mở rộng thay đổi.
 3. Kiểm tra phù hợp với thay đổi: chức năng chính, dữ liệu biên, trường hợp lỗi, quyền truy cập và tích hợp liên quan.
 4. Không vô hiệu hóa kiểm tra bảo mật hoặc bỏ qua lỗi để làm test/demo có vẻ thành công.
@@ -93,3 +95,13 @@ Tài liệu liên quan:
 - Trình bày bằng tiếng Việt rõ ràng, giữ nguyên mã yêu cầu, tên file và thuật ngữ cần thiết. Nội dung giao diện phải phù hợp người sử dụng, không đưa chi tiết lập trình không cần thiết vào luồng khách hàng.
 - Tài liệu nộp giảng viên viết trực tiếp theo cấu trúc yêu cầu; không thêm lời dẫn hội thoại, nhận xét về quá trình AI soạn hoặc tuyên bố kết quả chưa được kiểm chứng.
 - Không tự liên hệ giảng viên, gửi thông báo cho thành viên hoặc đăng bình luận bên ngoài nếu chưa được nhóm giao thực hiện.
+
+## Điều chỉnh phân công ngày 07/12
+
+Từ GĐ2: Huy kiểm soát cấu trúc CSDL và thứ tự SQL; chủ module tự viết/kiểm thử script; Yến chuẩn bị mã mssql/pool, phụ trách upload/email và Figma. Huy tiếp nhận Word 3.3.6, Yến giữ 3.3.4. Theo docs/website-refinement.md khi giao việc giao diện; GĐ2 chỉ nền tương tác và phản hồi cơ bản, tinh chỉnh trang thuộc GĐ3. Giữ toàn bộ code, SQL và sản phẩm GĐ1 đã hoàn thành. Đợt đồng bộ tài liệu này được trưởng nhóm chỉ định cập nhật trực tiếp main; đây không phải thay đổi quy trình nhánh chức năng cho công việc tiếp theo.
+
+### Làm rõ triển khai và kết nối thực tế
+
+Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
+
+Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.

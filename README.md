@@ -1,45 +1,93 @@
 # Memoria Lab — Dữ liệu sản phẩm
 
-## Nhánh và mục tiêu
+Website quà tặng cá nhân hóa: HTML/CSS/JavaScript, Node.js/Express, SQL Server qua `mssql`; SSMS quản trị CSDL; Studio dùng Konva.js. Ứng dụng triển khai trên Vercel.
 
-Nhánh feature/product-data phụ trách dữ liệu sản phẩm của website Memoria Lab.
+[Mục lục chính thức](docs/report-outline.md) · [Quyết định kỹ thuật và bàn giao](docs/quyet-dinh-ky-thuat.md) · [Hướng dẫn Vercel](docs/trien-khai/vercel.md).
 
-Phụ trách hoặc điều phối theo công việc hiện có là THuy. Lịch sử commit ghi nhận người thực hiện thực tế. Nhóm rà lại phân công khi giao nhiệm vụ mới.
+## Bắt đầu làm việc
+
+1. Đọc [sáu giai đoạn](docs/ke-hoach/6-giai-doan.md) và mở đúng giai đoạn đang làm.
+2. Xem [bản đồ file](docs/architecture/file-map.md), [phân loại GitHub/Báo cáo/Cả hai](docs/ban-giao/README.md).
+3. Giai đoạn 1: mở [tệp đặc tả của người phụ trách](docs/giai-doan-1/README.md), điền đúng mục và gửi link PR/commit cho người nhận.
+4. Tạo nhánh **theo chức năng hoặc nội dung sửa**, ví dụ `feature/account-auth`, `fix/order-total`, `docs/product-specification`.
+5. Làm trên nhánh → kiểm tra → mở PR vào `main` → review/merge → xác nhận bản tích hợp.
+
+## Chạy và kiểm tra
+
+Node.js 24 trở lên. Chạy tại gốc repository:
+
+```sh
+npm ci
+npm start
+```
+
+Mở `http://localhost:3000`. Sao chép `backend/.env.example` thành `backend/.env` nếu cần cấu hình SQL.
+`npm run check` kiểm tra cấu trúc/cú pháp; `npm test` kiểm tra nền tảng; `npm run db:check` thử SQL thật.
+[Hướng dẫn backend](backend/README.md) giải thích cấu hình, SSMS, từng lớp và giới hạn.
 
 ## Hiện trạng
 
-Tám sản phẩm có mã, giá, danh mục, thông số, ảnh và cấu hình tải ảnh.
+- Giữ nguyên bản giao diện tĩnh hiện có: trang chủ, sản phẩm/chi tiết, giỏ localStorage, giới thiệu và liên hệ.
+- Có bộ khung backend, kết nối SQL theo cấu hình, health/readiness và chỗ triển khai từng module.
+- **Chưa có backend nghiệp vụ hoàn chỉnh, schema/seed đã nghiệm thu, Studio hoặc thanh toán hoạt động.**
+  API chưa làm trả 501; API riêng tư trả 401 khi chưa xác thực. Các tệp đặc tả là mẫu cần chủ phần việc hoàn thiện.
+- GitHub Pages chỉ xem [giao diện tĩnh](https://huytran31241023748-code.github.io/Memoria-Lab/), không chạy Node.js/SQL Server.
+  Nền tảng triển khai đã chọn là Vercel; máy chủ SQL Server, kho file và email cần cấu hình thực tế theo [hướng dẫn](docs/trien-khai/vercel.md). Đây là lựa chọn triển khai, chưa xác nhận đã có backend public.
 
-Nhánh được tạo từ main đã tích hợp. Chức năng hiện có kế thừa từ bản nền và các commit trước ngày tổ chức nhánh. Bản khởi tạo README đánh dấu phạm vi công việc cho những thay đổi tiếp theo.
+## Cấu trúc chính
 
-## File và phạm vi
+| Đường dẫn | Vai trò |
+| --- | --- |
+| HTML gốc, `css/`, `js/`, `images/` | Giao diện và tài nguyên đã có; không chuyển chỗ làm hỏng liên kết |
+| `js/core/`, `js/components/`, `js/pages/` | API client và nơi tách phần giao diện tiếp theo |
+| `backend/src/` | Config, middleware, routes, validators, controllers, services, models |
+| `backend/database/` | Chương trình tạo bảng/seed và migration do Yến quản lý |
+| `assets/studio/` | Tài nguyên công khai đã kiểm tra nguồn; không chứa ảnh khách |
+| `docs/giai-doan-1/` | Mẫu đặc tả và đầu vào của tám thành viên |
+| `docs/ke-hoach/` | Phân công sáu giai đoạn, mốc phụ thuộc và danh mục bàn giao |
+| `docs/bao-cao/` | Hướng dẫn và bảng đối chiếu mục lục; **không thay nội dung Word** |
+| `docs/kiem-thu/`, `docs/minh-chung/` | Kế hoạch, ca thử, lỗi và bằng chứng thực tế |
+| `docs/trien-khai/` | Môi trường, bản triển khai, backup/restore và nghiệm thu |
 
-- [js/products.js](js/products.js)
+Nội dung báo cáo viết trực tiếp vào [tài liệu nhóm](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit) theo mục được giao.
+Xem [bảng 230 mục báo cáo](docs/bao-cao/phan-cong-muc-luc.csv) để biết người viết, đầu vào và thời điểm.
+Viết mã hoặc đưa hình lên GitHub chưa hoàn thành nghĩa vụ viết báo cáo.
 
-Các file dùng chung cần trao đổi với chủ nhánh liên quan trước khi sửa.
+[Quy ước](docs/QUY_UOC_DU_AN.md) · [Cộng tác](CONTRIBUTING.md) · [Phân công](PROJECT_PLAN.md) ·
+[Yêu cầu](REQUIREMENTS.md) · [Nhật ký AI](AI_USAGE_LOG.md) · [Nhật ký tích hợp](INTEGRATION_LOG.md)
 
-## Cách chạy
+## Chia nhỏ theo trách nhiệm
 
-Mở thư mục bằng Live Server hoặc chạy python -m http.server 8000, sau đó mở http://localhost:8000/index.html. Trang chi tiết dùng product-detail.html?id=1 đến id=8.
+Xem [bản đồ từng file](docs/architecture/file-map.md). Điểm nối module/trang chỉ lắp các phần; xử lý nằm trong thư mục con theo chức năng. Giao diện sản phẩm/giỏ hiện có đã được tách thật; Studio/Admin và nghiệp vụ mới vẫn cần triển khai theo phân công. Mỗi đầu việc tiếp tục phân biệt GitHub, Báo cáo và Cả hai.
 
-## Kiểm tra phần phụ trách
+## Trách nhiệm cập nhật ngày 07/12
 
-Kiểm tra tám mã duy nhất, giá hợp lệ và đường dẫn ảnh.
+Huy điều phối cấu trúc CSDL và thứ tự script; chủ module tự làm SQL, Yến chuẩn bị mã kết nối/pool và phụ trách file/email. [Quy trình CSDL](backend/database/migrations/README.md) · [Trang website, hiệu ứng và người bàn giao](docs/website-refinement.md). Word 3.3.6 do Huy tiếp nhận; 3.3.4 giữ Yến. Đây là phân công cập nhật, không phải xác nhận chức năng đã hoàn thành.
 
-Chạy thêm chức năng liên quan trước khi tích hợp. Ghi kết quả thực tế, lỗi, người xử lý và kết quả chạy lại khi bàn giao.
+### Làm rõ triển khai và kết nối thực tế
 
-## Phụ thuộc và dữ liệu
+Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
 
-Nguồn sản phẩm dùng js/products.js. Giỏ dùng js/cart.js, js/cart-storage.js và js/cart-ui.js. Ảnh tải từ thiết bị hiện chỉ xem trước tại trình duyệt. Cấu hình và ghi chú giỏ được lưu vào memoria_cart.
+Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.
 
-## Bàn giao vào main
+## Nhánh `feature/payment-shipping`
 
-1. Cập nhật nhánh từ main và giữ README phạm vi của nhánh này.
-2. Hoàn thành phần việc, commit và push lên feature/product-data.
-3. Mở Pull Request với base là main, compare là feature/product-data.
-4. Ghi thay đổi, kết quả kiểm thử và minh chứng. Review xong mới merge.
-5. Khi merge, giữ README tổng quan trên main. Đưa nội dung bàn giao cần lưu vào tài liệu chức năng trong docs.
+Người phụ trách: Vũ Huy. Giai đoạn 2, Payments & Shipping. Đây là phần bàn giao mã và cấu trúc đã chuẩn bị; **chưa tích hợp hoàn chỉnh và chưa chạy trên hệ thống thật**.
 
-## Tài liệu
-
-[Quy trình nhánh](docs/branch-workflow.md), [kế hoạch](PROJECT_PLAN.md), [yêu cầu](REQUIREMENTS.md), [nhật ký AI](AI_USAGE_LOG.md), [README main](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/README.md) và [website](https://huytran31241023748-code.github.io/Memoria-Lab/).
+- **Mục tiêu:**
+  - Shipping: tính phí giao hàng theo vùng và phiên bản biểu phí, xét điều kiện miễn phí giao hàng.
+  - COD: đăng ký phương thức COD, ghi nhận khoản cần thu (đọc từ `orders.grand_total`) và xác nhận kết quả thu tiền.
+  - VNPay Sandbox: tạo yêu cầu thanh toán, chữ ký, Return URL, IPN và chống callback trùng.
+  - Tracking: shipment, trạng thái vận chuyển, lịch sử giao hàng và lần giao thất bại.
+  - SQL Migration: cấu trúc bảng và dữ liệu thử thuộc phạm vi Payments/Shipping.
+- **File thay đổi:** `backend/src/{controllers,services,validators,models}/payments/` và `.../shipping/`; `backend/database/migrations/001`–`005`; bốn file test `backend/tests/shipping-*.test.js`, `payments-*.test.js` và `backend/tests/helpers/payment-fakes.js`; phần Vũ Huy trong [docs/api/README.md](docs/api/README.md). Hai file test dùng chung của Huy (`backend/tests/app.test.js`, `backend/tests/route-contracts.test.js`) được sửa để route VNPay trả 503 khi chưa cấu hình, chờ Huy duyệt.
+- **Người sử dụng đầu ra:**
+  - Quyên: tích hợp tính phí, shipment và COD vào giao dịch tạo đơn.
+  - Cường: dùng service xác nhận thu COD và cập nhật vận chuyển trong Admin.
+  - Huy: kiểm tra, duyệt cấu trúc SQL và áp dụng migration.
+- **Cách chạy và kiểm tra:** `npm test`, `npm run check`. Lần chạy gần nhất: 102/102 test đạt, kiểm tra cấu trúc đạt; test dùng dữ liệu giả lập, không kết nối CSDL. Script SQL chạy theo thứ tự 001 → 005 bằng tài khoản quản trị (số thứ tự tạm, Huy thống nhất); điều kiện, khả năng chạy lại và truy vấn kiểm tra ghi trong từng file.
+- **Còn thiếu:**
+  - Chưa áp dụng migration, chưa kết nối Azure SQL, chưa có giao dịch VNPay Sandbox thật, chưa tích hợp checkout và Admin.
+  - Script 003–005 dừng cho đến khi có mã tỉnh/thành, ngày hiệu lực biểu phí, đơn thử và tài khoản Admin thử.
+  - Phụ thuộc chi tiết: [docs/api/README.md](docs/api/README.md#còn-chờ-người-phụ-trách).
+- Trước khi merge, chuyển hướng dẫn cần giữ vào tài liệu module và giữ README tổng quan phù hợp với `main`.

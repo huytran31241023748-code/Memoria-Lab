@@ -1,0 +1,732 @@
+[
+  {
+    "name": "auth",
+    "owner": "Quang",
+    "purpose": "tài khoản và xác thực",
+    "plannedDelivery": "03–06/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "authenticationRequired": false,
+        "operation": "registerAccount",
+        "implementationFile": "backend/src/services/auth/registration.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "authenticationRequired": false,
+        "operation": "login",
+        "implementationFile": "backend/src/services/auth/session.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/logout",
+        "authenticationRequired": true,
+        "operation": "logout",
+        "implementationFile": "backend/src/services/auth/session.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/password-reset",
+        "authenticationRequired": false,
+        "operation": "requestPasswordReset",
+        "implementationFile": "backend/src/services/auth/password-reset.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "authenticationRequired": true,
+        "operation": "getProfile",
+        "implementationFile": "backend/src/services/auth/profile.service.js"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/auth/me",
+        "authenticationRequired": true,
+        "operation": "updateProfile",
+        "implementationFile": "backend/src/services/auth/profile.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/addresses",
+        "authenticationRequired": true,
+        "operation": "listAddresses",
+        "implementationFile": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/addresses",
+        "authenticationRequired": true,
+        "operation": "createAddress",
+        "implementationFile": "backend/src/services/auth/addresses.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "registerAccount",
+        "service": "backend/src/services/auth/registration.service.js"
+      },
+      {
+        "name": "login",
+        "service": "backend/src/services/auth/session.service.js"
+      },
+      {
+        "name": "logout",
+        "service": "backend/src/services/auth/session.service.js"
+      },
+      {
+        "name": "requestPasswordReset",
+        "service": "backend/src/services/auth/password-reset.service.js"
+      },
+      {
+        "name": "getProfile",
+        "service": "backend/src/services/auth/profile.service.js"
+      },
+      {
+        "name": "updateProfile",
+        "service": "backend/src/services/auth/profile.service.js"
+      },
+      {
+        "name": "listAddresses",
+        "service": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "name": "createAddress",
+        "service": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "name": "completePasswordReset",
+        "service": "backend/src/services/auth/password-reset.service.js"
+      },
+      {
+        "name": "listManagedUsers",
+        "service": "backend/src/services/auth/users-management.service.js"
+      },
+      {
+        "name": "updateManagedUser",
+        "service": "backend/src/services/auth/users-management.service.js"
+      }
+    ]
+  },
+  {
+    "name": "products",
+    "owner": "Kim Anh",
+    "purpose": "sản phẩm, lựa chọn và giá",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/products",
+        "authenticationRequired": false,
+        "operation": "listProducts",
+        "implementationFile": "backend/src/services/products/catalog.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/products/:productId",
+        "authenticationRequired": false,
+        "operation": "getProduct",
+        "implementationFile": "backend/src/services/products/detail.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "listProducts",
+        "service": "backend/src/services/products/catalog.service.js"
+      },
+      {
+        "name": "getProduct",
+        "service": "backend/src/services/products/detail.service.js"
+      },
+      {
+        "name": "createProduct",
+        "service": "backend/src/services/products/management.service.js"
+      },
+      {
+        "name": "updateProduct",
+        "service": "backend/src/services/products/management.service.js"
+      },
+      {
+        "name": "archiveProduct",
+        "service": "backend/src/services/products/management.service.js"
+      }
+    ]
+  },
+  {
+    "name": "designs",
+    "owner": "Vanh",
+    "purpose": "thiết kế, phiên bản và xuất in",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/designs",
+        "authenticationRequired": true,
+        "operation": "createDesign",
+        "implementationFile": "backend/src/services/designs/persistence.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/designs/:designId",
+        "authenticationRequired": true,
+        "operation": "getDesign",
+        "implementationFile": "backend/src/services/designs/persistence.service.js"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/designs/:designId",
+        "authenticationRequired": true,
+        "operation": "updateDesign",
+        "implementationFile": "backend/src/services/designs/persistence.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/designs/:designId/versions",
+        "authenticationRequired": true,
+        "operation": "saveDesignVersion",
+        "implementationFile": "backend/src/services/designs/versions.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/designs/:designId/export",
+        "authenticationRequired": true,
+        "operation": "exportDesign",
+        "implementationFile": "backend/src/services/designs/export.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "createDesign",
+        "service": "backend/src/services/designs/persistence.service.js"
+      },
+      {
+        "name": "getDesign",
+        "service": "backend/src/services/designs/persistence.service.js"
+      },
+      {
+        "name": "updateDesign",
+        "service": "backend/src/services/designs/persistence.service.js"
+      },
+      {
+        "name": "saveDesignVersion",
+        "service": "backend/src/services/designs/versions.service.js"
+      },
+      {
+        "name": "exportDesign",
+        "service": "backend/src/services/designs/export.service.js"
+      },
+      {
+        "name": "createDesignPreview",
+        "service": "backend/src/services/designs/preview.service.js"
+      }
+    ]
+  },
+  {
+    "name": "cart",
+    "owner": "Quyên",
+    "purpose": "giỏ theo tài khoản",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/cart",
+        "authenticationRequired": true,
+        "operation": "getCart",
+        "implementationFile": "backend/src/services/cart/read.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/cart/items",
+        "authenticationRequired": true,
+        "operation": "addCartItem",
+        "implementationFile": "backend/src/services/cart/items.service.js"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/cart/items/:itemId",
+        "authenticationRequired": true,
+        "operation": "updateCartItem",
+        "implementationFile": "backend/src/services/cart/items.service.js"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/cart/items/:itemId",
+        "authenticationRequired": true,
+        "operation": "removeCartItem",
+        "implementationFile": "backend/src/services/cart/items.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "getCart",
+        "service": "backend/src/services/cart/read.service.js"
+      },
+      {
+        "name": "addCartItem",
+        "service": "backend/src/services/cart/items.service.js"
+      },
+      {
+        "name": "updateCartItem",
+        "service": "backend/src/services/cart/items.service.js"
+      },
+      {
+        "name": "removeCartItem",
+        "service": "backend/src/services/cart/items.service.js"
+      }
+    ]
+  },
+  {
+    "name": "orders",
+    "owner": "Quyên",
+    "purpose": "đặt hàng, bản lưu đơn và chuyển trạng thái",
+    "plannedDelivery": "05–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/orders",
+        "authenticationRequired": true,
+        "operation": "listOrders",
+        "implementationFile": "backend/src/services/orders/query.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/orders",
+        "authenticationRequired": true,
+        "operation": "createOrder",
+        "implementationFile": "backend/src/services/orders/checkout.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/orders/:orderId",
+        "authenticationRequired": true,
+        "operation": "getOrder",
+        "implementationFile": "backend/src/services/orders/query.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/orders/:orderId/cancel",
+        "authenticationRequired": true,
+        "operation": "cancelOrder",
+        "implementationFile": "backend/src/services/orders/cancellation.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/orders/:orderId/revisions",
+        "authenticationRequired": true,
+        "operation": "submitOrderRevision",
+        "implementationFile": "backend/src/services/orders/revisions.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "listOrders",
+        "service": "backend/src/services/orders/query.service.js"
+      },
+      {
+        "name": "createOrder",
+        "service": "backend/src/services/orders/checkout.service.js"
+      },
+      {
+        "name": "getOrder",
+        "service": "backend/src/services/orders/query.service.js"
+      },
+      {
+        "name": "cancelOrder",
+        "service": "backend/src/services/orders/cancellation.service.js"
+      },
+      {
+        "name": "submitOrderRevision",
+        "service": "backend/src/services/orders/revisions.service.js"
+      },
+      {
+        "name": "calculateOrderTotal",
+        "service": "backend/src/services/orders/pricing.service.js"
+      },
+      {
+        "name": "transitionOrder",
+        "service": "backend/src/services/orders/state.service.js"
+      },
+      {
+        "name": "createOrderSnapshot",
+        "service": "backend/src/services/orders/snapshot.service.js"
+      },
+      {
+        "name": "sendOrderConfirmation",
+        "service": "backend/src/services/orders/confirmation-email.service.js"
+      }
+    ]
+  },
+  {
+    "name": "memories",
+    "owner": "Huy",
+    "purpose": "QR và nội dung kỷ niệm được chia sẻ",
+    "plannedDelivery": "05–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/memories",
+        "authenticationRequired": true,
+        "operation": "createMemory",
+        "implementationFile": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memories/shared/:shareCode",
+        "authenticationRequired": false,
+        "operation": "getSharedMemory",
+        "implementationFile": "backend/src/services/memories/sharing.service.js"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/memories/:memoryId",
+        "authenticationRequired": true,
+        "operation": "updateMemory",
+        "implementationFile": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memories/:memoryId/disable",
+        "authenticationRequired": true,
+        "operation": "disableMemory",
+        "implementationFile": "backend/src/services/memories/content.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "createMemory",
+        "service": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "name": "getSharedMemory",
+        "service": "backend/src/services/memories/sharing.service.js"
+      },
+      {
+        "name": "updateMemory",
+        "service": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "name": "disableMemory",
+        "service": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "name": "createMemoryQr",
+        "service": "backend/src/services/memories/qr-code.service.js"
+      }
+    ]
+  },
+  {
+    "name": "payments",
+    "owner": "Vũ Huy",
+    "purpose": "VNPay Sandbox, COD và đối soát",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/payments/vnpay/create",
+        "authenticationRequired": true,
+        "operation": "createVnpayPayment",
+        "implementationFile": "backend/src/services/payments/vnpay-request.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/payments/vnpay/return",
+        "authenticationRequired": false,
+        "operation": "readVnpayReturn",
+        "implementationFile": "backend/src/services/payments/vnpay-return.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/payments/vnpay/ipn",
+        "authenticationRequired": false,
+        "operation": "processVnpayIpn",
+        "implementationFile": "backend/src/services/payments/vnpay-ipn.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/payments/cod",
+        "authenticationRequired": true,
+        "operation": "registerCod",
+        "implementationFile": "backend/src/services/payments/cod.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "createVnpayPayment",
+        "service": "backend/src/services/payments/vnpay-request.service.js"
+      },
+      {
+        "name": "readVnpayReturn",
+        "service": "backend/src/services/payments/vnpay-return.service.js"
+      },
+      {
+        "name": "processVnpayIpn",
+        "service": "backend/src/services/payments/vnpay-ipn.service.js"
+      },
+      {
+        "name": "registerCod",
+        "service": "backend/src/services/payments/cod.service.js"
+      },
+      {
+        "name": "verifyVnpaySignature",
+        "service": "backend/src/services/payments/signature.service.js"
+      },
+      {
+        "name": "recordPaymentOnce",
+        "service": "backend/src/services/payments/idempotency.service.js"
+      },
+      {
+        "name": "recordCodCollection",
+        "service": "backend/src/services/payments/cod.service.js"
+      }
+    ]
+  },
+  {
+    "name": "shipping",
+    "owner": "Vũ Huy",
+    "purpose": "tính phí và vận chuyển",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/shipping/quote",
+        "authenticationRequired": true,
+        "operation": "quoteShipping",
+        "implementationFile": "backend/src/services/shipping/quote.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/shipping/:orderId",
+        "authenticationRequired": true,
+        "operation": "getShipment",
+        "implementationFile": "backend/src/services/shipping/tracking.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "quoteShipping",
+        "service": "backend/src/services/shipping/quote.service.js"
+      },
+      {
+        "name": "getShipment",
+        "service": "backend/src/services/shipping/tracking.service.js"
+      },
+      {
+        "name": "updateShipment",
+        "service": "backend/src/services/shipping/tracking.service.js"
+      }
+    ]
+  },
+  {
+    "name": "vouchers",
+    "owner": "Cường",
+    "purpose": "kiểm tra và quản lý voucher",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/vouchers/quote",
+        "authenticationRequired": true,
+        "operation": "evaluateVoucher",
+        "implementationFile": "backend/src/services/vouchers/eligibility.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "evaluateVoucher",
+        "service": "backend/src/services/vouchers/eligibility.service.js"
+      },
+      {
+        "name": "createVoucher",
+        "service": "backend/src/services/vouchers/management.service.js"
+      },
+      {
+        "name": "updateVoucher",
+        "service": "backend/src/services/vouchers/management.service.js"
+      },
+      {
+        "name": "reserveVoucherUsage",
+        "service": "backend/src/services/vouchers/usage.service.js"
+      },
+      {
+        "name": "releaseVoucherUsage",
+        "service": "backend/src/services/vouchers/usage.service.js"
+      }
+    ]
+  },
+  {
+    "name": "uploads",
+    "owner": "Yến",
+    "purpose": "ảnh nguồn và quyền truy cập file",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "POST",
+        "path": "/api/uploads",
+        "authenticationRequired": true,
+        "operation": "receiveUpload",
+        "implementationFile": "backend/src/services/uploads/receive.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/uploads/:fileId",
+        "authenticationRequired": true,
+        "operation": "readPrivateFile",
+        "implementationFile": "backend/src/services/uploads/access.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "receiveUpload",
+        "service": "backend/src/services/uploads/receive.service.js"
+      },
+      {
+        "name": "readPrivateFile",
+        "service": "backend/src/services/uploads/access.service.js"
+      },
+      {
+        "name": "validateFileContent",
+        "service": "backend/src/services/uploads/validation.service.js"
+      }
+    ]
+  },
+  {
+    "name": "assets",
+    "owner": "Cường",
+    "purpose": "mẫu, sticker, nền và phông chữ",
+    "plannedDelivery": "05–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/assets",
+        "authenticationRequired": false,
+        "operation": "listAssets",
+        "implementationFile": "backend/src/services/assets/catalog.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "listAssets",
+        "service": "backend/src/services/assets/catalog.service.js"
+      },
+      {
+        "name": "saveAsset",
+        "service": "backend/src/services/assets/management.service.js"
+      }
+    ]
+  },
+  {
+    "name": "reviews",
+    "owner": "Kim Anh",
+    "purpose": "đánh giá sản phẩm hợp lệ",
+    "plannedDelivery": "06–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/reviews/products/:productId",
+        "authenticationRequired": false,
+        "operation": "listReviews",
+        "implementationFile": "backend/src/services/reviews/read.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/reviews/products/:productId",
+        "authenticationRequired": true,
+        "operation": "submitReview",
+        "implementationFile": "backend/src/services/reviews/submission.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "listReviews",
+        "service": "backend/src/services/reviews/read.service.js"
+      },
+      {
+        "name": "submitReview",
+        "service": "backend/src/services/reviews/submission.service.js"
+      },
+      {
+        "name": "moderateReview",
+        "service": "backend/src/services/reviews/moderation.service.js"
+      }
+    ]
+  },
+  {
+    "name": "admin",
+    "owner": "Cường",
+    "purpose": "ghép màn hình quản trị và Dashboard",
+    "plannedDelivery": "04–08/12",
+    "status": "not_implemented",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/admin/dashboard",
+        "authenticationRequired": true,
+        "operation": "calculateDashboard",
+        "implementationFile": "backend/src/services/admin/dashboard.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/orders",
+        "authenticationRequired": true,
+        "operation": "listAdminOrders",
+        "implementationFile": "backend/src/services/admin/order-list.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/orders/:orderId/approve",
+        "authenticationRequired": true,
+        "operation": "approveDesign",
+        "implementationFile": "backend/src/services/admin/design-approval.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/orders/:orderId/request-revision",
+        "authenticationRequired": true,
+        "operation": "requestDesignRevision",
+        "implementationFile": "backend/src/services/admin/design-approval.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/orders/:orderId/print",
+        "authenticationRequired": true,
+        "operation": "readApprovedPrint",
+        "implementationFile": "backend/src/services/admin/print-access.service.js"
+      }
+    ],
+    "operations": [
+      {
+        "name": "calculateDashboard",
+        "service": "backend/src/services/admin/dashboard.service.js"
+      },
+      {
+        "name": "listAdminOrders",
+        "service": "backend/src/services/admin/order-list.service.js"
+      },
+      {
+        "name": "approveDesign",
+        "service": "backend/src/services/admin/design-approval.service.js"
+      },
+      {
+        "name": "requestDesignRevision",
+        "service": "backend/src/services/admin/design-approval.service.js"
+      },
+      {
+        "name": "readApprovedPrint",
+        "service": "backend/src/services/admin/print-access.service.js"
+      }
+    ]
+  }
+]

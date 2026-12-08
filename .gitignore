@@ -1,0 +1,15 @@
+# Node / secrets / runtime; không công khai ảnh khách hoặc bản in
+node_modules/
+public/
+.vercel/
+.env
+.env.*
+!.env.example
+backend/storage/*
+!backend/storage/README.md
+coverage/
+*.log
+*.bak
+*.mdf
+*.ldf
+.DS_Store

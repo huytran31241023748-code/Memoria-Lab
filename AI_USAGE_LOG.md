@@ -1,6 +1,13 @@
 # AI USAGE LOG – MEMORIA LAB
 **Dự án: Memoria Lab**
 
+## Bổ sung 08/12/2026 — Chuẩn bị triển khai Vercel
+
+- Công cụ: ChatGPT/Codex; người yêu cầu và phụ trách triển khai: Huy.
+- Yêu cầu: giữ vị trí file thành viên, thêm build tạo `public/` và điểm vào backend phù hợp Vercel; thay đổi mã/cấu hình qua nhánh chức năng và PR.
+- Phạm vi: điểm vào Express, script xuất frontend, cấu hình/lệnh build, kiểm thử và hướng dẫn liên quan. Giữ cơ chế xác thực, trạng thái API chưa triển khai và SQL hiện có; không chạy migration hoặc tự cấu hình dịch vụ có phí.
+- Kiểm chứng local: `npm ci` thành công; `npm run build` tạo 161 file công khai; `npm run check` đạt; `npm test` đạt 34/34, không bỏ qua ca nào; `git diff --check` đạt. Có test giữ trang/API/quyền và loại file nội bộ/symlink khỏi public. Kết quả local không thay kết quả hosting/kết nối Azure từ Vercel.
+
 ## Lần sử dụng 1
 
 ### Công cụ
@@ -263,3 +270,67 @@ Nội dung đang được cập nhật bởi Vanh (TV5).
 ## Tổ chức nhánh theo chức năng
 
 Codex hỗ trợ đối chiếu main với buoi-3/CSS, tích hợp hai lịch sử và chuẩn bị README riêng cho 15 nhánh. Bản dữ liệu và render mở rộng trên nhánh phát triển được giữ khi giải quyết hai xung đột add/add. Nhóm đã chấp thuận dùng main làm bản tích hợp và nguồn triển khai.
+
+
+## 02/12 — Tổ chức nền tảng cuối kỳ theo sáu giai đoạn
+
+- Yêu cầu: đọc lại lab backend, tham khảo repository TT cộng điểm; chia file theo trách nhiệm, nhánh theo chức năng, PR rồi merge theo quyền người dùng giao.
+- AI hỗ trợ: dựng nền Express/SQL Server, tách module/lớp và vị trí nghiệp vụ chuyên biệt; mẫu đặc tả tám thành viên; bản đồ file, 48 dòng phân công và đối chiếu 230 mục báo cáo. Phân biệt GitHub/Báo cáo/Cả hai.
+- Căn cứ và cách áp dụng: docs/references.md. Không chuyển Node sang ASP.NET hoặc SQLite; không tạo chính sách/giá/giới hạn thay nhóm.
+- Kiểm tra: npm ci phục hồi 134 package; 14 ca nền tảng đạt; cú pháp/liên kết và đủ thành viên/mục báo cáo được kiểm tra bằng npm run check. npm audit không phát hiện lỗ hổng tại thời điểm chạy.
+- Giới hạn: chưa có cấu hình SQL thật; db:check thất bại đúng trạng thái thiếu cấu hình. Schema, seed và nghiệp vụ còn chờ chủ module; mẫu/phiếu không phải công việc đã hoàn thành. Chưa viết thay nội dung Word hoặc tạo Figma.
+- Thành viên phụ trách cần rà, hiểu và hoàn thiện phần mình trước khi nghiệm thu.
+
+
+## 02/12 — Chia nhỏ chức năng để khoanh vùng và sửa lỗi
+
+- Yêu cầu tiếp nối: cấu trúc cần tách sâu theo trách nhiệm, gồm cả mã giao diện đang chạy và chỗ triển khai chức năng mới; giữ phân công sáu giai đoạn và phân loại GitHub/Báo cáo/Cả hai.
+- Thực hiện: tách thật product-detail/cart/cart-ui; routes backend gọi operation có tên, controller/service/validator theo nhóm thao tác, model theo thực thể. Điểm nối cũ được giữ dưới dạng adapter. Chuẩn bị các file con Studio/Photobooth/checkout/tài khoản/QR/Admin, chưa bật tính năng mới.
+- Tài liệu: bản đồ 326 tệp theo 23 nhóm, ghi người phụ trách/trách nhiệm/trạng thái; cập nhật đường dẫn tham chiếu trong cả 48 dòng thành viên/giai đoạn. Không đổi deadline hoặc người viết/mục báo cáo.
+- Kiểm tra local: npm ci phục hồi 162 package; npm run check đạt 366 tệp JavaScript/678 liên kết/326 trách nhiệm/48 dòng/230 mục; 31 test đạt. Npm audit không phát hiện lỗ hổng.
+- Bằng chứng giữ hành vi: markup sáu trang tương đương baseline khi bỏ script/whitespace; thử tám sản phẩm, chọn/gỡ ảnh, lightbox, số lượng, giỏ và khôi phục. CSS/ảnh không đổi.
+- Giới hạn: jsdom kiểm tra DOM/sự kiện, không thay thử giao diện thực/camera/in/SQL/VNPay. Chức năng nghiệp vụ mới vẫn chưa triển khai; bộ khung không tự được coi là sản phẩm đã nghiệm thu hoặc nội dung Word đã viết.
+
+## 07/12/2026 — Đồng bộ hướng dẫn
+
+AI hỗ trợ đồng bộ outline, kế hoạch, trách nhiệm và hướng dẫn Vercel/mssql/Konva.js theo Docs. Không thay mã ứng dụng, dependency, SQL, ảnh hoặc tám tệp bàn giao thành viên. Các kiểm tra nguồn và kế hoạch không chứng minh nghiệp vụ/SQL/Vercel đã được nghiệm thu.
+
+## 07/12/2026 — Đồng bộ phân công CSDL và giao diện
+
+Trưởng nhóm yêu cầu AI đối chiếu Docs và cập nhật trực tiếp main. Huy tiếp nhận cấu trúc CSDL/3.3.6; chủ module tự làm SQL; Yến giữ mssql, file/email, Figma và 3.3.4. Đồng bộ phân công GĐ2–6, trang/hiệu ứng website và đầu ra Word/GitHub. Không sửa code, SQL, dependency, ảnh, kết quả kiểm thử hoặc sản phẩm GĐ1. Đây là cập nhật hướng dẫn, không chứng minh các module đã hoàn thành.
+
+## 07/12/2026 — Làm rõ triển khai và rà soát bàn giao
+
+Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hiện Vercel/SQL Server và cấu hình kết nối thực tế; Yến chuẩn bị mã kết nối/pool, giữ upload/email/Figma và viết 3.3.4. Đồng bộ Admin orders → Quyên, reviews → Kim Anh, Cường tích hợp; bổ sung nơi ERD/từ điển, Word 2.5.5, nguồn bằng chứng, file giao diện dự kiến và trách nhiệm khôi phục DB/file. Không sửa code, SQL, dependency, ảnh, kết quả kiểm thử hoặc sản phẩm GĐ1.
+
+## 07/12/2026 — Đặc tả GĐ1 tài khoản và phân quyền
+
+- AI hỗ trợ hoàn thiện đặc tả dữ liệu tài khoản/địa chỉ, ma trận quyền, luồng tiếp tục sau đăng nhập và bộ ca kiểm thử QA-GD1. Nội dung báo cáo nhóm được bổ sung tại 2.5.1–2.5.3, 2.5.5, 4.2; mục 1.3 được rà và sửa giới hạn Guest/QR. Phần báo cáo chỉ dùng vai trò, không nêu tên thành viên trong nội dung trình bày.
+- Theo luồng nộp được chỉnh ngày 07/12, các tệp tài liệu được đưa trực tiếp lên `main`; PR #13 của nhánh tài liệu cũ không phải bản nộp chính. Các hướng dẫn quy trình và liên kết phụ thuộc trong tệp bàn giao QR/giỏ được trỏ về tài liệu trên `main`. Không sửa mã ứng dụng, schema hay API.
+- Căn cứ: `REQUIREMENTS.md`, `docs/business-workflow.md`, phân công GĐ1 và middleware/routes nền. Q06/Q07 đã chốt cho QR sản phẩm 7; thời hạn phiên, giỏ và dữ liệu ngoài QR còn mở. Q02, Q11, Q14 vẫn cần nhóm chốt phần liên quan; trường dữ liệu là đề xuất đối chiếu SQL, chưa phải schema đã nghiệm thu.
+- Kiểm tra sau khi ghép vào `main`: `npm run check` đạt; lần kiểm tra sau khi sửa liên kết ghi 366 tệp JavaScript, 774 liên kết, 326 tệp có trách nhiệm, 48 dòng thành viên/giai đoạn và 230 mục báo cáo. `npm test` đạt 31/31; `git diff --check` sạch. Ca nghiệp vụ QA-GD1 chưa chạy trên SQL hoặc bản tích hợp. Middleware nền chưa tạo `req.user` từ phiên SQL.
+- Rà tiếp thẻ “Chưa hoàn tất”, phân công GĐ1, liên kết trong báo cáo nhóm và các tệp bàn giao liên quan. AI hỗ trợ tách ba bảng dữ liệu, làm rõ mẫu ghi kết quả/lỗi/phiên bản, bổ sung ca còn thiếu trong bảng truy vết 4.2, sửa link trỏ nhánh đã xóa và bỏ tiểu mục đánh số ngoài đề cương tại 1.3. Người phụ trách chọn phương án phiên máy chủ qua cookie; thời hạn, nơi lưu, thuộc tính cookie, CSRF, chuẩn hóa email và schema vẫn cần nhóm chốt. Đã kiểm tra lại `npm run check` đạt, `npm test` 31/31 và `git diff --check` sạch; chưa chạy ca nghiệp vụ QA-GD1 trên bản tích hợp.
+- Đối chiếu tiếp quy tắc COD: đặc tả thanh toán C5 đang chờ đầu vào phân quyền của phần tài khoản. AI bổ sung quyền Admin xác nhận thu COD/đối soát vào ma trận và báo cáo 2.5.3, nối FR-PAY-01 với QA-GD1-09 ở 4.2 và thêm biến thể thử quyền vào mẫu kiểm thử. Không chốt thay quy trình xác nhận thu, giao lỗi hay xử lý chênh lệch thuộc Q10–Q11; không ghi ca nghiệp vụ đã đạt.
+
+## 08/12/2026 — Payments & Shipping GĐ2 (nhánh `feature/payment-shipping`)
+
+- **Công cụ:**
+  - Claude Desktop, làm việc trực tiếp trên repository local: kiểm tra repository và cấu trúc code; hỗ trợ triển khai Shipping, COD, VNPay và Tracking; chuẩn bị SQL Migration 001–005 và dữ liệu thử; viết và chỉnh sửa unit test; rà soát, sửa các vấn đề kỹ thuật và cập nhật tài liệu bàn giao.
+  - ChatGPT, không thao tác trên repository: phân tích yêu cầu và phạm vi nhiệm vụ; đối chiếu quy ước chung của nhóm; rà soát kết quả, phát hiện rủi ro và phụ thuộc giữa module; xây dựng prompt và nội dung tài liệu bàn giao.
+- **Phạm vi AI hỗ trợ:** Shipping (phí theo vùng và phiên bản biểu phí, ngưỡng miễn phí sau voucher); COD (đăng ký, khoản cần thu, xác nhận thu); VNPay Sandbox (tạo yêu cầu, chữ ký, Return URL, IPN, chống callback trùng); Tracking (shipment, trạng thái, lịch sử, giao thất bại); SQL Migration `backend/database/migrations/001`–`005`; kiểm thử; tài liệu kỹ thuật và bàn giao (phần Vũ Huy trong `docs/api/README.md`, mục "Tiến độ GĐ2" của `payments.md`/`shipping.md`, phần nhánh trong `README.md`).
+- **Kiểm tra:** lần chạy gần nhất `npm test` đạt 102/102, `npm run check` đạt, `git diff --check` không lỗi. 102 test dùng dữ liệu giả lập; đây không phải kết quả kiểm thử trên Azure SQL và không chứng minh tích hợp thành công với CSDL hoặc VNPay thật.
+- **Giới hạn:**
+  - Chưa kết nối Azure SQL `MemoriaLab_Dev`; chưa chạy `npm.cmd run db:check`.
+  - Chưa áp dụng SQL Migration 001–005; chưa xác minh cấu trúc và truy vấn trên SQL Server thật.
+  - Chưa thực hiện giao dịch VNPay Sandbox thật; chưa xác minh IPN công khai qua HTTPS và cấu hình proxy thực tế.
+  - Chưa hoàn tất tích hợp với checkout của Quyên và Admin của Cường.
+  - Phụ thuộc về schema, dữ liệu thử, quyền người dùng và cấu hình môi trường còn chờ thành viên liên quan xác nhận.
+- **Trách nhiệm:** Vũ Huy đọc, rà soát, hiểu và xác nhận toàn bộ nội dung trước khi bàn giao, tự commit, push và tạo PR. Huy duyệt cấu trúc SQL, thứ tự migration và thay đổi dùng chung, gồm hai file test `backend/tests/app.test.js`, `backend/tests/route-contracts.test.js`. Các thành viên liên quan xác nhận hợp đồng tích hợp thuộc module của mình. Kết quả kiểm thử giả lập không được dùng để tuyên bố đã kiểm thử trên môi trường thật.
+
+## 08/12/2026 — Sửa đóng gói tài nguyên Vercel sau lần triển khai đầu
+
+- Vercel tạo Production từ commit 444a0df; `/api/health` trả thành công nhưng `/` trả NOT_FOUND. Build log tạo 161 file, danh sách Resources chỉ có một Function và chưa có static assets. Kiểm thử mô phỏng local trước đó chưa phát hiện lỗi đóng gói này.
+- Sửa riêng vercel.json: dùng static-build để thu public sau build và node builder cho Express; filesystem trước fallback. Giữ nguồn giao diện, API, SQL và phân công. Cố định Node 24.x thay >=24 vì lần triển khai đầu tự chọn Node 26.x.
+- Kiểm tra local: npm ci, npm run build (161 file), npm run check (369 tệp JS, 799 liên kết), npm test 34/34, git diff --check đều đạt.
+- Preview thật từ b82c5bb: https://memoria-bmjad473g-limloop-ueh.vercel.app/; Vercel Ready, Node 24.x, 161 file. Đã mở Trang chủ, Sản phẩm, Chi tiết combo 8, Giỏ, Giới thiệu, Liên hệ; stylesheet/JS hoạt động, ảnh có nguồn không ghi nhận lỗi tải. Health báo server running; Cart yêu cầu đăng nhập; Products báo chưa triển khai; backend/.env, mã backend, package.json và tài liệu không được phục vụ. Đây là kiểm tra triển khai, chưa phải nghiệm thu toàn bộ nghiệp vụ.
+- Chưa nhập mật khẩu SQL vào Vercel; ready báo DB_UNAVAILABLE. Chưa xác nhận kết nối Azure, schema hay nghiệp vụ. Production đang giữ bản main cũ; trưởng nhóm tự merge PR rồi kiểm tra lại URL chính thức.

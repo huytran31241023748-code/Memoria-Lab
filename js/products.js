@@ -13,7 +13,7 @@ window.products = [
 
     photoUploadGroups: [
       {
-        label: "Ảnh cho dải Photostrip (1×3)",
+        label: "Ảnh cho dải Photostrip(1×3)",
         count: 3,
         layout: "strip-3"
       }
@@ -24,11 +24,11 @@ window.products = [
       "images/products/gallery/photostrip-detail.webp",
       "images/products/gallery/photostrip-lifestyle.webp"
     ],
-
-    previewOptions: {
+ previewOptions: {
       "Chất liệu": ["Giấy ảnh bóng", "Giấy mỹ thuật nhám"],
       "Kỷ niệm số": ["Không gắn mã QR", "Gắn mã QR"]
     },
+  
 
     description:
       "Dải ảnh cá nhân hóa 3 khung, phong cách Hàn Quốc; phù hợp lưu giữ khoảnh khắc cùng bạn bè hoặc người thương.",
@@ -38,13 +38,12 @@ window.products = [
       "Kích thước / quy cách": "5 × 15 cm",
       "Bố cục / thành phần": "1 cột × 3 ô ảnh",
       "Chất liệu": "Giấy ảnh bóng hoặc giấy mỹ thuật nhám",
-      "Cá nhân hóa": "Tải ảnh, chọn template, thêm chữ và sticker.",
-      "Kỷ niệm số": "Mã QR tùy chọn"
+      "Cá nhân hóa": "Tải ảnh, chọn template, thêm chữ và sticker."
     },
 
     detailDescription: [
       "Lưu giữ những khoảnh khắc đáng nhớ trong một dải ảnh nhỏ xinh mang phong cách Hàn Quốc. Photostrip 1×3 cho phép bạn chọn ba bức ảnh yêu thích, thêm lời nhắn, sticker và khung trang trí để tạo nên món quà mang dấu ấn riêng.",
-      "Bạn có thể xem trước thiết kế trước khi đặt in và tùy chọn gắn mã QR để kết nối với trang kỷ niệm số."
+      "Bạn có thể xem trước thiết kế trước khi đặt in."
     ]
   },
 
@@ -123,6 +122,7 @@ window.products = [
   },
 
   {
+
     id: 4,
     name: "Khung tranh Desktop Custom",
     price: 159000,
@@ -133,12 +133,14 @@ window.products = [
         label: "Ảnh cho khung để bàn",
         count: 1,
         layout: "single",
-        allowMore: true
+        allowMore: true,
+        maxCount: 4
       }
     ],
 
     image: "images/products/gallery/frame-overview.webp",
     gallery: [
+
       "images/products/gallery/frame-detail.webp",
       "images/products/gallery/frame-lifestyle.webp"
     ],
@@ -222,6 +224,7 @@ window.products = [
   },
 
   {
+
     id: 6,
     name: "Scrapbook để bàn",
     price: 149000,
@@ -232,7 +235,8 @@ window.products = [
         label: "Ảnh cho Scrapbook A5",
         count: 4,
         layout: "grid-2",
-        allowMore: true
+        allowMore: true,
+        maxCount: 8
       }
     ],
 
@@ -243,12 +247,13 @@ window.products = [
     ],
 
     description:
-      "Một trang kỷ niệm khổ A5 kết hợp nhiều ảnh, ghi chú và sticker theo chủ đề của bạn.",
+      "Một trang kỷ niệm khổ A5 kèm đế trưng bày, kết hợp ảnh, ghi chú và sticker theo chủ đề của bạn.",
 
     specs: {
+
       "Loại sản phẩm": "Ấn phẩm scrapbook cá nhân hóa",
       "Kích thước / quy cách": "Khổ A5",
-      "Bố cục / thành phần": "Ấn phẩm phẳng, in một mặt",
+      "Bố cục / thành phần": "Ấn phẩm phẳng, in một mặt, kèm đế trưng bày",
       "Chất liệu": "Giấy mỹ thuật nhám",
       "Cá nhân hóa": "Chọn template; tùy chỉnh ảnh, văn bản và sticker."
     },
