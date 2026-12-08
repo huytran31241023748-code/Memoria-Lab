@@ -35,7 +35,7 @@ Không tự chạy migration trên DB đang có dữ liệu; đọc hướng d�
 
 ### Điểm vào Vercel và build frontend
 
-Từ gốc chạy `npm run build` để tạo `public/`; tiếp tục sửa HTML/CSS/JS/ảnh tại vị trí nguồn đã phân, không sửa hoặc commit thư mục sinh tự động này. `app.js` ở gốc xuất Express cho Vercel, dùng `createApp({ serveFrontend: false })`; API giữ `/api/...`, frontend do CDN phục vụ. `backend/src/server.js` vẫn là điểm chạy local qua `npm start`/`npm run dev`. Root Directory của dự án Vercel là gốc repository, Framework Express và các lệnh trong `vercel.json`.
+Từ gốc chạy `npm run build` để tạo `public/`; tiếp tục sửa HTML/CSS/JS/ảnh tại vị trí nguồn đã phân, không sửa hoặc commit thư mục sinh tự động này. `app.js` ở gốc xuất Express cho Vercel, dùng `createApp({ serveFrontend: false })`; API giữ `/api/...`, frontend do CDN phục vụ. `backend/src/server.js` vẫn là điểm chạy local qua `npm start`/`npm run dev`. Root Directory của dự án Vercel là gốc repository. `vercel.json` khai báo riêng bước build tài nguyên tĩnh (`@vercel/static-build`, đầu ra `public/`) và Function Express (`@vercel/node`, điểm vào `app.js`); tuyến filesystem được xét trước tuyến API dự phòng. Node.js cố định dòng 24.x.
 
 Sau build chạy `npm run check` và `npm test`. Kiểm tra local không xác nhận kết nối Azure từ Vercel; cần cấu hình môi trường/firewall và kiểm tra URL thật trước khi ghi deployment thành công. Các module còn trả 401/501 vẫn giữ đúng trạng thái, không được đổi thành thành công để deploy.
 

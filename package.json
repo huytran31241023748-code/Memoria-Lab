@@ -7,7 +7,7 @@
     "backend"
   ],
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
     "start": "npm --workspace backend start",
