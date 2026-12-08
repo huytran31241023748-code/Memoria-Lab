@@ -311,3 +311,18 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 - Kiểm tra sau khi ghép vào `main`: `npm run check` đạt; lần kiểm tra sau khi sửa liên kết ghi 366 tệp JavaScript, 774 liên kết, 326 tệp có trách nhiệm, 48 dòng thành viên/giai đoạn và 230 mục báo cáo. `npm test` đạt 31/31; `git diff --check` sạch. Ca nghiệp vụ QA-GD1 chưa chạy trên SQL hoặc bản tích hợp. Middleware nền chưa tạo `req.user` từ phiên SQL.
 - Rà tiếp thẻ “Chưa hoàn tất”, phân công GĐ1, liên kết trong báo cáo nhóm và các tệp bàn giao liên quan. AI hỗ trợ tách ba bảng dữ liệu, làm rõ mẫu ghi kết quả/lỗi/phiên bản, bổ sung ca còn thiếu trong bảng truy vết 4.2, sửa link trỏ nhánh đã xóa và bỏ tiểu mục đánh số ngoài đề cương tại 1.3. Người phụ trách chọn phương án phiên máy chủ qua cookie; thời hạn, nơi lưu, thuộc tính cookie, CSRF, chuẩn hóa email và schema vẫn cần nhóm chốt. Đã kiểm tra lại `npm run check` đạt, `npm test` 31/31 và `git diff --check` sạch; chưa chạy ca nghiệp vụ QA-GD1 trên bản tích hợp.
 - Đối chiếu tiếp quy tắc COD: đặc tả thanh toán C5 đang chờ đầu vào phân quyền của phần tài khoản. AI bổ sung quyền Admin xác nhận thu COD/đối soát vào ma trận và báo cáo 2.5.3, nối FR-PAY-01 với QA-GD1-09 ở 4.2 và thêm biến thể thử quyền vào mẫu kiểm thử. Không chốt thay quy trình xác nhận thu, giao lỗi hay xử lý chênh lệch thuộc Q10–Q11; không ghi ca nghiệp vụ đã đạt.
+
+## 08/12/2026 — Payments & Shipping GĐ2 (nhánh `feature/payment-shipping`)
+
+- **Công cụ:**
+  - Claude Desktop, làm việc trực tiếp trên repository local: kiểm tra repository và cấu trúc code; hỗ trợ triển khai Shipping, COD, VNPay và Tracking; chuẩn bị SQL Migration 001–005 và dữ liệu thử; viết và chỉnh sửa unit test; rà soát, sửa các vấn đề kỹ thuật và cập nhật tài liệu bàn giao.
+  - ChatGPT, không thao tác trên repository: phân tích yêu cầu và phạm vi nhiệm vụ; đối chiếu quy ước chung của nhóm; rà soát kết quả, phát hiện rủi ro và phụ thuộc giữa module; xây dựng prompt và nội dung tài liệu bàn giao.
+- **Phạm vi AI hỗ trợ:** Shipping (phí theo vùng và phiên bản biểu phí, ngưỡng miễn phí sau voucher); COD (đăng ký, khoản cần thu, xác nhận thu); VNPay Sandbox (tạo yêu cầu, chữ ký, Return URL, IPN, chống callback trùng); Tracking (shipment, trạng thái, lịch sử, giao thất bại); SQL Migration `backend/database/migrations/001`–`005`; kiểm thử; tài liệu kỹ thuật và bàn giao (phần Vũ Huy trong `docs/api/README.md`, mục "Tiến độ GĐ2" của `payments.md`/`shipping.md`, phần nhánh trong `README.md`).
+- **Kiểm tra:** lần chạy gần nhất `npm test` đạt 102/102, `npm run check` đạt, `git diff --check` không lỗi. 102 test dùng dữ liệu giả lập; đây không phải kết quả kiểm thử trên Azure SQL và không chứng minh tích hợp thành công với CSDL hoặc VNPay thật.
+- **Giới hạn:**
+  - Chưa kết nối Azure SQL `MemoriaLab_Dev`; chưa chạy `npm.cmd run db:check`.
+  - Chưa áp dụng SQL Migration 001–005; chưa xác minh cấu trúc và truy vấn trên SQL Server thật.
+  - Chưa thực hiện giao dịch VNPay Sandbox thật; chưa xác minh IPN công khai qua HTTPS và cấu hình proxy thực tế.
+  - Chưa hoàn tất tích hợp với checkout của Quyên và Admin của Cường.
+  - Phụ thuộc về schema, dữ liệu thử, quyền người dùng và cấu hình môi trường còn chờ thành viên liên quan xác nhận.
+- **Trách nhiệm:** Vũ Huy đọc, rà soát, hiểu và xác nhận toàn bộ nội dung trước khi bàn giao, tự commit, push và tạo PR. Huy duyệt cấu trúc SQL, thứ tự migration và thay đổi dùng chung, gồm hai file test `backend/tests/app.test.js`, `backend/tests/route-contracts.test.js`. Các thành viên liên quan xác nhận hợp đồng tích hợp thuộc module của mình. Kết quả kiểm thử giả lập không được dùng để tuyên bố đã kiểm thử trên môi trường thật.

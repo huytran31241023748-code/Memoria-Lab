@@ -69,3 +69,25 @@ Huy điều phối cấu trúc CSDL và thứ tự script; chủ module tự là
 Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
 
 Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.
+
+## Nhánh `feature/payment-shipping`
+
+Người phụ trách: Vũ Huy. Giai đoạn 2, Payments & Shipping. Đây là phần bàn giao mã và cấu trúc đã chuẩn bị; **chưa tích hợp hoàn chỉnh và chưa chạy trên hệ thống thật**.
+
+- **Mục tiêu:**
+  - Shipping: tính phí giao hàng theo vùng và phiên bản biểu phí, xét điều kiện miễn phí giao hàng.
+  - COD: đăng ký phương thức COD, ghi nhận khoản cần thu (đọc từ `orders.grand_total`) và xác nhận kết quả thu tiền.
+  - VNPay Sandbox: tạo yêu cầu thanh toán, chữ ký, Return URL, IPN và chống callback trùng.
+  - Tracking: shipment, trạng thái vận chuyển, lịch sử giao hàng và lần giao thất bại.
+  - SQL Migration: cấu trúc bảng và dữ liệu thử thuộc phạm vi Payments/Shipping.
+- **File thay đổi:** `backend/src/{controllers,services,validators,models}/payments/` và `.../shipping/`; `backend/database/migrations/001`–`005`; bốn file test `backend/tests/shipping-*.test.js`, `payments-*.test.js` và `backend/tests/helpers/payment-fakes.js`; phần Vũ Huy trong [docs/api/README.md](docs/api/README.md). Hai file test dùng chung của Huy (`backend/tests/app.test.js`, `backend/tests/route-contracts.test.js`) được sửa để route VNPay trả 503 khi chưa cấu hình, chờ Huy duyệt.
+- **Người sử dụng đầu ra:**
+  - Quyên: tích hợp tính phí, shipment và COD vào giao dịch tạo đơn.
+  - Cường: dùng service xác nhận thu COD và cập nhật vận chuyển trong Admin.
+  - Huy: kiểm tra, duyệt cấu trúc SQL và áp dụng migration.
+- **Cách chạy và kiểm tra:** `npm test`, `npm run check`. Lần chạy gần nhất: 102/102 test đạt, kiểm tra cấu trúc đạt; test dùng dữ liệu giả lập, không kết nối CSDL. Script SQL chạy theo thứ tự 001 → 005 bằng tài khoản quản trị (số thứ tự tạm, Huy thống nhất); điều kiện, khả năng chạy lại và truy vấn kiểm tra ghi trong từng file.
+- **Còn thiếu:**
+  - Chưa áp dụng migration, chưa kết nối Azure SQL, chưa có giao dịch VNPay Sandbox thật, chưa tích hợp checkout và Admin.
+  - Script 003–005 dừng cho đến khi có mã tỉnh/thành, ngày hiệu lực biểu phí, đơn thử và tài khoản Admin thử.
+  - Phụ thuộc chi tiết: [docs/api/README.md](docs/api/README.md#còn-chờ-người-phụ-trách).
+- Trước khi merge, chuyển hướng dẫn cần giữ vào tài liệu module và giữ README tổng quan phù hợp với `main`.
