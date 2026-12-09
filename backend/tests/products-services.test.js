@@ -58,6 +58,11 @@ test("catalog service maps SQL rows and preserves filter attributes", async () =
         { image_path: "/main.webp", role: "main", sort_no: 0 },
         { image_path: "/detail.webp", role: "gallery", sort_no: 1 },
       ]),
+      options_json: JSON.stringify([{
+        option_code: "envelope", option_label: "Phong bì",
+        value_code: "KRAFT", value_label: "Thêm phong bì kraft",
+        surcharge: 5000,
+      }]),
     }];
   };
 
@@ -72,6 +77,8 @@ test("catalog service maps SQL rows and preserves filter attributes", async () =
   assert.equal(products[0].image, "/main.webp");
   assert.deepEqual(products[0].gallery, ["/detail.webp"]);
   assert.deepEqual(products[0].filterAttributes.materials, ["Giấy ảnh bóng"]);
+  assert.equal(products[0].options[0].optionLabel, "Phong bì");
+  assert.equal(products[0].options[0].surcharge, 5000);
 });
 
 test("detail service maps options, surcharge and photo components", async () => {
