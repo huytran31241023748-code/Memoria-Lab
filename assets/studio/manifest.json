@@ -159,8 +159,8 @@
       "path": "assets/studio/stickers/stk_heart_pink.svg",
       "studio_id": "heart-pink",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_bow_ribbon",
@@ -169,8 +169,8 @@
       "path": "assets/studio/stickers/stk_bow_ribbon.svg",
       "studio_id": "bow-ribbon",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_crown_gold",
@@ -179,8 +179,8 @@
       "path": "assets/studio/stickers/stk_crown_gold.svg",
       "studio_id": "crown-gold",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_cherry_blossom",
@@ -189,8 +189,8 @@
       "path": "assets/studio/stickers/stk_cherry_blossom.svg",
       "studio_id": "cherry-blossom",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_sparkle_rainbow",
@@ -199,8 +199,8 @@
       "path": "assets/studio/stickers/stk_sparkle_rainbow.svg",
       "studio_id": "sparkle-rainbow",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_sunglasses",
@@ -209,8 +209,8 @@
       "path": "assets/studio/stickers/stk_sunglasses.svg",
       "studio_id": "sunglasses",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_music_note",
@@ -219,8 +219,8 @@
       "path": "assets/studio/stickers/stk_music_note.svg",
       "studio_id": "music-note",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_rainbow",
@@ -229,8 +229,8 @@
       "path": "assets/studio/stickers/stk_rainbow.svg",
       "studio_id": "rainbow",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_butterfly",
@@ -239,8 +239,8 @@
       "path": "assets/studio/stickers/stk_butterfly.svg",
       "studio_id": "butterfly",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_christmas_tree",
@@ -249,8 +249,8 @@
       "path": "assets/studio/stickers/stk_christmas_tree.svg",
       "studio_id": "christmas-tree",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_snowflake",
@@ -259,8 +259,8 @@
       "path": "assets/studio/stickers/stk_snowflake.svg",
       "studio_id": "snowflake",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_gold_bell",
@@ -269,8 +269,8 @@
       "path": "assets/studio/stickers/stk_gold_bell.svg",
       "studio_id": "gold-bell",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_gift_box",
@@ -279,8 +279,8 @@
       "path": "assets/studio/stickers/stk_gift_box.svg",
       "studio_id": "gift-box",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_snowman",
@@ -289,8 +289,8 @@
       "path": "assets/studio/stickers/stk_snowman.svg",
       "studio_id": "snowman",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_candy_cane",
@@ -299,8 +299,8 @@
       "path": "assets/studio/stickers/stk_candy_cane.svg",
       "studio_id": "candy-cane",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_gingerbread",
@@ -309,8 +309,8 @@
       "path": "assets/studio/stickers/stk_gingerbread.svg",
       "studio_id": "gingerbread",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_mitten",
@@ -319,8 +319,8 @@
       "path": "assets/studio/stickers/stk_mitten.svg",
       "studio_id": "mitten",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_ornament",
@@ -329,8 +329,8 @@
       "path": "assets/studio/stickers/stk_ornament.svg",
       "studio_id": "ornament",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_holly",
@@ -339,8 +339,8 @@
       "path": "assets/studio/stickers/stk_holly.svg",
       "studio_id": "holly",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_star_gold",
@@ -349,8 +349,8 @@
       "path": "assets/studio/stickers/stk_star_gold.svg",
       "studio_id": "star-gold",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_moon_stars",
@@ -359,8 +359,8 @@
       "path": "assets/studio/stickers/stk_moon_stars.svg",
       "studio_id": "moon-stars",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_sunflower",
@@ -369,8 +369,8 @@
       "path": "assets/studio/stickers/stk_sunflower.svg",
       "studio_id": "sunflower",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_camera",
@@ -379,8 +379,8 @@
       "path": "assets/studio/stickers/stk_camera.svg",
       "studio_id": "camera",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "stk_confetti",
@@ -389,8 +389,8 @@
       "path": "assets/studio/stickers/stk_confetti.svg",
       "studio_id": "confetti",
       "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
-      "license_source": null,
-      "license_status": "pending_confirmation"
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
     },
     {
       "code": "BG-01",
