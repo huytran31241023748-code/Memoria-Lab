@@ -5,11 +5,11 @@
 - **Công cụ AI sử dụng:** GitHub Copilot (Agent Mode)
 
 ## 1. Mục đích và phạm vi sử dụng AI
-- Hỗ trợ rà soát cấu trúc database hiện có, middleware xác thực (`req.user`) và đặc tả module Studio trong repo.
-- Hỗ trợ sinh mã nguồn SQL migration (`designs-schema.sql`) và dữ liệu mẫu (`designs-seed.sql`) cho bảng `designs`, `design_versions`, `design_combos` (tạo thiết kế mẫu v1 có người sở hữu là tài khoản khách hàng thử `khach.a@example.test`, gắn với sản phẩm 7).
-- Hỗ trợ viết các API backend (`POST /api/designs`, `PUT /api/designs/:id`, `GET /api/designs/:id`) phục vụ lưu trữ, mở lại thiết kế theo phiên bản, xuất ảnh preview/PNG ổn định và viết unit test (`backend/tests/designs-persistence.test.js`).
+- **Xây dựng luồng lưu trữ dữ liệu Studio:** Hỗ trợ thiết kế cấu trúc database (`designs`, `design_versions`, `design_combos`) để lưu trữ trạng thái thiết kế từ giao diện Studio (cấu trúc lớp/layer Konva.js, nền, ảnh, chữ, sticker) gắn với tài khoản sở hữu và lịch sử phiên bản.
+- **Tạo dữ liệu thiết kế mẫu & xuất tệp tĩnh:** Hỗ trợ viết script seed (`designs-seed.sql`) khởi tạo thiết kế mẫu v1 trên Studio cho tài khoản khách hàng thử (`khach.a@example.test`, sản phẩm 7) kèm đường dẫn ảnh xem trước (`preview_url`) và tệp `PNG` (`png_url`) ổn định để bàn giao cho module Giỏ hàng và Đơn hàng.
+- **Hoàn thiện API kết nối Studio:** Hỗ trợ xây dựng các endpoint (`POST /api/designs`, `PUT /api/designs/:id`, `GET /api/designs/:id`) có xác thực quyền sở hữu, cho phép Studio lưu mới, cập nhật phiên bản và nạp lại chính xác nội dung thiết kế đã lưu, kèm unit test (`backend/tests/designs-persistence.test.js`).
 
 ## 2. Kiểm tra và chỉnh sửa thủ công
-- Đối chiếu kiểu dữ liệu khóa chính/khóa ngoại (`INT` cho `user_id`, `product_id`, `combo_group_id`) để đảm bảo đồng bộ với module Tài khoản (Quang), Sản phẩm (Kim Anh) và Giỏ hàng/Đơn hàng (Quyên).
-- Kiểm tra đường dẫn tài nguyên ảnh mẫu tĩnh (`/images/products/product-07.jpg` và `/images/5.png`) để tránh lỗi 404 khi tích hợp giỏ hàng và đơn hàng.
-- Chạy kiểm thử thực tế qua `node --test backend/tests/designs-persistence.test.js` (7/7 test đạt), `npm test` (111/111 đạt) và `npm run build` trước khi tạo Pull Request.
+- Đối chiếu cấu trúc dữ liệu của Studio với các module liên quan: đảm bảo kiểu khóa ngoại (`INT`) khớp với bảng Tài khoản (Quang), Sản phẩm (Kim Anh) và Giỏ hàng/Đơn hàng (Quyên).
+- Kiểm tra tính sẵn sàng của tài nguyên mẫu tĩnh (`/images/products/product-07.jpg` và `/images/5.png`) dùng làm ảnh xem trước và tệp PNG đầu ra của Studio.
+- Chạy kiểm thử tự động toàn bộ luồng lưu/mở thiết kế Studio (`7/7` test đạt), kiểm tra tích hợp toàn dự án (`111/111` test đạt) và build giao diện thành công trước khi tạo Pull Request.
