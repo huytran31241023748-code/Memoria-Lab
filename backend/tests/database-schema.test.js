@@ -64,3 +64,10 @@ test('SQL verifier: kiểm tra kiểu/NULL/IDENTITY, khóa ngoại và CHECK đ�
   for (const marker of ['c.max_length', 'c.precision', 'c.scale', 'c.is_nullable', 'c.is_identity', 'sys.foreign_keys', 'sys.check_constraints', 'is_not_trusted', 'is_disabled']) assert.ok(verify.includes(marker), marker);
   assert.doesNotMatch(verify, /\b(?:CREATE|ALTER|DROP|TRUNCATE)\s+(?:TABLE|DATABASE)\b/i);
 });
+
+ test('SQL baseline: đơn có updated_at theo bảng dữ liệu nhóm', () => {
+  const orders = /CREATE TABLE dbo\.orders \(([\s\S]*?)\n\);/.exec(schema);
+  assert.ok(orders);
+  assert.match(orders[1], /updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME\(\)/);
+  assert.ok(verify.includes("(N'orders',N'updated_at',N'datetime2',-2,-2,7,0,0)"));
+});
