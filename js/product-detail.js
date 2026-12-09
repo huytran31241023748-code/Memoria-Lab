@@ -1,63 +1,65 @@
-/* Memoria Lab – Trang chi tiết động. */
+/* Memoria Lab – Chi tiết sản phẩm lấy từ API backend. */
 (() => {
   "use strict";
-  const params = new URLSearchParams(window.location.search);
-  const rawId = params.get("id");
-  const valid =
-    typeof rawId === "string" &&
-    /^\d+$/.test(rawId.trim()) &&
-    Number.isSafeInteger(Number(rawId.trim())) &&
-    Number(rawId.trim()) > 0;
-  const id = valid ? String(Number(rawId.trim())) : null;
-  const products = Array.isArray(window.products) ? window.products : [];
-  const product =
-    id === null ? null : products.find((item) => String(item.id) === id);
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) =>
-    Array.from(root.querySelectorAll(selector));
-  const money = new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
-    maximumFractionDigits: 0,
-  });
-  const labels = {
-    photostrip: "Dải ảnh",
-    cards: "Thiệp & Postcard",
-    frames: "Khung tranh & Scrapbook",
-    combo: "Combo",
-  };
-  const notice = $("#product-detail-notice");
-  const breadcrumbCurrent = $('.breadcrumb [aria-current="page"]');
-
-  const detail = window.MemoriaProductDetail;
-  if (!product) {
-    detail.showMissingProduct(
-      { notice, breadcrumbCurrent },
-      rawId === null
-        ? "Thiếu mã sản phẩm trong đường dẫn."
-        : "Mã sản phẩm không hợp lệ hoặc không tồn tại.",
-    );
-    return;
-  }
-  const context = {
-    $,
-    $$,
-    products,
-    product,
-    money,
-    labels,
-    breadcrumbCurrent,
-    price: money.format(Number(product.price)),
-  };
-  detail.renderContent(context);
-  detail.renderOptions(context);
-  detail.buildPhotoUploader(context);
-  detail.renderGallery(context);
-  detail.renderRelated(context);
-  detail.initPurchaseControls(context);
-  $$(
-    "section.product-detail, section.product-tabs, section.related-products",
-  ).forEach((section) => {
-    section.hidden = false;
+  document.addEventListener("DOMContentLoaded", async () => {
+    const params = new URLSearchParams(window.location.search);
+    const rawId = params.get("id");
+    const valid = typeof rawId === "string" &&
+      /^\d+$/.test(rawId.trim()) &&
+      Number.isSafeInteger(Number(rawId.trim())) &&
+      Number(rawId.trim()) > 0;
+    const id = valid ? Number(rawId.trim()) : null;
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const money = new Intl.NumberFormat("vi-VN", {
+      style: "currency", currency: "VND", maximumFractionDigits: 0
+    });
+    const labels = {
+      photostrip: "Dải ảnh", cards: "Thiệp & Postcard",
+      frames: "Khung tranh & Scrapbook", combo: "Combo"
+    };
+    const notice = $("#product-detail-notice");
+    const breadcrumbCurrent = $('.breadcrumb [aria-current="page"]');
+    const detail = window.MemoriaProductDetail;
+    if (!valid) {
+      detail.showMissingProduct(
+        { notice, breadcrumbCurrent },
+        rawId === null ? "Thiếu mã sản phẩm trong đường dẫn." : "Mã sản phẩm không hợp lệ."
+      );
+      return;
+    }
+    const api = window.MemoriaProductApi;
+    try {
+      if (!api) throw new Error("Không thể khởi tạo kết nối sản phẩm.");
+      const [product, catalog] = await Promise.all([
+        api.detail(id),
+        api.list({ sort: "name_asc" })
+      ]);
+      const products = Array.isArray(catalog) ? catalog : [];
+      const existingIndex = products.findIndex(item => String(item.id) === String(product.id));
+      if (existingIndex >= 0) products[existingIndex] = product;
+      else products.unshift(product);
+      window.products.splice(0, window.products.length, ...products);
+      const context = {
+        $, $$, products, product, money, labels, breadcrumbCurrent,
+        price: money.format(Number(product.price))
+      };
+      detail.renderContent(context);
+      detail.renderOptions(context);
+      detail.buildPhotoUploader(context);
+      detail.renderGallery(context);
+      detail.renderRelated(context);
+      detail.initPurchaseControls(context);
+      $$("section.product-detail, section.product-tabs, section.related-products")
+        .forEach(section => { section.hidden = false; });
+    } catch (error) {
+      detail.showMissingProduct(
+        { notice, breadcrumbCurrent },
+        error.status === 404
+          ? "Không tìm thấy sản phẩm này."
+          : "Không thể tải chi tiết sản phẩm. Vui lòng tải lại trang."
+      );
+      console.error("Memoria product detail API:", error);
+    }
   });
 })();
