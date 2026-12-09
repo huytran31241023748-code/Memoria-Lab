@@ -64,15 +64,17 @@ async function findOwnedMemory({ userId, memoryId }, transaction) {
   return result.recordset[0] || null;
 }
 
-// Các dòng giỏ của khách, kèm tên/giá hiện hành và ảnh chính của sản phẩm.
-async function findOwnedCart({ userId }, transaction) {
+// Các dòng giỏ của khách, kèm tên/giá/thông số hiện hành và ảnh chính của sản phẩm.
+// lock = true (lúc tạo đơn): khóa các dòng giỏ tới hết transaction để hai lần bấm đặt hàng không cùng dùng một giỏ.
+async function findOwnedCart({ userId, lock = false }, transaction) {
   const request = await db.createRequest(transaction);
   request.input("userId", sql.Int, userId);
+  const hint = lock ? "WITH (UPDLOCK, HOLDLOCK)" : "";
   const result = await request.query(`
     SELECT c.cart_item_id, c.product_id, p.name AS product_name, p.base_price, p.is_active AS product_active,
-           c.options_json, c.quantity, c.design_id, c.version_id, c.combo_group_id, c.preview_file_id,
+           p.specs_json, c.options_json, c.quantity, c.design_id, c.version_id, c.combo_group_id, c.preview_file_id,
            c.memory_id, c.personal_note, c.created_at, c.updated_at, img.image_path
-    FROM cart_items c
+    FROM cart_items c ${hint}
     JOIN products p ON p.product_id = c.product_id
     OUTER APPLY (
       SELECT TOP (1) i.image_path FROM product_images i

@@ -1,6 +1,79 @@
-const { notImplemented } = require("../../utils/app-error");
-// Quyên: truy vấn tham số hóa, dùng cấu trúc SQL Yến bàn; không nhận req/res.
-async function insertOrderItems(data, transaction) {
-  throw notImplemented("truy vấn orders/order-item");
+const db = require("../payments/db-session.model");
+// Quyên: truy vấn tham số hóa trên order_items / order_item_components. Không nhận req/res.
+// Dòng đơn lưu bản chụp (tên, thông số, lựa chọn, giá) tại lúc đặt, không đọc lại từ bảng sản phẩm.
+
+const sql = db.sql;
+
+async function insertOrderItem(data, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("orderId", sql.Int, data.orderId);
+  request.input("productId", sql.Int, data.productId);
+  request.input("productName", sql.NVarChar(200), data.productNameSnapshot);
+  request.input("specSnapshot", sql.NVarChar(sql.MAX), data.specSnapshot);
+  request.input("optionsSnapshot", sql.NVarChar(sql.MAX), data.optionsSnapshot);
+  request.input("unitPrice", sql.Decimal(19, 0), data.unitPrice);
+  request.input("surcharge", sql.Decimal(19, 0), data.surchargePerUnit);
+  request.input("quantity", sql.Int, data.quantity);
+  request.input("lineTotal", sql.Decimal(19, 0), data.lineTotal);
+  request.input("designId", sql.Int, data.designId);
+  request.input("versionId", sql.Int, data.versionId);
+  request.input("comboGroupId", sql.Int, data.comboGroupId);
+  request.input("memoryId", sql.Int, data.memoryId);
+  request.input("personalNote", sql.NVarChar(1000), data.personalNote);
+  request.input("designStatus", sql.VarChar(24), data.designStatus);
+  const result = await request.query(`
+    INSERT INTO order_items (order_id, product_id, product_name_snapshot, spec_snapshot, options_snapshot, unit_price,
+      surcharge_per_unit, quantity, line_total, design_id, version_id, combo_group_id, memory_id, personal_note, design_status)
+    OUTPUT INSERTED.order_item_id
+    VALUES (@orderId, @productId, @productName, @specSnapshot, @optionsSnapshot, @unitPrice,
+      @surcharge, @quantity, @lineTotal, @designId, @versionId, @comboGroupId, @memoryId, @personalNote, @designStatus)`);
+  return result.recordset[0];
 }
-module.exports = { insertOrderItems };
+
+async function insertOrderItemComponent(data, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("orderItemId", sql.Int, data.orderItemId);
+  request.input("componentNo", sql.TinyInt, data.componentNo);
+  request.input("designId", sql.Int, data.designId);
+  request.input("versionId", sql.Int, data.versionId);
+  request.input("designStatus", sql.VarChar(24), data.designStatus);
+  await request.query(`
+    INSERT INTO order_item_components (order_item_id, component_no, design_id, version_id, design_status)
+    VALUES (@orderItemId, @componentNo, @designId, @versionId, @designStatus)`);
+}
+
+async function findItemsOfOrder({ orderId }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("orderId", sql.Int, orderId);
+  const result = await request.query(`
+    SELECT i.order_item_id, i.product_id, i.product_name_snapshot, i.spec_snapshot, i.options_snapshot, i.unit_price,
+           i.surcharge_per_unit, i.quantity, i.line_total, i.design_id, i.version_id, i.combo_group_id, i.memory_id,
+           i.personal_note, i.design_status, i.admin_feedback, v.preview_file_id
+    FROM order_items i
+    LEFT JOIN design_versions v ON v.design_id = i.design_id AND v.version_id = i.version_id
+    WHERE i.order_id = @orderId
+    ORDER BY i.order_item_id`);
+  return result.recordset;
+}
+
+async function findComponentsOfOrder({ orderId }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("orderId", sql.Int, orderId);
+  const result = await request.query(`
+    SELECT k.order_item_id, k.component_no, k.design_id, k.version_id, k.design_status, k.admin_feedback, v.preview_file_id
+    FROM order_item_components k
+    JOIN order_items i ON i.order_item_id = k.order_item_id
+    JOIN design_versions v ON v.design_id = k.design_id AND v.version_id = k.version_id
+    WHERE i.order_id = @orderId
+    ORDER BY k.order_item_id, k.component_no`);
+  return result.recordset;
+}
+
+// Giữ tên hàm của khung cũ: ghi nhiều dòng đơn liên tiếp trong cùng transaction.
+async function insertOrderItems({ items }, transaction) {
+  const saved = [];
+  for (const item of items) saved.push(await insertOrderItem(item, transaction));
+  return saved;
+}
+
+module.exports = { insertOrderItem, insertOrderItemComponent, insertOrderItems, findItemsOfOrder, findComponentsOfOrder };

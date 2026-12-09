@@ -115,7 +115,17 @@ async function deleteOwnedCartItem(data, transaction) {
   return affected[affected.length - 1] || 0;
 }
 
+// Xóa các dòng giỏ vừa đặt hàng (kèm thành phần combo) trong transaction tạo đơn.
+async function deleteCartLines({ userId, cartItemIds }, transaction) {
+  let removed = 0;
+  for (const cartItemId of cartItemIds) {
+    removed += await deleteOwnedCartItem({ userId, cartItemId }, transaction);
+  }
+  return removed;
+}
+
 module.exports = {
+  deleteCartLines,
   findSameCartLine,
   findComponentsOfLine,
   insertCartItem,
