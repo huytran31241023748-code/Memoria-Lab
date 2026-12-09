@@ -14,8 +14,12 @@ test("tất cả endpoint giữ chốt quyền/trạng thái chưa triển khai 
         const target = route.path.replace(/:[a-zA-Z]+/g, "1");
         const res = await fetch(base + target, { method: route.method });
         // Callback VNPay đã triển khai: khi chưa có cấu hình VNPay thì trả 503 thay vì 501.
-        const unauthenticatedStatus = target.startsWith("/api/payments/vnpay/") ? 503 : 501;
-        assert.equal(
+const isProductRoute =
+  target === "/api/products" || /^\/api\/products\/\d+$/.test(target);
+
+const unauthenticatedStatus =
+  isProductRoute || target.startsWith("/api/payments/vnpay/") ? 503 : 501;
+    assert.equal(
           res.status,
           route.authenticationRequired ? 401 : unauthenticatedStatus,
           `${route.method} ${target}`,

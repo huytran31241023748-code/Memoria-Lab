@@ -120,22 +120,27 @@
 
     let surchargeTotal = 0;
 
-    Object.values(customization.options).forEach((selectedValue) => {
-      const config = configuredOptions.find(
-        (option) => option && option.label === selectedValue,
-      );
+    Object.entries(customization.options).forEach(
+      ([optionLabel, selectedValue]) => {
+        const config = configuredOptions.find(
+          (option) =>
+            option &&
+            option.optionLabel === optionLabel &&
+            option.label === selectedValue,
+        );
 
-      if (!config) return;
+        if (!config) return;
 
-      const surcharge = Number(config.surcharge ?? 0);
+        const surcharge = Number(config.surcharge ?? 0);
 
-      if (!Number.isSafeInteger(surcharge) || surcharge < 0) {
-        surchargeTotal = NaN;
-        return;
-      }
+        if (!Number.isSafeInteger(surcharge) || surcharge < 0) {
+          surchargeTotal = NaN;
+          return;
+        }
 
-      surchargeTotal += surcharge;
-    });
+        surchargeTotal += surcharge;
+      },
+    );
 
     const unitPrice = basePrice + surchargeTotal;
 

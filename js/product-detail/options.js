@@ -5,9 +5,12 @@
 
   const api = (window.MemoriaProductDetail ||= {});
 
-  function findOptionConfig(product, selectedValue) {
+  function findOptionConfig(product, optionLabel, selectedValue) {
     return (Array.isArray(product.options) ? product.options : []).find(
-      (option) => option && option.label === selectedValue,
+      (option) =>
+        option &&
+        option.optionLabel === optionLabel &&
+        option.label === selectedValue,
     );
   }
 
@@ -48,7 +51,7 @@
 
         choices.forEach((choice) => {
           const option = new Option(choice, choice);
-          const config = findOptionConfig(product, choice);
+          const config = findOptionConfig(product, label, choice);
           const surcharge = Number(config?.surcharge);
 
           if (Number.isSafeInteger(surcharge) && surcharge > 0) {
@@ -88,7 +91,7 @@
       const surcharge = Array.from(
         choiceGrid.querySelectorAll("select"),
       ).reduce((total, select) => {
-        const config = findOptionConfig(product, select.value);
+        const config = findOptionConfig(product, select.dataset.optionLabel, select.value);
         const amount = Number(config?.surcharge);
 
         if (!Number.isSafeInteger(amount) || amount < 0) {

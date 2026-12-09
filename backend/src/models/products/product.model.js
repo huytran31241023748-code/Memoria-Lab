@@ -1,9 +1,133 @@
-const { notImplemented } = require("../../utils/app-error");
-// Kim Anh: truy vấn tham số hóa, dùng cấu trúc SQL Yến bàn; không nhận req/res.
-async function findProducts(data, transaction) {
-  throw notImplemented("truy vấn products/product");
+const db = require("../payments/db-session.model");
+
+// Kim Anh: truy vấn tham số hóa, dùng cấu trúc SQL Yến bàn.
+// Không nhận req/res; chỉ trả dữ liệu từ database.
+
+async function findProducts(filters = {}, transaction) {
+  const request = await db.createRequest(transaction);
+
+  request.input("search", db.sql.NVarChar(200), filters.search ?? null);
+  request.input("category", db.sql.VarChar(32), filters.category ?? null);
+  request.input("material", db.sql.NVarChar(100), filters.material ?? null);
+  request.input("physicalSize", db.sql.NVarChar(50), filters.physicalSize ?? null);
+  request.input("theme", db.sql.NVarChar(100), filters.theme ?? null);
+  request.input("minPrice", db.sql.Decimal(19, 0), filters.minPrice ?? null);
+  request.input("maxPrice", db.sql.Decimal(19, 0), filters.maxPrice ?? null);
+  request.input("sort", db.sql.VarChar(20), filters.sort ?? "name_asc");
+
+  const result = await request.query(`
+    SELECT
+      p.product_id,
+      p.category_code,
+      p.name,
+      p.base_price,
+      p.description,
+      p.specs_json,
+      p.detail_description_json,
+      (
+        SELECT
+          i.image_path,
+          i.role,
+          i.sort_no
+        FROM dbo.product_images i
+        WHERE i.product_id = p.product_id
+        ORDER BY
+          CASE WHEN i.role = 'main' THEN 0 ELSE 1 END,
+          i.sort_no
+        FOR JSON PATH
+      ) AS images_json
+    FROM dbo.products p
+    WHERE p.is_active = 1
+      AND (@category IS NULL OR p.category_code = @category)
+      AND (@minPrice IS NULL OR p.base_price >= @minPrice)
+      AND (@maxPrice IS NULL OR p.base_price <= @maxPrice)
+      AND (
+        @search IS NULL
+        OR p.name LIKE N'%' + @search + N'%'
+        OR p.description LIKE N'%' + @search + N'%'
+        OR p.specs_json LIKE N'%' + @search + N'%'
+        OR p.detail_description_json LIKE N'%' + @search + N'%'
+      )
+      AND (
+        @material IS NULL
+        OR EXISTS (
+          SELECT 1
+          FROM OPENJSON(JSON_QUERY(p.specs_json, '$.filterAttributes.materials')) a
+          WHERE a.[value] = @material
+        )
+      )
+      AND (
+        @physicalSize IS NULL
+        OR EXISTS (
+          SELECT 1
+          FROM OPENJSON(JSON_QUERY(p.specs_json, '$.filterAttributes.sizes')) a
+          WHERE a.[value] = @physicalSize
+        )
+      )
+      AND (
+        @theme IS NULL
+        OR EXISTS (
+          SELECT 1
+          FROM OPENJSON(JSON_QUERY(p.specs_json, '$.filterAttributes.styles')) a
+          WHERE a.[value] = @theme
+        )
+      )
+    ORDER BY
+      CASE WHEN @sort = 'price_asc' THEN p.base_price END ASC,
+      CASE WHEN @sort = 'price_desc' THEN p.base_price END DESC,
+      CASE WHEN @sort = 'name_desc' THEN p.name END DESC,
+      CASE WHEN @sort = 'name_asc' THEN p.name END ASC,
+      p.product_id ASC;
+  `);
+
+  return result.recordset;
 }
-async function findProductById(data, transaction) {
-  throw notImplemented("truy vấn products/product");
+
+async function findProductById({ productId }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("productId", db.sql.Int, productId);
+
+  const result = await request.query(`
+    SELECT
+      p.product_id,
+      p.category_code,
+      p.name,
+      p.base_price,
+      p.description,
+      p.specs_json,
+      p.detail_description_json,
+      (
+        SELECT
+          i.image_path,
+          i.role,
+          i.sort_no
+        FROM dbo.product_images i
+        WHERE i.product_id = p.product_id
+        ORDER BY
+          CASE WHEN i.role = 'main' THEN 0 ELSE 1 END,
+          i.sort_no
+        FOR JSON PATH
+      ) AS images_json,
+      (
+        SELECT
+          c.component_no,
+          c.name,
+          c.physical_size,
+          c.layout,
+          c.min_photos,
+          c.max_photos,
+          c.has_qr
+        FROM dbo.product_components c
+        WHERE c.product_id = p.product_id
+        ORDER BY c.component_no
+        FOR JSON PATH
+      ) AS components_json
+    FROM dbo.products p
+    WHERE p.product_id = @productId
+      AND p.is_active = 1;
+  `);
+
+  return result.recordset[0] || null;
 }
+
 module.exports = { findProducts, findProductById };
