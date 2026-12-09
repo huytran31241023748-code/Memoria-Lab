@@ -85,3 +85,30 @@ Bản đồ đầy đủ 46 bảng/cột nằm ở [schema-baseline.md](../../..
 5. SQL dùng cho phần tích hợp ngày 05 phải có trước từ ngày 04; thay đổi bàn cuối 05 dùng từ 06. Module ngày 06 dùng cấu trúc ổn định ngày 05; thay đổi cuối 06 dùng từ 07. Bộ SQL ngày 08 phục vụ triển khai 09; patch SQL 11 phục vụ ứng viên 12 và nghiệm thu 13.
 
 Các ngày là kế hoạch gốc; phần còn thiếu ghi trạng thái/hạn bù thống nhất trước khi bên nhận tích hợp, không ghi hồi tố. Yến và chủ module cung cấp nội dung/bằng chứng để Huy tiếp tục Word 3.3.6; không yêu cầu viết lại phần đã hoàn thành. Quyên bàn cách nhận transaction/rollback ngày 04 cho Cường; voucher tham gia transaction đó, không tự commit đơn. Yến không phải viết lại transaction nghiệp vụ thay Quyên.
+## Trạng thái database chung — 09/12/2026
+
+**Người thực hiện:** Trần Lâm Huy.
+**Máy chủ:** memorialab-dev-huy-jp.database.windows.net
+**Database:** MemoriaLab_Dev.
+
+### Đã thực hiện
+
+- Thử bộ SQL trên database local MemoriaLab_SchemaTest trước khi áp dụng Azure.
+- Trên Azure: chạy create-tables.sql → cập nhật upload 006-uploads-files-schema.sql → seed.sql → verify-schema.sql.
+- Kết quả: đối chiếu 46 bảng thành công; migration upload và seed chạy lại không báo lỗi.
+- Dữ liệu nền: 8 sản phẩm, 2 voucher MEMORIA10/MEMORIA20K, 34 tỉnh/thành và 3 biểu phí trạng thái draft.
+- Bản tạo bảng/seed/kiểm tra lấy từ bộ chung trên main; migration upload dùng bản sửa trong PR25. Chưa ghi nhận mã commit chính xác của các tệp đã chạy.
+
+### Thành viên tiếp tục
+
+- Dùng cấu hình Azure đã được cấp trong backend/.env; chạy npm.cmd run db:check trước khi kiểm thử module.
+- Không chạy lại bộ tạo bảng hoặc các script vận chuyển 001–004: cấu trúc và dữ liệu tương ứng đã có trong bộ chung.
+- Quang chuẩn bị tài khoản thử theo hướng dẫn seed xác thực; công bố mã tài khoản thực tế trên Azure cho người sử dụng.
+- Chủ module kiểm thử đọc/ghi, quyền truy cập và tình huống lỗi; ghi kết quả tại docs/kiem-thu/ket-qua.csv.
+- Thay đổi cấu trúc tiếp theo phải có migration riêng để Huy kiểm tra và áp dụng.
+
+### Chưa nghiệm thu
+
+- Chưa nạp tài khoản thử; chưa chạy 005-cod-shipment-test-data.sql vì cần Admin và các đơn COD hợp lệ.
+- Biểu phí đang draft, chưa được coi là biểu phí đã duyệt.
+- Kết quả SQL không xác nhận auth, checkout, thanh toán, upload/R2, email, QR hoặc kết nối Vercel–Azure đã hoạt động.
