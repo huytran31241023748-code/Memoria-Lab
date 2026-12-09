@@ -1,7 +1,7 @@
 const database = require("../../config/database");
 const designModel = require("../../models/designs/design.model");
 const versionModel = require("../../models/designs/version.model");
-const storage = require("./assets-storage.service");
+const fileModel = require("../../models/uploads/file.model");
 const validator = require("../../validators/designs/persistence.validator");
 const { AppError } = require("../../utils/app-error");
 
@@ -17,12 +17,15 @@ function responseDesign(design, version) {
     design_id: design.design_id,
     user_id: design.user_id,
     product_id: design.product_id,
-    template_id: design.template_id,
+    combo_group_id: design.combo_group_id ?? null,
+    created_at: design.created_at,
     version_id: version.version_id,
-    version_number: version.version_no,
-    canvas_json: version.canvas_json,
-    preview_url: version.preview_url,
-    png_url: version.png_url,
+    version_no: version.version_no,
+    template_id: version.template_id,
+    physical_size: version.physical_size,
+    canvas_config_json: version.canvas_config_json,
+    preview_file_id: version.preview_file_id ?? null,
+    print_file_id: version.print_file_id ?? null,
     owner: {
       user_id: design.user_id,
       display_name: design.owner_name,
@@ -34,15 +37,27 @@ function createPersistenceService({
   db = database,
   designs = designModel,
   versions = versionModel,
-  assets = storage,
+  files = fileModel,
 } = {}) {
+  async function validateFileReferences(input, userId, transaction) {
+    for (const [fileId, purpose] of [
+      [input.previewFileId, "preview"],
+      [input.printFileId, "print"],
+    ]) {
+      if (fileId === null) continue;
+      const file = await files.findOwnedFile({ fileId, userId, purpose }, transaction);
+      if (!file) {
+        throw new AppError(404, "DESIGN_FILE_NOT_FOUND", "Không tìm thấy file thiết kế hợp lệ.");
+      }
+    }
+  }
+
   async function createDesign(command) {
     const userId = requireUserId(command.user);
     const input = validator.createDesign(command);
     const pool = await db.getPool();
     const transaction = new db.sql.Transaction(pool);
     let started = false;
-    let staged;
 
     try {
       await transaction.begin();
@@ -50,32 +65,59 @@ function createPersistenceService({
       if (!(await designs.productExists({ productId: input.productId }, transaction))) {
         throw new AppError(404, "PRODUCT_NOT_FOUND", "Không tìm thấy sản phẩm.");
       }
+
+      const template = await designs.findTemplateForProduct({
+        templateId: input.templateId,
+        templateCode: input.templateCode,
+        productId: input.productId,
+      }, transaction);
+      if (!template) {
+        throw new AppError(404, "TEMPLATE_NOT_FOUND", "Mẫu không tồn tại hoặc không áp dụng cho sản phẩm.");
+      }
+      await validateFileReferences(input, userId, transaction);
+
+      let comboGroupId = input.comboGroupId;
+      if (input.productId === 8) {
+        if (comboGroupId === null) {
+          const combo = await designs.insertComboGroup({ userId }, transaction);
+          comboGroupId = combo.combo_group_id;
+        } else if (!(await designs.ownsComboGroup({ comboGroupId, userId }, transaction))) {
+          throw new AppError(404, "COMBO_GROUP_NOT_FOUND", "Không tìm thấy nhóm combo.");
+        }
+      }
+
       const design = await designs.insertDesign({
         userId,
         productId: input.productId,
-        templateId: input.templateId,
+        comboGroupId,
       }, transaction);
-      const versionNumber = 1;
-      staged = await assets.stageAssets({
-        designId: design.design_id,
-        versionNumber,
-        preview: input.preview,
-        png: input.png,
-      });
+      const versionNo = 1;
       const version = await versions.insertVersion({
         designId: design.design_id,
-        versionNumber,
-        canvasJson: input.canvasJson,
-        previewUrl: staged.preview_url,
-        pngUrl: staged.png_url,
+        versionNo,
+        templateId: template.template_id,
+        physicalSize: template.physical_size,
+        canvasConfigJson: input.canvasConfigJson,
+        previewFileId: input.previewFileId,
+        printFileId: input.printFileId,
       }, transaction);
-      await staged.publish();
+
       await transaction.commit();
-      return responseDesign(
-        { ...design, user_id: userId, product_id: input.productId, template_id: input.templateId },
-        { ...version, version_no: versionNumber, canvas_json: input.canvasJson,
-          preview_url: staged.preview_url, png_url: staged.png_url },
-      );
+      return responseDesign({
+        ...design,
+        user_id: userId,
+        product_id: input.productId,
+        combo_group_id: comboGroupId,
+        owner_name: command.user.display_name ?? null,
+      }, {
+        ...version,
+        version_no: versionNo,
+        template_id: template.template_id,
+        physical_size: template.physical_size,
+        canvas_config_json: input.canvasConfigJson,
+        preview_file_id: input.previewFileId,
+        print_file_id: input.printFileId,
+      });
     } catch (error) {
       if (started) {
         try {
@@ -84,7 +126,6 @@ function createPersistenceService({
           console.error("DESIGN_TRANSACTION_ROLLBACK_FAILED");
         }
       }
-      if (staged) await staged.discard();
       throw error;
     }
   }
@@ -95,7 +136,6 @@ function createPersistenceService({
     const pool = await db.getPool();
     const transaction = new db.sql.Transaction(pool);
     let started = false;
-    let staged;
 
     try {
       await transaction.begin();
@@ -106,35 +146,57 @@ function createPersistenceService({
       }, transaction);
       if (!design) throw new AppError(404, "DESIGN_NOT_FOUND", "Không tìm thấy thiết kế.");
 
+      const baseVersion = await versions.findVersionByPair({
+        designId: input.designId,
+        versionId: input.versionId,
+      }, transaction);
+      if (!baseVersion) {
+        throw new AppError(404, "DESIGN_VERSION_NOT_FOUND", "Phiên bản không thuộc thiết kế này.");
+      }
+
       const latest = await versions.findLatestVersion({ designId: input.designId }, transaction);
       if (!latest) {
         throw new AppError(409, "DESIGN_VERSION_MISSING", "Thiết kế chưa có phiên bản hợp lệ.");
       }
+      if (latest.version_id !== input.versionId) {
+        throw new AppError(409, "DESIGN_VERSION_CONFLICT", "Thiết kế đã có phiên bản mới hơn.");
+      }
       if (latest.version_no >= 2147483647) {
         throw new AppError(409, "DESIGN_VERSION_LIMIT", "Không thể tạo thêm phiên bản thiết kế.");
       }
-      const versionNumber = latest.version_no + 1;
-      staged = await assets.stageAssets({
-        designId: input.designId,
-        versionNumber,
-        preview: input.preview,
-        png: input.png,
-      });
+
+      const canvasConfigJson = validator.validateCanvasConfig(input.canvasConfigJson, design.product_id);
+      const template = await designs.findTemplateForProduct({
+        templateId: input.templateId,
+        templateCode: input.templateCode,
+        productId: design.product_id,
+      }, transaction);
+      if (!template) {
+        throw new AppError(404, "TEMPLATE_NOT_FOUND", "Mẫu không tồn tại hoặc không áp dụng cho sản phẩm.");
+      }
+      await validateFileReferences(input, userId, transaction);
+
+      const versionNo = latest.version_no + 1;
       const version = await versions.insertVersion({
         designId: input.designId,
-        versionNumber,
-        canvasJson: input.canvasJson,
-        previewUrl: staged.preview_url,
-        pngUrl: staged.png_url,
+        versionNo,
+        templateId: template.template_id,
+        physicalSize: template.physical_size,
+        canvasConfigJson,
+        previewFileId: input.previewFileId,
+        printFileId: input.printFileId,
       }, transaction);
-      await designs.updateDesignTimestamp({ designId: input.designId }, transaction);
-      await staged.publish();
+
       await transaction.commit();
-      return responseDesign(
-        design,
-        { ...version, version_no: versionNumber, canvas_json: input.canvasJson,
-          preview_url: staged.preview_url, png_url: staged.png_url },
-      );
+      return responseDesign(design, {
+        ...version,
+        version_no: versionNo,
+        template_id: template.template_id,
+        physical_size: template.physical_size,
+        canvas_config_json: canvasConfigJson,
+        preview_file_id: input.previewFileId,
+        print_file_id: input.printFileId,
+      });
     } catch (error) {
       if (started) {
         try {
@@ -143,42 +205,29 @@ function createPersistenceService({
           console.error("DESIGN_TRANSACTION_ROLLBACK_FAILED");
         }
       }
-      if (staged) await staged.discard();
       throw error;
     }
   }
 
   async function getDesign(command) {
     const userId = requireUserId(command.user);
-    const { designId } = validator.getDesign(command);
-    const design = await designs.getOwnedDesign({ designId, userId });
+    const { designId, versionId } = validator.getDesign(command);
+    const design = await designs.getOwnedDesign({ designId, userId, versionId });
     if (!design) throw new AppError(404, "DESIGN_NOT_FOUND", "Không tìm thấy thiết kế.");
     if (!design.version_id || design.version_no === null) {
-      throw new AppError(409, "DESIGN_VERSION_MISSING", "Thiết kế chưa có phiên bản hợp lệ.");
+      throw new AppError(404, "DESIGN_VERSION_NOT_FOUND", "Không tìm thấy phiên bản của thiết kế.");
     }
-    return responseDesign(design, {
-      version_id: design.version_id,
-      version_no: design.version_no,
-      canvas_json: design.canvas_json,
-      preview_url: design.preview_url,
-      png_url: design.png_url,
-    });
+    return responseDesign(design, design);
   }
 
   async function getDesignAsset(command) {
-    const userId = requireUserId(command.user);
-    const input = validator.getDesignAsset(command);
-    const version = await versions.findOwnedVersionAsset({
-      designId: input.designId,
-      userId,
-      versionNumber: input.versionNumber,
-    });
-    if (!version) throw new AppError(404, "DESIGN_ASSET_NOT_FOUND", "Không tìm thấy ảnh thiết kế.");
-    const column = input.kind === "preview" ? "preview_url" : "png_url";
-    if (version[column] !== assets.urlFor(input.designId, input.versionNumber, input.kind)) {
-      throw new AppError(404, "DESIGN_ASSET_NOT_FOUND", "Không tìm thấy ảnh thiết kế.");
-    }
-    return assets.readAsset(input);
+    requireUserId(command.user);
+    validator.getDesignAsset(command);
+    throw new AppError(
+      501,
+      "DESIGN_FILE_INTEGRATION_PENDING",
+      "Đọc file thiết kế đang chờ tích hợp kho Files.",
+    );
   }
 
   return { createDesign, getDesign, updateDesign, getDesignAsset };

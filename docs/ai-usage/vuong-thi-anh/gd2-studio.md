@@ -5,11 +5,10 @@
 - **Công cụ AI sử dụng:** GitHub Copilot (Agent Mode)
 
 ## 1. Mục đích và phạm vi sử dụng AI
-- **Xây dựng luồng lưu trữ dữ liệu Studio:** Hỗ trợ thiết kế cấu trúc database (`designs`, `design_versions`, `design_combos`) để lưu trữ trạng thái thiết kế từ giao diện Studio (cấu trúc lớp/layer Konva.js, nền, ảnh, chữ, sticker) gắn với tài khoản sở hữu và lịch sử phiên bản.
-- **Tạo dữ liệu thiết kế mẫu & xuất tệp tĩnh:** Hỗ trợ viết script seed (`designs-seed.sql`) khởi tạo thiết kế mẫu v1 trên Studio cho tài khoản khách hàng thử (`khach.a@example.test`, sản phẩm 7) kèm đường dẫn ảnh xem trước (`preview_url`) và tệp `PNG` (`png_url`) ổn định để bàn giao cho module Giỏ hàng và Đơn hàng.
-- **Hoàn thiện API kết nối Studio:** Hỗ trợ xây dựng các endpoint (`POST /api/designs`, `PUT /api/designs/:id`, `GET /api/designs/:id`) có xác thực quyền sở hữu, cho phép Studio lưu mới, cập nhật phiên bản và nạp lại chính xác nội dung thiết kế đã lưu, kèm unit test (`backend/tests/designs-persistence.test.js`).
+- **Đồng bộ cấu trúc lưu trữ Studio theo từ điển dữ liệu:** Hỗ trợ rà soát và chuẩn hóa migration, seed và API persistence (`/api/designs`) sang đúng schema chuẩn (`combo_groups`, `designs`, `design_versions`, `design_id`, `version_id`, `version_no`, `canvas_config_json`, `preview_file_id`, `print_file_id`) gắn với người sở hữu và lịch sử phiên bản.
+- **Chuẩn hóa cấu trúc JSON canvas & giới hạn tích hợp:** Hỗ trợ đối chiếu schema `canvas_config_json` (`source_images`, `image_transforms`, `text_layers`, `sticker_layers`, `background`, `locked_zones`, `qr_zone`), xử lý ràng buộc `template_id` (`NOT NULL`) và trạng thái tích hợp với module `files` (trả `501 NOT_IMPLEMENTED` khi gắn `file_id` khác `NULL` trước khi `files` hỗ trợ kiểm tra quyền sở hữu).
+- **Kiểm thử & cập nhật danh mục API:** Hỗ trợ viết unit test (`backend/tests/designs-persistence.test.js`) và cập nhật trường đầu vào, đầu ra, mã lỗi của `/api/designs` trong `docs/api/README.md`.
 
 ## 2. Kiểm tra và chỉnh sửa thủ công
-- Đối chiếu cấu trúc dữ liệu của Studio với các module liên quan: đảm bảo kiểu khóa ngoại (`INT`) khớp với bảng Tài khoản (Quang), Sản phẩm (Kim Anh) và Giỏ hàng/Đơn hàng (Quyên).
-- Kiểm tra tính sẵn sàng của tài nguyên mẫu tĩnh (`/images/products/product-07.jpg` và `/images/5.png`) dùng làm ảnh xem trước và tệp PNG đầu ra của Studio.
-- Chạy kiểm thử tự động toàn bộ luồng lưu/mở thiết kế Studio (`7/7` test đạt), kiểm tra tích hợp toàn dự án (`111/111` test đạt) và build giao diện thành công trước khi tạo Pull Request.
+- Loại bỏ các bảng/cột lệch quy ước cũ (`design_combos`, `canvas_json`, `preview_url`, `png_url`) và đảm bảo không tạo fixture giả vượt ranh giới module `templates` / `files`.
+- Chạy kiểm thử thực tế trước khi đẩy PR: `node --test backend/tests/designs-persistence.test.js` (PASS 7/7), `npm test` (PASS 193/193), `npm run build` (PASS) và `git diff --check` (PASS).

@@ -178,7 +178,7 @@
       },
       {
         "method": "GET",
-        "path": "/api/designs/:designId/assets/:versionNumber/:kind",
+        "path": "/api/designs/:designId/assets/:versionId/:kind",
         "authenticationRequired": true,
         "operation": "getDesignAsset",
         "implementationFile": "backend/src/services/designs/persistence.service.js"

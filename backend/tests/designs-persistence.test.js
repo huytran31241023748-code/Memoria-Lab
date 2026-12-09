@@ -1,146 +1,229 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs/promises");
-const os = require("node:os");
+const fs = require("node:fs");
 const path = require("node:path");
 const { once } = require("node:events");
 const { createApp } = require("../src/app");
-const { AppError } = require("../src/utils/app-error");
 const validator = require("../src/validators/designs/persistence.validator");
 const { createPersistenceService } = require("../src/services/designs/persistence.service");
-const { createDesignAssetStorage } = require("../src/services/designs/assets-storage.service");
 
-const canvas = {
-  attrs: { width: 600, height: 900 },
-  className: "Stage",
-  children: [],
+const canvasConfig = {
+  source_images: [1, 2, 3].map((slot_index) => ({
+    slot_index,
+    file_id: null,
+    filter: "none",
+  })),
+  image_transforms: [1, 2, 3].map((slot_index) => ({
+    slot_index,
+    x: 20,
+    y: 30 * slot_index,
+    width: 300,
+    height: 180,
+    crop: { x: 0, y: 0, width: 1, height: 1 },
+    rotation: 0,
+    z_index: slot_index,
+  })),
+  text_layers: [
+    {
+      content: "Kỷ niệm",
+      zone: "caption",
+      font_family: "Be Vietnam Pro",
+      font_size: 20,
+      color: "#392F32",
+      x: 20,
+      y: 600,
+      rotation: 0,
+      z_index: 4,
+    },
+  ],
+  sticker_layers: [],
+  background: { type: "color", value: "#F7EEE8" },
+  locked_zones: [
+    { id: "qr", x: 80, y: 780, width: 240, height: 240, locked: true },
+  ],
+  qr_zone: { enabled: true, x: 80, y: 780, width: 240, height: 240, locked: true },
 };
-const png = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-  "base64",
-);
-const pngBase64 = png.toString("base64");
 
 function fakeDependencies(overrides = {}) {
   const state = {
     committed: 0,
     rolledBack: 0,
-    discarded: 0,
-    published: 0,
     insertedVersions: [],
-    design: { design_id: 17, user_id: 2, product_id: 7, template_id: "TPL-QR-01", owner_name: "Customer A" },
-    latest: { version_id: 42, version_no: 4, canvas_json: JSON.stringify(canvas), preview_url: null, png_url: null },
-    ownedDesign: null,
+    fileChecks: [],
+    design: {
+      design_id: 17,
+      user_id: 2,
+      product_id: 7,
+      combo_group_id: null,
+      created_at: new Date("2026-01-01T00:00:00Z"),
+      owner_name: "Customer A",
+    },
+    latest: {
+      version_id: 42,
+      version_no: 4,
+      template_id: 11,
+      physical_size: "5x15",
+      canvas_config_json: JSON.stringify(canvasConfig),
+      preview_file_id: null,
+      print_file_id: null,
+    },
   };
   class Transaction {
     async begin() {}
     async commit() { state.committed += 1; }
     async rollback() { state.rolledBack += 1; }
   }
-  const db = {
-    getPool: async () => ({}),
-    sql: { Transaction },
-  };
+  const db = { getPool: async () => ({}), sql: { Transaction } };
   const designs = {
     productExists: async () => true,
-    insertDesign: async () => ({ design_id: state.design.design_id }),
+    findTemplateForProduct: async ({ templateId, templateCode }) => (
+      templateId === 11 || templateCode === "TPL-QR-01"
+        ? { template_id: 11, physical_size: "5x15" }
+        : null
+    ),
+    insertComboGroup: async () => ({ combo_group_id: 30 }),
+    ownsComboGroup: async () => true,
+    insertDesign: async () => ({
+      design_id: state.design.design_id,
+      created_at: state.design.created_at,
+    }),
     findOwnedDesignForUpdate: async ({ designId, userId }) => (
       userId === state.design.user_id && designId === state.design.design_id
         ? state.design
         : null
     ),
-    updateDesignTimestamp: async () => {},
-    getOwnedDesign: async ({ userId }) => userId === state.design.user_id ? state.ownedDesign : null,
+    getOwnedDesign: async ({ designId, userId, versionId }) => (
+      designId === state.design.design_id
+      && userId === state.design.user_id
+      && (versionId === null || versionId === state.latest.version_id)
+        ? { ...state.design, ...state.latest }
+        : null
+    ),
   };
   const versions = {
     insertVersion: async (version) => {
       state.insertedVersions.push(version);
-      return { version_id: 100 + version.versionNumber };
+      return { version_id: 100 + version.versionNo, created_at: new Date() };
     },
     findLatestVersion: async () => state.latest,
-    findOwnedVersionAsset: async ({ userId }) => userId === state.design.user_id
-      ? { version_no: 1, preview_url: "/api/designs/17/assets/1/preview", png_url: null }
-      : null,
+    findVersionByPair: async ({ designId, versionId }) => (
+      designId === state.design.design_id && versionId === state.latest.version_id
+        ? { version_id: versionId, version_no: state.latest.version_no }
+        : null
+    ),
   };
-  const assets = {
-    urlFor: (designId, versionNumber, kind) => `/api/designs/${designId}/assets/${versionNumber}/${kind}`,
-    stageAssets: async ({ designId, versionNumber, preview, png: print }) => ({
-      preview_url: preview ? `/api/designs/${designId}/assets/${versionNumber}/preview` : null,
-      png_url: print ? `/api/designs/${designId}/assets/${versionNumber}/png` : null,
-      publish: async () => { state.published += 1; },
-      discard: async () => { state.discarded += 1; },
-    }),
-    readAsset: async () => png,
+  const files = {
+    findOwnedFile: async ({ fileId, userId, purpose }) => {
+      state.fileChecks.push({ fileId, userId, purpose });
+      return userId === state.design.user_id && (
+        (fileId === 21 && purpose === "preview")
+        || (fileId === 22 && purpose === "print")
+      ) ? { file_id: fileId } : null;
+    },
   };
   const service = createPersistenceService({
     db,
     designs: { ...designs, ...overrides.designs },
     versions: { ...versions, ...overrides.versions },
-    assets: { ...assets, ...overrides.assets },
+    files: { ...files, ...overrides.files },
   });
   return { service, state };
 }
 
-test("design validator accepts Konva Stage and rejects invalid canvas or immutable owner fields", () => {
+test("design validator accepts canonical canvas config and rejects legacy or invalid fields", () => {
   const parsed = validator.createDesign({
-    body: {
-      product_id: 7,
-      template_id: "TPL-QR-01",
-      canvas_json: canvas,
-      preview_base64: `data:image/png;base64,${pngBase64}`,
-    },
+    body: { product_id: 7, template_id: 11, canvas_config_json: canvasConfig },
   });
-  assert.equal(JSON.parse(parsed.canvasJson).className, "Stage");
-  assert.deepEqual(parsed.preview, png);
+  assert.equal(JSON.parse(parsed.canvasConfigJson).source_images.length, 3);
+  assert.equal(parsed.templateId, 11);
+  assert.equal(parsed.previewFileId, null);
+  assert.equal(parsed.printFileId, null);
+
   assert.throws(
-    () => validator.createDesign({ body: { product_id: 7, template_id: "TPL-QR-01", canvas_json: "{}" } }),
-    (error) => error.status === 400,
-  );
-  assert.throws(
-    () => validator.updateDesign({
-      params: { designId: "17" },
-      body: { canvas_json: canvas, user_id: 999 },
+    () => validator.createDesign({
+      body: { product_id: 7, template_id: 11, canvas_json: canvasConfig },
     }),
     (error) => error.status === 400,
   );
   assert.throws(
     () => validator.createDesign({
-      body: { product_id: 7, template_id: "TPL-QR-01", canvas_json: canvas, png_base64: "bm90LXBuZw==" },
+      body: {
+        product_id: 7,
+        template_id: 11,
+        canvas_config_json: { ...canvasConfig, qr_zone: { ...canvasConfig.qr_zone, locked: false } },
+      },
+    }),
+    (error) => error.status === 400,
+  );
+  assert.throws(
+    () => validator.createDesign({
+      body: {
+        product_id: 1,
+        template_id: 11,
+        canvas_config_json: canvasConfig,
+      },
+    }),
+    (error) => error.status === 400,
+  );
+  assert.throws(
+    () => validator.updateDesign({
+      params: { designId: "17" },
+      body: { version_id: 42, product_id: 999 },
     }),
     (error) => error.status === 400,
   );
 });
 
-test("create design uses authenticated owner and stores version one transactionally", async () => {
+test("SQL seed canvas JSON satisfies the product 7 Studio schema", () => {
+  const seedPath = path.join(__dirname, "../database/migrations/designs-seed.sql");
+  const seedSql = fs.readFileSync(seedPath, "utf8");
+  const match = seedSql.match(/DECLARE @canvas_config_json NVARCHAR\(MAX\) =\s*N'([\s\S]*?)';/);
+  assert.ok(match, "seed must declare its JSON fixture");
+  const config = JSON.parse(match[1]);
+  assert.doesNotThrow(() => validator.validateCanvasConfig(config, 7));
+});
+
+test("create writes canonical design and v1 with nullable file references in one transaction", async () => {
   const { service, state } = fakeDependencies();
   const result = await service.createDesign({
-    user: { id: 2, role: "customer" },
-    body: {
-      product_id: 7,
-      template_id: "TPL-QR-01",
-      canvas_json: canvas,
-      preview_base64: pngBase64,
-      png_base64: pngBase64,
-    },
+    user: { id: 2, role: "customer", display_name: "Customer A" },
+    body: { product_id: 7, template_code: "TPL-QR-01", canvas_config_json: canvasConfig },
   });
   assert.equal(result.design_id, 17);
   assert.equal(result.user_id, 2);
-  assert.equal(result.version_number, 1);
-  assert.equal(result.preview_url, "/api/designs/17/assets/1/preview");
-  assert.equal(state.insertedVersions[0].versionNumber, 1);
+  assert.equal(result.combo_group_id, null);
+  assert.equal(result.version_no, 1);
+  assert.equal(result.template_id, 11);
+  assert.equal(result.preview_file_id, null);
+  assert.equal(result.print_file_id, null);
+  assert.deepEqual(JSON.parse(result.canvas_config_json), canvasConfig);
+  assert.equal(state.insertedVersions[0].versionNo, 1);
+  assert.equal(state.insertedVersions[0].templateId, 11);
   assert.equal(state.committed, 1);
-  assert.equal(state.published, 1);
 });
 
-test("update increments latest version and refuses another customer's design", async () => {
+test("update checks design/version pair, ownership and creates the next canonical version", async () => {
   const { service, state } = fakeDependencies();
   const result = await service.updateDesign({
     user: { id: 2 },
     params: { designId: "17" },
-    body: { canvas_json: canvas, preview_base64: pngBase64, png_base64: pngBase64 },
+    body: {
+      version_id: 42,
+      template_id: 11,
+      canvas_config_json: canvasConfig,
+      preview_file_id: 21,
+      print_file_id: 22,
+    },
   });
-  assert.equal(result.version_number, 5);
-  assert.equal(state.insertedVersions[0].versionNumber, 5);
+  assert.equal(result.version_no, 5);
+  assert.equal(result.version_id, 105);
+  assert.equal(state.insertedVersions[0].versionNo, 5);
+  assert.equal(state.insertedVersions[0].previewFileId, 21);
+  assert.equal(state.insertedVersions[0].printFileId, 22);
+  assert.deepEqual(state.fileChecks, [
+    { fileId: 21, userId: 2, purpose: "preview" },
+    { fileId: 22, userId: 2, purpose: "print" },
+  ]);
   assert.equal(state.committed, 1);
 
   const other = fakeDependencies();
@@ -148,81 +231,69 @@ test("update increments latest version and refuses another customer's design", a
     other.service.updateDesign({
       user: { id: 3 },
       params: { designId: "17" },
-      body: { canvas_json: canvas },
+      body: { version_id: 42, template_id: 11, canvas_config_json: canvasConfig },
     }),
     (error) => error.status === 404,
   );
   assert.equal(other.state.insertedVersions.length, 0);
   assert.equal(other.state.rolledBack, 1);
+
+  const wrongPair = fakeDependencies();
+  await assert.rejects(
+    wrongPair.service.updateDesign({
+      user: { id: 2 },
+      params: { designId: "17" },
+      body: { version_id: 43, template_id: 11, canvas_config_json: canvasConfig },
+    }),
+    (error) => error.status === 404,
+  );
+  assert.equal(wrongPair.state.insertedVersions.length, 0);
 });
 
-test("get returns latest owned design and hides other owner's record", async () => {
+test("update rejects file references that are not owned for the matching purpose", async () => {
   const { service, state } = fakeDependencies({
-    designs: {
-      getOwnedDesign: async ({ userId }) => userId === 2 ? {
-        ...stateDesign(),
-        version_id: 42,
-        version_no: 4,
-        canvas_json: JSON.stringify(canvas),
-        preview_url: "/images/products/product-07.jpg",
-        png_url: "/images/5.png",
-      } : null,
-    },
+    files: { findOwnedFile: async () => null },
   });
+  await assert.rejects(
+    service.updateDesign({
+      user: { id: 2 },
+      params: { designId: "17" },
+      body: {
+        version_id: 42,
+        template_id: 11,
+        canvas_config_json: canvasConfig,
+        preview_file_id: 21,
+      },
+    }),
+    (error) => error.status === 404 && error.code === "DESIGN_FILE_NOT_FOUND",
+  );
+  assert.equal(state.insertedVersions.length, 0);
+  assert.equal(state.rolledBack, 1);
+});
+
+test("get returns canonical latest version only for its owner", async () => {
+  const { service } = fakeDependencies();
   const result = await service.getDesign({ user: { id: 2 }, params: { designId: "17" } });
-  assert.equal(result.version_number, 4);
+  assert.equal(result.version_no, 4);
+  assert.equal(result.template_id, 11);
+  assert.equal(result.preview_file_id, null);
   assert.deepEqual(result.owner, { user_id: 2, display_name: "Customer A" });
-  assert.equal(result.png_url, "/images/5.png");
+  assert.deepEqual(JSON.parse(result.canvas_config_json), canvasConfig);
   await assert.rejects(
     service.getDesign({ user: { id: 3 }, params: { designId: "17" } }),
     (error) => error.status === 404,
   );
-});
-
-function stateDesign() {
-  return {
-    design_id: 17,
-    user_id: 2,
-    product_id: 7,
-    template_id: "TPL-QR-01",
-    owner_name: "Customer A",
-  };
-}
-
-test("private asset storage saves stable URLs and refuses ephemeral Vercel fallback", async (t) => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "memoria-design-storage-"));
-  t.after(async () => fs.rm(root, { recursive: true, force: true }));
-  const storage = createDesignAssetStorage({ rootDirectory: root, isVercel: () => false });
-  const staged = await storage.stageAssets({
-    designId: 17,
-    versionNumber: 1,
-    preview: png,
-    png,
-  });
-  assert.equal(staged.preview_url, "/api/designs/17/assets/1/preview");
-  await staged.publish();
-  assert.deepEqual(
-    await storage.readAsset({ designId: 17, versionNumber: 1, kind: "png" }),
-    png,
-  );
-  await staged.discard();
-
-  const vercelStorage = createDesignAssetStorage({ rootDirectory: root, isVercel: () => true });
   await assert.rejects(
-    vercelStorage.stageAssets({ designId: 17, versionNumber: 2, preview: png, png: null }),
-    (error) => error instanceof AppError && error.status === 503,
+    service.getDesign({
+      user: { id: 2 },
+      params: { designId: "17" },
+      query: { version_id: "41" },
+    }),
+    (error) => error.status === 404,
   );
 });
 
-test("seed image URLs resolve to existing public source assets", async () => {
-  const root = path.resolve(__dirname, "../..");
-  const preview = await fs.readFile(path.join(root, "images/products/product-07.jpg"));
-  const print = await fs.readFile(path.join(root, "images/5.png"));
-  assert.deepEqual(preview.subarray(0, 3), Buffer.from([0xff, 0xd8, 0xff]));
-  assert.deepEqual(print.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
-});
-
-test("design and private asset routes require Quang's server session", async () => {
+test("design routes require Quang's server session", async () => {
   const server = createApp({ serveFrontend: false }).listen(0, "127.0.0.1");
   await once(server, "listening");
   try {
@@ -231,7 +302,7 @@ test("design and private asset routes require Quang's server session", async () 
       ["/api/designs", "POST"],
       ["/api/designs/17", "GET"],
       ["/api/designs/17", "PUT"],
-      ["/api/designs/17/assets/1/png", "GET"],
+      ["/api/designs/17/assets/42/print", "GET"],
     ]) {
       const response = await fetch(base + url, { method });
       assert.equal(response.status, 401, `${method} ${url}`);

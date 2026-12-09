@@ -90,16 +90,16 @@ Các ngày là kế hoạch gốc; phần còn thiếu ghi trạng thái/hạn b
 
 Các script được đặt tên chưa đánh số để Huy thống nhất thứ tự migration toàn nhóm:
 
-1. Chạy bộ schema auth đã duyệt, gồm `dbo.users.user_id INT`, rồi chạy script schema sản phẩm tạo `dbo.products.product_id INT`.
-2. Chạy [designs-schema.sql](designs-schema.sql), tạo `dbo.design_combos`, `dbo.designs` và `dbo.design_versions` với FK tới users/products. Script dừng nếu thiếu bảng phụ thuộc hoặc khóa không phải `INT`; không tạo bảng cha giả.
-3. Chạy seed tài khoản Quang qua wrapper của Quang nếu Customer A chưa có. Sau khi xác nhận sản phẩm 7 tồn tại, chạy [designs-seed.sql](designs-seed.sql). Seed tìm `khach.a@example.test`, không gán cứng `user_id`; product 7 vắng thì ghi SKIPPED và không thêm thiết kế. Lệnh trả `design_id`, `version_id`, `user_id`, `product_id`, `version_number` cùng URL để bên nhận ghi lại.
-4. Chạy lại seed không ghi đè thiết kế/phiên bản đã có. Không ép ID fixture và không dùng ID SQL Server local thay ID trên Azure. Ảnh seed là asset công khai sẵn có tại `/images/products/product-07.jpg` và `/images/5.png`; cả hai file nguồn nằm trong `images/` và được `npm run build` đưa vào `public/`.
+1. Chạy các schema đã duyệt cho Users và Products, cùng các bảng Files/Templates và `template_products` mà Studio tham chiếu.
+2. Chạy [designs-schema.sql](designs-schema.sql). Script chỉ tạo hoặc kiểm tra `combo_groups`, `designs`, `design_versions` với ID INT, JSON `NVARCHAR(MAX)`/`ISJSON`, và FK tới các module phụ thuộc; không tạo hay sửa bảng thuộc module khác.
+3. Sau khi tài khoản `khach.a@example.test`, sản phẩm 7 và template `TPL-QR-01` đang active được cấp bởi các module sở hữu, chạy [designs-seed.sql](designs-seed.sql). Seed không gán cứng ID và không ghi đè phiên bản đã có; thiếu customer thì lỗi, thiếu product/template thì báo `SKIPPED` và không thêm fixture.
+4. Ghi lại `design_id`, `version_id`, `user_id`, `product_id`, `template_id` thực tế từ kết quả truy vấn; ID ở DB riêng không mặc định trùng Azure. File ID preview/print được để `NULL` trong draft vì Studio không tạo dữ liệu thuộc module Files.
 
-`combo_group_id` là `INT`. `design_combos` chỉ nhóm các thiết kế SP8; mỗi thiết kế thành phần có `component_no` 1 hoặc 2 và FK ghép đảm bảo đúng chủ sở hữu/sản phẩm. Dịch vụ tạo đủ hai thành phần combo chưa thuộc ba endpoint persistence đang bàn giao. `canvas_json` lưu JSON Konva `Stage` trong `NVARCHAR(MAX)`; phiên bản dùng `version_no` trong SQL và API trả `version_number`. Ảnh URL sinh từ API lưu riêng theo từng phiên bản và chỉ phục vụ qua route đã xác thực.
+`combo_group_id` là INT và thiết kế đơn để NULL. `design_versions` dùng `version_id`, `version_no`, `template_id` INT, `physical_size`, `canvas_config_json`, `preview_file_id`, `print_file_id`; `template_id` bắt buộc theo baseline còn hai file ID được NULL khi lưu nháp. JSON tuân theo các key Studio trong [hợp đồng API](../../../docs/api/README.md). Preview/PNG tham chiếu qua `files.file_id`; URL không được lưu trực tiếp trên phiên bản.
 
-**Giới hạn xác minh:** nhánh hiện tại có schema/seed auth và chứng cứ Customer A local (`user_id=1` trên `MemoriaLab_AuthTest`), nhưng chưa có script hoặc bảng `dbo.products` trong repository. Vì vậy không áp dụng migration/seed thiết kế vào DB auth local hay Azure, không tạo bảng Products giả và không công bố ID thiết kế/phiên bản trước khi chạy thành công trên DB có Products thật. Huy cần thống nhất số migration và xác nhận bộ Products trước khi áp dụng.
+**Giới hạn xác minh:** baseline [create-tables.sql](../create-tables.sql) có bảng `dbo.products`, nhưng lượt này chưa chạy migration/seed trên SQL Server hoặc Azure. Không công bố ID thiết kế/phiên bản thực tế trước khi seed thành công trên DB có customer, sản phẩm và template hợp lệ.
 
-Ảnh do khách tải lên không được ghi vào `public/`: local adapter mặc định lưu tại `backend/storage/designs/` với quyền hệ điều hành hạn chế và URL `/api/designs/:designId/assets/:versionNumber/:kind` kiểm tra phiên/ownership. `backend/storage/` bị Git loại trừ. Vercel không có kho bền vững đã cấu hình; endpoint lưu ảnh trả 503 trên Vercel cho tới khi Yến bàn giao adapter storage bền vững và Huy cấu hình. Không coi ổ đĩa Function hoặc public CDN là kho lưu ảnh khách/file in.
+API Studio hiện chỉ lưu `preview_file_id`/`print_file_id` đã có trong Files hoặc `NULL`; không ghi file, không tạo hàng Files và chưa cung cấp URL tải ảnh. Route đọc file trả 501 đến khi module Files bàn giao adapter và kiểm tra quyền truy cập.
 
 ## Bộ SQL và dữ liệu thử auth GĐ2
 

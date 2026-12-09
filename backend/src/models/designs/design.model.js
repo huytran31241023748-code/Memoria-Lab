@@ -26,15 +26,56 @@ async function productExists({ productId }, transaction) {
   return result.recordset.length > 0;
 }
 
-async function insertDesign({ userId, productId, templateId }, transaction) {
+async function findTemplateForProduct({ templateId, templateCode, productId }, transaction) {
+  const result = await queryDesign((request) => {
+    request.input("template_id", database.sql.Int, templateId);
+    request.input("template_code", database.sql.VarChar(64), templateCode);
+    request.input("product_id", database.sql.Int, productId);
+  }, `
+    SELECT TOP (1) t.template_id, t.physical_size
+    FROM dbo.templates AS t
+    JOIN dbo.template_products AS tp ON tp.template_id = t.template_id
+    WHERE ((@template_id IS NOT NULL AND t.template_id = @template_id)
+        OR (@template_code IS NOT NULL AND t.template_code = @template_code))
+      AND tp.product_id = @product_id
+      AND t.is_active = 1
+    ORDER BY t.template_version DESC, t.template_id DESC;
+  `, transaction);
+  return result.recordset[0] || null;
+}
+
+async function insertComboGroup({ userId }, transaction) {
+  const result = await queryDesign((request) => {
+    request.input("user_id", database.sql.Int, userId);
+  }, `
+    INSERT INTO dbo.combo_groups (user_id)
+    OUTPUT INSERTED.combo_group_id
+    VALUES (@user_id);
+  `, transaction);
+  return result.recordset[0];
+}
+
+async function ownsComboGroup({ comboGroupId, userId }, transaction) {
+  const result = await queryDesign((request) => {
+    request.input("combo_group_id", database.sql.Int, comboGroupId);
+    request.input("user_id", database.sql.Int, userId);
+  }, `
+    SELECT TOP (1) combo_group_id
+    FROM dbo.combo_groups WITH (UPDLOCK, HOLDLOCK)
+    WHERE combo_group_id = @combo_group_id AND user_id = @user_id;
+  `, transaction);
+  return result.recordset.length > 0;
+}
+
+async function insertDesign({ userId, productId, comboGroupId }, transaction) {
   const result = await queryDesign((request) => {
     request.input("user_id", database.sql.Int, userId);
     request.input("product_id", database.sql.Int, productId);
-    request.input("template_id", database.sql.VarChar(50), templateId);
+    request.input("combo_group_id", database.sql.Int, comboGroupId);
   }, `
-    INSERT INTO dbo.designs (user_id, product_id, template_id)
-    OUTPUT INSERTED.design_id
-    VALUES (@user_id, @product_id, @template_id);
+    INSERT INTO dbo.designs (user_id, product_id, combo_group_id)
+    OUTPUT INSERTED.design_id, INSERTED.created_at
+    VALUES (@user_id, @product_id, @combo_group_id);
   `, transaction);
   return result.recordset[0];
 }
@@ -44,8 +85,8 @@ async function findOwnedDesignForUpdate({ designId, userId }, transaction) {
     request.input("design_id", database.sql.Int, designId);
     request.input("user_id", database.sql.Int, userId);
   }, `
-    SELECT d.design_id, d.user_id, d.product_id, d.template_id,
-      d.combo_group_id, u.display_name AS owner_name
+    SELECT d.design_id, d.user_id, d.product_id, d.combo_group_id,
+      d.created_at, u.display_name AS owner_name
     FROM dbo.designs AS d WITH (UPDLOCK, HOLDLOCK)
     JOIN dbo.users AS u ON u.user_id = d.user_id
     WHERE d.design_id = @design_id AND d.user_id = @user_id;
@@ -53,31 +94,25 @@ async function findOwnedDesignForUpdate({ designId, userId }, transaction) {
   return result.recordset[0] || null;
 }
 
-async function updateDesignTimestamp({ designId }, transaction) {
-  await queryDesign((request) => {
-    request.input("design_id", database.sql.Int, designId);
-  }, `
-    UPDATE dbo.designs
-    SET updated_at = SYSUTCDATETIME()
-    WHERE design_id = @design_id;
-  `, transaction);
-}
-
-async function getOwnedDesign({ designId, userId }) {
+async function getOwnedDesign({ designId, userId, versionId = null }) {
   const result = await queryDesign((request) => {
     request.input("design_id", database.sql.Int, designId);
     request.input("user_id", database.sql.Int, userId);
+    request.input("version_id", database.sql.Int, versionId);
   }, `
     SELECT
-      d.design_id, d.user_id, d.product_id, d.template_id,
+      d.design_id, d.user_id, d.product_id, d.combo_group_id, d.created_at,
       u.display_name AS owner_name,
-      v.version_id, v.version_no, v.canvas_json, v.preview_url, v.png_url
+      v.version_id, v.version_no, v.template_id, v.physical_size,
+      v.canvas_config_json, v.preview_file_id, v.print_file_id
     FROM dbo.designs AS d
     JOIN dbo.users AS u ON u.user_id = d.user_id
     OUTER APPLY (
-      SELECT TOP (1) version_id, version_no, canvas_json, preview_url, png_url
+      SELECT TOP (1) version_id, version_no, template_id, physical_size,
+        canvas_config_json, preview_file_id, print_file_id
       FROM dbo.design_versions
       WHERE design_id = d.design_id
+        AND (@version_id IS NULL OR version_id = @version_id)
       ORDER BY version_no DESC
     ) AS v
     WHERE d.design_id = @design_id AND d.user_id = @user_id;
@@ -87,8 +122,10 @@ async function getOwnedDesign({ designId, userId }) {
 
 module.exports = {
   productExists,
+  findTemplateForProduct,
+  insertComboGroup,
+  ownsComboGroup,
   insertDesign,
   findOwnedDesignForUpdate,
-  updateDesignTimestamp,
   getOwnedDesign,
 };

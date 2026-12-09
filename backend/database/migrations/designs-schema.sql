@@ -1,269 +1,157 @@
--- Run after the approved auth/users and products schema scripts.
--- This migration does not create or alter users/products and never deletes data.
-SET XACT_ABORT ON;
+-- Create or validate only the Studio-owned tables.
+SET NOCOUNT ON;
 
 IF OBJECT_ID(N'dbo.users', N'U') IS NULL
-    THROW 52001, N'Run the auth schema first; dbo.users is required.', 1;
-IF OBJECT_ID(N'dbo.products', N'U') IS NULL
-    THROW 52002, N'Run the products schema first; dbo.products is required.', 1;
-IF NOT EXISTS (
+   OR OBJECT_ID(N'dbo.products', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.files', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.templates', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.template_products', N'U') IS NULL
+    THROW 52001, N'Run the approved Users, Products, Files, and Templates schemas first.', 1;
+
+IF COL_LENGTH(N'dbo.design_combos', N'combo_group_id') IS NOT NULL
+    THROW 52002, N'Legacy dbo.design_combos exists; inspect it manually before migration.', 1;
+
+IF OBJECT_ID(N'dbo.combo_groups', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.combo_groups (
+        combo_group_id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_designs_combo_groups PRIMARY KEY,
+        user_id INT NOT NULL,
+        created_at DATETIME2 NOT NULL CONSTRAINT DF_designs_combo_groups_created_at DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT FK_designs_combo_groups_users FOREIGN KEY (user_id) REFERENCES dbo.users(user_id)
+    );
+END;
+
+IF OBJECT_ID(N'dbo.designs', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.designs (
+        design_id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_designs_designs PRIMARY KEY,
+        user_id INT NOT NULL,
+        product_id INT NOT NULL,
+        combo_group_id INT NULL,
+        created_at DATETIME2 NOT NULL CONSTRAINT DF_designs_designs_created_at DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT CK_designs_product_combo CHECK (
+            (product_id = 8 AND combo_group_id IS NOT NULL)
+            OR (product_id <> 8 AND combo_group_id IS NULL)
+        ),
+        CONSTRAINT UQ_designs_identity_user_product UNIQUE (design_id, user_id, product_id),
+        CONSTRAINT FK_designs_users FOREIGN KEY (user_id) REFERENCES dbo.users(user_id),
+        CONSTRAINT FK_designs_products FOREIGN KEY (product_id) REFERENCES dbo.products(product_id),
+        CONSTRAINT FK_designs_combo_groups FOREIGN KEY (combo_group_id) REFERENCES dbo.combo_groups(combo_group_id)
+    );
+END;
+
+IF OBJECT_ID(N'dbo.design_versions', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.design_versions (
+        version_id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_designs_versions PRIMARY KEY,
+        design_id INT NOT NULL,
+        version_no INT NOT NULL,
+        template_id INT NOT NULL,
+        physical_size VARCHAR(20) NOT NULL,
+        canvas_config_json NVARCHAR(MAX) NOT NULL,
+        preview_file_id INT NULL,
+        print_file_id INT NULL,
+        created_at DATETIME2 NOT NULL CONSTRAINT DF_designs_versions_created_at DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT CK_designs_versions_version_no CHECK (version_no > 0),
+        CONSTRAINT CK_designs_versions_canvas_config_json CHECK (ISJSON(canvas_config_json) = 1),
+        CONSTRAINT UQ_designs_versions_design_version UNIQUE (design_id, version_id),
+        CONSTRAINT UQ_designs_versions_design_no UNIQUE (design_id, version_no),
+        CONSTRAINT FK_designs_versions_designs FOREIGN KEY (design_id) REFERENCES dbo.designs(design_id),
+        CONSTRAINT FK_designs_versions_templates FOREIGN KEY (template_id) REFERENCES dbo.templates(template_id),
+        CONSTRAINT FK_designs_versions_preview_files FOREIGN KEY (preview_file_id) REFERENCES dbo.files(file_id),
+        CONSTRAINT FK_designs_versions_print_files FOREIGN KEY (print_file_id) REFERENCES dbo.files(file_id)
+    );
+END;
+
+IF EXISTS (
     SELECT 1
-    FROM sys.columns
-    WHERE object_id = OBJECT_ID(N'dbo.users')
-      AND name = N'user_id'
-      AND system_type_id = TYPE_ID(N'int')
-      AND is_nullable = 0
+    FROM (VALUES
+        (N'combo_groups', N'combo_group_id', N'int', 4, 0),
+        (N'combo_groups', N'user_id', N'int', 4, 0),
+        (N'combo_groups', N'created_at', N'datetime2', 8, 0),
+        (N'designs', N'design_id', N'int', 4, 0),
+        (N'designs', N'user_id', N'int', 4, 0),
+        (N'designs', N'product_id', N'int', 4, 0),
+        (N'designs', N'combo_group_id', N'int', 4, 1),
+        (N'designs', N'created_at', N'datetime2', 8, 0),
+        (N'design_versions', N'version_id', N'int', 4, 0),
+        (N'design_versions', N'design_id', N'int', 4, 0),
+        (N'design_versions', N'version_no', N'int', 4, 0),
+        (N'design_versions', N'template_id', N'int', 4, 0),
+        (N'design_versions', N'physical_size', N'varchar', 20, 0),
+        (N'design_versions', N'canvas_config_json', N'nvarchar', -1, 0),
+        (N'design_versions', N'preview_file_id', N'int', 4, 1),
+        (N'design_versions', N'print_file_id', N'int', 4, 1),
+        (N'design_versions', N'created_at', N'datetime2', 8, 0)
+    ) AS expected(table_name, column_name, type_name, max_length, is_nullable)
+    LEFT JOIN sys.tables AS t
+      ON t.name = expected.table_name AND SCHEMA_NAME(t.schema_id) = N'dbo'
+    LEFT JOIN sys.columns AS c
+      ON c.object_id = t.object_id AND c.name = expected.column_name
+    WHERE c.column_id IS NULL
+       OR TYPE_NAME(c.system_type_id) <> expected.type_name
+       OR c.max_length <> expected.max_length
+       OR c.is_nullable <> expected.is_nullable
 )
-    THROW 52003, N'dbo.users.user_id must be a non-null INT key.', 1;
+    THROW 52003, N'Studio table columns do not match the approved baseline contract.', 1;
+
+IF COL_LENGTH(N'dbo.design_versions', N'canvas_json') IS NOT NULL
+   OR COL_LENGTH(N'dbo.design_versions', N'preview_url') IS NOT NULL
+   OR COL_LENGTH(N'dbo.design_versions', N'png_url') IS NOT NULL
+   OR COL_LENGTH(N'dbo.design_versions', N'version_number') IS NOT NULL
+    THROW 52004, N'Legacy design_versions columns exist; inspect manually before migration.', 1;
+
 IF NOT EXISTS (
-    SELECT 1
-    FROM sys.columns
-    WHERE object_id = OBJECT_ID(N'dbo.products')
-      AND name = N'product_id'
-      AND system_type_id = TYPE_ID(N'int')
-      AND is_nullable = 0
+    SELECT 1 FROM sys.check_constraints
+    WHERE parent_object_id = OBJECT_ID(N'dbo.design_versions')
+      AND definition LIKE N'%ISJSON%canvas_config_json%'
+      AND is_disabled = 0 AND is_not_trusted = 0
 )
-    THROW 52004, N'dbo.products.product_id must be a non-null INT key.', 1;
-IF NOT EXISTS (
-    SELECT 1
-    FROM sys.indexes AS i
-    JOIN sys.index_columns AS ic
-        ON ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1
-    JOIN sys.columns AS c
-        ON c.object_id = ic.object_id AND c.column_id = ic.column_id
-    WHERE i.object_id = OBJECT_ID(N'dbo.users')
-      AND i.is_primary_key = 1
-      AND c.name = N'user_id'
-      AND NOT EXISTS (
-          SELECT 1 FROM sys.index_columns AS extra
-          WHERE extra.object_id = i.object_id
-            AND extra.index_id = i.index_id
-            AND extra.key_ordinal > 1
-      )
-)
-    THROW 52008, N'dbo.users.user_id must be the primary key.', 1;
-IF NOT EXISTS (
-    SELECT 1
-    FROM sys.indexes AS i
-    JOIN sys.index_columns AS ic
-        ON ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal = 1
-    JOIN sys.columns AS c
-        ON c.object_id = ic.object_id AND c.column_id = ic.column_id
-    WHERE i.object_id = OBJECT_ID(N'dbo.products')
-      AND i.is_primary_key = 1
-      AND c.name = N'product_id'
-      AND NOT EXISTS (
-          SELECT 1 FROM sys.index_columns AS extra
-          WHERE extra.object_id = i.object_id
-            AND extra.index_id = i.index_id
-            AND extra.key_ordinal > 1
-      )
-)
-    THROW 52009, N'dbo.products.product_id must be the primary key.', 1;
+    THROW 52005, N'design_versions.canvas_config_json needs an enabled, trusted ISJSON constraint.', 1;
 
-BEGIN TRY
-    BEGIN TRANSACTION;
-
-    IF OBJECT_ID(N'dbo.design_combos', N'U') IS NULL
-    BEGIN
-        CREATE TABLE dbo.design_combos (
-            combo_group_id INT IDENTITY(1,1) NOT NULL
-                CONSTRAINT PK_design_combos PRIMARY KEY,
-            user_id INT NOT NULL,
-            product_id INT NOT NULL,
-            created_at DATETIME2 NOT NULL
-                CONSTRAINT DF_design_combos_created_at DEFAULT SYSUTCDATETIME(),
-            CONSTRAINT UQ_design_combos_owner_product
-                UNIQUE (combo_group_id, user_id, product_id),
-            CONSTRAINT FK_design_combos_users
-                FOREIGN KEY (user_id) REFERENCES dbo.users(user_id),
-            CONSTRAINT FK_design_combos_products
-                FOREIGN KEY (product_id) REFERENCES dbo.products(product_id),
-            CONSTRAINT CK_design_combos_product CHECK (product_id = 8)
-        );
-    END
-
-    IF OBJECT_ID(N'dbo.designs', N'U') IS NULL
-    BEGIN
-        CREATE TABLE dbo.designs (
-            design_id INT IDENTITY(1,1) NOT NULL
-                CONSTRAINT PK_designs PRIMARY KEY,
-            user_id INT NOT NULL,
-            product_id INT NOT NULL,
-            template_id VARCHAR(50) NOT NULL,
-            combo_group_id INT NULL,
-            component_no TINYINT NULL,
-            created_at DATETIME2 NOT NULL
-                CONSTRAINT DF_designs_created_at DEFAULT SYSUTCDATETIME(),
-            updated_at DATETIME2 NOT NULL
-                CONSTRAINT DF_designs_updated_at DEFAULT SYSUTCDATETIME(),
-            CONSTRAINT FK_designs_users
-                FOREIGN KEY (user_id) REFERENCES dbo.users(user_id),
-            CONSTRAINT FK_designs_products
-                FOREIGN KEY (product_id) REFERENCES dbo.products(product_id),
-            CONSTRAINT FK_designs_combos
-                FOREIGN KEY (combo_group_id, user_id, product_id)
-                REFERENCES dbo.design_combos(combo_group_id, user_id, product_id),
-            CONSTRAINT CK_designs_combo_component CHECK (
-                (product_id = 8 AND combo_group_id IS NOT NULL
-                    AND component_no IS NOT NULL AND component_no IN (1, 2))
-                OR
-                (product_id <> 8 AND combo_group_id IS NULL AND component_no IS NULL)
-            )
-        );
-        CREATE UNIQUE INDEX UX_designs_combo_component
-            ON dbo.designs(combo_group_id, component_no)
-            WHERE combo_group_id IS NOT NULL;
-        CREATE INDEX IX_designs_owner_updated
-            ON dbo.designs(user_id, updated_at DESC, design_id DESC);
-    END
-
-    IF OBJECT_ID(N'dbo.design_versions', N'U') IS NULL
-    BEGIN
-        CREATE TABLE dbo.design_versions (
-            version_id INT IDENTITY(1,1) NOT NULL
-                CONSTRAINT PK_design_versions PRIMARY KEY,
-            design_id INT NOT NULL,
-            version_no INT NOT NULL,
-            canvas_json NVARCHAR(MAX) NOT NULL,
-            preview_url VARCHAR(255) NULL,
-            png_url VARCHAR(255) NULL,
-            created_at DATETIME2 NOT NULL
-                CONSTRAINT DF_design_versions_created_at DEFAULT SYSUTCDATETIME(),
-            CONSTRAINT FK_design_versions_designs
-                FOREIGN KEY (design_id) REFERENCES dbo.designs(design_id),
-            CONSTRAINT UQ_design_versions_design_version
-                UNIQUE (design_id, version_no),
-            CONSTRAINT CK_design_versions_version_no CHECK (version_no >= 1),
-            CONSTRAINT CK_design_versions_canvas_json CHECK (
-                ISJSON(canvas_json) = 1
-                AND JSON_VALUE(canvas_json, '$.className') = N'Stage'
-            )
-        );
-        CREATE INDEX IX_design_versions_latest
-            ON dbo.design_versions(design_id, version_no DESC);
-    END
-
-    IF COL_LENGTH(N'dbo.design_combos', N'combo_group_id') IS NULL
-       OR COL_LENGTH(N'dbo.design_combos', N'user_id') IS NULL
-       OR COL_LENGTH(N'dbo.design_combos', N'product_id') IS NULL
-       OR COL_LENGTH(N'dbo.designs', N'design_id') IS NULL
-       OR COL_LENGTH(N'dbo.designs', N'user_id') IS NULL
-       OR COL_LENGTH(N'dbo.designs', N'product_id') IS NULL
-       OR COL_LENGTH(N'dbo.designs', N'template_id') IS NULL
-       OR COL_LENGTH(N'dbo.designs', N'combo_group_id') IS NULL
-       OR COL_LENGTH(N'dbo.designs', N'component_no') IS NULL
-       OR COL_LENGTH(N'dbo.design_versions', N'version_id') IS NULL
-       OR COL_LENGTH(N'dbo.design_versions', N'design_id') IS NULL
-       OR COL_LENGTH(N'dbo.design_versions', N'version_no') IS NULL
-       OR COL_LENGTH(N'dbo.design_versions', N'canvas_json') IS NULL
-       OR COL_LENGTH(N'dbo.design_versions', N'preview_url') IS NULL
-       OR COL_LENGTH(N'dbo.design_versions', N'png_url') IS NULL
-        THROW 52005, N'A designs table already exists with an incompatible schema; inspect it before applying.', 1;
-
-    IF EXISTS (
+IF EXISTS (
+    SELECT expected.parent_table, expected.parent_column, expected.referenced_table, expected.referenced_column
+    FROM (VALUES
+        (N'combo_groups', N'user_id', N'users', N'user_id'),
+        (N'designs', N'user_id', N'users', N'user_id'),
+        (N'designs', N'product_id', N'products', N'product_id'),
+        (N'designs', N'combo_group_id', N'combo_groups', N'combo_group_id'),
+        (N'design_versions', N'design_id', N'designs', N'design_id'),
+        (N'design_versions', N'template_id', N'templates', N'template_id'),
+        (N'design_versions', N'preview_file_id', N'files', N'file_id'),
+        (N'design_versions', N'print_file_id', N'files', N'file_id')
+    ) AS expected(parent_table, parent_column, referenced_table, referenced_column)
+    WHERE NOT EXISTS (
         SELECT 1
-        FROM (VALUES
-            (N'design_combos', N'combo_group_id', N'int', 4),
-            (N'design_combos', N'user_id', N'int', 4),
-            (N'design_combos', N'product_id', N'int', 4),
-            (N'designs', N'design_id', N'int', 4),
-            (N'designs', N'user_id', N'int', 4),
-            (N'designs', N'product_id', N'int', 4),
-            (N'designs', N'combo_group_id', N'int', 4),
-            (N'designs', N'component_no', N'tinyint', 1),
-            (N'design_versions', N'version_id', N'int', 4),
-            (N'design_versions', N'design_id', N'int', 4),
-            (N'design_versions', N'version_no', N'int', 4),
-            (N'design_versions', N'canvas_json', N'nvarchar', -1),
-            (N'design_versions', N'preview_url', N'varchar', 255),
-            (N'design_versions', N'png_url', N'varchar', 255)
-        ) AS expected(table_name, column_name, type_name, max_length)
-        LEFT JOIN sys.tables AS t
-            ON t.name = expected.table_name AND SCHEMA_NAME(t.schema_id) = N'dbo'
-        LEFT JOIN sys.columns AS c
-            ON c.object_id = t.object_id AND c.name = expected.column_name
-        WHERE c.column_id IS NULL
-           OR TYPE_NAME(c.system_type_id) <> expected.type_name
-           OR c.max_length <> expected.max_length
+        FROM sys.foreign_keys AS fk
+        JOIN sys.foreign_key_columns AS fkc ON fkc.constraint_object_id = fk.object_id
+        JOIN sys.tables AS parent_table
+          ON parent_table.object_id = fkc.parent_object_id
+        JOIN sys.columns AS parent_column
+          ON parent_column.object_id = fkc.parent_object_id
+         AND parent_column.column_id = fkc.parent_column_id
+        JOIN sys.tables AS referenced_table
+          ON referenced_table.object_id = fkc.referenced_object_id
+        JOIN sys.columns AS referenced_column
+          ON referenced_column.object_id = fkc.referenced_object_id
+         AND referenced_column.column_id = fkc.referenced_column_id
+        WHERE SCHEMA_NAME(parent_table.schema_id) = N'dbo'
+          AND parent_table.name = expected.parent_table
+          AND parent_column.name = expected.parent_column
+          AND SCHEMA_NAME(referenced_table.schema_id) = N'dbo'
+          AND referenced_table.name = expected.referenced_table
+          AND referenced_column.name = expected.referenced_column
+          AND fk.is_disabled = 0
+          AND fk.is_not_trusted = 0
     )
-        THROW 52007, N'Existing design columns do not match the migration types; inspect before applying.', 1;
+)
+    THROW 52006, N'Studio foreign keys do not match the approved module relationships.', 1;
 
-    IF NOT EXISTS (
-           SELECT 1 FROM sys.foreign_keys
-           WHERE name = N'FK_designs_users'
-             AND parent_object_id = OBJECT_ID(N'dbo.designs')
-             AND referenced_object_id = OBJECT_ID(N'dbo.users')
-             AND is_disabled = 0 AND is_not_trusted = 0
-       )
-       OR NOT EXISTS (
-           SELECT 1 FROM sys.foreign_keys
-           WHERE name = N'FK_designs_products'
-             AND parent_object_id = OBJECT_ID(N'dbo.designs')
-             AND referenced_object_id = OBJECT_ID(N'dbo.products')
-             AND is_disabled = 0 AND is_not_trusted = 0
-       )
-       OR NOT EXISTS (
-           SELECT 1 FROM sys.foreign_keys
-           WHERE name = N'FK_designs_combos'
-             AND parent_object_id = OBJECT_ID(N'dbo.designs')
-             AND referenced_object_id = OBJECT_ID(N'dbo.design_combos')
-             AND is_disabled = 0 AND is_not_trusted = 0
-       )
-       OR NOT EXISTS (
-           SELECT 1 FROM sys.foreign_keys
-           WHERE name = N'FK_design_versions_designs'
-             AND parent_object_id = OBJECT_ID(N'dbo.design_versions')
-             AND referenced_object_id = OBJECT_ID(N'dbo.designs')
-             AND is_disabled = 0 AND is_not_trusted = 0
-       )
-       OR NOT EXISTS (
-           SELECT 1 FROM sys.foreign_keys
-           WHERE name = N'FK_design_combos_users'
-             AND parent_object_id = OBJECT_ID(N'dbo.design_combos')
-             AND referenced_object_id = OBJECT_ID(N'dbo.users')
-             AND is_disabled = 0 AND is_not_trusted = 0
-       )
-       OR NOT EXISTS (
-           SELECT 1 FROM sys.foreign_keys
-           WHERE name = N'FK_design_combos_products'
-             AND parent_object_id = OBJECT_ID(N'dbo.design_combos')
-             AND referenced_object_id = OBJECT_ID(N'dbo.products')
-             AND is_disabled = 0 AND is_not_trusted = 0
-       )
-        THROW 52006, N'Required design foreign keys are missing; inspect existing tables before retrying.', 1;
-
-    IF NOT EXISTS (
-           SELECT 1 FROM sys.key_constraints
-           WHERE name = N'PK_design_combos'
-             AND parent_object_id = OBJECT_ID(N'dbo.design_combos')
-       )
-       OR NOT EXISTS (
-           SELECT 1 FROM sys.key_constraints
-           WHERE name = N'PK_designs'
-             AND parent_object_id = OBJECT_ID(N'dbo.designs')
-       )
-       OR NOT EXISTS (
-           SELECT 1 FROM sys.key_constraints
-           WHERE name = N'PK_design_versions'
-             AND parent_object_id = OBJECT_ID(N'dbo.design_versions')
-       )
-       OR NOT EXISTS (
-           SELECT 1 FROM sys.key_constraints
-           WHERE name = N'UQ_design_versions_design_version'
-             AND parent_object_id = OBJECT_ID(N'dbo.design_versions')
-       )
-       OR NOT EXISTS (
-           SELECT 1 FROM sys.check_constraints
-           WHERE name = N'CK_design_versions_canvas_json'
-             AND parent_object_id = OBJECT_ID(N'dbo.design_versions')
-             AND is_disabled = 0 AND is_not_trusted = 0
-       )
-        THROW 52014, N'Required design keys or JSON validation constraint are missing.', 1;
-
-    COMMIT TRANSACTION;
-END TRY
-BEGIN CATCH
-    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-    THROW;
-END CATCH;
+SELECT N'dbo.combo_groups' AS table_name, COUNT(*) AS column_count
+FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.combo_groups')
+UNION ALL
+SELECT N'dbo.designs', COUNT(*)
+FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.designs')
+UNION ALL
+SELECT N'dbo.design_versions', COUNT(*)
+FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.design_versions');

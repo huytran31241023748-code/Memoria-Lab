@@ -19,23 +19,31 @@ async function queryVersion(bind, text, transaction) {
 
 async function insertVersion({
   designId,
-  versionNumber,
-  canvasJson,
-  previewUrl,
-  pngUrl,
+  versionNo,
+  templateId,
+  physicalSize,
+  canvasConfigJson,
+  previewFileId,
+  printFileId,
 }, transaction) {
   const result = await queryVersion((request) => {
     request.input("design_id", database.sql.Int, designId);
-    request.input("version_no", database.sql.Int, versionNumber);
-    request.input("canvas_json", database.sql.NVarChar(database.sql.MAX), canvasJson);
-    request.input("preview_url", database.sql.VarChar(255), previewUrl);
-    request.input("png_url", database.sql.VarChar(255), pngUrl);
+    request.input("version_no", database.sql.Int, versionNo);
+    request.input("template_id", database.sql.Int, templateId);
+    request.input("physical_size", database.sql.VarChar(20), physicalSize);
+    request.input("canvas_config_json", database.sql.NVarChar(database.sql.MAX), canvasConfigJson);
+    request.input("preview_file_id", database.sql.Int, previewFileId);
+    request.input("print_file_id", database.sql.Int, printFileId);
   }, `
     INSERT INTO dbo.design_versions (
-      design_id, version_no, canvas_json, preview_url, png_url
+      design_id, version_no, template_id, physical_size,
+      canvas_config_json, preview_file_id, print_file_id
     )
-    OUTPUT INSERTED.version_id
-    VALUES (@design_id, @version_no, @canvas_json, @preview_url, @png_url);
+    OUTPUT INSERTED.version_id, INSERTED.created_at
+    VALUES (
+      @design_id, @version_no, @template_id, @physical_size,
+      @canvas_config_json, @preview_file_id, @print_file_id
+    );
   `, transaction);
   return result.recordset[0];
 }
@@ -44,7 +52,8 @@ async function findLatestVersion({ designId }, transaction) {
   const result = await queryVersion((request) => {
     request.input("design_id", database.sql.Int, designId);
   }, `
-    SELECT TOP (1) version_id, version_no, canvas_json, preview_url, png_url
+    SELECT TOP (1) version_id, version_no, template_id, physical_size,
+      canvas_config_json, preview_file_id, print_file_id
     FROM dbo.design_versions WITH (UPDLOCK, HOLDLOCK)
     WHERE design_id = @design_id
     ORDER BY version_no DESC;
@@ -52,20 +61,16 @@ async function findLatestVersion({ designId }, transaction) {
   return result.recordset[0] || null;
 }
 
-async function findOwnedVersionAsset({ designId, userId, versionNumber }) {
+async function findVersionByPair({ designId, versionId }, transaction) {
   const result = await queryVersion((request) => {
     request.input("design_id", database.sql.Int, designId);
-    request.input("user_id", database.sql.Int, userId);
-    request.input("version_no", database.sql.Int, versionNumber);
+    request.input("version_id", database.sql.Int, versionId);
   }, `
-    SELECT v.version_no, v.preview_url, v.png_url
-    FROM dbo.design_versions AS v
-    JOIN dbo.designs AS d ON d.design_id = v.design_id
-    WHERE d.design_id = @design_id
-      AND d.user_id = @user_id
-      AND v.version_no = @version_no;
-  `);
+    SELECT TOP (1) version_id, version_no
+    FROM dbo.design_versions WITH (UPDLOCK, HOLDLOCK)
+    WHERE design_id = @design_id AND version_id = @version_id;
+  `, transaction);
   return result.recordset[0] || null;
 }
 
-module.exports = { insertVersion, findLatestVersion, findOwnedVersionAsset };
+module.exports = { insertVersion, findLatestVersion, findVersionByPair };

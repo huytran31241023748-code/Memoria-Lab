@@ -1,17 +1,20 @@
--- Idempotent local/test fixture for Customer A and product 7.
--- Apply designs-schema.sql first. This seed does not create users/products or overwrite existing data.
+-- Idempotent Studio draft fixture for Customer A and product 7.
+-- Does not insert or alter users, products, templates, files, or memories.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
 IF OBJECT_ID(N'dbo.users', N'U') IS NULL
-    THROW 52010, N'Run the auth schema and seed before the design fixture.', 1;
-IF OBJECT_ID(N'dbo.products', N'U') IS NULL
-    THROW 52011, N'Run the products schema before the design fixture.', 1;
-IF OBJECT_ID(N'dbo.designs', N'U') IS NULL OR OBJECT_ID(N'dbo.design_versions', N'U') IS NULL
-    THROW 52012, N'Run designs-schema.sql before the design fixture.', 1;
+   OR OBJECT_ID(N'dbo.products', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.templates', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.template_products', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.designs', N'U') IS NULL
+   OR OBJECT_ID(N'dbo.design_versions', N'U') IS NULL
+    THROW 52010, N'Run the approved baseline and prerequisite module scripts first.', 1;
 
 DECLARE @user_id INT;
 DECLARE @product_id INT;
+DECLARE @template_id INT;
+DECLARE @physical_size VARCHAR(20);
 DECLARE @design_id INT;
 DECLARE @version_id INT;
 DECLARE @new_design TABLE (design_id INT);
@@ -24,78 +27,102 @@ WHERE email = 'khach.a@example.test'
   AND status = 'active';
 
 IF @user_id IS NULL
-    THROW 52013, N'Active Customer A (khach.a@example.test) is required; run the approved auth seed first.', 1;
+    THROW 52011, N'Active Customer A (khach.a@example.test) is required.', 1;
 
-SELECT @product_id = product_id
-FROM dbo.products
-WHERE product_id = 7;
-
+SELECT @product_id = product_id FROM dbo.products WHERE product_id = 7;
 IF @product_id IS NULL
 BEGIN
-    PRINT N'SKIPPED: product_id 7 is not present; no design fixture was inserted.';
+    PRINT N'SKIPPED: product 7 is absent; no Studio fixture was inserted.';
     RETURN;
 END;
+
+-- The baseline declares design_versions.template_id NOT NULL and FK-bound to templates.
+-- Do not invent a template row or bypass that contract when Cường has not seeded it.
+SELECT TOP (1)
+    @template_id = t.template_id,
+    @physical_size = t.physical_size
+FROM dbo.templates AS t
+JOIN dbo.template_products AS tp ON tp.template_id = t.template_id
+WHERE t.template_code = 'TPL-QR-01'
+  AND t.is_active = 1
+  AND tp.product_id = @product_id
+ORDER BY t.template_version DESC, t.template_id DESC;
+
+IF @template_id IS NULL
+BEGIN
+    PRINT N'SKIPPED: active TPL-QR-01 for product 7 is absent; baseline requires a real template_id.';
+    RETURN;
+END;
+
+DECLARE @canvas_config_json NVARCHAR(MAX) =
+N'{
+  "source_images": [
+    {"slot_index": 1, "file_id": null, "filter": "none"},
+    {"slot_index": 2, "file_id": null, "filter": "warm"},
+    {"slot_index": 3, "file_id": null, "filter": "none"}
+  ],
+  "image_transforms": [
+    {"slot_index": 1, "x": 40, "y": 40, "width": 320, "height": 190, "crop": {"x": 0, "y": 0, "width": 1, "height": 1}, "rotation": 0, "z_index": 1},
+    {"slot_index": 2, "x": 40, "y": 260, "width": 320, "height": 190, "crop": {"x": 0, "y": 0, "width": 1, "height": 1}, "rotation": 0, "z_index": 2},
+    {"slot_index": 3, "x": 40, "y": 480, "width": 320, "height": 190, "crop": {"x": 0, "y": 0, "width": 1, "height": 1}, "rotation": 0, "z_index": 3}
+  ],
+  "text_layers": [
+    {"content": "MEMORIA_STUDIO_SEED_V1", "zone": "caption", "font_family": "Be Vietnam Pro", "font_size": 20, "color": "#392F32", "x": 40, "y": 700, "rotation": 0, "z_index": 4}
+  ],
+  "sticker_layers": [],
+  "background": {"type": "color", "value": "#F7EEE8"},
+  "locked_zones": [
+    {"id": "qr", "x": 80, "y": 780, "width": 296, "height": 296, "locked": true}
+  ],
+  "qr_zone": {"enabled": true, "x": 80, "y": 780, "width": 296, "height": 296, "locked": true}
+}';
+
+IF ISJSON(@canvas_config_json) <> 1
+    THROW 52012, N'Studio fixture canvas_config_json is invalid.', 1;
 
 BEGIN TRY
     BEGIN TRANSACTION;
 
-    DECLARE @canvas_json NVARCHAR(MAX) =
-        N'{"attrs":{"width":600,"height":900,"name":"memoria-design-fixture"},"className":"Stage","children":[{"attrs":{"name":"background","width":600,"height":900,"fill":"#FFF9F2"},"className":"Rect"},{"attrs":{"x":48,"y":110,"text":"Kỷ niệm của chúng mình","fontSize":28,"fontFamily":"Arial","fill":"#392F32","width":504,"align":"center"},"className":"Text"}]}';
-
     IF NOT EXISTS (
-        SELECT 1
-        FROM dbo.designs AS d WITH (UPDLOCK, HOLDLOCK)
-        JOIN dbo.design_versions AS v ON v.design_id = d.design_id
-        WHERE d.user_id = @user_id
-          AND d.product_id = @product_id
-          AND d.template_id = 'TPL-QR-01'
-          AND d.combo_group_id IS NULL
-          AND JSON_VALUE(v.canvas_json, '$.attrs.name') = N'memoria-design-fixture'
+      SELECT 1
+      FROM dbo.designs AS d WITH (UPDLOCK, HOLDLOCK)
+      JOIN dbo.design_versions AS v WITH (UPDLOCK, HOLDLOCK) ON v.design_id = d.design_id
+      WHERE d.user_id = @user_id
+        AND d.product_id = @product_id
+        AND d.combo_group_id IS NULL
+        AND v.template_id = @template_id
+        AND JSON_VALUE(v.canvas_config_json, '$.text_layers[0].content') = N'MEMORIA_STUDIO_SEED_V1'
+        AND v.version_no = 1
     )
     BEGIN
-        INSERT INTO dbo.designs (user_id, product_id, template_id)
+        INSERT INTO dbo.designs (user_id, product_id, combo_group_id)
         OUTPUT INSERTED.design_id INTO @new_design(design_id)
-        VALUES (@user_id, @product_id, 'TPL-QR-01');
-    END;
-
-    IF EXISTS (SELECT 1 FROM @new_design)
+        VALUES (@user_id, @product_id, NULL);
         SELECT @design_id = design_id FROM @new_design;
 
-    IF @design_id IS NULL
-        SELECT TOP (1) @design_id = d.design_id
-        FROM dbo.designs AS d
-        JOIN dbo.design_versions AS v ON v.design_id = d.design_id
-        WHERE d.user_id = @user_id
-          AND d.product_id = @product_id
-          AND d.template_id = 'TPL-QR-01'
-          AND d.combo_group_id IS NULL
-          AND JSON_VALUE(v.canvas_json, '$.attrs.name') = N'memoria-design-fixture';
-
-    IF NOT EXISTS (
-        SELECT 1
-        FROM dbo.design_versions WITH (UPDLOCK, HOLDLOCK)
-        WHERE design_id = @design_id AND version_no = 1
-    )
-    BEGIN
         INSERT INTO dbo.design_versions (
-            design_id, version_no, canvas_json, preview_url, png_url
+            design_id, version_no, template_id, physical_size,
+            canvas_config_json, preview_file_id, print_file_id
         )
         OUTPUT INSERTED.version_id INTO @new_version(version_id)
         VALUES (
-            @design_id,
-            1,
-            @canvas_json,
-            '/images/products/product-07.jpg',
-            '/images/5.png'
+            @design_id, 1, @template_id, @physical_size,
+            @canvas_config_json, NULL, NULL
         );
-
         SELECT @version_id = version_id FROM @new_version;
     END;
-    ELSE
+
+    IF @design_id IS NULL
     BEGIN
-        SELECT @version_id = version_id
-        FROM dbo.design_versions
-        WHERE design_id = @design_id AND version_no = 1;
+      SELECT TOP (1) @design_id = d.design_id, @version_id = v.version_id
+    FROM dbo.designs AS d WITH (UPDLOCK, HOLDLOCK)
+    JOIN dbo.design_versions AS v ON v.design_id = d.design_id
+    WHERE d.user_id = @user_id
+      AND d.product_id = @product_id
+      AND d.combo_group_id IS NULL
+      AND v.template_id = @template_id
+      AND JSON_VALUE(v.canvas_config_json, '$.text_layers[0].content') = N'MEMORIA_STUDIO_SEED_V1'
+      AND v.version_no = 1;
     END;
 
     COMMIT TRANSACTION;
@@ -107,13 +134,17 @@ END CATCH;
 
 SELECT
     d.design_id,
-    v.version_id,
     d.user_id,
     d.product_id,
-    v.version_no AS version_number,
-    v.preview_url,
-    v.png_url
+    d.combo_group_id,
+    v.version_id,
+    v.version_no,
+    v.template_id,
+    v.physical_size,
+    v.canvas_config_json,
+    v.preview_file_id,
+    v.print_file_id
 FROM dbo.designs AS d
 JOIN dbo.design_versions AS v ON v.design_id = d.design_id
 WHERE d.design_id = @design_id
-  AND v.version_no = 1;
+  AND v.version_id = @version_id;

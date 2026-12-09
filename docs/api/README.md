@@ -28,7 +28,7 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/designs` | Vanh | Đã triển khai; cần xác thực; SQL chưa tích hợp |
 | GET | `/api/designs/:designId` | Vanh | Đã triển khai; cần xác thực; SQL chưa tích hợp |
 | PUT | `/api/designs/:designId` | Vanh | Đã triển khai; cần xác thực; SQL chưa tích hợp |
-| GET | `/api/designs/:designId/assets/:versionNumber/:kind` | Vanh | Đã nối middleware; đọc ảnh riêng tư qua phiên và quyền sở hữu; storage local only |
+| GET | `/api/designs/:designId/assets/:versionId/:kind` | Vanh | Đã xác thực; trả `501 DESIGN_FILE_INTEGRATION_PENDING` đến khi module Files cung cấp truy xuất file |
 | POST | `/api/designs/:designId/versions` | Vanh | Chưa triển khai; cần xác thực |
 | POST | `/api/designs/:designId/export` | Vanh | Chưa triển khai; cần xác thực |
 | GET | `/api/cart` | Quyên | Chưa triển khai; cần xác thực |
@@ -68,11 +68,19 @@ không viết công thức tiền/trạng thái đơn thứ hai trong `admin.ser
 
 ### Persistence thiết kế (Vanh)
 
-`POST /api/designs` nhận `product_id`, `template_id`, `canvas_json` (Konva Stage; object hoặc JSON string), và `preview_base64`/`png_base64` tùy chọn. `user_id` luôn lấy từ `req.user.id`; client không thể chỉ định chủ. Tạo thiết kế cùng phiên bản 1 trong một transaction. Ảnh base64 nếu có phải là PNG thật, tối đa 1.2 MiB mỗi ảnh; JSON request tối đa 4 MiB. `product_id=8` cần luồng tạo nhóm đủ hai thành phần nên endpoint này từ chối, không tạo combo thiếu.
+Ba route persistence yêu cầu phiên đăng nhập; `user_id` luôn lấy từ `req.user.id`.
 
-`PUT /api/designs/:designId` nhận `canvas_json` và ảnh tùy chọn; không nhận trường đổi chủ/sản phẩm/mẫu. Server khóa thiết kế thuộc user hiện tại, đọc phiên bản cuối và thêm `version_no + 1`; thiết kế không thuộc user hiện tại trả 404. `GET /api/designs/:designId` trả `design_id`, `user_id`, `product_id`, `template_id`, `version_id`, `version_number`, `canvas_json`, `preview_url`, `png_url` và `owner` (ID/tên hiển thị); chỉ trả thiết kế của phiên hiện tại.
+`canvas_config_json` là object JSON (hoặc chuỗi JSON) giới hạn 512 KiB, chỉ gồm `source_images[]`, `image_transforms[]`, `text_layers[]`, `sticker_layers[]`, `background`, `locked_zones[]` và `qr_zone`. Các phần tử ảnh dùng `slot_index`, `file_id` (INT hoặc `null`), `filter`; transform dùng `slot_index`, `x`, `y`, `width`, `height`, `crop{x,y,width,height}`, `rotation`, `z_index`; chữ dùng `content`, `zone`, `font_family`, `font_size`, `color`, `x`, `y`, `rotation`, `z_index`; sticker dùng `asset_id`, `x`, `y`, `width`, `height`, `rotation`, `z_index`. Chữ tối đa 300 ký tự, vùng `caption` tối đa 60 ký tự. Số ảnh nguồn mỗi thiết kế: SP1=3, SP2=4, SP3=4, SP4=1–4, SP5=1, SP6=4–8, SP7=3; mỗi thành phần SP8 có 1 hoặc 3 ảnh. `qr_zone` phải là `null` ngoài SP7; vùng được bật của SP7 phải khóa.
 
-URL ảnh API là `/api/designs/:designId/assets/:versionNumber/:kind` (`kind=preview|png`), yêu cầu cùng phiên đăng nhập và chủ sở hữu; header `Cache-Control: private, no-store`. Ảnh mẫu trong seed là asset công khai tĩnh. Ảnh khách được lưu ngoài public; local fallback dùng `backend/storage/designs/`. Vercel chưa có storage bền vững nên lưu/đọc file API tại môi trường này trả 503 nếu chưa cấu hình adapter của Yến. API upload base64 nhỏ không thay thế luồng tải file sản xuất trực tiếp vào kho bền vững.
+| Route | Request body / query | Kết quả thành công |
+| --- | --- | --- |
+| `POST /api/designs` | `product_id` (INT), `template_id` (INT) hoặc `template_code` (ví dụ `TPL-QR-01`), `canvas_config_json`, `combo_group_id` (INT cho thiết kế SP8 tiếp theo; tùy chọn ở thiết kế SP8 đầu tiên; `null` cho sản phẩm đơn), `preview_file_id` và `print_file_id` (INT hoặc `null`, tùy chọn) | HTTP 200 success envelope gồm `design_id`, `user_id`, `product_id`, `combo_group_id`, `created_at`, `version_id`, `version_no`, resolved `template_id` (INT), `physical_size`, `canvas_config_json`, `preview_file_id`, `print_file_id`, `owner` |
+| `PUT /api/designs/:designId` | `version_id` (INT của phiên bản hiện hành), `template_id` (INT) hoặc `template_code`, `canvas_config_json`, `preview_file_id` và `print_file_id` (INT hoặc `null`, tùy chọn). Không nhận `user_id`, `product_id` hoặc `combo_group_id`. | Tạo phiên bản mới `version_no + 1`; trả cùng cấu trúc phiên bản như POST. Cặp `(design_id, version_id)` được kiểm tra để ngăn cập nhật trên phiên bản sai/cũ. |
+| `GET /api/designs/:designId` | Query tùy chọn `version_id` (INT); bỏ trống để đọc phiên bản mới nhất | Trả cùng các trường thiết kế/phiên bản ở trên và `owner: {user_id, display_name}`. Chỉ chủ sở hữu đọc được. |
+
+Mỗi request phải cung cấp đúng một trong `template_id` (INT) hoặc `template_code` (chuỗi `TPL-*`); API ánh xạ mã qua SQL và trả `template_id` INT. Mẫu phải active và liên kết với `product_id` qua `template_products`. Baseline quy định `design_versions.template_id NOT NULL`; seed không tạo template giả và bỏ qua fixture nếu không có template phù hợp. Các khóa ngoại `template_id`, `preview_file_id`, `print_file_id` đang chờ dữ liệu/tích hợp do module Templates và Files quản lý. Hai file ID có thể `null` khi lưu nháp; ID khác null được kiểm tra quyền sở hữu và purpose qua module Files. Do `findOwnedFile` hiện là stub, request gắn file trả `501 NOT_IMPLEMENTED` cho tới khi Files tích hợp; API Studio không nhận base64 và không tự tạo bản ghi trong `files`.
+
+Lỗi: `400 INVALID_DESIGN` khi dữ liệu/JSON sai; `401 AUTH_REQUIRED` khi thiếu phiên; `404 PRODUCT_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `DESIGN_NOT_FOUND`, `DESIGN_VERSION_NOT_FOUND` hoặc `DESIGN_FILE_NOT_FOUND` khi thiếu tài nguyên/không đúng cặp; `409 DESIGN_VERSION_CONFLICT` khi đã có phiên bản mới hơn; `503 DESIGN_STORAGE_UNAVAILABLE` khi SQL chưa sẵn sàng. `GET /api/designs/:designId/assets/:versionId/:kind` nhận `kind=preview|print`, nhưng hiện trả `501 DESIGN_FILE_INTEGRATION_PENDING` cho tới khi Files tích hợp truy xuất theo file ID; không có URL công khai hoặc base64 được lưu trực tiếp trong `design_versions`.
 
 ## Giỏ hàng và đơn hàng (Quyên)
 
