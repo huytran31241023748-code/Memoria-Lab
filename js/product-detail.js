@@ -40,6 +40,7 @@
       if (existingIndex >= 0) products[existingIndex] = product;
       else products.unshift(product);
       window.products.splice(0, window.products.length, ...products);
+      window.MemoriaCartStorage?.restore?.();
       const context = {
         $, $$, products, product, money, labels, breadcrumbCurrent,
         price: money.format(Number(product.price))
