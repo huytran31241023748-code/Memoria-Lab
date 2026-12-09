@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-09",
+  "environment": "Node local; working tree trong lượt merge, chưa commit",
+  "authHead": "b32b08eaeba7d7cabbfda9856e01c2c84ea04100",
+  "mainMerged": "83de52b607d7995179737697fe02fb0a66d319c7",
+  "resolvedContent": [
+    "AI_USAGE_LOG.md",
+    "backend/database/migrations/README.md",
+    "backend/tests/route-contracts.test.js",
+    "docs/api/README.md"
+  ],
+  "checks": {
+    "projectCheck": {
+      "passed": true,
+      "javascript": 412,
+      "linksBeforeResultNote": 918,
+      "responsibilities": 356
+    },
+    "npmTest": {
+      "tests": 192,
+      "passed": 191,
+      "failed": 0,
+      "skipped": 1,
+      "skipReason": "Windows chưa cấp quyền symlink",
+      "durationMs": 107619.2823
+    },
+    "build": {
+      "passed": true,
+      "publicFiles": 173
+    },
+    "conflictMarkersRemaining": false
+  },
+  "preservation": {
+    "sharedAiLogMatchesMain": true,
+    "personalDeclaration": "docs/ai-usage/pham-dinh-quang/gd2-authentication.md",
+    "note": "Giữ hợp đồng auth và thanh toán/vận chuyển; không ghi đè trạng thái schema Huy công bố"
+  },
+  "limits": [
+    "Git index vẫn cần người dùng git add để đánh dấu resolved",
+    "Chưa commit hoặc push lượt merge",
+    "Không chạy DDL/seed/SMTP hoặc nghiệm thu auth Azure trong lượt này",
+    "SQL/header bản auth trước merge là bằng chứng lịch sử riêng"
+  ]
+}
