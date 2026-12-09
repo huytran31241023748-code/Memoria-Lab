@@ -1,16 +1,12 @@
 
-/* Tìm kiếm, lọc sản phẩm và sắp xếp giá.
- * Dữ liệu lấy từ window.products (js/products.js).
- * Danh sách được vẽ lại bằng window.renderProducts (js/render-products.js).
- * Mảng window.products ban đầu không bị thay đổi.
- */
-document.addEventListener("DOMContentLoaded", function () {
-  "use strict";
+document.addEventListener("DOMContentLoaded", () => {
+  const allProducts = Array.isArray(window.products)
+    ? window.products
+    : [];
 
-  const allProducts = Array.isArray(window.products) ? window.products : [];
   const listId = "product-list";
-
   const filterGroup = document.querySelector("[data-product-filters]");
+
   const categoryButtons = filterGroup
     ? Array.from(filterGroup.querySelectorAll("button[data-filter]"))
     : [];
@@ -18,296 +14,270 @@ document.addEventListener("DOMContentLoaded", function () {
   const searchForm = document.getElementById("product-search-form");
   const searchInput = document.getElementById("product-search");
   const clearButton = document.getElementById("clear-product-search");
-  const sortSelect = document.getElementById("product-sort");
 
-  // Bộ lọc thuộc tính sản phẩm
+  const sortSelect = document.getElementById("product-sort");
   const materialSelect = document.getElementById("product-material-filter");
   const sizeSelect = document.getElementById("product-size-filter");
   const styleSelect = document.getElementById("product-style-filter");
+  const priceSelect = document.getElementById("product-price-filter");
 
   const heading = document.getElementById("product-list-title");
   const status = document.getElementById("product-filter-status");
 
-  // Không phải trang danh sách hoặc chưa có hàm render thì dừng
-  if (
-    !document.getElementById(listId) ||
-    typeof window.renderProducts !== "function"
-  ) {
-    return;
-  }
-
-  // Đọc danh mục từ URL
-  const params = new URLSearchParams(window.location.search);
-  const requestedCategory = params.get("category");
-
-  let currentCategory = categoryButtons.some(function (button) {
-    return button.dataset.filter === requestedCategory;
-  })
-    ? requestedCategory
-    : "all";
-
-  // Chuẩn hóa chữ: không phân biệt hoa thường và dấu tiếng Việt
-  function normalize(value) {
-    return String(value || "")
+  const normalize = (value) =>
+    String(value ?? "")
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/đ/g, "d")
-      .replace(/×/g, "x")
+      .replace(/[×✕]/g, "x")
+      .replace(/\s+/g, " ")
       .trim();
-  }
 
-  // Lấy danh sách thuộc tính của sản phẩm
-  function getAttributeValues(product, attribute) {
-    const values =
-      product &&
-      product.filterAttributes &&
-      product.filterAttributes[attribute];
+  const getPrice = (product) => {
+    const price = Number(product.price);
+    return Number.isFinite(price) ? price : 0;
+  };
 
-    if (!Array.isArray(values)) return [];
+  const getAttributeValues = (product, attribute) => {
+    const attributes = product.filterAttributes || {};
 
-    return values.map(function (value) {
-      return String(value);
-    });
-  }
+    const aliases = {
+      materials: ["materials", "material"],
+      sizes: ["sizes", "physical_size", "physicalSize"],
+      styles: ["styles", "themes", "theme"]
+    };
 
-  // Kiểm tra sản phẩm có chứa thuộc tính đang được chọn hay không
-  function matchesAttribute(product, attribute, selectedValue) {
+    const keys = aliases[attribute] || [attribute];
+
+    for (const key of keys) {
+      const value = attributes[key];
+
+      if (Array.isArray(value)) {
+        return value;
+      }
+
+      if (typeof value === "string" && value.trim()) {
+        return [value];
+      }
+    }
+
+    return [];
+  };
+
+  const matchesAttribute = (product, attribute, selectedValue) => {
     if (!selectedValue) return true;
 
+    const selected = normalize(selectedValue);
     const values = getAttributeValues(product, attribute);
-    const normalizedSelected = normalize(selectedValue);
 
-    return values.some(function (value) {
-      return normalize(value) === normalizedSelected;
-    });
-  }
+    return values.some((value) => normalize(value) === selected);
+  };
 
-  // Kiểm tra từ khóa trong tên, mô tả và thuộc tính sản phẩm
-  function matchesKeyword(product, words) {
-    if (words.length === 0) return true;
+  const matchesKeyword = (product, keyword) => {
+    if (!keyword) return true;
 
-    const searchableContent = [
+    const attributes = product.filterAttributes || {};
+
+    const searchableValues = [
       product.name,
+      product.title,
       product.description,
+      product.detailDescription,
+      product.category,
       ...getAttributeValues(product, "materials"),
       ...getAttributeValues(product, "sizes"),
       ...getAttributeValues(product, "styles")
     ];
 
-    const searchableText = normalize(searchableContent.join(" "));
+    const searchableText = normalize(searchableValues.join(" "));
 
-    return words.every(function (word) {
-      return searchableText.includes(word);
-    });
-  }
+    return searchableText.includes(normalize(keyword));
+  };
 
-  // Lấy danh sách sản phẩm thỏa mãn các điều kiện
-  function getVisibleProducts() {
-    const words = normalize(searchInput ? searchInput.value : "")
-      .split(/\s+/)
-      .filter(Boolean);
+  const matchesPrice = (product, selectedRange) => {
+    if (!selectedRange) return true;
 
-    const selectedMaterial = materialSelect ? materialSelect.value : "";
-    const selectedSize = sizeSelect ? sizeSelect.value : "";
-    const selectedStyle = styleSelect ? styleSelect.value : "";
+    const price = getPrice(product);
 
-    // Lọc danh mục
-    let result = allProducts.filter(function (product) {
+    switch (selectedRange) {
+      case "under-100":
+        return price < 100000;
+
+      case "100-150":
+        return price >= 100000 && price < 150000;
+
+      case "150-200":
+        return price >= 150000 && price < 200000;
+
+      case "over-200":
+        return price >= 200000;
+
+      default:
+        return true;
+    }
+  };
+
+  const getCurrentCategory = () => {
+    const activeButton = categoryButtons.find(
+      (button) => button.getAttribute("aria-pressed") === "true"
+    );
+
+    return activeButton?.dataset.filter || "all";
+  };
+
+  const getVisibleProducts = () => {
+    const keyword = searchInput?.value.trim() || "";
+    const category = getCurrentCategory();
+
+    const material = materialSelect?.value || "";
+    const size = sizeSelect?.value || "";
+    const style = styleSelect?.value || "";
+    const priceRange = priceSelect?.value || "";
+
+    let result = allProducts.filter((product) => {
+      const matchesCategory =
+        category === "all" || product.category === category;
+
       return (
-        currentCategory === "all" ||
-        product.category === currentCategory
+        matchesCategory &&
+        matchesKeyword(product, keyword) &&
+        matchesAttribute(product, "materials", material) &&
+        matchesAttribute(product, "sizes", size) &&
+        matchesAttribute(product, "styles", style) &&
+        matchesPrice(product, priceRange)
       );
     });
 
-    // Lọc từ khóa
-    result = result.filter(function (product) {
-      return matchesKeyword(product, words);
-    });
-
-    // Lọc chất liệu
-    result = result.filter(function (product) {
-      return matchesAttribute(product, "materials", selectedMaterial);
-    });
-
-    // Lọc kích thước
-    result = result.filter(function (product) {
-      return matchesAttribute(product, "sizes", selectedSize);
-    });
-
-    // Lọc phong cách
-    result = result.filter(function (product) {
-      return matchesAttribute(product, "styles", selectedStyle);
-    });
-
-    // Sắp xếp giá trên bản sao, không thay đổi mảng gốc
-    const sortValue = sortSelect ? sortSelect.value : "default";
+    const sortValue = sortSelect?.value || "default";
 
     if (sortValue === "price-asc") {
-      result = [...result].sort(function (a, b) {
-        return Number(a.price) - Number(b.price);
-      });
+      result.sort((a, b) => getPrice(a) - getPrice(b));
     } else if (sortValue === "price-desc") {
-      result = [...result].sort(function (a, b) {
-        return Number(b.price) - Number(a.price);
-      });
+      result.sort((a, b) => getPrice(b) - getPrice(a));
     }
 
     return result;
-  }
+  };
 
-  // Kiểm tra có điều kiện lọc nào đang được sử dụng không
-  function hasActiveFilters() {
+  const hasActiveFilters = () => {
     return (
-      currentCategory !== "all" ||
-      (searchInput && searchInput.value.trim() !== "") ||
-      (materialSelect && materialSelect.value !== "") ||
-      (sizeSelect && sizeSelect.value !== "") ||
-      (styleSelect && styleSelect.value !== "")
+      getCurrentCategory() !== "all" ||
+      Boolean(searchInput?.value.trim()) ||
+      Boolean(materialSelect?.value) ||
+      Boolean(sizeSelect?.value) ||
+      Boolean(styleSelect?.value) ||
+      Boolean(priceSelect?.value)
     );
-  }
+  };
 
-  // Cập nhật giao diện và danh sách sản phẩm
-  function updateList() {
-    const list = getVisibleProducts();
-    const keyword = searchInput ? searchInput.value.trim() : "";
+  const updateList = () => {
+    const visibleProducts = getVisibleProducts();
 
-    window.renderProducts(list, listId);
+    if (typeof window.renderProducts === "function") {
+      window.renderProducts(visibleProducts, listId);
+    } else {
+      console.error("Không tìm thấy hàm window.renderProducts().");
+    }
 
-    // Cập nhật trạng thái nút danh mục
-    categoryButtons.forEach(function (button) {
-      const isActive = button.dataset.filter === currentCategory;
+    categoryButtons.forEach((button) => {
+      const isActive = button.dataset.filter === getCurrentCategory();
 
       button.classList.toggle("category-btn--active", isActive);
       button.setAttribute("aria-pressed", String(isActive));
     });
 
-    // Cập nhật tiêu đề danh sách
     if (heading) {
-      const activeButton = categoryButtons.find(function (button) {
-        return button.dataset.filter === currentCategory;
-      });
-
       heading.textContent =
-        currentCategory === "all" || !activeButton
+        getCurrentCategory() === "all"
           ? "Tất cả sản phẩm"
-          : activeButton.textContent.trim();
+          : categoryButtons.find(
+              (button) => button.dataset.filter === getCurrentCategory()
+            )?.textContent.trim() || "Sản phẩm";
     }
 
-    // Cập nhật thông báo khi không có sản phẩm phù hợp
-    if (list.length === 0) {
-      const message = document.querySelector(
-        "#" + listId + " .product-render-message"
-      );
-
-      if (message) {
-        message.textContent = hasActiveFilters()
-          ? "Không tìm thấy sản phẩm phù hợp. Hãy thử thay đổi hoặc xóa điều kiện lọc."
-          : "Hiện chưa có sản phẩm để hiển thị.";
-      }
-
-      if (status) status.hidden = true;
-    } else if (status) {
-      status.hidden = false;
-
-      let message = "Hiển thị " + list.length + " sản phẩm";
-
-      if (keyword) {
-        message += " cho “" + keyword + "”";
-      }
-
-      if (materialSelect && materialSelect.value) {
-        message += " · Chất liệu: " + materialSelect.value;
-      }
-
-      if (sizeSelect && sizeSelect.value) {
-        message += " · Kích thước: " + sizeSelect.value;
-      }
-
-      if (styleSelect && styleSelect.value) {
-        message += " · Phong cách: " + styleSelect.value;
-      }
-
-      status.textContent = message + ".";
-    }
-
-    // Chỉ hiện nút xóa khi có từ khóa tìm kiếm
     if (clearButton) {
-      clearButton.hidden = keyword === "";
+      clearButton.hidden = !(searchInput?.value.trim());
     }
+
+    if (status) {
+      const active = hasActiveFilters();
+
+      status.hidden = !active;
+
+      if (active) {
+        status.textContent =
+          `Tìm thấy ${visibleProducts.length} sản phẩm phù hợp.`;
+      }
+    }
+  };
+
+  // Hiển thị các nút lọc danh mục.
+  if (filterGroup) {
+    filterGroup.hidden = false;
   }
 
-  // Sự kiện chọn danh mục
-  categoryButtons.forEach(function (button) {
-    button.addEventListener("click", function () {
-      currentCategory = button.dataset.filter;
+  // Lọc theo danh mục.
+  categoryButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      categoryButtons.forEach((item) => {
+        item.setAttribute("aria-pressed", "false");
+      });
+
+      button.setAttribute("aria-pressed", "true");
       updateList();
     });
   });
 
-  // Tìm kiếm trực tiếp khi nhập từ khóa
-  if (searchInput) {
-    searchInput.addEventListener("input", updateList);
-  }
-
-  // Xử lý gửi biểu mẫu tìm kiếm
+  // Tìm kiếm sản phẩm.
   if (searchForm) {
-    searchForm.addEventListener("submit", function (event) {
+    searchForm.addEventListener("submit", (event) => {
       event.preventDefault();
       updateList();
     });
   }
 
-  // Xóa từ khóa tìm kiếm
+  if (searchInput) {
+    searchInput.addEventListener("input", updateList);
+  }
+
+  // Xóa từ khóa tìm kiếm.
   if (clearButton) {
-    clearButton.addEventListener("click", function () {
+    clearButton.addEventListener("click", () => {
       if (searchInput) {
         searchInput.value = "";
-        updateList();
         searchInput.focus();
       }
+
+      updateList();
     });
   }
 
-  // Thay đổi cách sắp xếp
+  // Lọc theo chất liệu, kích thước, chủ đề và khoảng giá.
+  [
+    materialSelect,
+    sizeSelect,
+    styleSelect,
+    priceSelect
+  ].forEach((select) => {
+    if (select) {
+      select.addEventListener("change", updateList);
+    }
+  });
+
+  // Sắp xếp theo giá.
   if (sortSelect) {
     sortSelect.addEventListener("change", updateList);
   }
 
-  // Thay đổi bộ lọc chất liệu
-  if (materialSelect) {
-    materialSelect.addEventListener("change", updateList);
+  // Đọc từ khóa từ URL, ví dụ products.html?q=photostrip.
+  const params = new URLSearchParams(window.location.search);
+  const initialKeyword = params.get("q");
+
+  if (searchInput && initialKeyword) {
+    searchInput.value = initialKeyword.slice(0, 100);
   }
 
-  // Thay đổi bộ lọc kích thước
-  if (sizeSelect) {
-    sizeSelect.addEventListener("change", updateList);
-  }
-
-  // Thay đổi bộ lọc phong cách
-  if (styleSelect) {
-    styleSelect.addEventListener("change", updateList);
-  }
-
-  // Đọc từ khóa từ URL, ví dụ products.html?q=photostrip
-  if (searchInput) {
-    const query = params.get("q");
-    searchInput.value = query ? query.slice(0, 100) : "";
-  }
-
-  // Hiển thị nhóm bộ lọc sau khi JavaScript khởi tạo
-  if (filterGroup) {
-    filterGroup.hidden = false;
-  }
-
-  // Hiển thị danh sách ban đầu
+  // Hiển thị danh sách sản phẩm ban đầu.
   updateList();
-
-  // Tự động focus ô tìm kiếm khi truy cập #product-search
-  if (
-    window.location.hash === "#product-search" &&
-    searchInput
-  ) {
-    searchInput.focus({ preventScroll: true });
-  }
 });
