@@ -457,11 +457,11 @@
     "module": "account",
     "owner": "Quang",
     "responsibility": "biểu mẫu đăng ký và lỗi email trùng",
-    "status": "not_implemented",
+    "status": "implemented_frontend_unverified_sql",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.6",
     "dependsOn": [
-      "js/core/not-implemented.js"
+      "js/account/request.js"
     ]
   },
   {
@@ -469,11 +469,11 @@
     "module": "account",
     "owner": "Quang",
     "responsibility": "đăng nhập và tiếp tục công việc đang làm",
-    "status": "not_implemented",
+    "status": "implemented_frontend_unverified_sql",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.6",
     "dependsOn": [
-      "js/core/not-implemented.js"
+      "js/account/request.js"
     ]
   },
   {
@@ -517,7 +517,7 @@
     "module": "account",
     "owner": "Quang",
     "responsibility": "Điểm nối các phần account",
-    "status": "adapter_not_mounted",
+    "status": "adapter_mounted_partial",
     "stage": "GĐ2–3",
     "reportSections": "3.6",
     "dependsOn": [
@@ -931,12 +931,13 @@
     "path": "js/pages/auth.js",
     "module": "account",
     "owner": "Quang",
-    "responsibility": "Điểm vào trang auth",
-    "status": "adapter_not_mounted",
+    "responsibility": "Điểm vào đăng nhập và đăng ký, task 18:00",
+    "status": "adapter_mounted",
     "stage": "GĐ2–3",
     "reportSections": "3.6",
     "dependsOn": [
-      "js/account/index.js"
+      "js/account/index.js",
+      "js/account/auth-page.js"
     ]
   },
   {
@@ -1033,6 +1034,145 @@
     "reportSections": "3.10",
     "dependsOn": [
       "js/admin/index.js"
+    ]
+  },
+  {
+    "path": "js/account/request.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Gửi API auth cùng origin và thông báo lỗi an toàn",
+    "status": "implemented_frontend",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/core/api-client.js"
+    ]
+  },
+  {
+    "path": "js/account/validation.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Kiểm tra các trường biểu mẫu theo chính sách tài khoản đã xác nhận",
+    "status": "implemented_frontend",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/account/navigation.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Giữ đích nội bộ hợp lệ khi chuyển giữa các trang xác thực",
+    "status": "implemented_frontend",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": []
+  },
+  {
+    "path": "js/account/auth-page.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Gắn sự kiện biểu mẫu, trạng thái gửi/lỗi, hiện mật khẩu và màn hình reset",
+    "status": "implemented_frontend",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/account/registration.js",
+      "js/account/login.js",
+      "js/account/password-reset.js",
+      "js/account/request.js",
+      "js/account/validation.js",
+      "js/account/navigation.js"
+    ]
+  },
+  {
+    "path": "login.html",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Màn hình đăng nhập theo ảnh mẫu; header/footer dùng chung",
+    "status": "implemented_frontend",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "css/account.css",
+      "js/pages/auth.js",
+      "css/account-entry.css"
+    ]
+  },
+  {
+    "path": "register.html",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Màn hình đăng ký theo ảnh mẫu; header/footer dùng chung",
+    "status": "implemented_frontend",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "css/account.css",
+      "js/pages/auth.js",
+      "css/account-entry.css"
+    ]
+  },
+  {
+    "path": "css/account.css",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Bố cục form tài khoản desktop/mobile, phản hồi và trạng thái bàn phím",
+    "status": "implemented_frontend",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "css/style.css",
+      "images/account-garland.svg"
+    ]
+  },
+  {
+    "path": "images/account-garland.svg",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Trang trí dây lễ hội dạng SVG tự vẽ cho trang tài khoản",
+    "status": "implemented_frontend",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": []
+  },
+  {
+    "path": "css/account-entry.css",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Hiển thị icon tài khoản trên header dùng chung của các trang",
+    "status": "implemented_frontend",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "css/style.css"
+    ]
+  },
+  {
+    "path": "js/account/header.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Đọc phiên /me: khách thấy đăng nhập/đăng ký, có phiên thấy icon dẫn account.html; giữ trạng thái login và logout",
+    "status": "implemented_frontend",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/core/api-client.js",
+      "js/account/request.js",
+      "js/account/navigation.js"
+    ]
+  },
+  {
+    "path": "account.html",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Khung trang tài khoản đúng header/footer; nội dung hồ sơ/địa chỉ/đổi mật khẩu triển khai sau",
+    "status": "shell_only",
+    "stage": "GĐ2; rà GĐ3–6",
+    "reportSections": "3.6",
+    "dependsOn": [
+      "js/account/header.js",
+      "css/account-entry.css"
     ]
   }
 ]

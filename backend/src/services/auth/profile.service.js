@@ -1,7 +1,12 @@
 const { notImplemented } = require("../../utils/app-error");
-// Quang: hồ sơ tài khoản hiện tại. Đầu vào/đầu ra theo đặc tả GĐ1; chưa thực hiện nghiệp vụ.
+const { AppError } = require("../../utils/app-error");
+// Đọc danh tính hiện tại từ phiên; chỉnh sửa hồ sơ thuộc bước triển khai tiếp theo.
 async function getProfile(command) {
-  throw notImplemented("hồ sơ tài khoản hiện tại");
+  if (!command.auth || command.auth.profile.id !== command.user?.id) {
+    throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');
+  }
+  const { id, email, role, display_name, phone } = command.auth.profile;
+  return { id, email, role, display_name, phone };
 }
 async function updateProfile(command) {
   throw notImplemented("hồ sơ tài khoản hiện tại");

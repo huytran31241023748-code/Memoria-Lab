@@ -1,13 +1,12 @@
-const { notImplemented } = require("../../utils/app-error");
-// Quang: điền quy tắc đã thống nhất trước khi gắn middleware này vào route.
+const rules = require('./input-rules');
 function login(input) {
-  throw notImplemented(
-    "kiểm tra đầu vào đăng nhập/đăng xuất và danh tính đã xác thực",
-  );
+  rules.bodyFields(input, ['email', 'password']);
+  const email = rules.normalizeEmail(input.email);
+  if (input.password === '' || input.password === undefined) rules.invalid('Vui lòng nhập mật khẩu.');
+  return { email, password: rules.newPassword(input.password) };
 }
 function logout(input) {
-  throw notImplemented(
-    "kiểm tra đầu vào đăng nhập/đăng xuất và danh tính đã xác thực",
-  );
+  if (input !== undefined) rules.bodyFields(input, []);
+  return {};
 }
 module.exports = { login, logout };

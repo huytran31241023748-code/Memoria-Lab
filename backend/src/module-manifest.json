@@ -4,7 +4,7 @@
     "owner": "Quang",
     "purpose": "tài khoản và xác thực",
     "plannedDelivery": "03–06/12",
-    "status": "not_implemented",
+    "status": "partially_implemented",
     "routes": [
       {
         "method": "POST",
