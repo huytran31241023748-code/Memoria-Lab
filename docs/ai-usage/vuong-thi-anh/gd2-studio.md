@@ -20,3 +20,43 @@
 - **Tệp Vanh sửa trong lượt này:** `backend/src/services/designs/persistence.service.js`, `backend/tests/designs-persistence.test.js`, `backend/database/migrations/README.md`, `docs/api/README.md`, `docs/architecture/modules/designs.md`, `docs/database/tu-dien-du-lieu.md`, `backend/.env.example`. Code/schema upload của Yến được giữ nguyên.
 - **Kiểm tra:** `npm test` PASS (199 đạt, 1 bỏ qua vì chưa cấu hình SQL Server local thử nghiệm); `node --test backend/tests/designs-persistence.test.js` PASS 8/8; `npm run build` PASS (173 file); `npm run check` PASS (416 JS, 928 liên kết); `git diff --check` PASS.
 - **Giới hạn:** không chạy migration trên SQL Server/Azure, không cấu hình R2 thật; upload cần session, migration Files và cấu hình R2. Không push hoặc áp dụng SQL vào database.
+
+## Triển khai trang Studio Konva
+
+- **Yêu cầu:** xây trang `studio.html` theo luồng 4 bước; dùng Konva cho chỉnh sửa ảnh/chữ/lớp; nối session, upload ảnh nguồn và API persistence hiện có.
+- **AI hỗ trợ:** đọc hợp đồng `/api/auth/me`, `/api/uploads` (POST → PUT presigned URL → complete) và `/api/designs` (GET/POST/PUT); tạo giao diện, Konva Stage/Transformer, cấu hình `canvas_config_json`, undo/redo, thao tác nền/chữ/lớp, xuất PNG 300 ppi và test tích hợp hợp đồng.
+- **Tệp tạo/sửa:** `studio.html`, `css/studio.css`, `js/pages/studio.js`, `js/studio/{page,canvas,state,images,text,background,layers,history,persistence,export,preview,qr,combo,index}.js`, `js/vendor/konva.min.js`, `js/vendor/KONVA-LICENSE.txt`, `package.json`, `package-lock.json`, `scripts/build-public.js`, `backend/tests/studio-page.test.js`, `backend/tests/deployment.test.js`, `docs/architecture/file-map.md`, `docs/architecture/modules/designs.md`, `docs/kiem-thu/ket-qua.csv`.
+- **Kiểm tra:** `cd backend && npm test` PASS (207 đạt, 0 lỗi, 1 test schema Uploads bỏ qua vì chưa bật xác nhận SQL local); `npm run build` PASS (178 file); `npm run check` PASS (419 tệp JavaScript, 943 liên kết); `git diff --check` PASS.
+- **Giới hạn đã xác minh:** chưa chạy trình duyệt thật, SQL Server/Azure, R2 hoặc in thử. Upload hiện chỉ hỗ trợ `purpose=source`; preview/print ID giữ `null`, PNG chỉ tải về máy và chưa thể thêm giỏ/gửi sản xuất. Chưa có danh mục sticker được cấp quyền nên sticker bị khóa; không dùng asset ID giả. `TPL-CD-01` đang ghi 10x15 trong tài liệu template trong khi SP5 là A5; Studio cảnh báo và chặn xuất để in khi khổ API trả về không khớp. Mẫu/template active, quyền R2 và migration Files cần được chủ module xác nhận trước kiểm thử tích hợp.
+
+## Tối giản màn hình Studio và sửa trạng thái khởi tạo (2026-12-09)
+
+- **Yêu cầu:** chỉ giữ một mẫu Photostrip 1×3; hiển thị canvas trước khi kiểm tra phiên/tải thiết kế, hỗ trợ chỉnh sửa cục bộ, ảnh xem trước, 8 biểu tượng, quản lý lớp, lưu API có trạng thái rõ và xuất PNG.
+- **AI hỗ trợ:** sắp xếp lại khởi tạo để Konva dựng mẫu mặc định trước yêu cầu mạng; bổ sung ảnh xem trước bằng object URL, fallback placeholder khi ảnh riêng tư chưa tải được, sửa chữ đang chọn trực tiếp, biểu tượng Konva kéo/xoay/xóa, snapshot undo/redo và thao tác export; bỏ chọn nhiều sản phẩm và nút checkout khỏi màn hình này.
+- **Tệp cập nhật:** `studio.html`, `css/studio.css`, `js/studio/page.js`, `js/studio/canvas.js`, `js/studio/layers.js`, `js/studio/stickers.js`, `js/studio/export.js`, `backend/tests/studio-page.test.js`, `docs/architecture/modules/designs.md`, `docs/kiem-thu/ket-qua.csv`.
+- **Kiểm tra:** `node --test backend/tests/studio-page.test.js` PASS 10/10; `cd backend && npm test` PASS 209, 0 lỗi, 1 test SQL local skipped do không bật xác nhận DB; `npm run build` PASS (178 file); `npm run check` và `git diff --check` PASS.
+- **Giới hạn:** không có kiểm thử trình duyệt thật trong lượt này nên thời gian khởi tạo <200 ms chưa được đo. Chưa kiểm thử SQL Server/Azure, R2 hoặc API thật. Ảnh cục bộ chỉ lưu trong phiên làm việc cho tới khi upload thành công; các biểu tượng được lưu thành glyph trong `text_layers` để không tạo `asset_id` giả khi `/api/assets` chưa triển khai.
+
+## Sửa viewport, clip slot và xuất PNG (2026-12-09)
+
+- **Yêu cầu:** xử lý Stage tràn viewport, ảnh tràn slot, cache filter mờ, pattern nền không rõ và lỗi tải PNG.
+- **AI hỗ trợ:** fit Stage cao 520 px; clip từng slot bằng Konva Group; cache filter theo pixel ratio tối thiểu 2; vẽ tile nền lặp có nền màu; đặt CORS cho ảnh, tạm ẩn/khôi phục Transformer và guides khi export, tạo blob PNG đúng khổ sản phẩm rồi tải xuống.
+- **Tệp cập nhật:** `js/studio/canvas.js`, `js/studio/export.js`, `js/studio/page.js`, `css/studio.css`, `backend/tests/studio-page.test.js`, `docs/ai-usage/vuong-thi-anh/gd2-studio.md`, `docs/kiem-thu/ket-qua.csv`.
+- **Kiểm tra:** `node --test backend/tests/studio-page.test.js` PASS 13/13; `npm run build` PASS (178 file); `cd backend && npm test` PASS 212, 0 lỗi, 1 SQL local test skipped; `npm run check`, cú pháp JS và `git diff --check` PASS.
+- **Giới hạn:** không có browser thật để đo bố cục/render trực quan hoặc kiểm tra CORS của storage thật. Export yêu cầu pixel ratio tối thiểu 2 và giữ độ phân giải đầu ra theo khổ sản phẩm; không khẳng định đã thử tải trên thiết bị thật.
+
+## Bỏ hoa văn nền và cố định slot ảnh (2026-12-09)
+
+- **Yêu cầu:** chỉ giữ chọn màu nền; khóa vị trí slot và cho phép pan/scale ảnh bên trong vùng cắt.
+- **AI hỗ trợ:** xóa dropdown và trạng thái pattern; tạo slot group với clip và backing cố định; ảnh nguồn được cover giữa slot, kéo bị clamp để không lộ khe, scale không nhỏ hơn khung; cập nhật cấu hình transform cho lần mở lại.
+- **Tệp cập nhật:** `studio.html`, `js/studio/canvas.js`, `js/studio/state.js`, `js/studio/background.js`, `js/studio/page.js`, `backend/tests/studio-page.test.js`, `docs/ai-usage/vuong-thi-anh/gd2-studio.md`, `docs/kiem-thu/ket-qua.csv`.
+- **Kiểm tra:** `node --test backend/tests/studio-page.test.js` PASS 14/14; `npm run build` PASS (178 file); `cd backend && npm test` PASS (213 đạt, 0 lỗi, 1 SQL local test skipped); `npm run check` và `git diff --check` PASS.
+- **Giới hạn:** xác minh bằng unit test/build, chưa có trình duyệt để kiểm tra thao tác kéo/scale trực quan. Test SQL local bị skip vì chưa cấu hình xác nhận DB.
+
+## Sticker SVG, phong cách khung và danh sách thiết kế đã lưu
+
+- **Yêu cầu:** thêm 24 sticker nhiều màu, bốn phong cách khung, trạng thái đăng nhập, tải ảnh, lưu và mở thiết kế đã lưu.
+- **AI hỗ trợ:** tạo catalog SVG data URI nội bộ; vẽ frame decor trên Konva Layer không nhận tương tác; tái dựng sticker từ marker ngắn trong `text_layers`; nối `/api/uploads` theo giao thức presigned PUT/complete thực tế; thêm `GET /api/designs` liệt kê thiết kế có phiên bản hợp lệ, lọc theo `req.user.id`; thêm dropdown đăng nhập, danh sách và mở lại thiết kế.
+- **Tệp cập nhật:** `studio.html`, `css/studio.css`, `js/studio/{page,canvas,layers,persistence,state,sticker-catalog}.js`, `backend/src/{routes/designs.routes.js,controllers/designs/persistence.controller.js,services/designs/persistence.service.js,models/designs/design.model.js}`, `backend/tests/{studio-page.test.js,designs-persistence.test.js}`, `docs/api/README.md`, `docs/architecture/{file-map.md,modules/designs.md}`, `docs/kiem-thu/ket-qua.csv`.
+- **Kiểm tra:** `node --test backend/tests/studio-page.test.js backend/tests/designs-persistence.test.js` PASS 25/25; `npm test` PASS 216, 0 lỗi, 1 test SQL local bị skip; `npm run build` PASS (179 file); `npm run check` PASS (420 tệp JavaScript, 945 liên kết); `git diff --check` PASS.
+- **Giới hạn/đối chiếu hợp đồng:** repository không có `POST /api/files`; dùng đúng `/api/uploads` hai pha đã có, hiện chỉ hỗ trợ `purpose=source`. `/api/assets` chưa cấp ID asset, vì vậy sticker lưu marker `[[sticker:<id>]]` trong `text_layers` thay vì giả `asset_id`; Studio nhận diện marker khi mở lại. Chưa upload PNG preview/print, chưa gán `preview_file_id`/`print_file_id`; chưa kiểm thử API, SQL Server, R2 hoặc browser thật.

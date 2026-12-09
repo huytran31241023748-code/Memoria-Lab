@@ -4,6 +4,7 @@ module.exports = {
   createDesign: createController(service.createDesign),
   getDesign: createController(service.getDesign),
   updateDesign: createController(service.updateDesign),
+  listDesigns: createController(service.listDesigns),
   async getDesignAsset(req, res, next) {
     try {
       const image = await service.getDesignAsset({

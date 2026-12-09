@@ -233,6 +233,19 @@ function createPersistenceService({
     return responseDesign(design, design);
   }
 
+  async function listDesigns(command) {
+    const userId = requireUserId(command.user);
+    const designsList = await designs.listOwnedDesigns({ userId });
+    return designsList.map((design) => ({
+      design_id: design.design_id,
+      product_id: design.product_id,
+      created_at: design.created_at,
+      version_id: design.version_id,
+      version_no: design.version_no,
+      physical_size: design.physical_size,
+    }));
+  }
+
   async function getDesignAsset(command) {
     requireUserId(command.user);
     validator.getDesignAsset(command);
@@ -243,7 +256,7 @@ function createPersistenceService({
     );
   }
 
-  return { createDesign, getDesign, updateDesign, getDesignAsset };
+  return { createDesign, getDesign, updateDesign, listDesigns, getDesignAsset };
 }
 
 module.exports = { ...createPersistenceService(), createPersistenceService };

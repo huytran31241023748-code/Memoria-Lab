@@ -99,6 +99,18 @@ function fakeDependencies(overrides = {}) {
         ? { ...state.design, ...state.latest }
         : null
     ),
+    listOwnedDesigns: async ({ userId }) => (
+      userId === state.design.user_id
+        ? [{
+          design_id: state.design.design_id,
+          product_id: state.design.product_id,
+          created_at: state.design.created_at,
+          version_id: state.latest.version_id,
+          version_no: state.latest.version_no,
+          physical_size: state.latest.physical_size,
+        }]
+        : []
+    ),
   };
   const versions = {
     insertVersion: async (version) => {
@@ -182,6 +194,25 @@ test("SQL seed canvas JSON satisfies the product 7 Studio schema", () => {
   assert.ok(match, "seed must declare its JSON fixture");
   const config = JSON.parse(match[1]);
   assert.doesNotThrow(() => validator.validateCanvasConfig(config, 7));
+});
+
+test("Studio SVG sticker markers remain valid under the canonical canvas JSON contract", () => {
+  const config = {
+    ...canvasConfig,
+    text_layers: [{
+      content: "[[sticker:heart-pink]]",
+      zone: "free",
+      font_family: "Studio sticker",
+      font_size: 82,
+      color: "#ec5d91",
+      x: 50,
+      y: 120,
+      rotation: 0,
+      z_index: 4,
+    }],
+    qr_zone: null,
+  };
+  assert.doesNotThrow(() => validator.validateCanvasConfig(config, 1));
 });
 
 test("create writes canonical design and v1 with nullable file references in one transaction", async () => {
@@ -311,6 +342,24 @@ test("get returns canonical latest version only for its owner", async () => {
   );
 });
 
+test("list returns only the authenticated customer's saved designs", async () => {
+  const { service } = fakeDependencies();
+  const designs = await service.listDesigns({ user: { id: 2 } });
+  assert.deepEqual(designs, [{
+    design_id: 17,
+    product_id: 7,
+    created_at: new Date("2026-01-01T00:00:00Z"),
+    version_id: 42,
+    version_no: 4,
+    physical_size: "5x15",
+  }]);
+  assert.deepEqual(await service.listDesigns({ user: { id: 3 } }), []);
+  await assert.rejects(
+    service.listDesigns({ user: null }),
+    (error) => error.status === 401 && error.code === "AUTH_REQUIRED",
+  );
+});
+
 test("design routes require Quang's server session", async () => {
   const server = createApp({ serveFrontend: false }).listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -318,6 +367,7 @@ test("design routes require Quang's server session", async () => {
     const base = `http://127.0.0.1:${server.address().port}`;
     for (const [url, method] of [
       ["/api/designs", "POST"],
+      ["/api/designs", "GET"],
       ["/api/designs/17", "GET"],
       ["/api/designs/17", "PUT"],
       ["/api/designs/17/assets/42/print", "GET"],

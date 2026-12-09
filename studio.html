@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio thiết kế – Memoria Lab</title>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/account-entry.css">
+  <link rel="stylesheet" href="css/studio.css">
+  <script type="module" src="js/account/header.js"></script>
+  <script src="js/products.js" defer></script>
+  <script src="js/vendor/konva.min.js" defer></script>
+  <script type="module" src="js/pages/studio.js"></script>
+</head>
+<body class="studio-page">
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ">
+        <span class="brand__name">Memoria Lab</span>
+      </a>
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a class="nav-link" href="index.html">Trang chủ</a>
+        <a class="nav-link" href="products.html">Sản phẩm</a>
+        <a class="nav-link nav-link--active" href="studio.html" aria-current="page">Sáng tạo</a>
+      </nav>
+      <div class="header-actions" aria-label="Tiện ích">
+        <div class="account-guest" data-account-guest>
+          <a href="login.html">Đăng nhập</a><span aria-hidden="true">|</span><a href="register.html">Đăng ký</a>
+        </div>
+        <a class="icon-button account-entry" href="account.html" aria-label="Tài khoản" data-account-entry hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg>
+        </a>
+        <a class="icon-button" href="products.html#product-search" aria-label="Tìm kiếm sản phẩm">⌕</a>
+        <a class="icon-button" href="cart.html" aria-label="Giỏ hàng">🛒</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-main">
+    <section class="studio-intro container">
+      <nav class="studio-steps" aria-label="Các bước tạo sản phẩm">
+        <span class="studio-steps__single">MẪU THỬ ĐƠN GIẢN · PHOTOSTRIP 1×3</span>
+      </nav>
+      <div class="studio-heading">
+        <div>
+          <p class="eyebrow">STUDIO THIẾT KẾ</p>
+          <h1>Tự tay kể câu chuyện của bạn.</h1>
+          <p class="studio-lead">Một mẫu Photostrip 1×3 đơn giản — chỉnh sửa trực tiếp trên canvas.</p>
+        </div>
+        <div class="studio-toolbar">
+          <a class="studio-button studio-button--outline" id="studio-login-link" href="login.html" hidden>Đăng nhập để đồng bộ</a>
+          <button class="studio-button" id="undo-button" type="button" disabled>Hoàn tác</button>
+          <button class="studio-button" id="redo-button" type="button" disabled>Làm lại</button>
+          <button class="studio-button studio-button--primary" id="save-draft-button" type="button">Lưu thiết kế</button>
+        </div>
+      </div>
+      <div class="studio-session" id="session-message" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</div>
+      <div class="studio-toast" id="studio-toast" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="container studio-workspace" aria-label="Khu vực thiết kế">
+      <div class="studio-canvas-card">
+        <div class="canvas-card-heading">
+          <div>
+            <p class="eyebrow">KHUNG HÌNH CỦA BẠN</p>
+            <h2 id="canvas-title">Photostrip 1×3 · 5×15 cm</h2>
+            <p class="canvas-size" id="canvas-size"></p>
+          </div>
+          <span class="preview-badge">Xem trước</span>
+        </div>
+        <div class="canvas-viewport">
+          <div id="studio-canvas" aria-label="Canvas thiết kế tương tác"></div>
+        </div>
+        <div class="canvas-caption">
+          <span>100%</span>
+          <span id="canvas-dimensions"></span>
+        </div>
+      </div>
+
+      <aside class="studio-tools" aria-label="Công cụ thiết kế">
+        <section class="tool-card">
+          <div class="tool-card-heading"><span class="tool-step">01</span><h2>Mẫu khung &amp; Ảnh</h2></div>
+          <p class="studio-fixed-product">Photostrip 1×3 · 5×15 cm</p>
+          <label class="tool-label" for="frame-style">Phong cách khung</label>
+          <select id="frame-style" class="studio-control">
+            <option value="classic">Cổ điển tối giản</option>
+            <option value="luxe-christmas">Luxe Christmas</option>
+            <option value="midnight-snow">Midnight Snow</option>
+            <option value="pastel-y2k">Pastel Y2K</option>
+          </select>
+          <label class="tool-label" for="saved-designs">Thiết kế đã lưu</label>
+          <select id="saved-designs" class="studio-control" disabled>
+            <option value="">Đăng nhập để xem thiết kế</option>
+          </select>
+          <div class="upload-row">
+            <label class="studio-button studio-button--outline" for="photo-upload">＋ Tải ảnh từ máy lên</label>
+            <input id="photo-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <span class="tool-hint">JPEG, PNG hoặc WebP · tối đa 10 MB</span>
+          </div>
+          <div class="slot-list" id="slot-list" aria-label="Các ô ảnh"></div>
+          <label class="tool-label" for="image-filter">Bộ lọc ảnh đang chọn</label>
+          <select id="image-filter" class="studio-control">
+            <option value="Gốc">Gốc</option>
+            <option value="Nâu đỏ">Nâu đỏ</option>
+            <option value="Trắng đen">Trắng đen</option>
+            <option value="Ấm">Ấm</option>
+            <option value="Vintage">Vintage</option>
+          </select>
+        </section>
+
+        <section class="tool-card">
+          <div class="tool-card-heading"><span class="tool-step">02</span><h2>Màu nền</h2></div>
+          <div class="color-palette" role="group" aria-label="Chọn màu nền">
+            <button type="button" class="color-swatch is-selected" data-color="#F7EEE8" aria-label="Kem ấm"></button>
+            <button type="button" class="color-swatch" data-color="#FFFFFF" aria-label="Trắng"></button>
+            <button type="button" class="color-swatch" data-color="#282326" aria-label="Đen"></button>
+            <button type="button" class="color-swatch" data-color="#8C4A60" aria-label="Hồng rượu vang"></button>
+            <button type="button" class="color-swatch" data-color="#F5C9D7" aria-label="Hồng pastel"></button>
+            <button type="button" class="color-swatch" data-color="#D9E8D6" aria-label="Xanh pastel"></button>
+          </div>
+        </section>
+
+        <section class="tool-card">
+          <div class="tool-card-heading"><span class="tool-step">03</span><h2>Sticker &amp; Chữ</h2></div>
+          <div class="sticker-row" id="sticker-picker" aria-label="24 sticker SVG nhiều màu"></div>
+          <label class="tool-label" for="caption-text">Lời nhắn dưới ảnh <span id="caption-count">0/60</span></label>
+          <div class="text-compose">
+            <input id="caption-text" class="studio-control" maxlength="60" placeholder="Một lời nhắn ngắn…">
+            <button id="add-caption-button" class="studio-button studio-button--outline" type="button">Thêm</button>
+          </div>
+          <label class="tool-label" for="free-text">Chữ mới / nội dung lớp đang chọn <span id="free-text-count">0/300</span></label>
+          <textarea id="free-text" class="studio-control" rows="2" maxlength="300" placeholder="Viết điều bạn muốn lưu giữ…"></textarea>
+          <div class="text-options">
+            <select id="font-select" class="studio-control" aria-label="Phông chữ">
+              <option value="Poppins">Poppins</option>
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Georgia">Georgia</option>
+            </select>
+            <input id="font-size" class="studio-control" type="number" min="12" max="120" value="34" aria-label="Cỡ chữ">
+            <input id="text-color" class="studio-control" type="color" value="#8C4A60" aria-label="Màu chữ">
+          </div>
+          <button id="add-text-button" class="studio-button studio-button--outline studio-full-width" type="button">＋ Thêm chữ tự do</button>
+        </section>
+
+        <section class="tool-card">
+          <div class="tool-card-heading"><span class="tool-step">04</span><h2>Các lớp</h2></div>
+          <ul class="layer-list" id="layer-list" aria-label="Danh sách lớp thiết kế"></ul>
+          <div class="layer-actions">
+            <button id="layer-forward-button" class="studio-button studio-button--outline" type="button">Đưa lên trước</button>
+            <button id="layer-back-button" class="studio-button studio-button--outline" type="button">Đẩy ra sau</button>
+            <button id="delete-layer-button" class="studio-button studio-button--danger" type="button">Xóa</button>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="container studio-actions" id="studio-actions">
+      <p class="print-note">Ảnh PNG được xuất theo kích thước khổ thiết kế. Bản in chính thức cần được xử lý và lưu qua module Files.</p>
+      <div>
+        <button id="download-png-button" class="studio-button studio-button--outline" type="button">Xuất PNG</button>
+        <button id="save-design-bottom-button" class="studio-button studio-button--primary" type="button">Lưu thiết kế</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <a class="brand brand--footer" href="index.html">Memoria Lab</a>
+        <p class="site-footer__tagline">In lại những điều muốn nhớ.</p>
+        <p class="site-footer__desc">Từ bản in đến kỷ niệm số.</p>
+      </div>
+      <div>
+        <h2 class="site-footer__title">KHÁM PHÁ</h2>
+        <nav class="footer-links" aria-label="Khám phá">
+          <a class="footer-link" href="index.html">Trang chủ</a>
+          <a class="footer-link" href="products.html">Sản phẩm</a>
+          <a class="footer-link footer-link--active" href="studio.html" aria-current="page">Sáng tạo</a>
+        </nav>
+      </div>
+      <div>
+        <h2 class="site-footer__title">MEMORIA LAB</h2>
+        <nav class="footer-links" aria-label="Memoria Lab">
+          <a class="footer-link" href="about.html">Về chúng tôi</a>
+          <a class="footer-link" href="contact.html">Liên hệ</a>
+        </nav>
+      </div>
+    </div>
+    <div class="container site-footer__bottom">
+      <p class="site-footer__copyright">© 2026 Memoria Lab</p>
+      <p class="site-footer__copyright">Từ bản in đến kỷ niệm số.</p>
+    </div>
+  </footer>
+</body>
+</html>

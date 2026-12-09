@@ -120,6 +120,26 @@ async function getOwnedDesign({ designId, userId, versionId = null }) {
   return result.recordset[0] || null;
 }
 
+async function listOwnedDesigns({ userId }) {
+  const result = await queryDesign((request) => {
+    request.input("user_id", database.sql.Int, userId);
+  }, `
+    SELECT
+      d.design_id, d.product_id, d.created_at,
+      v.version_id, v.version_no, v.physical_size
+    FROM dbo.designs AS d
+    OUTER APPLY (
+      SELECT TOP (1) version_id, version_no, physical_size
+      FROM dbo.design_versions
+      WHERE design_id = d.design_id
+      ORDER BY version_no DESC
+    ) AS v
+    WHERE d.user_id = @user_id AND v.version_id IS NOT NULL
+    ORDER BY d.created_at DESC, d.design_id DESC;
+  `);
+  return result.recordset;
+}
+
 module.exports = {
   productExists,
   findTemplateForProduct,
@@ -128,4 +148,5 @@ module.exports = {
   insertDesign,
   findOwnedDesignForUpdate,
   getOwnedDesign,
+  listOwnedDesigns,
 };

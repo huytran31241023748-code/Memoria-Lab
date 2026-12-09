@@ -29,7 +29,22 @@
 | [backend/src/models/designs/version.model.js](../../../backend/src/models/designs/version.model.js) | Vanh | Truy vấn version | `implemented_unverified_sql` |
 | [backend/src/models/designs/print-file.model.js](../../../backend/src/models/designs/print-file.model.js) | Vanh | Truy vấn print-file | `not_implemented` |
 | [backend/src/models/designs.model.js](../../../backend/src/models/designs.model.js) | Vanh | Điểm nối truy vấn | `adapter` |
-| [backend/src/routes/designs.routes.js](../../../backend/src/routes/designs.routes.js) | Vanh | Định tuyến theo thao tác và chốt quyền | `implemented_unverified_sql` |
+| [backend/src/routes/designs.routes.js](../../../backend/src/routes/designs.routes.js) | Vanh | Định tuyến lưu, mở và liệt kê thiết kế; mọi route cần xác thực | `implemented_unit_tested_sql_unverified` |
+
+## Studio frontend
+
+| Tệp | Trách nhiệm | Trạng thái |
+| --- | --- | --- |
+| [studio.html](../../../studio.html), [css/studio.css](../../../css/studio.css) | Màn hình Studio đơn với mẫu Photostrip 1×3; giữ header/footer chung | `implemented_local_tests_only` |
+| [js/studio/page.js](../../../js/studio/page.js) | Dựng mẫu trước khi gọi API; thao tác Studio, trạng thái, ảnh cục bộ và điều phối API | `implemented_api_integration_pending_environment` |
+| [js/studio/canvas.js](../../../js/studio/canvas.js) | Konva Stage/Layer/Transformer, ảnh, chữ, biểu tượng, nền, lớp và cấu hình JSON | `implemented_unit_tested` |
+| [js/studio/images.js](../../../js/studio/images.js) | Upload ảnh nguồn theo `POST /api/uploads`, PUT presigned URL, complete | `implemented_contract_tested` |
+| [js/studio/persistence.js](../../../js/studio/persistence.js) | Mở/lưu phiên bản qua GET/POST/PUT `/api/designs` | `implemented_contract_tested` |
+| [js/studio/sticker-catalog.js](../../../js/studio/sticker-catalog.js) | 24 SVG sticker nội bộ và marker lưu/mở lại | `implemented_unit_tested` |
+| [js/studio/export.js](../../../js/studio/export.js) | PNG cục bộ, kiểm tra kích thước, 300 ppi và giới hạn 20 MiB | `implemented_unit_tested` |
+| [js/vendor/konva.min.js](../../../js/vendor/konva.min.js), [js/vendor/KONVA-LICENSE.txt](../../../js/vendor/KONVA-LICENSE.txt) | Runtime Konva và giấy phép MIT cho trang/build tĩnh | `vendored_dependency` |
+
+**Giới hạn tích hợp hiện tại:** Màn hình chỉ cung cấp mẫu SP1 Photostrip 1×3; không dựng lại bước chọn nhiều mẫu, Photobooth hoặc checkout. Khi chưa xác thực/server sẵn sàng, mẫu, nền, chữ, sticker và ảnh xem trước cục bộ vẫn thao tác được; ảnh cục bộ chưa upload không được gửi vào persistence để tránh mất ảnh khi mở lại. Danh sách thiết kế trả mọi thiết kế có phiên bản hợp lệ của tài khoản hiện tại. Vì `/api/assets` chưa cấp ID asset và `sticker_layers` yêu cầu `asset_id` thật, 24 SVG sticker được lưu bằng marker `[[sticker:<id>]]` trong `text_layers.content`, rồi dựng lại thành SVG khi mở; không tạo ID giả. API Uploads chỉ tiếp nhận `purpose=source`; PNG xuất được tải về thiết bị, không gán `preview_file_id`/`print_file_id` và chưa gửi sản phẩm vào giỏ/sản xuất. Không xác nhận kết nối SQL/R2 hoặc kiểm thử trình duyệt thực nếu chưa có môi trường tương ứng.
 
 ## Cách làm đúng phạm vi
 

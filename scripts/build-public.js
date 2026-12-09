@@ -24,7 +24,10 @@ function buildPublic(root = path.resolve(__dirname, '..')) {
         if (name.startsWith('.') || name === 'node_modules') continue;
         collect(path.join(source, name), path.join(relative, name));
       }
-    } else if (stat.isFile() && publicExtensions.has(path.extname(source).toLowerCase()) && path.basename(source) !== 'package.json') {
+    } else if (stat.isFile() && (
+      publicExtensions.has(path.extname(source).toLowerCase())
+      || path.basename(source) === 'KONVA-LICENSE.txt'
+    ) && path.basename(source) !== 'package.json') {
       entries.push([source, relative]);
     }
   }

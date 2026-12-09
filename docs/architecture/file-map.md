@@ -42,7 +42,7 @@ Nền triển khai do Huy phụ trách: [app.js](../../app.js) là điểm vào 
 | Gallery không đóng/trả focus | `js/product-detail/lightbox.js` | `gallery.js` |
 | Dòng giỏ hiển thị sai | `js/cart/item-view.js` | `page-view.js`, dữ liệu dòng |
 | Tăng/xóa không cập nhật tổng | `js/cart/events.js`, `commands.js` | `persistence.js`, `summary.js` và sự kiện cartUpdated |
-| Hoàn tác trong Studio | `js/studio/history.js` | `state.js`, công cụ ảnh/chữ/lớp; chưa triển khai |
+| Hoàn tác trong Studio | `js/studio/history.js` | `state.js`, `canvas.js`, `page.js`; giới hạn 20 bước |
 | Tổng đơn sai | `backend/src/services/orders/pricing.service.js` | sản phẩm, voucher, phí; chưa triển khai |
 | File in sai phiên bản | `backend/src/services/designs/export.service.js` | versions, Admin/print-access và snapshot đơn |
 | Callback VNPay lặp | `backend/src/services/payments/idempotency.service.js` | signature, vnpay-ipn và trạng thái đơn |
@@ -55,9 +55,16 @@ Validator cùng nhóm thao tác được hoàn thiện theo đặc tả trước
 `backend/src/{controllers,services,models,validators}/<module>.*.js` chỉ nối các tệp con để giữ đường dẫn bàn giao đã ghi.
 Các alias như `order-pricing.service.js` trỏ tới một nguồn xử lý duy nhất, không giữ hai công thức.
 
-Giao diện đang chạy dùng các script nhỏ `defer` theo thứ tự trong HTML, giữ API window để tương thích bản nền.
-Các phần Studio/Admin/tài khoản/checkout mới dùng module ES tại thư mục chức năng; chưa tự bật lên website.
+Giao diện nền dùng các script nhỏ `defer` theo thứ tự trong HTML, giữ API window để tương thích bản nền.
+Studio dùng module ES tại `js/studio/` và được nối từ `studio.html`; các module mới khác chỉ hoạt động khi có HTML điểm vào tương ứng.
 `js/pages/*.js` là điểm vào mỏng, không chứa toàn bộ xử lý một trang.
+
+Studio: [studio.html](../../studio.html), [css/studio.css](../../css/studio.css),
+[js/studio/page.js](../../js/studio/page.js) điều phối giao diện và API,
+[js/studio/canvas.js](../../js/studio/canvas.js) dựng Stage/Transformer,
+[js/studio/persistence.js](../../js/studio/persistence.js) nối `/api/designs`,
+[js/studio/images.js](../../js/studio/images.js) dùng upload 2 pha `/api/uploads`,
+[js/studio/sticker-catalog.js](../../js/studio/sticker-catalog.js) cung cấp 24 sticker SVG an toàn CORS.
 
 Mỗi module có bảng tệp, chủ phần việc và phần báo cáo ở các liên kết trên. Dữ liệu kiểm tra máy nằm trong
 [backend-files.json](backend-files.json), [frontend-files.json](frontend-files.json), [thứ tự script](script-load-order.json).

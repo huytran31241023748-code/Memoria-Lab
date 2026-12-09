@@ -3,6 +3,7 @@ const controller = require("../controllers/designs.controller");
 const { requireAuth } = require("../middlewares/auth.middleware");
 const router = Router();
 router.post("/", requireAuth, controller.createDesign);
+router.get("/", requireAuth, controller.listDesigns);
 router.get("/:designId/assets/:versionId/:kind", requireAuth, controller.getDesignAsset);
 router.get("/:designId", requireAuth, controller.getDesign);
 router.put("/:designId", requireAuth, controller.updateDesign);
