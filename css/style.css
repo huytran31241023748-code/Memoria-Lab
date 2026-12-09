@@ -1478,3 +1478,37 @@ h3 {
   .photostrip-upload-grid { width: min(100%, 220px); gap: 6px; }
   .photostrip-upload-slot__prompt { font-size: 11px; }
 }
+
+/* Trạng thái vô hiệu hóa dùng chung */
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+.btn[aria-disabled="true"],
+button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Trạng thái focus dễ nhận biết bằng bàn phím */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--lavender);
+  outline-offset: 3px;
+}
+
+/* Không tạo chuyển động khi người dùng yêu cầu giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
