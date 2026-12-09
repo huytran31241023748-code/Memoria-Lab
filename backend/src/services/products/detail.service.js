@@ -1,6 +1,11 @@
-const { notImplemented } = require("../../utils/app-error");
-// Kim Anh: chi tiết, lựa chọn và giá của sản phẩm. Đầu vào/đầu ra theo đặc tả GĐ1; chưa thực hiện nghiệp vụ.
+
+const { getProduct: validateGetProduct } = require("../../validators/products/detail.validator");
+const productModel = require("../../models/products/product.model");
+
 async function getProduct(command) {
-  throw notImplemented("chi tiết, lựa chọn và giá của sản phẩm");
+  const { productId } = validateGetProduct(command);
+
+  return productModel.findProductById({ productId });
 }
+
 module.exports = { getProduct };
