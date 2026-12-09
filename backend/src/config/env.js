@@ -1,4 +1,5 @@
 const { AppError } = require('../utils/app-error');
+const { selectSqlEnvironment } = require('./preview-env');
 function integer(value, fallback, min, max, name) {
   if (value === undefined || value === '') return fallback;
   if (!/^\d+$/.test(String(value))) throw new AppError(500, 'INVALID_CONFIG', `Cấu hình ${name} không hợp lệ.`);
@@ -15,6 +16,7 @@ function boolean(value, fallback, name) {
   throw new AppError(500, 'INVALID_CONFIG', `Cấu hình ${name} phải là true hoặc false.`);
 }
 function readConfig(env = process.env) {
+  env = selectSqlEnvironment(env);
   return {
     port: integer(env.PORT, 3000, 1, 65535, 'PORT'),
     databaseConfigured: ['SQL_SERVER','SQL_DATABASE','SQL_USER','SQL_PASSWORD'].every(key => Boolean(env[key]?.trim())),
