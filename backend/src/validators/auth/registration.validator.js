@@ -1,6 +1,11 @@
-const { notImplemented } = require("../../utils/app-error");
-// Quang: điền quy tắc đã thống nhất trước khi gắn middleware này vào route.
+const rules = require('./input-rules');
 function registerAccount(input) {
-  throw notImplemented("kiểm tra đầu vào đăng ký và xử lý email trùng");
+  rules.bodyFields(input, ['email', 'password', 'confirm_password', 'display_name', 'phone']);
+  const password = rules.newPassword(input.password);
+  if (input.confirm_password !== undefined && input.confirm_password !== password) {
+    rules.invalid('Xác nhận mật khẩu không khớp.');
+  }
+  return { email: rules.normalizeEmail(input.email), password,
+    display_name: rules.displayName(input.display_name), phone: rules.phoneNumber(input.phone) };
 }
 module.exports = { registerAccount };
