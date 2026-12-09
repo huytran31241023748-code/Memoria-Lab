@@ -2,7 +2,7 @@
 /* Memoria Lab: dữ liệu sản phẩm thống nhất.
  * Quy cách, lựa chọn và giá sản phẩm được quản lý tại đây.
  * Phụ thu demo đã chốt: phong bì kraft 5.000đ, hộp quà kraft 20.000đ mỗi sản phẩm.
- * Backend tính lại giá khi đặt hàng; dữ liệu trình duyệt chỉ dùng hiển thị.
+ * Giá/phụ thu ở trình duyệt chỉ để hiển thị; checkout server phải tính lại trước khi mở đặt hàng thực tế.
  * filterAttributes: thuộc tính dùng riêng cho bộ lọc sản phẩm.
  */
 
