@@ -151,3 +151,13 @@ Theo xác nhận tiếp theo, thay menu xổ xuống bằng đúng thứ tự: k
 - Bộ auth-header có 9 ca DOM đạt theo flow mới; các ca menu trước đó là bằng chứng lịch sử. Giữ kiểm tra 401, lỗi /me, phản hồi cũ, bfcache, login có phiên và logout thành công/thất bại. Thêm ca khung account cho khách và cập nhật danh sách đích nội bộ. Không bỏ kiểm tra bảo mật để đổi giao diện.
 - [Bằng chứng Edge/SQL local](bang-chung/auth-header-links-2026-12-09.json): 72 lượt kiểm tra thứ tự/ẩn hiện trên chín trang × bốn chiều rộng 1366/768/390/320 × hai trạng thái; ba lượt bổ sung cho icon mở account, logout thật (/me=401) và khách mở account về login giữ next. Tổng **75/75 đạt**, không lỗi JS hoặc tràn ngang. Đã xem ảnh header guest/user ở 320 px và guest desktop. Không thay nghiệm thu Azure/Vercel hoặc thiết bị mobile thật.
 - npm.cmd run check đạt: 400 JS, 890 liên kết, 356 trách nhiệm. npm.cmd test: **104 test, 103 đạt, 1 bỏ qua symlink Windows, 0 lỗi** (39,45 giây). Sổ kết quả có 75 ca trình duyệt và 9 ca DOM mới. git diff --check không có lỗi khoảng trắng. Không đổi schema/API hoặc dữ liệu Azure.
+
+### Ghép main 83de52b vào nhánh auth — 09/12
+
+Phiên bản thử: working tree feature/auth-session, HEAD auth b32b08e, MERGE_HEAD 83de52b, merge chưa commit. Nội dung conflict ở AI_USAGE_LOG.md, migrations/README.md, route-contracts.test.js và docs/api/README.md đã được ghép; chỉ người dùng đánh dấu resolved/commit/push sau kiểm tra. Log GĐ2 auth chuyển sang [khai báo cá nhân](../ai-usage/pham-dinh-quang/gd2-authentication.md); GĐ1 và phần các thành viên khác giữ theo main.
+
+Test route giữ 401 cho endpoint cần phiên; auth và callback VNPay thiếu cấu hình trả 503, phần chưa triển khai trả 501. Giữ ví dụ cookie/middleware auth, hợp đồng thanh toán/vận chuyển và bản công bố Huy đã áp dụng baseline 46 bảng. Không lấy bản công bố schema làm kết quả nghiệm thu auth Azure; không chạy DDL/seed hoặc gửi email trong lượt ghép này.
+
+- npm.cmd run check đạt: 412 tệp JS, 918 liên kết, 356 trách nhiệm, 48 dòng phân công, 230 mục báo cáo (trước khi thêm bản ghi lượt này).
+- npm.cmd test: **192 test, 191 đạt, 1 bỏ qua symlink Windows, 0 lỗi**, thời gian 107,62 giây. Gồm các test auth và các bộ thanh toán/vận chuyển, health/schema và Studio có trên main. Không bỏ test hoặc hạ chốt bảo mật để giải quyết conflict.
+- Kết quả SQL riêng 15 ca và header/trình duyệt 75 lượt trước đó vẫn gắn với bản auth trước merge, không đổi thành kết quả SQL/bản triển khai sau ghép. Cần thử lại chức năng trên môi trường tích hợp khi được công bố sẵn sàng.

@@ -27,3 +27,7 @@
 3. Nếu đổi đầu vào/đầu ra, cập nhật người gọi, đặc tả và test cùng PR.
 4. Ghi lỗi theo đường dẫn, hàm, dữ liệu và bước tái hiện; khi sửa kiểm tra phần này và điểm nối liên quan.
 5. Đối chiếu báo cáo: nêu file/lớp, luồng dữ liệu, xử lý và kết quả thật; không chỉ chèn link repository.
+
+## Tiến độ GĐ2 (08/12, nhánh `feature/payment-shipping`)
+
+Báo phí (`quoteShipping`, `quoteShippingForOrder`) và dữ liệu vận chuyển (`createShipment`, `getShipment`, `updateShipment`) đã có mã, chạy test đơn vị bằng model giả lập: `backend/tests/shipping-quote.test.js`, `backend/tests/shipping-tracking.test.js`. Chưa đổi nhãn trạng thái vì **chưa** chạy trên SQL Server và chưa kiểm thử tích hợp. Model dùng chung [db-session.model.js](../../../backend/src/models/payments/db-session.model.js) và [order-payment.model.js](../../../backend/src/models/payments/order-payment.model.js) của module payments. Hợp đồng và lỗi: [docs/api/README.md](../../api/README.md#thanh-toán-cod-và-vận-chuyển-vũ-huy).

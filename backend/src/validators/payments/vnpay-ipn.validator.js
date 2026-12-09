@@ -1,6 +1,8 @@
-const { notImplemented } = require("../../utils/app-error");
-// Vũ Huy: điền quy tắc đã thống nhất trước khi gắn middleware này vào route.
+const { extractVnpayParams } = require("./vnpay-return.validator");
+// Vũ Huy: IPN dùng cùng bộ tham số với Return URL (theo tài liệu VNPay).
+// Không ném lỗi: service IPN phải trả RspCode cho VNPay ngay cả khi dữ liệu thiếu.
 function processVnpayIpn(input) {
-  throw notImplemented("kiểm tra đầu vào xử lý thông báo xác minh phía server");
+  return extractVnpayParams(input?.query);
 }
+
 module.exports = { processVnpayIpn };

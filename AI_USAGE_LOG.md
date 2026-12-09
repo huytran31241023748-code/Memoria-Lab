@@ -1,3 +1,7 @@
+# Nhật ký sửa PR #16 ngày 09/12/2026
+
+AI hỗ trợ chuẩn hóa ID mẫu, trường hình học/lớp/file, QR chỉ SP7, lề preview, lưu nháp v3 và bài kiểm thử prototype theo quy ước nhóm. Không nối API, chạy SQL, thay Studio chính thức hoặc thêm liên kết tới trang chưa có. Kiểm thử Canvas/QR giả lập không chứng minh quét/in thực tế. Giữ lịch sử thành viên; trưởng nhóm tự merge.
+
 # AI USAGE LOG – MEMORIA LAB
 **Dự án: Memoria Lab**
 
@@ -312,6 +316,20 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 - Rà tiếp thẻ “Chưa hoàn tất”, phân công GĐ1, liên kết trong báo cáo nhóm và các tệp bàn giao liên quan. AI hỗ trợ tách ba bảng dữ liệu, làm rõ mẫu ghi kết quả/lỗi/phiên bản, bổ sung ca còn thiếu trong bảng truy vết 4.2, sửa link trỏ nhánh đã xóa và bỏ tiểu mục đánh số ngoài đề cương tại 1.3. Người phụ trách chọn phương án phiên máy chủ qua cookie; thời hạn, nơi lưu, thuộc tính cookie, CSRF, chuẩn hóa email và schema vẫn cần nhóm chốt. Đã kiểm tra lại `npm run check` đạt, `npm test` 31/31 và `git diff --check` sạch; chưa chạy ca nghiệp vụ QA-GD1 trên bản tích hợp.
 - Đối chiếu tiếp quy tắc COD: đặc tả thanh toán C5 đang chờ đầu vào phân quyền của phần tài khoản. AI bổ sung quyền Admin xác nhận thu COD/đối soát vào ma trận và báo cáo 2.5.3, nối FR-PAY-01 với QA-GD1-09 ở 4.2 và thêm biến thể thử quyền vào mẫu kiểm thử. Không chốt thay quy trình xác nhận thu, giao lỗi hay xử lý chênh lệch thuộc Q10–Q11; không ghi ca nghiệp vụ đã đạt.
 
+## 08/12/2026 — Payments & Shipping GĐ2 (nhánh `feature/payment-shipping`)
+
+- **Công cụ:**
+  - Claude Desktop, làm việc trực tiếp trên repository local: kiểm tra repository và cấu trúc code; hỗ trợ triển khai Shipping, COD, VNPay và Tracking; chuẩn bị SQL Migration 001–005 và dữ liệu thử; viết và chỉnh sửa unit test; rà soát, sửa các vấn đề kỹ thuật và cập nhật tài liệu bàn giao.
+  - ChatGPT, không thao tác trên repository: phân tích yêu cầu và phạm vi nhiệm vụ; đối chiếu quy ước chung của nhóm; rà soát kết quả, phát hiện rủi ro và phụ thuộc giữa module; xây dựng prompt và nội dung tài liệu bàn giao.
+- **Phạm vi AI hỗ trợ:** Shipping (phí theo vùng và phiên bản biểu phí, ngưỡng miễn phí sau voucher); COD (đăng ký, khoản cần thu, xác nhận thu); VNPay Sandbox (tạo yêu cầu, chữ ký, Return URL, IPN, chống callback trùng); Tracking (shipment, trạng thái, lịch sử, giao thất bại); SQL Migration `backend/database/migrations/001`–`005`; kiểm thử; tài liệu kỹ thuật và bàn giao (phần Vũ Huy trong `docs/api/README.md`, mục "Tiến độ GĐ2" của `payments.md`/`shipping.md`, phần nhánh trong `README.md`).
+- **Kiểm tra:** lần chạy gần nhất `npm test` đạt 102/102, `npm run check` đạt, `git diff --check` không lỗi. 102 test dùng dữ liệu giả lập; đây không phải kết quả kiểm thử trên Azure SQL và không chứng minh tích hợp thành công với CSDL hoặc VNPay thật.
+- **Giới hạn:**
+  - Chưa kết nối Azure SQL `MemoriaLab_Dev`; chưa chạy `npm.cmd run db:check`.
+  - Chưa áp dụng SQL Migration 001–005; chưa xác minh cấu trúc và truy vấn trên SQL Server thật.
+  - Chưa thực hiện giao dịch VNPay Sandbox thật; chưa xác minh IPN công khai qua HTTPS và cấu hình proxy thực tế.
+  - Chưa hoàn tất tích hợp với checkout của Quyên và Admin của Cường.
+  - Phụ thuộc về schema, dữ liệu thử, quyền người dùng và cấu hình môi trường còn chờ thành viên liên quan xác nhận.
+- **Trách nhiệm:** Vũ Huy đọc, rà soát, hiểu và xác nhận toàn bộ nội dung trước khi bàn giao, tự commit, push và tạo PR. Huy duyệt cấu trúc SQL, thứ tự migration và thay đổi dùng chung, gồm hai file test `backend/tests/app.test.js`, `backend/tests/route-contracts.test.js`. Các thành viên liên quan xác nhận hợp đồng tích hợp thuộc module của mình. Kết quả kiểm thử giả lập không được dùng để tuyên bố đã kiểm thử trên môi trường thật.
 
 ## 08/12/2026 — Sửa đóng gói tài nguyên Vercel sau lần triển khai đầu
 
@@ -321,12 +339,15 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 - Preview thật từ b82c5bb: https://memoria-bmjad473g-limloop-ueh.vercel.app/; Vercel Ready, Node 24.x, 161 file. Đã mở Trang chủ, Sản phẩm, Chi tiết combo 8, Giỏ, Giới thiệu, Liên hệ; stylesheet/JS hoạt động, ảnh có nguồn không ghi nhận lỗi tải. Health báo server running; Cart yêu cầu đăng nhập; Products báo chưa triển khai; backend/.env, mã backend, package.json và tài liệu không được phục vụ. Đây là kiểm tra triển khai, chưa phải nghiệm thu toàn bộ nghiệp vụ.
 - Chưa nhập mật khẩu SQL vào Vercel; ready báo DB_UNAVAILABLE. Chưa xác nhận kết nối Azure, schema hay nghiệp vụ. Production đang giữ bản main cũ; trưởng nhóm tự merge PR rồi kiểm tra lại URL chính thức.
 
-## 08–09/12/2026 — Tài khoản và xác thực GĐ2
+## 09/12/2026 — Rà PR #21 theo quy ước chung
 
-- **Công cụ và phụ trách:** ChatGPT/Codex hỗ trợ phần tài khoản của Quang; người phụ trách cần rà và chịu trách nhiệm về đầu ra.
-- **Yêu cầu:** triển khai xác thực theo đặc tả/quy ước nhóm, nối giao diện đăng nhập/đăng ký/khôi phục và chuẩn bị SQL, dữ liệu, kiểm thử dùng chung.
-- **AI hỗ trợ:** viết băm mật khẩu, phiên cookie phía server, middleware/quyền, validation, bộ đếm thử sai, luồng reset và hàng đợi email; soạn schema/seed/hướng dẫn API; nối biểu mẫu responsive và header hai trạng thái. account.html chỉ là khung, nội dung tài khoản làm sau.
-- **Đối chiếu và sửa:** áp dụng chính sách được xác nhận, phản hồi khôi phục chung và email_outbox dùng chung; sửa collation seed sau lỗi SQL 468. Cấu hình SQL riêng sau khi người dùng cho phép, giữ cấu hình Azure và secret ngoài Git. Test runner chạy từng file để tránh thiếu bộ nhớ scrypt, giữ tham số băm và ca đồng thời.
-- **Kiểm chứng cuối:** npm run check đạt; npm test có 104 test, 103 đạt, 1 bỏ qua symlink Windows. SQL riêng có 15/15 ca auth đạt với hai Customer/một Admin; Edge có 75/75 lượt header/điều hướng trên desktop/mobile đạt. Đã thử chạy lại ba script tài khoản/phiên/token; không áp dụng SQL hoặc gửi email thật trên Azure.
-- **Giới hạn:** chưa nghiệm thu Azure/Vercel hoặc SMTP; reset có code/test giả lập nhưng chưa thử SQL/email xuyên suốt. Hồ sơ, CRUD địa chỉ và đổi mật khẩu bằng phiên còn khung. Không dùng kết quả local để ghi toàn bộ GĐ2 hoàn thành.
-- **Chi tiết:** [kế hoạch và kết quả kiểm thử](docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md), [sổ kết quả](docs/kiem-thu/ket-qua.csv), [sổ lỗi](docs/kiem-thu/loi-va-kiem-tra-lai.csv) và [bàn giao auth](backend/database/migrations/auth-handoff.md). Các lượt kiểm tra/sửa trung gian được giữ tại đây, không lặp lại trong nhật ký AI.
+- Theo yêu cầu trưởng nhóm, AI bỏ lựa chọn QR SP1 (chỉ SP7 có QR), xác nhận phụ thu demo phong bì SP5 5.000đ/hộp SP8 20.000đ, chuẩn hóa mã gift_box và trả lại tiêu đề README tổng thể. Giữ giá cơ bản, bộ lọc và lịch sử thành viên.
+- Đây là sửa dữ liệu nền; chưa bổ sung công thức tính phụ thu vào giỏ hoặc backend, chưa tuyên bố chức năng giá phụ kiện đã hoàn tất. Không thêm nút/liên kết tới trang chưa có.
+
+## 09/12/2026 — Xây baseline schema/seed dùng chung theo yêu cầu Huy
+
+- AI hỗ trợ thay hai mẫu SQL đang THROW bằng bộ cấu trúc 46 bảng và dữ liệu demo: 8 sản phẩm/24 ảnh/lựa chọn/phụ thu, 2 voucher đã chốt, 34 mã tỉnh, 3 vùng và biểu phí draft. Không viết service checkout hoặc voucher thay thành viên, không đổi quy tắc giá/nhánh, không tạo credential hay dữ liệu cá nhân giả là thật.
+- Giữ nguyên migration 001 của Vũ Huy và nhúng bản nguồn vào baseline; đối chiếu cột auth với PR23 b32b08e. Không sửa script hoặc lịch sử của thành viên, không ghi đè ERD GĐ1 của Yến. DB có bảng nghiệp vụ khác baseline thì dừng trước thay đổi.
+- Có verifier metadata, từ điển baseline, hướng dẫn thứ tự/chạy lại/phụ thuộc và sáu bài kiểm tra ngoại tuyến. SQL source được phân tích DDL và đối chiếu tham chiếu; npm test/build/check ghi theo kết quả thực tế trong PR. Chưa chạy SQL Server/Azure, chưa cấp quyền, seed tài khoản, gửi email hoặc triển khai website; không ghi đã nghiệm thu CSDL thật.
+
+- Đối chiếu lại toàn bộ bảng dữ liệu nhóm gửi ngày 09/12: phát hiện và bổ sung orders.updated_at cùng metadata/từ điển; ghi rõ các cột kỹ thuật kế thừa, DECIMAL cho phần trăm, COD mismatch và biểu phí draft. Backend phải cập nhật updated_at khi sửa đơn. Kiểm thử ngoại tuyến 116/116 và check/build đạt; chưa chạy SQL thật hoặc áp dụng Azure.

@@ -15,9 +15,11 @@ test("endpoint chưa xác thực giữ chốt quyền và auth chưa cấu hình
       for (const route of module.routes) {
         const target = route.path.replace(/:[a-zA-Z]+/g, "1");
         const res = await fetch(base + target, { method: route.method });
+        // Auth và callback VNPay đã có code: thiếu cấu hình trả 503 thay vì 501.
+        const unauthenticatedStatus = (module.name === "auth" || target.startsWith("/api/payments/vnpay/")) ? 503 : 501;
         assert.equal(
           res.status,
-          route.authenticationRequired ? 401 : module.name === 'auth' ? 503 : 501,
+          route.authenticationRequired ? 401 : unauthenticatedStatus,
           `${route.method} ${target}`,
         );
         const payload = await res.json();

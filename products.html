@@ -95,9 +95,52 @@
       Xóa từ khóa
     </button>
   </div>
+
 </form>
+
+        <!-- Lọc sản phẩm theo thuộc tính -->
+        <div class="product-attribute-filters"
+             role="group"
+             aria-label="Lọc sản phẩm theo thuộc tính">
+
+          <div class="product-attribute-filters__item">
+            <label for="product-material-filter">Chất liệu</label>
+            <select id="product-material-filter" aria-controls="product-list">
+              <option value="">Tất cả chất liệu</option>
+              <option value="Giấy ảnh bóng">Giấy ảnh bóng</option>
+              <option value="Giấy mỹ thuật nhám">Giấy mỹ thuật nhám</option>
+              <option value="Giấy ảnh mờ">Giấy ảnh mờ</option>
+              <option value="Giấy ảnh">Giấy ảnh</option>
+              <option value="Gỗ MDF">Gỗ MDF</option>
+              <option value="Giấy bìa mỹ thuật">Giấy bìa mỹ thuật</option>
+            </select>
+          </div>
+
+          <div class="product-attribute-filters__item">
+            <label for="product-size-filter">Kích thước</label>
+            <select id="product-size-filter" aria-controls="product-list">
+              <option value="">Tất cả kích thước</option>
+              <option value="5 × 15 cm">5 × 15 cm</option>
+              <option value="10 × 15 cm">10 × 15 cm</option>
+              <option value="A5">A5</option>
+            </select>
+          </div>
+
+          <div class="product-attribute-filters__item">
+            <label for="product-style-filter">Phong cách</label>
+            <select id="product-style-filter" aria-controls="product-list">
+              <option value="">Tất cả phong cách</option>
+              <option value="Hàn Quốc">Hàn Quốc</option>
+              <option value="Vintage">Vintage</option>
+              <option value="Y2K">Y2K</option>
+            </select>
+          </div>
+
+        </div>
+
         <!-- Lọc sản phẩm theo danh mục -->
         <div class="product-toolbar">
+
           <h2 id="product-list-title">Tất cả sản phẩm</h2>
           <div class="category-list" data-product-filters role="group"
                aria-label="Lọc sản phẩm theo danh mục" hidden>

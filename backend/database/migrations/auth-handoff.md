@@ -79,7 +79,7 @@ Mỗi Customer có một địa chỉ giả với ward/detail ghi rõ kiểm th�
 - Script cấu trúc chỉ tạo bảng chưa có, đối chiếu bảng đã có; không ALTER/DROP bảng hoặc xóa dữ liệu nhóm. Địa chỉ kế thừa kiểu/độ dài/collation province_code từ provinces, không tạo một kiểu mã riêng. Cần kiểm tra đầy đủ constraint/default/index sau chạy.
 - Hai seed là thao tác một lần: trùng bất kỳ email thử hoặc Customer đã có địa chỉ thì dừng/rollback, không đổi mật khẩu, role hoặc địa chỉ mặc định cũ. Khi thông báo không xác nhận đủ dữ liệu, đọc/đối chiếu trước, không chạy lặp để thử vận may.
 - Lỗi trong transaction rollback phần đang chạy. Sau commit giữ bảng/dữ liệu, rollback code nếu cần rồi bàn script sửa được duyệt; không DROP bảng để cập nhật.
-- Không dùng baseline create-tables.sql/seed.sql đang có THROW giữ chỗ thay các tệp này. Không tạo cấu trúc từ build/start/request, không tự chạy lên DB chung.
+- Sau đồng bộ main, create-tables.sql/seed.sql là baseline chung đã triển khai, không còn mẫu THROW giữ chỗ. Đọc trạng thái chung trong migrations/README.md; không chạy lại bộ tạo bảng hoặc seed chung lên Azure. Các file auth .draft giữ làm script phát triển riêng/đối chiếu; thay đổi cấu trúc đang dùng cần migration riêng được Huy rà. Không tạo cấu trúc từ build/start/request.
 
 ## 4. Email và giao tiếp dùng chung
 
@@ -99,7 +99,13 @@ Sau khi nhận bản đã thử, Huy rà/áp dụng Azure và ghi tệp/commit, 
 
 Kết quả 09/12 trên SQL Server riêng: ba script tài khoản/thử sai, phiên, token chạy thành công và chạy lại không ghi đè; seed tài khoản thành công sau sửa lỗi collation 468. ID local A=1/B=2/Admin=3. auth-verify.sql đối chiếu 19 cột auth và 5 cột token khớp; CHECK/FK đang bật và trusted. 15/15 ca HTTP/T-SQL thật đạt, không bỏ qua; xem [bằng chứng](../../../docs/kiem-thu/bang-chung/auth-sql-local-2026-12-09.json). Metadata token không thay nghiệm thu luồng reset/email.
 
-Chưa chạy addresses/seed địa chỉ/email_outbox: script vận chuyển 001-shipping-payments-schema.sql trên main 984de46 đã có provinces nhưng yêu cầu orders trước, chưa có bộ script orders khả dụng trong lượt đối chiếu. Không tự tạo bảng cha giả hoặc bỏ FK. Chưa gửi email thật hoặc nghiệm thu Azure/Vercel. Hồ sơ/CRUD địa chỉ/đổi mật khẩu bằng phiên còn khung. Chỉ phần xác thực cơ bản đã thử SQL riêng, không báo toàn bộ chức năng tài khoản GĐ2 hoàn thành hoặc dùng kế hoạch 04–05/12 cũ để ghi hoàn thành.
+Giới hạn của bản auth b32b08e: chưa chạy addresses/seed địa chỉ/email_outbox vì ở lượt thử đó chưa có bộ phụ thuộc dùng được. Sau đồng bộ main 83de52b, baseline chung đã có users, orders, provinces, addresses và email_outbox; Huy công bố đã áp dụng bộ 46 bảng/dữ liệu nền lên Azure, chưa nạp tài khoản thử hoặc nghiệm thu auth. Không coi thông tin cũ là yêu cầu tạo lại bảng; đối chiếu cấu trúc thực tế và quyền trước khi nạp dữ liệu thử theo phân công, rồi kiểm thử Azure riêng. Lượt ghép code này không tự chạy DDL/seed hoặc gửi email trên DB chung. Hồ sơ/CRUD địa chỉ/đổi mật khẩu bằng phiên còn khung, SMTP và Azure/Vercel của auth chưa nghiệm thu; không ghi toàn bộ GĐ2 đã hoàn thành.
+
+### Đối chiếu bản công bố SQL chung khi nhận bàn giao
+
+Nguồn trạng thái Azure là mục database chung do Huy cập nhật trong [README migrations](README.md), không phải một bảng xác nhận riêng của auth. Bản công bố được đối chiếu khi ghép main 83de52b ghi baseline 46 bảng/dữ liệu nền đã có, chưa ghi SHA chính xác của SQL đã áp dụng, chưa seed tài khoản thử và chưa nghiệm thu auth. Các script auth .draft là bộ phát triển đã thử riêng, không xác nhận Huy đã chạy chính các tệp đó trên Azure.
+
+Trước kiểm thử Azure, đối chiếu users/login_attempts/auth_sessions và quyền ứng dụng, nạp fixture theo phân công rồi công bố ID thực tế. Phần địa chỉ đối chiếu addresses/provinces và mã tỉnh đã có trước seed A/B; phần reset đối chiếu password_reset_requests/email_outbox và dịch vụ email/worker. Không chạy lại cấu trúc trên DB chung hoặc seed token đang hoạt động. Kết quả auth/địa chỉ/reset và phần còn thiếu ghi tại sổ kiểm thử theo từng môi trường; không dùng ghi chú này để tự xác nhận trạng thái triển khai chung.
 
 ## 6. Xem tài khoản và dùng Admin trên DB thử
 
