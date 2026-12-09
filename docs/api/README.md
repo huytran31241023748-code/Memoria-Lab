@@ -25,13 +25,13 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
 | GET | `/api/products` | Kim Anh | Chưa triển khai; công khai/callback |
 | GET | `/api/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
-| POST | `/api/designs` | Vanh | Đã triển khai; cần xác thực; SQL chưa tích hợp |
-| GET | `/api/designs` | Vanh | Đã triển khai; liệt kê thiết kế của tài khoản hiện tại; cần xác thực; SQL chưa tích hợp |
-| GET | `/api/designs/:designId` | Vanh | Đã triển khai; cần xác thực; SQL chưa tích hợp |
-| PUT | `/api/designs/:designId` | Vanh | Đã triển khai; cần xác thực; SQL chưa tích hợp |
+| POST | `/api/designs` | Vanh | Đã có persistence SQL và transaction; cần xác thực, sản phẩm/template/file hợp lệ; chưa nghiệm thu ghi Azure |
+| GET | `/api/designs` | Vanh | Đã có truy vấn SQL; liệt kê thiết kế của tài khoản hiện tại; chưa nghiệm thu Azure |
+| GET | `/api/designs/:designId` | Vanh | Đã có truy vấn SQL theo chủ sở hữu; chưa nghiệm thu Azure |
+| PUT | `/api/designs/:designId` | Vanh | Đã có persistence phiên bản SQL; cần cặp version hiện hành; chưa nghiệm thu Azure |
 | GET | `/api/designs/:designId/assets/:versionId/:kind` | Vanh | Đã xác thực; trả `501 DESIGN_FILE_INTEGRATION_PENDING` đến khi module Files cung cấp truy xuất file |
-| POST | `/api/designs/:designId/versions` | Vanh | Chưa triển khai; cần xác thực |
-| POST | `/api/designs/:designId/export` | Vanh | Chưa triển khai; cần xác thực |
+| POST | `/api/designs/:designId/versions` | Vanh | Route có nhưng service hiện trả `501 NOT_IMPLEMENTED`; cần xác thực |
+| POST | `/api/designs/:designId/export` | Vanh | Route có nhưng service hiện trả `501 NOT_IMPLEMENTED`; cần xác thực |
 | GET | `/api/cart` | Quyên | Chưa triển khai; cần xác thực |
 | POST | `/api/cart/items` | Quyên | Chưa triển khai; cần xác thực |
 | PATCH | `/api/cart/items/:itemId` | Quyên | Chưa triển khai; cần xác thực |
@@ -52,9 +52,9 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/shipping/quote` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
 | GET | `/api/shipping/:orderId` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
 | POST | `/api/vouchers/quote` | Cường | Chưa triển khai; cần xác thực |
-| POST | `/api/uploads` | Yến | Đã nối xác thực; chờ migration Files và cấu hình R2 |
-| POST | `/api/uploads/:fileId/complete` | Yến | Đã nối xác thực; chờ migration Files và cấu hình R2 |
-| GET | `/api/uploads/:fileId` | Yến | Đã nối xác thực; chờ migration Files và cấu hình R2 |
+| POST | `/api/uploads` | Yến | Đã nối xác thực; cần cấu hình R2; Azure hiện trả `503 FILE_STORAGE_NOT_CONFIGURED` |
+| POST | `/api/uploads/:fileId/complete` | Yến | Đã nối xác thực; cần object R2 và metadata file hợp lệ |
+| GET | `/api/uploads/:fileId` | Yến | Đã nối xác thực; cần file `ready` thuộc user và cấu hình R2 |
 | GET | `/api/assets` | Cường | Chưa triển khai; công khai/callback |
 | GET | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
 | POST | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; cần xác thực |
@@ -76,12 +76,22 @@ Các route persistence yêu cầu phiên đăng nhập; `user_id` luôn lấy t�
 
 | Route | Request body / query | Kết quả thành công |
 | --- | --- | --- |
-| `POST /api/designs` | `product_id` (INT), `template_id` (INT) hoặc `template_code` (ví dụ `TPL-QR-01`), `canvas_config_json`, `combo_group_id` (INT cho thiết kế SP8 tiếp theo; tùy chọn ở thiết kế SP8 đầu tiên; `null` cho sản phẩm đơn), `preview_file_id` và `print_file_id` (INT hoặc `null`, tùy chọn) | HTTP 200 success envelope gồm `design_id`, `user_id`, `product_id`, `combo_group_id`, `created_at`, `version_id`, `version_no`, resolved `template_id` (INT), `physical_size`, `canvas_config_json`, `preview_file_id`, `print_file_id`, `owner` |
+| `POST /api/designs` | `product_id` (INT), `template_id` (INT) hoặc `template_code` có thật trong `dbo.templates`, `canvas_config_json`, `combo_group_id` (INT cho thiết kế SP8 tiếp theo; tùy chọn ở thiết kế SP8 đầu tiên; `null` cho sản phẩm đơn), `preview_file_id` và `print_file_id` (INT hoặc `null`, tùy chọn) | HTTP 200 success envelope gồm `design_id`, `user_id`, `product_id`, `combo_group_id`, `created_at`, `version_id`, `version_no`, resolved `template_id` (INT), `physical_size`, `canvas_config_json`, `preview_file_id`, `print_file_id`, `owner` |
 | `GET /api/designs` | Không có query; chỉ lấy thiết kế của phiên hiện tại | Mảng thiết kế có phiên bản hợp lệ, sắp xếp mới nhất trước; mỗi mục gồm `design_id`, `product_id`, `created_at`, `version_id`, `version_no`, `physical_size`. |
 | `PUT /api/designs/:designId` | `version_id` (INT của phiên bản hiện hành), `template_id` (INT) hoặc `template_code`, `canvas_config_json`, `preview_file_id` và `print_file_id` (INT hoặc `null`, tùy chọn). Không nhận `user_id`, `product_id` hoặc `combo_group_id`. | Tạo phiên bản mới `version_no + 1`; trả cùng cấu trúc phiên bản như POST. Cặp `(design_id, version_id)` được kiểm tra để ngăn cập nhật trên phiên bản sai/cũ. |
 | `GET /api/designs/:designId` | Query tùy chọn `version_id` (INT); bỏ trống để đọc phiên bản mới nhất | Trả cùng các trường thiết kế/phiên bản ở trên và `owner: {user_id, display_name}`. Chỉ chủ sở hữu đọc được. |
 
-Mỗi request `POST`/`PUT` phải cung cấp đúng một trong `template_id` (INT) hoặc `template_code` (chuỗi `TPL-*`); API ánh xạ mã qua SQL và trả `template_id` INT. Mẫu phải active và liên kết với `product_id` qua `template_products`. Baseline quy định `design_versions.template_id NOT NULL`; seed không tạo template giả và bỏ qua fixture nếu không có template phù hợp. Hai file ID có thể `null` khi lưu nháp; ID khác `null` được xác nhận thuộc đúng user và đúng purpose (`preview`/`print`) qua module Files, sau khi file đạt trạng thái `ready`. API Studio không nhận base64 và không tự tạo bản ghi trong `files`.
+Mỗi request `POST`/`PUT` phải cung cấp đúng một trong `template_id` (INT) hoặc `template_code` thật; API ánh xạ mã qua SQL và trả `template_id` INT. Mẫu phải active và liên kết với `product_id` qua `template_products`. Dữ liệu đầu vào đến từ `users` (chủ sở hữu qua phiên server), `products`/`product_components` (sản phẩm và thành phần), `templates`/`template_products` (mẫu áp dụng), và `files` (ảnh nguồn, preview, PNG in). Ba bảng persistence của Studio là `combo_groups`, `designs`, `design_versions`. Baseline quy định `design_versions.template_id NOT NULL`; seed không tạo template giả và bỏ qua fixture nếu không có template phù hợp. Hai file ID có thể `null` khi lưu nháp; ID khác `null` được xác nhận thuộc đúng user và đúng purpose (`preview`/`print`) qua module Files, sau khi file đạt trạng thái `ready`. API Studio không nhận base64 và không tự tạo bản ghi trong `files`.
+
+#### Quy trình lưu và đọc cho Quyên
+
+- Sản phẩm đơn: dùng `POST /api/designs` với `product_id` thật, một mẫu active được liên kết với sản phẩm, cấu hình canvas hợp lệ và các file ID `ready` thuộc đúng user (hoặc `null` nếu lưu nháp). Lưu cặp trả về `(design_id, version_id)` vào tham chiếu thiết kế của giỏ; không gửi `user_id` từ client. Đọc lại bằng `GET /api/designs/:designId` và dùng `PUT /api/designs/:designId` cùng `version_id` hiện hành để tạo phiên bản kế tiếp.
+- SP8: lần `POST` đầu không gửi `combo_group_id`; API tự tạo nhóm và trả ID. Lần tiếp theo gửi lại đúng `combo_group_id`, cùng `product_id=8`, cùng chủ sở hữu và dữ liệu/mẫu cho thành phần còn lại. Đọc riêng từng thiết kế để đối chiếu `combo_group_id`; giỏ cần giữ cả hai cặp `(design_id, version_id)` như một bộ.
+- **Giới hạn cần xử lý trước khi Quyên dựa vào combo:** schema/API hiện không lưu `component_no` trên `designs`; truy vấn mẫu chỉ lọc theo `product_id`, không xác nhận mẫu thuộc thành phần 1 hay 2. Vì vậy, dù có thể gắn nhiều thiết kế vào cùng nhóm, hợp đồng hiện tại chưa chứng minh được hai thiết kế là hai thành phần khác nhau và cũng chưa chặn nhóm có thiếu/thừa thành phần. Cần chủ module/Huy thống nhất discriminator và quy tắc đúng hai thành phần trước khi coi combo sẵn sàng cho giỏ/đơn; không suy đoán thành phần chỉ từ `physical_size`.
+
+#### Kết quả tích hợp SQL Server thật
+
+Lượt kiểm tra read-only ngày 09/12/2026 tới Azure `MemoriaLab_Dev` xác nhận các bảng nêu trên và bảng phụ thuộc tồn tại; sản phẩm 1 và 8 đang hoạt động, SP8 có hai dòng `product_components`. Tuy nhiên DB không có user, template, liên kết `template_products` hoặc file; `.env` hiện không cấu hình R2. Vì vậy chưa có `POST`/`PUT` thành công, response JSON thành công hoặc ID thiết kế/phiên bản/file thật để công bố. Không dùng payload/ID giả để minh họa kết quả chạy thành công; các ca thực chạy, status/error và giới hạn được ghi tại [ket-qua.csv](../kiem-thu/ket-qua.csv). API trả `401 AUTH_REQUIRED` khi thiếu phiên; kiểm tra upload trả `503 FILE_STORAGE_NOT_CONFIGURED`, export trả `501 NOT_IMPLEMENTED` trong cấu hình/mã hiện tại.
 
 Studio hiện cung cấp 24 sticker SVG cục bộ, không phụ thuộc CORS. Vì danh mục `/api/assets` chưa triển khai và schema `sticker_layers` yêu cầu `asset_id` thật, các sticker này được tuần tự hóa bằng marker ngắn `[[sticker:<id>]]` trong `text_layers.content`; Studio nhận diện marker khi mở lại, không tạo asset ID giả. Khi Assets cấp danh mục ID ổn định, việc chuyển chúng sang `sticker_layers` cần cập nhật hợp đồng có phối hợp.
 
