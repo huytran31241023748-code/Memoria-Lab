@@ -1,0 +1,452 @@
+{
+  "version": 1,
+  "studio_revision": "a06d70de100991afa710d61a419f09cf35e3fcab",
+  "templates": [
+    {
+      "template_code": "TPL-PS-01",
+      "template_version": 1,
+      "physical_size": "5x15",
+      "canvas": {
+        "width": 591,
+        "height": 1772,
+        "ppi": 300,
+        "safe_margin_mm": 3
+      },
+      "config_path": "assets/studio/templates/ps-01.json",
+      "preview_path": "assets/studio/templates/ps-01.preview.png",
+      "products": [
+        {
+          "product_id": 1,
+          "component_no": 1
+        },
+        {
+          "product_id": 8,
+          "component_no": 1
+        }
+      ],
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js"
+    },
+    {
+      "template_code": "TPL-PS-02",
+      "template_version": 1,
+      "physical_size": "5x15",
+      "canvas": {
+        "width": 591,
+        "height": 1772,
+        "ppi": 300,
+        "safe_margin_mm": 3
+      },
+      "config_path": "assets/studio/templates/ps-02.json",
+      "preview_path": "assets/studio/templates/ps-02.preview.png",
+      "products": [
+        {
+          "product_id": 2,
+          "component_no": 1
+        }
+      ],
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js"
+    },
+    {
+      "template_code": "TPL-PC-01",
+      "template_version": 1,
+      "physical_size": "10x15",
+      "canvas": {
+        "width": 1181,
+        "height": 1772,
+        "ppi": 300,
+        "safe_margin_mm": 3
+      },
+      "config_path": "assets/studio/templates/pc-01.json",
+      "preview_path": "assets/studio/templates/pc-01.preview.png",
+      "products": [
+        {
+          "product_id": 3,
+          "component_no": 1
+        }
+      ],
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js"
+    },
+    {
+      "template_code": "TPL-FR-01",
+      "template_version": 1,
+      "physical_size": "10x15",
+      "canvas": {
+        "width": 1181,
+        "height": 1772,
+        "ppi": 300,
+        "safe_margin_mm": 3
+      },
+      "config_path": "assets/studio/templates/fr-01.json",
+      "preview_path": "assets/studio/templates/fr-01.preview.png",
+      "products": [
+        {
+          "product_id": 4,
+          "component_no": 1
+        },
+        {
+          "product_id": 8,
+          "component_no": 2
+        }
+      ],
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js"
+    },
+    {
+      "template_code": "TPL-CD-01",
+      "template_version": 1,
+      "physical_size": "A5",
+      "canvas": {
+        "width": 1748,
+        "height": 2480,
+        "ppi": 300,
+        "safe_margin_mm": 3
+      },
+      "config_path": "assets/studio/templates/cd-01.json",
+      "preview_path": "assets/studio/templates/cd-01.preview.png",
+      "products": [
+        {
+          "product_id": 5,
+          "component_no": 1
+        }
+      ],
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js"
+    },
+    {
+      "template_code": "TPL-SB-01",
+      "template_version": 1,
+      "physical_size": "A5",
+      "canvas": {
+        "width": 1748,
+        "height": 2480,
+        "ppi": 300,
+        "safe_margin_mm": 3
+      },
+      "config_path": "assets/studio/templates/sb-01.json",
+      "preview_path": "assets/studio/templates/sb-01.preview.png",
+      "products": [
+        {
+          "product_id": 6,
+          "component_no": 1
+        }
+      ],
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js"
+    },
+    {
+      "template_code": "TPL-QR-01",
+      "template_version": 1,
+      "physical_size": "5x15",
+      "canvas": {
+        "width": 591,
+        "height": 1772,
+        "ppi": 300,
+        "safe_margin_mm": 3
+      },
+      "config_path": "assets/studio/templates/qr-01.json",
+      "preview_path": "assets/studio/templates/qr-01.preview.png",
+      "products": [
+        {
+          "product_id": 7,
+          "component_no": 1
+        }
+      ],
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js"
+    }
+  ],
+  "assets": [
+    {
+      "code": "stk_heart_pink",
+      "type": "sticker",
+      "name": "Trái tim hồng",
+      "path": "assets/studio/stickers/stk_heart_pink.svg",
+      "studio_id": "heart-pink",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_bow_ribbon",
+      "type": "sticker",
+      "name": "Nơ ruy-băng",
+      "path": "assets/studio/stickers/stk_bow_ribbon.svg",
+      "studio_id": "bow-ribbon",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_crown_gold",
+      "type": "sticker",
+      "name": "Vương miện",
+      "path": "assets/studio/stickers/stk_crown_gold.svg",
+      "studio_id": "crown-gold",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_cherry_blossom",
+      "type": "sticker",
+      "name": "Hoa anh đào",
+      "path": "assets/studio/stickers/stk_cherry_blossom.svg",
+      "studio_id": "cherry-blossom",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_sparkle_rainbow",
+      "type": "sticker",
+      "name": "Lấp lánh",
+      "path": "assets/studio/stickers/stk_sparkle_rainbow.svg",
+      "studio_id": "sparkle-rainbow",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_sunglasses",
+      "type": "sticker",
+      "name": "Kính râm",
+      "path": "assets/studio/stickers/stk_sunglasses.svg",
+      "studio_id": "sunglasses",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_music_note",
+      "type": "sticker",
+      "name": "Nốt nhạc",
+      "path": "assets/studio/stickers/stk_music_note.svg",
+      "studio_id": "music-note",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_rainbow",
+      "type": "sticker",
+      "name": "Cầu vồng",
+      "path": "assets/studio/stickers/stk_rainbow.svg",
+      "studio_id": "rainbow",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_butterfly",
+      "type": "sticker",
+      "name": "Bướm",
+      "path": "assets/studio/stickers/stk_butterfly.svg",
+      "studio_id": "butterfly",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_christmas_tree",
+      "type": "sticker",
+      "name": "Cây thông",
+      "path": "assets/studio/stickers/stk_christmas_tree.svg",
+      "studio_id": "christmas-tree",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_snowflake",
+      "type": "sticker",
+      "name": "Bông tuyết",
+      "path": "assets/studio/stickers/stk_snowflake.svg",
+      "studio_id": "snowflake",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_gold_bell",
+      "type": "sticker",
+      "name": "Chuông vàng",
+      "path": "assets/studio/stickers/stk_gold_bell.svg",
+      "studio_id": "gold-bell",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_gift_box",
+      "type": "sticker",
+      "name": "Hộp quà",
+      "path": "assets/studio/stickers/stk_gift_box.svg",
+      "studio_id": "gift-box",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_snowman",
+      "type": "sticker",
+      "name": "Người tuyết",
+      "path": "assets/studio/stickers/stk_snowman.svg",
+      "studio_id": "snowman",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_candy_cane",
+      "type": "sticker",
+      "name": "Kẹo gậy",
+      "path": "assets/studio/stickers/stk_candy_cane.svg",
+      "studio_id": "candy-cane",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_gingerbread",
+      "type": "sticker",
+      "name": "Bánh gừng",
+      "path": "assets/studio/stickers/stk_gingerbread.svg",
+      "studio_id": "gingerbread",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_mitten",
+      "type": "sticker",
+      "name": "Găng tay",
+      "path": "assets/studio/stickers/stk_mitten.svg",
+      "studio_id": "mitten",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_ornament",
+      "type": "sticker",
+      "name": "Quả châu",
+      "path": "assets/studio/stickers/stk_ornament.svg",
+      "studio_id": "ornament",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_holly",
+      "type": "sticker",
+      "name": "Lá nhựa ruồi",
+      "path": "assets/studio/stickers/stk_holly.svg",
+      "studio_id": "holly",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_star_gold",
+      "type": "sticker",
+      "name": "Ngôi sao vàng",
+      "path": "assets/studio/stickers/stk_star_gold.svg",
+      "studio_id": "star-gold",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_moon_stars",
+      "type": "sticker",
+      "name": "Trăng và sao",
+      "path": "assets/studio/stickers/stk_moon_stars.svg",
+      "studio_id": "moon-stars",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_sunflower",
+      "type": "sticker",
+      "name": "Hoa hướng dương",
+      "path": "assets/studio/stickers/stk_sunflower.svg",
+      "studio_id": "sunflower",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_camera",
+      "type": "sticker",
+      "name": "Máy ảnh",
+      "path": "assets/studio/stickers/stk_camera.svg",
+      "studio_id": "camera",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "stk_confetti",
+      "type": "sticker",
+      "name": "Pháo giấy",
+      "path": "assets/studio/stickers/stk_confetti.svg",
+      "studio_id": "confetti",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": null,
+      "license_status": "pending_confirmation"
+    },
+    {
+      "code": "BG-01",
+      "type": "background",
+      "name": "Gradient Memoria Lab 5x15",
+      "path": "assets/studio/backgrounds/bg-01-5x15.png",
+      "physical_size": "5x15",
+      "width": 591,
+      "height": 1772,
+      "ppi": 300,
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/css/style.css",
+      "license_source": "Original gradient created for the Memoria Lab project"
+    },
+    {
+      "code": "BG-02",
+      "type": "background",
+      "name": "Gradient Memoria Lab 10x15",
+      "path": "assets/studio/backgrounds/bg-02-10x15.png",
+      "physical_size": "10x15",
+      "width": 1181,
+      "height": 1772,
+      "ppi": 300,
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/css/style.css",
+      "license_source": "Original gradient created for the Memoria Lab project"
+    },
+    {
+      "code": "BG-03",
+      "type": "background",
+      "name": "Gradient Memoria Lab A5",
+      "path": "assets/studio/backgrounds/bg-03-a5.png",
+      "physical_size": "A5",
+      "width": 1748,
+      "height": 2480,
+      "ppi": 300,
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/css/style.css",
+      "license_source": "Original gradient created for the Memoria Lab project"
+    },
+    {
+      "code": "FNT-01",
+      "type": "font",
+      "name": "Playfair Display",
+      "path": "assets/studio/fonts/PlayfairDisplay-Variable.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/playfairdisplay",
+      "license": "OFL-1.1",
+      "license_path": "assets/studio/fonts/PlayfairDisplay-OFL.txt",
+      "license_source": "https://github.com/google/fonts/blob/main/ofl/playfairdisplay/OFL.txt"
+    },
+    {
+      "code": "FNT-02",
+      "type": "font",
+      "name": "Be Vietnam Pro",
+      "path": "assets/studio/fonts/BeVietnamPro-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/bevietnampro",
+      "license": "OFL-1.1",
+      "license_path": "assets/studio/fonts/BeVietnamPro-OFL.txt",
+      "license_source": "https://github.com/google/fonts/blob/main/ofl/bevietnampro/OFL.txt"
+    }
+  ]
+}

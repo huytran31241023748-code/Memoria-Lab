@@ -1,0 +1,103 @@
+{
+  "source_images": [
+    {
+      "slot_index": 1,
+      "file_id": null,
+      "filter": "Gốc"
+    },
+    {
+      "slot_index": 2,
+      "file_id": null,
+      "filter": "Gốc"
+    },
+    {
+      "slot_index": 3,
+      "file_id": null,
+      "filter": "Gốc"
+    },
+    {
+      "slot_index": 4,
+      "file_id": null,
+      "filter": "Gốc"
+    }
+  ],
+  "image_transforms": [
+    {
+      "slot_index": 1,
+      "x": 36,
+      "y": 36,
+      "width": 519,
+      "height": 409.25,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "rotation": 0,
+      "z_index": 1
+    },
+    {
+      "slot_index": 2,
+      "x": 36,
+      "y": 466.25,
+      "width": 519,
+      "height": 409.25,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "rotation": 0,
+      "z_index": 2
+    },
+    {
+      "slot_index": 3,
+      "x": 36,
+      "y": 896.5,
+      "width": 519,
+      "height": 409.25,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "rotation": 0,
+      "z_index": 3
+    },
+    {
+      "slot_index": 4,
+      "x": 36,
+      "y": 1326.75,
+      "width": 519,
+      "height": 409.25,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "rotation": 0,
+      "z_index": 4
+    }
+  ],
+  "text_layers": [],
+  "sticker_layers": [],
+  "background": {
+    "type": "color",
+    "value": "{\"color\":\"#F7EEE8\",\"frame_style\":\"classic\"}"
+  },
+  "locked_zones": [
+    {
+      "id": "safe-margin",
+      "x": 36,
+      "y": 36,
+      "width": 519,
+      "height": 1700,
+      "locked": true
+    }
+  ],
+  "qr_zone": null
+}

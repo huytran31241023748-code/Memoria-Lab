@@ -1,0 +1,83 @@
+{
+  "source_images": [
+    {
+      "slot_index": 1,
+      "file_id": null,
+      "filter": "Gốc"
+    },
+    {
+      "slot_index": 2,
+      "file_id": null,
+      "filter": "Gốc"
+    },
+    {
+      "slot_index": 3,
+      "file_id": null,
+      "filter": "Gốc"
+    }
+  ],
+  "image_transforms": [
+    {
+      "slot_index": 1,
+      "x": 36,
+      "y": 36,
+      "width": 519,
+      "height": 552.6666666666666,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "rotation": 0,
+      "z_index": 1
+    },
+    {
+      "slot_index": 2,
+      "x": 36,
+      "y": 609.6666666666666,
+      "width": 519,
+      "height": 552.6666666666666,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "rotation": 0,
+      "z_index": 2
+    },
+    {
+      "slot_index": 3,
+      "x": 36,
+      "y": 1183.3333333333333,
+      "width": 519,
+      "height": 552.6666666666666,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "rotation": 0,
+      "z_index": 3
+    }
+  ],
+  "text_layers": [],
+  "sticker_layers": [],
+  "background": {
+    "type": "color",
+    "value": "{\"color\":\"#F7EEE8\",\"frame_style\":\"classic\"}"
+  },
+  "locked_zones": [
+    {
+      "id": "safe-margin",
+      "x": 36,
+      "y": 36,
+      "width": 519,
+      "height": 1700,
+      "locked": true
+    }
+  ],
+  "qr_zone": null
+}
