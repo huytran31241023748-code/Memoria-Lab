@@ -1,6 +1,7 @@
-const { notImplemented } = require("../../utils/app-error");
-// Quyên: điền quy tắc đã thống nhất trước khi gắn middleware này vào route.
+const { requireUser } = require("./items.validator");
+// Quyên: GET /api/cart chỉ đọc giỏ của tài khoản đang đăng nhập.
+// Không nhận userId từ query/body: danh tính chỉ lấy từ phiên do bộ xác thực gắn vào req.user.
 function getCart(input) {
-  throw notImplemented("kiểm tra đầu vào đọc giỏ thuộc tài khoản");
+  return { userId: requireUser(input) };
 }
 module.exports = { getCart };
