@@ -64,6 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const products = await api.list(filters(), { signal: controller.signal });
       if (current !== sequence) return;
       window.products.splice(0, window.products.length, ...products);
+      window.MemoriaCartStorage?.restore?.();
       if (typeof window.renderProducts === "function") {
         window.renderProducts(products, list);
       } else {
