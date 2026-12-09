@@ -29,13 +29,13 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | PUT | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
 | POST | `/api/designs/:designId/versions` | Vanh | Chưa triển khai; cần xác thực |
 | POST | `/api/designs/:designId/export` | Vanh | Chưa triển khai; cần xác thực |
-| GET | `/api/cart` | Quyên | Chưa triển khai; cần xác thực |
-| POST | `/api/cart/items` | Quyên | Chưa triển khai; cần xác thực |
-| PATCH | `/api/cart/items/:itemId` | Quyên | Chưa triển khai; cần xác thực |
-| DELETE | `/api/cart/items/:itemId` | Quyên | Chưa triển khai; cần xác thực |
-| GET | `/api/orders` | Quyên | Chưa triển khai; cần xác thực |
-| POST | `/api/orders` | Quyên | Chưa triển khai; cần xác thực |
-| GET | `/api/orders/:orderId` | Quyên | Chưa triển khai; cần xác thực |
+| GET | `/api/cart` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
+| POST | `/api/cart/items` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
+| PATCH | `/api/cart/items/:itemId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
+| DELETE | `/api/cart/items/:itemId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
+| GET | `/api/orders` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
+| POST | `/api/orders` | Quyên | Đã code COD/VNPay chờ thanh toán; voucher chờ Cường (PR #32, chờ merge); cần xác thực |
+| GET | `/api/orders/:orderId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | POST | `/api/orders/:orderId/cancel` | Quyên | Chưa triển khai; cần xác thực |
 | POST | `/api/orders/:orderId/revisions` | Quyên | Chưa triển khai; cần xác thực |
 | POST | `/api/memories` | Huy | Chưa triển khai; cần xác thực |
@@ -72,7 +72,7 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 
 **1. Ai giữ giao dịch.** Chỉ service tạo đơn của Quyên (`backend/src/services/orders/checkout.service.js`) được mở giao dịch, commit và rollback. Hàm của module khác nhận giao dịch đang mở, chỉ đọc/ghi qua giao dịch đó; không tự commit, không tự rollback, không mở giao dịch riêng.
 
-**2. Đầu vào `POST /api/orders` (GĐ2).** `recipient_name`, `recipient_phone` (10 số, bắt đầu bằng 0), `province_code`, `province`, `ward`, `address_detail`, `district` (không bắt buộc), `delivery_note` (≤ 255 ký tự), `customer_note` (≤ 500 ký tự), `payment_method` (`COD`/`VNPAY`), `voucher_code` (nếu có), `expected_total` (tổng khách đã thấy, chỉ để so sánh). GĐ2 khách nhập trực tiếp địa chỉ; nối sổ địa chỉ của Quang từ GĐ3. Không nhận giá hay tổng tiền từ trình duyệt làm số chuẩn.
+**2. Đầu vào `POST /api/orders` (GĐ2).** `recipient_name`, `recipient_phone` (10 số, bắt đầu bằng 0), `province_code` (tên tỉnh/thành do server lấy từ bảng `provinces`), `ward`, `address_detail`, `district` (không bắt buộc), `delivery_note` (≤ 255 ký tự), `customer_note` (≤ 500 ký tự), `payment_method` (`COD`/`VNPAY`), `voucher_code` (nếu có), `expected_total` (tổng khách đã thấy, chỉ để so sánh). GĐ2 khách nhập trực tiếp địa chỉ; nối sổ địa chỉ của Quang từ GĐ3. Không nhận giá hay tổng tiền từ trình duyệt làm số chuẩn.
 
 **3. Các bước trong một giao dịch.**
 
@@ -89,12 +89,12 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 | 9 | Ghi `voucher_redemptions`: VNPay là `reserved`, COD là `consumed` | Cường |
 | 10 | Mọi đơn: tạo `shipments` trạng thái `not_ready`. Đơn COD: tạo `cod_collections` trạng thái `not_collected` | Vũ Huy |
 | 11 | Ghi dòng đầu tiên của `order_status_history` (`actor_type = customer`, `actor_user_id` = khách) | Quyên |
-| 12 | Xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`) | Quyên |
+| 12 | Xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`); ghi `email_outbox` (`kind = order_confirmation`, `status = pending`) | Quyên |
 | 13 | Commit | Quyên |
 
 Sau khi commit:
 - Đơn VNPay: Vũ Huy tạo lần thanh toán qua `POST /api/payments/vnpay/create`, không nằm trong giao dịch tạo đơn.
-- Email xác nhận: ghi `email_outbox` với `event_key` theo mã đơn, gửi bằng dịch vụ email của Yến. Gửi lỗi thì gửi lại cùng `event_key`, không hủy đơn. Bản hoàn chỉnh làm ở GĐ3.
+- Email xác nhận: thư đã ghi `email_outbox` ở bước 12, cùng giao dịch với đơn. Sau commit gọi `email.service.sendEmail({ to, subject, text, eventKey })` của Yến. Gửi lỗi thì thư giữ `pending`, gửi lại cùng `event_key` `order:<order_code>:confirmation`, không hủy đơn. Bản hoàn chỉnh làm ở GĐ3.
 
 **4. Khi có lỗi.** Bất kỳ bước nào lỗi thì rollback toàn bộ. Sau rollback: không còn đơn dở, không có lượt voucher, không có `shipments`/`cod_collections`, giỏ còn nguyên. Lỗi trả theo mẫu chung `{success:false,error:{code,message}}`.
 
@@ -162,6 +162,22 @@ Cách truyền giao dịch và xử lý rollback:
 - Hàm voucher không tự bắt rồi bỏ qua lỗi. Không đạt điều kiện thì ném lỗi có mã, ví dụ `VOUCHER_NOT_FOUND`, `VOUCHER_EXPIRED`, `VOUCHER_MIN_ORDER_NOT_MET`, `VOUCHER_LIMIT_REACHED`, `VOUCHER_ALREADY_USED`.
 - Khi tạo đơn bị lỗi ở bất kỳ bước nào, Quyên rollback cả giao dịch. Dòng `voucher_redemptions` vừa ghi ở bước 9 tự mất theo rollback. Vì vậy trong lúc tạo đơn **không gọi** `releaseVoucherUsage`. Hàm này chỉ dùng cho đơn đã commit rồi mới hủy.
 - Để hai đơn cùng lúc không vượt 100 lượt tổng hoặc 1 lượt/tài khoản, `reserveVoucherUsage` khóa dòng voucher khi đếm lượt (ví dụ `SELECT … FROM vouchers WITH (UPDLOCK, HOLDLOCK) WHERE voucher_id = @voucherId`) rồi mới ghi. Lượt `released` không tính vào số đã dùng.
+
+**9. API giỏ và đơn đã code (09/12, PR #32).** Mọi route cần đăng nhập; danh tính lấy từ phiên (`req.user`), không nhận `userId` từ body/query.
+
+| Route | Đầu vào chính | Kết quả | Lỗi thường gặp |
+| --- | --- | --- | --- |
+| `GET /api/cart` | — | `items[]` (giá, phụ thu, thành tiền theo giá hiện hành), `subtotal`, `has_unavailable_items` | `AUTH_REQUIRED` |
+| `POST /api/cart/items` | `product_id`, `quantity`, `options {option_code: value_code}`, `personal_note`, `design_id` + `version_id` (SP1–7), `memory_id` (SP7), `combo_group_id` + `components[2]` (SP8) | `cart_item_id`, `merged`, `cart` | `CART_OPTION_REQUIRED`, `CART_OPTION_INVALID`, `CART_DESIGN_NOT_FOUND`, `CART_DESIGN_NOT_READY`, `CART_MEMORY_REQUIRED`, `CART_COMBO_INCOMPLETE` |
+| `PATCH /api/cart/items/:itemId` | `quantity` | `cart` | `CART_QUANTITY_INVALID`, `CART_ITEM_NOT_FOUND` |
+| `DELETE /api/cart/items/:itemId` | — | `removed`, `cart` | `CART_ITEM_NOT_FOUND` |
+| `POST /api/orders` | Như mục 2 | Chi tiết đơn vừa tạo, `confirmation_email` | `CART_EMPTY`, `PRICE_CHANGED` (409, kèm tổng mới), `ORDER_ITEM_UNAVAILABLE`, `ORDER_PHONE_INVALID`, `ORDER_ADDRESS_INVALID`, `SHIPPING_PROVINCE_UNKNOWN`, lỗi `VOUCHER_…` |
+| `GET /api/orders` | — | `orders[]` của chính khách, mới nhất trước | `AUTH_REQUIRED` |
+| `GET /api/orders/:orderId` | — | Đơn, dòng đơn (bản chụp), thành phần combo, lịch sử. Admin xem được mọi đơn | `ORDER_NOT_FOUND` (cả khi là đơn của người khác) |
+
+Xem trước tổng tiền trước khi đặt: `calculateOrderTotal({ province_code, voucher_code })` dùng cùng công thức với tạo đơn; chưa có route, đề xuất `POST /api/orders/quote` (Huy quyết định). Trang thanh toán gửi lại `grand_total` nhận được làm `expected_total`.
+
+Kiểm thử: `npm test` (`backend/tests/cart.test.js`, `checkout.test.js`, dữ liệu giả); trên SQL Server máy cá nhân: `node --env-file=backend/.env backend/scripts/test-cart-local.js` và `test-order-local.js` (tự rollback, chỉ chạy với localhost).
 
 ## Thanh toán, COD và vận chuyển (Vũ Huy)
 
