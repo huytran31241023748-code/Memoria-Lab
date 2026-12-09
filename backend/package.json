@@ -16,7 +16,11 @@
     "db:check:auth-local": "node --env-file=.env.auth-local scripts/check-db.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1186.0",
+    "@aws-sdk/s3-request-presigner": "^3.1186.0",
     "express": "5.3.0",
+    "file-type": "^22.3.0",
+    "image-size": "^2.3.0",
     "mssql": "12.8.3"
   },
   "devDependencies": {

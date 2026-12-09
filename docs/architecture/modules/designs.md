@@ -6,7 +6,7 @@
 
 **Đầu vào cần phối hợp:** products, uploads, assets. Đây là phụ thuộc nghiệp vụ cần bàn giao theo mốc, không phải xác nhận các module đã gọi nhau hoàn chỉnh.
 
-**Bổ sung persistence:** POST/GET/PUT đã có validation, truy vấn SQL parameterized, transaction phiên bản và kiểm tra ownership theo `req.user.id`. SQL Server/Product integration chưa chạy vì chưa có schema Products được bàn giao. Asset local được bảo vệ qua endpoint xác thực; Vercel cần storage bền vững của Yến trước khi lưu file khách.
+**Bổ sung persistence:** POST/GET/PUT đã có validation, truy vấn SQL parameterized, transaction phiên bản và kiểm tra ownership theo `req.user.id`. Baseline SQL đã có Products, Templates và Files; lượt này chưa chạy migration trên SQL Server. Studio chỉ lưu file ID đã sẵn sàng và xác minh owner/purpose qua Files; upload/truy xuất file thuộc module Uploads của Yến. Không còn local asset storage riêng trong module Studio.
 
 | Tệp | Người phụ trách | Trách nhiệm | Trạng thái |
 | --- | --- | --- | --- |
@@ -29,7 +29,6 @@
 | [backend/src/models/designs/version.model.js](../../../backend/src/models/designs/version.model.js) | Vanh | Truy vấn version | `implemented_unverified_sql` |
 | [backend/src/models/designs/print-file.model.js](../../../backend/src/models/designs/print-file.model.js) | Vanh | Truy vấn print-file | `not_implemented` |
 | [backend/src/models/designs.model.js](../../../backend/src/models/designs.model.js) | Vanh | Điểm nối truy vấn | `adapter` |
-| [backend/src/services/designs/assets-storage.service.js](../../../backend/src/services/designs/assets-storage.service.js) | Vanh | storage local riêng tư; adapter bền vững Vercel chờ Yến | `local_only` |
 | [backend/src/routes/designs.routes.js](../../../backend/src/routes/designs.routes.js) | Vanh | Định tuyến theo thao tác và chốt quyền | `implemented_unverified_sql` |
 
 ## Cách làm đúng phạm vi

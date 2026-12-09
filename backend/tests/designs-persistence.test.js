@@ -113,11 +113,12 @@ function fakeDependencies(overrides = {}) {
     ),
   };
   const files = {
-    findOwnedFile: async ({ fileId, userId, purpose }) => {
-      state.fileChecks.push({ fileId, userId, purpose });
+    findOwnedFile: async ({ fileId, userId, purposes, statuses }) => {
+      state.fileChecks.push({ fileId, userId, purposes, statuses });
       return userId === state.design.user_id && (
-        (fileId === 21 && purpose === "preview")
-        || (fileId === 22 && purpose === "print")
+        (fileId === 21 && purposes.includes("preview"))
+        || (fileId === 22 && purposes.includes("print"))
+        || (fileId === 31 && purposes.includes("source"))
       ) ? { file_id: fileId } : null;
     },
   };
@@ -221,8 +222,8 @@ test("update checks design/version pair, ownership and creates the next canonica
   assert.equal(state.insertedVersions[0].previewFileId, 21);
   assert.equal(state.insertedVersions[0].printFileId, 22);
   assert.deepEqual(state.fileChecks, [
-    { fileId: 21, userId: 2, purpose: "preview" },
-    { fileId: 22, userId: 2, purpose: "print" },
+    { fileId: 21, userId: 2, purposes: ["preview"], statuses: ["ready"] },
+    { fileId: 22, userId: 2, purposes: ["print"], statuses: ["ready"] },
   ]);
   assert.equal(state.committed, 1);
 
@@ -248,6 +249,23 @@ test("update checks design/version pair, ownership and creates the next canonica
     (error) => error.status === 404,
   );
   assert.equal(wrongPair.state.insertedVersions.length, 0);
+});
+
+test("create validates source image IDs through the owned ready Files records", async () => {
+  const { service, state } = fakeDependencies();
+  const withSourceFile = {
+    ...canvasConfig,
+    source_images: canvasConfig.source_images.map((image, index) => (
+      index === 0 ? { ...image, file_id: 31 } : image
+    )),
+  };
+  await service.createDesign({
+    user: { id: 2, role: "customer", display_name: "Customer A" },
+    body: { product_id: 7, template_id: 11, canvas_config_json: withSourceFile },
+  });
+  assert.deepEqual(state.fileChecks, [
+    { fileId: 31, userId: 2, purposes: ["source"], statuses: ["ready"] },
+  ]);
 });
 
 test("update rejects file references that are not owned for the matching purpose", async () => {

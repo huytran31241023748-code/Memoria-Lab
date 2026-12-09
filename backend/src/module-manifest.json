@@ -586,13 +586,20 @@
     "owner": "Yến",
     "purpose": "ảnh nguồn và quyền truy cập file",
     "plannedDelivery": "04–08/12",
-    "status": "not_implemented",
+    "status": "implemented_pending_integration",
     "routes": [
       {
         "method": "POST",
         "path": "/api/uploads",
         "authenticationRequired": true,
         "operation": "receiveUpload",
+        "implementationFile": "backend/src/services/uploads/receive.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/uploads/:fileId/complete",
+        "authenticationRequired": true,
+        "operation": "completeUpload",
         "implementationFile": "backend/src/services/uploads/receive.service.js"
       },
       {
@@ -606,6 +613,10 @@
     "operations": [
       {
         "name": "receiveUpload",
+        "service": "backend/src/services/uploads/receive.service.js"
+      },
+      {
+        "name": "completeUpload",
         "service": "backend/src/services/uploads/receive.service.js"
       },
       {

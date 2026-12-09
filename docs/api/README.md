@@ -51,8 +51,9 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/shipping/quote` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
 | GET | `/api/shipping/:orderId` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
 | POST | `/api/vouchers/quote` | Cường | Chưa triển khai; cần xác thực |
-| POST | `/api/uploads` | Yến | Chưa triển khai; cần xác thực |
-| GET | `/api/uploads/:fileId` | Yến | Chưa triển khai; cần xác thực |
+| POST | `/api/uploads` | Yến | Đã nối xác thực; chờ migration Files và cấu hình R2 |
+| POST | `/api/uploads/:fileId/complete` | Yến | Đã nối xác thực; chờ migration Files và cấu hình R2 |
+| GET | `/api/uploads/:fileId` | Yến | Đã nối xác thực; chờ migration Files và cấu hình R2 |
 | GET | `/api/assets` | Cường | Chưa triển khai; công khai/callback |
 | GET | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
 | POST | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; cần xác thực |
@@ -78,9 +79,39 @@ Ba route persistence yêu cầu phiên đăng nhập; `user_id` luôn lấy từ
 | `PUT /api/designs/:designId` | `version_id` (INT của phiên bản hiện hành), `template_id` (INT) hoặc `template_code`, `canvas_config_json`, `preview_file_id` và `print_file_id` (INT hoặc `null`, tùy chọn). Không nhận `user_id`, `product_id` hoặc `combo_group_id`. | Tạo phiên bản mới `version_no + 1`; trả cùng cấu trúc phiên bản như POST. Cặp `(design_id, version_id)` được kiểm tra để ngăn cập nhật trên phiên bản sai/cũ. |
 | `GET /api/designs/:designId` | Query tùy chọn `version_id` (INT); bỏ trống để đọc phiên bản mới nhất | Trả cùng các trường thiết kế/phiên bản ở trên và `owner: {user_id, display_name}`. Chỉ chủ sở hữu đọc được. |
 
-Mỗi request phải cung cấp đúng một trong `template_id` (INT) hoặc `template_code` (chuỗi `TPL-*`); API ánh xạ mã qua SQL và trả `template_id` INT. Mẫu phải active và liên kết với `product_id` qua `template_products`. Baseline quy định `design_versions.template_id NOT NULL`; seed không tạo template giả và bỏ qua fixture nếu không có template phù hợp. Các khóa ngoại `template_id`, `preview_file_id`, `print_file_id` đang chờ dữ liệu/tích hợp do module Templates và Files quản lý. Hai file ID có thể `null` khi lưu nháp; ID khác null được kiểm tra quyền sở hữu và purpose qua module Files. Do `findOwnedFile` hiện là stub, request gắn file trả `501 NOT_IMPLEMENTED` cho tới khi Files tích hợp; API Studio không nhận base64 và không tự tạo bản ghi trong `files`.
+Mỗi request phải cung cấp đúng một trong `template_id` (INT) hoặc `template_code` (chuỗi `TPL-*`); API ánh xạ mã qua SQL và trả `template_id` INT. Mẫu phải active và liên kết với `product_id` qua `template_products`. Baseline quy định `design_versions.template_id NOT NULL`; seed không tạo template giả và bỏ qua fixture nếu không có template phù hợp. Hai file ID có thể `null` khi lưu nháp; ID khác `null` được xác nhận thuộc đúng user và đúng purpose (`preview`/`print`) qua module Files, sau khi file đạt trạng thái `ready`. API Studio không nhận base64 và không tự tạo bản ghi trong `files`.
 
 Lỗi: `400 INVALID_DESIGN` khi dữ liệu/JSON sai; `401 AUTH_REQUIRED` khi thiếu phiên; `404 PRODUCT_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `DESIGN_NOT_FOUND`, `DESIGN_VERSION_NOT_FOUND` hoặc `DESIGN_FILE_NOT_FOUND` khi thiếu tài nguyên/không đúng cặp; `409 DESIGN_VERSION_CONFLICT` khi đã có phiên bản mới hơn; `503 DESIGN_STORAGE_UNAVAILABLE` khi SQL chưa sẵn sàng. `GET /api/designs/:designId/assets/:versionId/:kind` nhận `kind=preview|print`, nhưng hiện trả `501 DESIGN_FILE_INTEGRATION_PENDING` cho tới khi Files tích hợp truy xuất theo file ID; không có URL công khai hoặc base64 được lưu trực tiếp trong `design_versions`.
+
+## Upload file (Yến)
+
+**Phạm vi:** khách đã xác thực tải ảnh nguồn trực tiếp lên Cloudflare R2 riêng. Không gửi binary qua Vercel Function. Cấu hình R2 thiếu thì API trả `503 FILE_STORAGE_NOT_CONFIGURED`; endpoint cần middleware xác thực server của Quang hoạt động.
+
+### `POST /api/uploads`
+
+Quyền: customer đã đăng nhập. Tạo dòng `files.status = pending`, `purpose = source`, sinh `storage_key` phía server và trả presigned PUT URL có hạn 5 phút (có thể cấu hình tối đa 15 phút). Client không được chọn `user_id`, `storage_key` hoặc tự khai loại purpose.
+
+Request JSON:
+
+```json
+{ "purpose": "source", "mime_type": "image/jpeg", "size_bytes": 1250000 }
+```
+
+Chỉ nhận `image/jpeg`, `image/png`, `image/webp`; kích thước 1–10.000.000 byte. `mime_type` và `size_bytes` chỉ là khai báo ban đầu, backend kiểm tra lại nội dung thực ở bước complete. Response chứa `file_id`, `status`, `upload_url`, `upload_method = PUT`, `upload_headers` gồm `Content-Type`, và `expires_at`. Client PUT binary trực tiếp vào URL với đúng header, không gửi credentials khác.
+
+Lỗi: `400 UPLOAD_INPUT_INVALID`, `UPLOAD_PURPOSE_INVALID`, `UPLOAD_TYPE_UNSUPPORTED`, `UPLOAD_SIZE_INVALID`; `401 AUTH_REQUIRED`; `503 FILE_STORAGE_NOT_CONFIGURED`.
+
+### `POST /api/uploads/:fileId/complete`
+
+Quyền: đúng chủ file đang `pending`. Backend đọc object từ R2, xác minh chữ ký JPEG/PNG/WebP, MIME thực, kích thước so khai báo, và pixel dimensions. Chỉ khi khớp mới cập nhật metadata thực và `status = ready`. Gọi lặp với file đã `ready` trả lại metadata hiện tại; file sai nội dung chuyển `failed`, object được yêu cầu xóa khỏi R2.
+
+Response: `file_id`, `purpose`, `mime_type`, `size_bytes`, `width`, `height`, `status`. Lỗi gồm `400/413` khi metadata/kích thước sai; `404 FILE_NOT_FOUND` nếu không phải file của caller; `409 UPLOAD_NOT_FOUND_AT_STORAGE` nếu chưa PUT thành công; `415 UPLOAD_TYPE_MISMATCH` hoặc `UPLOAD_IMAGE_INVALID`. File quá cỡ/nội dung sai chuyển `failed` và backend yêu cầu xóa object; `503` nếu R2/SQL chưa sẵn sàng.
+
+### `GET /api/uploads/:fileId`
+
+Quyền: đúng chủ, file `ready`, purpose `source` hoặc `preview`. Trả presigned GET URL tối đa 5 phút và metadata cơ bản. Sai chủ, không tồn tại, `print`, `share_copy`, `music`, hoặc chưa `ready` đều trả chung `404 FILE_NOT_FOUND`. Response `Cache-Control: private, no-store`.
+
+Endpoint này **không** cấp quyền Admin để lấy PNG in và **không** cấp quyền người xem QR. Admin phải dùng route in kiểm tra phiên bản được duyệt; QR phải đi qua Q06–Q07 và chỉ cung cấp bản sao chia sẻ được phép. File preview có thể được đọc qua route này sau khi Studio trả `preview_file_id`; file in vẫn chờ luồng phân quyền Admin.
 
 ## Giỏ hàng và đơn hàng (Quyên)
 

@@ -129,3 +129,26 @@ Các tên .draft chưa được tự đánh số migration toàn nhóm; Huy th�
 | Reset/email | Chưa xác nhận | Chưa xác nhận | Không seed token đang hoạt động | email_outbox, dịch vụ email chung/cấu hình/worker | Chờ phụ thuộc |
 
 Chỉ ghi đã áp dụng Azure khi có kết quả thật; bảng này không chặn việc chủ module tự tạo/test DB riêng. SQL kết nối được không chứng minh có bảng/dữ liệu hay SMTP hoạt động. Chủ module cập nhật kết quả đọc/ghi thật trên DB riêng trước khi bàn giao, rồi ghi lượt Azure riêng sau khi môi trường chung được công bố sẵn sàng tại docs/kiem-thu/ket-qua.csv; bản ghi này không thay báo cáo Word.
+## Upload metadata
+
+`006-uploads-files-schema.sql` chạy sau `create-tables.sql` và `verify-schema.sql`; **không phụ thuộc dữ liệu thử COD trong 005**. Với baseline 46 bảng, script giữ nguyên cột, dữ liệu và khóa ngoại đã có, bổ sung CHECK, unique storage_key, default pending và index còn thiếu. Với database thử chỉ có users, script vẫn có thể tạo files mới.
+
+- Baseline dùng purpose VARCHAR(16), DATETIME2(7); bản upload cũ dùng VARCHAR(20), DATETIME2(3) cũng được chấp nhận. Không đổi kiểu cột hoặc độ chính xác thời gian của bảng đã có.
+- Kiểm tra khóa ngoại theo quan hệ thực tế, không yêu cầu đổi FK_base_files_7 thành FK_files_users.
+- CHECK/UNIQUE áp dụng cả dữ liệu cũ. Nếu vi phạm, transaction rollback toàn bộ; không xóa/sửa dữ liệu tự động. Báo tên lỗi và tệp/commit để chủ module xử lý riêng.
+- Chạy lại không tạo thêm bảng, dòng dữ liệu hoặc ràng buộc cùng tên. Giữ các CHECK cũ của baseline. Không đưa migration vào build/start/deploy.
+
+**Thử trên database riêng trước:** chạy bộ 46 bảng → verify-schema.sql → 006 → chạy lại 006 → verify-schema.sql. Sau đó chạy phép thử trong `backend/tests/uploads-schema.sql.test.js` bằng tài khoản quản trị local (lệnh bên dưới). Phép thử tạo dữ liệu tạm trong transaction rồi rollback; bộ đếm IDENTITY có thể tăng dù dữ liệu đã rollback. Không chạy phép thử trên database chung/Production.
+
+```powershell
+# Chạy tại thư mục gốc dự án. .env.upload-local là file riêng trong backend, không commit.
+# Cấu hình SQL_SERVER/SQL_DATABASE/... tới database LOCAL thử nghiệm bằng quyền tạo bảng.
+$env:UPLOAD_SQL_TEST_DATABASE_CONFIRM="MemoriaLab_SchemaTest"
+node --env-file=backend/.env.upload-local --test backend/tests/uploads-schema.sql.test.js
+```
+
+File cấu hình riêng tuân theo backend/.env.example; không dùng cấu hình Azure cho phép thử trên. Kiểm tra file cấu hình được Git bỏ qua trước khi lưu mật khẩu. `UPLOAD_SQL_TEST_DATABASE_CONFIRM` phải khớp database thử được chọn và kết nối phải là máy local.
+
+**Áp dụng Azure sau khi thử đạt:** Huy dùng tài khoản quản trị, xác nhận đúng MemoriaLab_Dev trên Azure rồi chạy create-tables.sql → verify-schema.sql → 006 → seed.sql → verify-schema.sql. Nếu create-tables.sql báo database có cấu trúc không khớp, dừng đối chiếu; không xóa bảng để chạy tiếp. Ghi commit, database, thời điểm, kết quả thực tế vào bản ghi bàn giao. Chưa có kết quả SQL của bản sửa này thì không ghi đã nghiệm thu.
+
+`files.status`: pending, ready, failed, deleted; purpose: source, preview, print, share_copy, music. API khách chỉ upload source. Không seed file/object R2 giả; SQL thành công không thay kiểm thử auth/R2/email hay upload thực tế.

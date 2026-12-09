@@ -40,12 +40,25 @@ function createPersistenceService({
   files = fileModel,
 } = {}) {
   async function validateFileReferences(input, userId, transaction) {
-    for (const [fileId, purpose] of [
+    const references = [
       [input.previewFileId, "preview"],
       [input.printFileId, "print"],
-    ]) {
+      ...JSON.parse(input.canvasConfigJson).source_images
+        .filter((image) => image.file_id !== null)
+        .map((image) => [image.file_id, "source"]),
+    ];
+    const seen = new Set();
+    for (const [fileId, purpose] of references) {
       if (fileId === null) continue;
-      const file = await files.findOwnedFile({ fileId, userId, purpose }, transaction);
+      const key = `${fileId}:${purpose}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const file = await files.findOwnedFile({
+        fileId,
+        userId,
+        purposes: [purpose],
+        statuses: ["ready"],
+      }, transaction);
       if (!file) {
         throw new AppError(404, "DESIGN_FILE_NOT_FOUND", "Không tìm thấy file thiết kế hợp lệ.");
       }
@@ -174,7 +187,7 @@ function createPersistenceService({
       if (!template) {
         throw new AppError(404, "TEMPLATE_NOT_FOUND", "Mẫu không tồn tại hoặc không áp dụng cho sản phẩm.");
       }
-      await validateFileReferences(input, userId, transaction);
+      await validateFileReferences({ ...input, canvasConfigJson }, userId, transaction);
 
       const versionNo = latest.version_no + 1;
       const version = await versions.insertVersion({
