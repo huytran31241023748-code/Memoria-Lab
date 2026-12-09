@@ -28,8 +28,24 @@ Các ngày là kế hoạch gốc; phần còn thiếu ghi trạng thái/hạn b
 
 ## Upload metadata
 
-`006-uploads-files-schema.sql` là migration module upload dự kiến tiếp theo sau `005`; Huy phải xác nhận thứ tự trước khi gộp. Script phụ thuộc `dbo.users(user_id INT)` là khóa duy nhất. Nó chỉ tạo metadata/ràng buộc SQL, không tạo object R2, không chứa file seed và không tự chạy khi deploy.
+`006-uploads-files-schema.sql` chạy sau `create-tables.sql` và `verify-schema.sql`; **không phụ thuộc dữ liệu thử COD trong 005**. Với baseline 46 bảng, script giữ nguyên cột, dữ liệu và khóa ngoại đã có, bổ sung CHECK, unique storage_key, default pending và index còn thiếu. Với database thử chỉ có users, script vẫn có thể tạo files mới.
 
-`files.status`: `pending` (chờ xác minh object), `ready` (đã xác minh nội dung), `failed` (upload sai định dạng/kích thước), `deleted` (dành cho quy trình dọn file; hiện chưa có API chuyển trạng thái này). `purpose`: `source`, `preview`, `print`, `share_copy`, `music`. Public client chỉ được yêu cầu upload `source`; các file còn lại do module tạo và phải dùng luồng quyền chuyên biệt.
+- Baseline dùng purpose VARCHAR(16), DATETIME2(7); bản upload cũ dùng VARCHAR(20), DATETIME2(3) cũng được chấp nhận. Không đổi kiểu cột hoặc độ chính xác thời gian của bảng đã có.
+- Kiểm tra khóa ngoại theo quan hệ thực tế, không yêu cầu đổi FK_base_files_7 thành FK_files_users.
+- CHECK/UNIQUE áp dụng cả dữ liệu cũ. Nếu vi phạm, transaction rollback toàn bộ; không xóa/sửa dữ liệu tự động. Báo tên lỗi và tệp/commit để chủ module xử lý riêng.
+- Chạy lại không tạo thêm bảng, dòng dữ liệu hoặc ràng buộc cùng tên. Giữ các CHECK cũ của baseline. Không đưa migration vào build/start/deploy.
 
-Chạy migration trên CSDL thử sau khi có schema `users`; xác minh FK, CHECK, index và chạy lại script. Không chạy trên CSDL dùng chung/Production trong PR. Bảng upload không có seed vì `storage_key` phải trỏ tới object R2 thật; dữ liệu mẫu giả sẽ tạo tham chiếu không hợp lệ.
+**Thử trên database riêng trước:** chạy bộ 46 bảng → verify-schema.sql → 006 → chạy lại 006 → verify-schema.sql. Sau đó chạy phép thử trong `backend/tests/uploads-schema.sql.test.js` bằng tài khoản quản trị local (lệnh bên dưới). Phép thử tạo dữ liệu tạm trong transaction rồi rollback; bộ đếm IDENTITY có thể tăng dù dữ liệu đã rollback. Không chạy phép thử trên database chung/Production.
+
+```powershell
+# Chạy tại thư mục gốc dự án. .env.upload-local là file riêng trong backend, không commit.
+# Cấu hình SQL_SERVER/SQL_DATABASE/... tới database LOCAL thử nghiệm bằng quyền tạo bảng.
+$env:UPLOAD_SQL_TEST_DATABASE_CONFIRM="MemoriaLab_SchemaTest"
+node --env-file=backend/.env.upload-local --test backend/tests/uploads-schema.sql.test.js
+```
+
+File cấu hình riêng tuân theo backend/.env.example; không dùng cấu hình Azure cho phép thử trên. Kiểm tra file cấu hình được Git bỏ qua trước khi lưu mật khẩu. `UPLOAD_SQL_TEST_DATABASE_CONFIRM` phải khớp database thử được chọn và kết nối phải là máy local.
+
+**Áp dụng Azure sau khi thử đạt:** Huy dùng tài khoản quản trị, xác nhận đúng MemoriaLab_Dev trên Azure rồi chạy create-tables.sql → verify-schema.sql → 006 → seed.sql → verify-schema.sql. Nếu create-tables.sql báo database có cấu trúc không khớp, dừng đối chiếu; không xóa bảng để chạy tiếp. Ghi commit, database, thời điểm, kết quả thực tế vào bản ghi bàn giao. Chưa có kết quả SQL của bản sửa này thì không ghi đã nghiệm thu.
+
+`files.status`: pending, ready, failed, deleted; purpose: source, preview, print, share_copy, music. API khách chỉ upload source. Không seed file/object R2 giả; SQL thành công không thay kiểm thử auth/R2/email hay upload thực tế.
