@@ -1,6 +1,13 @@
 # AI USAGE LOG – MEMORIA LAB
 **Dự án: Memoria Lab**
 
+## Bổ sung 08/12/2026 — Chuẩn bị triển khai Vercel
+
+- Công cụ: ChatGPT/Codex; người yêu cầu và phụ trách triển khai: Huy.
+- Yêu cầu: giữ vị trí file thành viên, thêm build tạo `public/` và điểm vào backend phù hợp Vercel; thay đổi mã/cấu hình qua nhánh chức năng và PR.
+- Phạm vi: điểm vào Express, script xuất frontend, cấu hình/lệnh build, kiểm thử và hướng dẫn liên quan. Giữ cơ chế xác thực, trạng thái API chưa triển khai và SQL hiện có; không chạy migration hoặc tự cấu hình dịch vụ có phí.
+- Kiểm chứng local: `npm ci` thành công; `npm run build` tạo 161 file công khai; `npm run check` đạt; `npm test` đạt 34/34, không bỏ qua ca nào; `git diff --check` đạt. Có test giữ trang/API/quyền và loại file nội bộ/symlink khỏi public. Kết quả local không thay kết quả hosting/kết nối Azure từ Vercel.
+
 ## Lần sử dụng 1
 
 ### Công cụ
@@ -304,3 +311,22 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 - Kiểm tra sau khi ghép vào `main`: `npm run check` đạt; lần kiểm tra sau khi sửa liên kết ghi 366 tệp JavaScript, 774 liên kết, 326 tệp có trách nhiệm, 48 dòng thành viên/giai đoạn và 230 mục báo cáo. `npm test` đạt 31/31; `git diff --check` sạch. Ca nghiệp vụ QA-GD1 chưa chạy trên SQL hoặc bản tích hợp. Middleware nền chưa tạo `req.user` từ phiên SQL.
 - Rà tiếp thẻ “Chưa hoàn tất”, phân công GĐ1, liên kết trong báo cáo nhóm và các tệp bàn giao liên quan. AI hỗ trợ tách ba bảng dữ liệu, làm rõ mẫu ghi kết quả/lỗi/phiên bản, bổ sung ca còn thiếu trong bảng truy vết 4.2, sửa link trỏ nhánh đã xóa và bỏ tiểu mục đánh số ngoài đề cương tại 1.3. Người phụ trách chọn phương án phiên máy chủ qua cookie; thời hạn, nơi lưu, thuộc tính cookie, CSRF, chuẩn hóa email và schema vẫn cần nhóm chốt. Đã kiểm tra lại `npm run check` đạt, `npm test` 31/31 và `git diff --check` sạch; chưa chạy ca nghiệp vụ QA-GD1 trên bản tích hợp.
 - Đối chiếu tiếp quy tắc COD: đặc tả thanh toán C5 đang chờ đầu vào phân quyền của phần tài khoản. AI bổ sung quyền Admin xác nhận thu COD/đối soát vào ma trận và báo cáo 2.5.3, nối FR-PAY-01 với QA-GD1-09 ở 4.2 và thêm biến thể thử quyền vào mẫu kiểm thử. Không chốt thay quy trình xác nhận thu, giao lỗi hay xử lý chênh lệch thuộc Q10–Q11; không ghi ca nghiệp vụ đã đạt.
+
+
+## 08/12/2026 — Sửa đóng gói tài nguyên Vercel sau lần triển khai đầu
+
+- Vercel tạo Production từ commit 444a0df; `/api/health` trả thành công nhưng `/` trả NOT_FOUND. Build log tạo 161 file, danh sách Resources chỉ có một Function và chưa có static assets. Kiểm thử mô phỏng local trước đó chưa phát hiện lỗi đóng gói này.
+- Sửa riêng vercel.json: dùng static-build để thu public sau build và node builder cho Express; filesystem trước fallback. Giữ nguồn giao diện, API, SQL và phân công. Cố định Node 24.x thay >=24 vì lần triển khai đầu tự chọn Node 26.x.
+- Kiểm tra local: npm ci, npm run build (161 file), npm run check (369 tệp JS, 799 liên kết), npm test 34/34, git diff --check đều đạt.
+- Preview thật từ b82c5bb: https://memoria-bmjad473g-limloop-ueh.vercel.app/; Vercel Ready, Node 24.x, 161 file. Đã mở Trang chủ, Sản phẩm, Chi tiết combo 8, Giỏ, Giới thiệu, Liên hệ; stylesheet/JS hoạt động, ảnh có nguồn không ghi nhận lỗi tải. Health báo server running; Cart yêu cầu đăng nhập; Products báo chưa triển khai; backend/.env, mã backend, package.json và tài liệu không được phục vụ. Đây là kiểm tra triển khai, chưa phải nghiệm thu toàn bộ nghiệp vụ.
+- Chưa nhập mật khẩu SQL vào Vercel; ready báo DB_UNAVAILABLE. Chưa xác nhận kết nối Azure, schema hay nghiệp vụ. Production đang giữ bản main cũ; trưởng nhóm tự merge PR rồi kiểm tra lại URL chính thức.
+
+## 08–09/12/2026 — Tài khoản và xác thực GĐ2
+
+- **Công cụ và phụ trách:** ChatGPT/Codex hỗ trợ phần tài khoản của Quang; người phụ trách cần rà và chịu trách nhiệm về đầu ra.
+- **Yêu cầu:** triển khai xác thực theo đặc tả/quy ước nhóm, nối giao diện đăng nhập/đăng ký/khôi phục và chuẩn bị SQL, dữ liệu, kiểm thử dùng chung.
+- **AI hỗ trợ:** viết băm mật khẩu, phiên cookie phía server, middleware/quyền, validation, bộ đếm thử sai, luồng reset và hàng đợi email; soạn schema/seed/hướng dẫn API; nối biểu mẫu responsive và header hai trạng thái. account.html chỉ là khung, nội dung tài khoản làm sau.
+- **Đối chiếu và sửa:** áp dụng chính sách được xác nhận, phản hồi khôi phục chung và email_outbox dùng chung; sửa collation seed sau lỗi SQL 468. Cấu hình SQL riêng sau khi người dùng cho phép, giữ cấu hình Azure và secret ngoài Git. Test runner chạy từng file để tránh thiếu bộ nhớ scrypt, giữ tham số băm và ca đồng thời.
+- **Kiểm chứng cuối:** npm run check đạt; npm test có 104 test, 103 đạt, 1 bỏ qua symlink Windows. SQL riêng có 15/15 ca auth đạt với hai Customer/một Admin; Edge có 75/75 lượt header/điều hướng trên desktop/mobile đạt. Đã thử chạy lại ba script tài khoản/phiên/token; không áp dụng SQL hoặc gửi email thật trên Azure.
+- **Giới hạn:** chưa nghiệm thu Azure/Vercel hoặc SMTP; reset có code/test giả lập nhưng chưa thử SQL/email xuyên suốt. Hồ sơ, CRUD địa chỉ và đổi mật khẩu bằng phiên còn khung. Không dùng kết quả local để ghi toàn bộ GĐ2 hoàn thành.
+- **Chi tiết:** [kế hoạch và kết quả kiểm thử](docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md), [sổ kết quả](docs/kiem-thu/ket-qua.csv), [sổ lỗi](docs/kiem-thu/loi-va-kiem-tra-lai.csv) và [bàn giao auth](backend/database/migrations/auth-handoff.md). Các lượt kiểm tra/sửa trung gian được giữ tại đây, không lặp lại trong nhật ký AI.

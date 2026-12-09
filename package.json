@@ -7,13 +7,20 @@
     "backend"
   ],
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
     "start": "npm --workspace backend start",
+    "start:auth-local": "npm --workspace backend run start:auth-local",
     "dev": "npm --workspace backend run dev",
+    "build": "node scripts/build-public.js",
     "check": "node scripts/check-project.js",
     "test": "npm --workspace backend test",
-    "db:check": "npm --workspace backend run db:check"
+    "test:auth-sql": "npm --workspace backend run test:auth-sql",
+    "db:check": "npm --workspace backend run db:check",
+    "db:check:auth-local": "npm --workspace backend run db:check:auth-local"
+  },
+  "dependencies": {
+    "express": "5.3.0"
   }
 }

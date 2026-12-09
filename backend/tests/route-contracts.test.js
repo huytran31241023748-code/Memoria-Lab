@@ -4,7 +4,9 @@ const { once } = require("node:events");
 const { createApp } = require("../src/app");
 const manifest = require("../src/module-manifest.json");
 
-test("tất cả endpoint giữ chốt quyền/trạng thái chưa triển khai sau đổi handler", async () => {
+test("endpoint chưa xác thực giữ chốt quyền và auth chưa cấu hình không tự mở", async () => {
+  const savedBase = process.env.APP_BASE_URL;
+  delete process.env.APP_BASE_URL;
   const server = createApp().listen(0, "127.0.0.1");
   await once(server, "listening");
   try {
@@ -15,7 +17,7 @@ test("tất cả endpoint giữ chốt quyền/trạng thái chưa triển khai 
         const res = await fetch(base + target, { method: route.method });
         assert.equal(
           res.status,
-          route.authenticationRequired ? 401 : 501,
+          route.authenticationRequired ? 401 : module.name === 'auth' ? 503 : 501,
           `${route.method} ${target}`,
         );
         const payload = await res.json();
@@ -24,5 +26,7 @@ test("tất cả endpoint giữ chốt quyền/trạng thái chưa triển khai 
     }
   } finally {
     await new Promise((resolve) => server.close(resolve));
+    if (savedBase === undefined) delete process.env.APP_BASE_URL;
+    else process.env.APP_BASE_URL = savedBase;
   }
 });

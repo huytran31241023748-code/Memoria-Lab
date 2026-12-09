@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-09",
+  "version": "working tree feature/auth-session; base 04151a4; chưa commit",
+  "environment": "Edge headless / localhost:3000 / SQL Server riêng MemoriaLab_AuthTest",
+  "results": [
+    {
+      "step": "login form with SQL local",
+      "passed": true
+    },
+    {
+      "step": "navigate and reopen account",
+      "page": "index.html",
+      "passed": true
+    },
+    {
+      "step": "navigate and reopen account",
+      "page": "products.html",
+      "passed": true
+    },
+    {
+      "step": "navigate and reopen account",
+      "page": "cart.html",
+      "passed": true
+    },
+    {
+      "step": "navigate and reopen account",
+      "page": "about.html",
+      "passed": true
+    },
+    {
+      "step": "navigate and reopen account",
+      "page": "contact.html",
+      "passed": true
+    },
+    {
+      "step": "navigate and reopen account",
+      "page": "product-detail.html?id=1",
+      "passed": true
+    },
+    {
+      "step": "navigate and reopen account",
+      "page": "login.html",
+      "passed": true
+    },
+    {
+      "step": "menu fits viewport",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "step": "menu fits viewport",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "step": "menu fits viewport",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "step": "menu fits viewport",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "step": "logout revokes SQL session; login form returns",
+      "passed": true
+    }
+  ],
+  "javascriptErrors": 0,
+  "secretsStored": false,
+  "limits": [
+    "Không phải nghiệm thu Azure/Vercel hoặc thiết bị mobile thật"
+  ]
+}

@@ -10,8 +10,8 @@ Người phụ trách nghiệp vụ: **Vũ Huy**. Người điều phối và ch
 
 | Thuộc tài liệu này | Không thuộc tài liệu này |
 | --- | --- |
-| Nghiệp vụ payment, payment attempt, thu COD, shipment, bảng phí | Schema/migration (Yến), đơn hàng và tổng tiền (Quyên), bảng trạng thái chính thức và Admin (Cường), xác thực/phân quyền (Quang), Studio và file in (Vanh), dữ liệu sản phẩm (Kim Anh) |
-| Tình huống thành công, thất bại, hủy, chậm, lặp, sai dữ liệu | Chọn hãng vận chuyển, tích hợp API vận chuyển, tự đặt biểu phí |
+| Nghiệp vụ payment, payment attempt, thu COD, shipment; khảo sát giá tham khảo, đề xuất và bàn giao biểu phí giao hàng | Schema/migration (Yến), đơn hàng và tổng tiền (Quyên), bảng trạng thái chính thức và Admin (Cường), xác thực/phân quyền (Quang), Studio và file in (Vanh), dữ liệu sản phẩm (Kim Anh) |
+| Tình huống thành công, thất bại, hủy, chậm, lặp, sai dữ liệu | Chọn hãng vận chuyển, ký hợp đồng và tích hợp API vận chuyển; phê duyệt biểu phí (thuộc Huy – leader) |
 | Yêu cầu màn hình checkout, kết quả thanh toán, Admin (phần thanh toán/vận chuyển) | Mô tả màn hình hoặc chức năng như đã triển khai |
 | Bảng tình trạng cấu hình VNPay Sandbox | Khóa bí mật thật, giao dịch tiền thật |
 
@@ -52,7 +52,7 @@ Quan hệ dự kiến **[Đề xuất, chờ xác nhận: Yến]**: một đơn 
 | --- | --- | --- | --- | --- | --- |
 | `payment_method` | Phương thức khách chọn khi đặt | enum | Có | Chỉ `COD` hoặc `VNPAY`; đổi phương thức sau đặt theo chính sách chưa chốt | `VNPAY` |
 | `payment_status` | Tình trạng nghĩa vụ thanh toán | enum | Có | Xem 1.4; chỉ service thanh toán/COD được ghi | `unpaid` |
-| `amount_due` | Tên logic của tổng phải trả, đọc từ `orders.grand_total` của [Quyên](quyen-gio-hang-don-hang.md) | Số nguyên VND | Có | Dùng giá trị đã chốt lúc đặt. Không tính lại ở module thanh toán hoặc tạo thêm cột tổng tương đương trên đơn. | `278000` |
+| `amount_due` | Số tiền phải trả (snapshot do Quyên tính) | số nguyên VND | Có | ≥ 0; phần thanh toán không tự tính lại tổng | `278000` |
 | `payment_status_updated_at` | Thời điểm đổi trạng thái thanh toán gần nhất | ngày giờ ISO 8601 | Có | Tự ghi khi đổi | `2026-12-10T03:15:00Z` |
 
 ### 1.3. Trường dữ liệu của lần thanh toán
@@ -85,9 +85,9 @@ Tên tham số VNPay (`vnp_TxnRef`, `vnp_TransactionNo`, `vnp_ResponseCode`, `vn
 
 Nhật ký phản hồi `payment_events` **[Đề xuất]**: `attempt_id`, `source` (`return`/`ipn`/`manual_query`), `received_at`, `raw_params` (đã loại bỏ chữ ký và mọi giá trị bí mật), `signature_valid`, `processing_result` (`applied`/`duplicate`/`rejected`), `note`. Mọi phản hồi đều được lưu, kể cả phản hồi lặp hoặc bị từ chối.
 
-### 1.4. Trạng thái thanh toán dùng chung
+### 1.4. Trạng thái đề xuất
 
-Dùng các mã dưới đây cho checkout, đơn hàng và Admin. Trạng thái lần thử VNPay, thanh toán của đơn và thu COD được ghi riêng.
+Tên chính thức **[Chờ xác nhận: Cường, Yến]**.
 
 **Lần thanh toán**
 
@@ -104,8 +104,10 @@ Dùng các mã dưới đây cho checkout, đơn hàng và Admin. Trạng thái 
 
 | Mã | Áp dụng | Nghĩa | Hiển thị gợi ý |
 | --- | --- | --- | --- |
-| `unpaid` | Cả hai | VNPay chưa có lần thanh toán hợp lệ, hoặc COD chưa xác nhận thu đủ | Chưa thanh toán |
-| `paid` | Cả hai | VNPay đã xác nhận lần thử hợp lệ, hoặc COD đã xác nhận thu đủ | Đã thanh toán |
+| `unpaid` | VNPay | Chưa có lần thanh toán hợp lệ | Chưa thanh toán |
+| `paid` | VNPay | Có đúng một lần `succeeded` | Đã thanh toán (Sandbox) |
+| `cod_pending` | COD | Chưa có xác nhận thu | Thanh toán khi nhận hàng – chưa thu |
+| `cod_collected` | COD | Đã xác nhận thu đủ | Đã thanh toán khi nhận hàng |
 | `needs_review` | Cả hai | Cần đối soát | Đang kiểm tra thanh toán |
 | `refund_requested` | Cả hai | Có yêu cầu hoàn, chưa hoàn xong | Đang xử lý hoàn tiền |
 | `refunded` | Cả hai | Có xác nhận hoàn thực tế | Đã hoàn tiền |
@@ -117,7 +119,7 @@ Dùng các mã dưới đây cho checkout, đơn hàng và Admin. Trạng thái 
 | # | Tình huống | Điều kiện | Phản hồi cho khách | Ảnh hưởng payment | Ảnh hưởng đơn | Việc của Admin |
 | --- | --- | --- | --- | --- | --- | --- |
 | P1 | Thành công | IPN hợp lệ: chữ ký đúng, `txn_ref` đúng lần thử của đơn, số tiền khớp, mã thành công | "Thanh toán thành công" **sau khi** backend xác nhận; hiển thị mã đơn | Lần thử → `succeeded`; đơn → `paid`; ghi đúng một lần | Đủ điều kiện thanh toán để sang duyệt/sản xuất | Không |
-| P2 | Thất bại | IPN hợp lệ, mã không thành công | "Thanh toán chưa thành công", nút Thử lại trên chính đơn đó | Lần thử → `failed`; đơn giữ `unpaid` | Giữ đơn và lượt voucher nếu đơn còn được thử lại. Đơn chưa đủ điều kiện sản xuất | Không |
+| P2 | Thất bại | IPN hợp lệ, mã không thành công | "Thanh toán chưa thành công", nút Thử lại trên chính đơn đó | Lần thử → `failed`; đơn giữ `unpaid` | Không tự hủy đơn; chưa đủ điều kiện sản xuất | Không |
 | P3 | Khách hủy | Khách hủy tại cổng | "Bạn đã hủy thanh toán", nút Thử lại | Lần thử → `cancelled`; đơn giữ `unpaid` | Như P2 | Không |
 | P4 | Phản hồi chậm | Khách quay về trước khi IPN đến | "Đang chờ xác minh", trang tự kiểm tra lại từ server | Giữ `pending`; không đổi đơn theo Return URL | Giữ nguyên | Quá hạn vẫn không có IPN: tra cứu/đối soát → `expired` hoặc `needs_review` |
 | P5 | IPN lặp | Cổng gửi lại IPN đã xử lý | Không ảnh hưởng | Không ghi lại, không cộng tiền; ghi event `duplicate` | Không đổi | Không |
@@ -140,7 +142,7 @@ Dùng các mã dưới đây cho checkout, đơn hàng và Admin. Trạng thái 
 
 | # | Quy tắc | Nhãn |
 | --- | --- | --- |
-| C1 | Đơn COD mới có `payment_status=unpaid` và `collection_status=not_collected`. Khi xác nhận thu đủ, service COD ghi `collection_status=collected` và chuyển `payment_status=paid`. Giao hàng thành công chỉ cập nhật vận chuyển. | Dùng chung cho đơn, thanh toán và Admin |
+| C1 | Đặt đơn COD không có nghĩa đã thu tiền; đơn COD mới ở tình trạng chưa thu (mã đề xuất `cod_pending`). | [Đã xác nhận] nguyên tắc; mã trạng thái [Đề xuất] |
 | C2 | COD áp dụng cho hàng bán sẵn, hàng cá nhân hóa và đơn hỗn hợp; không từ chối COD vì hàng cá nhân hóa. | [Đã xác nhận] |
 | C3 | Đơn COD cá nhân hóa chưa thu vẫn đi tiếp sau khi thiết kế được duyệt và file in đạt; không yêu cầu thanh toán giả lập trước. | [Đã xác nhận] |
 | C4 | Không tự ghi đã thu khi tạo đơn, duyệt, sản xuất, bàn giao vận chuyển hoặc khi trạng thái giao là `delivered`. | [Đã xác nhận] |
@@ -174,55 +176,124 @@ Dùng các mã dưới đây cho checkout, đơn hàng và Admin. Trạng thái 
 
 ### 3.1. Căn cứ hiện có
 
-- Nhóm chưa có biểu phí giao hàng được duyệt. `REQUIREMENTS.md` (Q10) xác định dùng bảng phí do nhóm duyệt, không bắt buộc API hãng vận chuyển; mức phí, vùng, cách thu COD và xử lý giao thất bại còn cần chốt.
-- Danh mục sản phẩm chưa có trọng lượng và kích thước đóng gói. Khung tranh (ID 4), Scrapbook kèm chân đế (ID 6) và Combo hai thành phần (ID 8) có thể ảnh hưởng đến đóng gói.
-- Giá sản phẩm hiện hiển thị chưa được duyệt nên không dùng làm căn cứ cho ngưỡng miễn phí vận chuyển.
+**Căn cứ trong tài liệu nhóm**
 
-Vì vậy, mục 3.2 chỉ đưa **phương án và cấu trúc bảng phí chờ quyết định**, không phải biểu phí chính thức, và không có con số.
+- `REQUIREMENTS.md` (Q10): dùng bảng phí do nhóm duyệt, không bắt buộc tích hợp API hãng vận chuyển; mức phí, vùng, cách thu COD và xử lý giao thất bại còn cần chốt **[Đã xác nhận]**.
+- Báo cáo nhóm (mục 2.6.3) ghi phí giao hàng **tạm tính 30.000 đồng/đơn**, sẽ cập nhật theo quy định vận chuyển chính thức. Đây là con số tạm để mô tả quy trình, **không phải mức phí đã được Huy (leader) phê duyệt**.
+- Danh mục sản phẩm chưa có trọng lượng và kích thước đóng gói. Khung tranh (ID 4), Scrapbook kèm chân đế (ID 6) và Combo hai thành phần (ID 8) có thể ảnh hưởng đến đóng gói, nhưng chưa có số liệu để định lượng.
+- Giá sản phẩm hiện hiển thị chưa được duyệt, nên không dùng làm căn cứ cho ngưỡng miễn phí vận chuyển.
 
-### 3.2. Phương án bảng phí
+**Nơi gửi hàng.** TP. Hồ Chí Minh, theo thông tin do người phụ trách cung cấp (không lấy từ báo cáo). Địa chỉ lấy hàng cụ thể (phường/xã, số nhà) chưa được cung cấp **[Chờ xác nhận: Huy]**; tài liệu không tự đặt địa chỉ kho.
+
+**Danh mục địa giới.** Phân vùng dùng danh mục **34 đơn vị hành chính cấp tỉnh hiện hành** (sau sắp xếp năm 2025), không dùng danh mục 63 tỉnh/thành cũ. Văn bản và danh mục mã chính thức do Yến đối chiếu khi tạo dữ liệu **[Chờ xác nhận: Yến]**.
+
+**Giá tham khảo công khai của hãng vận chuyển** (đọc trên trang công khai ngày 08/12/2026; đơn vị VNĐ, đã gồm VAT theo công bố của hãng):
+
+| Tuyến (gửi từ TP.HCM) | GHTK – Express | GHN – Hàng nhẹ |
+| --- | --- | --- |
+| Nội tỉnh TP.HCM | Phường 22.000 / xã 30.000 (đến 3 kg) | Nội thành 21.000 / ngoại thành 29.000 (0–3 kg) |
+| Đến các tỉnh miền Nam | Phường 30.000 / xã 35.000 (0,5 kg) | Nội vùng 29.000 / 34.000 (0,5 kg) |
+| Đến miền Trung, miền Bắc | Liên miền gần 30.000 / 37.000; liên miền xa 32.000 / 40.000 (0,5 kg) | Liên vùng 29.000 / 39.000 (0,5 kg) |
+| Khối lượng tiếp theo | +2.500 đến +5.000 mỗi 0,5 kg | +2.500 đến +5.000 mỗi 0,5 kg |
+| Phụ phí xăng dầu | Trang công bố ghi 5,5% cước | 10% cước (áp dụng từ 20/03/2026) |
+
+Nguồn:
+- GHTK: <https://ghtk.vn/dich-vu-giao-hang/giao-hang-tan-noi-express/bang-gia-dich-vu-express-ap-dung-tu-01-12-2025/>. Tiêu đề nội dung trang ghi "Áp dụng từ 12h ngày 04/12/2026", khác với ngày trong đường dẫn.
+- GHN: <https://ghn.vn/pages/dich-vu-giao-hang>; phụ phí xăng dầu: <https://ghn.vn/pages/bang-gia-moi-sieu-tiet-kiem>.
+
+Lưu ý khi dùng số liệu khảo sát:
+- Đây là **giá niêm yết tham khảo**, chỉ dùng để đề xuất mức phí. Nhóm **chưa ký hợp đồng** với GHTK hoặc GHN và **chưa chọn hãng vận chuyển**.
+- Giá có thể thay đổi; mức phụ phí xăng dầu ghi nhận trên trang có thể khác với số liệu khảo sát trước đó.
+- Phí chuyển tiền thu hộ COD, phụ phí xăng dầu, phí giao lại và phí đổi địa chỉ của hãng là chi phí vận hành của cửa hàng; **không cộng vào phí giao hàng hiển thị ở checkout**.
+- Hàng cồng kềnh được hãng tính theo khối lượng quy đổi từ kích thước; nhóm chưa có kích thước đóng gói để áp dụng.
+
+### 3.2. Phương án bảng phí và biểu phí đề xuất
+
+**So sánh phương án**
 
 | Phương án | Nội dung | Ưu điểm | Hạn chế |
 | --- | --- | --- | --- |
-| 1. Theo vùng | Phân vùng: Z1 nội thành nơi gửi hàng; Z2 ngoại thành cùng tỉnh; Z3 khác tỉnh/thành | Dễ tính, dễ kiểm thử, không phụ thuộc cân nặng | Chưa phản ánh hàng cồng kềnh |
-| 2. Theo vùng + phụ phí hàng cồng kềnh | Như phương án 1, cộng phụ phí khi đơn có ID 4, ID 6 hoặc ID 8 | Sát chi phí đóng gói hơn | Cần quy cách đóng gói từ Kim Anh/Vanh |
-| 3. Đồng giá toàn quốc | Một mức phí cho mọi địa chỉ | Đơn giản nhất | Ít sát thực tế |
+| 1. Theo vùng | Ba vùng theo khoảng cách từ nơi gửi TP.HCM: Z1 TP.HCM; Z2 các tỉnh/thành miền Nam khác TP.HCM; Z3 miền Trung và miền Bắc | Dễ tính, dễ kiểm thử; không cần cân nặng; cùng cấu trúc nội tỉnh – nội miền – liên miền của bảng giá hãng | Không phản ánh chênh lệch cân nặng, kích thước |
+| 2. Theo vùng + phụ phí hàng cồng kềnh | Như phương án 1, cộng phụ phí cố định khi đơn có ID 4, ID 6 hoặc ID 8 | Sát chi phí đóng gói hơn | Chưa có quy cách đóng gói, trọng lượng, kích thước để định mức phụ phí |
+| 3. Đồng giá toàn quốc | Một mức phí cho mọi địa chỉ | Đơn giản nhất | Một mức thấp không đủ bù chi phí tuyến xa; một mức cao làm khách nội thành chịu phí quá cao |
 
-Quyết định cần Huy (leader) chốt: phương án áp dụng; tỉnh/thành gửi hàng; mức phí và phụ phí; có ngưỡng miễn phí hay không (chỉ sau khi giá sản phẩm được duyệt); phí theo đơn hay theo kiện; voucher có áp dụng lên phí không (đề xuất trong đặc tả voucher: không giảm phí giao hàng).
+**Phương án đề xuất: Phương án 1 – theo vùng** **[Đề xuất, chờ phê duyệt: Huy]**. Lý do:
+- Đúng hướng Q10: bảng phí do nhóm duyệt, backend tự tính, không phụ thuộc API hãng vận chuyển.
+- Phù hợp dữ liệu hiện có: chỉ cần tỉnh/thành của người nhận; không đòi hỏi trọng lượng, kích thước mà danh mục sản phẩm chưa có.
+- Cấu trúc ba vùng tương ứng với cách hãng vận chuyển chia tuyến (nội tỉnh, nội miền, liên miền), nên mức phí đề xuất có thể đối chiếu trực tiếp với giá tham khảo ở mục 3.1.
+- Dễ kiểm thử: mỗi vùng một mức phí, kết quả xác định theo tỉnh/thành.
 
-**Cấu trúc bảng phí** **[Đề xuất, chờ xác nhận: Yến]** – dùng được cho Quyên khi mức phí được duyệt:
+Không chọn phương án 2 vì chưa có dữ liệu đóng gói để định mức phụ phí; đặt một khoản phụ phí cố định theo ID 4/6/8 khi chưa có số liệu là tự đặt con số. Không chọn phương án 3 vì một mức đồng giá hoặc không đủ bù chi phí tuyến Z3, hoặc làm khách tại TP.HCM chịu phí cao hơn mức hợp lý.
 
-| Tên logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Kiểm tra / quy tắc | Ví dụ |
+**Biểu phí đề xuất**
+
+| Vùng | Phạm vi | Phí đề xuất / đơn | Đối chiếu giá tham khảo (mục 3.1) |
+| --- | --- | --- | --- |
+| Z1 | TP. Hồ Chí Minh | 30.000 VNĐ | Nội tỉnh: GHTK 22.000–30.000; GHN 21.000–29.000 |
+| Z2 | Các tỉnh/thành miền Nam khác TP.HCM | 35.000 VNĐ | GHTK 30.000–35.000; GHN 29.000–34.000 |
+| Z3 | Các tỉnh/thành miền Trung và miền Bắc | 40.000 VNĐ | GHTK 30.000–40.000; GHN 29.000–39.000 |
+
+Trạng thái biểu phí:
+- Mức phí trên là **đề xuất**, trạng thái `draft`. Được dùng làm dữ liệu cho phát triển và kiểm thử; **chưa phải phí vận hành chính thức** cho đến khi Huy (leader) phê duyệt.
+- Phí áp dụng cho **đơn tiêu chuẩn**, tính **một lần cho mỗi đơn**, không nhân theo số sản phẩm.
+- Mức 30.000đ/đơn trong báo cáo vẫn là số tạm; biểu phí trên thay thế số tạm đó khi được phê duyệt.
+
+**Phân vùng theo 34 tỉnh/thành** **[Đề xuất, chờ xác nhận: Huy; danh mục mã: Yến]**
+
+| Vùng | Tỉnh/thành |
+| --- | --- |
+| Z1 | TP. Hồ Chí Minh |
+| Z2 (7) | Đồng Nai, Tây Ninh, Cần Thơ, Vĩnh Long, Đồng Tháp, Cà Mau, An Giang |
+| Z3 (26) | Hà Nội, Huế, Hải Phòng, Đà Nẵng, Lai Châu, Điện Biên, Sơn La, Lạng Sơn, Quảng Ninh, Cao Bằng, Tuyên Quang, Lào Cai, Thái Nguyên, Phú Thọ, Bắc Ninh, Hưng Yên, Ninh Bình, Thanh Hóa, Nghệ An, Hà Tĩnh, Quảng Trị, Quảng Ngãi, Gia Lai, Đắk Lắk, Khánh Hòa, Lâm Đồng |
+
+- Lâm Đồng (sau sáp nhập gồm cả địa bàn Bình Thuận, Đắk Nông cũ) tạm xếp Z3 theo vùng Tây Nguyên **[Chờ xác nhận: Huy]**.
+- Không xác định được tỉnh/thành (thiếu dữ liệu, mã không có trong danh mục) → API báo phí trả **lý do không tính được**, không tự đoán vùng và không lấy mức mặc định.
+
+**Hàng cồng kềnh**
+- Không có phụ phí cồng kềnh cố định. Không tự cộng phụ phí khi đơn có ID 4, ID 6 hoặc ID 8; không đặt các mức như 5.000đ hay 10.000đ khi chưa có số liệu.
+- Đơn vượt quy cách tiêu chuẩn được báo phí riêng thủ công và thống nhất với khách **trước khi xác nhận đơn**. Tiêu chí "vượt quy cách" cần quy cách đóng gói từ Kim Anh, Vanh **[Chờ xác nhận: Huy]**.
+- Trường `surcharge` giữ `0` hoặc `null`.
+
+**Miễn phí vận chuyển**
+- Không áp dụng miễn phí vận chuyển. `free_threshold = null`; không đặt ngưỡng khi giá sản phẩm chưa được duyệt.
+- Không thay đổi quy tắc voucher của Cường. Việc voucher có giảm phí giao hàng hay không theo đặc tả voucher.
+
+**Cấu trúc bảng phí** **[Đề xuất, chờ xác nhận: Yến]**
+
+| Tên logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Kiểm tra / quy tắc | Giá trị đề xuất |
 | --- | --- | --- | --- | --- | --- |
-| `zone_code`, `zone_name` | Mã và tên vùng giao hàng | chuỗi | Có | Thuộc danh sách vùng đã duyệt | `Z3`, `Khác tỉnh/thành` |
-| `condition` | Điều kiện áp dụng (quy tắc so khớp tỉnh/phường) | chuỗi/JSON | Có | Các vùng không chồng lấn | `{"same_province": false}` |
-| `fee` | Mức phí | số nguyên VND | Có | ≥ 0; **chỉ nhập giá trị đã duyệt** | [Chờ duyệt] |
-| `surcharge` | Phụ phí (nếu chọn phương án 2) và điều kiện áp dụng | số nguyên VND + điều kiện | Không | Chỉ khi được duyệt | [Chờ duyệt] |
-| `free_threshold` | Ngưỡng miễn phí | số nguyên VND | Không | Chỉ khi được duyệt | [Chờ duyệt] |
-| `effective_from`, `effective_to` | Thời gian hiệu lực | ngày giờ | Có / Không | Không chồng thời gian cho cùng vùng | [Chờ duyệt] |
-| `approval_status` | Trạng thái phê duyệt | enum | Có | `draft`, `approved`, `retired`; chỉ `approved` được dùng tính phí | `draft` |
-| `approved_by`, `approved_at` | Người và thời điểm phê duyệt | khóa ngoại, ngày giờ | Khi `approved` | | [Chờ duyệt] |
+| `zone_code`, `zone_name` | Mã và tên vùng giao hàng | chuỗi | Có | Thuộc danh sách vùng | `Z1`/`Z2`/`Z3` |
+| `condition` | Danh sách mã tỉnh/thành thuộc vùng | chuỗi/JSON | Có | Mỗi tỉnh/thành thuộc đúng một vùng; không chồng lấn | Theo bảng phân vùng |
+| `fee` | Mức phí mỗi đơn | số nguyên VND | Có | ≥ 0 | `30000` / `35000` / `40000` |
+| `surcharge` | Phụ phí | số nguyên VND | Không | Không dùng phụ phí cố định | `0` hoặc `null` |
+| `free_threshold` | Ngưỡng miễn phí | số nguyên VND | Không | Không áp dụng | `null` |
+| `effective_from`, `effective_to` | Thời gian hiệu lực | ngày giờ | Có / Không | Không chồng thời gian cho cùng vùng | Ghi khi được phê duyệt |
+| `approval_status` | Trạng thái phê duyệt | enum | Có | `draft`, `approved`, `retired`; vận hành chính thức chỉ dùng `approved` | `draft` |
+| `approved_by`, `approved_at` | Người và thời điểm phê duyệt | khóa ngoại, ngày giờ | Khi `approved` | Chỉ ghi khi Huy phê duyệt thực tế | để trống |
 | `rate_version` | Phiên bản bảng phí | chuỗi | Có | Tăng khi thay đổi | `v1` |
 | `updated_by`, `updated_at` | Người và thời điểm cập nhật | khóa ngoại, ngày giờ | Có | | |
 
-**Quy tắc sử dụng** **[Đề xuất]**:
-- Bảng phí nằm ở backend; checkout chỉ gọi API báo phí, không giữ bảng phí riêng.
-- Kết quả báo phí gồm `zone_code`, `fee`, `rate_version`, hoặc lý do không tính được (thiếu địa chỉ, ngoài vùng phục vụ).
-- Khi tạo đơn, phí được lưu snapshot (`shipping_fee`, `shipping_zone`, `rate_version`); thay đổi bảng phí sau đó không ảnh hưởng đơn cũ. Quyên dùng `shipping_fee` để tính tổng.
-- Đổi địa chỉ trước khi đặt hàng thì phải báo phí lại.
+**Bàn giao cho Quyên (tính tổng và checkout)** **[Đề xuất]**
+1. Checkout dùng phí do backend trả về từ API báo phí; kết quả gồm `zone_code`, `fee`, `rate_version`, hoặc lý do không tính được.
+2. Phí giao hàng tính một lần cho mỗi đơn.
+3. Backend tính phí; frontend không giữ bảng phí riêng và không tự tính.
+4. Khi tạo đơn, lưu snapshot `shipping_fee`, `shipping_zone`, `rate_version`; Quyên dùng `shipping_fee` để tính tổng.
+5. Đổi địa chỉ trước khi đặt hàng thì gọi báo phí lại.
+6. Thay đổi bảng phí sau khi đặt không làm thay đổi đơn đã đặt.
+7. Biểu phí đề xuất chỉ trở thành phí chính thức sau khi Huy (leader) phê duyệt.
 
 ### 3.3. Dữ liệu người nhận (snapshot trong đơn)
 
-Vận chuyển đọc bản lưu của đơn do Quyên ghi. Dùng chung `recipient_phone`, `address_detail` và quy tắc `district` tùy chọn theo [đặc tả checkout](quyen-gio-hang-don-hang.md#2-đơn-và-chi-tiết-đơn).
+Quyên lưu snapshot; phần vận chuyển sử dụng.
 
 | Tên logic | Ý nghĩa | Kiểu dự kiến | Bắt buộc | Kiểm tra / quy tắc | Ví dụ |
 | --- | --- | --- | --- | --- | --- |
 | `recipient_name` | Họ tên người nhận | chuỗi ≤ 100 | Có | Không rỗng | `Nguyễn Văn A` |
 | `recipient_phone` | Số điện thoại | chuỗi | Có | 10 chữ số, bắt đầu bằng `0` | `0900000000` |
 | `province` | Tỉnh/thành | mã/chuỗi | Có | Thuộc danh mục hành chính | `TP. Hồ Chí Minh` |
-| `district` | Quận/huyện | mã/chuỗi | Không | Lưu khi nguồn địa chỉ có cấp quận/huyện, dùng NULL khi không có | — |
+| `district` | Quận/huyện | mã/chuỗi | Theo danh mục | **[Chờ xác nhận: Yến, Quang]** danh mục địa giới đang dùng có cấp quận/huyện hay không | — |
 | `ward` | Phường/xã | mã/chuỗi | Có | Thuộc tỉnh đã chọn | `Phường Bến Nghé` |
-| `address_detail` | Số nhà, đường | chuỗi ≤ 255 | Có | Không rỗng | `12 Đường A` |
+| `address_line` | Số nhà, đường | chuỗi ≤ 255 | Có | Không rỗng | `12 Đường A` |
 | `delivery_note` | Ghi chú giao hàng | chuỗi ≤ 255 | Không | Lọc ký tự nguy hiểm (XSS) | `Gọi trước khi giao` |
 | `address_snapshot_at` | Thời điểm chụp địa chỉ vào đơn | ngày giờ | Có | Bằng thời điểm tạo đơn | |
 
@@ -246,9 +317,9 @@ Sửa địa chỉ trong sổ địa chỉ tài khoản không thay đổi đị
 
 Phương án cập nhật **[Đề xuất, chờ xác nhận: Huy]**: Admin cập nhật thủ công. Đây không phải theo dõi thời gian thực và không phải tích hợp hãng vận chuyển.
 
-### 3.5. Trạng thái vận chuyển dùng chung
+### 3.5. Trạng thái vận chuyển đề xuất
 
-Bản tích hợp dùng năm mã `not_ready`, `ready_to_ship`, `shipping`, `delivered`, `delivery_failed`. Các mã hoàn hàng ở cuối bảng được giữ làm đầu vào cho quy trình hoàn hàng.
+Tên chính thức **[Chờ xác nhận: Cường]**.
 
 | Mã | Nghĩa | Chuyển từ | Người cập nhật | Ghi chú |
 | --- | --- | --- | --- | --- |
@@ -263,14 +334,14 @@ Bản tích hợp dùng năm mã `not_ready`, `ready_to_ship`, `shipping`, `deli
 
 | Nhóm | Chủ nghiệp vụ | Chủ schema | Được cập nhật bởi |
 | --- | --- | --- | --- |
-| Trạng thái đơn | Quyên | Huy | Hệ thống/Admin theo quy tắc của Quyên |
-| Duyệt thiết kế | Cường (phối hợp Vanh) | Huy | Admin |
-| Lần thanh toán | Vũ Huy | Huy | **Chỉ** service VNPay (IPN); Admin chỉ ghi đối soát |
-| Thanh toán của đơn | Vũ Huy | Huy | Service thanh toán/COD |
-| Vận chuyển | Vũ Huy | Huy | Admin (màn hình do Cường ghép) |
-| Thu COD | Vũ Huy | Huy | Vai trò được phân quyền xác nhận thu **[Chờ xác nhận: Quang]** |
+| Trạng thái đơn | Quyên | Yến | Hệ thống/Admin theo quy tắc của Quyên |
+| Duyệt thiết kế | Cường (phối hợp Vanh) | Yến | Admin |
+| Lần thanh toán | Vũ Huy | Yến | **Chỉ** service VNPay (IPN); Admin chỉ ghi đối soát |
+| Thanh toán của đơn | Vũ Huy | Yến | Service thanh toán/COD |
+| Vận chuyển | Vũ Huy | Yến | Admin (màn hình do Cường ghép) |
+| Thu COD | Vũ Huy | Yến | Vai trò được phân quyền xác nhận thu **[Chờ xác nhận: Quang]** |
 
-**Điều kiện thanh toán để chuyển sản xuất**: đơn `VNPAY` cần `payment_status=paid` đã được backend xác nhận. Đơn `COD` hợp lệ có thể đi tiếp khi `payment_status=unpaid` và `collection_status=not_collected`. Cả hai trường hợp đều phải đáp ứng điều kiện duyệt thiết kế và file in.
+**Điều kiện thanh toán để chuyển sản xuất** **[Đã xác nhận]**: đơn VNPay có thanh toán thành công đã được backend xác thực, hoặc đơn COD hợp lệ dù chưa thu tiền. Biểu diễn bằng mã trạng thái đề xuất: (`VNPAY` và `paid`) hoặc (`COD` và `cod_pending`) **[Đề xuất]**. Điều kiện này kết hợp với điều kiện duyệt thiết kế và file in do Cường/Vanh quản lý.
 
 ---
 
@@ -323,19 +394,25 @@ Dashboard tách VNPay Sandbox, COD đã thu và COD chờ thu theo định nghĩ
 
 Phân loại tình trạng: **Có biến, chưa có giá trị** – tên biến đã có trong `backend/.env.example` của repository; **Chưa có biến** – chưa có tên biến trong cấu hình mẫu; **Chưa xác minh** – không tìm thấy thông tin trong tài liệu nhóm, chưa kết luận là không tồn tại.
 
-| Hạng mục | Tình trạng | Người cung cấp | Người cấu hình | Ghi chú |
-| --- | --- | --- | --- | --- |
-| Tài khoản merchant VNPay Sandbox | Chưa xác minh | Vũ Huy (đăng ký/kiểm tra); Huy xác nhận dùng chung | — | Thông tin đăng nhập không ghi vào tài liệu |
-| TMN Code (`VNPAY_TMN_CODE`) | Có biến, chưa có giá trị | Vũ Huy, sau khi có tài khoản | Yến (cấu hình môi trường) | |
-| Hash Secret (`VNPAY_HASH_SECRET`) | Có biến, chưa có giá trị | Vũ Huy, chuyển riêng cho người cấu hình | Yến / Huy | Không commit, không ghi vào tài liệu, log |
-| Payment URL (endpoint Sandbox) | Chưa có biến | Vũ Huy (theo tài liệu VNPay) | Yến | Tên biến đề xuất `VNPAY_PAYMENT_URL` **[Chờ xác nhận: Yến]** |
-| Return URL (`VNPAY_RETURN_URL`) | Đã có đường dẫn API, cần URL môi trường | Huy bàn URL HTTPS | Yến cấu hình, Vũ Huy kiểm tra | Dùng URL đầy đủ của `GET /api/payments/vnpay/return` theo [hợp đồng API](../api/README.md). |
-| IPN URL (`VNPAY_IPN_URL`) | Đã có đường dẫn API, cần URL môi trường | Huy bàn URL HTTPS | Yến cấu hình, Vũ Huy kiểm tra | Dùng URL đầy đủ của `GET /api/payments/vnpay/ipn` theo [hợp đồng API](../api/README.md). Thử callback trên đúng môi trường Sandbox. |
-| `APP_BASE_URL` | Có biến, chưa có giá trị; chưa xác minh đã được cung cấp | Huy | Yến | Cần có trước khi đăng ký Return/IPN URL |
-| Thời hạn URL thanh toán | Chưa chốt | Huy | Vũ Huy | Quyết định giá trị `expires_at` |
-| Cách tra cứu khi không nhận IPN | Chưa chốt | Vũ Huy đề xuất, Huy duyệt | Vũ Huy | Đối soát thủ công hoặc API truy vấn của cổng |
-| Phiên bản API VNPay | Chưa chốt | Vũ Huy đối chiếu tài liệu chính thức | — | |
-| Kiểm thử giao dịch gắn với đơn hoàn chỉnh | Chưa thực hiện | Vũ Huy, Quyên | — | Cần API tạo đơn và cấu hình môi trường tích hợp tương ứng |
+| Hạng mục | Tình trạng | Người cung cấp/xác minh | Người cấu hình môi trường | Người tích hợp Backend | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| Tài khoản merchant VNPay Sandbox | Chưa xác minh | Vũ Huy kiểm tra và chuẩn bị | Huy xác nhận dùng cho môi trường | Yến | Thông tin đăng nhập không ghi vào tài liệu |
+| TMN Code (`VNPAY_TMN_CODE`) | Có biến, chưa có giá trị | Vũ Huy, sau khi có tài khoản | Huy | Yến | |
+| Hash Secret (`VNPAY_HASH_SECRET`) | Có biến, chưa có giá trị | Vũ Huy, chuyển qua kênh bảo mật cho Huy | Huy | Yến đọc từ biến môi trường | Không commit, không ghi vào tài liệu, log hoặc tin nhắn nhóm |
+| Payment URL (endpoint Sandbox) | Chưa có biến | Vũ Huy đối chiếu tài liệu VNPay | Huy | Yến | Tên biến đề xuất `VNPAY_PAYMENT_URL` **[Chờ xác nhận: Yến]** |
+| Return URL (`VNPAY_RETURN_URL`) | Có biến, chưa có giá trị | Huy (URL môi trường) | Huy | Yến | Đường dẫn trang kết quả **[Chờ xác nhận: Yến, Huy]** |
+| IPN URL (`VNPAY_IPN_URL`) | Có biến, chưa có giá trị | Huy (URL môi trường) | Huy | Yến | Phải là URL công khai, HTTPS, VNPay gọi tới được; `localhost` không dùng được. Route khung trong `backend/src/routes/payments.routes.js`: `GET /vnpay/ipn`; tiền tố gắn router payments **[Chưa xác minh nguồn]** |
+| `APP_BASE_URL` | Có biến, chưa có giá trị; chưa xác minh đã được cung cấp | Huy | Huy | Yến | Cần có trước khi đăng ký Return/IPN URL |
+| Thời hạn URL thanh toán | Chưa chốt | Huy quyết định | — | Yến | Giá trị `expires_at`; Vũ Huy đặc tả cách xử lý khi quá hạn |
+| Cách tra cứu khi không nhận IPN | Chưa chốt | Vũ Huy đề xuất, Huy duyệt | — | Yến | Đối soát thủ công hoặc API truy vấn của cổng |
+| Phiên bản API VNPay | Chưa chốt | Vũ Huy đối chiếu tài liệu chính thức | — | Yến | |
+| Kiểm thử giao dịch gắn với đơn hoàn chỉnh | Chưa thực hiện | Vũ Huy, Quyên | Huy | Yến | Cần API tạo đơn và cấu hình môi trường tích hợp tương ứng |
+
+**Vai trò**
+
+- **Vũ Huy – nghiệp vụ thanh toán:** kiểm tra tài khoản merchant Sandbox; kiểm tra TMN Code, Hash Secret và Payment URL theo tài liệu VNPay; bàn giao thông tin bí mật qua kênh bảo mật; kiểm tra nghiệp vụ của các bước tạo thanh toán, Return và IPN; lập ca kiểm thử (P1–P10).
+- **Huy – cấu hình môi trường:** cung cấp URL HTTPS và `APP_BASE_URL`; cấu hình TMN Code, Hash Secret trong biến môi trường bảo mật; cấu hình Return URL và IPN URL; gửi thông tin môi trường cho Vũ Huy và Yến; bảo đảm không đưa secret lên GitHub.
+- **Yến – tích hợp Backend:** thống nhất tên biến môi trường; kiểm tra route; tích hợp tạo thanh toán, Return và IPN; đọc cấu hình từ biến môi trường; kiểm tra chữ ký, mã đơn và số tiền theo đặc tả.
 
 Ví dụ cấu hình chỉ dùng placeholder:
 
@@ -343,8 +420,8 @@ Ví dụ cấu hình chỉ dùng placeholder:
 VNPAY_TMN_CODE=<ma-website-sandbox>
 VNPAY_HASH_SECRET=<khong-commit-gia-tri-that>
 VNPAY_PAYMENT_URL=<endpoint-sandbox>          # tên biến đề xuất, chờ Yến
-VNPAY_RETURN_URL=<APP_BASE_URL>/api/payments/vnpay/return
-VNPAY_IPN_URL=<APP_BASE_URL>/api/payments/vnpay/ipn
+VNPAY_RETURN_URL=<APP_BASE_URL>/<duong-dan-trang-ket-qua>
+VNPAY_IPN_URL=<APP_BASE_URL>/<tien-to-router-payments>/vnpay/ipn
 ```
 
 ---
@@ -353,12 +430,13 @@ VNPAY_IPN_URL=<APP_BASE_URL>/api/payments/vnpay/ipn
 
 | Đầu mối | Nội dung cần phối hợp |
 | --- | --- |
-| Huy (leader) | Phương án và mức phí; URL môi trường; thời hạn URL thanh toán; cách xử lý lần thử đang chờ và tra cứu khi thiếu IPN; quy trình xác nhận thu COD và giao thất bại (Q10); chính sách hủy, hoàn, thanh toán đến muộn (Q11) |
-| Yến | Tên bảng/trường/kiểu dữ liệu; tên biến Payment URL; đường dẫn Return/IPN; danh mục địa giới; cấu hình môi trường |
-| Quyên | Snapshot đơn (`amount_due`, `shipping_fee`, địa chỉ); số tiền phải thu; dùng phí để tính tổng; trạng thái và điều kiện hủy đơn |
+| Huy (leader) | Phê duyệt biểu phí đề xuất (phương án 1, Z1/Z2/Z3) và phân vùng Lâm Đồng; địa chỉ lấy hàng; tiêu chí đơn vượt quy cách; cấu hình môi trường VNPay Sandbox (TMN Code, Hash Secret, Return/IPN URL, `APP_BASE_URL`); thời hạn URL thanh toán; cách xử lý lần thử đang chờ và tra cứu khi thiếu IPN; quy trình xác nhận thu COD và giao thất bại (Q10); chính sách hủy, hoàn, thanh toán đến muộn (Q11) |
+| Vũ Huy | Khảo sát giá tham khảo, đề xuất và bàn giao biểu phí; cập nhật bảng phí khi được phê duyệt; kiểm tra tài khoản merchant và thông số VNPay Sandbox; bàn giao secret qua kênh bảo mật; kiểm tra nghiệp vụ tạo thanh toán, Return, IPN và ca kiểm thử |
+| Yến | Tên bảng/trường/kiểu dữ liệu của bảng phí và vận chuyển; danh mục mã 34 tỉnh/thành; tên biến Payment URL; đường dẫn Return/IPN; tích hợp Backend VNPay, đọc cấu hình từ biến môi trường |
+| Quyên | Dùng phí do backend trả về, tính một lần mỗi đơn; snapshot `shipping_fee`, `shipping_zone`, `rate_version`, `amount_due` và địa chỉ; báo phí lại khi đổi địa chỉ; trạng thái và điều kiện hủy đơn |
 | Cường | Tên trạng thái chính thức (thanh toán, vận chuyển, thu COD); màn hình Admin; quyền cập nhật trên Admin |
 | Quang | Vai trò được xác nhận thu COD và đối soát; ca kiểm thử từ P1–P10, C1–C8 |
-| Kim Anh, Vanh | Quy cách đóng gói (cho phương án phí 2); file in gắn đúng phiên bản đã duyệt |
+| Kim Anh, Vanh | Quy cách đóng gói, trọng lượng, kích thước thực tế (khi có) để đối chiếu chi phí với hãng vận chuyển và xác định đơn vượt quy cách; không dùng số liệu giả định. File in gắn đúng phiên bản đã duyệt |
 
 ## 7. Tài liệu kỹ thuật liên quan
 

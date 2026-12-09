@@ -5,7 +5,7 @@
     "owner": "Quang",
     "responsibility": "đăng ký và xử lý email trùng",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_unverified_sql",
     "dependsOn": []
   },
   {
@@ -14,7 +14,7 @@
     "owner": "Quang",
     "responsibility": "HTTP cho đăng ký và xử lý email trùng",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_unverified_sql",
     "dependsOn": [
       "backend/src/services/auth/registration.service.js"
     ]
@@ -25,7 +25,7 @@
     "owner": "Quang",
     "responsibility": "Đầu vào cho đăng ký và xử lý email trùng",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_local",
     "dependsOn": []
   },
   {
@@ -34,7 +34,7 @@
     "owner": "Quang",
     "responsibility": "đăng nhập/đăng xuất và danh tính đã xác thực",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_unverified_sql",
     "dependsOn": []
   },
   {
@@ -43,7 +43,7 @@
     "owner": "Quang",
     "responsibility": "HTTP cho đăng nhập/đăng xuất và danh tính đã xác thực",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_unverified_sql",
     "dependsOn": [
       "backend/src/services/auth/session.service.js"
     ]
@@ -54,7 +54,7 @@
     "owner": "Quang",
     "responsibility": "Đầu vào cho đăng nhập/đăng xuất và danh tính đã xác thực",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_local",
     "dependsOn": []
   },
   {
@@ -63,8 +63,12 @@
     "owner": "Quang",
     "responsibility": "yêu cầu/hoàn tất khôi phục bằng token",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": []
+    "status": "implemented_unverified_sql_email",
+    "dependsOn": [
+      "backend/src/models/auth/reset-token.model.js",
+      "backend/src/services/auth/recovery-email.service.js",
+      "backend/src/validators/auth/password-reset.validator.js"
+    ]
   },
   {
     "path": "backend/src/controllers/auth/password-reset.controller.js",
@@ -72,7 +76,7 @@
     "owner": "Quang",
     "responsibility": "HTTP cho yêu cầu/hoàn tất khôi phục bằng token",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_unverified_sql_email",
     "dependsOn": [
       "backend/src/services/auth/password-reset.service.js"
     ]
@@ -83,7 +87,7 @@
     "owner": "Quang",
     "responsibility": "Đầu vào cho yêu cầu/hoàn tất khôi phục bằng token",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_local",
     "dependsOn": []
   },
   {
@@ -92,7 +96,7 @@
     "owner": "Quang",
     "responsibility": "hồ sơ tài khoản hiện tại",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "partially_implemented",
     "dependsOn": []
   },
   {
@@ -101,7 +105,7 @@
     "owner": "Quang",
     "responsibility": "HTTP cho hồ sơ tài khoản hiện tại",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "partially_implemented",
     "dependsOn": [
       "backend/src/services/auth/profile.service.js"
     ]
@@ -227,7 +231,7 @@
     "owner": "Quang",
     "responsibility": "Truy vấn account",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_unverified_sql",
     "dependsOn": []
   },
   {
@@ -245,8 +249,11 @@
     "owner": "Quang",
     "responsibility": "Truy vấn reset-token",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": []
+    "status": "implemented_unverified_sql_email",
+    "dependsOn": [
+      "backend/src/models/auth/query.js",
+      "backend/src/models/auth/transaction.js"
+    ]
   },
   {
     "path": "backend/src/models/auth.model.js",
@@ -2498,6 +2505,206 @@
     "status": "adapter",
     "dependsOn": [
       "backend/src/controllers/admin.controller.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/auth/session.model.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "truy vấn tham số hóa cho cấp, gia hạn và thu hồi phiên",
+    "stage": "GĐ2",
+    "status": "implemented_unverified_sql",
+    "dependsOn": [
+      "backend/src/config/database.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/auth/session-manager.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "vòng đời phiên và danh tính xác thực từ SQL",
+    "stage": "GĐ2",
+    "status": "implemented_unverified_sql",
+    "dependsOn": [
+      "backend/src/models/auth/session.model.js",
+      "backend/src/utils/auth/session-token.js"
+    ]
+  },
+  {
+    "path": "backend/src/utils/auth/password.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "băm mật khẩu scrypt với salt riêng và so khớp an toàn",
+    "stage": "GĐ2",
+    "status": "implemented_local",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/utils/auth/session-token.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "sinh mã phiên ngẫu nhiên và băm SHA-256",
+    "stage": "GĐ2",
+    "status": "implemented_local",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/utils/auth/session-cookie.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "cấu hình và đặt, đọc, xóa cookie phiên",
+    "stage": "GĐ2",
+    "status": "implemented_local",
+    "dependsOn": [
+      "backend/src/utils/auth/session-token.js"
+    ]
+  },
+  {
+    "path": "backend/src/middlewares/auth-origin.middleware.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "kiểm tra nguồn request logout",
+    "stage": "GĐ2",
+    "status": "implemented_local",
+    "dependsOn": [
+      "backend/src/utils/auth/session-cookie.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/auth/query.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "query SQL auth có transaction và lỗi an toàn",
+    "stage": "GĐ2",
+    "status": "implemented_unverified_sql",
+    "dependsOn": [
+      "backend/src/config/database.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/auth/login-attempt.model.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "khóa theo định danh và đếm thử sai dùng chung trong SQL",
+    "stage": "GĐ2",
+    "status": "implemented_unverified_sql",
+    "dependsOn": [
+      "backend/src/models/auth/query.js"
+    ]
+  },
+  {
+    "path": "backend/src/utils/auth/login-key.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "HMAC khóa đếm thử sai từ email đã chuẩn hóa",
+    "stage": "GĐ2",
+    "status": "implemented_local",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/validators/auth/input-rules.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "email, mật khẩu 8–16 đủ bốn nhóm, tên và điện thoại",
+    "stage": "GĐ2",
+    "status": "implemented_local",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/scripts/seed-auth.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "chuẩn bị hai Customer và một Admin, bảo vệ database mục tiêu",
+    "stage": "GĐ2",
+    "status": "prepared_not_run",
+    "dependsOn": [
+      "backend/src/utils/auth/password.js",
+      "backend/src/validators/auth/input-rules.js",
+      "backend/scripts/auth-seed-support.js",
+      "backend/database/migrations/auth-seed-accounts.sql"
+    ]
+  },
+  {
+    "path": "backend/src/models/auth/transaction.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Transaction SQL auth và lỗi an toàn",
+    "stage": "GĐ2",
+    "status": "implemented_unverified_sql",
+    "dependsOn": [
+      "backend/src/models/auth/query.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/auth/email-notification.model.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Xếp việc và xử lý phần auth trong email_outbox dùng chung bằng event_key",
+    "stage": "GĐ2",
+    "status": "implemented_unverified_sql",
+    "dependsOn": [
+      "backend/src/models/auth/query.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/auth/recovery-email.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Nội dung email khôi phục và đổi mật khẩu qua dịch vụ email chung",
+    "stage": "GĐ2",
+    "status": "implemented_unverified_email",
+    "dependsOn": [
+      "backend/src/services/email.service.js",
+      "backend/src/models/auth/email-notification.model.js",
+      "backend/src/models/auth/reset-token.model.js"
+    ]
+  },
+  {
+    "path": "backend/scripts/retry-auth-notifications.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Gửi lại thông báo auth trên DB phát triển được xác nhận",
+    "stage": "GĐ2",
+    "status": "prepared_not_run",
+    "dependsOn": [
+      "backend/src/services/auth/recovery-email.service.js",
+      "backend/src/models/auth/email-notification.model.js"
+    ]
+  },
+  {
+    "path": "backend/scripts/auth-seed-support.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Xác nhận môi trường/database và đọc tệp SQL dữ liệu thử",
+    "stage": "GĐ2",
+    "status": "implemented_local",
+    "dependsOn": [
+      "backend/src/config/database.js",
+      "backend/src/config/env.js"
+    ]
+  },
+  {
+    "path": "backend/scripts/seed-auth-addresses.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Bind mã tỉnh và nạp SQL địa chỉ giả A/B, công bố ID SQL cấp",
+    "stage": "GĐ2",
+    "status": "prepared_not_run",
+    "dependsOn": [
+      "backend/scripts/auth-seed-support.js"
+    ]
+  },
+  {
+    "path": "backend/tests/auth-sql.integration.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Kiểm thử HTTP/T-SQL thật trên DB local được xác nhận; không chạy Azure hoặc SMTP",
+    "stage": "GĐ2",
+    "status": "integration_local",
+    "dependsOn": [
+      "backend/src/app.js",
+      "backend/src/config/database.js",
+      "backend/scripts/seed-auth.js"
     ]
   }
 ]
