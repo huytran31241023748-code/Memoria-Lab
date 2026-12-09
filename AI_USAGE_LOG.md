@@ -343,3 +343,11 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 
 - Theo yêu cầu trưởng nhóm, AI bỏ lựa chọn QR SP1 (chỉ SP7 có QR), xác nhận phụ thu demo phong bì SP5 5.000đ/hộp SP8 20.000đ, chuẩn hóa mã gift_box và trả lại tiêu đề README tổng thể. Giữ giá cơ bản, bộ lọc và lịch sử thành viên.
 - Đây là sửa dữ liệu nền; chưa bổ sung công thức tính phụ thu vào giỏ hoặc backend, chưa tuyên bố chức năng giá phụ kiện đã hoàn tất. Không thêm nút/liên kết tới trang chưa có.
+
+## 09/12/2026 — Xây baseline schema/seed dùng chung theo yêu cầu Huy
+
+- AI hỗ trợ thay hai mẫu SQL đang THROW bằng bộ cấu trúc 46 bảng và dữ liệu demo: 8 sản phẩm/24 ảnh/lựa chọn/phụ thu, 2 voucher đã chốt, 34 mã tỉnh, 3 vùng và biểu phí draft. Không viết service checkout hoặc voucher thay thành viên, không đổi quy tắc giá/nhánh, không tạo credential hay dữ liệu cá nhân giả là thật.
+- Giữ nguyên migration 001 của Vũ Huy và nhúng bản nguồn vào baseline; đối chiếu cột auth với PR23 b32b08e. Không sửa script hoặc lịch sử của thành viên, không ghi đè ERD GĐ1 của Yến. DB có bảng nghiệp vụ khác baseline thì dừng trước thay đổi.
+- Có verifier metadata, từ điển baseline, hướng dẫn thứ tự/chạy lại/phụ thuộc và sáu bài kiểm tra ngoại tuyến. SQL source được phân tích DDL và đối chiếu tham chiếu; npm test/build/check ghi theo kết quả thực tế trong PR. Chưa chạy SQL Server/Azure, chưa cấp quyền, seed tài khoản, gửi email hoặc triển khai website; không ghi đã nghiệm thu CSDL thật.
+
+- Đối chiếu lại toàn bộ bảng dữ liệu nhóm gửi ngày 09/12: phát hiện và bổ sung orders.updated_at cùng metadata/từ điển; ghi rõ các cột kỹ thuật kế thừa, DECIMAL cho phần trăm, COD mismatch và biểu phí draft. Backend phải cập nhật updated_at khi sửa đơn. Kiểm thử ngoại tuyến 116/116 và check/build đạt; chưa chạy SQL thật hoặc áp dụng Azure.
