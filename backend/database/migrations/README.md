@@ -11,7 +11,7 @@ Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không c
 
 1. Chủ module dùng SQL Server của mình, mở SSMS bằng tài khoản có quyền tạo cấu trúc và chọn một database thử mới. Không chọn master. Database ứng dụng Azure giữ nguyên cho đến khi Huy thực hiện lượt áp dụng riêng.
 2. Mở và Execute [create-tables.sql](../create-tables.sql). File tạo đủ 46 bảng, liên kết và chỉ mục; không tạo database hoặc tài khoản đăng nhập, không xóa dữ liệu. Toàn lượt nằm trong transaction; lỗi thì rollback.
-3. Chạy [verify-schema.sql](../verify-schema.sql). Mong đợi 46 dòng bảng đã đối chiếu và không có THROW; kiểm tra 376 cột về kiểu/độ dài/precision/scale/NULL/IDENTITY, cùng FK/CHECK được bật và trusted. Kiểm tra này không thay thử nghiệp vụ hoặc quyền ứng dụng.
+3. Chạy [verify-schema.sql](../verify-schema.sql). Mong đợi 46 dòng bảng đã đối chiếu và không có THROW; kiểm tra 377 cột về kiểu/độ dài/precision/scale/NULL/IDENTITY, cùng FK/CHECK được bật và trusted. Kiểm tra này không thay thử nghiệp vụ hoặc quyền ứng dụng.
 4. Chạy [seed.sql](../seed.sql) để nạp danh mục/dữ liệu demo, rồi đọc kết quả: 8 sản phẩm, 2 voucher, 34 tỉnh (Z1=1/Z2=7/Z3=26), 3 biểu phí DRAFT. Chạy lại bỏ qua dữ liệu giống nhau; khác dữ liệu thì dừng/rollback, không UPDATE hoặc xóa dữ liệu cũ.
 5. Tự cấu hình backend/.env tới DB này và chạy npm.cmd run db:check rồi npm.cmd start tại gốc repo. Kiểm thử module và ghi môi trường, commit, ca thử thực tế. File .env chỉ cấu hình kết nối, không tạo hoặc chuyển bảng/dữ liệu.
 
@@ -38,6 +38,16 @@ Các bảng được tạo trước, khóa ngoại nối sau khi đủ bảng ch
 - Templates/assets: dùng files, templates, template_products, assets, design_versions, design_version_assets. Không nạp template, đường dẫn preview hoặc file_id giả để báo có tài nguyên thật; chủ phần việc tự chuẩn bị file/mẫu hợp lệ.
 - Quang cung cấp cách seed hai khách/một Admin và code auth tại PR #23. Khi chưa merge, lấy cùng phiên bản code/script trong PR nếu cần dùng wrapper seed; không chỉ sao chép một file SQL thiếu bộ băm. Baseline không tạo mật khẩu mặc định và không cấp role Admin.
 - Cách voucher nhận transaction/commit/rollback vẫn do Quyên bàn giao. Schema tạo xong không làm checkout.service.js hết notImplemented; Cường không phải chờ checkout để viết và thử riêng hàm kiểm tra điều kiện/tính giảm, nhưng luồng tạo đơn thật còn cần code của Quyên.
+
+### Đối chiếu bảng dữ liệu nhóm cung cấp
+
+Baseline có đủ các trường trong bảng đối chiếu, gồm orders.updated_at. Backend phải gán updated_at=SYSUTCDATETIME() khi sửa đơn; DEFAULT chỉ ghi thời điểm tạo, không tự chạy lại khi UPDATE.
+
+Các trường bổ sung kế thừa migration vận chuyển là shipping_zones.description/created_at, shipping_rates.rate_id, delivery_attempts.delivery_attempt_id/created_at và cod_collections.created_at. Đây là khóa/lịch sử kỹ thuật phục vụ code hiện có; bổ sung vào bảng mô tả thay vì xóa khỏi schema.
+
+Bảng tổng quát cần ghi ngoại lệ DECIMAL(19,2) cho vouchers.value và orders.voucher_value_snapshot; các cột tiền VND khác vẫn DECIMAL(19,0). cod_collections.collection_status có thêm mismatch để ghi nhận thu sai tiền theo code vận chuyển hiện có. Biểu phí seed đúng số tiền đã thống nhất nhưng còn draft; chỉ dùng vào checkout sau lượt phê duyệt thật của Admin.
+
+Các mốc phiên 30 phút, QR 7/180 ngày, 128 bit ngẫu nhiên, chuẩn PNG 300 ppi/lề 3 mm, quyền xem file, trả lượt voucher và điều kiện sản xuất phải được kiểm thử tại service tương ứng. Việc có bảng/cột không xác nhận các chức năng này đã triển khai.
 
 ### Những quy tắc phải giữ trong service
 
