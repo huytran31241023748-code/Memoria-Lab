@@ -3,6 +3,8 @@ on:
   deployment_status:
   pull_request:
     paths:
+      - backend/src/config/**
+      - backend/tests/preview-config.test.js
       - scripts/preview/**
       - .github/workflows/paired-preview.yml
 permissions:
@@ -55,4 +57,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test scripts/preview/pairing.test.mjs
+      - run: node --test scripts/preview/pairing.test.mjs backend/tests/preview-config.test.js
