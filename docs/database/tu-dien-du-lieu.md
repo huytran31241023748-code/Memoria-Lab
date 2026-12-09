@@ -46,7 +46,7 @@ Nguồn đối chiếu: [danh mục Kim Anh](../giai-doan-1/kim-anh-san-pham.md)
 | --- | --- | --- | --- |
 | `files` | `file_id` | `INT IDENTITY` | PK nội bộ. Mã `img_01` chỉ là khóa tạm trong trình duyệt, không phải ID database. |
 | `files` | `user_id` | `INT` | Bắt buộc, FK → `users.user_id`; lấy từ phiên xác thực server, không nhận chủ sở hữu do client khai báo. |
-| `files` | `purpose` | `VARCHAR(20)` | Một trong `source`, `preview`, `print`, `share_copy`, `music`. Endpoint upload công khai chỉ cho tạo `source`; file in, QR share-copy, nhạc và tài nguyên Studio đi qua module quản lý tương ứng. |
+| `files` | `purpose` | `VARCHAR(16)` | Một trong `source`, `preview`, `print`, `share_copy`, `music`. Endpoint upload công khai chỉ cho tạo `source`; file in, QR share-copy, nhạc và tài nguyên Studio đi qua module quản lý tương ứng. |
 | `files` | `storage_key` | `NVARCHAR(512)` | Khóa object nội bộ trong bucket Cloudflare R2 riêng; duy nhất, không lưu URL ký hoặc URL công khai. Không trả khóa này cho client. |
 | `files` | `mime_type`, `size_bytes` | `VARCHAR(100)`, `BIGINT` | MIME phải được phát hiện từ nội dung, không tin khai báo/đuôi file. `source`: JPEG/PNG/WebP ≤ 10.000.000 byte; `print`: PNG ≤ 20.971.520 byte. |
 | `files` | `width`, `height` | `INT NULL` | Kích thước pixel đọc từ nội dung sau upload; cả hai NULL khi `pending` hoặc `music`, nếu có thì đều dương. Q04 chưa chốt ngưỡng pixel nguồn. |
@@ -57,7 +57,7 @@ Nguồn đối chiếu: [danh mục Kim Anh](../giai-doan-1/kim-anh-san-pham.md)
 
 QR không dùng endpoint riêng tư này: Huy kiểm tra trạng thái `active`, hạn và đơn trước khi cấp bản `share_copy` theo Q06–Q07; không cho link QR đọc `source`. File `print` chỉ Cường/Admin tải qua kiểm tra đúng đơn, đúng phiên bản đã duyệt. Xem [đặc tả quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md), [Q06–Q08](../giai-doan-1/huy-qr-trien-khai.md) và [quy trình upload](../api/README.md#upload-file-yến).
 
-Không seed dòng `files` giả và không tự đặt hạn xóa ảnh nguồn. Thời hạn dọn `share_copy` theo Q07 là trách nhiệm luồng QR; dọn file khác cần chính sách được duyệt. Migration dự kiến: [006-uploads-files-schema.sql](../../backend/database/migrations/006-uploads-files-schema.sql), phụ thuộc `users.user_id` và chờ Huy xác nhận thứ tự.
+Không seed dòng `files` giả và không tự đặt hạn xóa ảnh nguồn. Thời hạn dọn `share_copy` theo Q07 là trách nhiệm luồng QR; dọn file khác cần chính sách được duyệt. Migration: [006-uploads-files-schema.sql](../../backend/database/migrations/006-uploads-files-schema.sql), chạy sau baseline và verify-schema.sql; không phụ thuộc seed COD 005. Bản upload cũ VARCHAR(20)/DATETIME2(3) được giữ nguyên khi cập nhật; baseline dùng VARCHAR(16)/DATETIME2(7).
 
 ## 4. Dữ liệu thử dùng để đối chiếu
 
