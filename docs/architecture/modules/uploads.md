@@ -1,6 +1,6 @@
 # uploads — Tìm đúng file để làm và sửa lỗi
 
-**Trạng thái:** `implemented_refactored` là mã bản nền đã được tách; `adapter` là điểm nối; `not_implemented` là phần chưa lập trình; `implemented_pending_integration` là code đã có nhưng chưa chạy tích hợp/production. Endpoint vẫn phụ thuộc auth server và R2 credentials; migration cần DB thử có `users.user_id`.
+**Trạng thái:** `implemented_refactored` là mã bản nền đã được tách; `adapter` là điểm nối; `not_implemented` là phần chưa lập trình; `implemented_pending_integration` là code đã có nhưng chưa chạy tích hợp/production. Endpoint vẫn phụ thuộc auth server và R2 credentials; migration chạy sau baseline 46 bảng hoặc DB thử có `users.user_id`; kiểm thử SQL thực tế của bản cập nhật vẫn cần thực hiện.
 
 **Báo cáo liên quan:** 3.2–3.3; 4.1.4. Mã/tệp là phần GitHub; phần giải thích và bằng chứng viết đúng người trong [bảng báo cáo](../../bao-cao/phan-cong-muc-luc.csv). Người làm màn hình con có thể chỉ cung cấp đầu vào cho người viết chính.
 
@@ -22,7 +22,7 @@
 | [backend/src/models/uploads.model.js](../../../backend/src/models/uploads.model.js) | Yến | Điểm nối truy vấn | `adapter` |
 | [backend/src/routes/uploads.routes.js](../../../backend/src/routes/uploads.routes.js) | Yến | POST tạo URL, POST complete, GET URL đọc riêng; bắt buộc auth | `adapter` |
 
-Migration schema: [006-uploads-files-schema.sql](../../../backend/database/migrations/006-uploads-files-schema.sql) (thứ tự dự kiến, cần Huy xác nhận). Nơi lưu: Cloudflare R2 private bucket. Không có seed file giả.
+Migration schema: [006-uploads-files-schema.sql](../../../backend/database/migrations/006-uploads-files-schema.sql) (sau create-tables.sql và verify-schema.sql, không chờ seed COD 005). Nơi lưu: Cloudflare R2 private bucket. Không có seed file giả.
 
 Endpoint upload chỉ nhận `source` (JPEG/PNG/WebP ≤ 10.000.000 byte). `print` (PNG ≤ 20.971.520 byte), `share_copy` và `music` có metadata trong cùng bảng nhưng không được upload qua API khách này. `print` do Admin route có kiểm tra version duyệt; `share_copy` do luồng QR kiểm tra Q06–Q07.
 
