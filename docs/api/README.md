@@ -22,8 +22,8 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | PATCH | `/api/auth/me` | Quang | Chưa triển khai; cần xác thực |
 | GET | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
 | POST | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
-| GET | `/api/products` | Kim Anh | Chưa triển khai; công khai/callback |
-| GET | `/api/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
+| GET | `/api/products` | Kim Anh | Đã code; test unit mock; chưa xác minh SQL Server thật; công khai |
+| GET | `/api/products/:productId` | Kim Anh | Đã code; test unit mock; chưa xác minh SQL Server thật; công khai |
 | POST | `/api/designs` | Vanh | Chưa triển khai; cần xác thực |
 | GET | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
 | PUT | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
@@ -63,6 +63,37 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 Trước khi bật một endpoint, chủ phần việc bổ sung bảng: yêu cầu đầu vào, phản hồi, dữ liệu cần lưu,
 quyền sở hữu, điều kiện trạng thái, lỗi và ví dụ. Admin gọi service nghiệp vụ của chủ module;
 không viết công thức tiền/trạng thái đơn thứ hai trong `admin.service.js`.
+
+## Danh mục sản phẩm (Kim Anh)
+
+Hai endpoint đọc catalog dùng envelope chung `{ success: true, data }`; lỗi theo middleware chung.
+
+### GET `/api/products`
+
+Query tùy chọn:
+- `search`: tìm theo tên, mô tả và thông tin trong `specs_json`.
+- `category`: `photostrip`, `cards`, `frames`, `combo`.
+- `material`, `physical_size`, `theme`: lọc thuộc tính sản phẩm.
+- `min_price`, `max_price`: khoảng giá VND, số nguyên không âm.
+- `sort`: `price_asc`, `price_desc`, `name_asc`, `name_desc`; mặc định `name_asc`.
+
+Ví dụ: `GET /api/products?category=photostrip&material=Gi%E1%BA%A5y%20%E1%BA%A3nh%20b%C3%B3ng&sort=price_asc`.
+
+Mỗi sản phẩm trả về `id`, `name`, `price` (giá gốc VND), `category`, `description`, `image`, `gallery`, `filterAttributes`, `specs`. Kết quả chỉ gồm sản phẩm đang hoạt động.
+
+### GET `/api/products/:productId`
+
+- ID phải là số nguyên dương an toàn; sai định dạng trả `400 INVALID_PRODUCT_ID`.
+- Không tìm thấy hoặc sản phẩm ngừng hoạt động trả `404 PRODUCT_NOT_FOUND`.
+- Ngoài các trường catalog, chi tiết có `detailDescription`, `previewOptions`, `options` (mã lựa chọn, nhóm, nhãn, phụ thu), và `photoUploadGroups` lấy từ `product_components`.
+
+Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như dữ liệu tham khảo theo lựa chọn. Không dùng giá hay tổng tiền do trình duyệt gửi làm giá chuẩn của đơn hàng; checkout phải đọc lại sản phẩm/biến thể và tính tiền trong transaction phía server. Checkout hiện chưa triển khai nên chưa được xem là luồng đặt hàng đã sẵn sàng.
+
+### Kiểm thử và giới hạn
+
+- Có unit tests cho validator, mapping service và binding tham số SQL bằng mock.
+- Chưa có kiểm thử tích hợp với SQL Server thật hoặc end-to-end trên trình duyệt.
+- SQL Server phải có baseline tương thích và dữ liệu seed; cấu hình kết nối do người phụ trách hạ tầng thực hiện.
 
 ## Giỏ hàng và đơn hàng (Quyên)
 
