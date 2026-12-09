@@ -79,7 +79,7 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 | Bước | Việc | Module |
 | --- | --- | --- |
 | 1 | Đọc các dòng `cart_items` thuộc `user_id` trong phiên và khóa các dòng này. Giỏ rỗng thì dừng, trả `400 CART_EMPTY` | Quyên |
-| 2 | Kiểm tra sản phẩm, lựa chọn, số lượng 1–10, thiết kế và phiên bản thuộc đúng khách. SP8 đủ 2 dòng `cart_item_components`. SP7 có `memory_id` của cùng khách và cùng `design_id` | Quyên, dùng dữ liệu Kim Anh, Vanh, Huy |
+| 2 | Kiểm tra sản phẩm, lựa chọn, số lượng là số nguyên dương (baseline 09/12 bỏ trần 10), thiết kế và phiên bản thuộc đúng khách. SP8 đủ 2 dòng `cart_item_components`. SP7 có `memory_id` của cùng khách và cùng `design_id` | Quyên, dùng dữ liệu Kim Anh, Vanh, Huy |
 | 3 | Tính tiền: đơn giá, phụ thu, `line_total`, `subtotal` | Quyên, dùng giá Kim Anh |
 | 4 | Tính giảm giá voucher trên tiền hàng | Cường |
 | 5 | Tính phí giao theo `province_code` và tiền hàng sau giảm (đủ ngưỡng miễn phí thì `shipping_fee = 0`). Tính `grand_total = subtotal − discount_total + shipping_fee` | Vũ Huy; Quyên chốt tổng |
@@ -102,10 +102,10 @@ Sau khi commit:
 
 | Hàm đề xuất | Chủ module | Bước | Việc |
 | --- | --- | --- | --- |
-| `quoteVoucher(transaction, { voucherCode, userId, items, subtotal })` | Cường | 4 | Kiểm tra điều kiện, trả `voucherId`, loại, giá trị, `discountTotal`. Chỉ đọc |
-| `quoteShipping(transaction, { provinceCode, amountAfterDiscount })` | Vũ Huy | 5 | Trả `shippingZone`, `rateVersion`, `shippingFee` |
-| `reserveVoucher(transaction, { voucherId, userId, orderId, paymentMethod })` | Cường | 9 | Ghi `voucher_redemptions`; dựa vào khóa duy nhất theo đơn để không ghi lặp |
-| `createShipment(transaction, { orderId })` | Vũ Huy | 10 | Tạo `shipments` trạng thái `not_ready` |
+| `evaluateVoucher(transaction, { voucherCode, userId, items, subtotal })` | Cường | 4 | Kiểm tra điều kiện, trả `voucherId`, loại, giá trị, `discountTotal`. Chỉ đọc |
+| `quoteShippingForOrder(transaction, { provinceCode, amountAfterDiscount })` | Vũ Huy | 5 | Trả `shippingZone`, `rateVersion`, `shippingFee` |
+| `reserveVoucherUsage(transaction, { voucherId, userId, orderId, paymentMethod })` | Cường | 9 | Ghi `voucher_redemptions`; khóa chính theo `order_id` chặn ghi lặp. Chi tiết ở mục 8 |
+| `createShipment(transaction, { orderId, actorUserId })` | Vũ Huy | 10 | Tạo `shipments` trạng thái `not_ready` |
 | `createCodCollection(transaction, { orderId })` | Vũ Huy | 10 | Chỉ đơn COD; `collection_status = not_collected`, số phải thu đọc từ `grand_total` |
 
 Quy ước chung:
@@ -118,12 +118,14 @@ const transaction = new sql.Transaction(pool);
 await transaction.begin();
 try {
   // bước 1–3: đọc, kiểm tra giỏ, tính tiền hàng
-  const voucher = await vouchers.quoteVoucher(transaction, { voucherCode, userId, items, subtotal });
-  const shipping = await shipping.quoteShipping(transaction, { provinceCode, amountAfterDiscount: subtotal - voucher.discountTotal });
+    const voucher = voucherCode
+    ? await vouchers.evaluateVoucher(transaction, { voucherCode, userId, items, subtotal })
+    : null;
+  const discountTotal = voucher ? voucher.discountTotal : 0;
+  const quote = await shipping.quoteShippingForOrder(transaction, { provinceCode, amountAfterDiscount: subtotal - discountTotal });
   // bước 6–8: so tổng, ghi orders, order_items
-  await vouchers.reserveVoucher(transaction, { voucherId: voucher.voucherId, userId, orderId, paymentMethod });
-  await shipping.createShipment(transaction, { orderId });
-  if (paymentMethod === 'COD') await cod.createCodCollection(transaction, { orderId });
+  if (voucher) await vouchers.reserveVoucherUsage(transaction, { voucherId: voucher.voucherId, userId, orderId, paymentMethod });
+  await shipping.createShipment(transaction, { orderId, actorUserId: userId });
   // bước 11–12: lịch sử, xóa giỏ
   await transaction.commit();
 } catch (error) {
@@ -134,7 +136,8 @@ try {
 
 **6. Trường hợp kiểm thử.**
 - Giỏ rỗng.
-- Số lượng ngoài 1–10.
+- Số lượng bằng 0, âm hoặc không phải số nguyên.
+- Hai khách cùng đặt với một mã voucher khi chỉ còn 1 lượt: chỉ một đơn được dùng mã.
 - Thiết kế không thuộc khách.
 - Sửa giá hoặc tổng tiền từ trình duyệt.
 - Voucher hết hạn, hết lượt hoặc khách đã dùng.
@@ -142,7 +145,23 @@ try {
 - Cố ý gây lỗi sau bước 10, rồi kiểm tra: không còn đơn, không còn lượt voucher, không có `shipments`/`cod_collections`, giỏ còn nguyên.
 - Bấm đặt hàng hai lần liên tiếp: chỉ một đơn được tạo, lần sau báo `CART_EMPTY`.
 
-**7. Còn chờ chốt.** Cách sinh `order_code` (mẫu `ML20261207-0001`) an toàn khi nhiều đơn cùng lúc: dùng `SEQUENCE` hay bảng đếm. Huy quyết định khi duyệt script SQL.
+**7. Cách sinh `order_code` (đề xuất 09/12, chờ Huy xác nhận).** Baseline 09/12 không có `SEQUENCE` hay bảng đếm. Đề xuất: trong giao dịch tạo đơn, ghi `orders` với mã tạm duy nhất, lấy `order_id` vừa tạo, rồi cập nhật `order_code = 'ML' + ngày tạo (yyyyMMdd) + '-' + order_id đủ 6 chữ số`, ví dụ `ML20261209-000123`. `order_id` do SQL Server cấp nên không trùng khi nhiều đơn cùng lúc, không cần thêm bảng. Số sau dấu gạch là số thứ tự chung, không đếm lại từ 1 mỗi ngày.
+
+**8. Voucher tham gia giao dịch (bổ sung 09/12, trả lời Cường).** Tên hàm theo khung code hiện có của Cường trong `backend/src/services/vouchers/`. Cường xác nhận hoặc đổi tên trong phần API của mình.
+
+| Lúc gọi | Hàm | Ai gọi | Việc của hàm |
+| --- | --- | --- | --- |
+| Tạo đơn, bước 4 (chỉ khi khách nhập mã) | `evaluateVoucher(transaction, { voucherCode, userId, items, subtotal })` | Quyên | Chỉ đọc. Trả `voucherId`, `voucherCode`, `type`, `value`, `discountTotal`. Không đạt thì ném lỗi có mã |
+| Tạo đơn, bước 9 (sau khi đã có `order_id`) | `reserveVoucherUsage(transaction, { voucherId, userId, orderId, paymentMethod })` | Quyên | Kiểm tra lại giới hạn lượt rồi ghi `voucher_redemptions`: COD `state = consumed` (ghi `reserved_at`, `consumed_at`); VNPay `state = reserved` |
+| Hủy đơn trước `in_production` | `releaseVoucherUsage(transaction, { orderId, actorUserId, reason })` | Quyên, trong giao dịch hủy đơn | Chuyển `state = released`, ghi `released_at`. Đơn không dùng voucher hoặc đã `released` thì không làm gì, không báo lỗi |
+| Đơn VNPay quá hạn 24 giờ, chuyển `cancelled` | `releaseVoucherUsage(...)` như trên | Luồng hủy đơn quá hạn | Như dòng trên |
+| VNPay thanh toán thành công | Chưa có hàm. Đề nghị Cường thêm, ví dụ `consumeVoucherUsage(transaction, { orderId })` | Vũ Huy, trong giao dịch ghi nhận `paid` | Chuyển `reserved` → `consumed`. Cường và Vũ Huy chốt tên |
+
+Cách truyền giao dịch và xử lý rollback:
+- Quyên mở `sql.Transaction`, truyền đúng đối tượng đó làm tham số đầu tiên. Hàm voucher truy vấn bằng `new sql.Request(transaction)`, không lấy kết nối mới từ pool, không gọi `begin`, `commit`, `rollback`.
+- Hàm voucher không tự bắt rồi bỏ qua lỗi. Không đạt điều kiện thì ném lỗi có mã, ví dụ `VOUCHER_NOT_FOUND`, `VOUCHER_EXPIRED`, `VOUCHER_MIN_ORDER_NOT_MET`, `VOUCHER_LIMIT_REACHED`, `VOUCHER_ALREADY_USED`.
+- Khi tạo đơn bị lỗi ở bất kỳ bước nào, Quyên rollback cả giao dịch. Dòng `voucher_redemptions` vừa ghi ở bước 9 tự mất theo rollback. Vì vậy trong lúc tạo đơn **không gọi** `releaseVoucherUsage`. Hàm này chỉ dùng cho đơn đã commit rồi mới hủy.
+- Để hai đơn cùng lúc không vượt 100 lượt tổng hoặc 1 lượt/tài khoản, `reserveVoucherUsage` khóa dòng voucher khi đếm lượt (ví dụ `SELECT … FROM vouchers WITH (UPDLOCK, HOLDLOCK) WHERE voucher_id = @voucherId`) rồi mới ghi. Lượt `released` không tính vào số đã dùng.
 
 ## Thanh toán, COD và vận chuyển (Vũ Huy)
 
