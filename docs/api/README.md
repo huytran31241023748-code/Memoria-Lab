@@ -79,7 +79,7 @@ Query tùy chọn:
 
 Ví dụ: `GET /api/products?category=photostrip&material=Gi%E1%BA%A5y%20%E1%BA%A3nh%20b%C3%B3ng&sort=price_asc`.
 
-Mỗi sản phẩm trả về `id`, `name`, `price` (giá gốc VND), `category`, `description`, `image`, `gallery`, `filterAttributes`, `specs`. Kết quả chỉ gồm sản phẩm đang hoạt động.
+Mỗi sản phẩm trả về `id`, `name`, `price` (giá gốc VND), `category`, `description`, `image`, `gallery`, `filterAttributes`, `specs`, và `options` (mã/nhãn nhóm lựa chọn, giá trị và phụ thu đang hoạt động). Kết quả chỉ gồm sản phẩm đang hoạt động.
 
 ### GET `/api/products/:productId`
 
