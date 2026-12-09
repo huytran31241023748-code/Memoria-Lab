@@ -1,0 +1,129 @@
+const {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
+const { readConfig } = require("../../config/env");
+const { AppError } = require("../../utils/app-error");
+
+let client;
+let clientKey;
+
+function getStorageConfig() {
+  const config = readConfig().storage;
+  if (!config.configured) {
+    throw new AppError(503, "FILE_STORAGE_NOT_CONFIGURED", "Kho file chưa được cấu hình.");
+  }
+  return config;
+}
+
+function getClient(config) {
+  const key = `${config.accountId}:${config.accessKeyId}:${config.bucket}`;
+  if (!client || clientKey !== key) {
+    client = new S3Client({
+      region: "auto",
+      endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
+      credentials: {
+        accessKeyId: config.accessKeyId,
+        secretAccessKey: config.secretAccessKey,
+      },
+    });
+    clientKey = key;
+  }
+  return client;
+}
+
+async function createUploadUrl({ storageKey, contentType }) {
+  const config = getStorageConfig();
+  const expiresAt = new Date(Date.now() + config.uploadUrlTtlSeconds * 1000);
+  const command = new PutObjectCommand({
+    Bucket: config.bucket,
+    Key: storageKey,
+    ContentType: contentType,
+  });
+  const url = await getSignedUrl(getClient(config), command, {
+    expiresIn: config.uploadUrlTtlSeconds,
+  });
+  return { url, expiresAt };
+}
+
+async function readObject({ storageKey, maxBytes }) {
+  const config = getStorageConfig();
+  const storage = getClient(config);
+  let head;
+  try {
+    head = await storage.send(new HeadObjectCommand({
+      Bucket: config.bucket,
+      Key: storageKey,
+    }));
+  } catch (error) {
+    if (error.name === "NotFound" || error.name === "NoSuchKey" ||
+        error.$metadata?.httpStatusCode === 404) {
+      throw new AppError(409, "UPLOAD_NOT_FOUND_AT_STORAGE", "Chưa tìm thấy file đã tải lên.");
+    }
+    throw error;
+  }
+  if (!Number.isSafeInteger(head.ContentLength) || head.ContentLength < 1 || head.ContentLength > maxBytes) {
+    throw new AppError(413, "UPLOAD_SIZE_INVALID", "Kích thước file không hợp lệ hoặc vượt giới hạn.");
+  }
+  let response;
+  try {
+    response = await storage.send(new GetObjectCommand({
+      Bucket: config.bucket,
+      Key: storageKey,
+    }));
+  } catch (error) {
+    if (error.name === "NotFound" || error.name === "NoSuchKey" ||
+        error.$metadata?.httpStatusCode === 404) {
+      throw new AppError(409, "UPLOAD_NOT_FOUND_AT_STORAGE", "Chưa tìm thấy file đã tải lên.");
+    }
+    throw error;
+  }
+  if (!response.Body) {
+    throw new AppError(422, "UPLOAD_CONTENT_INVALID", "Không đọc được nội dung file đã tải lên.");
+  }
+
+  const chunks = [];
+  let length = 0;
+  try {
+    for await (const chunk of response.Body) {
+      length += chunk.length;
+      if (length > maxBytes) {
+        response.Body.destroy?.();
+        throw new AppError(413, "UPLOAD_SIZE_INVALID", "File vượt quá giới hạn cho phép.");
+      }
+      chunks.push(chunk);
+    }
+  } catch (error) {
+    response.Body.destroy?.();
+    throw error;
+  }
+  if (length !== head.ContentLength) {
+    throw new AppError(422, "UPLOAD_CONTENT_INVALID", "Kích thước file lưu trữ không khớp.");
+  }
+  return Buffer.concat(chunks, length);
+}
+
+async function createReadUrl({ storageKey }) {
+  const config = getStorageConfig();
+  const expiresIn = Math.min(config.uploadUrlTtlSeconds, 300);
+  const command = new GetObjectCommand({
+    Bucket: config.bucket,
+    Key: storageKey,
+  });
+  const url = await getSignedUrl(getClient(config), command, { expiresIn });
+  return { url, expiresAt: new Date(Date.now() + expiresIn * 1000) };
+}
+
+async function deleteObject({ storageKey }) {
+  const config = getStorageConfig();
+  await getClient(config).send(new DeleteObjectCommand({
+    Bucket: config.bucket,
+    Key: storageKey,
+  }));
+}
+
+module.exports = { createUploadUrl, readObject, createReadUrl, deleteObject };

@@ -8,6 +8,7 @@ Tiền VND là số nguyên, không nhận tổng tiền client làm giá chuẩ
 
 `GET /api/health`: chỉ server. `GET /api/ready`: truy vấn SQL thật, không kiểm chứng schema nghiệp vụ.
 Đăng ký/login/logout, phiên và đọc danh tính đã có code, thử với storage giả lập và HTTP/T-SQL thật trên SQL Server riêng MemoriaLab_AuthTest; giao diện đã nối API và thử trình duyệt local. Azure/Vercel chưa nghiệm thu. Các nghiệp vụ khác chưa làm vẫn trả 501; đường riêng tư yêu cầu phiên server hợp lệ.
+Upload đã có code tạo lượt tải, hoàn tất và đọc file riêng tư; chưa nghiệm thu kho R2 và luồng đăng nhập/upload thật trên môi trường triển khai.
 Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt buộc** xác minh chữ ký/số tiền/mã đơn và chống lặp.
 
 **Auth GĐ2 mốc 18h:** đăng ký/login/logout, phiên, đọc danh tính và quyền; xem [module auth](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2). Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc task 08:30, các khung main giữ chưa triển khai. Kết quả SQL riêng không xác nhận Azure/Render. Đặc tả GĐ1 giữ tại [tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
@@ -49,8 +50,9 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/shipping/quote` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
 | GET | `/api/shipping/:orderId` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
 | POST | `/api/vouchers/quote` | Cường | Chưa triển khai; cần xác thực |
-| POST | `/api/uploads` | Yến | Chưa triển khai; cần xác thực |
-| GET | `/api/uploads/:fileId` | Yến | Chưa triển khai; cần xác thực |
+| POST | `/api/uploads` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
+| POST | `/api/uploads/:fileId/complete` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
+| GET | `/api/uploads/:fileId` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
 | GET | `/api/assets` | Cường | Chưa triển khai; công khai/callback |
 | GET | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
 | POST | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; cần xác thực |
@@ -63,6 +65,36 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 Trước khi bật một endpoint, chủ phần việc bổ sung bảng: yêu cầu đầu vào, phản hồi, dữ liệu cần lưu,
 quyền sở hữu, điều kiện trạng thái, lỗi và ví dụ. Admin gọi service nghiệp vụ của chủ module;
 không viết công thức tiền/trạng thái đơn thứ hai trong `admin.service.js`.
+
+## Upload file (Yến)
+
+**Phạm vi:** khách đã xác thực tải ảnh nguồn trực tiếp lên Cloudflare R2 riêng. Không gửi binary qua Vercel Function. Cấu hình R2 thiếu thì API trả `503 FILE_STORAGE_NOT_CONFIGURED`; endpoint cần middleware xác thực server của Quang hoạt động.
+
+### `POST /api/uploads`
+
+Quyền: customer đã đăng nhập. Tạo dòng `files.status = pending`, `purpose = source`, sinh `storage_key` phía server và trả presigned PUT URL có hạn 5 phút (có thể cấu hình tối đa 15 phút). Client không được chọn `user_id`, `storage_key` hoặc tự khai loại purpose.
+
+Request JSON:
+
+```json
+{ "purpose": "source", "mime_type": "image/jpeg", "size_bytes": 1250000 }
+```
+
+Chỉ nhận `image/jpeg`, `image/png`, `image/webp`; kích thước 1–10.000.000 byte. `mime_type` và `size_bytes` chỉ là khai báo ban đầu, backend kiểm tra lại nội dung thực ở bước complete. Response chứa `file_id`, `status`, `upload_url`, `upload_method = PUT`, `upload_headers` gồm `Content-Type`, và `expires_at`. Client PUT binary trực tiếp vào URL với đúng header, không gửi credentials khác.
+
+Lỗi: `400 UPLOAD_INPUT_INVALID`, `UPLOAD_PURPOSE_INVALID`, `UPLOAD_TYPE_UNSUPPORTED`, `UPLOAD_SIZE_INVALID`; `401 AUTH_REQUIRED`; `503 FILE_STORAGE_NOT_CONFIGURED`.
+
+### `POST /api/uploads/:fileId/complete`
+
+Quyền: đúng chủ file đang `pending`. Backend đọc object từ R2, xác minh chữ ký JPEG/PNG/WebP, MIME thực, kích thước so khai báo, và pixel dimensions. Chỉ khi khớp mới cập nhật metadata thực và `status = ready`. Gọi lặp với file đã `ready` trả lại metadata hiện tại; file sai nội dung chuyển `failed`, object được yêu cầu xóa khỏi R2.
+
+Response: `file_id`, `purpose`, `mime_type`, `size_bytes`, `width`, `height`, `status`. Lỗi gồm `400/413` khi metadata/kích thước sai; `404 FILE_NOT_FOUND` nếu không phải file của caller; `409 UPLOAD_NOT_FOUND_AT_STORAGE` nếu chưa PUT thành công; `415 UPLOAD_TYPE_MISMATCH` hoặc `UPLOAD_IMAGE_INVALID`. File quá cỡ/nội dung sai chuyển `failed` và backend yêu cầu xóa object; `503` nếu R2/SQL chưa sẵn sàng.
+
+### `GET /api/uploads/:fileId`
+
+Quyền: đúng chủ, file `ready`, purpose `source` hoặc `preview`. Trả presigned GET URL tối đa 5 phút và metadata cơ bản. Sai chủ, không tồn tại, `print`, `share_copy`, `music`, hoặc chưa `ready` đều trả chung `404 FILE_NOT_FOUND`. Response `Cache-Control: private, no-store`.
+
+Endpoint này **không** cấp quyền Admin để lấy PNG in và **không** cấp quyền người xem QR. Admin phải dùng route in kiểm tra phiên bản được duyệt; QR phải đi qua Q06–Q07 và chỉ cung cấp bản sao chia sẻ được phép.
 
 ## Giỏ hàng và đơn hàng (Quyên)
 

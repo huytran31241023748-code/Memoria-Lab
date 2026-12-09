@@ -14,6 +14,28 @@ function boolean(value, fallback, name) {
   if (value === 'false') return false;
   throw new AppError(500, 'INVALID_CONFIG', `Cấu hình ${name} phải là true hoặc false.`);
 }
+function readStorageConfig(env) {
+  const keys = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET'];
+  const configured = keys.filter(key => Boolean(env[key]?.trim()));
+  if (configured.length === 0) {
+    return { configured: false };
+  }
+  if (configured.length !== keys.length) {
+    throw new AppError(500, 'INVALID_CONFIG', 'Cấu hình kho file R2 chưa đầy đủ.');
+  }
+  if (!/^[a-zA-Z0-9-]{1,64}$/.test(env.R2_ACCOUNT_ID) || !/^[a-zA-Z0-9.-]{3,63}$/.test(env.R2_BUCKET)) {
+    throw new AppError(500, 'INVALID_CONFIG', 'Cấu hình định danh kho file R2 không hợp lệ.');
+  }
+  const uploadUrlTtlSeconds = integer(env.R2_UPLOAD_URL_TTL_SECONDS, 300, 60, 900, 'R2_UPLOAD_URL_TTL_SECONDS');
+  return {
+    configured: true,
+    accountId: env.R2_ACCOUNT_ID,
+    accessKeyId: env.R2_ACCESS_KEY_ID,
+    secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+    bucket: env.R2_BUCKET,
+    uploadUrlTtlSeconds,
+  };
+}
 function readConfig(env = process.env) {
   return {
     port: integer(env.PORT, 3000, 1, 65535, 'PORT'),
@@ -27,7 +49,8 @@ function readConfig(env = process.env) {
         encrypt: boolean(env.SQL_ENCRYPT, true, 'SQL_ENCRYPT'),
         trustServerCertificate: boolean(env.SQL_TRUST_SERVER_CERTIFICATE, false, 'SQL_TRUST_SERVER_CERTIFICATE')
       }
-    }
+    },
+    storage: readStorageConfig(env)
   };
 }
 module.exports = { readConfig };
