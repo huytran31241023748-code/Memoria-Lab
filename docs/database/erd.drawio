@@ -1,1 +1,1532 @@
-<mxfile host="app.diagrams.net"><diagram name="Nhóm thực thể — BẢN NHÁP"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="note" value="BẢN NHÁP TỔ CHỨC: Yến phải bổ sung trường, khóa và quan hệ từ đặc tả 02/12; chưa phải ERD được nghiệm thu." style="text;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="850" height="60" as="geometry"/></mxCell><mxCell id="e0" value="Tài khoản/Địa chỉ" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="20" y="100" width="250" height="70" as="geometry"/></mxCell><mxCell id="e1" value="Sản phẩm/Lựa chọn" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="310" y="100" width="250" height="70" as="geometry"/></mxCell><mxCell id="e2" value="File/Tài nguyên" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="600" y="100" width="250" height="70" as="geometry"/></mxCell><mxCell id="e3" value="Thiết kế/Phiên bản" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="20" y="220" width="250" height="70" as="geometry"/></mxCell><mxCell id="e4" value="Giỏ/Dòng giỏ" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="310" y="220" width="250" height="70" as="geometry"/></mxCell><mxCell id="e5" value="Đơn/Bản lưu chi tiết" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="600" y="220" width="250" height="70" as="geometry"/></mxCell><mxCell id="e6" value="Lần thanh toán" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="20" y="340" width="250" height="70" as="geometry"/></mxCell><mxCell id="e7" value="Giao hàng" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="310" y="340" width="250" height="70" as="geometry"/></mxCell><mxCell id="e8" value="Voucher/Lượt dùng" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="600" y="340" width="250" height="70" as="geometry"/></mxCell><mxCell id="e9" value="Nội dung QR" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="20" y="460" width="250" height="70" as="geometry"/></mxCell><mxCell id="e10" value="Đánh giá" style="rounded=1;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="310" y="460" width="250" height="70" as="geometry"/></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="app.diagrams.net" type="device" version="24.7.17" compressed="false">
+  <diagram id="overview" name="00 - Tổng quan và cách đọc">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2600" pageHeight="1900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="MEMORIA LAB — ERD theo SQL trên main e11b978" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=30;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="2450" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="46 bảng · 377 cột · 89 FK vật lý | Kế thừa cách chia 7 nhóm trong tài liệu Yến. Chưa xác nhận đã chạy SQL/Azure." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="85" width="2450" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="h-A" value="A. Tài khoản và phiên — trang A" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="190" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-A" value="users&#10;auth_sessions&#10;password_reset_requests&#10;login_attempts&#10;addresses" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#E7F0FB;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-B" value="B. Sản phẩm và hiển thị — trang B" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="190" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-B" value="products&#10;product_components&#10;product_images&#10;product_options&#10;product_option_values&#10;product_views&#10;product_relations&#10;product_promotions&#10;banners" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#E8F3E8;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="860" y="240" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-C" value="C. Thiết kế, tài nguyên và QR — trang C" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="190" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-C" value="files&#10;templates&#10;template_products&#10;assets&#10;combo_groups&#10;designs&#10;design_versions&#10;design_version_assets&#10;memories&#10;memory_photos" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#F3EAF9;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="240" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-D" value="D. Giỏ hàng — trang D" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="650" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-D" value="cart_items&#10;cart_item_components" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#FFF2D9;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="40" y="700" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-E" value="E. Đơn hàng và lịch sử — trang E" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="650" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-E" value="orders&#10;order_items&#10;order_item_components&#10;order_status_history&#10;order_item_version_history&#10;email_outbox" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#FBE8E6;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="860" y="700" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-F" value="F. Voucher — trang F" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="650" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-F" value="vouchers&#10;voucher_products&#10;voucher_redemptions" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#E4F4F2;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="700" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-G" value="G. Thanh toán, vận chuyển và đánh giá — trang G" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1110" width="1550" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-G" value="payment_attempts&#10;payment_events&#10;cod_collections&#10;refunds&#10;shipping_zones&#10;provinces&#10;shipping_rates&#10;shipments&#10;delivery_attempts&#10;shipment_status_history&#10;reviews" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#EDEFF2;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1160" width="1550" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Cách đọc: PK = khóa chính; FK = khóa ngoại; UQ = UNIQUE; IDENTITY = tự tăng; NULL/NOT NULL theo cột vật lý.&#10;Mỗi trang A–G chứa đủ cột của bảng chính; ô nền xám là bảng tham chiếu, chỉ nhắc các cột nối và trang chứa đầy đủ.&#10;Đường nối chỉ mô tả FK đã có trong SQL. Đầu cha là 1 hoặc 0..1 tùy NULL của FK con; đầu con là 0..N hoặc 0..1 khi FK đồng thời duy nhất.&#10;Đếm quan hệ theo ràng buộc FK, không theo số cột; FK ghép dùng một đường nối. Một đơn có thể chưa có shipment/review/COD nên đầu con tối thiểu là 0.&#10;89 FK được phân vào đúng trang sở hữu bảng con. Không suy diễn quyền sở hữu, SP7, đủ hai thành phần combo hoặc luật trạng thái chỉ từ đường nối.&#10;Các điểm lệch tài liệu, phần thiếu như music_asset_id và quy tắc phải xử lý tại service: xem erd-doi-chieu.md.&#10;Trang 08 giữ nguyên nội dung bản nháp của Yến để đối chiếu đóng góp." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1510" width="2480" height="310" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="group-A" name="A - Tài khoản và phiên">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1234" pageHeight="911" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title-A" value="A. Tài khoản và phiên — 5 bảng chính, 4 FK" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=26;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1154.0" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="source-A" value="SQL e11b978 · PK/FK/UQ ghi theo cột; UQ ghép/chỉ mục có lọc xem erd-doi-chieu.md · Chưa xác nhận chạy CSDL thật." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1154.0" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="table-users" value="users&#10;PK       user_id : INT NOT NULL IDENTITY&#10;UQ       email : VARCHAR(254) NOT NULL&#10;         password_hash : VARCHAR(255) NOT NULL&#10;         role : VARCHAR(16) NOT NULL&#10;         display_name : NVARCHAR(200) NOT NULL&#10;         phone : VARCHAR(10) NULL&#10;         status : VARCHAR(16) NOT NULL&#10;         created_at : DATETIME2 NOT NULL&#10;         updated_at : DATETIME2 NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E7F0FB;strokeColor=#64748B;" vertex="1" parent="1" entity="users" entityRole="primary" sqlColumns="user_id,email,password_hash,role,display_name,phone,status,created_at,updated_at">
+          <mxGeometry x="54.5" y="342.5" width="435.0" height="230.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-auth_sessions" value="auth_sessions&#10;PK       session_token_hash : BINARY(32) NOT NULL&#10;FK       user_id : INT NOT NULL&#10;         created_at : DATETIME2 NOT NULL&#10;         expires_at : DATETIME2 NOT NULL&#10;         absolute_expires_at : DATETIME2 NOT NULL&#10;         revoked_at : DATETIME2 NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E7F0FB;strokeColor=#64748B;" vertex="1" parent="1" entity="auth_sessions" entityRole="primary" sqlColumns="session_token_hash,user_id,created_at,expires_at,absolute_expires_at,revoked_at">
+          <mxGeometry x="703.0" y="135.0" width="461.0" height="173.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-password_reset_requests" value="password_reset_requests&#10;PK       token_hash : BINARY(32) NOT NULL&#10;FK       user_id : INT NOT NULL&#10;         created_at : DATETIME2 NOT NULL&#10;         expires_at : DATETIME2 NOT NULL&#10;         used_at : DATETIME2 NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E7F0FB;strokeColor=#64748B;" vertex="1" parent="1" entity="password_reset_requests" entityRole="primary" sqlColumns="token_hash,user_id,created_at,expires_at,used_at">
+          <mxGeometry x="737.0" y="380.5" width="393.0" height="154.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-login_attempts" value="login_attempts&#10;PK       attempt_key : CHAR(64) NOT NULL&#10;         failure_count : INT NOT NULL&#10;         window_started_at : DATETIME2 NOT NULL&#10;         blocked_until : DATETIME2 NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E7F0FB;strokeColor=#64748B;" vertex="1" parent="1" entity="login_attempts" entityRole="primary" sqlColumns="attempt_key,failure_count,window_started_at,blocked_until">
+          <mxGeometry x="50.0" y="135.0" width="444.0" height="135.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-addresses" value="addresses&#10;PK       address_id : INT NOT NULL IDENTITY&#10;FK       user_id : INT NOT NULL&#10;         recipient_name : NVARCHAR(200) NOT NULL&#10;         phone : VARCHAR(10) NOT NULL&#10;FK       province_code : VARCHAR(10) NOT NULL&#10;         district : NVARCHAR(200) NULL&#10;         ward : NVARCHAR(200) NOT NULL&#10;         detail : NVARCHAR(510) NOT NULL&#10;         is_default : BIT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E7F0FB;strokeColor=#64748B;" vertex="1" parent="1" entity="addresses" entityRole="primary" sqlColumns="address_id,user_id,recipient_name,phone,province_code,district,ward,detail,is_default">
+          <mxGeometry x="707.5" y="606.5" width="452.0" height="230.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-provinces" value="provinces [tham chiếu → trang G]&#10;PK       province_code : VARCHAR(10) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="provinces" entityRole="reference" sqlColumns="province_code">
+          <mxGeometry x="58.5" y="682.5" width="427.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-FK_base_auth_sessions_1" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-auth_sessions" sqlConstraint="FK_base_auth_sessions_1" childTable="auth_sessions" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_auth_sessions_1: auth_sessions(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="554.89" y="356.63" />
+              <mxPoint x="626.59" y="330.97" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_password_reset_requests_2" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-password_reset_requests" sqlConstraint="FK_base_password_reset_requests_2" childTable="password_reset_requests" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_password_reset_requests_2: password_reset_requests(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="566.12" y="457.5" />
+              <mxPoint x="651.54" y="457.5" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_addresses_71" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-addresses" sqlConstraint="FK_base_addresses_71" childTable="addresses" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_addresses_71: addresses(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="556.46" y="570.97" />
+              <mxPoint x="630.05" y="600.43" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_addresses_72" value="1 → 0..N | province_code" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-provinces" target="table-addresses" sqlConstraint="FK_base_addresses_72" childTable="addresses" childColumns="province_code" parentTable="provinces" parentColumns="province_code" tooltip="FK_base_addresses_72: addresses(province_code) → provinces(province_code)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="553.21" y="721.5" />
+              <mxPoint x="628.17" y="721.5" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="group-B" name="B - Sản phẩm và hiển thị">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1974" pageHeight="1514" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title-B" value="B. Sản phẩm và hiển thị — 9 bảng chính, 9 FK" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=26;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1894.0" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="source-B" value="SQL e11b978 · PK/FK/UQ ghi theo cột; UQ ghép/chỉ mục có lọc xem erd-doi-chieu.md · Chưa xác nhận chạy CSDL thật." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1894.0" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="table-products" value="products&#10;PK       product_id : INT NOT NULL&#10;         category_code : VARCHAR(32) NOT NULL&#10;         name : NVARCHAR(200) NOT NULL&#10;         base_price : DECIMAL(19,0) NOT NULL&#10;         description : NVARCHAR(MAX) NOT NULL&#10;         specs_json : NVARCHAR(MAX) NOT NULL&#10;         detail_description_json : NVARCHAR(MAX) NOT NULL&#10;         is_active : BIT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E8F3E8;strokeColor=#64748B;" vertex="1" parent="1" entity="products" entityRole="primary" sqlColumns="product_id,category_code,name,base_price,description,specs_json,detail_description_json,is_active">
+          <mxGeometry x="50.0" y="700.0" width="528.0" height="211.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-product_components" value="product_components&#10;PK/FK    product_id : INT NOT NULL&#10;PK       component_no : TINYINT NOT NULL&#10;         name : NVARCHAR(200) NOT NULL&#10;         physical_size : VARCHAR(20) NOT NULL&#10;         layout : VARCHAR(32) NOT NULL&#10;         min_photos : INT NOT NULL&#10;         max_photos : INT NOT NULL&#10;         has_qr : BIT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E8F3E8;strokeColor=#64748B;" vertex="1" parent="1" entity="product_components" entityRole="primary" sqlColumns="product_id,component_no,name,physical_size,layout,min_photos,max_photos,has_qr">
+          <mxGeometry x="810.0" y="135.0" width="427.0" height="211.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-product_images" value="product_images&#10;PK       image_id : INT NOT NULL IDENTITY&#10;FK/UQ    product_id : INT NOT NULL&#10;         image_path : NVARCHAR(512) NOT NULL&#10;UQ       role : VARCHAR(16) NOT NULL&#10;UQ       sort_no : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E8F3E8;strokeColor=#64748B;" vertex="1" parent="1" entity="product_images" entityRole="primary" sqlColumns="image_id,product_id,image_path,role,sort_no">
+          <mxGeometry x="814.0" y="418.5" width="419.0" height="154.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-product_options" value="product_options&#10;PK/FK    product_id : INT NOT NULL&#10;PK       option_code : VARCHAR(64) NOT NULL&#10;         label : NVARCHAR(200) NOT NULL&#10;         is_active : BIT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E8F3E8;strokeColor=#64748B;" vertex="1" parent="1" entity="product_options" entityRole="primary" sqlColumns="product_id,option_code,label,is_active">
+          <mxGeometry x="818.5" y="645.0" width="410.0" height="135.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-product_option_values" value="product_option_values&#10;PK/FK    product_id : INT NOT NULL&#10;PK/FK    option_code : VARCHAR(64) NOT NULL&#10;PK       value_code : VARCHAR(64) NOT NULL&#10;         label : NVARCHAR(200) NOT NULL&#10;         surcharge : DECIMAL(19,0) NOT NULL&#10;         is_active : BIT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E8F3E8;strokeColor=#64748B;" vertex="1" parent="1" entity="product_option_values" entityRole="primary" sqlColumns="product_id,option_code,value_code,label,surcharge,is_active">
+          <mxGeometry x="1494.0" y="626.0" width="410.0" height="173.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-product_views" value="product_views&#10;PK/FK    user_id : INT NOT NULL&#10;PK/FK    product_id : INT NOT NULL&#10;         last_viewed_at : DATETIME2 NOT NULL&#10;         view_count : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E8F3E8;strokeColor=#64748B;" vertex="1" parent="1" entity="product_views" entityRole="primary" sqlColumns="user_id,product_id,last_viewed_at,view_count">
+          <mxGeometry x="814.0" y="852.0" width="419.0" height="135.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-product_relations" value="product_relations&#10;PK/FK    product_id : INT NOT NULL&#10;PK/FK    related_product_id : INT NOT NULL&#10;PK       relation_type : VARCHAR(32) NOT NULL&#10;         sort_no : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E8F3E8;strokeColor=#64748B;" vertex="1" parent="1" entity="product_relations" entityRole="primary" sqlColumns="product_id,related_product_id,relation_type,sort_no">
+          <mxGeometry x="810.0" y="1059.0" width="427.0" height="135.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-product_promotions" value="product_promotions&#10;PK       promotion_id : INT NOT NULL IDENTITY&#10;FK       product_id : INT NOT NULL&#10;         sale_price : DECIMAL(19,0) NOT NULL&#10;         start_at : DATETIME2 NOT NULL&#10;         end_at : DATETIME2 NOT NULL&#10;         is_active : BIT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E8F3E8;strokeColor=#64748B;" vertex="1" parent="1" entity="product_promotions" entityRole="primary" sqlColumns="promotion_id,product_id,sale_price,start_at,end_at,is_active">
+          <mxGeometry x="810.0" y="1266.0" width="427.0" height="173.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-banners" value="banners&#10;PK       banner_id : INT NOT NULL IDENTITY&#10;         title : NVARCHAR(200) NOT NULL&#10;         image_path : NVARCHAR(512) NOT NULL&#10;         target_url : NVARCHAR(1000) NULL&#10;         sort_no : INT NOT NULL&#10;         start_at : DATETIME2 NULL&#10;         end_at : DATETIME2 NULL&#10;         is_active : BIT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E8F3E8;strokeColor=#64748B;" vertex="1" parent="1" entity="banners" entityRole="primary" sqlColumns="banner_id,title,image_path,target_url,sort_no,start_at,end_at,is_active">
+          <mxGeometry x="104.5" y="417.0" width="419.0" height="211.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-users" value="users [tham chiếu → trang A]&#10;PK       user_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="users" entityRole="reference" sqlColumns="user_id">
+          <mxGeometry x="121.5" y="983.5" width="385.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-FK_base_product_components_3" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-product_components" sqlConstraint="FK_base_product_components_3" childTable="product_components" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_product_components_3: product_components(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="549.18" y="679.06" />
+              <mxPoint x="578.0" y="663.5" />
+              <mxPoint x="578.0" y="663.5" />
+              <mxPoint x="578.0" y="663.5" />
+              <mxPoint x="810.0" y="382.5" />
+              <mxPoint x="810.0" y="382.5" />
+              <mxPoint x="810.0" y="382.5" />
+              <mxPoint x="829.13" y="369.72" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_product_images_4" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-product_images" sqlConstraint="FK_base_product_images_4" childTable="product_images" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_product_images_4: product_images(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="647.97" y="659.61" />
+              <mxPoint x="751.27" y="614.34" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_product_options_5" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-product_options" sqlConstraint="FK_base_product_options_5" childTable="product_options" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_product_options_5: product_options(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="654.01" y="760.94" />
+              <mxPoint x="735.77" y="750.19" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_product_option_values_6" value="1 → 0..N | product_id,option_code" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-product_options" target="table-product_option_values" sqlConstraint="FK_base_product_option_values_6" childTable="product_option_values" childColumns="product_id,option_code" parentTable="product_options" parentColumns="product_id,option_code" tooltip="FK_base_product_option_values_6: product_option_values(product_id,option_code) → product_options(product_id,option_code)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="652.51" y="859.88" />
+              <mxPoint x="732.54" y="872.78" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_product_views_66" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-product_views" sqlConstraint="FK_base_product_views_66" childTable="product_views" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_product_views_66: product_views(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="649.73" y="956.52" />
+              <mxPoint x="745.0" y="999.5" />
+              <mxPoint x="745.0" y="999.5" />
+              <mxPoint x="745.0" y="999.5" />
+              <mxPoint x="802.72" y="1025.92" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_product_views_67" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-product_views" sqlConstraint="FK_base_product_views_67" childTable="product_views" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_product_views_67: product_views(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="549.18" y="931.94" />
+              <mxPoint x="578.0" y="947.5" />
+              <mxPoint x="578.0" y="947.5" />
+              <mxPoint x="578.0" y="947.5" />
+              <mxPoint x="643.0" y="1054.5" />
+              <mxPoint x="643.0" y="1054.5" />
+              <mxPoint x="643.0" y="1054.5" />
+              <mxPoint x="717.13" y="1068.56" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_product_relations_68" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-product_relations" sqlConstraint="FK_base_product_relations_68" childTable="product_relations" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_product_relations_68: product_relations(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="549.18" y="931.94" />
+              <mxPoint x="578.0" y="947.5" />
+              <mxPoint x="578.0" y="947.5" />
+              <mxPoint x="578.0" y="947.5" />
+              <mxPoint x="643.0" y="1104.5" />
+              <mxPoint x="643.0" y="1104.5" />
+              <mxPoint x="643.0" y="1104.5" />
+              <mxPoint x="810.0" y="1230.5" />
+              <mxPoint x="810.0" y="1230.5" />
+              <mxPoint x="810.0" y="1230.5" />
+              <mxPoint x="832.56" y="1243.45" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_product_relations_69" value="1 → 0..N | related_product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-product_relations" sqlConstraint="FK_base_product_relations_69" childTable="product_relations" childColumns="related_product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_product_relations_69: product_relations(related_product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1309.41" y="712.5" />
+              <mxPoint x="1401.98" y="712.5" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_product_promotions_70" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-product_promotions" sqlConstraint="FK_base_product_promotions_70" childTable="product_promotions" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_product_promotions_70: product_promotions(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="578.53" y="1024.11" />
+              <mxPoint x="643.0" y="1024.5" />
+              <mxPoint x="643.0" y="1024.5" />
+              <mxPoint x="643.0" y="1024.5" />
+              <mxPoint x="745.0" y="1024.5" />
+              <mxPoint x="745.0" y="1024.5" />
+              <mxPoint x="745.0" y="1024.5" />
+              <mxPoint x="785.01" y="1009.36" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="group-C" name="C - Thiết kế, tài nguyên và QR">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3376" pageHeight="1534" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title-C" value="C. Thiết kế, tài nguyên và QR — 10 bảng chính, 19 FK" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=26;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="3296.0" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="source-C" value="SQL e11b978 · PK/FK/UQ ghi theo cột; UQ ghép/chỉ mục có lọc xem erd-doi-chieu.md · Chưa xác nhận chạy CSDL thật." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="3296.0" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="table-files" value="files&#10;PK       file_id : INT NOT NULL IDENTITY&#10;FK       user_id : INT NOT NULL&#10;         purpose : VARCHAR(16) NOT NULL&#10;         storage_key : NVARCHAR(512) NOT NULL&#10;         mime_type : VARCHAR(100) NOT NULL&#10;         size_bytes : BIGINT NOT NULL&#10;         width : INT NULL&#10;         height : INT NULL&#10;         status : VARCHAR(20) NOT NULL&#10;         created_at : DATETIME2 NOT NULL&#10;         deleted_at : DATETIME2 NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3EAF9;strokeColor=#64748B;" vertex="1" parent="1" entity="files" entityRole="primary" sqlColumns="file_id,user_id,purpose,storage_key,mime_type,size_bytes,width,height,status,created_at,deleted_at">
+          <mxGeometry x="613.5" y="632.5" width="427.0" height="268.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-templates" value="templates&#10;PK       template_id : INT NOT NULL IDENTITY&#10;UQ       template_code : VARCHAR(64) NOT NULL&#10;UQ       template_version : INT NOT NULL&#10;         name : NVARCHAR(200) NOT NULL&#10;         physical_size : VARCHAR(20) NOT NULL&#10;         config_json : NVARCHAR(MAX) NOT NULL&#10;FK       preview_file_id : INT NULL&#10;         is_active : BIT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3EAF9;strokeColor=#64748B;" vertex="1" parent="1" entity="templates" entityRole="primary" sqlColumns="template_id,template_code,template_version,name,physical_size,config_json,preview_file_id,is_active">
+          <mxGeometry x="1268.0" y="304.0" width="427.0" height="211.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-template_products" value="template_products&#10;PK/FK    template_id : INT NOT NULL&#10;PK/FK    product_id : INT NOT NULL&#10;PK/FK    component_no : TINYINT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3EAF9;strokeColor=#64748B;" vertex="1" parent="1" entity="template_products" entityRole="primary" sqlColumns="template_id,product_id,component_no">
+          <mxGeometry x="2336.5" y="184.5" width="385.0" height="116.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-assets" value="assets&#10;PK       asset_id : INT NOT NULL IDENTITY&#10;UQ       code : VARCHAR(64) NOT NULL&#10;         type : VARCHAR(20) NOT NULL&#10;         name : NVARCHAR(200) NOT NULL&#10;FK       file_id : INT NOT NULL&#10;         license_source : NVARCHAR(1000) NOT NULL&#10;         is_active : BIT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3EAF9;strokeColor=#64748B;" vertex="1" parent="1" entity="assets" entityRole="primary" sqlColumns="asset_id,code,type,name,file_id,license_source,is_active">
+          <mxGeometry x="1760.0" y="507.5" width="461.0" height="192.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-combo_groups" value="combo_groups&#10;PK       combo_group_id : INT NOT NULL IDENTITY&#10;FK       user_id : INT NOT NULL&#10;         created_at : DATETIME2 NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3EAF9;strokeColor=#64748B;" vertex="1" parent="1" entity="combo_groups" entityRole="primary" sqlColumns="combo_group_id,user_id,created_at">
+          <mxGeometry x="605.0" y="993.5" width="444.0" height="116.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-designs" value="designs&#10;PK/UQ    design_id : INT NOT NULL IDENTITY&#10;FK/UQ    user_id : INT NOT NULL&#10;FK/UQ    product_id : INT NOT NULL&#10;FK       combo_group_id : INT NULL&#10;         created_at : DATETIME2 NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3EAF9;strokeColor=#64748B;" vertex="1" parent="1" entity="designs" entityRole="primary" sqlColumns="design_id,user_id,product_id,combo_group_id,created_at">
+          <mxGeometry x="1280.5" y="1191.5" width="402.0" height="154.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-design_versions" value="design_versions&#10;PK/UQ    version_id : INT NOT NULL IDENTITY&#10;FK/UQ    design_id : INT NOT NULL&#10;UQ       version_no : INT NOT NULL&#10;FK       template_id : INT NOT NULL&#10;         physical_size : VARCHAR(20) NOT NULL&#10;         canvas_config_json : NVARCHAR(MAX) NOT NULL&#10;FK       preview_file_id : INT NULL&#10;FK       print_file_id : INT NULL&#10;         created_at : DATETIME2 NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3EAF9;strokeColor=#64748B;" vertex="1" parent="1" entity="design_versions" entityRole="primary" sqlColumns="version_id,design_id,version_no,template_id,physical_size,canvas_config_json,preview_file_id,print_file_id,created_at">
+          <mxGeometry x="2286.0" y="743.5" width="486.0" height="230.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-design_version_assets" value="design_version_assets&#10;PK/FK    version_id : INT NOT NULL&#10;PK/FK    asset_id : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3EAF9;strokeColor=#64748B;" vertex="1" parent="1" entity="design_version_assets" entityRole="primary" sqlColumns="version_id,asset_id">
+          <mxGeometry x="2967.5" y="616.0" width="334.0" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-memories" value="memories&#10;PK       memory_id : INT NOT NULL IDENTITY&#10;FK       owner_user_id : INT NOT NULL&#10;FK       design_id : INT NOT NULL&#10;UQ       public_code : VARCHAR(128) NOT NULL&#10;         message : NVARCHAR(500) NOT NULL&#10;         share_status : VARCHAR(16) NOT NULL&#10;         locked_reason : VARCHAR(32) NULL&#10;         created_at : DATETIME2 NOT NULL&#10;         updated_at : DATETIME2 NOT NULL&#10;         first_activated_at : DATETIME2 NULL&#10;         expires_at : DATETIME2 NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3EAF9;strokeColor=#64748B;" vertex="1" parent="1" entity="memories" entityRole="primary" sqlColumns="memory_id,owner_user_id,design_id,public_code,message,share_status,locked_reason,created_at,updated_at,first_activated_at,expires_at">
+          <mxGeometry x="2319.5" y="1191.5" width="419.0" height="268.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-memory_photos" value="memory_photos&#10;PK/FK/UQ memory_id : INT NOT NULL&#10;FK/UQ    file_id : INT NOT NULL&#10;PK       sort_no : TINYINT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3EAF9;strokeColor=#64748B;" vertex="1" parent="1" entity="memory_photos" entityRole="primary" sqlColumns="memory_id,file_id,sort_no">
+          <mxGeometry x="2963.0" y="1051.5" width="343.0" height="116.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-product_components" value="product_components [tham chiếu → trang B]&#10;PK/FK    product_id : INT NOT NULL&#10;PK       component_no : TINYINT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="product_components" entityRole="reference" sqlColumns="product_id,component_no">
+          <mxGeometry x="1285.0" y="135.0" width="393.0" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-products" value="products [tham chiếu → trang B]&#10;PK       product_id : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="products" entityRole="reference" sqlColumns="product_id">
+          <mxGeometry x="660.0" y="1181.5" width="334.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-users" value="users [tham chiếu → trang A]&#10;PK       user_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="users" entityRole="reference" sqlColumns="user_id">
+          <mxGeometry x="50.0" y="1247.5" width="385.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-FK_base_files_7" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-files" sqlConstraint="FK_base_files_7" childTable="files" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_files_7: files(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1082.66" y="613.35" />
+              <mxPoint x="1114.0" y="594.5" />
+              <mxPoint x="1114.0" y="594.5" />
+              <mxPoint x="1114.0" y="594.5" />
+              <mxPoint x="1183.62" y="559.36" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_templates_8" value="0..1 → 0..N | preview_file_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-files" target="table-templates" sqlConstraint="FK_base_templates_8" childTable="templates" childColumns="preview_file_id" parentTable="files" parentColumns="file_id" tooltip="FK_base_templates_8: templates(preview_file_id) → files(file_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1082.66" y="707.73" />
+              <mxPoint x="1114.0" y="700.5" />
+              <mxPoint x="1114.0" y="700.5" />
+              <mxPoint x="1114.0" y="700.5" />
+              <mxPoint x="1490.61" y="658.77" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_template_products_9" value="1 → 0..N | template_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-templates" target="table-template_products" sqlConstraint="FK_base_template_products_9" childTable="template_products" childColumns="template_id" parentTable="templates" parentColumns="template_id" tooltip="FK_base_template_products_9: template_products(template_id) → templates(template_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1354.53" y="794.99" />
+              <mxPoint x="1940.45" y="826.7" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_template_products_10" value="1 → 0..N | product_id,component_no" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-product_components" target="table-template_products" sqlConstraint="FK_base_template_products_10" childTable="template_products" childColumns="product_id,component_no" parentTable="product_components" parentColumns="product_id,component_no" tooltip="FK_base_template_products_10: template_products(product_id,component_no) → product_components(product_id,component_no)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1153.0" y="822.64" />
+              <mxPoint x="1268.0" y="842.5" />
+              <mxPoint x="1268.0" y="842.5" />
+              <mxPoint x="1268.0" y="842.5" />
+              <mxPoint x="1760.0" y="859.5" />
+              <mxPoint x="1760.0" y="859.5" />
+              <mxPoint x="1760.0" y="859.5" />
+              <mxPoint x="2221.0" y="859.5" />
+              <mxPoint x="2221.0" y="859.5" />
+              <mxPoint x="2221.0" y="859.5" />
+              <mxPoint x="2243.08" y="859.43" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_assets_11" value="1 → 0..N | file_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-files" target="table-assets" sqlConstraint="FK_base_assets_11" childTable="assets" childColumns="file_id" parentTable="files" parentColumns="file_id" tooltip="FK_base_assets_11: assets(file_id) → files(file_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1082.66" y="840.4" />
+              <mxPoint x="1114.0" y="849.5" />
+              <mxPoint x="1114.0" y="849.5" />
+              <mxPoint x="1114.0" y="849.5" />
+              <mxPoint x="1268.0" y="875.5" />
+              <mxPoint x="1268.0" y="875.5" />
+              <mxPoint x="1268.0" y="875.5" />
+              <mxPoint x="2286.0" y="1009.5" />
+              <mxPoint x="2286.0" y="1009.5" />
+              <mxPoint x="2286.0" y="1009.5" />
+              <mxPoint x="2703.58" y="1058.77" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_combo_groups_12" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-combo_groups" sqlConstraint="FK_base_combo_groups_12" childTable="combo_groups" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_combo_groups_12: combo_groups(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1879.66" y="346.06" />
+              <mxPoint x="2145.22" y="303.64" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_designs_13" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-designs" sqlConstraint="FK_base_designs_13" childTable="designs" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_designs_13: designs(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1913.28" y="459.67" />
+              <mxPoint x="2221.0" y="495.5" />
+              <mxPoint x="2221.0" y="495.5" />
+              <mxPoint x="2221.0" y="495.5" />
+              <mxPoint x="2286.0" y="689.5" />
+              <mxPoint x="2286.0" y="689.5" />
+              <mxPoint x="2286.0" y="689.5" />
+              <mxPoint x="2315.97" y="710.43" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_designs_14" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-designs" sqlConstraint="FK_base_designs_14" childTable="designs" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_designs_14: designs(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2438.42" y="627.37" />
+              <mxPoint x="2759.65" y="644.53" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_designs_15" value="0..1 → 0..N | combo_group_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-combo_groups" target="table-designs" sqlConstraint="FK_base_designs_15" childTable="designs" childColumns="combo_group_id" parentTable="combo_groups" parentColumns="combo_group_id" tooltip="FK_base_designs_15: designs(combo_group_id) → combo_groups(combo_group_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1084.94" y="1136.95" />
+              <mxPoint x="1184.12" y="1169.93" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_design_versions_16" value="1 → 0..N | design_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-designs" target="table-design_versions" sqlConstraint="FK_base_design_versions_16" childTable="design_versions" childColumns="design_id" parentTable="designs" parentColumns="design_id" tooltip="FK_base_design_versions_16: design_versions(design_id) → designs(design_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1901.53" y="1220.84" />
+              <mxPoint x="2221.0" y="1184.5" />
+              <mxPoint x="2221.0" y="1184.5" />
+              <mxPoint x="2221.0" y="1184.5" />
+              <mxPoint x="2325.29" y="1073.75" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_design_versions_17" value="1 → 0..N | template_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-templates" target="table-design_versions" sqlConstraint="FK_base_design_versions_17" childTable="design_versions" childColumns="template_id" parentTable="templates" parentColumns="template_id" tooltip="FK_base_design_versions_17: design_versions(template_id) → templates(template_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1726.46" y="1288.72" />
+              <mxPoint x="1760.0" y="1291.5" />
+              <mxPoint x="1760.0" y="1291.5" />
+              <mxPoint x="1760.0" y="1291.5" />
+              <mxPoint x="2082.33" y="1305.77" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_design_versions_18" value="0..1 → 0..N | preview_file_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-files" target="table-design_versions" sqlConstraint="FK_base_design_versions_18" childTable="design_versions" childColumns="preview_file_id" parentTable="files" parentColumns="file_id" tooltip="FK_base_design_versions_18: design_versions(preview_file_id) → files(file_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2839.77" y="758.92" />
+              <mxPoint x="2911.23" y="735.95" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_design_versions_19" value="0..1 → 0..N | print_file_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-files" target="table-design_versions" sqlConstraint="FK_base_design_versions_19" childTable="design_versions" childColumns="print_file_id" parentTable="files" parentColumns="file_id" tooltip="FK_base_design_versions_19: design_versions(print_file_id) → files(file_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2811.26" y="1224.83" />
+              <mxPoint x="2892.0" y="1195.94" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_design_version_assets_20" value="1 → 0..N | version_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-design_versions" target="table-design_version_assets" sqlConstraint="FK_base_design_version_assets_20" childTable="design_version_assets" childColumns="version_id" parentTable="design_versions" parentColumns="version_id" tooltip="FK_base_design_version_assets_20: design_version_assets(version_id) → design_versions(version_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1863.11" y="204.98" />
+              <mxPoint x="2139.19" y="220.56" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_design_version_assets_21" value="1 → 0..N | asset_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-assets" target="table-design_version_assets" sqlConstraint="FK_base_design_version_assets_21" childTable="design_version_assets" childColumns="asset_id" parentTable="assets" parentColumns="asset_id" tooltip="FK_base_design_version_assets_21: design_version_assets(asset_id) → assets(asset_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1078.32" y="1238.91" />
+              <mxPoint x="1181.08" y="1246.47" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_memories_22" value="1 → 0..N | owner_user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-memories" sqlConstraint="FK_base_memories_22" childTable="memories" childColumns="owner_user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_memories_22: memories(owner_user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="382.15" y="1160.32" />
+              <mxPoint x="605.0" y="957.5" />
+              <mxPoint x="605.0" y="957.5" />
+              <mxPoint x="605.0" y="957.5" />
+              <mxPoint x="629.94" y="935.95" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_memories_23" value="1 → 0..N | design_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-designs" target="table-memories" sqlConstraint="FK_base_memories_23" childTable="memories" childColumns="design_id" parentTable="designs" parentColumns="design_id" tooltip="FK_base_memories_23: memories(design_id) → designs(design_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="430.78" y="1210.94" />
+              <mxPoint x="567.25" y="1155.89" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_memory_photos_24" value="1 → 0..N | memory_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-memories" target="table-memory_photos" sqlConstraint="FK_base_memory_photos_24" childTable="memory_photos" childColumns="memory_id" parentTable="memories" parentColumns="memory_id" tooltip="FK_base_memory_photos_24: memory_photos(memory_id) → memories(memory_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="521.72" y="1302.66" />
+              <mxPoint x="605.0" y="1307.5" />
+              <mxPoint x="605.0" y="1307.5" />
+              <mxPoint x="605.0" y="1307.5" />
+              <mxPoint x="1049.0" y="1307.5" />
+              <mxPoint x="1049.0" y="1307.5" />
+              <mxPoint x="1049.0" y="1307.5" />
+              <mxPoint x="1160.38" y="1297.43" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_memory_photos_25" value="1 → 0..N | file_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-files" target="table-memory_photos" sqlConstraint="FK_base_memory_photos_25" childTable="memory_photos" childColumns="file_id" parentTable="files" parentColumns="file_id" tooltip="FK_base_memory_photos_25: memory_photos(file_id) → files(file_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="472.38" y="1317.73" />
+              <mxPoint x="500.0" y="1321.5" />
+              <mxPoint x="500.0" y="1321.5" />
+              <mxPoint x="500.0" y="1321.5" />
+              <mxPoint x="1268.0" y="1381.5" />
+              <mxPoint x="1268.0" y="1381.5" />
+              <mxPoint x="1268.0" y="1381.5" />
+              <mxPoint x="1695.0" y="1381.5" />
+              <mxPoint x="1695.0" y="1381.5" />
+              <mxPoint x="1695.0" y="1381.5" />
+              <mxPoint x="2062.41" y="1356.8" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="group-D" name="D - Giỏ hàng">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1848" pageHeight="1061" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title-D" value="D. Giỏ hàng — 2 bảng chính, 8 FK" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=26;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1768.0" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="source-D" value="SQL e11b978 · PK/FK/UQ ghi theo cột; UQ ghép/chỉ mục có lọc xem erd-doi-chieu.md · Chưa xác nhận chạy CSDL thật." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1768.0" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="table-cart_items" value="cart_items&#10;PK       cart_item_id : INT NOT NULL IDENTITY&#10;FK       user_id : INT NOT NULL&#10;FK       product_id : INT NOT NULL&#10;         options_json : NVARCHAR(MAX) NOT NULL&#10;         customization_hash : BINARY(32) NOT NULL&#10;         quantity : INT NOT NULL&#10;FK       design_id : INT NULL&#10;FK       version_id : INT NULL&#10;FK       combo_group_id : INT NULL&#10;FK       preview_file_id : INT NULL&#10;FK       memory_id : INT NULL&#10;         personal_note : NVARCHAR(1000) NOT NULL&#10;         created_at : DATETIME2 NOT NULL&#10;         updated_at : DATETIME2 NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#FFF2D9;strokeColor=#64748B;" vertex="1" parent="1" entity="cart_items" entityRole="primary" sqlColumns="cart_item_id,user_id,product_id,options_json,customization_hash,quantity,design_id,version_id,combo_group_id,preview_file_id,memory_id,personal_note,created_at,updated_at">
+          <mxGeometry x="735.0" y="440.0" width="461.0" height="325.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-cart_item_components" value="cart_item_components&#10;PK/FK    cart_item_id : INT NOT NULL&#10;PK       component_no : TINYINT NOT NULL&#10;FK       design_id : INT NOT NULL&#10;FK       version_id : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#FFF2D9;strokeColor=#64748B;" vertex="1" parent="1" entity="cart_item_components" entityRole="primary" sqlColumns="cart_item_id,component_no,design_id,version_id">
+          <mxGeometry x="1393.0" y="381.0" width="385.0" height="135.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-combo_groups" value="combo_groups [tham chiếu → trang C]&#10;PK       combo_group_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="combo_groups" entityRole="reference" sqlColumns="combo_group_id">
+          <mxGeometry x="50.0" y="908.5" width="444.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-design_versions" value="design_versions [tham chiếu → trang C]&#10;PK/UQ    version_id : INT NOT NULL IDENTITY&#10;FK/UQ    design_id : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="design_versions" entityRole="reference" sqlColumns="version_id,design_id">
+          <mxGeometry x="67.0" y="135.0" width="410.0" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-files" value="files [tham chiếu → trang C]&#10;PK       file_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="files" entityRole="reference" sqlColumns="file_id">
+          <mxGeometry x="79.5" y="608.5" width="385.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-memories" value="memories [tham chiếu → trang C]&#10;PK       memory_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="memories" entityRole="reference" sqlColumns="memory_id">
+          <mxGeometry x="71.0" y="758.5" width="402.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-products" value="products [tham chiếu → trang B]&#10;PK       product_id : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="products" entityRole="reference" sqlColumns="product_id">
+          <mxGeometry x="105.0" y="308.5" width="334.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-users" value="users [tham chiếu → trang A]&#10;PK       user_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="users" entityRole="reference" sqlColumns="user_id">
+          <mxGeometry x="79.5" y="458.5" width="385.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-FK_base_cart_items_26" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-cart_items" sqlConstraint="FK_base_cart_items_26" childTable="cart_items" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_cart_items_26: cart_items(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1257.49" y="529.99" />
+              <mxPoint x="1323.26" y="513.6" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_cart_items_27" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-cart_items" sqlConstraint="FK_base_cart_items_27" childTable="cart_items" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_cart_items_27: cart_items(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="441.73" y="890.24" />
+              <mxPoint x="494.0" y="872.5" />
+              <mxPoint x="494.0" y="872.5" />
+              <mxPoint x="494.0" y="872.5" />
+              <mxPoint x="609.48" y="806.23" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_cart_items_28" value="0..1 → 0..N | combo_group_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-combo_groups" target="table-cart_items" sqlConstraint="FK_base_cart_items_28" childTable="cart_items" childColumns="combo_group_id" parentTable="combo_groups" parentColumns="combo_group_id" tooltip="FK_base_cart_items_28: cart_items(combo_group_id) → combo_groups(combo_group_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="445.24" y="252.86" />
+              <mxPoint x="494.0" y="272.5" />
+              <mxPoint x="494.0" y="272.5" />
+              <mxPoint x="494.0" y="272.5" />
+              <mxPoint x="609.71" y="353.66" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_cart_items_29" value="0..1 → 0..N | memory_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-memories" target="table-cart_items" sqlConstraint="FK_base_cart_items_29" childTable="cart_items" childColumns="memory_id" parentTable="memories" parentColumns="memory_id" tooltip="FK_base_cart_items_29: cart_items(memory_id) → memories(memory_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="518.78" y="244.52" />
+              <mxPoint x="559.0" y="254.5" />
+              <mxPoint x="559.0" y="254.5" />
+              <mxPoint x="559.0" y="254.5" />
+              <mxPoint x="1084.0" y="353.82" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_cart_items_30" value="0..1 → 0..N | design_id,version_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-design_versions" target="table-cart_items" sqlConstraint="FK_base_cart_items_30" childTable="cart_items" childColumns="design_id,version_id" parentTable="design_versions" parentColumns="design_id,version_id" tooltip="FK_base_cart_items_30: cart_items(design_id,version_id) → design_versions(design_id,version_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="545.25" y="629.78" />
+              <mxPoint x="639.82" y="623.63" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_cart_items_31" value="0..1 → 0..N | preview_file_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-files" target="table-cart_items" sqlConstraint="FK_base_cart_items_31" childTable="cart_items" childColumns="preview_file_id" parentTable="files" parentColumns="file_id" tooltip="FK_base_cart_items_31: cart_items(preview_file_id) → files(file_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="501.34" y="733.11" />
+              <mxPoint x="620.41" y="699.53" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_cart_item_components_32" value="1 → 0..N | cart_item_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-cart_items" target="table-cart_item_components" sqlConstraint="FK_base_cart_item_components_32" childTable="cart_item_components" childColumns="cart_item_id" parentTable="cart_items" parentColumns="cart_item_id" tooltip="FK_base_cart_item_components_32: cart_item_components(cart_item_id) → cart_items(cart_item_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="441.73" y="404.76" />
+              <mxPoint x="494.0" y="422.5" />
+              <mxPoint x="494.0" y="422.5" />
+              <mxPoint x="494.0" y="422.5" />
+              <mxPoint x="609.02" y="466.5" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_cart_item_components_33" value="1 → 0..N | design_id,version_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-design_versions" target="table-cart_item_components" sqlConstraint="FK_base_cart_item_components_33" childTable="cart_item_components" childColumns="design_id,version_id" parentTable="design_versions" parentColumns="design_id,version_id" tooltip="FK_base_cart_item_components_33: cart_item_components(design_id,version_id) → design_versions(design_id,version_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="545.25" y="538.84" />
+              <mxPoint x="639.82" y="553.2" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="group-E" name="E - Đơn hàng và lịch sử">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2626" pageHeight="2359" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title-E" value="E. Đơn hàng và lịch sử — 6 bảng chính, 22 FK" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=26;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="2546.0" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="source-E" value="SQL e11b978 · PK/FK/UQ ghi theo cột; UQ ghép/chỉ mục có lọc xem erd-doi-chieu.md · Chưa xác nhận chạy CSDL thật." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="2546.0" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="table-orders" value="orders&#10;PK       order_id : INT NOT NULL IDENTITY&#10;UQ       order_code : VARCHAR(64) NOT NULL&#10;FK       user_id : INT NOT NULL&#10;         order_status : VARCHAR(32) NOT NULL&#10;         payment_method : VARCHAR(10) NOT NULL&#10;         payment_status : VARCHAR(24) NOT NULL&#10;         payment_status_updated_at : DATETIME2 NULL&#10;         payment_due_at : DATETIME2 NULL&#10;         recipient_name : NVARCHAR(200) NOT NULL&#10;         recipient_phone : VARCHAR(10) NOT NULL&#10;FK       province_code : VARCHAR(10) NOT NULL&#10;         province : NVARCHAR(200) NOT NULL&#10;         district : NVARCHAR(200) NULL&#10;         ward : NVARCHAR(200) NOT NULL&#10;         address_detail : NVARCHAR(510) NOT NULL&#10;         delivery_note : NVARCHAR(255) NULL&#10;         customer_note : NVARCHAR(500) NULL&#10;         subtotal : DECIMAL(19,0) NOT NULL&#10;FK       voucher_id : INT NULL&#10;         voucher_code : VARCHAR(64) NULL&#10;         voucher_type_snapshot : VARCHAR(16) NULL&#10;         voucher_value_snapshot : DECIMAL(19,2) NULL&#10;         discount_total : DECIMAL(19,0) NOT NULL&#10;FK       shipping_zone : VARCHAR(10) NOT NULL&#10;         rate_version : VARCHAR(20) NOT NULL&#10;         shipping_fee : DECIMAL(19,0) NOT NULL&#10;         grand_total : DECIMAL(19,0) NOT NULL&#10;         cancel_reason : NVARCHAR(1000) NULL&#10;         created_at : DATETIME2 NOT NULL&#10;         updated_at : DATETIME2 NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#FBE8E6;strokeColor=#64748B;" vertex="1" parent="1" entity="orders" entityRole="primary" sqlColumns="order_id,order_code,user_id,order_status,payment_method,payment_status,payment_status_updated_at,payment_due_at,recipient_name,recipient_phone,province_code,province,district,ward,address_detail,delivery_note,customer_note,subtotal,voucher_id,voucher_code,voucher_type_snapshot,voucher_value_snapshot,discount_total,shipping_zone,rate_version,shipping_fee,grand_total,cancel_reason,created_at,updated_at">
+          <mxGeometry x="686.0" y="135.0" width="486.0" height="629.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-order_items" value="order_items&#10;PK       order_item_id : INT NOT NULL IDENTITY&#10;FK       order_id : INT NOT NULL&#10;FK       product_id : INT NOT NULL&#10;         product_name_snapshot : NVARCHAR(200) NOT NULL&#10;         spec_snapshot : NVARCHAR(MAX) NOT NULL&#10;         options_snapshot : NVARCHAR(MAX) NOT NULL&#10;         unit_price : DECIMAL(19,0) NOT NULL&#10;         surcharge_per_unit : DECIMAL(19,0) NOT NULL&#10;         quantity : INT NOT NULL&#10;         line_total : DECIMAL(19,0) NOT NULL&#10;FK       design_id : INT NULL&#10;FK       version_id : INT NULL&#10;FK       combo_group_id : INT NULL&#10;FK       memory_id : INT NULL&#10;         personal_note : NVARCHAR(1000) NOT NULL&#10;         design_status : VARCHAR(24) NULL&#10;         admin_feedback : NVARCHAR(1000) NULL&#10;FK       reviewed_by : INT NULL&#10;         reviewed_at : DATETIME2 NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#FBE8E6;strokeColor=#64748B;" vertex="1" parent="1" entity="order_items" entityRole="primary" sqlColumns="order_item_id,order_id,product_id,product_name_snapshot,spec_snapshot,options_snapshot,unit_price,surcharge_per_unit,quantity,line_total,design_id,version_id,combo_group_id,memory_id,personal_note,design_status,admin_feedback,reviewed_by,reviewed_at">
+          <mxGeometry x="1413.0" y="961.5" width="511.0" height="420.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-order_item_components" value="order_item_components&#10;PK/FK    order_item_id : INT NOT NULL&#10;PK       component_no : TINYINT NOT NULL&#10;FK       design_id : INT NOT NULL&#10;FK       version_id : INT NOT NULL&#10;         design_status : VARCHAR(24) NULL&#10;         admin_feedback : NVARCHAR(1000) NULL&#10;FK       reviewed_by : INT NULL&#10;         reviewed_at : DATETIME2 NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#FBE8E6;strokeColor=#64748B;" vertex="1" parent="1" entity="order_item_components" entityRole="primary" sqlColumns="order_item_id,component_no,design_id,version_id,design_status,admin_feedback,reviewed_by,reviewed_at">
+          <mxGeometry x="2129.0" y="1682.0" width="427.0" height="211.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-order_status_history" value="order_status_history&#10;PK       history_id : INT NOT NULL IDENTITY&#10;FK       order_id : INT NOT NULL&#10;FK       order_item_id : INT NULL&#10;         from_status : VARCHAR(32) NULL&#10;         to_status : VARCHAR(32) NOT NULL&#10;         actor_type : VARCHAR(16) NOT NULL&#10;FK       actor_user_id : INT NULL&#10;         reason : NVARCHAR(1000) NULL&#10;         created_at : DATETIME2 NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#FBE8E6;strokeColor=#64748B;" vertex="1" parent="1" entity="order_status_history" entityRole="primary" sqlColumns="history_id,order_id,order_item_id,from_status,to_status,actor_type,actor_user_id,reason,created_at">
+          <mxGeometry x="2137.5" y="737.5" width="410.0" height="230.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-order_item_version_history" value="order_item_version_history&#10;PK       history_id : INT NOT NULL IDENTITY&#10;FK       order_item_id : INT NOT NULL&#10;         component_no : TINYINT NULL&#10;FK       old_version_id : INT NOT NULL&#10;FK       new_version_id : INT NOT NULL&#10;FK       actor_user_id : INT NOT NULL&#10;         reason : NVARCHAR(1000) NOT NULL&#10;         created_at : DATETIME2 NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#FBE8E6;strokeColor=#64748B;" vertex="1" parent="1" entity="order_item_version_history" entityRole="primary" sqlColumns="history_id,order_item_id,component_no,old_version_id,new_version_id,actor_user_id,reason,created_at">
+          <mxGeometry x="2137.5" y="2073.0" width="410.0" height="211.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-email_outbox" value="email_outbox&#10;PK       email_id : INT NOT NULL IDENTITY&#10;FK       user_id : INT NOT NULL&#10;FK       order_id : INT NULL&#10;UQ       event_key : VARCHAR(128) NOT NULL&#10;         kind : VARCHAR(32) NOT NULL&#10;         status : VARCHAR(16) NOT NULL&#10;         attempts : INT NOT NULL&#10;         last_error : NVARCHAR(512) NULL&#10;         created_at : DATETIME2 NOT NULL&#10;         sent_at : DATETIME2 NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#FBE8E6;strokeColor=#64748B;" vertex="1" parent="1" entity="email_outbox" entityRole="primary" sqlColumns="email_id,user_id,order_id,event_key,kind,status,attempts,last_error,created_at,sent_at">
+          <mxGeometry x="1467.5" y="1454.0" width="402.0" height="249.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-combo_groups" value="combo_groups [tham chiếu → trang C]&#10;PK       combo_group_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="combo_groups" entityRole="reference" sqlColumns="combo_group_id">
+          <mxGeometry x="707.0" y="1282.5" width="444.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-design_versions" value="design_versions [tham chiếu → trang C]&#10;PK/UQ    version_id : INT NOT NULL IDENTITY&#10;FK/UQ    design_id : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="design_versions" entityRole="reference" sqlColumns="version_id,design_id">
+          <mxGeometry x="724.0" y="2036.0" width="410.0" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-memories" value="memories [tham chiếu → trang C]&#10;PK       memory_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="memories" entityRole="reference" sqlColumns="memory_id">
+          <mxGeometry x="728.0" y="982.5" width="402.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-products" value="products [tham chiếu → trang B]&#10;PK       product_id : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="products" entityRole="reference" sqlColumns="product_id">
+          <mxGeometry x="762.0" y="1132.5" width="334.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-provinces" value="provinces [tham chiếu → trang G]&#10;PK       province_code : VARCHAR(10) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="provinces" entityRole="reference" sqlColumns="province_code">
+          <mxGeometry x="50.0" y="260.5" width="427.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-shipping_zones" value="shipping_zones [tham chiếu → trang G]&#10;PK       zone_code : VARCHAR(10) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="shipping_zones" entityRole="reference" sqlColumns="zone_code">
+          <mxGeometry x="67.0" y="410.5" width="393.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-users" value="users [tham chiếu → trang A]&#10;PK       user_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="users" entityRole="reference" sqlColumns="user_id">
+          <mxGeometry x="71.0" y="1523.5" width="385.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-vouchers" value="vouchers [tham chiếu → trang F]&#10;PK       voucher_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="vouchers" entityRole="reference" sqlColumns="voucher_id">
+          <mxGeometry x="58.5" y="560.5" width="410.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-FK_base_orders_36" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-orders" sqlConstraint="FK_base_orders_36" childTable="orders" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_orders_36: orders(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1264.56" y="756.85" />
+              <mxPoint x="1348.0" y="833.5" />
+              <mxPoint x="1348.0" y="833.5" />
+              <mxPoint x="1348.0" y="833.5" />
+              <mxPoint x="1399.75" y="888.25" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_orders_37" value="0..1 → 0..N | voucher_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-vouchers" target="table-orders" sqlConstraint="FK_base_orders_37" childTable="orders" childColumns="voucher_id" parentTable="vouchers" parentColumns="voucher_id" tooltip="FK_base_orders_37: orders(voucher_id) → vouchers(voucher_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1210.12" y="565.38" />
+              <mxPoint x="1237.0" y="576.5" />
+              <mxPoint x="1237.0" y="576.5" />
+              <mxPoint x="1237.0" y="576.5" />
+              <mxPoint x="1806.24" y="718.75" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_items_38" value="1 → 0..N | order_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-orders" target="table-order_items" sqlConstraint="FK_base_order_items_38" childTable="order_items" childColumns="order_id" parentTable="orders" parentColumns="order_id" tooltip="FK_base_order_items_38: order_items(order_id) → orders(order_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1131.29" y="862.89" />
+              <mxPoint x="1172.0" y="946.5" />
+              <mxPoint x="1172.0" y="946.5" />
+              <mxPoint x="1172.0" y="946.5" />
+              <mxPoint x="1237.0" y="1589.5" />
+              <mxPoint x="1237.0" y="1589.5" />
+              <mxPoint x="1237.0" y="1589.5" />
+              <mxPoint x="1348.0" y="1589.5" />
+              <mxPoint x="1348.0" y="1589.5" />
+              <mxPoint x="1348.0" y="1589.5" />
+              <mxPoint x="1397.38" y="1587.8" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_items_39" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-order_items" sqlConstraint="FK_base_order_items_39" childTable="order_items" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_order_items_39: order_items(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2000.29" y="1197.49" />
+              <mxPoint x="2064.0" y="1202.5" />
+              <mxPoint x="2064.0" y="1202.5" />
+              <mxPoint x="2064.0" y="1202.5" />
+              <mxPoint x="2206.2" y="1502.26" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_items_40" value="0..1 → 0..N | combo_group_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-combo_groups" target="table-order_items" sqlConstraint="FK_base_order_items_40" childTable="order_items" childColumns="combo_group_id" parentTable="combo_groups" parentColumns="combo_group_id" tooltip="FK_base_order_items_40: order_items(combo_group_id) → combo_groups(combo_group_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1962.3" y="1213.66" />
+              <mxPoint x="1989.0" y="1217.5" />
+              <mxPoint x="1989.0" y="1217.5" />
+              <mxPoint x="1989.0" y="1217.5" />
+              <mxPoint x="2064.0" y="1217.5" />
+              <mxPoint x="2064.0" y="1217.5" />
+              <mxPoint x="2064.0" y="1217.5" />
+              <mxPoint x="2167.12" y="1081.86" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_items_41" value="0..1 → 0..N | memory_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-memories" target="table-order_items" sqlConstraint="FK_base_order_items_41" childTable="order_items" childColumns="memory_id" parentTable="memories" parentColumns="memory_id" tooltip="FK_base_order_items_41: order_items(memory_id) → memories(memory_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1908.83" y="1403.78" />
+              <mxPoint x="1924.0" y="1418.5" />
+              <mxPoint x="1924.0" y="1418.5" />
+              <mxPoint x="1924.0" y="1418.5" />
+              <mxPoint x="2129.0" y="1929.5" />
+              <mxPoint x="2129.0" y="1929.5" />
+              <mxPoint x="2129.0" y="1929.5" />
+              <mxPoint x="2188.53" y="1999.25" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_items_42" value="0..1 → 0..N | design_id,version_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-design_versions" target="table-order_items" sqlConstraint="FK_base_order_items_42" childTable="order_items" childColumns="design_id,version_id" parentTable="design_versions" parentColumns="design_id,version_id" tooltip="FK_base_order_items_42: order_items(design_id,version_id) → design_versions(design_id,version_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1207.58" y="1265.04" />
+              <mxPoint x="1310.04" y="1244.2" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_items_43" value="0..1 → 0..N | reviewed_by" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-order_items" sqlConstraint="FK_base_order_items_43" childTable="order_items" childColumns="reviewed_by" parentTable="users" parentColumns="user_id" tooltip="FK_base_order_items_43: order_items(reviewed_by) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1042.87" y="1957.17" />
+              <mxPoint x="1172.0" y="1811.5" />
+              <mxPoint x="1172.0" y="1811.5" />
+              <mxPoint x="1172.0" y="1811.5" />
+              <mxPoint x="1237.0" y="1574.5" />
+              <mxPoint x="1237.0" y="1574.5" />
+              <mxPoint x="1237.0" y="1574.5" />
+              <mxPoint x="1348.0" y="1500.5" />
+              <mxPoint x="1348.0" y="1500.5" />
+              <mxPoint x="1348.0" y="1500.5" />
+              <mxPoint x="1413.0" y="1418.5" />
+              <mxPoint x="1413.0" y="1418.5" />
+              <mxPoint x="1413.0" y="1418.5" />
+              <mxPoint x="1425.03" y="1406.82" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_item_components_44" value="1 → 0..N | order_item_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-order_items" target="table-order_item_components" sqlConstraint="FK_base_order_item_components_44" childTable="order_item_components" childColumns="order_item_id" parentTable="order_items" parentColumns="order_item_id" tooltip="FK_base_order_item_components_44: order_item_components(order_item_id) → order_items(order_item_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1105.96" y="1984.19" />
+              <mxPoint x="1237.0" y="1909.5" />
+              <mxPoint x="1237.0" y="1909.5" />
+              <mxPoint x="1237.0" y="1909.5" />
+              <mxPoint x="1796.32" y="1847.72" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_item_components_45" value="1 → 0..N | design_id,version_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-design_versions" target="table-order_item_components" sqlConstraint="FK_base_order_item_components_45" childTable="order_item_components" childColumns="design_id,version_id" parentTable="design_versions" parentColumns="design_id,version_id" tooltip="FK_base_order_item_components_45: order_item_components(design_id,version_id) → design_versions(design_id,version_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1398.59" y="2115.71" />
+              <mxPoint x="1857.64" y="2146.28" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_item_components_46" value="0..1 → 0..N | reviewed_by" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-order_item_components" sqlConstraint="FK_base_order_item_components_46" childTable="order_item_components" childColumns="reviewed_by" parentTable="users" parentColumns="user_id" tooltip="FK_base_order_item_components_46: order_item_components(reviewed_by) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1265.96" y="2150.58" />
+              <mxPoint x="1413.0" y="2179.5" />
+              <mxPoint x="1413.0" y="2179.5" />
+              <mxPoint x="1413.0" y="2179.5" />
+              <mxPoint x="1924.0" y="2179.5" />
+              <mxPoint x="1924.0" y="2179.5" />
+              <mxPoint x="1924.0" y="2179.5" />
+              <mxPoint x="2024.64" y="2179.26" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_status_history_50" value="1 → 0..N | order_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-orders" target="table-order_status_history" sqlConstraint="FK_base_order_status_history_50" childTable="order_status_history" childColumns="order_id" parentTable="orders" parentColumns="order_id" tooltip="FK_base_order_status_history_50: order_status_history(order_id) → orders(order_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1207.58" y="1077.96" />
+              <mxPoint x="1310.04" y="1098.8" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_status_history_51" value="0..1 → 0..N | order_item_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-order_items" target="table-order_status_history" sqlConstraint="FK_base_order_status_history_51" childTable="order_status_history" childColumns="order_item_id" parentTable="order_items" parentColumns="order_item_id" tooltip="FK_base_order_status_history_51: order_status_history(order_item_id) → order_items(order_item_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1186.78" y="1171.5" />
+              <mxPoint x="1300.6" y="1171.5" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_status_history_52" value="0..1 → 0..N | actor_user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-order_status_history" sqlConstraint="FK_base_order_status_history_52" childTable="order_status_history" childColumns="actor_user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_order_status_history_52: order_status_history(actor_user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="509.82" y="354.96" />
+              <mxPoint x="595.91" y="374.42" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_item_version_history_53" value="1 → 0..N | order_item_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-order_items" target="table-order_item_version_history" sqlConstraint="FK_base_order_item_version_history_53" childTable="order_item_version_history" childColumns="order_item_id" parentTable="order_items" parentColumns="order_item_id" tooltip="FK_base_order_item_version_history_53: order_item_version_history(order_item_id) → order_items(order_item_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="527.96" y="449.5" />
+              <mxPoint x="604.57" y="449.5" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_item_version_history_54" value="1 → 0..N | old_version_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-design_versions" target="table-order_item_version_history" sqlConstraint="FK_base_order_item_version_history_54" childTable="order_item_version_history" childColumns="old_version_id" parentTable="design_versions" parentColumns="version_id" tooltip="FK_base_order_item_version_history_54: order_item_version_history(old_version_id) → design_versions(version_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="373.65" y="1369.84" />
+              <mxPoint x="686.0" y="818.5" />
+              <mxPoint x="686.0" y="818.5" />
+              <mxPoint x="686.0" y="818.5" />
+              <mxPoint x="697.76" y="800.57" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_item_version_history_55" value="1 → 0..N | new_version_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-design_versions" target="table-order_item_version_history" sqlConstraint="FK_base_order_item_version_history_55" childTable="order_item_version_history" childColumns="new_version_id" parentTable="design_versions" parentColumns="version_id" tooltip="FK_base_order_item_version_history_55: order_item_version_history(new_version_id) → design_versions(version_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="473.97" y="1504.38" />
+              <mxPoint x="542.0" y="1485.5" />
+              <mxPoint x="542.0" y="1485.5" />
+              <mxPoint x="542.0" y="1485.5" />
+              <mxPoint x="1172.0" y="1408.5" />
+              <mxPoint x="1172.0" y="1408.5" />
+              <mxPoint x="1172.0" y="1408.5" />
+              <mxPoint x="1285.34" y="1354.29" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_order_item_version_history_56" value="1 → 0..N | actor_user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-order_item_version_history" sqlConstraint="FK_base_order_item_version_history_56" childTable="order_item_version_history" childColumns="actor_user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_order_item_version_history_56: order_item_version_history(actor_user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540.53" y="1612.05" />
+              <mxPoint x="621.0" y="1626.5" />
+              <mxPoint x="621.0" y="1626.5" />
+              <mxPoint x="621.0" y="1626.5" />
+              <mxPoint x="686.0" y="1670.5" />
+              <mxPoint x="686.0" y="1670.5" />
+              <mxPoint x="686.0" y="1670.5" />
+              <mxPoint x="1413.0" y="1907.5" />
+              <mxPoint x="1413.0" y="1907.5" />
+              <mxPoint x="1413.0" y="1907.5" />
+              <mxPoint x="1924.0" y="1907.5" />
+              <mxPoint x="1924.0" y="1907.5" />
+              <mxPoint x="1924.0" y="1907.5" />
+              <mxPoint x="2019.48" y="1880.06" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_email_outbox_64" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-email_outbox" sqlConstraint="FK_base_email_outbox_64" childTable="email_outbox" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_email_outbox_64: email_outbox(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="378.24" y="1407.44" />
+              <mxPoint x="621.0" y="1076.5" />
+              <mxPoint x="621.0" y="1076.5" />
+              <mxPoint x="621.0" y="1076.5" />
+              <mxPoint x="686.0" y="946.5" />
+              <mxPoint x="686.0" y="946.5" />
+              <mxPoint x="686.0" y="946.5" />
+              <mxPoint x="1679.34" y="890.1" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_email_outbox_65" value="0..1 → 0..N | order_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-orders" target="table-email_outbox" sqlConstraint="FK_base_email_outbox_65" childTable="email_outbox" childColumns="order_id" parentTable="orders" parentColumns="order_id" tooltip="FK_base_email_outbox_65: email_outbox(order_id) → orders(order_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="385.23" y="1736.37" />
+              <mxPoint x="686.0" y="2169.5" />
+              <mxPoint x="686.0" y="2169.5" />
+              <mxPoint x="686.0" y="2169.5" />
+              <mxPoint x="1237.0" y="2195.5" />
+              <mxPoint x="1237.0" y="2195.5" />
+              <mxPoint x="1237.0" y="2195.5" />
+              <mxPoint x="1413.0" y="2197.5" />
+              <mxPoint x="1413.0" y="2197.5" />
+              <mxPoint x="1413.0" y="2197.5" />
+              <mxPoint x="1924.0" y="2197.5" />
+              <mxPoint x="1924.0" y="2197.5" />
+              <mxPoint x="1924.0" y="2197.5" />
+              <mxPoint x="2064.0" y="2196.5" />
+              <mxPoint x="2064.0" y="2196.5" />
+              <mxPoint x="2064.0" y="2196.5" />
+              <mxPoint x="2090.54" y="2194.78" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_orders_73" value="1 → 0..N | province_code" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-provinces" target="table-orders" sqlConstraint="FK_base_orders_73" childTable="orders" childColumns="province_code" parentTable="provinces" parentColumns="province_code" tooltip="FK_base_orders_73: orders(province_code) → provinces(province_code)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="455.11" y="1627.75" />
+              <mxPoint x="542.0" y="1657.5" />
+              <mxPoint x="542.0" y="1657.5" />
+              <mxPoint x="542.0" y="1657.5" />
+              <mxPoint x="621.0" y="1657.5" />
+              <mxPoint x="621.0" y="1657.5" />
+              <mxPoint x="621.0" y="1657.5" />
+              <mxPoint x="1348.0" y="1607.5" />
+              <mxPoint x="1348.0" y="1607.5" />
+              <mxPoint x="1348.0" y="1607.5" />
+              <mxPoint x="1397.38" y="1603.02" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_orders_74" value="1 → 0..N | shipping_zone" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-shipping_zones" target="table-orders" sqlConstraint="FK_base_orders_74" childTable="orders" childColumns="shipping_zone" parentTable="shipping_zones" parentColumns="zone_code" tooltip="FK_base_orders_74: orders(shipping_zone) → shipping_zones(zone_code)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="509.82" y="544.04" />
+              <mxPoint x="595.91" y="524.58" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="group-F" name="F - Voucher">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1113" pageHeight="948" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title-F" value="F. Voucher — 3 bảng chính, 5 FK" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=26;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1033.0" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="source-F" value="SQL e11b978 · PK/FK/UQ ghi theo cột; UQ ghép/chỉ mục có lọc xem erd-doi-chieu.md · Chưa xác nhận chạy CSDL thật." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1033.0" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="table-vouchers" value="vouchers&#10;PK       voucher_id : INT NOT NULL IDENTITY&#10;UQ       code : VARCHAR(64) NOT NULL&#10;         type : VARCHAR(16) NOT NULL&#10;         value : DECIMAL(19,2) NOT NULL&#10;         min_order : DECIMAL(19,0) NOT NULL&#10;         max_discount : DECIMAL(19,0) NULL&#10;         start_at : DATETIME2 NOT NULL&#10;         end_at : DATETIME2 NOT NULL&#10;         scope : VARCHAR(16) NOT NULL&#10;         usage_limit : INT NULL&#10;         per_user_limit : INT NULL&#10;         status : VARCHAR(16) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E4F4F2;strokeColor=#64748B;" vertex="1" parent="1" entity="vouchers" entityRole="primary" sqlColumns="voucher_id,code,type,value,min_order,max_discount,start_at,end_at,scope,usage_limit,per_user_limit,status">
+          <mxGeometry x="50.0" y="285.5" width="410.0" height="287.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-voucher_products" value="voucher_products&#10;PK/FK    voucher_id : INT NOT NULL&#10;PK/FK    product_id : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E4F4F2;strokeColor=#64748B;" vertex="1" parent="1" entity="voucher_products" entityRole="primary" sqlColumns="voucher_id,product_id">
+          <mxGeometry x="679.5" y="221.5" width="334.0" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-voucher_redemptions" value="voucher_redemptions&#10;FK       voucher_id : INT NOT NULL&#10;PK/FK    order_id : INT NOT NULL&#10;FK       user_id : INT NOT NULL&#10;         state : VARCHAR(16) NOT NULL&#10;         reserved_at : DATETIME2 NOT NULL&#10;         consumed_at : DATETIME2 NULL&#10;         released_at : DATETIME2 NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#E4F4F2;strokeColor=#64748B;" vertex="1" parent="1" entity="voucher_redemptions" entityRole="primary" sqlColumns="voucher_id,order_id,user_id,state,reserved_at,consumed_at,released_at">
+          <mxGeometry x="650.0" y="588.0" width="393.0" height="192.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-orders" value="orders [tham chiếu → trang E]&#10;PK       order_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="orders" entityRole="reference" sqlColumns="order_id">
+          <mxGeometry x="58.5" y="645.0" width="393.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-products" value="products [tham chiếu → trang B]&#10;PK       product_id : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="products" entityRole="reference" sqlColumns="product_id">
+          <mxGeometry x="88.0" y="135.0" width="334.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-users" value="users [tham chiếu → trang A]&#10;PK       user_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="users" entityRole="reference" sqlColumns="user_id">
+          <mxGeometry x="62.5" y="795.0" width="385.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-FK_base_voucher_products_34" value="1 → 0..N | voucher_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-vouchers" target="table-voucher_products" sqlConstraint="FK_base_voucher_products_34" childTable="voucher_products" childColumns="voucher_id" parentTable="vouchers" parentColumns="voucher_id" tooltip="FK_base_voucher_products_34: voucher_products(voucher_id) → vouchers(voucher_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="528.14" y="355.6" />
+              <mxPoint x="603.31" y="335.32" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_voucher_products_35" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-voucher_products" sqlConstraint="FK_base_voucher_products_35" childTable="voucher_products" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_voucher_products_35: voucher_products(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="518.37" y="542.49" />
+              <mxPoint x="581.87" y="569.96" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_voucher_redemptions_47" value="1 → 0..N | voucher_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-vouchers" target="table-voucher_redemptions" sqlConstraint="FK_base_voucher_redemptions_47" childTable="voucher_redemptions" childColumns="voucher_id" parentTable="vouchers" parentColumns="voucher_id" tooltip="FK_base_voucher_redemptions_47: voucher_redemptions(voucher_id) → vouchers(voucher_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="512.19" y="684.0" />
+              <mxPoint x="578.73" y="684.0" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_voucher_redemptions_48" value="1 → 0..1 | order_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToOne;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-orders" target="table-voucher_redemptions" sqlConstraint="FK_base_voucher_redemptions_48" childTable="voucher_redemptions" childColumns="order_id" parentTable="orders" parentColumns="order_id" tooltip="FK_base_voucher_redemptions_48: voucher_redemptions(order_id) → orders(order_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="499.32" y="213.62" />
+              <mxPoint x="591.08" y="228.57" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_voucher_redemptions_49" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-voucher_redemptions" sqlConstraint="FK_base_voucher_redemptions_49" childTable="voucher_redemptions" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_voucher_redemptions_49: voucher_redemptions(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="479.62" y="777.1" />
+              <mxPoint x="563.95" y="755.64" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="group-G" name="G - Thanh toán, vận chuyển và đánh giá">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1938" pageHeight="2947" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title-G" value="G. Thanh toán, vận chuyển và đánh giá — 11 bảng chính, 22 FK" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=26;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1858.0" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="source-G" value="SQL e11b978 · PK/FK/UQ ghi theo cột; UQ ghép/chỉ mục có lọc xem erd-doi-chieu.md · Chưa xác nhận chạy CSDL thật." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=17;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1858.0" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="table-payment_attempts" value="payment_attempts&#10;PK       attempt_id : INT NOT NULL IDENTITY&#10;FK/UQ    order_id : INT NOT NULL&#10;UQ       attempt_no : INT NOT NULL&#10;         provider : VARCHAR(10) NOT NULL&#10;         environment : VARCHAR(20) NOT NULL&#10;UQ       txn_ref : VARCHAR(100) NOT NULL&#10;         amount : DECIMAL(19,0) NOT NULL&#10;         currency : CHAR(3) NOT NULL&#10;         status : VARCHAR(20) NOT NULL&#10;         created_at : DATETIME2(3) NOT NULL&#10;         expires_at : DATETIME2(3) NOT NULL&#10;         responded_at : DATETIME2(3) NULL&#10;         gateway_txn_no : VARCHAR(50) NULL&#10;         bank_code : VARCHAR(20) NULL&#10;         response_code : VARCHAR(10) NULL&#10;         transaction_status : VARCHAR(10) NULL&#10;         response_message : NVARCHAR(255) NULL&#10;         signature_valid : BIT NULL&#10;         amount_matched : BIT NULL&#10;         reconciliation_status : VARCHAR(20) NOT NULL&#10;         reconciliation_note : NVARCHAR(500) NULL&#10;FK       reconciled_by : INT NULL&#10;         reconciled_at : DATETIME2(3) NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="payment_attempts" entityRole="primary" sqlColumns="attempt_id,order_id,attempt_no,provider,environment,txn_ref,amount,currency,status,created_at,expires_at,responded_at,gateway_txn_no,bank_code,response_code,transaction_status,response_message,signature_valid,amount_matched,reconciliation_status,reconciliation_note,reconciled_by,reconciled_at">
+          <mxGeometry x="691.0" y="817.0" width="494.0" height="496.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-payment_events" value="payment_events&#10;PK       event_id : INT NOT NULL IDENTITY&#10;FK       attempt_id : INT NULL&#10;         source : VARCHAR(20) NOT NULL&#10;         received_at : DATETIME2(3) NOT NULL&#10;         raw_params : NVARCHAR(MAX) NOT NULL&#10;         signature_valid : BIT NOT NULL&#10;         processing_result : VARCHAR(20) NOT NULL&#10;         note : NVARCHAR(500) NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="payment_events" entityRole="primary" sqlColumns="event_id,attempt_id,source,received_at,raw_params,signature_valid,processing_result,note">
+          <mxGeometry x="1394.5" y="959.5" width="461.0" height="211.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-cod_collections" value="cod_collections&#10;PK       cod_id : INT NOT NULL IDENTITY&#10;FK/UQ    order_id : INT NOT NULL&#10;         collection_status : VARCHAR(20) NOT NULL&#10;         collected_amount : DECIMAL(19,0) NULL&#10;         collected_at : DATETIME2(3) NULL&#10;FK       confirmed_by : INT NULL&#10;         confirmed_at : DATETIME2(3) NULL&#10;         evidence_ref : NVARCHAR(255) NULL&#10;         note : NVARCHAR(500) NULL&#10;         created_at : DATETIME2(3) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="cod_collections" entityRole="primary" sqlColumns="cod_id,order_id,collection_status,collected_amount,collected_at,confirmed_by,confirmed_at,evidence_ref,note,created_at">
+          <mxGeometry x="707.5" y="183.5" width="461.0" height="249.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-refunds" value="refunds&#10;PK       refund_id : INT NOT NULL IDENTITY&#10;FK       order_id : INT NOT NULL&#10;FK       attempt_id : INT NULL&#10;         amount : DECIMAL(19,0) NOT NULL&#10;         status : VARCHAR(24) NOT NULL&#10;         reason : NVARCHAR(1000) NOT NULL&#10;FK       requested_by : INT NOT NULL&#10;         requested_at : DATETIME2 NOT NULL&#10;FK       confirmed_by : INT NULL&#10;         confirmed_at : DATETIME2 NULL&#10;         evidence_ref : NVARCHAR(512) NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="refunds" entityRole="primary" sqlColumns="refund_id,order_id,attempt_id,amount,status,reason,requested_by,requested_at,confirmed_by,confirmed_at,evidence_ref">
+          <mxGeometry x="1424.0" y="461.0" width="402.0" height="268.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-shipping_zones" value="shipping_zones&#10;PK       zone_code : VARCHAR(10) NOT NULL&#10;         zone_name : NVARCHAR(100) NOT NULL&#10;         description : NVARCHAR(255) NULL&#10;         created_at : DATETIME2(3) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="shipping_zones" entityRole="primary" sqlColumns="zone_code,zone_name,description,created_at">
+          <mxGeometry x="62.5" y="2403.5" width="410.0" height="135.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-provinces" value="provinces&#10;PK       province_code : VARCHAR(10) NOT NULL&#10;UQ       name : NVARCHAR(100) NOT NULL&#10;FK       zone_code : VARCHAR(10) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="provinces" entityRole="primary" sqlColumns="province_code,name,zone_code">
+          <mxGeometry x="724.5" y="2397.0" width="427.0" height="116.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-shipping_rates" value="shipping_rates&#10;PK       rate_id : INT NOT NULL IDENTITY&#10;FK/UQ    zone_code : VARCHAR(10) NOT NULL&#10;UQ       rate_version : VARCHAR(20) NOT NULL&#10;         fee : DECIMAL(19,0) NOT NULL&#10;         surcharge : DECIMAL(19,0) NULL&#10;         free_threshold : DECIMAL(19,0) NULL&#10;         approval_status : VARCHAR(20) NOT NULL&#10;         effective_from : DATETIME2(3) NOT NULL&#10;         effective_to : DATETIME2(3) NULL&#10;FK       approved_by : INT NULL&#10;         approved_at : DATETIME2(3) NULL&#10;FK       updated_by : INT NULL&#10;         updated_at : DATETIME2(3) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="shipping_rates" entityRole="primary" sqlColumns="rate_id,zone_code,rate_version,fee,surcharge,free_threshold,approval_status,effective_from,effective_to,approved_by,approved_at,updated_by,updated_at">
+          <mxGeometry x="716.0" y="1707.0" width="444.0" height="306.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-shipments" value="shipments&#10;PK       shipment_id : INT NOT NULL IDENTITY&#10;FK/UQ    order_id : INT NOT NULL&#10;         status : VARCHAR(30) NOT NULL&#10;         carrier : NVARCHAR(50) NULL&#10;         tracking_code : VARCHAR(50) NULL&#10;         shipped_at : DATETIME2(3) NULL&#10;         delivered_at : DATETIME2(3) NULL&#10;         attempt_count : INT NOT NULL&#10;FK       updated_by : INT NULL&#10;         updated_at : DATETIME2(3) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="shipments" entityRole="primary" sqlColumns="shipment_id,order_id,status,carrier,tracking_code,shipped_at,delivered_at,attempt_count,updated_by,updated_at">
+          <mxGeometry x="728.5" y="1385.5" width="419.0" height="249.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-delivery_attempts" value="delivery_attempts&#10;PK       delivery_attempt_id : INT NOT NULL IDENTITY&#10;FK/UQ    shipment_id : INT NOT NULL&#10;UQ       attempt_no : INT NOT NULL&#10;         attempted_at : DATETIME2(3) NOT NULL&#10;         failure_reason : NVARCHAR(255) NOT NULL&#10;         next_action : NVARCHAR(255) NOT NULL&#10;FK       recorded_by : INT NOT NULL&#10;         created_at : DATETIME2(3) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="delivery_attempts" entityRole="primary" sqlColumns="delivery_attempt_id,shipment_id,attempt_no,attempted_at,failure_reason,next_action,recorded_by,created_at">
+          <mxGeometry x="1382.0" y="1665.5" width="486.0" height="211.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-shipment_status_history" value="shipment_status_history&#10;PK       history_id : INT NOT NULL IDENTITY&#10;FK       shipment_id : INT NOT NULL&#10;         from_status : VARCHAR(30) NULL&#10;         to_status : VARCHAR(30) NOT NULL&#10;FK       actor_user_id : INT NULL&#10;         reason : NVARCHAR(255) NULL&#10;         created_at : DATETIME2(3) NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="shipment_status_history" entityRole="primary" sqlColumns="history_id,shipment_id,from_status,to_status,actor_user_id,reason,created_at">
+          <mxGeometry x="1420.0" y="2087.0" width="410.0" height="192.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-reviews" value="reviews&#10;PK       review_id : INT NOT NULL IDENTITY&#10;FK/UQ    user_id : INT NOT NULL&#10;FK       product_id : INT NOT NULL&#10;FK/UQ    order_item_id : INT NOT NULL&#10;         rating : TINYINT NOT NULL&#10;         comment : NVARCHAR(MAX) NOT NULL&#10;         status : VARCHAR(20) NOT NULL&#10;         created_at : DATETIME2 NOT NULL&#10;         updated_at : DATETIME2 NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#EDEFF2;strokeColor=#64748B;" vertex="1" parent="1" entity="reviews" entityRole="primary" sqlColumns="review_id,user_id,product_id,order_item_id,rating,comment,status,created_at,updated_at">
+          <mxGeometry x="737.0" y="2585.0" width="402.0" height="230.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-order_items" value="order_items [tham chiếu → trang E]&#10;PK       order_item_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="order_items" entityRole="reference" sqlColumns="order_item_id">
+          <mxGeometry x="50.0" y="2644.0" width="435.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-orders" value="orders [tham chiếu → trang E]&#10;PK       order_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="orders" entityRole="reference" sqlColumns="order_id">
+          <mxGeometry x="71.0" y="671.0" width="393.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-products" value="products [tham chiếu → trang B]&#10;PK       product_id : INT NOT NULL" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="products" entityRole="reference" sqlColumns="product_id">
+          <mxGeometry x="100.5" y="2794.0" width="334.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="table-users" value="users [tham chiếu → trang A]&#10;PK       user_id : INT NOT NULL IDENTITY" style="rounded=0;html=0;whiteSpace=nowrap;overflow=visible;align=left;verticalAlign=middle;spacing=12;fontFamily=Courier New;fontSize=14;fillColor=#F3F4F6;strokeColor=#64748B;" vertex="1" parent="1" entity="users" entityRole="reference" sqlColumns="user_id">
+          <mxGeometry x="75.0" y="1397.0" width="385.0" height="78.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fk-FK_provinces_zone" value="1 → 0..N | zone_code" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-shipping_zones" target="table-provinces" sqlConstraint="FK_provinces_zone" childTable="provinces" childColumns="zone_code" parentTable="shipping_zones" parentColumns="zone_code" tooltip="FK_provinces_zone: provinces(zone_code) → shipping_zones(zone_code)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1250.05" y="1065.0" />
+              <mxPoint x="1319.75" y="1065.0" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_refunds_57" value="1 → 0..N | order_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-orders" target="table-refunds" sqlConstraint="FK_base_refunds_57" childTable="refunds" childColumns="order_id" parentTable="orders" parentColumns="order_id" tooltip="FK_base_refunds_57: refunds(order_id) → orders(order_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1262.34" y="843.15" />
+              <mxPoint x="1346.4" y="785.47" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_refunds_58" value="0..1 → 0..N | attempt_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-payment_attempts" target="table-refunds" sqlConstraint="FK_base_refunds_58" childTable="refunds" childColumns="attempt_id" parentTable="payment_attempts" parentColumns="attempt_id" tooltip="FK_base_refunds_58: refunds(attempt_id) → payment_attempts(attempt_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="548.96" y="2464.29" />
+              <mxPoint x="635.9" y="2462.21" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_refunds_59" value="1 → 0..N | requested_by" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-refunds" sqlConstraint="FK_base_refunds_59" childTable="refunds" childColumns="requested_by" parentTable="users" parentColumns="user_id" tooltip="FK_base_refunds_59: refunds(requested_by) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="516.55" y="2491.27" />
+              <mxPoint x="550.0" y="2494.0" />
+              <mxPoint x="550.0" y="2494.0" />
+              <mxPoint x="550.0" y="2494.0" />
+              <mxPoint x="626.0" y="2494.0" />
+              <mxPoint x="626.0" y="2494.0" />
+              <mxPoint x="626.0" y="2494.0" />
+              <mxPoint x="691.0" y="2067.0" />
+              <mxPoint x="691.0" y="2067.0" />
+              <mxPoint x="691.0" y="2067.0" />
+              <mxPoint x="714.52" y="2047.21" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_refunds_60" value="0..1 → 0..N | confirmed_by" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-refunds" sqlConstraint="FK_base_refunds_60" childTable="refunds" childColumns="confirmed_by" parentTable="users" parentColumns="user_id" tooltip="FK_base_refunds_60: refunds(confirmed_by) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1218.63" y="1616.55" />
+              <mxPoint x="1298.55" y="1647.0" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_reviews_61" value="1 → 0..N | user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-reviews" sqlConstraint="FK_base_reviews_61" childTable="reviews" childColumns="user_id" parentTable="users" parentColumns="user_id" tooltip="FK_base_reviews_61: reviews(user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1161.72" y="1655.76" />
+              <mxPoint x="1185.0" y="1671.0" />
+              <mxPoint x="1185.0" y="1671.0" />
+              <mxPoint x="1185.0" y="1671.0" />
+              <mxPoint x="1382.0" y="1912.0" />
+              <mxPoint x="1382.0" y="1912.0" />
+              <mxPoint x="1382.0" y="1912.0" />
+              <mxPoint x="1462.8" y="2002.48" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_reviews_62" value="1 → 0..N | product_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-products" target="table-reviews" sqlConstraint="FK_base_reviews_62" childTable="reviews" childColumns="product_id" parentTable="products" parentColumns="product_id" tooltip="FK_base_reviews_62: reviews(product_id) → products(product_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="562.55" y="2690.48" />
+              <mxPoint x="649.68" y="2692.69" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_base_reviews_63" value="1 → 0..N | order_item_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-order_items" target="table-reviews" sqlConstraint="FK_base_reviews_63" childTable="reviews" childColumns="order_item_id" parentTable="order_items" parentColumns="order_item_id" tooltip="FK_base_reviews_63: reviews(order_item_id) → order_items(order_item_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="423.6" y="792.37" />
+              <mxPoint x="560.01" y="864.8" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_shipping_rates_zone" value="1 → 0..N | zone_code" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-shipping_zones" target="table-shipping_rates" sqlConstraint="FK_shipping_rates_zone" childTable="shipping_rates" childColumns="zone_code" parentTable="shipping_zones" parentColumns="zone_code" tooltip="FK_shipping_rates_zone: shipping_rates(zone_code) → shipping_zones(zone_code)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="392.07" y="601.14" />
+              <mxPoint x="550.0" y="462.0" />
+              <mxPoint x="550.0" y="462.0" />
+              <mxPoint x="550.0" y="462.0" />
+              <mxPoint x="618.4" y="434.78" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_shipping_rates_approved_by" value="0..1 → 0..N | approved_by" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-shipping_rates" sqlConstraint="FK_shipping_rates_approved_by" childTable="shipping_rates" childColumns="approved_by" parentTable="users" parentColumns="user_id" tooltip="FK_shipping_rates_approved_by: shipping_rates(approved_by) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="393.69" y="543.18" />
+              <mxPoint x="691.0" y="147.0" />
+              <mxPoint x="691.0" y="147.0" />
+              <mxPoint x="691.0" y="147.0" />
+              <mxPoint x="1185.0" y="147.0" />
+              <mxPoint x="1185.0" y="147.0" />
+              <mxPoint x="1185.0" y="147.0" />
+              <mxPoint x="1356.7" y="322.22" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_shipping_rates_updated_by" value="0..1 → 0..N | updated_by" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-shipping_rates" sqlConstraint="FK_shipping_rates_updated_by" childTable="shipping_rates" childColumns="updated_by" parentTable="users" parentColumns="user_id" tooltip="FK_shipping_rates_updated_by: shipping_rates(updated_by) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="383.71" y="862.76" />
+              <mxPoint x="626.0" y="1184.0" />
+              <mxPoint x="626.0" y="1184.0" />
+              <mxPoint x="626.0" y="1184.0" />
+              <mxPoint x="691.0" y="1349.0" />
+              <mxPoint x="691.0" y="1349.0" />
+              <mxPoint x="691.0" y="1349.0" />
+              <mxPoint x="710.28" y="1361.62" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_cod_collections_order" value="1 → 0..1 | order_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToOne;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-orders" target="table-cod_collections" sqlConstraint="FK_cod_collections_order" childTable="cod_collections" childColumns="order_id" parentTable="orders" parentColumns="order_id" tooltip="FK_cod_collections_order: cod_collections(order_id) → orders(order_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="523.03" y="2782.36" />
+              <mxPoint x="632.67" y="2760.55" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_cod_collections_confirmed_by" value="0..1 → 0..N | confirmed_by" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-cod_collections" sqlConstraint="FK_cod_collections_confirmed_by" childTable="cod_collections" childColumns="confirmed_by" parentTable="users" parentColumns="user_id" tooltip="FK_cod_collections_confirmed_by: cod_collections(confirmed_by) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="432.7" y="1515.33" />
+              <mxPoint x="550.0" y="1572.0" />
+              <mxPoint x="550.0" y="1572.0" />
+              <mxPoint x="550.0" y="1572.0" />
+              <mxPoint x="626.0" y="1572.0" />
+              <mxPoint x="626.0" y="1572.0" />
+              <mxPoint x="626.0" y="1572.0" />
+              <mxPoint x="691.0" y="1349.0" />
+              <mxPoint x="691.0" y="1349.0" />
+              <mxPoint x="691.0" y="1349.0" />
+              <mxPoint x="700.34" y="1338.22" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_payment_attempts_order" value="1 → 0..N | order_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-orders" target="table-payment_attempts" sqlConstraint="FK_payment_attempts_order" childTable="payment_attempts" childColumns="order_id" parentTable="orders" parentColumns="order_id" tooltip="FK_payment_attempts_order: payment_attempts(order_id) → orders(order_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="510.0" y="1476.32" />
+              <mxPoint x="550.0" y="1483.0" />
+              <mxPoint x="550.0" y="1483.0" />
+              <mxPoint x="550.0" y="1483.0" />
+              <mxPoint x="626.0" y="1483.0" />
+              <mxPoint x="626.0" y="1483.0" />
+              <mxPoint x="626.0" y="1483.0" />
+              <mxPoint x="691.0" y="487.0" />
+              <mxPoint x="691.0" y="487.0" />
+              <mxPoint x="691.0" y="487.0" />
+              <mxPoint x="719.76" y="466.08" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_payment_attempts_reconciled_by" value="0..1 → 0..N | reconciled_by" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-payment_attempts" sqlConstraint="FK_payment_attempts_reconciled_by" childTable="payment_attempts" childColumns="reconciled_by" parentTable="users" parentColumns="user_id" tooltip="FK_payment_attempts_reconciled_by: payment_attempts(reconciled_by) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="338.07" y="1233.84" />
+              <mxPoint x="550.0" y="618.0" />
+              <mxPoint x="550.0" y="618.0" />
+              <mxPoint x="550.0" y="618.0" />
+              <mxPoint x="1101.12" y="606.2" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_payment_events_attempt" value="0..1 → 0..N | attempt_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-payment_attempts" target="table-payment_events" sqlConstraint="FK_payment_events_attempt" childTable="payment_events" childColumns="attempt_id" parentTable="payment_attempts" parentColumns="attempt_id" tooltip="FK_payment_events_attempt: payment_events(attempt_id) → payment_attempts(attempt_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="349.6" y="1263.44" />
+              <mxPoint x="550.0" y="837.0" />
+              <mxPoint x="550.0" y="837.0" />
+              <mxPoint x="550.0" y="837.0" />
+              <mxPoint x="691.0" y="781.0" />
+              <mxPoint x="691.0" y="781.0" />
+              <mxPoint x="691.0" y="781.0" />
+              <mxPoint x="1138.57" y="691.77" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_shipments_order" value="1 → 0..1 | order_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToOne;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-orders" target="table-shipments" sqlConstraint="FK_shipments_order" childTable="shipments" childColumns="order_id" parentTable="orders" parentColumns="order_id" tooltip="FK_shipments_order: shipments(order_id) → orders(order_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="510.0" y="1387.1" />
+              <mxPoint x="550.0" y="1379.0" />
+              <mxPoint x="550.0" y="1379.0" />
+              <mxPoint x="550.0" y="1379.0" />
+              <mxPoint x="626.0" y="1379.0" />
+              <mxPoint x="626.0" y="1379.0" />
+              <mxPoint x="626.0" y="1379.0" />
+              <mxPoint x="691.0" y="1670.0" />
+              <mxPoint x="691.0" y="1670.0" />
+              <mxPoint x="691.0" y="1670.0" />
+              <mxPoint x="706.95" y="1682.32" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_shipments_updated_by" value="0..1 → 0..N | updated_by" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-shipments" sqlConstraint="FK_shipments_updated_by" childTable="shipments" childColumns="updated_by" parentTable="users" parentColumns="user_id" tooltip="FK_shipments_updated_by: shipments(updated_by) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="544.97" y="1460.75" />
+              <mxPoint x="626.0" y="1468.0" />
+              <mxPoint x="626.0" y="1468.0" />
+              <mxPoint x="626.0" y="1468.0" />
+              <mxPoint x="691.0" y="1670.0" />
+              <mxPoint x="691.0" y="1670.0" />
+              <mxPoint x="691.0" y="1670.0" />
+              <mxPoint x="706.95" y="1682.32" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_delivery_attempts_shipment" value="1 → 0..N | shipment_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-shipments" target="table-delivery_attempts" sqlConstraint="FK_delivery_attempts_shipment" childTable="delivery_attempts" childColumns="shipment_id" parentTable="shipments" parentColumns="shipment_id" tooltip="FK_delivery_attempts_shipment: delivery_attempts(shipment_id) → shipments(shipment_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="398.19" y="1539.66" />
+              <mxPoint x="550.0" y="1661.0" />
+              <mxPoint x="550.0" y="1661.0" />
+              <mxPoint x="550.0" y="1661.0" />
+              <mxPoint x="626.0" y="1661.0" />
+              <mxPoint x="626.0" y="1661.0" />
+              <mxPoint x="626.0" y="1661.0" />
+              <mxPoint x="666.94" y="1641.12" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_delivery_attempts_recorded_by" value="1 → 0..N | recorded_by" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-delivery_attempts" sqlConstraint="FK_delivery_attempts_recorded_by" childTable="delivery_attempts" childColumns="recorded_by" parentTable="users" parentColumns="user_id" tooltip="FK_delivery_attempts_recorded_by: delivery_attempts(recorded_by) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="387.42" y="1611.92" />
+              <mxPoint x="691.0" y="2061.0" />
+              <mxPoint x="691.0" y="2061.0" />
+              <mxPoint x="691.0" y="2061.0" />
+              <mxPoint x="1185.0" y="2061.0" />
+              <mxPoint x="1185.0" y="2061.0" />
+              <mxPoint x="1185.0" y="2061.0" />
+              <mxPoint x="1331.92" y="1963.95" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_shipment_history_shipment" value="1 → 0..N | shipment_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-shipments" target="table-shipment_status_history" sqlConstraint="FK_shipment_history_shipment" childTable="shipment_status_history" childColumns="shipment_id" parentTable="shipments" parentColumns="shipment_id" tooltip="FK_shipment_history_shipment: shipment_status_history(shipment_id) → shipments(shipment_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="353.75" y="1600.14" />
+              <mxPoint x="550.0" y="1978.0" />
+              <mxPoint x="550.0" y="1978.0" />
+              <mxPoint x="550.0" y="1978.0" />
+              <mxPoint x="691.0" y="2091.0" />
+              <mxPoint x="691.0" y="2091.0" />
+              <mxPoint x="691.0" y="2091.0" />
+              <mxPoint x="1134.22" y="2134.7" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk-FK_shipment_history_actor" value="0..1 → 0..N | actor_user_id" style="edgeStyle=none;html=0;rounded=0;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;fontSize=12;fontFamily=Helvetica;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="table-users" target="table-shipment_status_history" sqlConstraint="FK_shipment_history_actor" childTable="shipment_status_history" childColumns="actor_user_id" parentTable="users" parentColumns="user_id" tooltip="FK_shipment_history_actor: shipment_status_history(actor_user_id) → users(user_id)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="469.67" y="1373.83" />
+              <mxPoint x="550.0" y="1349.0" />
+              <mxPoint x="550.0" y="1349.0" />
+              <mxPoint x="550.0" y="1349.0" />
+              <mxPoint x="626.0" y="1349.0" />
+              <mxPoint x="626.0" y="1349.0" />
+              <mxPoint x="626.0" y="1349.0" />
+              <mxPoint x="691.0" y="2549.0" />
+              <mxPoint x="691.0" y="2549.0" />
+              <mxPoint x="691.0" y="2549.0" />
+              <mxPoint x="711.53" y="2561.6" />
+            </Array>
+            <mxPoint x="0" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="legacy-yen" name="08 - Bản nháp gốc của Yến">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2600" pageHeight="1900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="MEMORIA LAB — ERD theo SQL trên main e11b978" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=30;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="2450" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="46 bảng · 377 cột · 89 FK vật lý | Kế thừa cách chia 7 nhóm trong tài liệu Yến. Chưa xác nhận đã chạy SQL/Azure." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="85" width="2450" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="h-A" value="A. Tài khoản và phiên — trang A" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="190" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-A" value="users&#10;auth_sessions&#10;password_reset_requests&#10;login_attempts&#10;addresses" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#E7F0FB;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-B" value="B. Sản phẩm và hiển thị — trang B" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="190" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-B" value="products&#10;product_components&#10;product_images&#10;product_options&#10;product_option_values&#10;product_views&#10;product_relations&#10;product_promotions&#10;banners" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#E8F3E8;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="860" y="240" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-C" value="C. Thiết kế, tài nguyên và QR — trang C" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="190" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-C" value="files&#10;templates&#10;template_products&#10;assets&#10;combo_groups&#10;designs&#10;design_versions&#10;design_version_assets&#10;memories&#10;memory_photos" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#F3EAF9;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="240" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-D" value="D. Giỏ hàng — trang D" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="650" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-D" value="cart_items&#10;cart_item_components" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#FFF2D9;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="40" y="700" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-E" value="E. Đơn hàng và lịch sử — trang E" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="650" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-E" value="orders&#10;order_items&#10;order_item_components&#10;order_status_history&#10;order_item_version_history&#10;email_outbox" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#FBE8E6;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="860" y="700" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-F" value="F. Voucher — trang F" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="650" width="740" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-F" value="vouchers&#10;voucher_products&#10;voucher_redemptions" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#E4F4F2;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="1680" y="700" width="740" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="h-G" value="G. Thanh toán, vận chuyển và đánh giá — trang G" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1110" width="1550" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-G" value="payment_attempts&#10;payment_events&#10;cod_collections&#10;refunds&#10;shipping_zones&#10;provinces&#10;shipping_rates&#10;shipments&#10;delivery_attempts&#10;shipment_status_history&#10;reviews" style="rounded=1;whiteSpace=wrap;html=0;align=left;verticalAlign=top;spacing=18;fontFamily=Courier New;fontSize=20;fillColor=#EDEFF2;strokeColor=#7C8796;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1160" width="1550" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Cách đọc: PK = khóa chính; FK = khóa ngoại; UQ = UNIQUE; IDENTITY = tự tăng; NULL/NOT NULL theo cột vật lý.&#10;Mỗi trang A–G chứa đủ cột của bảng chính; ô nền xám là bảng tham chiếu, chỉ nhắc các cột nối và trang chứa đầy đủ.&#10;Đường nối chỉ mô tả FK đã có trong SQL. Đầu cha là 1 hoặc 0..1 tùy NULL của FK con; đầu con là 0..N hoặc 0..1 khi FK đồng thời duy nhất.&#10;Đếm quan hệ theo ràng buộc FK, không theo số cột; FK ghép dùng một đường nối. Một đơn có thể chưa có shipment/review/COD nên đầu con tối thiểu là 0.&#10;89 FK được phân vào đúng trang sở hữu bảng con. Không suy diễn quyền sở hữu, SP7, đủ hai thành phần combo hoặc luật trạng thái chỉ từ đường nối.&#10;Các điểm lệch tài liệu, phần thiếu như music_asset_id và quy tắc phải xử lý tại service: xem erd-doi-chieu.md.&#10;Trang 08 giữ nguyên nội dung bản nháp của Yến để đối chiếu đóng góp." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1510" width="2480" height="310" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

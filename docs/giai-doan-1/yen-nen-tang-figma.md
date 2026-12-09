@@ -276,8 +276,41 @@ Các đề xuất dưới đây là **đề xuất để chốt**, chưa phải 
 | Hạn thanh toán đơn VNPay | 24 giờ là con số Quyên đề xuất. Hạn của URL thanh toán chờ Huy. Q11 chưa chốt. | Để NULL hoặc dùng giá trị thử, ghi rõ. |
 | Hủy đơn và hoàn tiền (Q10, Q11) | Cường ghi "hủy sau sản xuất chưa chốt". Quyên ghi không cho hủy từ `in_production`. Hai cách này cần Huy chốt. Hai trạng thái `returning` và `returned` chỉ dùng khi quy trình hoàn hàng được chốt. | Không seed dữ liệu hoàn tiền. |
 | Các mục nhỏ khác | Lâm Đồng xếp vào Z3 (chờ Huy xác nhận). Combo tính "bán chạy" theo thành phần hay theo bộ (Cường chưa chốt). Thang điểm đánh giá và thời hạn token khôi phục (Q14). Giới hạn độ dài `display_name` và lời nhắn. Mục 5.4 của Cường còn ghi "10 MB vs 15 MB", đã lỗi thời so với 10 MB/ảnh và 20 MiB/PNG (Q04, Q08). | Cập nhật lại theo quyết định Q04 và Q08 trước khi viết API. |
+#### Bàn giao: ERD Memoria Lab
 
-Nếu đồng ý các đề xuất P0 (A1–A10, B1, B3–B7, C1–C4), bước tiếp theo là chốt bảng tên cột thống nhất, sau đó viết `create-tables.sql`, `seed.sql`, ERD và từ điển dữ liệu.
+##### Trạng thái
+
+Hoàn thành bản vẽ `docs/database/erd.drawio`. Chưa đối chiếu trực tiếp trong draw.io và chưa đối chiếu với `create-tables.sql` đã chạy trên SQL Server.
+
+##### Mô tả ngắn
+
+ERD thể hiện 46 bảng và 89 quan hệ khóa ngoại của cơ sở dữ liệu Giai đoạn 1, sinh từ đặc tả trong `docx` "Đặc tả kiến trúc lớp, đối tượng, quan hệ và cơ sở dữ liệu". Mỗi bảng ghi đủ cột, kiểu dữ liệu, PK, FK, UQ và cờ NULL.
+
+Các bảng được chia thành 9 nhóm theo màu, tương ứng với nhóm A–I trong đặc tả: tài khoản, sản phẩm, thiết kế, giỏ hàng, đơn hàng, voucher, thanh toán, vận chuyển và đánh giá.
+
+Đường nối dùng ký hiệu chân chim ở phía bảng con. Khóa ngoại tới `users` ở các cột người thực hiện hoặc người duyệt được vẽ nét đứt xám.
+
+##### Điều chỉnh so với đặc tả
+
+- Bỏ `music_asset_id` khỏi `memories` theo yêu cầu.
+- `order_items.memory_id` là khóa ngoại đơn tới `memories`. Đặc tả ghi khóa ghép `(memory_id, user_id)` nhưng bảng này không có `user_id`; khóa ghép chỉ áp dụng cho `cart_items`.
+
+##### Việc còn mở
+
+- Quy định nghiệp vụ trang kỷ niệm: điều kiện tạo trang, quan hệ một thiết kế với nhiều trang, xóa trang, điều kiện kích hoạt, quyền xem của người xem QR. ERD đang theo đặc tả hiện có (`designs` 1–N `memories`, nhưng `memories.design_id` có UNIQUE trong bản SQL nháp).
+- Cần đồng bộ lại đặc tả docx nếu quy định trang kỷ niệm thay đổi.
+
+##### Đầu ra
+
+- `docs/database/erd.drawio`
+
+##### Bước tiếp theo
+
+1. Mở ERD trong draw.io hoặc extension Draw.io của VS Code và kiểm tra bố cục.
+2. Đối chiếu danh sách bảng và khóa ngoại với `create-tables.sql` sau khi chạy trên DB trống.
+3. Chốt quy định trang kỷ niệm và cập nhật ERD cùng đặc tả nếu có thay đổi.
+4. Cập nhật `docs/database/tu-dien-du-lieu.md` theo ERD đã chốt.
+
 ## 4. Kết nối và kiểm tra nền tảng
 
 **Loại: GitHub** · **DL: 03/12** · **Bàn giao: Cả nhóm**
