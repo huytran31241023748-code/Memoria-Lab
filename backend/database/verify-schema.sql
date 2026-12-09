@@ -181,6 +181,7 @@ INSERT INTO @expected_columns VALUES
 (N'orders',N'grand_total',N'decimal',-2,19,0,0,0),
 (N'orders',N'cancel_reason',N'nvarchar',2000,-2,-2,1,0),
 (N'orders',N'created_at',N'datetime2',-2,-2,7,0,0),
+(N'orders',N'updated_at',N'datetime2',-2,-2,7,0,0),
 (N'order_items',N'order_item_id',N'int',-2,-2,-2,0,1),
 (N'order_items',N'order_id',N'int',-2,-2,-2,0,0),
 (N'order_items',N'product_id',N'int',-2,-2,-2,0,0),
