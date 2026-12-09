@@ -91,7 +91,7 @@ test('trang auth dùng cùng markup header/footer của trang chủ ngoài trạ
   }
   const home = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
   try {
-    for (const file of ['login.html', 'register.html', 'password-reset.html']) {
+    for (const file of ['login.html', 'register.html']) {
       const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'));
       try {
         for (const selector of ['header', 'footer']) {

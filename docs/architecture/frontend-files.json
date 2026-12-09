@@ -480,12 +480,12 @@
     "path": "js/account/password-reset.js",
     "module": "account",
     "owner": "Quang",
-    "responsibility": "Yêu cầu khôi phục phản hồi chung và xác nhận token qua API",
-    "status": "implemented_frontend_unverified_sql_email",
+    "responsibility": "yêu cầu và hoàn tất khôi phục",
+    "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.6",
     "dependsOn": [
-      "js/account/request.js"
+      "js/core/not-implemented.js"
     ]
   },
   {
@@ -931,7 +931,7 @@
     "path": "js/pages/auth.js",
     "module": "account",
     "owner": "Quang",
-    "responsibility": "Điểm vào trang auth",
+    "responsibility": "Điểm vào đăng nhập và đăng ký, task 18:00",
     "status": "adapter_mounted",
     "stage": "GĐ2–3",
     "reportSections": "3.6",
@@ -1105,20 +1105,6 @@
     "owner": "Quang",
     "responsibility": "Màn hình đăng ký theo ảnh mẫu; header/footer dùng chung",
     "status": "implemented_frontend",
-    "stage": "GĐ2; rà GĐ3–6",
-    "reportSections": "3.6",
-    "dependsOn": [
-      "css/account.css",
-      "js/pages/auth.js",
-      "css/account-entry.css"
-    ]
-  },
-  {
-    "path": "password-reset.html",
-    "module": "account",
-    "owner": "Quang",
-    "responsibility": "Biểu mẫu yêu cầu và xác nhận đặt lại mật khẩu; gọi API thật",
-    "status": "implemented_frontend_unverified_sql_email",
     "stage": "GĐ2; rà GĐ3–6",
     "reportSections": "3.6",
     "dependsOn": [

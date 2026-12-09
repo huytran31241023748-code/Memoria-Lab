@@ -114,19 +114,8 @@ Các ngày là kế hoạch gốc; phần còn thiếu ghi trạng thái/hạn b
 - Kết quả SQL không xác nhận auth, checkout, thanh toán, upload/R2, email, QR hoặc kết nối Vercel–Azure đã hoạt động.
 
 
-## Bộ SQL và dữ liệu thử auth GĐ2
+## Bộ SQL xác thực GĐ2 — mốc 18:00
 
-Thứ tự/phụ thuộc của bộ script phát triển auth được liệt kê dưới đây. Cách chạy, dữ liệu thử, khả năng chạy lại và giới hạn nằm tại [phiếu bàn giao auth](auth-handoff.md); nội dung nộp PR tại [auth-pr-description.md](auth-pr-description.md). Kết quả thử ghi riêng tại [sổ kiểm thử](../../../docs/kiem-thu/ket-qua.csv). Trạng thái áp dụng Azure do Huy công bố tại mục database chung ở trên.
+Thứ tự phát triển riêng: [tài khoản/thử sai](auth-accounts-and-attempts.draft.sql) → [phiên](auth-sessions.draft.sql) → [seed tài khoản](auth-seed-accounts.sql) qua [wrapper](../../scripts/seed-auth.js) → [xác minh 19 cột và ràng buộc](auth-verify.sql). Phiên phụ thuộc users; seed cần cấu hình/mật khẩu riêng và không chạy lặp để ghi đè. Nếu bảng đã có từ baseline, đối chiếu cấu trúc trước, không tạo lại DB chung. Huy thống nhất số/thứ tự migration.
 
-| Phần | Tệp | Phụ thuộc |
-| --- | --- | --- |
-| Tài khoản, thử sai | [auth-accounts-and-attempts.draft.sql](auth-accounts-and-attempts.draft.sql) | Database đã được phép |
-| Phiên | [auth-sessions.draft.sql](auth-sessions.draft.sql) | users |
-| Dữ liệu hai Customer/một Admin | [auth-seed-accounts.sql](auth-seed-accounts.sql), wrapper [seed-auth.js](../../scripts/seed-auth.js) | users và cấu hình seed riêng; không chạy lặp |
-| Token khôi phục | [auth-password-reset.draft.sql](auth-password-reset.draft.sql) | users/auth_sessions |
-| Địa chỉ | [auth-addresses.draft.sql](auth-addresses.draft.sql) | users và provinces do phần vận chuyển bàn |
-| Dữ liệu địa chỉ A/B | [auth-seed-addresses.sql](auth-seed-addresses.sql), wrapper [seed-auth-addresses.js](../../scripts/seed-auth-addresses.js) | Tài khoản thử, addresses, mã tỉnh thực tế trong danh mục; không chạy lặp |
-| Email dùng chung | [auth-email-outbox.draft.sql](auth-email-outbox.draft.sql) | users/orders; đối chiếu với script email Yến đã có, không tạo bảng riêng cho auth |
-| Xác minh chỉ đọc | [auth-verify.sql](auth-verify.sql) | core_only=1: 19 cột auth; =0: 43 cột cả địa chỉ/reset/email |
-
-Các tên .draft chưa được tự đánh số migration toàn nhóm; Huy thống nhất thứ tự trước khi gộp. Không sửa baseline create-tables.sql/seed.sql. Seed nhận mật khẩu từ môi trường riêng, bind hash vào SQL; kết quả chỉ công bố ID SQL cấp/email giả/role hoặc ID địa chỉ, không công bố mật khẩu/hash/token.
+Cách chạy, dữ liệu hai Customer/một Admin, môi trường và xử lý lỗi tại [bàn giao auth](auth-handoff.md); [nội dung PR](auth-pr-description.md). Kết quả tại [sổ kiểm thử](../../../docs/kiem-thu/ket-qua.csv). Trạng thái áp dụng Azure giữ theo phần Huy công bố ở trên. Script địa chỉ/reset/email thuộc task sau.

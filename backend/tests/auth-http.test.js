@@ -108,6 +108,16 @@ const login = (email, value = password, extra) => post('login', { email, passwor
 const cookieOf = response => response.headers.get('set-cookie')?.split(';')[0];
 const me = cookie => fetch(base + '/api/auth/me', { headers: { Cookie: cookie } });
 
+test('bản 18h giữ reset ở khung 501 và chưa công bố route/trang khôi phục task sau', async () => {
+  const beforeFind = findSpy.mock.callCount();
+  const reset = await post('password-reset', { email: 'a@example.test' });
+  assert.equal(reset.status, 501);
+  assert.equal((await reset.json()).error.code, 'NOT_IMPLEMENTED');
+  assert.equal((await post('password-reset/complete', { token: 'unused' })).status, 404);
+  assert.equal((await fetch(base + '/password-reset.html')).status, 404);
+  assert.equal(findSpy.mock.callCount(), beforeFind);
+});
+
 test('đăng ký 201 chỉ tạo Customer, băm mật khẩu và chưa cấp phiên', async () => {
   const response = await post('register', { email: ' New@Example.TEST ', password: 'Abcd123!', display_name: ' Khách mới ' });
   assert.equal(response.status, 201);

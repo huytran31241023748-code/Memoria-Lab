@@ -10,15 +10,14 @@ Tiền VND là số nguyên, không nhận tổng tiền client làm giá chuẩ
 Đăng ký/login/logout, phiên và đọc danh tính đã có code, thử với storage giả lập và HTTP/T-SQL thật trên SQL Server riêng MemoriaLab_AuthTest; giao diện đã nối API và thử trình duyệt local. Azure/Vercel chưa nghiệm thu. Các nghiệp vụ khác chưa làm vẫn trả 501; đường riêng tư yêu cầu phiên server hợp lệ.
 Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt buộc** xác minh chữ ký/số tiền/mã đơn và chống lặp.
 
-**Auth GĐ2:** [thiết kế và biến thể kiểm thử](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2) ghi chính sách auth đã xác nhận và các phần còn phối hợp. Phần xác thực cơ bản đã có 15 ca SQL riêng đạt; hồ sơ/CRUD địa chỉ/đổi mật khẩu bằng phiên còn khung, reset/email thật và Azure/Vercel chưa nghiệm thu. Đầu vào GĐ1 giữ tại [đặc tả tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
+**Auth GĐ2 mốc 18h:** đăng ký/login/logout, phiên, đọc danh tính và quyền; xem [module auth](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2). Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc task 08:30, các khung main giữ chưa triển khai. Kết quả SQL riêng không xác nhận Azure/Render. Đặc tả GĐ1 giữ tại [tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
 
 | Phương thức | Đường dẫn | Chủ module | Trạng thái |
 | --- | --- | --- | --- |
 | POST | `/api/auth/register` | Quang | Đã viết và thử SQL riêng; cần Origin/Referer tin cậy; Azure chưa nghiệm thu |
 | POST | `/api/auth/login` | Quang | Đã viết và thử SQL riêng; cần Origin/Referer, cấu hình auth và SQL; Azure chưa nghiệm thu |
 | POST | `/api/auth/logout` | Quang | Đã thử thu hồi phiên/cookie trên SQL riêng; cần xác thực và Origin/Referer tin cậy; Azure chưa nghiệm thu |
-| POST | `/api/auth/password-reset` | Quang | Đã viết và thử giả lập; cần Origin/Referer; SQL outbox/email thật chưa nghiệm thu |
-| POST | `/api/auth/password-reset/complete` | Quang | Đã viết và thử giả lập; token dùng một lần; SQL/email thật chưa nghiệm thu |
+| POST | `/api/auth/password-reset` | Quang | Khung main chưa triển khai; task 08:30, ngoài bàn giao 18h |
 | GET | `/api/auth/me` | Quang | Đã thử đọc phiên/danh tính trên SQL riêng; cần xác thực; Azure chưa nghiệm thu |
 | PATCH | `/api/auth/me` | Quang | Chưa triển khai; cần xác thực |
 | GET | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
@@ -148,22 +147,18 @@ try {
 
 **7. Còn chờ chốt.** Cách sinh `order_code` (mẫu `ML20261207-0001`) an toàn khi nhiều đơn cùng lúc: dùng `SEQUENCE` hay bảng đếm. Huy quyết định khi duyệt script SQL.
 
-## Hợp đồng auth cơ bản — bản làm việc GĐ2
+## Hợp đồng auth cơ bản — mốc 18:00
 
-Áp dụng chính sách được chủ module xác nhận ngày 08/12: email ASCII trim/chữ thường; tên bắt buộc, điện thoại tùy chọn; **mật khẩu mới 8–16 ký tự đủ hoa/thường/số/ký tự đặc biệt**; thử sai 5 lần/15 phút, chặn 15 phút; đăng ký xong chuyển đăng nhập. Chi tiết validator và SQL draft tại [module auth](../architecture/modules/auth.md).
+Phạm vi: đăng ký/login/logout, phiên, quyền Customer/Admin và đọc danh tính hiện tại. Email ASCII trim/chữ thường; tên bắt buộc, phone tùy chọn; mật khẩu 8–16 code point đủ hoa/thường/số/dấu câu hoặc ký hiệu, không trim/cắt. Sai 5 lần/15 phút chặn 15 phút. Đăng ký xong chuyển login, chưa cấp phiên.
 
-| Route | Body / xác thực | Thành công | Lỗi đã xử lý |
+| Route | Đầu vào / xác thực | Thành công | Lỗi |
 | --- | --- | --- | --- |
-| POST /api/auth/register | email, password, display_name; tùy chọn phone/confirm_password; Origin hoặc Referer tin cậy | 201, data.user={id,email,role,display_name,phone}; chưa đặt cookie, role customer | 400 VALIDATION_ERROR, 409 EMAIL_IN_USE, 403 CSRF_REJECTED, 503 cấu hình/storage |
-| POST /api/auth/login | email/password gốc; Origin hoặc Referer tin cậy | 200, data.user cùng tập trường; đặt cookie mới và thu hồi cookie phiên hiện tại | 401 INVALID_CREDENTIALS chung cho sai/locked/không tồn tại; 429 LOGIN_THROTTLED kèm Retry-After; 400/403/503 phù hợp |
-| POST /api/auth/logout | Cookie phiên, không nhận ID; Origin hoặc Referer tin cậy | 200, data=null; thu hồi phiên, xóa cookie | 401 AUTH_REQUIRED, 403 CSRF_REJECTED, 400 trường không cho phép, 503 storage/config |
-| GET /api/auth/me | Cookie phiên; không chọn người dùng bằng query/body/header | 200, data={id,email,role,display_name,phone} của chủ phiên | 401 AUTH_REQUIRED, 503 config/storage |
-| POST /api/auth/password-reset | email; Origin hoặc Referer tin cậy | 202, data={requested:true}; phản hồi chung cho email tồn tại/không tồn tại/locked; không trả số dòng, email_id, event_key hoặc token | 400 VALIDATION_ERROR, 403 CSRF_REJECTED, 503 storage/config |
-| POST /api/auth/password-reset/complete | token, password, confirm_password; Origin hoặc Referer tin cậy | 200, data={passwordChanged:true,notification:accepted hoặc pending}; thu hồi mọi phiên, xóa cookie | 400 RESET_LINK_INVALID/VALIDATION_ERROR, 503 storage/config |
+| POST /api/auth/register | email/password/display_name; phone/confirm_password tùy chọn; Origin/Referer tin cậy | 201 data.user={id,email,role,display_name,phone}; customer/active, chưa đặt cookie | 400 VALIDATION_ERROR; 409 EMAIL_IN_USE; 403 CSRF_REJECTED; 503 cấu hình/storage |
+| POST /api/auth/login | email/password; Origin/Referer tin cậy | 200 data.user; cookie phiên mới, thu hồi cookie hiện tại | 401 INVALID_CREDENTIALS chung; 429 LOGIN_THROTTLED và Retry-After; 400/403/503 phù hợp |
+| POST /api/auth/logout | Cookie phiên; JSON {}; Origin/Referer tin cậy | 200 data=null; thu hồi phiên, xóa cookie | 401 AUTH_REQUIRED; 400/403/503 phù hợp |
+| GET /api/auth/me | Cookie phiên; không chọn user bằng body/query/header | 200 data={id,email,role,display_name,phone} của chủ phiên; no-store | 401 AUTH_REQUIRED; 503 cấu hình/storage |
 
-Cập nhật ngày 09/12: mọi form có trường mật khẩu, kể cả login, kiểm tra 8–16 code point đủ hoa/thường/số/dấu câu hoặc ký hiệu; không trim/cắt. Dữ liệu login đúng định dạng nhưng email chưa đăng ký hoặc mật khẩu không khớp cùng trả `401 INVALID_CREDENTIALS` với “Email hoặc mật khẩu không đúng.” Phản hồi lỗi định dạng không đồng nghĩa đã tra SQL. Quy tắc email vẫn trim/chữ thường dùng chung. Yêu cầu reset chỉ xếp việc password_reset vào email_outbox cho tài khoản active qua một INSERT SELECT, không chờ SMTP. Worker mới sinh token một lần và gọi dịch vụ email chung. Route khôi phục có code nhưng dịch vụ email chung/worker/SQL thật chưa nghiệm thu; `accepted` không cam kết thư đã vào hộp thư. `pending` nghĩa mật khẩu đã đổi nhưng thông báo đang chờ gửi lại, không yêu cầu người dùng đổi lại mật khẩu.
-
-Origin đối chiếu chính xác APP_BASE_URL; nếu thiếu Origin thì dùng origin của Referer, không chấp nhận Origin null. POST JSON gửi Content-Type application/json. Chưa yêu cầu header X-Memoria-Request trên các route này. Các cấu hình môi trường/SQL do bên quản lý triển khai cấp; thiếu hoặc sai cấu hình không tự tạo tài khoản/phiên giả. Response auth có Cache-Control no-store; token chỉ nằm trong HttpOnly cookie. Script seed chỉ dành cho DB thử đã được cho phép, không có route đăng ký Admin công khai. Phần xác thực cơ bản đã thử SQL Server riêng; kết quả đó không xác nhận Azure/Vercel hoạt động.
+Login báo lỗi định dạng trước truy vấn; dữ liệu đúng định dạng nhưng email chưa đăng ký, mật khẩu sai hoặc tài khoản locked cùng trả “Email hoặc mật khẩu không đúng.”. Cấu hình thiếu/lỗi không tạo phiên giả. Hồ sơ/địa chỉ/reset/email thuộc task 08:30; khung main giữ 501 và không tính là chức năng đã bàn giao. Không thêm route xác nhận reset trong PR 18h.
 
 ### Các module dùng chung xác thực mốc 18:00
 

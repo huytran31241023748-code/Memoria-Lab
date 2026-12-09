@@ -63,12 +63,8 @@
     "owner": "Quang",
     "responsibility": "yêu cầu/hoàn tất khôi phục bằng token",
     "stage": "GĐ2–3",
-    "status": "implemented_unverified_sql_email",
-    "dependsOn": [
-      "backend/src/models/auth/reset-token.model.js",
-      "backend/src/services/auth/recovery-email.service.js",
-      "backend/src/validators/auth/password-reset.validator.js"
-    ]
+    "status": "not_implemented",
+    "dependsOn": []
   },
   {
     "path": "backend/src/controllers/auth/password-reset.controller.js",
@@ -76,7 +72,7 @@
     "owner": "Quang",
     "responsibility": "HTTP cho yêu cầu/hoàn tất khôi phục bằng token",
     "stage": "GĐ2–3",
-    "status": "implemented_unverified_sql_email",
+    "status": "not_implemented",
     "dependsOn": [
       "backend/src/services/auth/password-reset.service.js"
     ]
@@ -87,7 +83,7 @@
     "owner": "Quang",
     "responsibility": "Đầu vào cho yêu cầu/hoàn tất khôi phục bằng token",
     "stage": "GĐ2–3",
-    "status": "implemented_local",
+    "status": "not_implemented",
     "dependsOn": []
   },
   {
@@ -249,11 +245,8 @@
     "owner": "Quang",
     "responsibility": "Truy vấn reset-token",
     "stage": "GĐ2–3",
-    "status": "implemented_unverified_sql_email",
-    "dependsOn": [
-      "backend/src/models/auth/query.js",
-      "backend/src/models/auth/transaction.js"
-    ]
+    "status": "not_implemented",
+    "dependsOn": []
   },
   {
     "path": "backend/src/models/auth.model.js",
@@ -2636,42 +2629,6 @@
     ]
   },
   {
-    "path": "backend/src/models/auth/email-notification.model.js",
-    "module": "auth",
-    "owner": "Quang",
-    "responsibility": "Xếp việc và xử lý phần auth trong email_outbox dùng chung bằng event_key",
-    "stage": "GĐ2",
-    "status": "implemented_unverified_sql",
-    "dependsOn": [
-      "backend/src/models/auth/query.js"
-    ]
-  },
-  {
-    "path": "backend/src/services/auth/recovery-email.service.js",
-    "module": "auth",
-    "owner": "Quang",
-    "responsibility": "Nội dung email khôi phục và đổi mật khẩu qua dịch vụ email chung",
-    "stage": "GĐ2",
-    "status": "implemented_unverified_email",
-    "dependsOn": [
-      "backend/src/services/email.service.js",
-      "backend/src/models/auth/email-notification.model.js",
-      "backend/src/models/auth/reset-token.model.js"
-    ]
-  },
-  {
-    "path": "backend/scripts/retry-auth-notifications.js",
-    "module": "auth",
-    "owner": "Quang",
-    "responsibility": "Gửi lại thông báo auth trên DB phát triển được xác nhận",
-    "stage": "GĐ2",
-    "status": "prepared_not_run",
-    "dependsOn": [
-      "backend/src/services/auth/recovery-email.service.js",
-      "backend/src/models/auth/email-notification.model.js"
-    ]
-  },
-  {
     "path": "backend/scripts/auth-seed-support.js",
     "module": "auth",
     "owner": "Quang",
@@ -2681,17 +2638,6 @@
     "dependsOn": [
       "backend/src/config/database.js",
       "backend/src/config/env.js"
-    ]
-  },
-  {
-    "path": "backend/scripts/seed-auth-addresses.js",
-    "module": "auth",
-    "owner": "Quang",
-    "responsibility": "Bind mã tỉnh và nạp SQL địa chỉ giả A/B, công bố ID SQL cấp",
-    "stage": "GĐ2",
-    "status": "prepared_not_run",
-    "dependsOn": [
-      "backend/scripts/auth-seed-support.js"
     ]
   },
   {

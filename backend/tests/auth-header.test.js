@@ -24,7 +24,7 @@ async function page(t, file = 'products.html', query = '') {
 test('header có phiên chỉ hiện icon dẫn account trước tìm kiếm/giỏ; không còn menu', async t => {
   const calls = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => { calls.push({ url, options }); return current(user); });
-  for (const file of ['index.html', 'products.html', 'product-detail.html', 'cart.html', 'about.html', 'contact.html', 'login.html', 'register.html', 'password-reset.html', 'account.html']) {
+  for (const file of ['index.html', 'products.html', 'product-detail.html', 'cart.html', 'about.html', 'contact.html', 'login.html', 'register.html', 'account.html']) {
     const p = await page(t, file);
     assert.equal(p.entry.dataset.accountState, 'user');
     assert.equal(p.entry.hidden, false);

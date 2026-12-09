@@ -1,25 +1,20 @@
-# Bàn giao SQL và dữ liệu thử tài khoản GĐ2
+# Bàn giao xác thực GĐ2 — mốc 18:00 ngày 08/12
 
-**Nơi nộp:** backend/database/migrations/, trên nhánh feature/auth-session, cùng PR của module auth. Theo thẻ QUAN TRỌNG GĐ2, chủ module tự chạy và sửa script trên SQL Server riêng, bàn bản đã thử để Huy rà/áp dụng Azure theo đợt rồi tự kiểm thử tích hợp lại. Phần tài khoản/phiên/thử sai đã chạy DDL/seed và 15 ca API với SQL riêng; script token đã tạo/đối chiếu metadata. Địa chỉ/email và tích hợp Azure chưa kiểm thử. Huy thống nhất số migration và thứ tự toàn nhóm trước khi gộp; không tự đặt số 001 trùng module khác.
+## Phạm vi
+
+FR-AUTH-01 và NFR-SEC-01/02: đăng ký, đăng nhập, đăng xuất, băm mật khẩu, phiên máy chủ, danh tính dùng chung và quyền Customer/Admin. Dùng hai Customer và một Admin để thử email trùng, sai đăng nhập, hết phiên và sai quyền. Nội dung hồ sơ, địa chỉ, đổi/khôi phục mật khẩu và email thuộc mốc 08:30 ngày 09/12, được tách khỏi bộ nộp này.
+
+GET /api/auth/me là thao tác đọc danh tính từ phiên phục vụ header và các module; không triển khai sửa hồ sơ. account.html chỉ giữ khung, kiểm tra phiên và đăng xuất theo flow đã xác nhận. Khung route/service task sau đã có trên main được giữ nguyên trạng thái chưa triển khai; không công bố là chức năng của mốc 18h.
 
 ## 0. Hai môi trường và cách tự thử
 
-1. Dùng SQL Server cục bộ của mình, tài khoản có quyền tạo database/bảng; SSMS chỉ là công cụ kết nối. Có thể tạo database thử MemoriaLab_Local. Tài khoản này khác tài khoản ứng dụng Azure do Huy cấp.
-2. Đọc các phụ thuộc ở mục 1. Trong SSMS, xác nhận máy chủ cục bộ và DB thử bằng SELECT @@SERVERNAME, DB_NAME(), CURRENT_USER trước khi Execute từng script cấu trúc theo thứ tự. Không tự bỏ khóa ngoại hoặc dựng bảng phụ thuộc giả để báo nghiệm thu thật.
-3. Trong backend/.env, chỉ thay các biến SQL bằng server/cổng TCP thực tế, DB và tài khoản cục bộ; giữ APP_BASE_URL, SESSION_SECRET và cấu hình dịch vụ đang dùng. Không mặc định mọi instance SQL Express chạy cổng 1433. Cấu hình chứng chỉ cục bộ không thay cấu hình Azure encrypt=true/trustServerCertificate=false.
-4. Từ gốc dự án chạy npm.cmd run db:check; thành công chỉ xác nhận kết nối. Chạy schema rồi seed theo mục 1–2; auth-verify.sql đối chiếu metadata trước khi chạy backend để thử chức năng. Hai seed nhận tham số/hash từ wrapper Node, không F5 trực tiếp khi chưa bind. Không chép mật khẩu vào SQL để tiện Execute.
-5. Chạy npm.cmd start, thử đọc/ghi, dữ liệu sai, quyền và trạng thái tài khoản. Sửa .env thì dừng backend bằng Ctrl+C và khởi động lại. npm.cmd ci chỉ cần khi mới lấy dự án hoặc dependency thay đổi. Lưu môi trường, phiên bản/commit và bằng chứng thật trong docs/kiem-thu/ket-qua.csv; lỗi tại docs/kiem-thu/loi-va-kiem-tra-lai.csv. Working tree chưa commit phải ghi đúng như vậy.
-6. Bản script/code/dữ liệu đã thử ổn định mới được bàn giao để Huy rà/áp dụng lên Azure. Khi Huy công bố phần sẵn sàng, đổi riêng biến SQL sang Azure, khởi động lại, kiểm tra kết nối rồi thử tích hợp lại; ghi thành lượt khác. ID trên DB riêng và Azure có thể khác nhau.
-
-Chạy backend trong clone nhưng backend/.env còn trỏ memorialab-dev-huy-jp.database.windows.net/MemoriaLab_Dev vẫn đang đọc/ghi DB chung. Không dùng quyền app Azure để thử DDL hoặc tạo lại dữ liệu. Không cần chờ bảng trên Azure để tự thử phần auth đã đủ phụ thuộc ở DB riêng.
+Chủ module tự chạy SQL và seed trên SQL Server riêng, cấu hình backend kết nối đúng DB đó rồi thử auth. SSMS là công cụ quản trị. Kiểm tra server/database/tài khoản thực tế; chạy clone nhưng trỏ Azure vẫn đọc/ghi DB chung. Không bỏ FK hoặc tạo bảng cha giả để báo đạt. Sau khi Huy áp dụng/công bố Azure sẵn sàng, chủ module kiểm thử tích hợp và ghi thành lượt riêng.
 
 ### Cấu hình thử riêng hiện có trên máy
 
-Instance ADMIN\\SQLEXPRESS02 dùng TCP chỉ tại 127.0.0.1:14333, database MemoriaLab_AuthTest. Đã cấu hình TCP/SQL Authentication và khởi động lại riêng instance theo phép của người dùng. Tài khoản app local chỉ đọc/ghi/xem metadata; không có CREATE TABLE/ALTER dbo. Không mở firewall hoặc đổi instance khác/Azure.
+SQL Server local: 127.0.0.1:14333, instance SQLEXPRESS02, DB MemoriaLab_AuthTest. backend/.env.auth-local được Git bỏ qua; backend/.env Azure giữ nguyên. Tài khoản app local chỉ đọc/ghi/xem metadata, không CREATE TABLE/ALTER dbo. Người khác dùng server/cổng/tài khoản thực tế của máy mình, không sao chép secret hoặc ID local làm ID Azure.
 
-backend/.env Azure được giữ nguyên; backend/.env.auth-local chứa cấu hình và mật khẩu thử riêng, bị Git bỏ qua. File này dựa trên .env.example; không có khóa SMTP. Người khác tự tạo cấu hình cục bộ của mình, không chép mật khẩu/ID từ máy này. Muốn dùng bộ integration riêng cần SQL_SERVER=127.0.0.1, SQL_DATABASE=MemoriaLab_AuthTest, AUTH_SQL_TEST_DATABASE_CONFIRM=MemoriaLab_AuthTest, APP_BASE_URL=http://localhost:3000 và đủ biến seed đã nêu ở mục 2. Cổng/tài khoản SQL theo máy thực tế.
-
-Từ gốc dự án:
+Chạy từ gốc dự án:
 
 ~~~powershell
 npm.cmd run db:check:auth-local
@@ -27,85 +22,56 @@ npm.cmd run test:auth-sql
 npm.cmd run start:auth-local
 ~~~
 
-Lệnh test mở server tạm, dùng SQL thật không mock, thử với ba fixture đã seed và email giả theo từng lượt; dọn riêng tài khoản vừa đăng ký/khóa đếm, thu hồi phiên thử sau chạy. Lệnh không nạp lại seed, tạo bảng hoặc gửi email. Bộ test chỉ cho DB local chuyên thử nêu trên, không dùng để thử Azure. Lệnh start dùng cổng PORT (mặc định 3000), mở /login.html; dừng server cũ trên cổng này trước khi chạy. npm.cmd start thông thường vẫn dùng backend/.env hiện tại.
+Lệnh test chỉ nhận DB local chuyên thử, dùng schema và ba fixture đã có; không tạo bảng, nạp lại seed hoặc gửi email. Nó dọn riêng tài khoản phát sinh trong từng lượt và thu hồi phiên thử, giữ ba fixture gốc. start:auth-local mở /login.html ở cổng PORT (mặc định 3000); npm.cmd start thông thường vẫn đọc backend/.env.
 
 ## 1. Tệp và thứ tự phụ thuộc
 
-| Phạm vi | Tệp | Phải có trước | Kết quả |
-| --- | --- | --- | --- |
-| Xác thực 18:00 — bước 1 | [auth-accounts-and-attempts.draft.sql](auth-accounts-and-attempts.draft.sql) | Database phát triển đã được phép | users và login_attempts |
-| Xác thực 18:00 — bước 2 | [auth-sessions.draft.sql](auth-sessions.draft.sql) | users.user_id INT PK | auth_sessions, FK users |
-| Dữ liệu xác thực | [auth-seed-accounts.sql](auth-seed-accounts.sql) | users; chạy qua wrapper seed-auth.js | Hai Customer và một Admin với ID SQL cấp |
-| Token khôi phục | [auth-password-reset.draft.sql](auth-password-reset.draft.sql) | users, auth_sessions | password_reset_requests; chỉ lưu hash token |
-| Địa chỉ | [auth-addresses.draft.sql](auth-addresses.draft.sql) | users và provinces(province_code) do phần vận chuyển bàn | addresses, FK users/provinces, unique có lọc is_default |
-| Dữ liệu địa chỉ | [auth-seed-addresses.sql](auth-seed-addresses.sql) | Bộ tài khoản trên, addresses, mã tỉnh có trong provinces | Hai địa chỉ giả tách chủ sở hữu A/B; mỗi người có một mặc định |
-| Email dùng chung | [auth-email-outbox.draft.sql](auth-email-outbox.draft.sql) | users và orders của phần đơn hàng | email_outbox đúng tên/cột QUY ƯỚC CHUNG; Huy/Yến đối chiếu với script email đã có để chọn một nguồn |
-| Xác minh sau từng lượt | [auth-verify.sql](auth-verify.sql) | Phần schema tương ứng đã áp dụng | Chỉ đọc metadata; core_only=1 kiểm tra 19 cột xác thực, =0 kiểm tra 43 cột cả sáu bảng |
+| Bước | Tệp | Phụ thuộc và kết quả |
+| --- | --- | --- |
+| 1 | [auth-accounts-and-attempts.draft.sql](auth-accounts-and-attempts.draft.sql) | DB thử đã được phép; users và login_attempts |
+| 2 | [auth-sessions.draft.sql](auth-sessions.draft.sql) | users.user_id INT; tạo auth_sessions và FK |
+| 3 | [auth-seed-accounts.sql](auth-seed-accounts.sql) qua [seed-auth.js](../../scripts/seed-auth.js) | users; hai Customer/một Admin với ID SQL cấp và mật khẩu nhận riêng |
+| 4 | [auth-verify.sql](auth-verify.sql) | Chỉ đọc: đối chiếu 19 cột của ba bảng, cùng metadata PK/FK/UNIQUE/CHECK/default/collation/IDENTITY |
 
-Có thể áp dụng/xác nhận phần xác thực và seed tài khoản trước; không chờ địa chỉ, orders hoặc email. Seed địa chỉ thực hiện lượt sau, không chạy lại seed tài khoản. Không yêu cầu có phiên/token đang hoạt động trong seed: đăng nhập và yêu cầu khôi phục sẽ tự tạo dữ liệu qua backend.
+Nếu dùng baseline chung đã tạo bảng, đối chiếu cấu trúc/quyền trước, không tạo lại hoặc ghi đè. Script phát triển .draft không xác nhận Huy đã chạy chính tệp đó trên Azure; Huy quản lý số/thứ tự migration và công bố bản đã áp dụng tại [README migrations](README.md). Không chạy DDL từ build/start/request hoặc dùng tài khoản app Azure tự sửa cấu trúc.
 
 ## 2. Dữ liệu và công cụ nạp
 
-SQL chứa dữ liệu giả nằm trong hai tệp seed ở trên. Wrapper Node trong cùng PR nạp SQL và bind tham số; không F5 trực tiếp tệp seed khi chưa bind, không chép mật khẩu/hash thật vào SQL.
+Wrapper cần auth-seed-support.js, tiện ích băm/validator/config và mssql trong cùng PR. SQL seed nhận tham số qua wrapper, không F5 trực tiếp khi chưa bind; không chép mật khẩu/hash vào SQL.
 
-Phụ thuộc chạy seed tài khoản: backend/scripts/seed-auth.js, backend/scripts/auth-seed-support.js, tiện ích auth/password.js, validator auth/input-rules.js, cấu hình database/env và mssql của dự án. Phải bàn code cùng PR, không chỉ chọn riêng SQL rồi thiếu tiện ích băm.
-
-Chủ module cấu hình riêng NODE_ENV=development, các biến kết nối tới SQL Server riêng và AUTH_SEED_DATABASE_CONFIRM đúng tên database thực tế. Trên Azure, việc nạp dữ liệu chung do Huy/người được giao quyền thực hiện. Ba biến AUTH_SEED_CUSTOMER_A_PASSWORD, AUTH_SEED_CUSTOMER_B_PASSWORD, AUTH_SEED_ADMIN_PASSWORD nhận mật khẩu thử riêng, khác nhau, đủ 8–16 ký tự với hoa/thường/số/ký tự đặc biệt. Script băm bằng scrypt trước bind; không in mật khẩu/hash.
-
-Sau khi schema và quyền đã sẵn sàng, người được phép chạy từ gốc dự án:
+Cấu hình NODE_ENV=development, kết nối DB thử, AUTH_SEED_DATABASE_CONFIRM đúng tên DB thực tế; nhập riêng AUTH_SEED_CUSTOMER_A_PASSWORD, AUTH_SEED_CUSTOMER_B_PASSWORD, AUTH_SEED_ADMIN_PASSWORD. Ba mật khẩu khác nhau, đúng 8–16 ký tự đủ hoa/thường/số/ký tự đặc biệt. Wrapper băm bằng scrypt trước bind, không in mật khẩu/hash. Trên máy đã có fixture, không chạy lại seed để đổi mật khẩu.
 
 ~~~powershell
-node --env-file=backend/.env backend/scripts/seed-auth.js
+node --env-file=backend/.env.auth-local backend/scripts/seed-auth.js
 ~~~
 
-| Fixture | Email giả | Vai trò | Mã công bố sau chạy |
-| --- | --- | --- | --- |
-| Customer A | khach.a@example.test | customer/active | user_id trong JSON trả về; chưa seed nên chưa có ID thật |
-| Customer B | khach.b@example.test | customer/active | user_id khác A trong JSON trả về |
-| Admin | admin.qa@example.test | admin/active | user_id của dòng admin trong JSON trả về |
+| Fixture giả | Vai trò/trạng thái | ID local đã có |
+| --- | --- | --- |
+| khach.a@example.test | customer/active | 1 |
+| khach.b@example.test | customer/active | 2 |
+| admin.qa@example.test | admin/active | 3 |
 
-Không ép ID về ví dụ 25/26/27. Chủ module ghi ID thực tế trên DB riêng vào kết quả local; Huy ghi ID trên Azure vào bản công bố sẵn sàng cho các chủ module. Không mặc định hai môi trường cấp cùng ID. Các email example.test không phải hộp thư gửi/nhận thật; kiểm thử SMTP dùng hộp thư được phép riêng, không đưa dữ liệu cá nhân vào bộ seed công khai.
+ID trên là kết quả DB riêng, không ép ID trên máy khác/Azure. Huy/người được giao quyền nạp dữ liệu Azure và công bố ID thực tế cho các module.
 
-Đợt địa chỉ dùng wrapper backend/scripts/seed-auth-addresses.js và cùng auth-seed-support.js. Cần thêm AUTH_SEED_PROVINCE_CODE là mã nhóm công bố, đã có trong provinces; wrapper không tự đặt mã hoặc tạo tỉnh. Sau khi được phép:
+## 3. Chạy lại và xử lý lỗi
 
-~~~powershell
-node --env-file=backend/.env backend/scripts/seed-auth-addresses.js
-~~~
+- Hai script cấu trúc tạo khi thiếu/đối chiếu bảng đã có, không ALTER/DROP hoặc xóa dữ liệu. Lỗi trong transaction thì rollback, dừng và sửa script trước khi chạy lại.
+- Seed một lần: trùng bất kỳ email fixture thì dừng/rollback, không ghi đè mật khẩu/role/status cũ. Lỗi collation 468 của bảng tạm đã được sửa theo collation users.email; thử seed lặp xác nhận dừng an toàn.
+- Xác minh metadata không thay kiểm thử nghiệp vụ. Không dùng kết nối thành công để xác nhận đã có schema/tài khoản/phiên hoặc website hoạt động.
 
-Mỗi Customer có một địa chỉ giả với ward/detail ghi rõ kiểm thử, district NULL, is_default=true; phone 0900000000 là dữ liệu minh họa, không dùng giao hàng. Mã tỉnh được lấy từ danh mục đã có. JSON chỉ trả address_id/user_id/province_code/is_default để thử quyền A/B.
+## 4. Hợp đồng xác thực cho chủ module
 
-## 3. Chạy lại, lỗi và dữ liệu cũ
+Đăng ký chuẩn hóa email ASCII trim/chữ thường, tên bắt buộc, phone tùy chọn; backend gán customer/active và không tạo phiên. Mật khẩu 8–16 Unicode code point đủ hoa/thường/số ASCII/dấu câu hoặc ký hiệu; không trim/cắt. Login kiểm tra cùng định dạng; email chưa đăng ký, sai mật khẩu hoặc locked cùng trả 401 INVALID_CREDENTIALS. Sai 5 lần/15 phút chặn 15 phút, không gia hạn chặn chỉ vì tiếp tục gọi.
 
-- Script cấu trúc chỉ tạo bảng chưa có, đối chiếu bảng đã có; không ALTER/DROP bảng hoặc xóa dữ liệu nhóm. Địa chỉ kế thừa kiểu/độ dài/collation province_code từ provinces, không tạo một kiểu mã riêng. Cần kiểm tra đầy đủ constraint/default/index sau chạy.
-- Hai seed là thao tác một lần: trùng bất kỳ email thử hoặc Customer đã có địa chỉ thì dừng/rollback, không đổi mật khẩu, role hoặc địa chỉ mặc định cũ. Khi thông báo không xác nhận đủ dữ liệu, đọc/đối chiếu trước, không chạy lặp để thử vận may.
-- Lỗi trong transaction rollback phần đang chạy. Sau commit giữ bảng/dữ liệu, rollback code nếu cần rồi bàn script sửa được duyệt; không DROP bảng để cập nhật.
-- Sau đồng bộ main, create-tables.sql/seed.sql là baseline chung đã triển khai, không còn mẫu THROW giữ chỗ. Đọc trạng thái chung trong migrations/README.md; không chạy lại bộ tạo bảng hoặc seed chung lên Azure. Các file auth .draft giữ làm script phát triển riêng/đối chiếu; thay đổi cấu trúc đang dùng cần migration riêng được Huy rà. Không tạo cấu trúc từ build/start/request.
+Cookie HTTPS __Host-memoria_session; localhost development/test dùng memoria_session_dev; HttpOnly, SameSite=Lax, Path=/, không Domain. Idle 30 phút, tối đa 24 giờ. SQL chỉ giữ hash token. Đặt APP_BASE_URL đúng origin frontend đang dùng, SESSION_SECRET riêng tối thiểu 32 byte ngẫu nhiên; các instance dùng cùng secret. POST đăng ký/login/logout kiểm tra Origin hoặc Referer tin cậy; không tự mở CORS credentials.
 
-## 4. Email và giao tiếp dùng chung
+requireAuth tra phiên/role/status từ SQL, gắn req.user={id,role}, không nhận danh tính client tự khai. Module gọi requireRole sau requireAuth và vẫn kiểm tra sở hữu/trạng thái tài nguyên. Chưa có phiên/hết phiên: 401; Customer vào Admin: 403; Admin tới handler chưa triển khai: 501, chỉ xác nhận vượt middleware. Cách gọi và ví dụ tại [hợp đồng API](../../../docs/api/README.md#các-module-dùng-chung-xác-thực-mốc-1800).
 
-Đã bỏ bảng auth_email_notifications riêng: code và script dùng email_outbox với email_id, user_id, order_id, event_key, kind, status, attempts, last_error, created_at, sent_at. email_id/user_id/order_id là INT; order_id NULL cho email tài khoản. Gửi lại giữ nguyên event_key, không tạo event mới. Huy/Yến rà độ dài/ràng buộc và tránh hai script tạo trùng bảng dùng chung.
+## 5. Kiểm thử và giới hạn
 
-Auth chỉ xử lý event_key bắt đầu auth: và kind password_reset/password_changed, order_id NULL. Trạng thái dùng pending/failed → sending → sent; không sửa email đơn hàng. Claim bằng UPDATE nguyên tử trước gọi SMTP; không giữ transaction SQL trong lúc gửi. Không thêm cột lease riêng. Worker bị ngắt khi sending cần bên vận hành đối chiếu rồi quyết định gửi lại, không tự reset mọi công việc đang gửi. SMTP có thể nhận thư trước khi kết quả sent được lưu, nên không cam kết đúng một lần gửi ở mức mạng.
+Chạy npm.cmd run check và npm.cmd test. Lượt SQL riêng trước đây có 15/15 ca HTTP/T-SQL đạt, xem [bằng chứng SQL local](../../../docs/kiem-thu/bang-chung/auth-sql-local-2026-12-09.json). Các kết quả trước khi tách phạm vi giữ nguyên phiên bản/môi trường; kết quả bản 18h sau tách ghi riêng tại [sổ kết quả](../../../docs/kiem-thu/ket-qua.csv) và [kế hoạch kiểm thử](../../../docs/kiem-thu/ke-hoach-va-mau-kiem-thu.md).
 
-Quên mật khẩu trả cùng HTTP 202/data.requested=true cho email chưa đăng ký, active hoặc locked. Một câu INSERT SELECT xếp việc cho tài khoản phù hợp; không trả số dòng hoặc đợi SMTP. Public message có điều kiện, không khẳng định email tồn tại hoặc thư đã gửi. Worker nhận công việc mới sinh token 32 byte, lưu hash, hạn 30 phút tính từ lúc sinh; không lưu token rõ trong outbox. Reset thành công đổi mật khẩu/thu hồi phiên/ghi email thông báo cùng transaction; notification accepted/pending chỉ là trạng thái gửi thông báo, không đảo kết quả đổi mật khẩu.
-
-Yến cung cấp email chung bằng Nodemailer + Gmail SMTP + App Password; Huy cấu hình riêng; auth gọi sendEmail({to,subject,text}) và kiểm tra accepted. Phụ thuộc này hiện chưa bàn giao code/cấu hình chạy thật. Công cụ backend/scripts/retry-auth-notifications.js xử lý tối đa 20 email auth/lượt trên DB phát triển được phép, có AUTH_NOTIFICATION_DATABASE_CONFIRM. Huy/Yến cần nối worker phù hợp môi trường triển khai và kiểm soát lưu lượng gửi trước khi thử email/công bố chức năng. Không tự chạy worker/seed hoặc gửi thư thật trong lượt chuẩn bị này.
-
-## 5. Xác nhận hai lượt kiểm thử
-
-Trước khi nộp bản SQL đã chốt, chủ auth tự tạo schema/seed và kiểm thử trên SQL Server riêng: đăng ký, email trùng sau chuẩn hóa, login, sai định dạng/thông tin, giới hạn thử sai, hai Customer/Admin, hết phiên và logout. Ghi các ca và phiên bản thực tế, không lấy test adapter giả lập làm kết quả SQL. Hồ sơ/địa chỉ/đổi mật khẩu phải có code triển khai và tự thử quyền A/B; email thử thật khi tiện ích được bàn giao. Thiếu script phụ thuộc thì ghi rõ phần bị chặn và chủ module cần cung cấp, vẫn tiếp tục phần xác thực đã độc lập.
-
-Sau khi nhận bản đã thử, Huy rà/áp dụng Azure và ghi tệp/commit, bảng/ràng buộc, ID fixture, quyền đọc/ghi và phần còn thiếu vào migrations/README.md. Chủ module cập nhật ERD/từ điển phần thay đổi để Huy rà nhất quán. Khi môi trường chung sẵn sàng, chủ auth tự kiểm thử lại qua Azure/bản tích hợp; ghi riêng kết quả SQL Server local và Azure/Vercel tại docs/kiem-thu/ket-qua.csv.
-
-Kết quả 09/12 trên SQL Server riêng: ba script tài khoản/thử sai, phiên, token chạy thành công và chạy lại không ghi đè; seed tài khoản thành công sau sửa lỗi collation 468. ID local A=1/B=2/Admin=3. auth-verify.sql đối chiếu 19 cột auth và 5 cột token khớp; CHECK/FK đang bật và trusted. 15/15 ca HTTP/T-SQL thật đạt, không bỏ qua; xem [bằng chứng](../../../docs/kiem-thu/bang-chung/auth-sql-local-2026-12-09.json). Metadata token không thay nghiệm thu luồng reset/email.
-
-Giới hạn của bản auth b32b08e: chưa chạy addresses/seed địa chỉ/email_outbox vì ở lượt thử đó chưa có bộ phụ thuộc dùng được. Sau đồng bộ main 83de52b, baseline chung đã có users, orders, provinces, addresses và email_outbox; Huy công bố đã áp dụng bộ 46 bảng/dữ liệu nền lên Azure, chưa nạp tài khoản thử hoặc nghiệm thu auth. Không coi thông tin cũ là yêu cầu tạo lại bảng; đối chiếu cấu trúc thực tế và quyền trước khi nạp dữ liệu thử theo phân công, rồi kiểm thử Azure riêng. Lượt ghép code này không tự chạy DDL/seed hoặc gửi email trên DB chung. Hồ sơ/CRUD địa chỉ/đổi mật khẩu bằng phiên còn khung, SMTP và Azure/Vercel của auth chưa nghiệm thu; không ghi toàn bộ GĐ2 đã hoàn thành.
-
-### Đối chiếu bản công bố SQL chung khi nhận bàn giao
-
-Nguồn trạng thái Azure là mục database chung do Huy cập nhật trong [README migrations](README.md), không phải một bảng xác nhận riêng của auth. Bản công bố được đối chiếu khi ghép main 83de52b ghi baseline 46 bảng/dữ liệu nền đã có, chưa ghi SHA chính xác của SQL đã áp dụng, chưa seed tài khoản thử và chưa nghiệm thu auth. Các script auth .draft là bộ phát triển đã thử riêng, không xác nhận Huy đã chạy chính các tệp đó trên Azure.
-
-Trước kiểm thử Azure, đối chiếu users/login_attempts/auth_sessions và quyền ứng dụng, nạp fixture theo phân công rồi công bố ID thực tế. Phần địa chỉ đối chiếu addresses/provinces và mã tỉnh đã có trước seed A/B; phần reset đối chiếu password_reset_requests/email_outbox và dịch vụ email/worker. Không chạy lại cấu trúc trên DB chung hoặc seed token đang hoạt động. Kết quả auth/địa chỉ/reset và phần còn thiếu ghi tại sổ kiểm thử theo từng môi trường; không dùng ghi chú này để tự xác nhận trạng thái triển khai chung.
+Chưa nghiệm thu xác thực trên Azure/Render/Vercel. Main mới chuyển /api qua Render; khi tích hợp phải kiểm tra origin công khai, cookie và các biến môi trường thực tế. Mail/Brevo, hồ sơ/địa chỉ/reset là task sau, không phải điều kiện nhận auth 18h. Không áp dụng DDL/seed hoặc gửi email trên DB chung trong lượt tách này.
 
 ## 6. Xem tài khoản và dùng Admin trên DB thử
 
