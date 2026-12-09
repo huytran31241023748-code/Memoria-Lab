@@ -1,0 +1,58 @@
+name: Ghép Vercel và Render Preview
+on:
+  deployment_status:
+  pull_request:
+    paths:
+      - scripts/preview/**
+      - .github/workflows/paired-preview.yml
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+jobs:
+  pair:
+    concurrency:
+      group: paired-preview-${{ github.event.deployment.ref }}
+      cancel-in-progress: true
+    if: >-
+      vars.PAIRED_PREVIEWS_ENABLED == 'true' &&
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.creator.login == format('{0}[bot]', vars.RENDER_APP_SLUG) &&
+      github.event.deployment_status.creator.login == format('{0}[bot]', vars.RENDER_APP_SLUG)
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    environment: preview-automation
+    steps:
+      # Chỉ checkout mã tự động hóa đã review trên default branch, không chạy workflow/script của PR.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Cài CLI chính thức đã ghim phiên bản, không cài dependency của PR
+        run: npm install --global --ignore-scripts vercel@68.9.0
+      - name: Ghép hai bản preview
+        run: node scripts/preview/run.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_PREVIEW_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_PREVIEW_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PREVIEW_PROJECT_ID }}
+          RENDER_APP_SLUG: ${{ vars.RENDER_APP_SLUG }}
+          PAIRED_PREVIEWS_ENABLED: ${{ vars.PAIRED_PREVIEWS_ENABLED }}
+          PREVIEW_DATABASE_ISOLATED: ${{ vars.PREVIEW_DATABASE_ISOLATED }}
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test scripts/preview/pairing.test.mjs
