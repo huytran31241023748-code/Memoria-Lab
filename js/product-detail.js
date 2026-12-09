@@ -31,10 +31,14 @@
     const api = window.MemoriaProductApi;
     try {
       if (!api) throw new Error("Không thể khởi tạo kết nối sản phẩm.");
-      const [product, catalog] = await Promise.all([
-        api.detail(id),
-        api.list({ sort: "name_asc" })
-      ]);
+      const product = await api.detail(id);
+      let catalog = [];
+      try {
+        catalog = await api.list({ sort: "name_asc" });
+      } catch (catalogError) {
+        // Chi tiết vẫn phải hiển thị nếu endpoint danh sách tạm thời lỗi.
+        console.warn("Memoria product related catalog:", catalogError);
+      }
       const products = Array.isArray(catalog) ? catalog : [];
       const existingIndex = products.findIndex(item => String(item.id) === String(product.id));
       if (existingIndex >= 0) products[existingIndex] = product;
