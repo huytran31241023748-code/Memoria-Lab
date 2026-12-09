@@ -6,11 +6,13 @@
 
 **Đầu vào cần phối hợp:** products, uploads, assets. Đây là phụ thuộc nghiệp vụ cần bàn giao theo mốc, không phải xác nhận các module đã gọi nhau hoàn chỉnh.
 
+**Bổ sung persistence:** POST/GET/PUT đã có validation, truy vấn SQL parameterized, transaction phiên bản và kiểm tra ownership theo `req.user.id`. SQL Server/Product integration chưa chạy vì chưa có schema Products được bàn giao. Asset local được bảo vệ qua endpoint xác thực; Vercel cần storage bền vững của Yến trước khi lưu file khách.
+
 | Tệp | Người phụ trách | Trách nhiệm | Trạng thái |
 | --- | --- | --- | --- |
-| [backend/src/services/designs/persistence.service.js](../../../backend/src/services/designs/persistence.service.js) | Vanh | lưu/mở dữ liệu chỉnh sửa và quyền sở hữu | `not_implemented` |
-| [backend/src/controllers/designs/persistence.controller.js](../../../backend/src/controllers/designs/persistence.controller.js) | Vanh | HTTP cho lưu/mở dữ liệu chỉnh sửa và quyền sở hữu | `not_implemented` |
-| [backend/src/validators/designs/persistence.validator.js](../../../backend/src/validators/designs/persistence.validator.js) | Vanh | Đầu vào cho lưu/mở dữ liệu chỉnh sửa và quyền sở hữu | `not_implemented` |
+| [backend/src/services/designs/persistence.service.js](../../../backend/src/services/designs/persistence.service.js) | Vanh | lưu/mở dữ liệu chỉnh sửa và quyền sở hữu | `implemented_unverified_sql` |
+| [backend/src/controllers/designs/persistence.controller.js](../../../backend/src/controllers/designs/persistence.controller.js) | Vanh | HTTP cho lưu/mở dữ liệu chỉnh sửa và quyền sở hữu | `implemented_unverified_sql` |
+| [backend/src/validators/designs/persistence.validator.js](../../../backend/src/validators/designs/persistence.validator.js) | Vanh | Đầu vào cho lưu/mở dữ liệu chỉnh sửa và quyền sở hữu | `implemented_unit_tested` |
 | [backend/src/services/designs/versions.service.js](../../../backend/src/services/designs/versions.service.js) | Vanh | phiên bản thiết kế và bản sửa | `not_implemented` |
 | [backend/src/controllers/designs/versions.controller.js](../../../backend/src/controllers/designs/versions.controller.js) | Vanh | HTTP cho phiên bản thiết kế và bản sửa | `not_implemented` |
 | [backend/src/validators/designs/versions.validator.js](../../../backend/src/validators/designs/versions.validator.js) | Vanh | Đầu vào cho phiên bản thiết kế và bản sửa | `not_implemented` |
@@ -23,11 +25,12 @@
 | [backend/src/controllers/designs.controller.js](../../../backend/src/controllers/designs.controller.js) | Vanh | Điểm nối các phần controllers | `adapter` |
 | [backend/src/services/designs.service.js](../../../backend/src/services/designs.service.js) | Vanh | Điểm nối các phần services | `adapter` |
 | [backend/src/validators/designs.validator.js](../../../backend/src/validators/designs.validator.js) | Vanh | Điểm nối các phần validators | `adapter` |
-| [backend/src/models/designs/design.model.js](../../../backend/src/models/designs/design.model.js) | Vanh | Truy vấn design | `not_implemented` |
-| [backend/src/models/designs/version.model.js](../../../backend/src/models/designs/version.model.js) | Vanh | Truy vấn version | `not_implemented` |
+| [backend/src/models/designs/design.model.js](../../../backend/src/models/designs/design.model.js) | Vanh | Truy vấn design | `implemented_unverified_sql` |
+| [backend/src/models/designs/version.model.js](../../../backend/src/models/designs/version.model.js) | Vanh | Truy vấn version | `implemented_unverified_sql` |
 | [backend/src/models/designs/print-file.model.js](../../../backend/src/models/designs/print-file.model.js) | Vanh | Truy vấn print-file | `not_implemented` |
 | [backend/src/models/designs.model.js](../../../backend/src/models/designs.model.js) | Vanh | Điểm nối truy vấn | `adapter` |
-| [backend/src/routes/designs.routes.js](../../../backend/src/routes/designs.routes.js) | Vanh | Định tuyến theo thao tác và chốt quyền | `adapter` |
+| [backend/src/services/designs/assets-storage.service.js](../../../backend/src/services/designs/assets-storage.service.js) | Vanh | storage local riêng tư; adapter bền vững Vercel chờ Yến | `local_only` |
+| [backend/src/routes/designs.routes.js](../../../backend/src/routes/designs.routes.js) | Vanh | Định tuyến theo thao tác và chốt quyền | `implemented_unverified_sql` |
 
 ## Cách làm đúng phạm vi
 

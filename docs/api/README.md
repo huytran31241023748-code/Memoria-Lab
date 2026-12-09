@@ -25,9 +25,10 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
 | GET | `/api/products` | Kim Anh | Chưa triển khai; công khai/callback |
 | GET | `/api/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
-| POST | `/api/designs` | Vanh | Chưa triển khai; cần xác thực |
-| GET | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
-| PUT | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
+| POST | `/api/designs` | Vanh | Đã triển khai; cần xác thực; SQL chưa tích hợp |
+| GET | `/api/designs/:designId` | Vanh | Đã triển khai; cần xác thực; SQL chưa tích hợp |
+| PUT | `/api/designs/:designId` | Vanh | Đã triển khai; cần xác thực; SQL chưa tích hợp |
+| GET | `/api/designs/:designId/assets/:versionNumber/:kind` | Vanh | Đã nối middleware; đọc ảnh riêng tư qua phiên và quyền sở hữu; storage local only |
 | POST | `/api/designs/:designId/versions` | Vanh | Chưa triển khai; cần xác thực |
 | POST | `/api/designs/:designId/export` | Vanh | Chưa triển khai; cần xác thực |
 | GET | `/api/cart` | Quyên | Chưa triển khai; cần xác thực |
@@ -64,6 +65,14 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 Trước khi bật một endpoint, chủ phần việc bổ sung bảng: yêu cầu đầu vào, phản hồi, dữ liệu cần lưu,
 quyền sở hữu, điều kiện trạng thái, lỗi và ví dụ. Admin gọi service nghiệp vụ của chủ module;
 không viết công thức tiền/trạng thái đơn thứ hai trong `admin.service.js`.
+
+### Persistence thiết kế (Vanh)
+
+`POST /api/designs` nhận `product_id`, `template_id`, `canvas_json` (Konva Stage; object hoặc JSON string), và `preview_base64`/`png_base64` tùy chọn. `user_id` luôn lấy từ `req.user.id`; client không thể chỉ định chủ. Tạo thiết kế cùng phiên bản 1 trong một transaction. Ảnh base64 nếu có phải là PNG thật, tối đa 1.2 MiB mỗi ảnh; JSON request tối đa 4 MiB. `product_id=8` cần luồng tạo nhóm đủ hai thành phần nên endpoint này từ chối, không tạo combo thiếu.
+
+`PUT /api/designs/:designId` nhận `canvas_json` và ảnh tùy chọn; không nhận trường đổi chủ/sản phẩm/mẫu. Server khóa thiết kế thuộc user hiện tại, đọc phiên bản cuối và thêm `version_no + 1`; thiết kế không thuộc user hiện tại trả 404. `GET /api/designs/:designId` trả `design_id`, `user_id`, `product_id`, `template_id`, `version_id`, `version_number`, `canvas_json`, `preview_url`, `png_url` và `owner` (ID/tên hiển thị); chỉ trả thiết kế của phiên hiện tại.
+
+URL ảnh API là `/api/designs/:designId/assets/:versionNumber/:kind` (`kind=preview|png`), yêu cầu cùng phiên đăng nhập và chủ sở hữu; header `Cache-Control: private, no-store`. Ảnh mẫu trong seed là asset công khai tĩnh. Ảnh khách được lưu ngoài public; local fallback dùng `backend/storage/designs/`. Vercel chưa có storage bền vững nên lưu/đọc file API tại môi trường này trả 503 nếu chưa cấu hình adapter của Yến. API upload base64 nhỏ không thay thế luồng tải file sản xuất trực tiếp vào kho bền vững.
 
 ## Giỏ hàng và đơn hàng (Quyên)
 

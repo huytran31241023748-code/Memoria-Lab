@@ -338,7 +338,7 @@ Các ảnh được phân nhóm theo đúng tên sản phẩm và vai trò tổn
 
 ### 5.4. Nguồn ảnh và quyền sử dụng
 
-Theo nhật ký `AI_USAGE_LOG.md`, nhóm đã ghi nhận việc sử dụng AI để tạo ảnh minh họa sản phẩm trong thư mục `images/products/gallery/`.
+Theo [nhật ký AI về hoàn thiện website và ảnh sản phẩm](../ai-usage/huy/gd1-website-improvements.md), nhóm đã ghi nhận việc sử dụng AI để tạo ảnh minh họa sản phẩm trong thư mục `images/products/gallery/`.
 
 Nhật ký dự án ghi nhận hai đợt tạo ảnh:
 
@@ -352,7 +352,7 @@ Thông tin nguồn được ghi nhận như sau:
 | Nội dung | Ghi nhận |
 |---|---|
 | Nguồn tạo ảnh | Ảnh minh họa được tạo bằng AI trong quá trình phát triển dự án |
-| Tài liệu đối chiếu | `AI_USAGE_LOG.md` |
+| Tài liệu đối chiếu | [Nhật ký AI về ảnh sản phẩm](../ai-usage/huy/gd1-website-improvements.md) |
 | Thư mục lưu ảnh | `images/products/gallery/` |
 | Số lượng | 24 ảnh |
 | Kiểm tra trực quan | Đạt theo đánh giá của Kim Anh |
@@ -402,7 +402,7 @@ Phần cần tiếp tục xác nhận là điều kiện sử dụng ảnh theo 
 | Thuộc tính lọc | Hoàn thành đặc tả | 5 thuộc tính chính |
 | Yêu cầu trang sản phẩm | Hoàn thành đặc tả | Có quy tắc chuyển dữ liệu sang giỏ |
 | Kiểm tra trực quan 24 ảnh | Đạt theo đánh giá của Kim Anh | Không ghi nhận ảnh cần thay thế |
-| Ghi nhận nguồn ảnh | Đã đối chiếu nhật ký AI | `AI_USAGE_LOG.md` |
+| Ghi nhận nguồn ảnh | Đã đối chiếu nhật ký AI | [Nhật ký AI về ảnh sản phẩm](../ai-usage/huy/gd1-website-improvements.md) |
 | Xác nhận điều kiện quyền sử dụng | Cần xác nhận | Theo điều khoản công cụ và quy định nhóm |
 | Cập nhật báo cáo Word | Cần đồng bộ vào đúng mục | Theo mục lục báo cáo của nhóm |
 | Kiểm tra tích hợp liên module | Phối hợp các thành viên | Không thay thế kiểm thử thực tế |
@@ -414,7 +414,7 @@ Phần cần tiếp tục xác nhận là điều kiện sử dụng ảnh theo 
 - Đặc tả Studio: `docs/giai-doan-1/vanh-thiet-ke-studio.md`.
 - Đặc tả QR: `docs/giai-doan-1/huy-qr-trien-khai.md`.
 - Cấu hình sản phẩm: `js/products.js`.
-- Nhật ký sử dụng AI: `AI_USAGE_LOG.md`.
+- Nhật ký sử dụng AI: [nhật ký AI về ảnh sản phẩm](../ai-usage/huy/gd1-website-improvements.md).
 - Kế hoạch giai đoạn 1: `docs/ke-hoach/giai-doan-1.md`.
 - Quyết định kỹ thuật dùng chung: `docs/quyet-dinh-ky-thuat.md`.
 

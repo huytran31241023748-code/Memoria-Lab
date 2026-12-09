@@ -68,8 +68,8 @@ Tài liệu liên quan:
 2. Nêu rõ các file đã sửa, mã yêu cầu và tác động tới dữ liệu/API/module khác nếu có.
 3. Hướng dẫn chạy và kiểm thử; báo kết quả đã chạy, kết quả thực tế và bằng chứng phù hợp. Không ghi test thành công khi chưa chạy hoặc chưa có kết quả.
 4. Báo cáo giới hạn, lỗi còn tồn, phần chưa kiểm tra và nội dung cần nhóm quyết định.
-5. Đề xuất cập nhật tài liệu/Issue liên quan nếu thay đổi làm ảnh hưởng phạm vi, workflow hoặc kế hoạch; ghi nhận hỗ trợ AI theo AI_USAGE_LOG.md.
-   Ghi ngắn theo đầu việc: công cụ, yêu cầu, phần AI hỗ trợ, kết quả đã kiểm chứng và giới hạn. Gộp các lượt chỉnh cùng đầu việc; chi tiết ca thử/lỗi/bằng chứng để ở docs/kiem-thu, không chép lại toàn bộ vào log. Không ghi hướng dẫn thao tác nộp GitHub vào AI_USAGE_LOG.md. Giữ lịch sử và đóng góp của các thành viên khác khi rút gọn.
+5. Đề xuất cập nhật tài liệu/Issue liên quan nếu thay đổi làm ảnh hưởng phạm vi, workflow hoặc kế hoạch; ghi nhận hỗ trợ AI tại `docs/ai-usage/<ten-thanh-vien>/<ten-phan-viec>.md`.
+   Ghi ngắn theo đầu việc: công cụ, yêu cầu, phần AI hỗ trợ, kết quả đã kiểm chứng và giới hạn. Gộp các lượt chỉnh cùng đầu việc; chi tiết ca thử/lỗi/bằng chứng để ở docs/kiem-thu, không chép lại toàn bộ vào log. Không ghi hướng dẫn thao tác nộp GitHub vào nhật ký AI. Giữ lịch sử và đóng góp của các thành viên khác khi rút gọn.
 
 ## 5. Security
 

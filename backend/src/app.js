@@ -6,6 +6,8 @@ const routes = require('./routes');
 const { AppError } = require('./utils/app-error');
 const { errorMiddleware } = require('./middlewares/error.middleware');
 const projectRoot = path.resolve(__dirname, '../..');
+const defaultJsonParser = express.json();
+const designJsonParser = express.json({ limit: '4mb' });
 function createApp(options = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -15,7 +17,11 @@ function createApp(options = {}) {
     res.set('X-Content-Type-Options', 'nosniff');
     next();
   });
-  app.use(express.json());
+  app.use((req, res, next) => {
+    const designWrite = (req.method === 'POST' && /^\/api\/designs\/?$/.test(req.path))
+      || (req.method === 'PUT' && /^\/api\/designs\/\d+\/?$/.test(req.path));
+    return (designWrite ? designJsonParser : defaultJsonParser)(req, res, next);
+  });
   app.use('/api', routes);
   app.use('/api', (req, res, next) => next(new AppError(404, 'API_NOT_FOUND', 'Không tìm thấy chức năng được yêu cầu.')));
   // Local phục vụ file nguồn; Vercel phục vụ public/ qua CDN, backend chỉ nhận API.

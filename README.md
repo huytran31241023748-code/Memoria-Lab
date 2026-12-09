@@ -54,7 +54,7 @@ Xem [bảng 230 mục báo cáo](docs/bao-cao/phan-cong-muc-luc.csv) để biế
 Viết mã hoặc đưa hình lên GitHub chưa hoàn thành nghĩa vụ viết báo cáo.
 
 [Quy ước](docs/QUY_UOC_DU_AN.md) · [Cộng tác](CONTRIBUTING.md) · [Phân công](PROJECT_PLAN.md) ·
-[Yêu cầu](REQUIREMENTS.md) · [Nhật ký AI](AI_USAGE_LOG.md) · [Nhật ký tích hợp](INTEGRATION_LOG.md)
+[Yêu cầu](REQUIREMENTS.md) · [Nhật ký AI](docs/ai-usage/) · [Nhật ký tích hợp](INTEGRATION_LOG.md)
 
 ## Chia nhỏ theo trách nhiệm
 
