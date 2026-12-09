@@ -23,6 +23,8 @@
 <body>
   <h2>Thử nghiệm kỹ thuật Studio (Lưu - Mở lại - Xuất PNG - Tiếng Việt - Undo/Redo)</h2>
 
+  <p>Prototype Canvas 2D độc lập, chưa kết nối API/SQL hoặc website chính. Ảnh là khối minh họa; QR mã thử không mở trang kỷ niệm thật. Studio chính thức dùng Konva.js.</p>
+
   <div class="toolbar">
     <button id="btnLoadPhotostrip">1. Nạp mẫu Photostrip (SP 1)</button>
     <button id="btnLoadQR">2. Nạp mẫu Dải ảnh QR (SP 7)</button>
@@ -72,7 +74,7 @@
       <div class="log" id="statusLog">Trạng thái: Sẵn sàng thử nghiệm.</div>
     </div>
     <div>
-      <strong>Cấu hình JSON hiện tại (canvas_config_json):</strong><br />
+      <strong>Thiết kế thử hiện tại (metadata và cấu hình canvas):</strong><br />
       <textarea id="jsonViewer" readonly></textarea>
     </div>
   </div>

@@ -42,3 +42,15 @@
 3. Nếu đổi đầu vào/đầu ra, cập nhật người gọi, đặc tả và test cùng PR.
 4. Ghi lỗi theo đường dẫn, hàm, dữ liệu và bước tái hiện; khi sửa kiểm tra phần này và điểm nối liên quan.
 5. Đối chiếu báo cáo: nêu file/lớp, luồng dữ liệu, xử lý và kết quả thật; không chỉ chèn link repository.
+
+## Tiến độ GĐ2 (08/12, nhánh `feature/payment-shipping`)
+
+Các tệp `not_implemented` ở bảng trên đã có mã cho VNPay (tạo yêu cầu, Return, IPN, chữ ký, chống lặp) và COD, chạy test đơn vị bằng model giả lập: `backend/tests/payments-vnpay.test.js` (P1–P10), `backend/tests/payments-cod.test.js`. Chưa đổi nhãn trạng thái vì **chưa** chạy trên SQL Server, **chưa** giao dịch VNPay Sandbox thật và chưa kiểm thử tích hợp. Hợp đồng và lỗi: [docs/api/README.md](../../api/README.md#thanh-toán-cod-và-vận-chuyển-vũ-huy).
+
+Tệp mới trong phạm vi Vũ Huy:
+
+| Tệp | Trách nhiệm |
+| --- | --- |
+| [backend/src/models/payments/db-session.model.js](../../../backend/src/models/payments/db-session.model.js) | Tạo request trên pool/transaction của lớp kết nối chung; chạy trong transaction được truyền vào hoặc tự mở |
+| [backend/src/models/payments/order-payment.model.js](../../../backend/src/models/payments/order-payment.model.js) | Đọc đơn; chỉ cập nhật `payment_status`, `payment_status_updated_at` |
+| [backend/src/services/payments/vnpay-config.service.js](../../../backend/src/services/payments/vnpay-config.service.js) | Đọc biến môi trường VNPay, chỉ chấp nhận cổng Sandbox, hằng 15 phút/24 giờ |

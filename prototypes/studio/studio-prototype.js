@@ -5,17 +5,19 @@ const PRINT_SIZE = {
 };
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const MAX_HISTORY = 20;
-const QR_SHARE_URL = "https://memorialab.vn/memory/mem_101";
+// Chỉ mã thử kỹ thuật, không đại diện trang kỷ niệm đang hoạt động.
+const QR_SHARE_URL = "https://example.invalid/memory/00112233445566778899aabbccddeeff";
 
 function makeTransforms(slotCount, dimensions, startY, slotHeight, gap) {
   return Array.from({ length: slotCount }, (_, index) => ({
-    slot: index + 1,
+    slot_index: index + 1,
     x: dimensions.x,
     y: startY + index * (slotHeight + gap),
-    w: dimensions.w,
-    h: slotHeight,
-    crop: { x: 0, y: 0, w: 1, h: 1 },
-    rotation: 0
+    width: dimensions.width,
+    height: slotHeight,
+    crop: { x: 0, y: 0, width: 1, height: 1 },
+    rotation: 0,
+    z_index: index + 1
   }));
 }
 
@@ -24,6 +26,7 @@ function makeDesign({
   versionId,
   productId,
   templateId,
+  templateCode,
   physicalSize,
   imageTransforms,
   text,
@@ -38,10 +41,11 @@ function makeDesign({
     version_no: 1,
     product_id: productId,
     template_id: templateId,
+    template_code: templateCode,
     physical_size: physicalSize,
     source_images: imageTransforms.map((transform) => ({
-      slot_index: transform.slot,
-      file_id: `file_demo_${designId}_${transform.slot}`,
+      slot_index: transform.slot_index,
+      file_id: null,
       filter: "none"
     })),
     image_transforms: imageTransforms,
@@ -53,81 +57,82 @@ function makeDesign({
       color: "#392f32",
       x: 40,
       y: textY,
-      rotation: 0
+      rotation: 0,
+      z_index: imageTransforms.length + 1
     }],
     sticker_layers: [],
     background: { type: "color", value: "#F7EEE8" },
-    z_index: {
-      background: 0,
-      images: imageTransforms.map((transform) => transform.slot),
-      stickers: [],
-      text: [imageTransforms.length + 1],
-      qr: qrZone ? imageTransforms.length + 2 : null
-    },
-    locked_zones: qrZone ? [{ type: "qr", ...qrZone }] : [],
+    locked_zones: qrZone ? [{
+      id: "qr", x: qrZone.x, y: qrZone.y,
+      width: qrZone.width, height: qrZone.height, locked: true
+    }] : [],
     qr_zone: qrZone,
-    preview_url: null,
-    print_file_url: null
+    preview_file_id: null,
+    print_file_id: null
   };
 }
 
-const stripTransforms = makeTransforms(3, { x: 40, w: 320 }, 40, 220, 40);
-const qrTransforms = makeTransforms(3, { x: 40, w: 320 }, 40, 190, 30);
+const stripTransforms = makeTransforms(3, { x: 40, width: 320 }, 40, 220, 40);
+const qrTransforms = makeTransforms(3, { x: 40, width: 320 }, 40, 190, 30);
 
 const SAMPLES = {
   photostrip: makeDesign({
-    designId: "dsg_101",
-    versionId: "ver_101_v1",
+    designId: 101,
+    versionId: 10101,
     productId: 1,
-    templateId: "TPL-PS-01",
+    templateId: 1,
+    templateCode: "TPL-PS-01",
     physicalSize: "5x15cm",
     imageTransforms: stripTransforms,
     text: "Memoria Photostrip 2026",
     textY: 1050
   }),
   qr: makeDesign({
-    designId: "dsg_701",
-    versionId: "ver_701_v1",
+    designId: 701,
+    versionId: 70101,
     productId: 7,
-    templateId: "TPL-QR-01",
+    templateId: 7,
+    templateCode: "TPL-QR-01",
     physicalSize: "5x15cm",
     imageTransforms: qrTransforms,
     text: "Kỷ niệm Đà Lạt - Tiếng Việt ă â ê ô ơ ư đ",
     textY: 1120,
     qrZone: {
-      x: 90,
-      y: 790,
-      w: 220,
-      h: 220,
-      share_url: QR_SHARE_URL,
+      x: 80,
+      y: 780,
+      enabled: true,
+      width: 240,
+      height: 240,
       locked: true
     }
   })
 };
 
-const COMBO_GROUP_ID = "cmb_801";
+const COMBO_GROUP_ID = 801;
 const COMBO_SAMPLE = {
   combo_group_id: COMBO_GROUP_ID,
   product_id: 8,
   items: [
     makeDesign({
-      designId: "dsg_801",
-      versionId: "ver_801_v1",
+      designId: 801,
+      versionId: 80101,
       productId: 8,
-      templateId: "TPL-PS-01",
+      templateId: 1,
+      templateCode: "TPL-PS-01",
       physicalSize: "5x15cm",
-      imageTransforms: makeTransforms(3, { x: 40, w: 320 }, 40, 220, 40),
+      imageTransforms: makeTransforms(3, { x: 40, width: 320 }, 40, 220, 40),
       text: "Combo Photostrip",
       textY: 1050,
       comboGroupId: COMBO_GROUP_ID
     }),
     makeDesign({
-      designId: "dsg_802",
-      versionId: "ver_802_v1",
+      designId: 802,
+      versionId: 80201,
       productId: 8,
-      templateId: "TPL-FR-01",
+      templateId: 8,
+      templateCode: "TPL-FR-01",
       physicalSize: "10x15cm",
-      imageTransforms: makeTransforms(1, { x: 60, w: 680 }, 60, 820, 0),
+      imageTransforms: makeTransforms(1, { x: 60, width: 680 }, 60, 820, 0),
       text: "Combo Khung ảnh",
       textY: 1040,
       comboGroupId: COMBO_GROUP_ID
@@ -266,19 +271,19 @@ function applyFilterColor(color, filter) {
 
 function renderQRCode(context, state, scaleX, scaleY) {
   const zone = state.qr_zone;
-  if (!zone) return;
+  if (state.product_id !== 7 || !zone?.enabled) return;
   if (typeof window.qrcode !== "function") {
     throw new Error("Không tải được thư viện QR; hãy kiểm tra kết nối rồi thử lại.");
   }
   const code = window.qrcode(0, "M");
-  code.addData(zone.share_url);
+  code.addData(QR_SHARE_URL);
   code.make();
 
   const moduleCount = code.getModuleCount();
   const quietModules = 4;
   const totalModules = moduleCount + quietModules * 2;
-  const boxWidth = Math.floor(zone.w * scaleX);
-  const boxHeight = Math.floor(zone.h * scaleY);
+  const boxWidth = Math.floor(zone.width * scaleX);
+  const boxHeight = Math.floor(zone.height * scaleY);
   const moduleSize = Math.floor(Math.min(boxWidth, boxHeight) / totalModules);
   if ((scaleX > 1 || scaleY > 1) && moduleSize * totalModules < 296) {
     throw new Error("Vùng QR phải rộng ít nhất 296 px ở kích thước in.");
@@ -312,11 +317,11 @@ function renderDesign(context, state, width, height, showSafeArea) {
   context.fillRect(0, 0, width, height);
 
   state.image_transforms.forEach((transform, index) => {
-    const source = state.source_images.find((image) => image.slot_index === transform.slot);
+    const source = state.source_images.find((image) => image.slot_index === transform.slot_index);
     const x = transform.x * scaleX;
     const y = transform.y * scaleY;
-    const w = transform.w * scaleX;
-    const h = transform.h * scaleY;
+    const w = transform.width * scaleX;
+    const h = transform.height * scaleY;
     context.save();
     context.translate(x + w / 2, y + h / 2);
     context.rotate((transform.rotation * Math.PI) / 180);
@@ -326,7 +331,7 @@ function renderDesign(context, state, width, height, showSafeArea) {
     context.font = `600 ${Math.max(12, 16 * scaleY)}px 'Be Vietnam Pro', sans-serif`;
     context.textAlign = "center";
     context.textBaseline = "middle";
-    context.fillText(`Ảnh ${transform.slot}${source?.file_id ? ` · ${source.file_id}` : ""}`, 0, 0, w - 20);
+    context.fillText(`Ảnh ${transform.slot_index}${source?.file_id ? ` · ${source.file_id}` : ""}`, 0, 0, w - 20);
     context.restore();
   });
 
@@ -349,7 +354,9 @@ function renderDesign(context, state, width, height, showSafeArea) {
     context.strokeStyle = "#D9534F";
     context.lineWidth = 2;
     context.setLineDash([6, 4]);
-    context.strokeRect(36, 36, width - 72, height - 72);
+    const marginX = 36 * width / getPrintSize(state).width;
+    const marginY = 36 * height / getPrintSize(state).height;
+    context.strokeRect(marginX, marginY, width - 2 * marginX, height - 2 * marginY);
     context.restore();
   }
 }
@@ -479,7 +486,7 @@ document.getElementById("btnSaveJson").onclick = () => {
   if (!currentState || !syncStateFromInputs()) return;
   const payload = getSavePayload();
   savedSnapshot = JSON.stringify(payload);
-  localStorage.setItem("memoria_studio_proto_save_v2", savedSnapshot);
+  localStorage.setItem("memoria_studio_proto_save_v3", savedSnapshot);
   updateJsonViewer();
   log(activeComboIndex === null
     ? "Đã lưu cấu hình JSON."
@@ -487,12 +494,16 @@ document.getElementById("btnSaveJson").onclick = () => {
 };
 
 document.getElementById("btnReloadJson").onclick = () => {
-  const raw = localStorage.getItem("memoria_studio_proto_save_v2") || savedSnapshot;
+  const raw = localStorage.getItem("memoria_studio_proto_save_v3") || savedSnapshot;
   if (!raw) {
     log("Chưa có bản lưu nào để mở lại.");
     return;
   }
-  const parsed = JSON.parse(raw);
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch {
+    log("Bản lưu JSON bị lỗi; hãy nạp mẫu để thử lại.");
+    return;
+  }
   if (parsed.product_id === 8 && Array.isArray(parsed.items)) {
     comboDraftStates = clone(parsed.items);
     comboHistories = comboDraftStates.map((state) => ({
@@ -621,18 +632,16 @@ document.getElementById("btnExportPng").onclick = async () => {
       const state = clone(currentState);
       const filename = `design_${state.design_id}_v${state.version_no}_print.png`;
       exported.push(await exportDesign(state, filename));
-      state.print_file_url = filename;
-      currentState.print_file_url = filename;
+      // Tải xuống chưa tạo files.file_id; không ghi tên file vào trường ID.
     } else {
       comboDraftStates[activeComboIndex] = clone(currentState);
       for (let index = 0; index < comboDraftStates.length; index += 1) {
         const state = comboDraftStates[index];
         const filename = `order_demo_combo_item${index + 1}_v${state.version_no}.png`;
         exported.push(await exportDesign(state, filename));
-        state.print_file_url = filename;
-        if (index === activeComboIndex) currentState.print_file_url = filename;
+        // Chỉ backend upload mới cấp print_file_id.
       }
-      localStorage.setItem("memoria_studio_proto_save_v2", JSON.stringify({
+      localStorage.setItem("memoria_studio_proto_save_v3", JSON.stringify({
         combo_group_id: COMBO_GROUP_ID,
         product_id: 8,
         items: clone(comboDraftStates)
