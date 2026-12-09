@@ -16,6 +16,7 @@ function parseJson(value, fallback) {
 function mapProduct(row) {
   const specs = parseJson(row.specs_json, {});
   const images = parseJson(row.images_json, []);
+  const optionRows = parseJson(row.options_json, []);
 
   const mainImage = images.find((image) => image.role === "main");
 
@@ -38,6 +39,13 @@ function mapProduct(row) {
       styles: [],
     },
     specs,
+    options: optionRows.map((option) => ({
+      code: option.value_code,
+      group: option.option_code,
+      optionLabel: option.option_label,
+      label: option.value_label,
+      surcharge: Number(option.surcharge),
+    })),
   };
 }
 
