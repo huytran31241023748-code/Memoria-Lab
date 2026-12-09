@@ -18,8 +18,7 @@
     "express": "5.3.0",
     "file-type": "^22.3.0",
     "image-size": "^2.3.0",
-    "mssql": "12.8.3",
-    "nodemailer": "^10.6.5"
+    "mssql": "12.8.3"
   },
   "devDependencies": {
     "jsdom": "^31.0.1"
