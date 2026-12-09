@@ -35,7 +35,24 @@ async function findProducts(filters = {}, transaction) {
           CASE WHEN i.role = 'main' THEN 0 ELSE 1 END,
           i.sort_no
         FOR JSON PATH
-      ) AS images_json
+      ) AS images_json,
+      (
+        SELECT
+          o.option_code,
+          o.label AS option_label,
+          v.value_code,
+          v.label AS value_label,
+          v.surcharge
+        FROM dbo.product_options o
+        INNER JOIN dbo.product_option_values v
+          ON v.product_id = o.product_id
+          AND v.option_code = o.option_code
+        WHERE o.product_id = p.product_id
+          AND o.is_active = 1
+          AND v.is_active = 1
+        ORDER BY o.option_code, v.value_code
+        FOR JSON PATH
+      ) AS options_json
     FROM dbo.products p
     WHERE p.is_active = 1
       AND (@category IS NULL OR p.category_code = @category)
