@@ -1,3 +1,7 @@
+# Nhật ký sửa PR #16 ngày 09/12/2026
+
+AI hỗ trợ chuẩn hóa ID mẫu, trường hình học/lớp/file, QR chỉ SP7, lề preview, lưu nháp v3 và bài kiểm thử prototype theo quy ước nhóm. Không nối API, chạy SQL, thay Studio chính thức hoặc thêm liên kết tới trang chưa có. Kiểm thử Canvas/QR giả lập không chứng minh quét/in thực tế. Giữ lịch sử thành viên; trưởng nhóm tự merge.
+
 # AI USAGE LOG – MEMORIA LAB
 **Dự án: Memoria Lab**
 
@@ -334,3 +338,27 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 - Kiểm tra local: npm ci, npm run build (161 file), npm run check (369 tệp JS, 799 liên kết), npm test 34/34, git diff --check đều đạt.
 - Preview thật từ b82c5bb: https://memoria-bmjad473g-limloop-ueh.vercel.app/; Vercel Ready, Node 24.x, 161 file. Đã mở Trang chủ, Sản phẩm, Chi tiết combo 8, Giỏ, Giới thiệu, Liên hệ; stylesheet/JS hoạt động, ảnh có nguồn không ghi nhận lỗi tải. Health báo server running; Cart yêu cầu đăng nhập; Products báo chưa triển khai; backend/.env, mã backend, package.json và tài liệu không được phục vụ. Đây là kiểm tra triển khai, chưa phải nghiệm thu toàn bộ nghiệp vụ.
 - Chưa nhập mật khẩu SQL vào Vercel; ready báo DB_UNAVAILABLE. Chưa xác nhận kết nối Azure, schema hay nghiệp vụ. Production đang giữ bản main cũ; trưởng nhóm tự merge PR rồi kiểm tra lại URL chính thức.
+
+## 09/12/2026 — Rà PR #21 theo quy ước chung
+
+- Theo yêu cầu trưởng nhóm, AI bỏ lựa chọn QR SP1 (chỉ SP7 có QR), xác nhận phụ thu demo phong bì SP5 5.000đ/hộp SP8 20.000đ, chuẩn hóa mã gift_box và trả lại tiêu đề README tổng thể. Giữ giá cơ bản, bộ lọc và lịch sử thành viên.
+- Đây là sửa dữ liệu nền; chưa bổ sung công thức tính phụ thu vào giỏ hoặc backend, chưa tuyên bố chức năng giá phụ kiện đã hoàn tất. Không thêm nút/liên kết tới trang chưa có.
+
+## 09/12/2026 — Triển khai SQL metadata và quyền file upload
+
+**Nhánh:** `feature/upload-file-metadata-access`
+**Phạm vi:** SQL metadata và quyền file upload
+
+- **Công cụ:** Copilot Agent trong VS Code; model của phiên triển khai không được ghi nhận.
+- **Phạm vi hỗ trợ:** Tạo migration `006` cho bảng `files`; bổ sung cấu hình R2, truy vấn metadata, API upload/complete/đọc file, xác minh nội dung, unit test và tài liệu liên quan.
+- **Kiểm tra:** `npm test` đạt 109; 1 test bị skip do giới hạn tạo symlink trên Windows. `npm run check` và `git diff --check` được báo đạt. Test dùng mock; chưa kiểm tra SQL Server hoặc R2 thật.
+- **Giới hạn và trách nhiệm:** Phần hỗ trợ mở rộng sang API và R2, ngoài SQL metadata/quyền file. Chưa xác nhận schema `users`, thứ tự migration, cấu hình dịch vụ thật hoặc xác thực đăng nhập. Yến rà soát phần được giao; Huy xác nhận thứ tự migration và môi trường SQL dùng chung.
+
+## 09/12/2026 — Kiểm thử và sửa migration 006
+
+- **Công cụ:** Copilot Agent trong VS Code; không sử dụng subagent.
+- **Hỗ trợ:** Hướng dẫn kiểm tra migration; cung cấp script test trong chat; xác định `CHECK` có thể chấp nhận kết quả `UNKNOWN` khi một chiều là `NULL`; sửa constraint `CK_files_dimensions` và xử lý constraint cũ khi chạy lại migration.
+- **Tệp được chỉnh:** `backend/database/migrations/006-uploads-files-schema.sql`.
+- **Kiểm tra JavaScript:** `npm.cmd test` — 109 passed, 0 failed, 1 skipped do giới hạn tạo symlink trên Windows. `npm.cmd run check` — đạt.
+- **Kiểm tra SQL:** Người dùng báo test dimensions thất bại trước khi sửa. Agent chưa chạy lại SQL Server/SSMS sau khi sửa; chưa ghi nhận ca này là đạt.
+- **Giới hạn:** Unit test upload dùng mock SQL/R2. Chưa xác nhận SQL Server, R2 hoặc luồng đăng nhập thực tế.

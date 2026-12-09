@@ -25,3 +25,11 @@ Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không c
 5. SQL dùng cho phần tích hợp ngày 05 phải có trước từ ngày 04; thay đổi bàn cuối 05 dùng từ 06. Module ngày 06 dùng cấu trúc ổn định ngày 05; thay đổi cuối 06 dùng từ 07. Bộ SQL ngày 08 phục vụ triển khai 09; patch SQL 11 phục vụ ứng viên 12 và nghiệm thu 13.
 
 Các ngày là kế hoạch gốc; phần còn thiếu ghi trạng thái/hạn bù thống nhất trước khi bên nhận tích hợp, không ghi hồi tố. Yến và chủ module cung cấp nội dung/bằng chứng để Huy tiếp tục Word 3.3.6; không yêu cầu viết lại phần đã hoàn thành. Quyên bàn cách nhận transaction/rollback ngày 04 cho Cường; voucher tham gia transaction đó, không tự commit đơn. Yến không phải viết lại transaction nghiệp vụ thay Quyên.
+
+## Upload metadata
+
+`006-uploads-files-schema.sql` là migration module upload dự kiến tiếp theo sau `005`; Huy phải xác nhận thứ tự trước khi gộp. Script phụ thuộc `dbo.users(user_id INT)` là khóa duy nhất. Nó chỉ tạo metadata/ràng buộc SQL, không tạo object R2, không chứa file seed và không tự chạy khi deploy.
+
+`files.status`: `pending` (chờ xác minh object), `ready` (đã xác minh nội dung), `failed` (upload sai định dạng/kích thước), `deleted` (dành cho quy trình dọn file; hiện chưa có API chuyển trạng thái này). `purpose`: `source`, `preview`, `print`, `share_copy`, `music`. Public client chỉ được yêu cầu upload `source`; các file còn lại do module tạo và phải dùng luồng quyền chuyên biệt.
+
+Chạy migration trên CSDL thử sau khi có schema `users`; xác minh FK, CHECK, index và chạy lại script. Không chạy trên CSDL dùng chung/Production trong PR. Bảng upload không có seed vì `storage_key` phải trỏ tới object R2 thật; dữ liệu mẫu giả sẽ tạo tham chiếu không hợp lệ.

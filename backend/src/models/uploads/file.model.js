@@ -1,9 +1,71 @@
-const { notImplemented } = require("../../utils/app-error");
-// Yến: truy vấn tham số hóa, dùng cấu trúc SQL Yến bàn; không nhận req/res.
+const { getPool, sql } = require("../../config/database");
+const COLUMNS = "file_id, user_id, purpose, storage_key, mime_type, size_bytes, width, height, status, created_at";
+
+async function createRequest() {
+  const pool = await getPool();
+  return pool.request();
+}
+
 async function insertFileMetadata(data, transaction) {
-  throw notImplemented("truy vấn uploads/file");
+  const request = transaction ? new sql.Request(transaction) : await createRequest();
+  request.input("userId", sql.Int, data.userId);
+  request.input("purpose", sql.VarChar(20), data.purpose);
+  request.input("storageKey", sql.NVarChar(512), data.storageKey);
+  request.input("mimeType", sql.VarChar(100), data.mimeType);
+  request.input("sizeBytes", sql.BigInt, data.sizeBytes);
+  const result = await request.query(`
+    INSERT INTO dbo.files (user_id, purpose, storage_key, mime_type, size_bytes, status)
+    OUTPUT INSERTED.${COLUMNS.split(", ").join(", INSERTED.")}
+    VALUES (@userId, @purpose, @storageKey, @mimeType, @sizeBytes, 'pending')`);
+  return result.recordset[0];
 }
+
 async function findOwnedFile(data, transaction) {
-  throw notImplemented("truy vấn uploads/file");
+  const request = transaction ? new sql.Request(transaction) : await createRequest();
+  request.input("fileId", sql.Int, data.fileId);
+  request.input("userId", sql.Int, data.userId);
+  const purposeFilter = data.purposes?.length
+    ? `AND purpose IN (${data.purposes.map((purpose, index) => {
+      request.input(`purpose${index}`, sql.VarChar(20), purpose);
+      return `@purpose${index}`;
+    }).join(", ")})`
+    : "";
+  const statusFilter = data.statuses?.length
+    ? `AND status IN (${data.statuses.map((status, index) => {
+      request.input(`status${index}`, sql.VarChar(20), status);
+      return `@status${index}`;
+    }).join(", ")})`
+    : "";
+  const result = await request.query(`
+    SELECT ${COLUMNS} FROM dbo.files
+    WHERE file_id = @fileId AND user_id = @userId ${purposeFilter} ${statusFilter}`);
+  return result.recordset[0] || null;
 }
-module.exports = { insertFileMetadata, findOwnedFile };
+
+async function markFileReady(data, transaction) {
+  const request = transaction ? new sql.Request(transaction) : await createRequest();
+  request.input("fileId", sql.Int, data.fileId);
+  request.input("userId", sql.Int, data.userId);
+  request.input("mimeType", sql.VarChar(100), data.mimeType);
+  request.input("sizeBytes", sql.BigInt, data.sizeBytes);
+  request.input("width", sql.Int, data.width);
+  request.input("height", sql.Int, data.height);
+  const result = await request.query(`
+    UPDATE dbo.files
+    SET mime_type = @mimeType, size_bytes = @sizeBytes, width = @width, height = @height, status = 'ready'
+    OUTPUT INSERTED.${COLUMNS.split(", ").join(", INSERTED.")}
+    WHERE file_id = @fileId AND user_id = @userId AND purpose = 'source' AND status = 'pending'`);
+  return result.recordset[0] || null;
+}
+
+async function markFileFailed({ fileId, userId }, transaction) {
+  const request = transaction ? new sql.Request(transaction) : await createRequest();
+  request.input("fileId", sql.Int, fileId);
+  request.input("userId", sql.Int, userId);
+  const result = await request.query(`
+    UPDATE dbo.files SET status = 'failed'
+    WHERE file_id = @fileId AND user_id = @userId AND purpose = 'source' AND status = 'pending'`);
+  return result.rowsAffected[0] === 1;
+}
+
+module.exports = { insertFileMetadata, findOwnedFile, markFileReady, markFileFailed };
