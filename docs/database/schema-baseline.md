@@ -1,5 +1,5 @@
 # Cấu trúc SQL baseline — Huy, 09/12/2026
-Nguồn thực thi: `backend/database/create-tables.sql`; seed demo: `backend/database/seed.sql`; đối chiếu metadata: `backend/database/verify-schema.sql`. 46 bảng, 376 cột. Chưa có bằng chứng đã chạy SQL Server/Azure trong lượt xây dựng này.
+Nguồn thực thi: `backend/database/create-tables.sql`; seed demo: `backend/database/seed.sql`; đối chiếu metadata: `backend/database/verify-schema.sql`. 46 bảng, 377 cột. Chưa có bằng chứng đã chạy SQL Server/Azure trong lượt xây dựng này.
 Đây là bản mô tả cấu trúc của baseline, không tuyên bố đã nghiệm thu 46 chức năng. Bản ERD GĐ1 của Yến giữ nguyên để đối chiếu lịch sử.
 
 ## users
@@ -299,6 +299,7 @@ Nguồn thực thi: `backend/database/create-tables.sql`; seed demo: `backend/da
 | `grand_total` | `DECIMAL(19,0) NOT NULL` |
 | `cancel_reason` | `NVARCHAR(1000) NULL` |
 | `created_at` | `DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()` |
+| `updated_at` | `DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()` |
 
 ## order_items
 
