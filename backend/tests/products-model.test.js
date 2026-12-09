@@ -66,6 +66,8 @@ test("findProducts binds every filter and uses static SQL ordering", async () =>
   assert.match(calls[1].sql, /p\.base_price >= @minPrice/);
   assert.match(calls[1].sql, /p\.base_price <= @maxPrice/);
   assert.match(calls[1].sql, /OPENJSON/);
+  assert.match(calls[1].sql, /options_json/);
+  assert.match(calls[1].sql, /product_option_values/);
   assert.doesNotMatch(calls[1].sql, /ảnh|photostrip|150000/);
 });
 
