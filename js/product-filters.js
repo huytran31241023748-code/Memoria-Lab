@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
     list.innerHTML = '<p class="product-render-message" role="status">Đang tải sản phẩm…</p>';
     if (clear) clear.hidden = !(search?.value.trim());
     try {
-      const products = await api.list(filters());
+      const products = await api.list(filters(), { signal: controller.signal });
       if (current !== sequence) return;
       window.products.splice(0, window.products.length, ...products);
       if (typeof window.renderProducts === "function") {
