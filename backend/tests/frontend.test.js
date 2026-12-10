@@ -66,7 +66,7 @@ async function openPage(file, query = "", storedCart) {
   // loading path as the real page without depending on a running backend.
   window.fetch = async (input) => {
     const url = new URL(String(input), window.location.href);
-    const match = url.pathname.match(/^\\/api\\/products\\/(\\d+)$/);
+    const match = url.pathname.match(/^\/api\/products\/(\d+)$/);
     const toApiProduct = (product) => ({
       ...product,
       options: (product.options || []).map((option) => ({
@@ -118,7 +118,7 @@ async function openPage(file, query = "", storedCart) {
     );
   }
   await ready;
-  if (file === "product-detail.html" && /^\\?id=\\d+$/.test(query)) {
+  if (file === "product-detail.html" && /^\?id=\d+$/.test(query)) {
     for (let attempt = 0; attempt < 100; attempt += 1) {
       if (!window.document.querySelector(".product-detail")?.hidden) break;
       await new Promise((resolve) => setTimeout(resolve, 5));
