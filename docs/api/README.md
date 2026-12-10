@@ -263,6 +263,8 @@ Kiểm thử: `npm test` (`backend/tests/cart.test.js`, `checkout.test.js`, dữ
 
 ## Thanh toán, COD và vận chuyển (Vũ Huy)
 
+Trạng thái GĐ2, 08/12: đã code và chạy test đơn vị bằng model giả lập (`backend/tests/shipping-quote.test.js`, `payments-cod.test.js`, `payments-vnpay.test.js`, `shipping-tracking.test.js`). **Chưa** chạy trên SQL Server, **chưa** giao dịch trên VNPay Sandbox thật, **chưa** kiểm chứng callback công khai. Bảng/cột theo hợp đồng dữ liệu nhóm GĐ2; script SQL chờ Huy chốt.
+
 Trạng thái GĐ2 phần Shipping (cập nhật 10/12): đã code và chạy unit test bằng mock (`backend/tests/shipping-quote.test.js`, `shipping-tracking.test.js`). **Chưa** kiểm thử trên SQL Server local, Azure SQL hoặc backend trên Render. Cấu trúc và dữ liệu nền tương ứng `001`–`004` đã nằm trong baseline chung (`create-tables.sql`, `seed.sql`), không chạy lại. Phần thanh toán, COD, VNPay trong mục này giữ nguyên nội dung 08/12 và không thuộc phạm vi bàn giao Shipping.
 
 ### Chính sách phí giao hàng (quy ước dữ liệu chung GĐ2)
@@ -412,9 +414,13 @@ Lỗi: `AUTH_REQUIRED` 401, `FORBIDDEN` 403, `SHIPMENT_STATUS_INVALID`/`SHIPMENT
 
 ### Còn chờ người phụ trách
 
-- Huy: `001` đã nhúng trong baseline `create-tables.sql`; phạm vi `002`–`004` đã có trong `seed.sql` (3 vùng, 34 tỉnh, biểu phí `demo-v1` `draft`); các file này giữ làm dấu vết, không chạy lại. Chờ Huy phê duyệt biểu phí; trước đó báo phí hiển thị bản nháp kèm cảnh báo, còn tạo đơn báo `SHIPPING_RATE_NOT_APPROVED`.
+- Huy: kiểm tra và áp dụng các script SQL Vũ Huy đã chuẩn bị (chưa áp dụng, chưa chạy trên SQL Server/Azure SQL), số thứ tự tạm chờ Huy thống nhất:
+  - `backend/database/migrations/001-shipping-payments-schema.sql`: tạo 9 bảng `shipping_zones`, `provinces`, `shipping_rates`, `cod_collections`, `payment_attempts`, `payment_events`, `shipments`, `delivery_attempts`, `shipment_status_history` với `UNIQUE(txn_ref)`, `UNIQUE(order_id, attempt_no)`, chỉ mục duy nhất có lọc `payment_attempts(order_id) WHERE status = 'succeeded'`, `UNIQUE(cod_collections.order_id)`, `UNIQUE(shipments.order_id)`, `UNIQUE(delivery_attempts.shipment_id, attempt_no)`, `payment_events.attempt_id` cho phép NULL, `raw_params` kiểm tra `ISJSON`. Dừng nếu chưa có `users`, `orders` hoặc các cột `orders` code cần.
+  - `002-shipping-zones-seed.sql`: ba vùng Z1/Z2/Z3.
+  - `003-provinces-zone-seed.sql`: 34 tỉnh/thành theo vùng; **chờ danh mục mã tỉnh** (Yến), cột mã đang để trống nên script dừng.
+  - `004-shipping-rates-draft-seed.sql`: biểu phí Z1 20.000đ, Z2 30.000đ, Z3 40.000đ, ngưỡng miễn phí 300.000đ, trạng thái `draft`; **chờ Huy** xác nhận ngày hiệu lực và tên phiên bản; phê duyệt (`approved_by`, `approved_at`) chỉ ghi khi Huy duyệt thực tế.
   - `005-cod-shipment-test-data.sql`: dữ liệu thử COD/vận chuyển (5 trạng thái giao, COD `not_collected`, tùy chọn COD `mismatch`); **chờ đơn thử COD** (Quyên) và tài khoản Admin thử (Quang).
-- Quyên (phối hợp Huy): `payment_status` (`unpaid`/`paid`/`needs_review`/`refund_requested`/`refunded`) và `payment_due_at` đã có trong hợp đồng tạo đơn GĐ2 (bước 7 ở trên); `payment_status_updated_at` (DATETIME2 UTC) chưa được thể hiện trong hợp đồng GĐ2 nhưng code Vũ Huy đang ghi khi đổi trạng thái thanh toán, cần thống nhất trước khi áp dụng `001`. Đầu vào `POST /api/orders` có cả `province_code` và `province`; phí giao tính theo `province_code` lấy từ đầu vào giao dịch (bước 5), nên báo phí không phụ thuộc cách `orders` lưu tỉnh/thành. Cấu trúc `orders` đã có trong baseline chung; chức năng chưa được kiểm thử nghiệp vụ trên SQL Server local hoặc Azure SQL.
+- Quyên (phối hợp Huy): `payment_status` (`unpaid`/`paid`/`needs_review`/`refund_requested`/`refunded`) và `payment_due_at` đã có trong hợp đồng tạo đơn GĐ2 (bước 7 ở trên); `payment_status_updated_at` (DATETIME2 UTC) chưa được thể hiện trong hợp đồng GĐ2 nhưng code Vũ Huy đang ghi khi đổi trạng thái thanh toán, cần thống nhất trước khi áp dụng `001`. Đầu vào `POST /api/orders` có cả `province_code` và `province`; phí giao tính theo `province_code` lấy từ đầu vào giao dịch (bước 5), nên báo phí không phụ thuộc cách `orders` lưu tỉnh/thành. Schema `orders` thực tế chưa có để xác minh.
 - Yến: xác nhận tên biến `VNPAY_PAYMENT_URL`. Huy: cấu hình giá trị thật, `trust proxy` trên Vercel để `req.ip` đúng.
 - Quang: gắn `req.user = { id, role }`; xác nhận vai trò `admin` là vai trò xác nhận thu COD.
 - Quyên: service trạng thái đơn chuyển `awaiting_payment → pending_review` sau khi đơn `paid` (IPN không tự đổi `order_status`); gọi ba hàm transaction ở trên.

@@ -82,7 +82,7 @@ Người phụ trách: Vũ Huy. Giai đoạn 2, phạm vi hiện tại: **Shippi
   - Quyên: gọi `quoteShippingForOrder` và `createShipment` trong transaction tạo đơn, lưu snapshot phí.
   - Cường: gọi `updateShipment` từ màn hình Admin.
   - Huy: phê duyệt biểu phí trong `shipping_rates`.
-- **Cách chạy và kiểm tra:** `npm test`, `npm run check`. Lần chạy gần nhất (10/12, ghép với `main` 9dd5985): toàn repo 200 test, 199 đạt, 1 bỏ qua (test SQL thật của module upload, không thuộc Shipping), 0 lỗi; riêng Shipping 42/42 đạt (báo phí 31, tracking 11); kiểm tra cấu trúc đạt; unit test bằng mock, không kết nối CSDL. SQL: dùng bộ chung `create-tables.sql` → `verify-schema.sql` → `seed.sql` theo [hướng dẫn migration](backend/database/migrations/README.md) (đã gồm phạm vi 001–004, không chạy lại).
+- **Cách chạy và kiểm tra:** `npm test`, `npm run check`. Lần chạy gần nhất (10/12, ghép với `main` 9dd5985): toàn repo 204 test, 203 đạt, 1 bỏ qua (test SQL thật của module upload, không thuộc Shipping), 0 lỗi; riêng Shipping 46/46 đạt (báo phí 35, tracking 11); kiểm tra cấu trúc đạt; unit test bằng mock, không kết nối CSDL. SQL: dùng bộ chung `create-tables.sql` → `verify-schema.sql` → `seed.sql` theo [hướng dẫn migration](backend/database/migrations/README.md) (đã gồm phạm vi 001–004, không chạy lại).
 - **Còn thiếu:**
   - Chưa chạy baseline trên DB local, chưa kiểm thử Shipping trên Azure SQL hoặc backend trên Render, chưa tích hợp checkout và Admin.
   - Biểu phí `demo-v1` đang `draft`: tạo đơn báo 409 `SHIPPING_RATE_NOT_APPROVED` cho đến khi Huy phê duyệt.

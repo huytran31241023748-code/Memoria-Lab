@@ -16,7 +16,7 @@ Phạm vi hiện tại của Vũ Huy: Shipping (phí giao hàng, theo dõi vận
 
 | Loại kiểm thử | Kết quả thực tế |
 | --- | --- |
-| Unit test bằng mock (`npm test`) | Ghép với `main` 9dd5985: toàn repo 200 test, 199 đạt, 1 bỏ qua (test SQL thật của module upload, không thuộc Shipping), 0 lỗi; riêng Shipping 42/42 đạt (báo phí 31, tracking 11); không kết nối CSDL |
+| Unit test bằng mock (`npm test`) | Ghép với `main` 9dd5985: toàn repo 204 test, 203 đạt, 1 bỏ qua (test SQL thật của module upload, không thuộc Shipping), 0 lỗi; riêng Shipping 46/46 đạt (báo phí 35, tracking 11); không kết nối CSDL |
 | SQL Server local | Chưa chạy baseline trên DB local |
 | Azure SQL | Chưa kiểm thử Shipping |
 | Backend trên Render | Chưa kiểm thử Shipping |

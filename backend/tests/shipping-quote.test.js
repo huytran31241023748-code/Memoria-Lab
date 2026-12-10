@@ -386,3 +386,44 @@ test("model báo phí tham khảo: loại bản retired, ưu tiên approved rồ
   assert.match(captured.sql, /free_threshold/);
   assert.doesNotMatch(captured.sql, /surcharge/);
 });
+
+/* ---------- Hồi quy listApplicableRates (bảng phí các vùng) ----------
+ * Kiểm tra nội dung câu SQL bằng request giả, KHÔNG chạy trên SQL Server. Trong SQL Server,
+ * WHERE của truy vấn con được áp dụng trước ROW_NUMBER(), nên dòng bị loại ở WHERE không
+ * bao giờ được đánh số rn = 1. */
+
+async function listRatesSql() {
+  const captured = captureRequest();
+  await realModel.listApplicableRates({ at: new Date("2026-12-10T00:00:00Z") }, undefined);
+  const sql = captured.sql;
+  return {
+    sql,
+    inner: sql.slice(sql.indexOf("FROM ("), sql.indexOf(") ranked")),
+    at: (text) => sql.indexOf(text),
+  };
+}
+
+test("listApplicableRates: vùng chỉ có biểu phí retired không có dòng trả về", async () => {
+  const { inner } = await listRatesSql();
+  assert.match(inner, /WHERE r\.approval_status <> 'retired'/, "lọc retired nằm trong truy vấn con");
+});
+
+test("listApplicableRates: bản retired mới hơn không che bản draft còn hiệu lực", async () => {
+  const { at } = await listRatesSql();
+  assert.ok(at("ROW_NUMBER()") > 0);
+  assert.ok(at("WHERE r.approval_status <> 'retired'") > at("ROW_NUMBER()"), "lọc cùng cấp với ROW_NUMBER");
+  assert.ok(at("WHERE r.approval_status <> 'retired'") < at(") ranked"), "lọc trước khi đánh số, không lọc sau");
+  assert.ok(at("WHERE rn = 1") > at(") ranked"), "chỉ lấy dòng đầu sau khi đã lọc");
+});
+
+test("listApplicableRates: approved được ưu tiên hơn draft trong mỗi vùng", async () => {
+  const { sql } = await listRatesSql();
+  assert.match(sql, /PARTITION BY r\.zone_code ORDER BY CASE WHEN r\.approval_status = 'approved' THEN 0 ELSE 1 END, r\.effective_from DESC/);
+});
+
+test("listApplicableRates: biểu phí hết hiệu lực hoặc chưa tới ngày hiệu lực không được trả về", async () => {
+  const { inner, sql } = await listRatesSql();
+  assert.match(inner, /r\.effective_from <= @at/);
+  assert.match(inner, /\(r\.effective_to IS NULL OR r\.effective_to > @at\)/);
+  assert.doesNotMatch(sql, /surcharge/);
+});
