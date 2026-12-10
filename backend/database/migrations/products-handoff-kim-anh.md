@@ -38,7 +38,7 @@ npm.cmd test
 Remove-Item Env:RUN_SQL_INTEGRATION
 ```
 
-Lệnh thứ hai chạy toàn bộ test backend, không chỉ test sản phẩm. Không cần bật biến toàn cục nếu chỉ chạy file tích hợp riêng bằng lệnh Node ở trên.
+Lệnh thứ hai chạy toàn bộ test backend, không chỉ test sản phẩm. Không bật biến này thì test tích hợp sẽ được skip; npm.cmd test mặc định không tự chạy SQL thật.
 
 ## Các ca tích hợp có sẵn
 
