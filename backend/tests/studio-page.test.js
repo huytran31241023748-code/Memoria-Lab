@@ -25,28 +25,40 @@ function makePngBlob(width, height) {
   ], { type: "image/png" });
 }
 
-test("canvas config uses the API contract, complete photo slots, and SP7-only locked QR zone", async () => {
-  const { createCanvasConfig } = await studio;
+test("canvas config supports only the agreed products and uses each catalog size, template, and slot count", async () => {
+  const { createCanvasConfig, createStudioState, isSupportedStudioProduct, STUDIO_PRODUCTS } = await studio;
+  const expected = {
+    1: { name: "Photostrip 1×3 – Hàn Quốc", size: "5x15", pixels: [591, 1772], slots: 3, template: "TPL-PS-01" },
+    2: { name: "Photostrip 1×4 – Vintage", size: "5x15", pixels: [591, 1772], slots: 4, template: "TPL-PS-02" },
+    3: { name: "Postcard 2×2 – Y2K", size: "10x15", pixels: [1181, 1772], slots: 4, template: "TPL-PC-01" },
+    5: { name: "Thiệp kỷ niệm cá nhân hóa", size: "A5", pixels: [1748, 2480], slots: 1, template: "TPL-CD-01" },
+  };
+  assert.deepEqual(Object.keys(STUDIO_PRODUCTS).map(Number), [1, 2, 3, 5]);
+  for (const [productIdText, item] of Object.entries(expected)) {
+    const productId = Number(productIdText);
+    const config = createCanvasConfig(productId);
+    assert.equal(isSupportedStudioProduct(productId), true);
+    assert.equal(STUDIO_PRODUCTS[productId].name, item.name);
+    assert.equal(STUDIO_PRODUCTS[productId].physicalSize, item.size);
+    assert.deepEqual([STUDIO_PRODUCTS[productId].width, STUDIO_PRODUCTS[productId].height], item.pixels);
+    assert.equal(STUDIO_PRODUCTS[productId].slots, item.slots);
+    assert.equal(STUDIO_PRODUCTS[productId].templateCode, item.template);
+    assert.equal(config.source_images.length, item.slots);
+    assert.equal(config.image_transforms.length, item.slots);
+    assert.ok(config.source_images.every((image) => image.file_id === null));
+    assert.equal(config.qr_zone, null);
+  }
   const standard = createCanvasConfig(1);
   assert.deepEqual(Object.keys(standard).sort(), [
     "background", "image_transforms", "locked_zones", "qr_zone", "source_images", "sticker_layers", "text_layers",
   ]);
-  assert.equal(standard.source_images.length, 3);
-  assert.equal(standard.image_transforms.length, 3);
-  assert.ok(standard.source_images.every((image) => image.file_id === null));
   assert.deepEqual(JSON.parse(standard.background.value), { color: "#F7EEE8" });
   assert.ok(standard.locked_zones.every((zone) => zone.x === 36 && zone.y === 36));
-  assert.equal(standard.qr_zone, null);
-  assert.equal(JSON.parse((await studio.then(({ createStudioState }) => createStudioState({ productId: 1 }))).config.background.value).frame_style, "classic");
-  const qr = createCanvasConfig(7);
-  assert.equal(qr.qr_zone.enabled, true);
-  assert.equal(qr.qr_zone.locked, true);
-  assert.ok(qr.qr_zone.width >= 296 && qr.qr_zone.height >= 296);
-  assert.equal(createCanvasConfig(8, { component: "frame" }).source_images.length, 1);
-  assert.equal(createCanvasConfig(8, { component: "frame" }).qr_zone, null);
-  assert.equal(createCanvasConfig(4, { slotCount: 4 }).source_images.length, 4);
-  assert.equal(createCanvasConfig(6, { slotCount: 8 }).source_images.length, 8);
-  assert.throws(() => createCanvasConfig(6, { slotCount: 3 }), /từ 4 đến 8/);
+  assert.equal(JSON.parse(createStudioState({ productId: 1 }).config.background.value).frame_style, "classic");
+  for (const productId of [4, 6, 7, 8, 99]) {
+    assert.equal(isSupportedStudioProduct(productId), false);
+    assert.throws(() => createCanvasConfig(productId), /SP1, SP2, SP3, SP5/);
+  }
 });
 
 test("20-entry history drops the oldest state and discards a redo branch", async () => {
@@ -130,30 +142,193 @@ test("design API persistence sends current version and null Files IDs, never bas
   assert.equal(calls[1][2].version_id, 27);
 });
 
-test("design loading validates and restores the latest API canvas JSON", async () => {
-  const { loadStudioDesign } = await import("../../js/studio/persistence.js");
-  const config = await studio.then(({ createCanvasConfig }) => createCanvasConfig(7));
-  const loaded = await loadStudioDesign(15, async (route, options) => {
-    assert.equal(route, "designs/15");
-    assert.equal(options.cache, "no-store");
+test("design API uses the selected product and rejects products outside Studio scope", async () => {
+  const { createStudioState, createCanvasConfig } = await studio;
+  const { saveStudioDesign } = await import("../../js/studio/persistence.js");
+  const expectedTemplates = new Map([
+    [1, "TPL-PS-01"],
+    [2, "TPL-PS-02"],
+    [3, "TPL-PC-01"],
+    [5, "TPL-CD-01"],
+  ]);
+  for (const [productId, templateCode] of expectedTemplates) {
+    let body;
+    await saveStudioDesign(
+      createStudioState({ productId }),
+      createCanvasConfig(productId),
+      async (_route, options) => {
+        body = JSON.parse(options.body);
+        return {
+          success: true,
+          data: { design_id: productId, version_id: 20 + productId, version_no: 1 },
+        };
+      },
+    );
+    assert.equal(body.product_id, productId);
+    assert.equal(body.template_code, templateCode);
+  }
+  let called = false;
+  await assert.rejects(
+    saveStudioDesign(
+      { productId: 7 },
+      {},
+      async () => { called = true; },
+    ),
+    /Sản phẩm Studio chưa nằm trong phạm vi hỗ trợ/,
+  );
+  assert.equal(called, false);
+});
+
+test("Studio export captures preview and print pixels before the canvas can change", async () => {
+  const { captureStudioExportDataUrls } = await import("../../js/studio/export.js");
+  let canvasState = "snapshot";
+  const captured = [];
+  const pending = captureStudioExportDataUrls({
+    exportDataUrl(pixelRatio) {
+      captured.push({ pixelRatio, state: canvasState });
+      return Promise.resolve(`${canvasState}:${pixelRatio}`);
+    },
+  });
+  canvasState = "edited-while-uploading";
+  assert.deepEqual(await pending, ["snapshot:1", "snapshot:2"]);
+  assert.deepEqual(captured, [
+    { pixelRatio: 1, state: "snapshot" },
+    { pixelRatio: 2, state: "snapshot" },
+  ]);
+});
+
+test("preview and print artifacts use the Files contract and bind to the exact version", async () => {
+  const { uploadStudioArtifact } = await import("../../js/studio/images.js");
+  const { attachStudioExportFiles } = await import("../../js/studio/persistence.js");
+  const calls = [];
+  const blob = new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" });
+  const request = async (route, options) => {
+    calls.push([route, options, options.body ? JSON.parse(options.body) : null]);
+    if (route === "uploads") {
+      const purpose = JSON.parse(options.body).purpose;
+      return {
+        success: true,
+        data: {
+          file_id: purpose === "preview" ? 51 : 52,
+          purpose,
+          status: "pending",
+          upload_url: "https://storage.invalid/put",
+          upload_method: "PUT",
+          upload_headers: { "Content-Type": "image/png" },
+        },
+      };
+    }
+    if (route.startsWith("uploads/")) {
+      const fileId = Number(route.match(/uploads\/(\d+)/)[1]);
+      return {
+        success: true,
+        data: {
+          file_id: fileId,
+          purpose: fileId === 51 ? "preview" : "print",
+          status: "ready",
+          mime_type: "image/png",
+          size_bytes: blob.size,
+          width: 591,
+          height: 1772,
+        },
+      };
+    }
     return {
       success: true,
       data: {
         design_id: 15,
         version_id: 27,
-        version_no: 2,
-        product_id: 7,
-        physical_size: "5x15",
-        canvas_config_json: JSON.stringify(config),
+        preview_file_id: 51,
+        print_file_id: 52,
+        cart_ready: true,
       },
     };
+  };
+  const fetchImpl = async () => ({ ok: true, status: 200 });
+  const preview = await uploadStudioArtifact(blob, "preview", { request, fetchImpl });
+  const print = await uploadStudioArtifact(blob, "print", { request, fetchImpl });
+  const ready = await attachStudioExportFiles(
+    { designId: 15 },
+    { versionId: 27, previewFileId: preview.file_id, printFileId: print.file_id },
+    request,
+  );
+  assert.equal(ready.cart_ready, true);
+  assert.deepEqual(calls.map(([route]) => route), [
+    "uploads", "uploads/51/complete", "uploads", "uploads/52/complete", "designs/15/export",
+  ]);
+  assert.deepEqual(calls[4][2], {
+    version_id: 27,
+    preview_file_id: 51,
+    print_file_id: 52,
   });
-  assert.equal(loaded.canvas_config.qr_zone.locked, true);
+});
+
+test("failed output upload never calls the API that attaches files to a version", async () => {
+  const { finalizeStudioExport } = await import("../../js/studio/persistence.js");
+  const uploaded = [];
+  let attached = false;
+  await assert.rejects(
+    finalizeStudioExport(
+      { designId: 15 },
+      27,
+      { preview: {}, print: {} },
+      {
+        uploadArtifact: async (_file, purpose) => {
+          uploaded.push(purpose);
+          if (purpose === "print") throw new Error("R2 upload failed");
+          return { file_id: 51 };
+        },
+        request: async () => {
+          attached = true;
+          return { success: true, data: {} };
+        },
+      },
+    ),
+    /R2 upload failed/,
+  );
+  assert.deepEqual(uploaded, ["preview", "print"]);
+  assert.equal(attached, false);
+});
+
+test("design loading validates and restores the latest API canvas JSON", async () => {
+  const { loadStudioDesign } = await import("../../js/studio/persistence.js");
+  const config = await studio.then(({ createCanvasConfig }) => createCanvasConfig(2));
+  const saved = {
+    design_id: 15,
+    version_id: 27,
+    version_no: 2,
+    product_id: 2,
+    template_id: 12,
+    physical_size: "5x15",
+    canvas_config_json: JSON.stringify(config),
+  };
+  const loaded = await loadStudioDesign(15, async (route, options) => {
+    assert.equal(route, "designs/15");
+    assert.equal(options.cache, "no-store");
+    return { success: true, data: saved };
+  });
+  assert.equal(loaded.product_id, 2);
+  assert.equal(loaded.canvas_config.source_images.length, 4);
   assert.equal(loaded.version_no, 2);
-  await assert.rejects(loadStudioDesign(15, async () => ({
-    success: true,
-    data: { design_id: 15, version_id: 27, canvas_config_json: "{" },
-  })), /JSON hợp lệ/);
+  await assert.rejects(
+    loadStudioDesign(15, async () => ({ success: true, data: { ...saved, product_id: 7 } })),
+    /SP7.*SP1, SP2, SP3, SP5/,
+  );
+  await assert.rejects(
+    loadStudioDesign(15, async () => ({ success: true, data: { ...saved, physical_size: "10x15" } })),
+    /không khớp khổ chuẩn/,
+  );
+  await assert.rejects(
+    loadStudioDesign(15, async () => ({
+      success: true,
+      data: { ...saved, canvas_config_json: JSON.stringify(await studio.then(({ createCanvasConfig }) => createCanvasConfig(1))) },
+    })),
+    /không khớp bố cục/,
+  );
+  await assert.rejects(
+    loadStudioDesign(15, async () => ({ success: true, data: { ...saved, canvas_config_json: "{" } })),
+    /JSON hợp lệ/,
+  );
 });
 
 test("saved-design list uses the authenticated designs collection endpoint", async () => {
@@ -164,14 +339,18 @@ test("saved-design list uses the authenticated designs collection endpoint", asy
     return {
       success: true,
       data: [
-        { design_id: 5, version_no: 2, physical_size: "5x15" },
-        { design_id: "bad", version_no: 1 },
-        { design_id: 6, version_no: 0 },
+        { design_id: 5, version_no: 2, product_id: 1, physical_size: "5x15" },
+        { design_id: "bad", version_no: 1, product_id: 1 },
+        { design_id: 6, version_no: 0, product_id: 2 },
+        { design_id: 7, version_no: 1, product_id: 7, physical_size: "5x15" },
       ],
     };
   });
   assert.deepEqual(calls, [["designs", { cache: "no-store" }]]);
-  assert.deepEqual(designs, [{ design_id: 5, version_no: 2, physical_size: "5x15" }]);
+  assert.deepEqual(designs, [
+    { design_id: 5, version_no: 2, product_id: 1, physical_size: "5x15" },
+    { design_id: 7, version_no: 1, product_id: 7, physical_size: "5x15" },
+  ]);
   await assert.rejects(loadStudioDesigns(async () => ({ success: true, data: {} })), /danh sách thiết kế hợp lệ/);
 });
 
@@ -186,8 +365,9 @@ test("text layers enforce the contract limits and pass only validated text to ca
   assert.throws(() => editStudioText({ canvas, content: "ok", options: { fontSize: 200 } }), /12 đến 120/);
 });
 
-test("the simplified Studio exposes one sample, four frames and a saved-design selector", () => {
+test("Studio exposes the four supported products, frames and saved-design selector", () => {
   const html = fs.readFileSync(path.join(root, "studio.html"), "utf8");
+  const page = fs.readFileSync(path.join(root, "js/studio/page.js"), "utf8");
   const dom = new JSDOM(html);
   try {
     const { document } = dom.window;
@@ -196,12 +376,20 @@ test("the simplified Studio exposes one sample, four frames and a saved-design s
     assert.equal(document.querySelectorAll("#frame-style option").length, 4);
     assert.ok(document.querySelector("#saved-designs"));
     assert.ok(document.querySelector("#studio-login-link"));
-    assert.equal(document.querySelector("#product-select"), null);
+    const products = [...document.querySelector("#product-select").options].map((option) => Number(option.value));
+    assert.deepEqual(products, [1, 2, 3, 5]);
     assert.equal(document.querySelector("#preview-order-button"), null);
     assert.equal(document.querySelector("#download-png-button")?.disabled, false);
     assert.doesNotMatch(html, /Đang tải thiết kế/);
     assert.equal(document.querySelector("#background-pattern"), null);
     assert.doesNotMatch(html, /Hoa văn nền|Chấm bi|Ô cờ|Kẻ sọc/);
+    assert.doesNotMatch(page, /PRODUCT_ID\s*=\s*1/);
+    assert.match(page, /window\.confirm\(/);
+    assert.match(page, /if \(!state\.dirty && localOnlySlots\.size === 0\) return true/);
+    assert.match(page, /confirmDiscardChanges\("chuyển sang sản phẩm khác"\)/);
+    assert.match(page, /confirmDiscardChanges\("mở thiết kế đã lưu"\)/);
+    assert.match(page, /updateQuery\(\{ designId: design\.design_id, productId: design\.product_id \}\)/);
+    assert.match(page, /product_id.*không khớp sản phẩm/);
   } finally {
     dom.window.close();
   }

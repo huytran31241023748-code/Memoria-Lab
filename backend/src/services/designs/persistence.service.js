@@ -3,6 +3,7 @@ const designModel = require("../../models/designs/design.model");
 const versionModel = require("../../models/designs/version.model");
 const fileModel = require("../../models/uploads/file.model");
 const validator = require("../../validators/designs/persistence.validator");
+const storage = require("../uploads/r2-storage.service");
 const { AppError } = require("../../utils/app-error");
 
 function requireUserId(user) {
@@ -26,6 +27,7 @@ function responseDesign(design, version) {
     canvas_config_json: version.canvas_config_json,
     preview_file_id: version.preview_file_id ?? null,
     print_file_id: version.print_file_id ?? null,
+    cart_ready: design.cart_ready ?? Boolean(version.preview_file_id && version.print_file_id),
     owner: {
       user_id: design.user_id,
       display_name: design.owner_name,
@@ -38,6 +40,7 @@ function createPersistenceService({
   designs = designModel,
   versions = versionModel,
   files = fileModel,
+  fileStorage = storage,
 } = {}) {
   async function validateFileReferences(input, userId, transaction) {
     const references = [
@@ -243,17 +246,51 @@ function createPersistenceService({
       version_id: design.version_id,
       version_no: design.version_no,
       physical_size: design.physical_size,
+      cart_ready: design.cart_ready === true,
     }));
   }
 
   async function getDesignAsset(command) {
-    requireUserId(command.user);
-    validator.getDesignAsset(command);
-    throw new AppError(
-      501,
-      "DESIGN_FILE_INTEGRATION_PENDING",
-      "Đọc file thiết kế đang chờ tích hợp kho Files.",
-    );
+    const userId = requireUserId(command.user);
+    const input = validator.getDesignAsset(command);
+    const design = await designs.getOwnedDesign({
+      designId: input.designId,
+      userId,
+      versionId: input.versionId,
+    });
+    if (!design || !design.version_id) {
+      throw new AppError(404, "DESIGN_VERSION_NOT_FOUND", "Không tìm thấy phiên bản thiết kế.");
+    }
+    const fileId = input.kind === "preview" ? design.preview_file_id : design.print_file_id;
+    if (!fileId) throw new AppError(404, "DESIGN_FILE_NOT_FOUND", "Không tìm thấy file thiết kế.");
+    const file = await files.findOwnedFile({
+      fileId,
+      userId,
+      purposes: [input.kind],
+      statuses: ["ready"],
+    });
+    if (!file || file.file_id !== fileId || file.user_id !== userId
+      || file.purpose !== input.kind || file.status !== "ready" || file.deleted_at !== null
+      || file.mime_type !== "image/png"
+      || !Number.isSafeInteger(file.width) || file.width < 1
+      || !Number.isSafeInteger(file.height) || file.height < 1
+      || !Number.isSafeInteger(Number(file.size_bytes))
+      || Number(file.size_bytes) < 1 || Number(file.size_bytes) > 20_971_520) {
+      throw new AppError(404, "DESIGN_FILE_NOT_FOUND", "Không tìm thấy file thiết kế.");
+    }
+    const stream = await fileStorage.readObjectStream({
+      storageKey: file.storage_key,
+      maxBytes: 20_971_520,
+    });
+    if (stream.contentLength !== Number(file.size_bytes)) {
+      stream.body.destroy?.();
+      throw new AppError(422, "DESIGN_FILE_METADATA_INVALID", "Kích thước file lưu trữ không khớp metadata.");
+    }
+    return {
+      body: stream.body,
+      contentLength: stream.contentLength,
+      mimeType: file.mime_type,
+    };
   }
 
   return { createDesign, getDesign, updateDesign, listDesigns, getDesignAsset };

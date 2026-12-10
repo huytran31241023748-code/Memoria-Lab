@@ -67,3 +67,19 @@
 - **AI hỗ trợ:** truy vấn read-only metadata/dữ liệu `MemoriaLab_Dev`, kiểm tra API HTTP qua backend, ghi trạng thái và điều kiện chặn vào hồ sơ kiểm thử/API.
 - **Kiểm chứng:** chín bảng Studio/phụ thuộc tồn tại; product 1 và 8 active; SP8 có hai component. `GET` thiếu phiên trả 401; GET/PUT tài nguyên vắng mặt trả 404 trong harness; test hồi quy `node --test backend/tests/designs-persistence.test.js` đạt 10/10.
 - **Giới hạn:** DB chung hiện không có users, templates, template_products hoặc files; `.env` không có cấu hình R2. Upload trả 503, export trả 501. Không tạo fixture, file giả hoặc ghi nghiệp vụ; không có payload thành công hay ID thiết kế/phiên bản/file mới. Không thể thử quyền sửa thiết kế của user khác nếu chưa có account/design hợp lệ. Hợp đồng combo còn thiếu `component_no` và chưa đảm bảo đúng hai thành phần; chi tiết ở `docs/kiem-thu/ket-qua.csv` và mục Designs của API docs.
+
+## Hoàn thiện lưu nháp và xuất bản Cart-ready (2026-12-10)
+
+- **Yêu cầu:** tách lưu draft khỏi gắn preview/PNG in; chụp snapshot đồng bộ trước upload; kiểm tra quyền sở hữu, metadata file và tính bất biến của version đã tham chiếu đơn hàng; chỉ cho chủ thiết kế đọc asset riêng tư.
+- **AI hỗ trợ:** triển khai luồng snapshot → lưu draft → upload/complete Files → xác minh và gắn cặp file trong API export; promote object staging sang key cuối trước khi đọc/xác minh; thêm kiểm tra 300 ppi cho PNG in, export dimensions, order references và regression tests. Cập nhật hợp đồng API/kiến trúc.
+- **Tệp cập nhật:** `js/studio/{page,canvas,export,images,persistence,index}.js`, `studio.html`, các service/model/validator Designs và Uploads, `backend/tests/{designs-export,designs-persistence,uploads,studio-page}.test.js`, `docs/api/README.md`, `docs/architecture/{file-map.md,modules/designs.md,modules/uploads.md}`.
+- **Kiểm chứng local:** `node --test backend/tests/uploads.test.js` đạt 6/6; `npm test` đạt 222/223, 0 lỗi, 1 test SQL local skipped; `npm run check` đạt (417 JavaScript, 935 liên kết); `npm run build` tạo 181 file; `git diff --check` đạt. Bằng chứng chi tiết ở `docs/kiem-thu/ket-qua.csv`.
+- **Giới hạn:** chưa chạy SQL Server/Azure, R2 hoặc browser thật; chưa xác minh quyền CopyObject trên R2. Nếu upload lỗi, version vẫn draft với hai file ID null và UI báo lỗi; file hoàn tất chưa tự thêm giỏ hay duyệt sản xuất. Chưa quyết định dọn staging/orphan/unreferenced vì Q07 còn mở. Working tree chưa commit.
+
+## Mở rộng Studio cho SP1, SP2, SP3 và SP5 (2026-12-10)
+
+- **Yêu cầu:** nhận sản phẩm từ query hoặc thiết kế đã lưu; áp dụng đúng template/khổ/số khung; chặn mã ngoài phạm vi và bảo vệ thay đổi canvas chưa lưu khi đổi sản phẩm/mở thiết kế khác.
+- **AI hỗ trợ:** cập nhật cấu hình sản phẩm Studio theo danh mục chung, chọn sản phẩm trên giao diện, khởi tạo canvas theo khổ, xác thực dữ liệu thiết kế trước khi nạp, đổi canvas khi sản phẩm khác và xác nhận bỏ thay đổi chưa lưu.
+- **Tệp cập nhật:** `js/studio/{page,state,persistence,index}.js`, `studio.html`, `backend/tests/studio-page.test.js`, `docs/api/README.md`, `docs/architecture/{file-map.md,modules/designs.md}`, `docs/kiem-thu/ket-qua.csv`.
+- **Kiểm chứng:** `node --test backend/tests/studio-page.test.js` đạt 19/19; `npm test` đạt 223/224, 0 lỗi, 1 test SQL local skipped; `npm run check` đạt (417 JavaScript, 935 liên kết); `npm run build` tạo 181 file; `git diff --check` đạt.
+- **Giới hạn:** chưa chạy browser thật nên chưa nghiệm thu thao tác Konva trực quan; chưa chạy SQL Server/Azure/R2. Test xác minh cấu hình/template/khổ/số khung, từ chối sản phẩm ngoài phạm vi và dữ liệu thiết kế lệch bố cục; chưa kiểm thử tương tác UI qua browser. Working tree chưa commit.

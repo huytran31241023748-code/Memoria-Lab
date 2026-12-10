@@ -44,7 +44,7 @@ Nền triển khai do Huy phụ trách: [app.js](../../app.js) là điểm vào 
 | Tăng/xóa không cập nhật tổng | `js/cart/events.js`, `commands.js` | `persistence.js`, `summary.js` và sự kiện cartUpdated |
 | Hoàn tác trong Studio | `js/studio/history.js` | `state.js`, `canvas.js`, `page.js`; giới hạn 20 bước |
 | Tổng đơn sai | `backend/src/services/orders/pricing.service.js` | sản phẩm, voucher, phí; chưa triển khai |
-| File in sai phiên bản | `backend/src/services/designs/export.service.js` | versions, Admin/print-access và snapshot đơn |
+| File in sai phiên bản/đơn | `backend/src/services/designs/export.service.js` | `version.model.js` tham chiếu order; export chỉ gắn file vào version draft chưa có order |
 | Callback VNPay lặp | `backend/src/services/payments/idempotency.service.js` | signature, vnpay-ipn và trạng thái đơn |
 | Một màn hình Admin lỗi | `js/admin/<man-hinh>.js` | API chủ chức năng; không sửa toàn bộ Admin |
 
@@ -60,10 +60,12 @@ Studio dùng module ES tại `js/studio/` và được nối từ `studio.html`;
 `js/pages/*.js` là điểm vào mỏng, không chứa toàn bộ xử lý một trang.
 
 Studio: [studio.html](../../studio.html), [css/studio.css](../../css/studio.css),
-[js/studio/page.js](../../js/studio/page.js) điều phối giao diện và API,
+[js/studio/page.js](../../js/studio/page.js) điều phối chọn SP1/SP2/SP3/SP5, giao diện và API,
+[js/studio/state.js](../../js/studio/state.js) ánh xạ khổ, số khung và template theo sản phẩm,
 [js/studio/canvas.js](../../js/studio/canvas.js) dựng Stage/Transformer,
 [js/studio/persistence.js](../../js/studio/persistence.js) nối `/api/designs`,
-[js/studio/images.js](../../js/studio/images.js) dùng upload 2 pha `/api/uploads`,
+[js/studio/export.js](../../js/studio/export.js) đóng băng preview/PNG in cùng trạng thái canvas,
+[js/studio/images.js](../../js/studio/images.js) dùng upload 2 pha `/api/uploads` cho ảnh nguồn và PNG output,
 [js/studio/sticker-catalog.js](../../js/studio/sticker-catalog.js) cung cấp 24 sticker SVG an toàn CORS.
 
 Mỗi module có bảng tệp, chủ phần việc và phần báo cáo ở các liên kết trên. Dữ liệu kiểm tra máy nằm trong

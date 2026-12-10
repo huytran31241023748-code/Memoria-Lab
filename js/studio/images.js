@@ -1,6 +1,7 @@
 import { apiRequest } from "../core/api-client.js";
 
 const MAX_SOURCE_BYTES = 10_000_000;
+const MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export async function uploadStudioImage(file, { request = apiRequest, fetchImpl = fetch } = {}) {
@@ -30,6 +31,42 @@ export async function uploadStudioImage(file, { request = apiRequest, fetchImpl 
   const fileInfo = completed?.data;
   if (fileInfo?.file_id !== upload.file_id || fileInfo.status !== "ready" || fileInfo.purpose !== "source") {
     throw new Error("Tệp tải lên chưa được xác minh thành công.");
+  }
+  return fileInfo;
+}
+
+export async function uploadStudioArtifact(blob, purpose, { request = apiRequest, fetchImpl = fetch } = {}) {
+  if (!(blob instanceof Blob) || blob.type !== "image/png"
+    || !["preview", "print"].includes(purpose)) {
+    throw new TypeError("File xuất phải là PNG preview hoặc PNG in.");
+  }
+  if (blob.size < 1 || blob.size > MAX_OUTPUT_BYTES) {
+    throw new RangeError("PNG xuất phải có dung lượng từ 1 byte đến 20 MiB.");
+  }
+  const initialized = await request("uploads", {
+    method: "POST",
+    body: JSON.stringify({ purpose, mime_type: blob.type, size_bytes: blob.size }),
+  });
+  const upload = initialized?.data;
+  if (!Number.isSafeInteger(upload?.file_id) || typeof upload.upload_url !== "string"
+    || upload.upload_method !== "PUT" || upload.status !== "pending" || upload.purpose !== purpose) {
+    throw new Error("Phản hồi tạo lượt tải file xuất không hợp lệ.");
+  }
+  const uploaded = await fetchImpl(upload.upload_url, {
+    method: "PUT",
+    headers: upload.upload_headers,
+    body: blob,
+    credentials: "omit",
+  });
+  if (!uploaded.ok) throw new Error(`Kho file từ chối PNG xuất (HTTP ${uploaded.status}).`);
+  const completed = await request(`uploads/${upload.file_id}/complete`, { method: "POST", body: "{}" });
+  const fileInfo = completed?.data;
+  if (fileInfo?.file_id !== upload.file_id || fileInfo.status !== "ready"
+    || fileInfo.purpose !== purpose || fileInfo.mime_type !== "image/png"
+    || fileInfo.size_bytes !== blob.size
+    || !Number.isSafeInteger(fileInfo.width) || fileInfo.width < 1
+    || !Number.isSafeInteger(fileInfo.height) || fileInfo.height < 1) {
+    throw new Error("Metadata PNG xuất chưa được xác minh thành công.");
   }
   return fileInfo;
 }

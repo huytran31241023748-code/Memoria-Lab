@@ -96,6 +96,16 @@ export async function add300PpiMetadata(blob) {
 
 export async function exportStudioPng({ canvas, product }) {
   const dataUrl = await canvas.exportDataUrl(2);
+  return exportStudioPngFromDataUrl(dataUrl, product);
+}
+
+export function captureStudioExportDataUrls(canvas) {
+  const previewDataUrl = canvas.exportDataUrl(1);
+  const printDataUrl = canvas.exportDataUrl(2);
+  return Promise.all([previewDataUrl, printDataUrl]);
+}
+
+async function exportStudioPngFromDataUrl(dataUrl, product) {
   const source = await fetch(dataUrl);
   if (!source.ok) throw new Error("Không thể tạo dữ liệu PNG từ canvas.");
   const sourceBlob = await source.blob();
@@ -108,4 +118,18 @@ export async function exportStudioPng({ canvas, product }) {
     throw new Error(`Kích thước PNG sai: cần ${product.width} × ${product.height}px, nhận ${width} × ${height}px.`);
   }
   return blob;
+}
+
+export async function captureStudioExportFiles({ canvas, product }) {
+  const [previewDataUrl, printDataUrl] = await captureStudioExportDataUrls(canvas);
+  const [previewResponse, printBlob] = await Promise.all([
+    fetch(previewDataUrl),
+    exportStudioPngFromDataUrl(printDataUrl, product),
+  ]);
+  if (!previewResponse.ok) throw new Error("Không thể tạo ảnh preview từ canvas.");
+  const previewBlob = await previewResponse.blob();
+  if (previewBlob.type !== "image/png" || previewBlob.size < 1 || previewBlob.size > MAX_PRINT_PNG_BYTES) {
+    throw new Error("Ảnh preview không hợp lệ hoặc vượt giới hạn 20 MiB.");
+  }
+  return { preview: previewBlob, print: printBlob };
 }

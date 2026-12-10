@@ -887,6 +887,18 @@ async function mountStudioCanvasInternal({
     return localImageSources.get(slotIndex) || null;
   }
 
+  function getUnavailableSourceSlots() {
+    return currentConfig.source_images
+      .filter((source) => {
+        const node = contentLayer.findOne(`#image-slot-${source.slot_index}`);
+        return !Number.isSafeInteger(source.file_id)
+          || source.file_id < 1
+          || !node
+          || node.getAttr("studioType") !== "image";
+      })
+      .map((source) => source.slot_index);
+  }
+
   async function exportDataUrl(pixelRatio = 2) {
     const wasVisible = transformer.visible();
     const guidesWereVisible = guideLayer.visible();
@@ -922,6 +934,7 @@ async function mountStudioCanvasInternal({
     setLocalImage,
     clearLocalImages,
     getLocalImage,
+    getUnavailableSourceSlots,
     addSticker,
     getSelectedText,
     updateSelectedText,

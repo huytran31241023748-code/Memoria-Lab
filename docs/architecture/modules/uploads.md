@@ -6,25 +6,25 @@
 
 | Tệp | Người phụ trách | Trách nhiệm | Trạng thái |
 | --- | --- | --- | --- |
-| [backend/src/services/uploads/receive.service.js](../../../backend/src/services/uploads/receive.service.js) | Yến | xin URL PUT direct-to-R2, tạo metadata pending, xác minh upload complete | `implemented_pending_integration` |
+| [backend/src/services/uploads/receive.service.js](../../../backend/src/services/uploads/receive.service.js) | Yến | xin URL PUT direct-to-R2, tạo metadata pending, xác minh và promote object khi complete | `implemented_unit_tested_r2_pending` |
 | [backend/src/controllers/uploads/receive.controller.js](../../../backend/src/controllers/uploads/receive.controller.js) | Yến | HTTP cho xin URL và hoàn tất upload | `implemented_pending_integration` |
-| [backend/src/validators/uploads/receive.validator.js](../../../backend/src/validators/uploads/receive.validator.js) | Yến | purpose/MIME/size và file_id đầu vào | `implemented_pending_integration` |
+| [backend/src/validators/uploads/receive.validator.js](../../../backend/src/validators/uploads/receive.validator.js) | Yến | source JPEG/PNG/WebP; preview/print PNG và giới hạn dung lượng | `implemented_unit_tested_r2_pending` |
 | [backend/src/services/uploads/access.service.js](../../../backend/src/services/uploads/access.service.js) | Yến | presigned GET chỉ cho đúng chủ, file ready và purpose riêng tư | `implemented_pending_integration` |
 | [backend/src/controllers/uploads/access.controller.js](../../../backend/src/controllers/uploads/access.controller.js) | Yến | HTTP không cache cho URL đọc file riêng | `implemented_pending_integration` |
 | [backend/src/validators/uploads/access.validator.js](../../../backend/src/validators/uploads/access.validator.js) | Yến | Kiểm tra file_id đầu vào | `implemented_pending_integration` |
-| [backend/src/services/uploads/validation.service.js](../../../backend/src/services/uploads/validation.service.js) | Yến | dò MIME thực và pixel dimensions của ảnh | `implemented_pending_integration` |
+| [backend/src/services/uploads/validation.service.js](../../../backend/src/services/uploads/validation.service.js) | Yến | dò MIME thực, pixel dimensions và pHYs 300 ppi cho PNG in | `implemented_unit_tested_r2_pending` |
 | [backend/src/controllers/uploads/validation.controller.js](../../../backend/src/controllers/uploads/validation.controller.js) | Yến | Chưa có route công khai riêng; xác minh gọi từ complete upload | `not_implemented` |
 | [backend/src/validators/uploads/validation.validator.js](../../../backend/src/validators/uploads/validation.validator.js) | Yến | Kiểm tra đầu vào xác minh binary trong service | `implemented_pending_integration` |
 | [backend/src/controllers/uploads.controller.js](../../../backend/src/controllers/uploads.controller.js) | Yến | Điểm nối các phần controllers | `adapter` |
 | [backend/src/services/uploads.service.js](../../../backend/src/services/uploads.service.js) | Yến | Điểm nối các phần services | `adapter` |
 | [backend/src/validators/uploads.validator.js](../../../backend/src/validators/uploads.validator.js) | Yến | Điểm nối các phần validators | `adapter` |
-| [backend/src/models/uploads/file.model.js](../../../backend/src/models/uploads/file.model.js) | Yến | Thêm/đọc/cập nhật metadata bằng SQL tham số hóa và kiểm tra owner | `implemented_pending_integration` |
+| [backend/src/models/uploads/file.model.js](../../../backend/src/models/uploads/file.model.js) | Yến | Thêm/đọc/cập nhật metadata bằng SQL tham số hóa; lọc file xóa và khóa khi liên kết | `implemented_unit_tested_sql_unverified` |
 | [backend/src/models/uploads.model.js](../../../backend/src/models/uploads.model.js) | Yến | Điểm nối truy vấn | `adapter` |
-| [backend/src/routes/uploads.routes.js](../../../backend/src/routes/uploads.routes.js) | Yến | POST tạo URL, POST complete, GET URL đọc riêng; bắt buộc auth | `adapter` |
+| [backend/src/routes/uploads.routes.js](../../../backend/src/routes/uploads.routes.js) | Yến | POST tạo URL, POST complete, GET URL đọc riêng; bắt buộc auth | `implemented_unit_tested_r2_pending` |
 
 Migration schema: [006-uploads-files-schema.sql](../../../backend/database/migrations/006-uploads-files-schema.sql) (sau create-tables.sql và verify-schema.sql, không chờ seed COD 005). Nơi lưu: Cloudflare R2 private bucket. Không có seed file giả.
 
-Endpoint upload chỉ nhận `source` (JPEG/PNG/WebP ≤ 10.000.000 byte). `print` (PNG ≤ 20.971.520 byte), `share_copy` và `music` có metadata trong cùng bảng nhưng không được upload qua API khách này. `print` do Admin route có kiểm tra version duyệt; `share_copy` do luồng QR kiểm tra Q06–Q07.
+API nhận `source` (JPEG/PNG/WebP ≤ 10.000.000 byte) và artifact Studio `preview`/`print` (PNG ≤ 20.971.520 byte). `print` phải có pHYs hợp lệ 300 ppi. Complete copy object từ key staging sang key cuối trước khi đọc/xác minh, rồi mới đánh dấu `ready`; presigned PUT còn hạn chỉ ghi được staging, không ghi đè file đã xác minh. Files API generic vẫn không cấp GET cho `print`; route asset Studio chỉ stream file theo quyền owner/version. `cart_ready` không đồng nghĩa duyệt Admin hoặc sản xuất. `share_copy` và `music` vẫn chưa được upload qua API khách; QR phải kiểm tra Q06–Q07.
 
 ## Cách làm đúng phạm vi
 

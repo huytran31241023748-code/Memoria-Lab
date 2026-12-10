@@ -104,7 +104,22 @@ async function getOwnedDesign({ designId, userId, versionId = null }) {
       d.design_id, d.user_id, d.product_id, d.combo_group_id, d.created_at,
       u.display_name AS owner_name,
       v.version_id, v.version_no, v.template_id, v.physical_size,
-      v.canvas_config_json, v.preview_file_id, v.print_file_id
+      v.canvas_config_json, v.preview_file_id, v.print_file_id,
+      CASE WHEN EXISTS (
+        SELECT 1 FROM dbo.files AS preview_file
+        WHERE preview_file.file_id = v.preview_file_id
+          AND preview_file.user_id = d.user_id
+          AND preview_file.purpose = 'preview'
+          AND preview_file.status = 'ready'
+          AND preview_file.deleted_at IS NULL
+      ) AND EXISTS (
+        SELECT 1 FROM dbo.files AS print_file
+        WHERE print_file.file_id = v.print_file_id
+          AND print_file.user_id = d.user_id
+          AND print_file.purpose = 'print'
+          AND print_file.status = 'ready'
+          AND print_file.deleted_at IS NULL
+      ) THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS cart_ready
     FROM dbo.designs AS d
     JOIN dbo.users AS u ON u.user_id = d.user_id
     OUTER APPLY (
@@ -126,10 +141,26 @@ async function listOwnedDesigns({ userId }) {
   }, `
     SELECT
       d.design_id, d.product_id, d.created_at,
-      v.version_id, v.version_no, v.physical_size
+      v.version_id, v.version_no, v.physical_size,
+      CASE WHEN EXISTS (
+        SELECT 1 FROM dbo.files AS preview_file
+        WHERE preview_file.file_id = v.preview_file_id
+          AND preview_file.user_id = d.user_id
+          AND preview_file.purpose = 'preview'
+          AND preview_file.status = 'ready'
+          AND preview_file.deleted_at IS NULL
+      ) AND EXISTS (
+        SELECT 1 FROM dbo.files AS print_file
+        WHERE print_file.file_id = v.print_file_id
+          AND print_file.user_id = d.user_id
+          AND print_file.purpose = 'print'
+          AND print_file.status = 'ready'
+          AND print_file.deleted_at IS NULL
+      ) THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS cart_ready
     FROM dbo.designs AS d
     OUTER APPLY (
-      SELECT TOP (1) version_id, version_no, physical_size
+      SELECT TOP (1) version_id, version_no, physical_size,
+        preview_file_id, print_file_id
       FROM dbo.design_versions
       WHERE design_id = d.design_id
       ORDER BY version_no DESC

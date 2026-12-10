@@ -66,11 +66,66 @@ async function findVersionByPair({ designId, versionId }, transaction) {
     request.input("design_id", database.sql.Int, designId);
     request.input("version_id", database.sql.Int, versionId);
   }, `
-    SELECT TOP (1) version_id, version_no
+    SELECT TOP (1) version_id, version_no, template_id, physical_size,
+      canvas_config_json, preview_file_id, print_file_id
     FROM dbo.design_versions WITH (UPDLOCK, HOLDLOCK)
     WHERE design_id = @design_id AND version_id = @version_id;
   `, transaction);
   return result.recordset[0] || null;
 }
 
-module.exports = { insertVersion, findLatestVersion, findVersionByPair };
+async function findOrderReferences({ designId, versionId }, transaction) {
+  const result = await queryVersion((request) => {
+    request.input("design_id", database.sql.Int, designId);
+    request.input("version_id", database.sql.Int, versionId);
+  }, `
+    SELECT TOP (1) refs.order_item_id
+    FROM (
+      SELECT oi.order_item_id
+      FROM dbo.order_items AS oi WITH (UPDLOCK, HOLDLOCK)
+      WHERE oi.design_id = @design_id AND oi.version_id = @version_id
+      UNION ALL
+      SELECT component.order_item_id
+      FROM dbo.order_item_components AS component WITH (UPDLOCK, HOLDLOCK)
+      WHERE component.design_id = @design_id AND component.version_id = @version_id
+      UNION ALL
+      SELECT history.order_item_id
+      FROM dbo.order_item_version_history AS history WITH (UPDLOCK, HOLDLOCK)
+      JOIN dbo.order_items AS oi ON oi.order_item_id = history.order_item_id
+      WHERE oi.design_id = @design_id
+        AND (history.old_version_id = @version_id OR history.new_version_id = @version_id)
+    ) AS refs;
+  `, transaction);
+  return result.recordset.length > 0;
+}
+
+async function attachExportFiles({
+  designId,
+  versionId,
+  previewFileId,
+  printFileId,
+}, transaction) {
+  const result = await queryVersion((request) => {
+    request.input("design_id", database.sql.Int, designId);
+    request.input("version_id", database.sql.Int, versionId);
+    request.input("preview_file_id", database.sql.Int, previewFileId);
+    request.input("print_file_id", database.sql.Int, printFileId);
+  }, `
+    UPDATE dbo.design_versions
+    SET preview_file_id = @preview_file_id, print_file_id = @print_file_id
+    OUTPUT INSERTED.version_id, INSERTED.version_no, INSERTED.template_id,
+      INSERTED.physical_size, INSERTED.canvas_config_json,
+      INSERTED.preview_file_id, INSERTED.print_file_id
+    WHERE design_id = @design_id AND version_id = @version_id
+      AND preview_file_id IS NULL AND print_file_id IS NULL;
+  `, transaction);
+  return result.recordset[0] || null;
+}
+
+module.exports = {
+  insertVersion,
+  findLatestVersion,
+  findVersionByPair,
+  findOrderReferences,
+  attachExportFiles,
+};

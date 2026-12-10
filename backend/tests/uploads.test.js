@@ -20,7 +20,7 @@ function replace(target, replacements) {
   return () => Object.assign(target, originals);
 }
 
-test("xác minh PNG từ nội dung, không tin MIME khai báo", async () => {
+test("xác minh PNG từ nội dung và metadata 300 ppi cho PNG in", async () => {
   const verified = await validateFileContent({
     buffer: png,
     expectedMimeType: "image/png",
@@ -39,13 +39,20 @@ test("xác minh PNG từ nội dung, không tin MIME khai báo", async () => {
     }),
     (error) => error.code === "UPLOAD_TYPE_MISMATCH",
   );
+  const { add300PpiMetadata } = await import("../../js/studio/export.js");
+  const printBlob = await add300PpiMetadata(new Blob([png], { type: "image/png" }));
+  const print = Buffer.from(await printBlob.arrayBuffer());
+  const printVerified = await validateFileContent({
+    buffer: print,
+    expectedMimeType: "image/png",
+    purpose: "print",
+  });
+  assert.equal(printVerified.mimeType, "image/png");
+  assert.equal(printVerified.width, 1);
+  assert.equal(printVerified.height, 1);
   await assert.rejects(
-    validateFileContent({
-      buffer: png,
-      expectedMimeType: "image/png",
-      purpose: "print",
-    }),
-    (error) => error.code === "UPLOAD_PURPOSE_INVALID",
+    validateFileContent({ buffer: png, expectedMimeType: "image/png", purpose: "print" }),
+    (error) => error.code === "UPLOAD_PRINT_METADATA_INVALID",
   );
 });
 
@@ -77,6 +84,8 @@ test("complete upload chặn file của chủ khác trước khi đọc R2", asy
 
 test("complete upload chỉ đánh dấu ready sau khi kiểm tra nội dung thành công", async () => {
   let markedReady;
+  let promoted;
+  let readKey;
   const restoreModel = replace(fileModel, {
     findOwnedFile: async () => ({
       file_id: 7,
@@ -91,7 +100,10 @@ test("complete upload chỉ đánh dấu ready sau khi kiểm tra nội dung th�
       markedReady = data;
       return {
         file_id: 7,
+        user_id: 2,
         purpose: "source",
+        storage_key: data.storageKey,
+        deleted_at: null,
         mime_type: data.mimeType,
         size_bytes: data.sizeBytes,
         width: data.width,
@@ -101,7 +113,12 @@ test("complete upload chỉ đánh dấu ready sau khi kiểm tra nội dung th�
     },
   });
   const restoreStorage = replace(storage, {
-    readObject: async () => png,
+    readObject: async ({ storageKey }) => {
+      readKey = storageKey;
+      return png;
+    },
+    promoteObject: async (data) => { promoted = data; },
+    deleteObject: async () => {},
   });
   try {
     const result = await receiveService.completeUpload({
@@ -111,6 +128,47 @@ test("complete upload chỉ đánh dấu ready sau khi kiểm tra nội dung th�
     assert.equal(result.status, "ready");
     assert.equal(markedReady.width, 1);
     assert.equal(markedReady.height, 1);
+    assert.equal(markedReady.storageKey, promoted.destinationKey);
+    assert.equal(readKey, promoted.destinationKey);
+    assert.notEqual(promoted.sourceKey, promoted.destinationKey);
+    assert.equal(Object.hasOwn(result, "storage_key"), false);
+  } finally {
+    restoreModel();
+    restoreStorage();
+  }
+});
+
+test("tạo lượt tải preview và print chỉ nhận PNG, lưu tạm bằng key server", async () => {
+  let stored;
+  let signed;
+  const restoreModel = replace(fileModel, {
+    insertFileMetadata: async (data) => {
+      stored = data;
+      return { file_id: 81, purpose: data.purpose, status: "pending" };
+    },
+  });
+  const restoreStorage = replace(storage, {
+    createUploadUrl: async (data) => {
+      signed = data;
+      return { url: "https://storage.invalid/upload", expiresAt: new Date(0) };
+    },
+  });
+  try {
+    const result = await receiveService.receiveUpload({
+      user: { id: 2 },
+      body: { purpose: "print", mime_type: "image/png", size_bytes: 4096 },
+    });
+    assert.equal(result.purpose, "print");
+    assert.equal(stored.storageKey, signed.storageKey);
+    assert.match(stored.storageKey, /^print\/staging\/[0-9a-f-]+$/);
+    assert.equal(Object.hasOwn(result, "storage_key"), false);
+    await assert.rejects(
+      receiveService.receiveUpload({
+        user: { id: 2 },
+        body: { purpose: "print", mime_type: "image/jpeg", size_bytes: 4096 },
+      }),
+      (error) => error.code === "UPLOAD_TYPE_UNSUPPORTED",
+    );
   } finally {
     restoreModel();
     restoreStorage();
@@ -119,7 +177,7 @@ test("complete upload chỉ đánh dấu ready sau khi kiểm tra nội dung th�
 
 test("complete upload đánh dấu failed và xóa object vượt giới hạn", async () => {
   let markedFailed = 0;
-  let deleted = 0;
+  const deletedKeys = [];
   const restoreModel = replace(fileModel, {
     findOwnedFile: async () => ({
       file_id: 7,
@@ -135,14 +193,15 @@ test("complete upload đánh dấu failed và xóa object vượt giới hạn",
     },
   });
   const restoreStorage = replace(storage, {
+    promoteObject: async () => {},
     readObject: async () => {
       const error = new Error("over limit");
       error.status = 413;
       error.code = "UPLOAD_SIZE_INVALID";
       throw error;
     },
-    deleteObject: async () => {
-      deleted += 1;
+    deleteObject: async ({ storageKey }) => {
+      deletedKeys.push(storageKey);
     },
   });
   try {
@@ -154,7 +213,9 @@ test("complete upload đánh dấu failed và xóa object vượt giới hạn",
       (error) => error.status === 413 && error.code === "UPLOAD_SIZE_INVALID",
     );
     assert.equal(markedFailed, 1);
-    assert.equal(deleted, 1);
+    assert.equal(deletedKeys.length, 2);
+    assert.ok(deletedKeys.includes("source/test"));
+    assert.ok(deletedKeys.some((key) => key.startsWith("source/")));
   } finally {
     restoreModel();
     restoreStorage();

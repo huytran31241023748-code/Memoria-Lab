@@ -11,8 +11,19 @@ module.exports = {
         user: req.user,
         params: req.params,
       });
-      res.set("Cache-Control", "private, no-store");
-      res.type("png").send(image);
+      res.status(200)
+        .set({
+          "Cache-Control": "private, no-store",
+          "Content-Length": String(image.contentLength),
+          "X-Content-Type-Options": "nosniff",
+          "Content-Disposition": "inline; filename=\"memoria-lab-design.png\"",
+        })
+        .type(image.mimeType);
+      image.body.once("error", (error) => {
+        if (res.headersSent) res.destroy(error);
+        else next(error);
+      });
+      image.body.pipe(res);
     } catch (error) {
       next(error);
     }

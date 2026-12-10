@@ -41,19 +41,19 @@
   <main class="studio-main">
     <section class="studio-intro container">
       <nav class="studio-steps" aria-label="Các bước tạo sản phẩm">
-        <span class="studio-steps__single">MẪU THỬ ĐƠN GIẢN · PHOTOSTRIP 1×3</span>
+        <span class="studio-steps__single">STUDIO HỖ TRỢ SP1 · SP2 · SP3 · SP5</span>
       </nav>
       <div class="studio-heading">
         <div>
           <p class="eyebrow">STUDIO THIẾT KẾ</p>
           <h1>Tự tay kể câu chuyện của bạn.</h1>
-          <p class="studio-lead">Một mẫu Photostrip 1×3 đơn giản — chỉnh sửa trực tiếp trên canvas.</p>
+          <p class="studio-lead">Chọn sản phẩm để tạo thiết kế đúng khổ in và bố cục.</p>
         </div>
         <div class="studio-toolbar">
           <a class="studio-button studio-button--outline" id="studio-login-link" href="login.html" hidden>Đăng nhập để đồng bộ</a>
           <button class="studio-button" id="undo-button" type="button" disabled>Hoàn tác</button>
           <button class="studio-button" id="redo-button" type="button" disabled>Làm lại</button>
-          <button class="studio-button studio-button--primary" id="save-draft-button" type="button">Lưu thiết kế</button>
+          <button class="studio-button studio-button--primary" id="save-draft-button" type="button">Lưu bản nháp</button>
         </div>
       </div>
       <div class="studio-session" id="session-message" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</div>
@@ -65,7 +65,7 @@
         <div class="canvas-card-heading">
           <div>
             <p class="eyebrow">KHUNG HÌNH CỦA BẠN</p>
-            <h2 id="canvas-title">Photostrip 1×3 · 5×15 cm</h2>
+            <h2 id="canvas-title">Photostrip 1×3 – Hàn Quốc · 5 × 15 cm</h2>
             <p class="canvas-size" id="canvas-size"></p>
           </div>
           <span class="preview-badge">Xem trước</span>
@@ -82,7 +82,14 @@
       <aside class="studio-tools" aria-label="Công cụ thiết kế">
         <section class="tool-card">
           <div class="tool-card-heading"><span class="tool-step">01</span><h2>Mẫu khung &amp; Ảnh</h2></div>
-          <p class="studio-fixed-product">Photostrip 1×3 · 5×15 cm</p>
+          <label class="tool-label" for="product-select">Sản phẩm</label>
+          <select id="product-select" class="studio-control" aria-label="Chọn sản phẩm Studio">
+            <option value="1">SP1 · Photostrip 1×3 – Hàn Quốc · 5 × 15 cm</option>
+            <option value="2">SP2 · Photostrip 1×4 – Vintage · 5 × 15 cm</option>
+            <option value="3">SP3 · Postcard 2×2 – Y2K · 10 × 15 cm</option>
+            <option value="5">SP5 · Thiệp kỷ niệm cá nhân hóa · A5</option>
+          </select>
+          <p class="studio-fixed-product" id="studio-product-name">Photostrip 1×3 – Hàn Quốc</p>
           <label class="tool-label" for="frame-style">Phong cách khung</label>
           <select id="frame-style" class="studio-control">
             <option value="classic">Cổ điển tối giản</option>
@@ -160,7 +167,7 @@
       <p class="print-note">Ảnh PNG được xuất theo kích thước khổ thiết kế. Bản in chính thức cần được xử lý và lưu qua module Files.</p>
       <div>
         <button id="download-png-button" class="studio-button studio-button--outline" type="button">Xuất PNG</button>
-        <button id="save-design-bottom-button" class="studio-button studio-button--primary" type="button">Lưu thiết kế</button>
+        <button id="save-design-bottom-button" class="studio-button studio-button--primary" type="button">Tạo bản sẵn sàng cho giỏ</button>
       </div>
     </section>
   </main>

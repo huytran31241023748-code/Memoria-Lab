@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { once } = require("node:events");
+const { Readable } = require("node:stream");
 const { createApp } = require("../src/app");
 const validator = require("../src/validators/designs/persistence.validator");
 const { createPersistenceService } = require("../src/services/designs/persistence.service");
@@ -151,6 +152,17 @@ test("design validator accepts canonical canvas config and rejects legacy or inv
   assert.equal(parsed.templateId, 11);
   assert.equal(parsed.previewFileId, null);
   assert.equal(parsed.printFileId, null);
+  assert.throws(
+    () => validator.createDesign({
+      body: {
+        product_id: 7,
+        template_id: 11,
+        canvas_config_json: canvasConfig,
+        preview_file_id: 21,
+      },
+    }),
+    (error) => error.status === 400 && /API hoàn tất xuất/.test(error.message),
+  );
 
   assert.throws(
     () => validator.createDesign({
@@ -234,7 +246,7 @@ test("create writes canonical design and v1 with nullable file references in one
   assert.equal(state.committed, 1);
 });
 
-test("update checks design/version pair, ownership and creates the next canonical version", async () => {
+test("update checks design/version pair and creates the next draft version", async () => {
   const { service, state } = fakeDependencies();
   const result = await service.updateDesign({
     user: { id: 2 },
@@ -243,19 +255,14 @@ test("update checks design/version pair, ownership and creates the next canonica
       version_id: 42,
       template_id: 11,
       canvas_config_json: canvasConfig,
-      preview_file_id: 21,
-      print_file_id: 22,
     },
   });
   assert.equal(result.version_no, 5);
   assert.equal(result.version_id, 105);
   assert.equal(state.insertedVersions[0].versionNo, 5);
-  assert.equal(state.insertedVersions[0].previewFileId, 21);
-  assert.equal(state.insertedVersions[0].printFileId, 22);
-  assert.deepEqual(state.fileChecks, [
-    { fileId: 21, userId: 2, purposes: ["preview"], statuses: ["ready"] },
-    { fileId: 22, userId: 2, purposes: ["print"], statuses: ["ready"] },
-  ]);
+  assert.equal(state.insertedVersions[0].previewFileId, null);
+  assert.equal(state.insertedVersions[0].printFileId, null);
+  assert.deepEqual(state.fileChecks, []);
   assert.equal(state.committed, 1);
 
   const other = fakeDependencies();
@@ -299,7 +306,7 @@ test("create validates source image IDs through the owned ready Files records", 
   ]);
 });
 
-test("update rejects file references that are not owned for the matching purpose", async () => {
+test("update rejects direct output file references so versions can only be finalized through export", async () => {
   const { service, state } = fakeDependencies({
     files: { findOwnedFile: async () => null },
   });
@@ -314,10 +321,10 @@ test("update rejects file references that are not owned for the matching purpose
         preview_file_id: 21,
       },
     }),
-    (error) => error.status === 404 && error.code === "DESIGN_FILE_NOT_FOUND",
+    (error) => error.status === 400 && error.code === "INVALID_DESIGN",
   );
   assert.equal(state.insertedVersions.length, 0);
-  assert.equal(state.rolledBack, 1);
+  assert.equal(state.rolledBack, 0);
 });
 
 test("get returns canonical latest version only for its owner", async () => {
@@ -342,6 +349,53 @@ test("get returns canonical latest version only for its owner", async () => {
   );
 });
 
+test("design asset streams only the owner's ready file and never returns its storage key", async () => {
+  let storageKey;
+  const service = createPersistenceService({
+    designs: {
+      getOwnedDesign: async ({ userId, versionId }) => userId === 2 && versionId === 42
+        ? { version_id: 42, preview_file_id: 21, print_file_id: 22 }
+        : null,
+    },
+    files: {
+      findOwnedFile: async ({ fileId, userId, purposes, statuses }) => ({
+        file_id: fileId,
+        user_id: userId,
+        purpose: purposes[0],
+        status: statuses[0],
+        deleted_at: null,
+        mime_type: "image/png",
+        size_bytes: 3,
+        width: 591,
+        height: 1772,
+        storage_key: "print/internal-key",
+      }),
+    },
+    fileStorage: {
+      readObjectStream: async ({ storageKey: key }) => {
+        storageKey = key;
+        return { body: Readable.from([Buffer.from("png")]), contentLength: 3 };
+      },
+    },
+  });
+  const asset = await service.getDesignAsset({
+    user: { id: 2 },
+    params: { designId: "17", versionId: "42", kind: "print" },
+  });
+  assert.equal(storageKey, "print/internal-key");
+  assert.equal(asset.mimeType, "image/png");
+  assert.equal(asset.contentLength, 3);
+  assert.equal(Object.hasOwn(asset, "storage_key"), false);
+
+  await assert.rejects(
+    service.getDesignAsset({
+      user: { id: 3 },
+      params: { designId: "17", versionId: "42", kind: "print" },
+    }),
+    (error) => error.status === 404,
+  );
+});
+
 test("list returns only the authenticated customer's saved designs", async () => {
   const { service } = fakeDependencies();
   const designs = await service.listDesigns({ user: { id: 2 } });
@@ -352,6 +406,7 @@ test("list returns only the authenticated customer's saved designs", async () =>
     version_id: 42,
     version_no: 4,
     physical_size: "5x15",
+    cart_ready: false,
   }]);
   assert.deepEqual(await service.listDesigns({ user: { id: 3 } }), []);
   await assert.rejects(
@@ -371,6 +426,7 @@ test("design routes require Quang's server session", async () => {
       ["/api/designs/17", "GET"],
       ["/api/designs/17", "PUT"],
       ["/api/designs/17/assets/42/print", "GET"],
+      ["/api/designs/17/export", "POST"],
     ]) {
       const response = await fetch(base + url, { method });
       assert.equal(response.status, 401, `${method} ${url}`);

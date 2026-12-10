@@ -23,6 +23,15 @@ function optionalFileId(value, name) {
   return positiveInt(value, name);
 }
 
+function draftFileReferences(body) {
+  const previewFileId = optionalFileId(body.preview_file_id, "preview_file_id");
+  const printFileId = optionalFileId(body.print_file_id, "print_file_id");
+  if (previewFileId !== null || printFileId !== null) {
+    throw invalid("File preview và PNG in chỉ được gắn qua API hoàn tất xuất Studio.");
+  }
+  return { previewFileId: null, printFileId: null };
+}
+
 function templateSelector(body) {
   if (body.template_id !== undefined && body.template_code !== undefined) {
     throw invalid("Chỉ cung cấp template_id hoặc template_code, không cung cấp cả hai.");
@@ -223,13 +232,13 @@ function createDesign(input = {}) {
     throw invalid("combo_group_id chỉ dùng cho sản phẩm 8.");
   }
   const template = templateSelector(body);
+  const fileReferences = draftFileReferences(body);
   return {
     productId,
     comboGroupId,
     ...template,
     canvasConfigJson: validateCanvasConfig(body.canvas_config_json, productId),
-    previewFileId: optionalFileId(body.preview_file_id, "preview_file_id"),
-    printFileId: optionalFileId(body.print_file_id, "print_file_id"),
+    ...fileReferences,
   };
 }
 
@@ -241,13 +250,13 @@ function updateDesign(input = {}) {
     }
   }
   const template = templateSelector(body);
+  const fileReferences = draftFileReferences(body);
   return {
     designId: positiveInt(input.params?.designId, "design_id"),
     versionId: positiveInt(body.version_id, "version_id"),
     ...template,
     canvasConfigJson: body.canvas_config_json,
-    previewFileId: optionalFileId(body.preview_file_id, "preview_file_id"),
-    printFileId: optionalFileId(body.print_file_id, "print_file_id"),
+    ...fileReferences,
   };
 }
 
