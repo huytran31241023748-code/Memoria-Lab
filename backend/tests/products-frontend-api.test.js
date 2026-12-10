@@ -140,6 +140,15 @@ test("product detail uses API options and keeps surcharge price after cart reloa
     const cart = window.getCart();
     assert.equal(cart.length, 1);
     assert.equal(cart[0].price, 74000);
+
+    // A stale or tampered option must not silently fall back to the base price.
+    assert.equal(
+      window.MemoriaCart.addToCart(5, 1, {
+        options: { "Phong bì": "Giá trị không tồn tại" },
+      }),
+      false,
+    );
+    assert.equal(window.getCart().length, 1);
     stored = cart;
     assert.deepEqual(first.errors, []);
   } finally {
