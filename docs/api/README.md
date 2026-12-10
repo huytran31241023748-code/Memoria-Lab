@@ -2,13 +2,13 @@
 
 Đọc [điểm nối và trách nhiệm](../quyet-dinh-ky-thuat.md). Danh mục bên dưới mô tả route hiện có; không tự thêm endpoint chỉ vì một ví dụ trong đặc tả thành viên khác dùng tên khác. Chủ module chốt hợp đồng API với người sử dụng; Huy kiểm soát tên bảng/cột/quan hệ, Yến chuẩn bị mã lớp kết nối mssql, Huy cấu hình kết nối thực tế. Chủ module tự cập nhật đúng phần của mình trong tài liệu này; Huy điều phối merge khi nhiều PR đụng cùng đoạn, không ghi đè hợp đồng của nhau. Các kết quả/endpoint đã chạy phải được giữ nguyên khi cập nhật tài liệu.
 
-Thành công JSON `{success:true,data:...}`; lỗi `{success:false,error:{code,message},requestId}`. Riêng endpoint tài sản thiết kế trả binary PNG sau khi xác thực quyền.
+Thành công `{success:true,data:...}`; lỗi `{success:false,error:{code,message},requestId}`.
 Tiền VND là số nguyên, không nhận tổng tiền client làm giá chuẩn. Tên trường cuối phải khớp đặc tả và từ điển SQL.
 `401` chưa xác thực, `403` sai quyền, `400` đầu vào sai, `404` không tồn tại, `501` chưa triển khai, `503` dịch vụ chưa sẵn sàng.
 
 `GET /api/health`: chỉ server. `GET /api/ready`: truy vấn SQL thật, không kiểm chứng schema nghiệp vụ.
-Đăng ký/login/logout, phiên và đọc danh tính đã có code, thử với storage giả lập và HTTP/T-SQL thật trên SQL Server riêng MemoriaLab_AuthTest; giao diện đã nối API và thử trình duyệt local. Azure/Vercel chưa nghiệm thu. Các nghiệp vụ chưa triển khai vẫn trả 501; đường riêng tư yêu cầu phiên server hợp lệ.
-Upload hỗ trợ ảnh nguồn và PNG xuất Studio theo hai pha; chưa nghiệm thu kho R2 và luồng đăng nhập/upload thật trên môi trường triển khai.
+Đăng ký/login/logout, phiên và đọc danh tính đã có code, thử với storage giả lập và HTTP/T-SQL thật trên SQL Server riêng MemoriaLab_AuthTest; giao diện đã nối API và thử trình duyệt local. Azure/Vercel chưa nghiệm thu. Các nghiệp vụ khác chưa làm vẫn trả 501; đường riêng tư yêu cầu phiên server hợp lệ.
+Upload đã có code tạo lượt tải, hoàn tất và đọc file riêng tư; chưa nghiệm thu kho R2 và luồng đăng nhập/upload thật trên môi trường triển khai.
 Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt buộc** xác minh chữ ký/số tiền/mã đơn và chống lặp.
 
 **Auth GĐ2 mốc 18h:** đăng ký/login/logout, phiên, đọc danh tính và quyền; xem [module auth](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2). Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc task 08:30, các khung main giữ chưa triển khai. Kết quả SQL riêng không xác nhận Azure/Render. Đặc tả GĐ1 giữ tại [tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
@@ -25,19 +25,17 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
 | GET | `/api/products` | Kim Anh | Chưa triển khai; công khai/callback |
 | GET | `/api/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
-| POST | `/api/designs` | Vanh | Đã có persistence SQL và transaction; cần xác thực, sản phẩm/template/file hợp lệ; chưa nghiệm thu ghi Azure |
-| GET | `/api/designs` | Vanh | Đã có truy vấn SQL; liệt kê thiết kế của tài khoản hiện tại; chưa nghiệm thu Azure |
-| GET | `/api/designs/:designId` | Vanh | Đã có truy vấn SQL theo chủ sở hữu; chưa nghiệm thu Azure |
-| PUT | `/api/designs/:designId` | Vanh | Đã có persistence phiên bản SQL; cần cặp version hiện hành; chưa nghiệm thu Azure |
-| GET | `/api/designs/:designId/assets/:versionId/:kind` | Vanh | Stream PNG riêng tư sau khi kiểm tra chủ thiết kế, phiên bản và Files metadata; cần R2 |
-| POST | `/api/designs/:designId/versions` | Vanh | Route có nhưng service hiện trả `501 NOT_IMPLEMENTED`; cần xác thực |
-| POST | `/api/designs/:designId/export` | Vanh | Gắn preview/PNG in đã xác minh vào đúng phiên bản trong transaction; không duyệt sản xuất |
+| POST | `/api/designs` | Vanh | Chưa triển khai; cần xác thực |
+| GET | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
+| PUT | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
+| POST | `/api/designs/:designId/versions` | Vanh | Chưa triển khai; cần xác thực |
+| POST | `/api/designs/:designId/export` | Vanh | Chưa triển khai; cần xác thực |
 | GET | `/api/cart` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | POST | `/api/cart/items` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | PATCH | `/api/cart/items/:itemId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | DELETE | `/api/cart/items/:itemId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | GET | `/api/orders` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
-| POST | `/api/orders` | Quyên | Đã code COD/VNPay chờ thanh toán; voucher chờ Cường (PR #32, chờ merge); cần xác thực |
+| POST | `/api/orders` | Quyên | Đã code đơn VNPay chờ thanh toán (nhóm bỏ COD 10/12); voucher chờ Cường (PR #32, chờ merge); cần xác thực |
 | GET | `/api/orders/:orderId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | POST | `/api/orders/:orderId/cancel` | Quyên | Chưa triển khai; cần xác thực |
 | POST | `/api/orders/:orderId/revisions` | Quyên | Chưa triển khai; cần xác thực |
@@ -51,10 +49,11 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/payments/cod` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
 | POST | `/api/shipping/quote` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
 | GET | `/api/shipping/:orderId` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
-| POST | `/api/vouchers/quote` | Cường | Chưa triển khai; cần xác thực |
-| POST | `/api/uploads` | Yến | Ảnh nguồn JPEG/PNG/WebP và PNG preview/print; cần cấu hình R2 |
-| POST | `/api/uploads/:fileId/complete` | Yến | Đã nối xác thực; cần object R2 và metadata file hợp lệ |
-| GET | `/api/uploads/:fileId` | Yến | Đã nối xác thực; cần file `ready` thuộc user và cấu hình R2 |
+| POST | `/api/vouchers/quote` | Cường | Có route; cần xác thực |
+| POST | `/api/orders/quote` | Quyên | Xem trước tổng tiền và mã giảm giá trước khi đặt (`province_code`, `voucher_code`); trang thanh toán dùng route này |
+| POST | `/api/uploads` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
+| POST | `/api/uploads/:fileId/complete` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
+| GET | `/api/uploads/:fileId` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
 | GET | `/api/assets` | Cường | Chưa triển khai; công khai/callback |
 | GET | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
 | POST | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; cần xác thực |
@@ -68,54 +67,13 @@ Trước khi bật một endpoint, chủ phần việc bổ sung bảng: yêu c�
 quyền sở hữu, điều kiện trạng thái, lỗi và ví dụ. Admin gọi service nghiệp vụ của chủ module;
 không viết công thức tiền/trạng thái đơn thứ hai trong `admin.service.js`.
 
-### Persistence thiết kế (Vanh)
-
-Các route persistence yêu cầu phiên đăng nhập; `user_id` luôn lấy từ `req.user.id`.
-
-`canvas_config_json` là object JSON (hoặc chuỗi JSON) giới hạn 512 KiB, chỉ gồm `source_images[]`, `image_transforms[]`, `text_layers[]`, `sticker_layers[]`, `background`, `locked_zones[]` và `qr_zone`. Các phần tử ảnh dùng `slot_index`, `file_id` (INT hoặc `null`), `filter`; transform dùng `slot_index`, `x`, `y`, `width`, `height`, `crop{x,y,width,height}`, `rotation`, `z_index`; chữ dùng `content`, `zone`, `font_family`, `font_size`, `color`, `x`, `y`, `rotation`, `z_index`; sticker dùng `asset_id`, `x`, `y`, `width`, `height`, `rotation`, `z_index`. Chữ tối đa 300 ký tự, vùng `caption` tối đa 60 ký tự. Số ảnh nguồn mỗi thiết kế: SP1=3, SP2=4, SP3=4, SP4=1–4, SP5=1, SP6=4–8, SP7=3; mỗi thành phần SP8 có 1 hoặc 3 ảnh. `qr_zone` phải là `null` ngoài SP7; vùng được bật của SP7 phải khóa.
-
-**Phạm vi giao diện Studio hiện tại:** frontend chỉ chọn và mở SP1, SP2, SP3, SP5; lần lượt dùng `TPL-PS-01` (5×15 cm, 591×1772 px, 3 khung), `TPL-PS-02` (5×15 cm, 591×1772 px, 4 khung), `TPL-PC-01` (10×15 cm, 1181×1772 px, 4 khung) và `TPL-CD-01` (A5, 1748×2480 px, 1 khung). Đây là giới hạn frontend; không thay đổi hợp đồng API persistence tổng quát của các sản phẩm khác. Thiết kế lưu được kiểm tra `product_id`, `physical_size` và số/slot ảnh trước khi dựng canvas.
-
-| Route | Request body / query | Kết quả thành công |
-| --- | --- | --- |
-| `POST /api/designs` | `product_id` (INT), `template_id` (INT) hoặc `template_code` có thật trong `dbo.templates`, `canvas_config_json`, `combo_group_id` (INT cho thiết kế SP8 tiếp theo; tùy chọn ở thiết kế SP8 đầu tiên; `null` cho sản phẩm đơn). Hai trường output file nếu có phải là `null`; không thể gắn file qua API draft. | HTTP 200 success envelope gồm `design_id`, `user_id`, `product_id`, `combo_group_id`, `created_at`, `version_id`, `version_no`, resolved `template_id` (INT), `physical_size`, `canvas_config_json`, `preview_file_id=null`, `print_file_id=null`, `cart_ready=false`, `owner` |
-| `GET /api/designs` | Không có query; chỉ lấy thiết kế của phiên hiện tại | Mảng thiết kế có phiên bản hợp lệ, sắp xếp mới nhất trước; mỗi mục gồm `design_id`, `product_id`, `created_at`, `version_id`, `version_no`, `physical_size`, `cart_ready`. |
-| `PUT /api/designs/:designId` | `version_id` (INT của phiên bản hiện hành), `template_id` (INT) hoặc `template_code`, `canvas_config_json`. Hai trường output file nếu có phải là `null`. Không nhận `user_id`, `product_id` hoặc `combo_group_id`. | Tạo phiên bản draft mới `version_no + 1`; hai file ID là `null`, `cart_ready=false`. Cặp `(design_id, version_id)` được kiểm tra để ngăn cập nhật trên phiên bản sai/cũ; phiên bản cũ không bị ghi đè. |
-| `GET /api/designs/:designId` | Query tùy chọn `version_id` (INT); bỏ trống để đọc phiên bản mới nhất | Trả cùng các trường thiết kế/phiên bản ở trên, `cart_ready` được tính từ Files metadata hiện hành và `owner: {user_id, display_name}`. Chỉ chủ sở hữu đọc được. |
-| `POST /api/designs/:designId/export` | `version_id`, `preview_file_id`, `print_file_id` (INT dương, khác nhau). Chỉ gọi sau khi lưu draft và upload/complete cả hai file qua Files. | Gắn nguyên tử hai file `ready` thuộc đúng owner/purpose vào đúng version; trả phiên bản với `cart_ready=true`. Không thay file đã gắn, không sửa trạng thái đơn hoặc duyệt sản xuất. |
-| `GET /api/designs/:designId/assets/:versionId/:kind` | `kind=preview|print` | Trả PNG stream riêng tư; chỉ chủ thiết kế được đọc đúng phiên bản/file `ready`. Không trả `storage_key` hay presigned URL. |
-
-Mỗi request `POST`/`PUT` phải cung cấp đúng một trong `template_id` (INT) hoặc `template_code` thật; API ánh xạ mã qua SQL và trả `template_id` INT. Mẫu phải active và liên kết với `product_id` qua `template_products`. Dữ liệu đầu vào đến từ `users` (chủ sở hữu qua phiên server), `products`/`product_components` (sản phẩm và thành phần), `templates`/`template_products` (mẫu áp dụng), và `files` (ảnh nguồn, preview, PNG in). Ba bảng persistence của Studio là `combo_groups`, `designs`, `design_versions`. Baseline quy định `design_versions.template_id NOT NULL`; seed không tạo template giả và bỏ qua fixture nếu không có template phù hợp. `POST`/`PUT` chỉ lưu draft với `preview_file_id=null`, `print_file_id=null`; API riêng export chỉ gắn hai file `ready` đã được Files xác minh đúng owner/purpose. API Studio không nhận base64 và không tự tạo bản ghi trong `files`.
-
-#### Quy trình Draft → Cart-ready và tài sản riêng tư
-
-1. Tại thao tác lưu, Studio đóng băng cấu hình JSON và đồng bộ hai ảnh PNG từ cùng trạng thái Konva trước khi chờ API: preview và PNG in theo kích thước sản phẩm, PNG in có metadata 300 ppi và giới hạn 20 MiB.
-2. Studio tạo/cập nhật phiên bản draft trước. Sau đó upload từng PNG qua `POST /api/uploads` → PUT presigned URL → `POST /api/uploads/:fileId/complete`. Complete copy staging sang key R2 riêng để đóng băng bytes trước khi xác minh; chỉ đọc key đã đóng băng, print bắt buộc pHYs hợp lệ 300 ppi, rồi mới đặt `status=ready`. Storage key không trả về client.
-3. Chỉ khi cả hai lượt upload/complete thành công, gọi `POST /api/designs/:designId/export` với chính `version_id` vừa lưu. Backend kiểm tra ownership thiết kế/version; tất cả ảnh nguồn `ready` thuộc khách; preview/print là hai file PNG riêng, `ready`, chưa xóa, đúng owner/purpose; print đúng kích thước pixel theo `physical_size`. Bản gắn file không thể bị ghi đè. Nếu upload lỗi, phiên bản vẫn là draft và giao diện báo lỗi; file đã upload dở có thể chưa được tham chiếu.
-4. Mọi lần chỉnh sửa tạo `version_no` mới, file của phiên bản cũ không bị thay. Export từ phiên bản đã được tham chiếu trong order item/component/version history bị từ chối. `cart_ready=true` chỉ cho biết đủ hai file; không thêm vào giỏ, không đặt trạng thái `pending_review`/`approved` và không cho phép sản xuất.
-5. GET asset stream yêu cầu chủ thiết kế và chính phiên bản; chỉ `preview` hoặc `print` thuộc owner, ở `ready`, chưa xóa. Endpoint không đưa `storage_key` hoặc presigned URL ra response. R2/SQL thật chưa được xác minh trong lượt code này.
-
-#### Quy trình lưu và đọc cho Quyên
-
-- Sản phẩm đơn: dùng `POST /api/designs` với `product_id` thật, một mẫu active được liên kết với sản phẩm, cấu hình canvas hợp lệ và các file ID `ready` thuộc đúng user (hoặc `null` nếu lưu nháp). Lưu cặp trả về `(design_id, version_id)` vào tham chiếu thiết kế của giỏ; không gửi `user_id` từ client. Đọc lại bằng `GET /api/designs/:designId` và dùng `PUT /api/designs/:designId` cùng `version_id` hiện hành để tạo phiên bản kế tiếp.
-- SP8: lần `POST` đầu không gửi `combo_group_id`; API tự tạo nhóm và trả ID. Lần tiếp theo gửi lại đúng `combo_group_id`, cùng `product_id=8`, cùng chủ sở hữu và dữ liệu/mẫu cho thành phần còn lại. Đọc riêng từng thiết kế để đối chiếu `combo_group_id`; giỏ cần giữ cả hai cặp `(design_id, version_id)` như một bộ.
-- **Giới hạn cần xử lý trước khi Quyên dựa vào combo:** schema/API hiện không lưu `component_no` trên `designs`; truy vấn mẫu chỉ lọc theo `product_id`, không xác nhận mẫu thuộc thành phần 1 hay 2. Vì vậy, dù có thể gắn nhiều thiết kế vào cùng nhóm, hợp đồng hiện tại chưa chứng minh được hai thiết kế là hai thành phần khác nhau và cũng chưa chặn nhóm có thiếu/thừa thành phần. Cần chủ module/Huy thống nhất discriminator và quy tắc đúng hai thành phần trước khi coi combo sẵn sàng cho giỏ/đơn; không suy đoán thành phần chỉ từ `physical_size`.
-
-#### Kết quả tích hợp SQL Server thật
-
-Lượt kiểm tra read-only ngày 09/12/2026 tới Azure `MemoriaLab_Dev` xác nhận các bảng nêu trên và bảng phụ thuộc tồn tại; sản phẩm 1 và 8 đang hoạt động, SP8 có hai dòng `product_components`. Tuy nhiên DB không có user, template, liên kết `template_products` hoặc file; `.env` lúc kiểm tra không cấu hình R2. Vì vậy chưa có `POST`/`PUT` thành công, response JSON thành công hoặc ID thiết kế/phiên bản/file thật để công bố. Đây là bằng chứng lịch sử trước khi hoàn thiện export; lượt hiện tại mới kiểm thử unit/local, không khẳng định SQL/R2 thật. Không dùng payload/ID giả để minh họa kết quả chạy thành công; các ca thực chạy, status/error và giới hạn được ghi tại [ket-qua.csv](../kiem-thu/ket-qua.csv).
-
-Studio hiện cung cấp 24 sticker SVG cục bộ, không phụ thuộc CORS. Vì danh mục `/api/assets` chưa triển khai và schema `sticker_layers` yêu cầu `asset_id` thật, các sticker này được tuần tự hóa bằng marker ngắn `[[sticker:<id>]]` trong `text_layers.content`; Studio nhận diện marker khi mở lại, không tạo asset ID giả. Khi Assets cấp danh mục ID ổn định, việc chuyển chúng sang `sticker_layers` cần cập nhật hợp đồng có phối hợp.
-
-Lỗi: `400 INVALID_DESIGN`/`INVALID_DESIGN_EXPORT` khi dữ liệu sai; `401 AUTH_REQUIRED` khi thiếu phiên; `404 PRODUCT_NOT_FOUND`, `TEMPLATE_NOT_FOUND`, `DESIGN_NOT_FOUND`, `DESIGN_VERSION_NOT_FOUND` hoặc `DESIGN_FILE_NOT_FOUND` khi thiếu tài nguyên/không đúng cặp; `409 DESIGN_VERSION_CONFLICT`, `DESIGN_VERSION_ORDERED` hoặc `DESIGN_EXPORT_IMMUTABLE` khi xung đột phiên bản/tham chiếu đơn/file bất biến; `422 DESIGN_FILE_METADATA_INVALID` hoặc `DESIGN_PRINT_SIZE_UNSUPPORTED` khi metadata PNG không đạt; `503 DESIGN_STORAGE_UNAVAILABLE` khi SQL chưa sẵn sàng. `GET /api/designs/:designId/assets/:versionId/:kind` chỉ stream PNG nếu caller sở hữu thiết kế và file tương ứng hợp lệ.
-
 ## Upload file (Yến)
 
 **Phạm vi:** khách đã xác thực tải ảnh nguồn trực tiếp lên Cloudflare R2 riêng. Không gửi binary qua Vercel Function. Cấu hình R2 thiếu thì API trả `503 FILE_STORAGE_NOT_CONFIGURED`; endpoint cần middleware xác thực server của Quang hoạt động.
 
 ### `POST /api/uploads`
 
-Quyền: customer đã đăng nhập. Tạo dòng `files.status = pending`, sinh key staging phía server và trả presigned PUT URL có hạn 5 phút (có thể cấu hình tối đa 15 phút). Client không được chọn `user_id` hoặc `storage_key`.
+Quyền: customer đã đăng nhập. Tạo dòng `files.status = pending`, `purpose = source`, sinh `storage_key` phía server và trả presigned PUT URL có hạn 5 phút (có thể cấu hình tối đa 15 phút). Client không được chọn `user_id`, `storage_key` hoặc tự khai loại purpose.
 
 Request JSON:
 
@@ -123,21 +81,21 @@ Request JSON:
 { "purpose": "source", "mime_type": "image/jpeg", "size_bytes": 1250000 }
 ```
 
-Purpose `source` nhận JPEG/PNG/WebP 1–10.000.000 byte; `preview` và `print` chỉ nhận PNG 1–20.971.520 byte. `mime_type` và `size_bytes` chỉ là khai báo ban đầu, backend kiểm tra lại nội dung thực ở bước complete; riêng PNG in phải có pHYs hợp lệ 300 ppi. Response chứa `file_id`, `purpose`, `status`, `upload_url`, `upload_method = PUT`, `upload_headers` gồm `Content-Type`, và `expires_at`. Client PUT binary trực tiếp vào URL với đúng header, không gửi credentials khác. Complete snapshot object staging sang key cuối trước khi đọc/xác minh, ngăn PUT URL còn hạn ghi đè file đã `ready`.
+Chỉ nhận `image/jpeg`, `image/png`, `image/webp`; kích thước 1–10.000.000 byte. `mime_type` và `size_bytes` chỉ là khai báo ban đầu, backend kiểm tra lại nội dung thực ở bước complete. Response chứa `file_id`, `status`, `upload_url`, `upload_method = PUT`, `upload_headers` gồm `Content-Type`, và `expires_at`. Client PUT binary trực tiếp vào URL với đúng header, không gửi credentials khác.
 
 Lỗi: `400 UPLOAD_INPUT_INVALID`, `UPLOAD_PURPOSE_INVALID`, `UPLOAD_TYPE_UNSUPPORTED`, `UPLOAD_SIZE_INVALID`; `401 AUTH_REQUIRED`; `503 FILE_STORAGE_NOT_CONFIGURED`.
 
 ### `POST /api/uploads/:fileId/complete`
 
-Quyền: đúng chủ file đang `pending`. Backend đọc object từ R2, xác minh chữ ký/MIME thực, kích thước so khai báo, pixel dimensions; `print` còn xác minh pHYs 300 ppi. Chỉ khi khớp mới promote object sang key cuối không còn ghi được bằng URL staging và cập nhật metadata thực cùng `status = ready`. Gọi lặp với file đã `ready` trả lại metadata hiện tại; file sai nội dung chuyển `failed`, object staging được yêu cầu xóa khỏi R2.
+Quyền: đúng chủ file đang `pending`. Backend đọc object từ R2, xác minh chữ ký JPEG/PNG/WebP, MIME thực, kích thước so khai báo, và pixel dimensions. Chỉ khi khớp mới cập nhật metadata thực và `status = ready`. Gọi lặp với file đã `ready` trả lại metadata hiện tại; file sai nội dung chuyển `failed`, object được yêu cầu xóa khỏi R2.
 
-Response: `file_id`, `purpose`, `mime_type`, `size_bytes`, `width`, `height`, `status`. Lỗi gồm `400/413` khi metadata/kích thước sai; `404 FILE_NOT_FOUND` nếu không phải file của caller; `409 UPLOAD_NOT_FOUND_AT_STORAGE` nếu chưa PUT thành công; `415 UPLOAD_TYPE_MISMATCH`/`UPLOAD_IMAGE_INVALID`; `422 UPLOAD_PRINT_METADATA_INVALID` nếu PNG in thiếu pHYs 300 ppi hợp lệ. File sai nội dung chuyển `failed` và backend yêu cầu xóa object; `503` nếu R2/SQL chưa sẵn sàng.
+Response: `file_id`, `purpose`, `mime_type`, `size_bytes`, `width`, `height`, `status`. Lỗi gồm `400/413` khi metadata/kích thước sai; `404 FILE_NOT_FOUND` nếu không phải file của caller; `409 UPLOAD_NOT_FOUND_AT_STORAGE` nếu chưa PUT thành công; `415 UPLOAD_TYPE_MISMATCH` hoặc `UPLOAD_IMAGE_INVALID`. File quá cỡ/nội dung sai chuyển `failed` và backend yêu cầu xóa object; `503` nếu R2/SQL chưa sẵn sàng.
 
 ### `GET /api/uploads/:fileId`
 
 Quyền: đúng chủ, file `ready`, purpose `source` hoặc `preview`. Trả presigned GET URL tối đa 5 phút và metadata cơ bản. Sai chủ, không tồn tại, `print`, `share_copy`, `music`, hoặc chưa `ready` đều trả chung `404 FILE_NOT_FOUND`. Response `Cache-Control: private, no-store`.
 
-Endpoint này **không** cấp quyền Admin để lấy PNG in và **không** cấp quyền người xem QR. QR phải đi qua Q06–Q07 và chỉ cung cấp bản sao chia sẻ được phép. File preview có thể được đọc qua route này sau khi Studio trả `preview_file_id`; PNG in của khách chỉ đọc qua route asset Studio có kiểm tra owner/version, còn route Admin in theo phiên bản được duyệt vẫn chưa triển khai.
+Endpoint này **không** cấp quyền Admin để lấy PNG in và **không** cấp quyền người xem QR. Admin phải dùng route in kiểm tra phiên bản được duyệt; QR phải đi qua Q06–Q07 và chỉ cung cấp bản sao chia sẻ được phép.
 
 ## Giỏ hàng và đơn hàng (Quyên)
 
@@ -147,7 +105,7 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 
 **1. Ai giữ giao dịch.** Chỉ service tạo đơn của Quyên (`backend/src/services/orders/checkout.service.js`) được mở giao dịch, commit và rollback. Hàm của module khác nhận giao dịch đang mở, chỉ đọc/ghi qua giao dịch đó; không tự commit, không tự rollback, không mở giao dịch riêng.
 
-**2. Đầu vào `POST /api/orders` (GĐ2).** `recipient_name`, `recipient_phone` (10 số, bắt đầu bằng 0), `province_code` (tên tỉnh/thành do server lấy từ bảng `provinces`), `ward`, `address_detail`, `district` (không bắt buộc), `delivery_note` (≤ 255 ký tự), `customer_note` (≤ 500 ký tự), `payment_method` (`COD`/`VNPAY`), `voucher_code` (nếu có), `expected_total` (tổng khách đã thấy, chỉ để so sánh). GĐ2 khách nhập trực tiếp địa chỉ; nối sổ địa chỉ của Quang từ GĐ3. Không nhận giá hay tổng tiền từ trình duyệt làm số chuẩn.
+**2. Đầu vào `POST /api/orders` (GĐ2).** `recipient_name`, `recipient_phone` (10 số, bắt đầu bằng 0), `province_code` (tên tỉnh/thành do server lấy từ bảng `provinces`), `ward`, `address_detail`, `district` (không bắt buộc), `delivery_note` (≤ 255 ký tự), `customer_note` (≤ 500 ký tự), `payment_method` (chỉ `VNPAY`; nhóm bỏ COD ngày 10/12), `voucher_code` (nếu có), `expected_total` (tổng khách đã thấy, chỉ để so sánh). GĐ2 khách nhập trực tiếp địa chỉ; nối sổ địa chỉ của Quang từ GĐ3. Không nhận giá hay tổng tiền từ trình duyệt làm số chuẩn.
 
 **3. Các bước trong một giao dịch.**
 
@@ -159,10 +117,10 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 | 4 | Tính giảm giá voucher trên tiền hàng | Cường |
 | 5 | Tính phí giao theo `province_code` và tiền hàng sau giảm (đủ ngưỡng miễn phí thì `shipping_fee = 0`). Tính `grand_total = subtotal − discount_total + shipping_fee` | Vũ Huy; Quyên chốt tổng |
 | 6 | So `grand_total` với `expected_total`. Khác nhau thì rollback, trả `409 PRICE_CHANGED` kèm số mới để khách xác nhận lại | Quyên |
-| 7 | Tạo `order_code` và ghi `orders`: bản chụp địa chỉ, giá, voucher (`voucher_id`, `voucher_code`, `voucher_type_snapshot`, `voucher_value_snapshot`), `shipping_zone`, `rate_version`, `shipping_fee`, `grand_total`. `payment_status = unpaid`. COD: `order_status = pending_review`. VNPay: `order_status = awaiting_payment`, `payment_due_at` = lúc tạo + 24 giờ | Quyên |
-| 8 | Ghi `order_items` (kèm `personal_note`, khóa đúng cặp thiết kế/phiên bản); SP8 ghi thêm `order_item_components`. `design_status`: COD là `pending_review`, VNPay để `NULL` | Quyên |
-| 9 | Ghi `voucher_redemptions`: VNPay là `reserved`, COD là `consumed` | Cường |
-| 10 | Mọi đơn: tạo `shipments` trạng thái `not_ready`. Đơn COD: tạo `cod_collections` trạng thái `not_collected` | Vũ Huy |
+| 7 | Tạo `order_code` và ghi `orders`: bản chụp địa chỉ, giá, voucher (`voucher_id`, `voucher_code`, `voucher_type_snapshot`, `voucher_value_snapshot`), `shipping_zone`, `rate_version`, `shipping_fee`, `grand_total`. `payment_status = unpaid`, `order_status = awaiting_payment`, `payment_due_at` = lúc tạo + 24 giờ | Quyên |
+| 8 | Ghi `order_items` (kèm `personal_note`, khóa đúng cặp thiết kế/phiên bản); SP8 ghi thêm `order_item_components`. `design_status` để `NULL` cho tới khi đơn đã thanh toán | Quyên |
+| 9 | Ghi `voucher_redemptions`: `reserved` (đơn VNPay) | Cường |
+| 10 | Mọi đơn: tạo `shipments` trạng thái `not_ready`. Nhóm đã bỏ COD nên không tạo `cod_collections` | Vũ Huy |
 | 11 | Ghi dòng đầu tiên của `order_status_history` (`actor_type = customer`, `actor_user_id` = khách) | Quyên |
 | 12 | Xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`); ghi `email_outbox` (`kind = order_confirmation`, `status = pending`) | Quyên |
 | 13 | Commit | Quyên |
