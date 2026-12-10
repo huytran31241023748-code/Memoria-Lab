@@ -13,3 +13,5 @@ coverage/
 *.mdf
 *.ldf
 .DS_Store
+# Optional local Superpowers visual/session artifacts, never customer assets.
+.superpowers/

@@ -2,7 +2,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
+// Third-party skills retain upstream examples/links. Verify pinned bytes separately.
+const upstreamSkillRoots = new Set([
+  path.join(root, "ai-development-skills/superpowers"),
+  path.join(root, ".agents/skills"),
+  path.join(root, ".claude/skills"),
+]);
 function walk(dir) {
+  if (upstreamSkillRoots.has(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     if ([".git", ".vercel", "node_modules", "storage", "public"].includes(entry.name)) return [];
     const file = path.join(dir, entry.name);
@@ -11,6 +18,12 @@ function walk(dir) {
 }
 const errors = [];
 const files = walk(root);
+const skillCheck = spawnSync(process.execPath, [
+  path.join(root, "ai-development-skills/scripts/verify-installation.cjs"),
+], { encoding: "utf8" });
+if (skillCheck.status !== 0) {
+  errors.push(`Bộ skill AI: ${skillCheck.stderr || skillCheck.stdout || "Không chạy được kiểm tra"}`);
+}
 const javascript = files.filter((file) => file.endsWith(".js"));
 for (const file of javascript) {
   const result = spawnSync(process.execPath, ["--check", file], {

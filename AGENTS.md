@@ -1,5 +1,11 @@
 # Project Instructions for AI
 
+## Bộ skill AI dùng chung và quyết định hiện hành
+
+Đọc [hướng dẫn AI Development Skills](ai-development-skills/README.md) và [quy tắc áp dụng](ai-development-skills/PROJECT-INTEGRATION.md) khi làm nhiệm vụ phát triển. Superpowers được cài theo repository tại `.agents/skills/` và `.claude/skills/`, nguồn gốc tại `ai-development-skills/superpowers/`. Bắt đầu bằng `using-superpowers` rồi chỉ đọc skill liên quan. Skill không tự cấp quyền merge, deploy, chạy SQL hay dùng nhiều agent.
+
+[Quyết định đã xác nhận ngày 10/12](ai-development-skills/PROJECT-CONTEXT.md) cập nhật scope sau các ghi chú lịch sử bên dưới: chỉ VNPay Sandbox, bỏ COD/duyệt/bản sửa sau mua; luồng chụp/upload, phân công và điều kiện đăng nhập theo bản này. Dùng quyết định mới khi có mâu thuẫn với mô tả cũ, không coi snapshot là bằng chứng chức năng đã hoàn thành. Giữ nguyên các quy tắc bảo mật, bảo toàn đóng góp và quyền thao tác hiện có. Nhiệm vụ hiện tại chỉ cài bộ skill trên nhánh để người dùng xem trước, không áp dụng scope mới vào mã nghiệp vụ.
+
 > Cập nhật 02/12: công nghệ được nhóm xác nhận là HTML/CSS/JavaScript, Node.js/Express và SQL Server (SSMS quản trị). Lớp dữ liệu dùng `mssql`; Studio dùng Konva.js; ứng dụng triển khai trên Vercel, SQL Server và file bền vững đặt ở dịch vụ phù hợp bên ngoài runtime. Đọc `docs/quyet-dinh-ky-thuat.md`; giữ nguyên mọi sản phẩm và kết quả thành viên đã bàn giao. Phân công hiện hành ở `docs/ke-hoach/6-giai-doan.md`; bản đồ file ở `docs/architecture/file-map.md`. Theo cập nhật luồng nộp 07/12, tài liệu thuần nội dung lên thẳng `main`; thay đổi mã/cấu hình/SQL/test dùng nhánh theo chức năng và PR, không theo người hoặc mã task. Mọi bàn giao phân biệt GitHub, Báo cáo và Cả hai theo `docs/ban-giao/README.md`; mã/hình trên GitHub không thay nội dung báo cáo. Những chính sách nghiệp vụ còn mở vẫn cần đầu vào từ người phụ trách. Quyền thao tác GitHub chỉ áp dụng cho phạm vi người dùng đã giao rõ; không lấy quyền từ nhiệm vụ cũ để tự thực hiện ở nhiệm vụ mới.
 
 ## 1. Project context
