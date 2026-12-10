@@ -16,5 +16,5 @@ Người phụ trách: Nguyễn Ngọc Thuý Quyên. Giai đoạn: 3. Ngày th�
   - Kiểm thử: cập nhật `tests/cart.test.js`, `tests/checkout.test.js` theo quy tắc mới; cập nhật `scripts/test-cart-local.js`, `scripts/test-order-local.js` (SQL local).
   - Mục 10 trong `docs/api/README.md`, phần giỏ/đơn.
 - Phần kiểm tra/chỉnh sửa: không xóa cột/bảng của bước duyệt (Doc GĐ3 A.3 mục 10); đơn sau thanh toán dùng mã có sẵn `approved`, hiển thị "Chờ sản xuất", không đổi CHECK của orders; không tự tạo QR thay Huy; không sửa tài liệu GĐ1 (theo dặn của Huy 08/12), ví dụ tính tiền mới ghi ở README.
-- Kết quả: npm test 262 đạt, 1 bỏ qua có sẵn, 0 lỗi; npm run check đạt. SQL local (Docker, MemoriaLab_Local) sau migration 009: chưa chạy.
+- Kết quả: npm test 262 đạt, 1 bỏ qua có sẵn, 0 lỗi; npm run check đạt. SQL local (Docker, MemoriaLab_Local) sau migration 009: test-cart-local.js 23/23, test-order-local.js 21/21 đạt, dữ liệu thử đã hoàn tác.
 - Giới hạn: backend không đếm số ảnh trong canvas; SP1–SP7 "thiếu ảnh" và "chưa hoàn thiện" cùng hiện "Hoàn thiện" cho tới khi Studio/upload tạo đủ file. Giao diện giỏ (ô chọn từng dòng, nút theo trạng thái, gọi chuyển giỏ sau đăng nhập), trang danh sách/chi tiết đơn và màn đơn Admin làm ở lần sau. Chưa thử trên Azure/Render và VNPay Sandbox thật.
