@@ -7,18 +7,19 @@ Tiền VND là số nguyên, không nhận tổng tiền client làm giá chuẩ
 `401` chưa xác thực, `403` sai quyền, `400` đầu vào sai, `404` không tồn tại, `501` chưa triển khai, `503` dịch vụ chưa sẵn sàng.
 
 `GET /api/health`: chỉ server. `GET /api/ready`: truy vấn SQL thật, không kiểm chứng schema nghiệp vụ.
-Không có tài khoản đăng nhập hoạt động trong bộ khung. Middleware chặn endpoint riêng tư trước service; upload đã có code nhưng chưa thể dùng cho khách đến khi xác thực được tích hợp. Endpoint công khai chưa làm trả 501.
+Đăng ký/login/logout, phiên và đọc danh tính đã có code, thử với storage giả lập và HTTP/T-SQL thật trên SQL Server riêng MemoriaLab_AuthTest; giao diện đã nối API và thử trình duyệt local. Azure/Vercel chưa nghiệm thu. Các nghiệp vụ khác chưa làm vẫn trả 501; đường riêng tư yêu cầu phiên server hợp lệ.
+Upload đã có code tạo lượt tải, hoàn tất và đọc file riêng tư; chưa nghiệm thu kho R2 và luồng đăng nhập/upload thật trên môi trường triển khai.
 Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt buộc** xác minh chữ ký/số tiền/mã đơn và chống lặp.
 
-**Chuẩn bị GĐ2, chưa triển khai:** [thiết kế auth và biến thể kiểm thử](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2) ghi phần nghiên cứu kỹ thuật, chính sách còn mở và giao tiếp cần phối hợp khi xây xác thực. Đầu vào GĐ1 vẫn ở [đặc tả tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md), mẫu chung tại [kế hoạch kiểm thử](../kiem-thu/ke-hoach-va-mau-kiem-thu.md). Tài liệu chuẩn bị GĐ2 chưa công bố API hoạt động hoặc bổ sung điều kiện nghiệm thu GĐ1.
+**Auth GĐ2 mốc 18h:** đăng ký/login/logout, phiên, đọc danh tính và quyền; xem [module auth](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2). Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc task 08:30, các khung main giữ chưa triển khai. Kết quả SQL riêng không xác nhận Azure/Render. Đặc tả GĐ1 giữ tại [tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
 
 | Phương thức | Đường dẫn | Chủ module | Trạng thái |
 | --- | --- | --- | --- |
-| POST | `/api/auth/register` | Quang | Chưa triển khai; công khai/callback |
-| POST | `/api/auth/login` | Quang | Chưa triển khai; công khai/callback |
-| POST | `/api/auth/logout` | Quang | Chưa triển khai; cần xác thực |
-| POST | `/api/auth/password-reset` | Quang | Chưa triển khai; công khai/callback |
-| GET | `/api/auth/me` | Quang | Chưa triển khai; cần xác thực |
+| POST | `/api/auth/register` | Quang | Đã viết và thử SQL riêng; cần Origin/Referer tin cậy; Azure chưa nghiệm thu |
+| POST | `/api/auth/login` | Quang | Đã viết và thử SQL riêng; cần Origin/Referer, cấu hình auth và SQL; Azure chưa nghiệm thu |
+| POST | `/api/auth/logout` | Quang | Đã thử thu hồi phiên/cookie trên SQL riêng; cần xác thực và Origin/Referer tin cậy; Azure chưa nghiệm thu |
+| POST | `/api/auth/password-reset` | Quang | Khung main chưa triển khai; task 08:30, ngoài bàn giao 18h |
+| GET | `/api/auth/me` | Quang | Đã thử đọc phiên/danh tính trên SQL riêng; cần xác thực; Azure chưa nghiệm thu |
 | PATCH | `/api/auth/me` | Quang | Chưa triển khai; cần xác thực |
 | GET | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
 | POST | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
@@ -29,13 +30,13 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | PUT | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
 | POST | `/api/designs/:designId/versions` | Vanh | Chưa triển khai; cần xác thực |
 | POST | `/api/designs/:designId/export` | Vanh | Chưa triển khai; cần xác thực |
-| GET | `/api/cart` | Quyên | Chưa triển khai; cần xác thực |
-| POST | `/api/cart/items` | Quyên | Chưa triển khai; cần xác thực |
-| PATCH | `/api/cart/items/:itemId` | Quyên | Chưa triển khai; cần xác thực |
-| DELETE | `/api/cart/items/:itemId` | Quyên | Chưa triển khai; cần xác thực |
-| GET | `/api/orders` | Quyên | Chưa triển khai; cần xác thực |
-| POST | `/api/orders` | Quyên | Chưa triển khai; cần xác thực |
-| GET | `/api/orders/:orderId` | Quyên | Chưa triển khai; cần xác thực |
+| GET | `/api/cart` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
+| POST | `/api/cart/items` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
+| PATCH | `/api/cart/items/:itemId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
+| DELETE | `/api/cart/items/:itemId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
+| GET | `/api/orders` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
+| POST | `/api/orders` | Quyên | Đã code COD/VNPay chờ thanh toán; voucher chờ Cường (PR #32, chờ merge); cần xác thực |
+| GET | `/api/orders/:orderId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | POST | `/api/orders/:orderId/cancel` | Quyên | Chưa triển khai; cần xác thực |
 | POST | `/api/orders/:orderId/revisions` | Quyên | Chưa triển khai; cần xác thực |
 | POST | `/api/memories` | Huy | Chưa triển khai; cần xác thực |
@@ -103,7 +104,7 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 
 **1. Ai giữ giao dịch.** Chỉ service tạo đơn của Quyên (`backend/src/services/orders/checkout.service.js`) được mở giao dịch, commit và rollback. Hàm của module khác nhận giao dịch đang mở, chỉ đọc/ghi qua giao dịch đó; không tự commit, không tự rollback, không mở giao dịch riêng.
 
-**2. Đầu vào `POST /api/orders` (GĐ2).** `recipient_name`, `recipient_phone` (10 số, bắt đầu bằng 0), `province_code`, `province`, `ward`, `address_detail`, `district` (không bắt buộc), `delivery_note` (≤ 255 ký tự), `customer_note` (≤ 500 ký tự), `payment_method` (`COD`/`VNPAY`), `voucher_code` (nếu có), `expected_total` (tổng khách đã thấy, chỉ để so sánh). GĐ2 khách nhập trực tiếp địa chỉ; nối sổ địa chỉ của Quang từ GĐ3. Không nhận giá hay tổng tiền từ trình duyệt làm số chuẩn.
+**2. Đầu vào `POST /api/orders` (GĐ2).** `recipient_name`, `recipient_phone` (10 số, bắt đầu bằng 0), `province_code` (tên tỉnh/thành do server lấy từ bảng `provinces`), `ward`, `address_detail`, `district` (không bắt buộc), `delivery_note` (≤ 255 ký tự), `customer_note` (≤ 500 ký tự), `payment_method` (`COD`/`VNPAY`), `voucher_code` (nếu có), `expected_total` (tổng khách đã thấy, chỉ để so sánh). GĐ2 khách nhập trực tiếp địa chỉ; nối sổ địa chỉ của Quang từ GĐ3. Không nhận giá hay tổng tiền từ trình duyệt làm số chuẩn.
 
 **3. Các bước trong một giao dịch.**
 
@@ -120,12 +121,12 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 | 9 | Ghi `voucher_redemptions`: VNPay là `reserved`, COD là `consumed` | Cường |
 | 10 | Mọi đơn: tạo `shipments` trạng thái `not_ready`. Đơn COD: tạo `cod_collections` trạng thái `not_collected` | Vũ Huy |
 | 11 | Ghi dòng đầu tiên của `order_status_history` (`actor_type = customer`, `actor_user_id` = khách) | Quyên |
-| 12 | Xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`) | Quyên |
+| 12 | Xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`); ghi `email_outbox` (`kind = order_confirmation`, `status = pending`) | Quyên |
 | 13 | Commit | Quyên |
 
 Sau khi commit:
 - Đơn VNPay: Vũ Huy tạo lần thanh toán qua `POST /api/payments/vnpay/create`, không nằm trong giao dịch tạo đơn.
-- Email xác nhận: ghi `email_outbox` với `event_key` theo mã đơn, gửi bằng dịch vụ email của Yến. Gửi lỗi thì gửi lại cùng `event_key`, không hủy đơn. Bản hoàn chỉnh làm ở GĐ3.
+- Email xác nhận: thư đã ghi `email_outbox` ở bước 12, cùng giao dịch với đơn. Sau commit gọi `email.service.sendEmail({ to, subject, text, eventKey })` của Yến. Gửi lỗi thì thư giữ `pending`, gửi lại cùng `event_key` `order:<order_code>:confirmation`, không hủy đơn. Bản hoàn chỉnh làm ở GĐ3.
 
 **4. Khi có lỗi.** Bất kỳ bước nào lỗi thì rollback toàn bộ. Sau rollback: không còn đơn dở, không có lượt voucher, không có `shipments`/`cod_collections`, giỏ còn nguyên. Lỗi trả theo mẫu chung `{success:false,error:{code,message}}`.
 
@@ -176,6 +177,56 @@ try {
 - Cố ý gây lỗi sau bước 10, rồi kiểm tra: không còn đơn, không còn lượt voucher, không có `shipments`/`cod_collections`, giỏ còn nguyên.
 - Bấm đặt hàng hai lần liên tiếp: chỉ một đơn được tạo, lần sau báo `CART_EMPTY`.
 
+**7. Còn chờ chốt.** Cách sinh `order_code` (mẫu `ML20261207-0001`) an toàn khi nhiều đơn cùng lúc: dùng `SEQUENCE` hay bảng đếm. Huy quyết định khi duyệt script SQL.
+
+## Hợp đồng auth cơ bản — mốc 18:00
+
+Phạm vi: đăng ký/login/logout, phiên, quyền Customer/Admin và đọc danh tính hiện tại. Email ASCII trim/chữ thường; tên bắt buộc, phone tùy chọn; mật khẩu 8–16 code point đủ hoa/thường/số/dấu câu hoặc ký hiệu, không trim/cắt. Sai 5 lần/15 phút chặn 15 phút. Đăng ký xong chuyển login, chưa cấp phiên.
+
+| Route | Đầu vào / xác thực | Thành công | Lỗi |
+| --- | --- | --- | --- |
+| POST /api/auth/register | email/password/display_name; phone/confirm_password tùy chọn; Origin/Referer tin cậy | 201 data.user={id,email,role,display_name,phone}; customer/active, chưa đặt cookie | 400 VALIDATION_ERROR; 409 EMAIL_IN_USE; 403 CSRF_REJECTED; 503 cấu hình/storage |
+| POST /api/auth/login | email/password; Origin/Referer tin cậy | 200 data.user; cookie phiên mới, thu hồi cookie hiện tại | 401 INVALID_CREDENTIALS chung; 429 LOGIN_THROTTLED và Retry-After; 400/403/503 phù hợp |
+| POST /api/auth/logout | Cookie phiên; JSON {}; Origin/Referer tin cậy | 200 data=null; thu hồi phiên, xóa cookie | 401 AUTH_REQUIRED; 400/403/503 phù hợp |
+| GET /api/auth/me | Cookie phiên; không chọn user bằng body/query/header | 200 data={id,email,role,display_name,phone} của chủ phiên; no-store | 401 AUTH_REQUIRED; 503 cấu hình/storage |
+
+Login báo lỗi định dạng trước truy vấn; dữ liệu đúng định dạng nhưng email chưa đăng ký, mật khẩu sai hoặc tài khoản locked cùng trả “Email hoặc mật khẩu không đúng.”. Cấu hình thiếu/lỗi không tạo phiên giả. Hồ sơ/địa chỉ/reset/email thuộc task 08:30; khung main giữ 501 và không tính là chức năng đã bàn giao. Không thêm route xác nhận reset trong PR 18h.
+
+### Các module dùng chung xác thực mốc 18:00
+
+Chạy schema users/login_attempts, auth_sessions và seed hai Customer/một Admin theo [phiếu bàn giao](../../backend/database/migrations/auth-handoff.md). Cấu hình APP_BASE_URL đúng origin đang dùng và SESSION_SECRET riêng ít nhất 32 byte ngẫu nhiên; các instance dùng cùng secret. Dùng lớp pool mssql sẵn có, không tạo cơ chế đăng nhập riêng cho mỗi module. ID fixture phải lấy từ DB của môi trường đang thử; ID local 1/2/3 không thay ID Azure.
+
+Trên trình duyệt cùng origin, email/password là giá trị lấy từ form; cookie được trình duyệt nhận/gửi tự động:
+
+~~~javascript
+await fetch('/api/auth/login', {
+  method: 'POST',
+  credentials: 'same-origin',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email, password })
+});
+const response = await fetch('/api/auth/me', {
+  credentials: 'same-origin', cache: 'no-store'
+});
+const result = await response.json();
+// response.ok: result.data là {id,email,role,display_name,phone} của chủ phiên.
+// 401: chuyển về trạng thái khách; 503: báo thử lại, không giả là đã đăng xuất.
+~~~
+
+HTTPS dùng __Host-memoria_session; localhost HTTP trong development/test dùng memoria_session_dev. Cả hai có HttpOnly, SameSite=Lax, Path=/ và không Domain; JavaScript không đọc hoặc lưu token. Backend tra hash phiên trong SQL, hết hạn sau 30 phút không hoạt động và tối đa 24 giờ. POST logout với JSON {} và cookie sẽ thu hồi phiên rồi xóa cookie. Request thay đổi dữ liệu phải giữ biện pháp chống CSRF của module; không suy ra có cookie là đủ để bỏ kiểm tra nguồn.
+
+Tại backend, dùng [auth.middleware.js](../../backend/src/middlewares/auth.middleware.js) trước [role.middleware.js](../../backend/src/middlewares/role.middleware.js). Ví dụ cùng chốt quyền hiện có trong router Admin (mount tại /api/admin):
+
+~~~javascript
+const { requireAuth } = require('../middlewares/auth.middleware');
+const { requireRole } = require('../middlewares/role.middleware');
+router.get('/dashboard', requireAuth, requireRole('admin'), controller.calculateDashboard);
+~~~
+
+Không cookie/phiên hết hạn/thu hồi/tài khoản locked: 401 AUTH_REQUIRED. Phiên Customer vào route Admin: 403 FORBIDDEN. Phiên Admin qua middleware đến handler; dashboard hiện còn trả 501, không dùng kết quả vượt quyền làm bằng chứng dashboard hoàn thành. Sau requireAuth, req.user={id,role} lấy từ SQL và kiểm tra role/status hiện tại mỗi request. Chủ module lấy ID này để kiểm tra quyền sở hữu/trạng thái tài nguyên, không dùng user_id/role client tự khai. Middleware vai trò không tự thay kiểm tra tài nguyên thuộc A hay B.
+
+Kết quả hiện có: [15 ca HTTP/T-SQL riêng](../kiem-thu/bang-chung/auth-sql-local-2026-12-09.json), [header/trình duyệt SQL local](../kiem-thu/bang-chung/auth-header-links-2026-12-09.json) và từng ca tại [sổ kết quả](../kiem-thu/ket-qua.csv). Bộ xác thực đã công bố tại commit b32b08e trên feature/auth-session; các bằng chứng SQL riêng ở trên thuộc bản auth trước lượt đồng bộ main. Huy áp dụng bộ đã thử lên Azure theo đợt rồi các chủ module tự kiểm thử tích hợp lại; không chờ hồ sơ/địa chỉ/email để nhận auth cơ bản.
+
 **7. Cách sinh `order_code` (đề xuất 09/12, chờ Huy xác nhận).** Baseline 09/12 không có `SEQUENCE` hay bảng đếm. Đề xuất: trong giao dịch tạo đơn, ghi `orders` với mã tạm duy nhất, lấy `order_id` vừa tạo, rồi cập nhật `order_code = 'ML' + ngày tạo (yyyyMMdd) + '-' + order_id đủ 6 chữ số`, ví dụ `ML20261209-000123`. `order_id` do SQL Server cấp nên không trùng khi nhiều đơn cùng lúc, không cần thêm bảng. Số sau dấu gạch là số thứ tự chung, không đếm lại từ 1 mỗi ngày.
 
 **8. Voucher tham gia giao dịch (bổ sung 09/12, trả lời Cường).** Tên hàm theo khung code hiện có của Cường trong `backend/src/services/vouchers/`. Cường xác nhận hoặc đổi tên trong phần API của mình.
@@ -193,6 +244,22 @@ Cách truyền giao dịch và xử lý rollback:
 - Hàm voucher không tự bắt rồi bỏ qua lỗi. Không đạt điều kiện thì ném lỗi có mã, ví dụ `VOUCHER_NOT_FOUND`, `VOUCHER_EXPIRED`, `VOUCHER_MIN_ORDER_NOT_MET`, `VOUCHER_LIMIT_REACHED`, `VOUCHER_ALREADY_USED`.
 - Khi tạo đơn bị lỗi ở bất kỳ bước nào, Quyên rollback cả giao dịch. Dòng `voucher_redemptions` vừa ghi ở bước 9 tự mất theo rollback. Vì vậy trong lúc tạo đơn **không gọi** `releaseVoucherUsage`. Hàm này chỉ dùng cho đơn đã commit rồi mới hủy.
 - Để hai đơn cùng lúc không vượt 100 lượt tổng hoặc 1 lượt/tài khoản, `reserveVoucherUsage` khóa dòng voucher khi đếm lượt (ví dụ `SELECT … FROM vouchers WITH (UPDLOCK, HOLDLOCK) WHERE voucher_id = @voucherId`) rồi mới ghi. Lượt `released` không tính vào số đã dùng.
+
+**9. API giỏ và đơn đã code (09/12, PR #32).** Mọi route cần đăng nhập; danh tính lấy từ phiên (`req.user`), không nhận `userId` từ body/query.
+
+| Route | Đầu vào chính | Kết quả | Lỗi thường gặp |
+| --- | --- | --- | --- |
+| `GET /api/cart` | — | `items[]` (giá, phụ thu, thành tiền theo giá hiện hành), `subtotal`, `has_unavailable_items` | `AUTH_REQUIRED` |
+| `POST /api/cart/items` | `product_id`, `quantity`, `options {option_code: value_code}`, `personal_note`, `design_id` + `version_id` (SP1–7), `memory_id` (SP7), `combo_group_id` + `components[2]` (SP8) | `cart_item_id`, `merged`, `cart` | `CART_OPTION_REQUIRED`, `CART_OPTION_INVALID`, `CART_DESIGN_NOT_FOUND`, `CART_DESIGN_NOT_READY`, `CART_MEMORY_REQUIRED`, `CART_COMBO_INCOMPLETE` |
+| `PATCH /api/cart/items/:itemId` | `quantity` | `cart` | `CART_QUANTITY_INVALID`, `CART_ITEM_NOT_FOUND` |
+| `DELETE /api/cart/items/:itemId` | — | `removed`, `cart` | `CART_ITEM_NOT_FOUND` |
+| `POST /api/orders` | Như mục 2 | Chi tiết đơn vừa tạo, `confirmation_email` | `CART_EMPTY`, `PRICE_CHANGED` (409, kèm tổng mới), `ORDER_ITEM_UNAVAILABLE`, `ORDER_PHONE_INVALID`, `ORDER_ADDRESS_INVALID`, `SHIPPING_PROVINCE_UNKNOWN`, lỗi `VOUCHER_…` |
+| `GET /api/orders` | — | `orders[]` của chính khách, mới nhất trước | `AUTH_REQUIRED` |
+| `GET /api/orders/:orderId` | — | Đơn, dòng đơn (bản chụp), thành phần combo, lịch sử. Admin xem được mọi đơn | `ORDER_NOT_FOUND` (cả khi là đơn của người khác) |
+
+Xem trước tổng tiền trước khi đặt: `calculateOrderTotal({ province_code, voucher_code })` dùng cùng công thức với tạo đơn; chưa có route, đề xuất `POST /api/orders/quote` (Huy quyết định). Trang thanh toán gửi lại `grand_total` nhận được làm `expected_total`.
+
+Kiểm thử: `npm test` (`backend/tests/cart.test.js`, `checkout.test.js`, dữ liệu giả); trên SQL Server máy cá nhân: `node --env-file=backend/.env backend/scripts/test-cart-local.js` và `test-order-local.js` (tự rollback, chỉ chạy với localhost).
 
 ## Thanh toán, COD và vận chuyển (Vũ Huy)
 

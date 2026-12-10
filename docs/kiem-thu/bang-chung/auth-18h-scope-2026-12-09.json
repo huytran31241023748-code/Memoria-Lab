@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-09",
+  "branch": "feature/auth-session",
+  "head": "a74945e70ca2f515e00e297f06de3913bdd0062d",
+  "mergeHead": "c7120d79ca604710ba2ab992a577de299e58263c",
+  "version": "Uncommitted working tree after narrowing delivery to the 08/12 18:00 authentication task",
+  "scope": ["register", "login", "logout", "password hashing", "server session", "current identity", "Customer/Admin authorization", "two Customer fixtures and one Admin"],
+  "deferred": ["profile editing", "addresses", "password change/reset", "email and Brevo provider"],
+  "checks": {
+    "npmTest": { "tests": 177, "passed": 176, "failed": 0, "skipped": 1, "durationMs": 39366.6826 },
+    "skipReason": "Existing Windows symlink permission limitation",
+    "sqlIntegration": { "tests": 15, "passed": 15, "failed": 0, "skipped": 0, "durationMs": 34685.9033 },
+    "sqlEnvironment": { "server": "127.0.0.1", "port": 14333, "database": "MemoriaLab_AuthTest", "azure": false },
+    "metadataReadOnly": { "columns": 19, "allColumnsMatch": true, "constraintsEnabledAndTrusted": true },
+    "scopeBoundaryHttp": { "resetStub": 501, "resetCompletionRoute": 404, "passwordResetPage": 404, "accountLookupNotCalled": true },
+    "build": { "passed": true, "publicFiles": 172 },
+    "projectCheckBeforeResultNote": { "passed": true, "javascript": 407, "links": 902, "responsibilities": 351 }
+  },
+  "preservation": {
+    "laterTaskBackupIgnoredByGit": true,
+    "laterTaskRestorePatchCheckPassed": true,
+    "privateEnvironmentFilesUnchanged": true,
+    "sharedSqlBaselineUnchanged": true,
+    "vercelConfigMatchesIncomingMain": true
+  },
+  "limits": [
+    "No shared Azure SQL DDL, seed or integration acceptance in this run",
+    "No real email sent or Brevo request made",
+    "No Render/Vercel authentication acceptance",
+    "No branch creation, staging, commit, push or PR mutation by the assistant"
+  ]
+}

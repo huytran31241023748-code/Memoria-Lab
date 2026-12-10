@@ -8,6 +8,8 @@
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/style.css?v=ket-noi">
+  <link rel="stylesheet" href="css/account-entry.css">
+  <script type="module" src="js/account/header.js"></script>
   <link rel="stylesheet" href="css/contact.css">
   <script src="js/products.js?v=gallery-2" defer></script>
   <script src="js/cart/identity.js?v=modules-20261202" defer></script>
@@ -37,6 +39,12 @@
         <a class="nav-link nav-link--active" href="contact.html" aria-current="page">Liên hệ</a>
       </nav>
       <div class="header-actions" aria-label="Tiện ích">
+        <div class="account-guest" data-account-guest>
+          <a href="login.html">Đăng nhập</a><span aria-hidden="true">|</span><a href="register.html">Đăng ký</a>
+        </div>
+        <a class="icon-button account-entry" href="account.html" aria-label="Tài khoản" data-account-entry hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg>
+        </a>
         <a class="icon-button" href="products.html#product-search" aria-label="Tìm kiếm sản phẩm">⌕</a>
         <a class="icon-button" href="cart.html" aria-label="Giỏ hàng">🛒</a>
       </div>
