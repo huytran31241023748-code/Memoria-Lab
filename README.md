@@ -1,6 +1,6 @@
 # Memoria Lab
 
-Website quà tặng cá nhân hóa: HTML/CSS/JavaScript, Node.js/Express, SQL Server qua `mssql`; SSMS quản trị CSDL; Studio dùng Konva.js. Ứng dụng triển khai trên Vercel.
+Website quà tặng cá nhân hóa: HTML/CSS/JavaScript, Node.js/Express, SQL Server qua `mssql`; SSMS quản trị CSDL; Studio dùng Konva.js. Frontend triển khai trên Vercel, backend triển khai trên Render; SQL Server là dịch vụ cơ sở dữ liệu riêng.
 
 [Mục lục chính thức](docs/report-outline.md) · [Quyết định kỹ thuật và bàn giao](docs/quyet-dinh-ky-thuat.md) · [Hướng dẫn Vercel](docs/trien-khai/vercel.md).
 
@@ -32,7 +32,7 @@ Mở `http://localhost:3000`. Sao chép `backend/.env.example` thành `backend/.
 - **Chưa có backend nghiệp vụ hoàn chỉnh, schema/seed đã nghiệm thu, Studio hoặc thanh toán hoạt động.**
   API chưa làm trả 501; API riêng tư trả 401 khi chưa xác thực. Các tệp đặc tả là mẫu cần chủ phần việc hoàn thiện.
 - GitHub Pages chỉ xem [giao diện tĩnh](https://huytran31241023748-code.github.io/Memoria-Lab/), không chạy Node.js/SQL Server.
-  Nền tảng triển khai đã chọn là Vercel; máy chủ SQL Server, kho file và email cần cấu hình thực tế theo [hướng dẫn](docs/trien-khai/vercel.md). Đây là lựa chọn triển khai, chưa xác nhận đã có backend public.
+  Theo xác nhận của leader: frontend triển khai trên Vercel, backend đã triển khai trên Render; SQL Server là dịch vụ cơ sở dữ liệu riêng, không chạy trên Vercel. Kho file và email cần cấu hình thực tế theo [hướng dẫn](docs/trien-khai/vercel.md). Backend đã deploy không có nghĩa từng module đã được kiểm thử thành công trên Render; riêng Shipping chưa kiểm thử trên Render.
 
 ## Cấu trúc chính
 
@@ -66,28 +66,26 @@ Huy điều phối cấu trúc CSDL và thứ tự script; chủ module tự là
 
 ### Làm rõ triển khai và kết nối thực tế
 
-Huy trực tiếp đưa frontend/backend lên Vercel, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
+Huy trực tiếp đưa frontend lên Vercel và backend lên Render, thiết lập môi trường SQL Server dùng chung, quyền truy cập, cấu hình kết nối thực tế và biến môi trường; ghi commit/URL/kết quả thật. Yến chuẩn bị mã lớp kết nối mssql, pool, cấu hình mẫu và xử lý lỗi để Huy sử dụng; không làm thay hosting hoặc thiết lập kết nối SQL Server thực tế. Chủ module tự bàn code/SQL, biến cần dùng và cách kiểm tra. Không đưa secret lên GitHub.
 
 Yến vẫn viết chính 3.3.4 về lớp kết nối, nhận bằng chứng cấu hình thực tế từ Huy ngày 04 để bổ sung ngày 05; Huy viết triển khai tại 3.11 và migration tại 3.3.6. Người viết báo cáo không đồng nghĩa người làm toàn bộ hạ tầng.
 
 ## Nhánh `feature/payment-shipping`
 
-Người phụ trách: Vũ Huy. Giai đoạn 2, Payments & Shipping. Đây là phần bàn giao mã và cấu trúc đã chuẩn bị; **chưa tích hợp hoàn chỉnh và chưa chạy trên hệ thống thật**.
+Người phụ trách: Vũ Huy. Giai đoạn 2, phạm vi hiện tại: **Shipping** (tên nhánh giữ từ trước). Đây là phần bàn giao mã đã chuẩn bị; **chưa tích hợp hoàn chỉnh và chưa chạy trên hệ thống thật**.
 
 - **Mục tiêu:**
-  - Shipping: tính phí giao hàng theo vùng và phiên bản biểu phí, xét điều kiện miễn phí giao hàng.
-  - COD: đăng ký phương thức COD, ghi nhận khoản cần thu (đọc từ `orders.grand_total`) và xác nhận kết quả thu tiền.
-  - VNPay Sandbox: tạo yêu cầu thanh toán, chữ ký, Return URL, IPN và chống callback trùng.
-  - Tracking: shipment, trạng thái vận chuyển, lịch sử giao hàng và lần giao thất bại.
-  - SQL Migration: cấu trúc bảng và dữ liệu thử thuộc phạm vi Payments/Shipping.
-- **File thay đổi:** `backend/src/{controllers,services,validators,models}/payments/` và `.../shipping/`; `backend/database/migrations/001`–`005`; bốn file test `backend/tests/shipping-*.test.js`, `payments-*.test.js` và `backend/tests/helpers/payment-fakes.js`; phần Vũ Huy trong [docs/api/README.md](docs/api/README.md). Hai file test dùng chung của Huy (`backend/tests/app.test.js`, `backend/tests/route-contracts.test.js`) được sửa để route VNPay trả 503 khi chưa cấu hình, chờ Huy duyệt.
+  - Phí giao hàng: xác định vùng từ `province_code` (`provinces` → `shipping_zones` → `shipping_rates`); Z1 TP.HCM 20.000đ, Z2 miền Nam còn lại 30.000đ, Z3 miền Trung/Tây Nguyên/miền Bắc (gồm Lâm Đồng) 40.000đ; miễn phí khi tiền hàng sau voucher do backend tính từ 300.000đ; tính một lần mỗi đơn, không phụ phí.
+  - Theo dõi vận chuyển: shipment, trạng thái, lịch sử và lần giao thất bại; không đổi trạng thái đơn hay thanh toán, không tạo mã vận đơn hoặc chọn hãng.
+- **File thay đổi trong đợt này:** `backend/src/models/shipping/rate.model.js`, `backend/src/services/shipping/quote.service.js`, `backend/tests/shipping-quote.test.js`, [tài liệu module shipping](docs/architecture/modules/shipping.md) và phần Shipping trong [docs/api/README.md](docs/api/README.md). Phần tracking đã có trên `main`, không đổi. Phần thanh toán (COD, VNPay) không thuộc phạm vi bàn giao này.
 - **Người sử dụng đầu ra:**
-  - Quyên: tích hợp tính phí, shipment và COD vào giao dịch tạo đơn.
-  - Cường: dùng service xác nhận thu COD và cập nhật vận chuyển trong Admin.
-  - Huy: kiểm tra, duyệt cấu trúc SQL và áp dụng migration.
-- **Cách chạy và kiểm tra:** `npm test`, `npm run check`. Lần chạy gần nhất: 102/102 test đạt, kiểm tra cấu trúc đạt; test dùng dữ liệu giả lập, không kết nối CSDL. Script SQL chạy theo thứ tự 001 → 005 bằng tài khoản quản trị (số thứ tự tạm, Huy thống nhất); điều kiện, khả năng chạy lại và truy vấn kiểm tra ghi trong từng file.
+  - Quyên: gọi `quoteShippingForOrder` và `createShipment` trong transaction tạo đơn, lưu snapshot phí.
+  - Cường: gọi `updateShipment` từ màn hình Admin.
+  - Huy: phê duyệt biểu phí trong `shipping_rates`.
+- **Cách chạy và kiểm tra:** `npm test`, `npm run check`. Lần chạy gần nhất (10/12, ghép với `main` 9dd5985): toàn repo 200 test, 199 đạt, 1 bỏ qua (test SQL thật của module upload, không thuộc Shipping), 0 lỗi; riêng Shipping 42/42 đạt (báo phí 31, tracking 11); kiểm tra cấu trúc đạt; unit test bằng mock, không kết nối CSDL. SQL: dùng bộ chung `create-tables.sql` → `verify-schema.sql` → `seed.sql` theo [hướng dẫn migration](backend/database/migrations/README.md) (đã gồm phạm vi 001–004, không chạy lại).
 - **Còn thiếu:**
-  - Chưa áp dụng migration, chưa kết nối Azure SQL, chưa có giao dịch VNPay Sandbox thật, chưa tích hợp checkout và Admin.
-  - Script 003–005 dừng cho đến khi có mã tỉnh/thành, ngày hiệu lực biểu phí, đơn thử và tài khoản Admin thử.
+  - Chưa chạy baseline trên DB local, chưa kiểm thử Shipping trên Azure SQL hoặc backend trên Render, chưa tích hợp checkout và Admin.
+  - Biểu phí `demo-v1` đang `draft`: tạo đơn báo 409 `SHIPPING_RATE_NOT_APPROVED` cho đến khi Huy phê duyệt.
+  - Ngưỡng miễn phí theo vùng (300.000/400.000/500.000đ) mới là đề xuất, chờ leader duyệt: [module shipping](docs/architecture/modules/shipping.md#đề-xuất-cải-tiến-chính-sách-phí-chờ-leader-duyệt-chưa-áp-dụng).
   - Phụ thuộc chi tiết: [docs/api/README.md](docs/api/README.md#còn-chờ-người-phụ-trách).
 - Trước khi merge, chuyển hướng dẫn cần giữ vào tài liệu module và giữ README tổng quan phù hợp với `main`.
