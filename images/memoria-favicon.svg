@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect x="1" y="1" width="30" height="30" rx="8" fill="#983c5e"/>
-  <path d="M8 22V10l8 7 8-7v12" fill="none" stroke="#fff7ef"
-        stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Memoria Lab</title><rect width="64" height="64" rx="14" fill="#8c3f59"/><g fill="#fff7ef"><path fill-rule="evenodd" d="M10 52V19Q10 16 13 15L22 12Q25 11 27 14L34 25L40 12Q41 9 45 9H48L57 18V49Q57 52 54 53L43 57Q40 58 40 54V32L35 42Q32 47 29 43L24 36V48Q24 50 22 51L13 55Q10 56 10 52ZM14 33V44L21 41V30ZM44 34V46L53 42V30Z"/></g><path d="M48 9V15Q48 18 51 18H57Z" fill="#dba6aa"/></svg>
