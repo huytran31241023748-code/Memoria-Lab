@@ -1,7 +1,8 @@
-// Kiểm thử độc lập tạo/đọc đơn COD (Quyên). Dữ liệu giả trong bộ nhớ thay cho model SQL,
+// Kiểm thử độc lập tạo/đọc đơn VNPay (Quyên; nhóm đã bỏ COD). Dữ liệu giả trong bộ nhớ thay cho model SQL,
 // KHÔNG kết nối SQL Server. Rollback thật trên SQL Server: backend/scripts/test-order-local.js.
 const { test, beforeEach, afterEach, mock } = require("node:test");
 const assert = require("node:assert/strict");
+const { AppError } = require("../src/utils/app-error");
 const atomic = require("../src/models/orders/atomic.model");
 const cartModel = require("../src/models/cart/cart.model");
 const cartItemModel = require("../src/models/cart/cart-item.model");
@@ -12,7 +13,6 @@ const historyModel = require("../src/models/orders/state-history.model");
 const voucherEligibility = require("../src/services/vouchers/eligibility.service");
 const voucherUsage = require("../src/services/vouchers/usage.service");
 const shippingTracking = require("../src/services/shipping/tracking.service");
-const codPayments = require("../src/services/payments/cod.service");
 const { createOrder, buildOrderCode } = require("../src/services/orders/checkout.service");
 const { calculateOrderTotal } = require("../src/services/orders/pricing.service");
 const { listOrders, getOrder } = require("../src/services/orders/query.service");
@@ -37,8 +37,8 @@ const PROVINCES = {
   "01": { province_code: "01", province_name: "Hà Nội", zone_code: "Z3", zone_name: "Miền Trung, Tây Nguyên, miền Bắc" },
 };
 const RATES = {
-  Z1: { zone_code: "Z1", rate_version: "v2", fee: 20000, free_threshold: 300000, surcharge: 0, approval_status: "draft" },
-  Z3: { zone_code: "Z3", rate_version: "v2", fee: 40000, free_threshold: 300000, surcharge: 0, approval_status: "draft" },
+  Z1: { zone_code: "Z1", rate_version: "v2", fee: 20000, free_threshold: 300000, surcharge: 0, approval_status: "approved" },
+  Z3: { zone_code: "Z3", rate_version: "v2", fee: 40000, free_threshold: 300000, surcharge: 0, approval_status: "approved" },
 };
 
 let db;
@@ -64,6 +64,9 @@ function setup() {
     nextOrder: 1203,
     nextItem: 9001,
     products: JSON.parse(JSON.stringify(PRODUCTS)),
+    rates: JSON.parse(JSON.stringify(RATES)),
+    printStatus: "ready",
+    designSizes: {},
   };
   calls = [];
   const seen = (name, tx) => calls.push({ name, tx });
@@ -85,8 +88,15 @@ function setup() {
   mock.method(cartModel, "findOptionsForCart", async () => OPTIONS);
   mock.method(cartModel, "findOwnedDesignVersion", async (data) => ({
     design_id: data.designId, version_id: data.versionId, combo_group_id: data.productId === 8 ? 301 : null,
-    preview_file_id: 1, print_file_id: 2,
+    physical_size: db.designSizes[data.designId] ?? (data.designId === 202 ? "10x15cm" : "5x15cm"),
+    component_nos: data.productId === 8 ? (data.designId === 202 ? "2" : "1") : null,
+    preview_file_id: 1, preview_purpose: "preview", preview_status: "ready", preview_owner: data.userId, preview_deleted_at: null,
+    print_file_id: 2, print_purpose: "print", print_status: db.printStatus, print_owner: data.userId, print_deleted_at: null,
   }));
+  mock.method(cartModel, "findProductComponents", async () => [
+    { component_no: 1, name: "Ảnh cho Photostrip (1×3)", physical_size: "5x15cm" },
+    { component_no: 2, name: "Ảnh cho khung để bàn", physical_size: "10x15cm" },
+  ]);
   mock.method(cartModel, "findOwnedMemory", async () => null);
   mock.method(cartItemModel, "deleteCartLines", async ({ userId, cartItemIds }, tx) => {
     seen("deleteCartLines", tx);
@@ -96,7 +106,7 @@ function setup() {
   });
 
   mock.method(rateModel, "findProvinceZone", async ({ provinceCode }) => PROVINCES[provinceCode] || null);
-  mock.method(rateModel, "findApplicableRate", async ({ zoneCode }) => RATES[zoneCode] || null);
+  mock.method(rateModel, "findApplicableRate", async ({ zoneCode }) => db.rates[zoneCode] || null);
 
   mock.method(orderModel, "insertOrder", async (data, tx) => {
     seen("insertOrder", tx);
@@ -144,7 +154,6 @@ function setup() {
     db.history.filter((h) => h.orderId === orderId).map((h) => ({ to_status: h.toStatus, actor_type: h.actorType, reason: h.reason })));
 
   mock.method(shippingTracking, "createShipment", async (tx, input) => { seen("createShipment", tx); return { orderId: input.orderId }; });
-  mock.method(codPayments, "createCodCollection", async (tx, input) => { seen("createCodCollection", tx); return { orderId: input.orderId }; });
   mock.method(voucherUsage, "reserveVoucherUsage", async (tx, input) => { seen("reserveVoucher", tx); calls.push({ name: "reserveInput", input }); });
 }
 
@@ -153,7 +162,7 @@ afterEach(() => mock.restoreAll());
 
 const address = (extra = {}) => ({
   recipient_name: "Khách Thử A", recipient_phone: "0901234567", province_code: "79", ward: "Phường Bến Thành",
-  address_detail: "12 Đường Số 1", payment_method: "COD", ...extra,
+  address_detail: "12 Đường Số 1", payment_method: "VNPAY", ...extra,
 });
 const order = (user, body) => createOrder({ user, body, transaction: TX });
 async function rejectsWith(promise, status, code) {
@@ -164,24 +173,25 @@ async function rejectsWith(promise, status, code) {
   });
 }
 
-test("tạo đơn COD: tính lại tiền ở server, ghi đơn chờ duyệt, chưa thu, xóa giỏ, có thư chờ gửi", async () => {
+test("tạo đơn VNPay: tính lại tiền ở server, chờ thanh toán 24 giờ, chưa vào hàng duyệt, xóa giỏ, có thư chờ gửi", async () => {
   db.cart.push(cartLine(1, 25, 1, { quantity: 2, options_json: '{"material":"MATERIAL_GLOSSY"}' }));
   // 89.000 × 2 = 178.000; TP.HCM Z1 phí 20.000 → 198.000
   const result = await order(A, address({ expected_total: 198000, price: 1, subtotal: 1, grand_total: 1 }));
   assert.equal(result.subtotal, 178000);
   assert.equal(result.shipping_fee, 20000);
   assert.equal(result.grand_total, 198000);
-  assert.equal(result.order_status, "pending_review");
+  assert.equal(result.order_status, "awaiting_payment");
   assert.equal(result.payment_status, "unpaid");
+  assert.ok(result.payment_due_at instanceof Date);
   assert.equal(result.province, "TP. Hồ Chí Minh");
   assert.match(result.order_code, /^ML20261209-001203$/);
-  assert.equal(result.items[0].design_status, "pending_review");
+  assert.equal(result.items[0].design_status, null);
   assert.deepEqual(result.items[0].options.map((o) => o.value_code), ["MATERIAL_GLOSSY"]);
-  assert.equal(result.history[0].to_status, "pending_review");
+  assert.equal(result.history[0].to_status, "awaiting_payment");
   assert.equal(db.cart.length, 0, "giỏ đã được xóa");
   assert.equal(db.outbox[0].eventKey, `order:${result.order_code}:confirmation`);
   const names = calls.map((c) => c.name);
-  for (const step of ["lockCart", "insertOrder", "insertOrderItem", "createShipment", "createCodCollection", "history", "deleteCartLines", "outbox"]) {
+  for (const step of ["lockCart", "insertOrder", "insertOrderItem", "createShipment", "history", "deleteCartLines", "outbox"]) {
     assert.ok(names.includes(step), `thiếu bước ${step}`);
   }
   assert.ok(calls.filter((c) => c.tx !== undefined).every((c) => c.tx === TX), "mọi bước chạy chung một transaction");
@@ -197,7 +207,7 @@ test("tiền hàng sau giảm từ 300.000đ được miễn phí giao", async (
   assert.equal(result.grand_total, 343000);
   const combo = result.items.find((i) => i.product_id === 8);
   assert.equal(combo.design_status, null, "combo duyệt theo từng thành phần");
-  assert.deepEqual(combo.components.map((c) => [c.component_no, c.design_status]), [[1, "pending_review"], [2, "pending_review"]]);
+  assert.deepEqual(combo.components.map((c) => [c.component_no, c.design_status]), [[1, null], [2, null]]);
 });
 
 test("giỏ trống thì không tạo đơn (400 CART_EMPTY)", async () => {
@@ -234,9 +244,9 @@ test("sản phẩm ngừng bán sau khi vào giỏ thì không đặt được",
   assert.equal(db.orders.length, 0);
 });
 
-test("lỗi giữa quá trình (bước tạo thu COD) được ném ra để rollback, không báo thành công", async () => {
+test("lỗi giữa quá trình (bước tạo vận chuyển) được ném ra để rollback, không báo thành công", async () => {
   db.cart.push(cartLine(1, 25, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}' }));
-  codPayments.createCodCollection.mock.mockImplementation(async () => { throw new Error("giả lập lỗi SQL"); });
+  shippingTracking.createShipment.mock.mockImplementation(async () => { throw new Error("giả lập lỗi SQL"); });
   await assert.rejects(order(A, address({ expected_total: 109000 })), /giả lập lỗi SQL/);
   assert.ok(!calls.some((c) => c.name === "deleteCartLines"), "chưa tới bước xóa giỏ");
 });
@@ -254,23 +264,23 @@ test("mã voucher: dùng số giảm do Cường tính, giữ lượt cùng tran
   assert.equal(result.voucher_code, "MEMORIA10");
   assert.equal(result.grand_total, 260300);
   const reserve = calls.find((c) => c.name === "reserveInput").input;
-  assert.equal(reserve.paymentMethod, "COD");
+  assert.equal(reserve.paymentMethod, "VNPAY");
   assert.equal(reserve.orderId, result.order_id);
 });
 
-test("khi voucher của Cường chưa triển khai, đơn có mã giảm giá bị dừng, không tạo đơn dở", async () => {
+test("mã voucher không dùng được (Cường báo lỗi) thì dừng, không tạo đơn dở", async () => {
   db.cart.push(cartLine(1, 25, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}' }));
-  await rejectsWith(order(A, address({ voucher_code: "MEMORIA10", expected_total: 109000 })), 501, "NOT_IMPLEMENTED");
+  mock.method(voucherEligibility, "evaluateVoucher", async () => { throw new AppError(400, "VOUCHER_NOT_FOUND", "Không tìm thấy mã voucher."); });
+  await rejectsWith(order(A, address({ voucher_code: "KHONGCO", expected_total: 109000 })), 400, "VOUCHER_NOT_FOUND");
   assert.equal(db.orders.length, 0);
 });
 
-test("VNPay: chờ thanh toán 24 giờ, chưa vào hàng duyệt, không tạo thu COD", async () => {
+test("nhóm đã bỏ COD: đơn COD bị từ chối, viết thường vnpay vẫn nhận", async () => {
   db.cart.push(cartLine(1, 25, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}' }));
+  await rejectsWith(order(A, address({ payment_method: "COD", expected_total: 109000 })), 400, "ORDER_PAYMENT_METHOD_INVALID");
+  assert.equal(db.orders.length, 0);
   const result = await order(A, address({ payment_method: "vnpay", expected_total: 109000 }));
-  assert.equal(result.order_status, "awaiting_payment");
-  assert.equal(result.items[0].design_status, null);
-  assert.ok(result.payment_due_at instanceof Date);
-  assert.ok(!calls.some((c) => c.name === "createCodCollection"));
+  assert.equal(result.payment_method, "VNPAY");
 });
 
 test("xem trước tổng tiền dùng cùng công thức, không ghi gì", async () => {
@@ -280,6 +290,23 @@ test("xem trước tổng tiền dùng cùng công thức, không ghi gì", asyn
   assert.equal(quote.shipping_fee, 40000);
   assert.equal(quote.grand_total, 188000);
   assert.equal(db.orders.length, 0);
+});
+
+test("xem trước có mã giảm giá: trả số giảm do Cường tính, route POST /api/orders/quote có xác thực", async () => {
+  db.cart.push(cartLine(1, 25, 1, { quantity: 3, options_json: '{"material":"MATERIAL_GLOSSY"}' }));
+  mock.method(voucherEligibility, "evaluateVoucher", async (tx, input) => {
+    assert.equal(tx, TX);
+    assert.equal(input.voucherCode, "MEMORIA10");
+    return { voucherId: 1, voucherCode: "MEMORIA10", type: "percent", value: 10, discountTotal: 26700 };
+  });
+  const quote = await calculateOrderTotal({ user: A, body: { province_code: "79", voucher_code: "memoria10" }, transaction: TX });
+  assert.equal(quote.discount_total, 26700);
+  assert.equal(quote.voucher_code, "MEMORIA10");
+  assert.equal(quote.grand_total, 260300);
+  assert.equal(db.orders.length, 0);
+  const router = require("../src/routes/orders.routes");
+  const layer = router.stack.find((l) => l.route?.path === "/quote" && l.route.methods.post);
+  assert.ok(layer && layer.route.stack.length === 2, "có requireAuth trước controller");
 });
 
 test("đọc đơn: khách chỉ thấy đơn của mình, đơn người khác báo không tìm thấy, Admin xem được", async () => {
@@ -306,4 +333,71 @@ test("đơn giữ giá lúc đặt: đổi giá sản phẩm sau đó không là
 test("mã đơn theo ngày giờ Việt Nam và order_id", () => {
   assert.equal(buildOrderCode(123, "2026-12-09T18:30:00Z"), "ML20261210-000123");
   assert.equal(buildOrderCode(7, "2026-12-09T03:00:00Z"), "ML20261209-000007");
+});
+
+test("biểu phí còn draft thì không tạo đơn, giỏ giữ nguyên", async () => {
+  db.cart.push(cartLine(1, 25, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}' }));
+  db.rates.Z1.approval_status = "draft";
+  await rejectsWith(order(A, address({ expected_total: 109000 })), 409, "SHIPPING_RATE_NOT_APPROVED");
+  assert.equal(db.orders.length, 0);
+  assert.equal(db.cart.length, 1);
+});
+
+test("file in hợp lệ lúc thêm giỏ nhưng sau đó bị lỗi thì lúc đặt hàng bị chặn", async () => {
+  db.cart.push(cartLine(1, 25, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}' }));
+  db.printStatus = "failed";
+  await rejectsWith(order(A, address({ expected_total: 109000 })), 409, "CART_DESIGN_NOT_READY");
+  assert.equal(db.orders.length, 0);
+});
+
+test("combo trong giỏ có thành phần khung sai khổ thì lúc đặt hàng bị chặn", async () => {
+  db.cart.push(cartLine(1, 25, 8, { options_json: '{"gift_box":"COMBO_GIFTBOX_KRAFT"}', design_id: null, version_id: null, combo_group_id: 301 }));
+  db.components.push({ cart_item_id: 1, component_no: 1, design_id: 201, version_id: 601 }, { cart_item_id: 1, component_no: 2, design_id: 202, version_id: 602 });
+  db.designSizes[202] = "5x15cm";
+  await rejectsWith(order(A, address({ expected_total: 269000 })), 400, "CART_COMBO_COMPONENT_MISMATCH");
+  assert.equal(db.orders.length, 0);
+});
+
+test("qua route HTTP: PRICE_CHANGED trả 409 kèm bảng tiền mới; xác nhận tổng mới rồi gửi lại thì tạo đơn", async () => {
+  const express = require("express");
+  const { createOrder: createOrderRoute } = require("../src/controllers/orders/checkout.controller");
+  const { errorMiddleware } = require("../src/middlewares/error.middleware");
+  const app = express();
+  app.use(express.json());
+  app.use((req, _res, next) => { req.user = A; req.requestId = "kiem-thu"; next(); });
+  app.post("/api/orders", createOrderRoute);
+  app.use(errorMiddleware);
+  const server = app.listen(0);
+  const url = `http://127.0.0.1:${server.address().port}/api/orders`;
+  const post = (body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  try {
+    db.cart.push(cartLine(1, 25, 1, { quantity: 2, options_json: '{"material":"MATERIAL_GLOSSY"}' }));
+    const first = await post(address({ expected_total: 150000, grand_total: 1 }));
+    assert.equal(first.status, 409);
+    const body = await first.json();
+    assert.equal(body.error.code, "PRICE_CHANGED");
+    assert.deepEqual(body.error.details, {
+      subtotal: 178000, voucher_code: null, discount_total: 0, free_shipping_applied: false,
+      shipping_fee: 20000, grand_total: 198000, currency: "VND",
+    });
+    assert.equal(db.orders.length, 0, "không tạo đơn");
+    assert.equal(db.cart.length, 1, "không xóa giỏ");
+    assert.ok(!calls.some((c) => ["createShipment", "createCodCollection", "reserveVoucher"].includes(c.name)), "không tạo dữ liệu dở");
+    const second = await post(address({ expected_total: body.error.details.grand_total }));
+    assert.equal(second.status, 200);
+    const created = await second.json();
+    assert.equal(created.data.grand_total, 198000);
+    assert.equal(db.cart.length, 0);
+  } finally {
+    server.close();
+  }
+});
+
+test("lỗi 5xx không trả dữ liệu nội bộ ra ngoài", async () => {
+  const { errorMiddleware } = require("../src/middlewares/error.middleware");
+  let sent;
+  const res = { headersSent: false, status() { return this; }, set() {}, json(value) { sent = value; } };
+  const error = Object.assign(new Error("chi tiết nội bộ"), { status: 500, publicDetails: { secret: 1 }, details: { sql: "SELECT" } });
+  errorMiddleware(error, { requestId: "x" }, res, () => {});
+  assert.deepEqual(sent.error, { code: "INTERNAL_ERROR", message: "Không thể xử lý yêu cầu. Vui lòng thử lại." });
 });

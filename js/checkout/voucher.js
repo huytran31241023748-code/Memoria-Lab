@@ -1,6 +1,20 @@
-import { notImplemented } from "../core/not-implemented.js";
-// Quyên: gọi API voucher và hiển thị lỗi. Chưa gắn vào giao diện đang chạy.
-// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.8; không trả thành công giả.
-export function applyCheckoutVoucher(context) {
-  throw notImplemented("gọi API voucher và hiển thị lỗi");
+import { apiRequest } from "../core/api-client.js";
+// Quyên: kiểm tra mã giảm giá ở trang thanh toán.
+// Gọi POST /api/orders/quote (xem trước tổng tiền của Quyên); server tự đọc giỏ và gọi evaluateVoucher của Cường
+// trong cùng công thức với lúc tạo đơn. Trình duyệt không tự tính giảm giá.
+export async function applyCheckoutVoucher(code, provinceCode) {
+  const voucherCode = String(code ?? "").trim().toUpperCase();
+  if (!voucherCode) return null;
+  if (!provinceCode) {
+    throw Object.assign(new Error("Vui lòng chọn tỉnh/thành trước khi áp dụng mã giảm giá."), { code: "PROVINCE_REQUIRED" });
+  }
+  const { data } = await apiRequest("orders/quote", {
+    method: "POST",
+    body: JSON.stringify({ province_code: provinceCode, voucher_code: voucherCode }),
+  });
+  const discount = Number(data?.discount_total);
+  if (!Number.isSafeInteger(discount) || discount < 0) {
+    throw Object.assign(new Error("Không tính được giảm giá của mã này."), { code: "VOUCHER_RESULT_INVALID" });
+  }
+  return { code: data.voucher_code || voucherCode, discountTotal: discount };
 }

@@ -5,7 +5,7 @@ const cartModel = require("../../models/cart/cart.model");
 const cartItemModel = require("../../models/cart/cart-item.model");
 const validator = require("../../validators/cart/items.validator");
 const { buildCartView } = require("./read.service");
-const { checkOptions, requireReadyDesign, requireUsableMemory } = require("./line-check.service");
+const { checkOptions, requireReadyDesign, requireComboComponents, requireUsableMemory } = require("./line-check.service");
 // Quyên: thêm, đổi số lượng, xóa dòng giỏ theo tài khoản (đặc tả giỏ GĐ1 mục 1).
 // - Khóa nhận diện dòng: sản phẩm + lựa chọn + ghi chú + (thiết kế, phiên bản), combo theo nhóm combo.
 //   Trùng toàn bộ thì cộng số lượng; khác thiết kế/phiên bản thì tách dòng.
@@ -36,12 +36,9 @@ async function addCartItem(command) {
     if (input.productId === COMBO_PRODUCT_ID) {
       const group = await cartModel.findOwnedComboGroup({ userId: input.userId, comboGroupId: input.comboGroupId }, transaction);
       if (!group) throw new AppError(404, "CART_DESIGN_NOT_FOUND", "Không tìm thấy nhóm thiết kế combo của bạn.");
-      if (input.components[0].designId === input.components[1].designId) {
-        throw new AppError(400, "CART_COMBO_INCOMPLETE", "Hai thành phần combo phải là hai thiết kế khác nhau.");
-      }
-      for (const component of input.components) {
-        await requireReadyDesign({ ...input, designId: component.designId, versionId: component.versionId }, transaction);
-      }
+      await requireComboComponents({
+        userId: input.userId, productId: input.productId, comboGroupId: input.comboGroupId, components: input.components,
+      }, transaction);
     } else {
       const design = await requireReadyDesign(input, transaction);
       previewFileId = design.preview_file_id;

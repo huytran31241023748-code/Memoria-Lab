@@ -56,6 +56,11 @@ async function quoteShipping(command) {
 async function quoteShippingForOrder(transaction, input) {
   const { provinceCode, amountAfterDiscount } = validator.quoteShippingForOrder(input);
   const { province, rate, fee, freeThreshold } = await resolveRate(provinceCode, transaction, new Date());
+  // Quyên (theo rà soát PR #32 của Huy): đơn chỉ dùng biểu phí đã duyệt và đang hiệu lực.
+  // Bản draft vẫn hiển thị được ở xem phí (quoteShipping) nhưng không được dùng để tạo đơn.
+  if (rate.approval_status !== "approved") {
+    throw new AppError(409, "SHIPPING_RATE_NOT_APPROVED", "Biểu phí giao hàng chưa được duyệt nên chưa thể đặt hàng. Vui lòng thử lại sau.");
+  }
   const freeShippingApplied = freeThreshold !== null && amountAfterDiscount >= freeThreshold;
   return {
     shippingZone: province.zone_code,

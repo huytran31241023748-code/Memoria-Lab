@@ -1076,3 +1076,60 @@ h3 {
 .cart-item__customization li { margin: 2px 0; }
 .cart-item__customization li span { color: var(--text); font-weight: 600; }
 .cart-item__note { margin: 6px 0 0; overflow-wrap: anywhere; }
+
+/* ==========================================================================
+   GIỎ THEO TÀI KHOẢN (Quyên, GĐ2) – js/cart/server-cart.js
+   ========================================================================== */
+.cart-notice {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 15px;
+}
+
+.cart-notice[hidden] {
+  display: none;
+}
+
+.cart-notice--error {
+  border-color: #e3a3a3;
+  background: #fdf0f0;
+  color: #8a2f2f;
+}
+
+.cart-checkout-action {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cart-checkout-action__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cart-checkout-action__warn,
+.cart-item__unavailable {
+  margin: 6px 0 0;
+  color: #8a2f2f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cart-summary__checkout.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.cart-item--unavailable .cart-item__info {
+  opacity: 0.7;
+}
+
+#cart-content[aria-busy="true"] .cart-items-panel {
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+

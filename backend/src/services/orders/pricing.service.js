@@ -81,12 +81,9 @@ async function priceCartLines(userId, transaction, { lock }) {
       .map((item) => ({ componentNo: item.component_no, designId: item.design_id, versionId: item.version_id }));
     if (row.product_id === COMBO_PRODUCT_ID) {
       if (components.length !== 2) throw unavailable(row.product_name, "combo thiếu thành phần thiết kế.");
-      for (const component of components) {
-        await lineCheck.requireReadyDesign({
-          userId, productId: row.product_id, designId: component.designId,
-          versionId: component.versionId, comboGroupId: row.combo_group_id,
-        }, transaction);
-      }
+      await lineCheck.requireComboComponents({
+        userId, productId: row.product_id, comboGroupId: row.combo_group_id, components,
+      }, transaction);
     } else {
       await lineCheck.requireReadyDesign({
         userId, productId: row.product_id, designId: row.design_id, versionId: row.version_id, comboGroupId: null,

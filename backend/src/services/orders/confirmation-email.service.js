@@ -29,7 +29,7 @@ function buildConfirmationMessage(order, recipient) {
     `Tiền hàng: ${VND(order.subtotal)}`,
     `Giảm giá: ${VND(order.discount_total)}`,
     `Phí giao hàng: ${VND(order.shipping_fee)}`,
-    `Tổng thanh toán: ${VND(order.grand_total)} (${order.payment_method === "COD" ? "thanh toán khi nhận hàng" : "VNPay"})`,
+    `Tổng thanh toán: ${VND(order.grand_total)}. Vui lòng thanh toán VNPay trong 24 giờ để đơn được chuyển sang duyệt thiết kế.`,
     `Giao đến: ${order.recipient_name}, ${order.address_detail}, ${order.ward}, ${order.province}.`,
   ].join("\n");
   return {

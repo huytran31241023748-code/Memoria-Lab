@@ -26,7 +26,9 @@ async function findProductOptions({ productId }, transaction) {
   return result.recordset;
 }
 
-// Thiết kế + phiên bản thuộc đúng khách và đúng sản phẩm. Kèm file preview/in còn tồn tại (chưa xóa).
+// Thiết kế + phiên bản thuộc đúng khách và đúng sản phẩm, kèm thông tin hai file (xem trước, in)
+// và thành phần mà mẫu (template) của phiên bản được gắn trong template_products.
+// Trả dữ liệu thô; service quyết định file có dùng được không (đúng loại, ready, đúng chủ, chưa xóa).
 async function findOwnedDesignVersion(data, transaction) {
   const request = await db.createRequest(transaction);
   request.input("userId", sql.Int, data.userId);
@@ -34,15 +36,33 @@ async function findOwnedDesignVersion(data, transaction) {
   request.input("designId", sql.Int, data.designId);
   request.input("versionId", sql.Int, data.versionId);
   const result = await request.query(`
-    SELECT d.design_id, d.product_id, d.combo_group_id, v.version_id,
-           pf.file_id AS preview_file_id, rf.file_id AS print_file_id
+    SELECT d.design_id, d.product_id, d.combo_group_id, v.version_id, v.template_id, v.physical_size,
+           v.preview_file_id, pf.purpose AS preview_purpose, pf.status AS preview_status,
+           pf.user_id AS preview_owner, pf.deleted_at AS preview_deleted_at,
+           v.print_file_id, rf.purpose AS print_purpose, rf.status AS print_status,
+           rf.user_id AS print_owner, rf.deleted_at AS print_deleted_at,
+           tp.component_nos
     FROM designs d
     JOIN design_versions v ON v.design_id = d.design_id
-    LEFT JOIN files pf ON pf.file_id = v.preview_file_id AND pf.deleted_at IS NULL
-    LEFT JOIN files rf ON rf.file_id = v.print_file_id AND rf.deleted_at IS NULL
+    LEFT JOIN files pf ON pf.file_id = v.preview_file_id
+    LEFT JOIN files rf ON rf.file_id = v.print_file_id
+    OUTER APPLY (
+      SELECT STRING_AGG(CAST(t.component_no AS VARCHAR(3)), ',') AS component_nos
+      FROM template_products t
+      WHERE t.template_id = v.template_id AND t.product_id = d.product_id
+    ) tp
     WHERE d.design_id = @designId AND v.version_id = @versionId
       AND d.user_id = @userId AND d.product_id = @productId`);
   return result.recordset[0] || null;
+}
+
+// Quy cách từng thành phần của sản phẩm (SP8: 1 = photostrip 5x15cm, 2 = ảnh khung 10x15cm).
+async function findProductComponents({ productId }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("productId", sql.Int, productId);
+  const result = await request.query(`
+    SELECT component_no, name, physical_size FROM product_components WHERE product_id = @productId ORDER BY component_no`);
+  return result.recordset;
 }
 
 async function findOwnedComboGroup({ userId, comboGroupId }, transaction) {
@@ -115,6 +135,7 @@ module.exports = {
   findProduct,
   findProductOptions,
   findOwnedDesignVersion,
+  findProductComponents,
   findOwnedComboGroup,
   findOwnedMemory,
   findOwnedCart,

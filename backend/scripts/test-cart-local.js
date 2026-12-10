@@ -57,10 +57,26 @@ async function createFixtures(tx) {
     INSERT INTO templates (template_code, template_version, name, physical_size, config_json)
     OUTPUT INSERTED.template_id
     VALUES (@code, 1, N'Mẫu kiểm thử giỏ', '5x15', '{}')`, { code: [sql.VarChar(64), `TPL-TEST-CART-${stamp}`] });
+  // Mẫu riêng cho hai thành phần combo SP8, gắn vào template_products giống dữ liệu Studio:
+  // thành phần 1 = photostrip 5x15cm, thành phần 2 = ảnh khung 10x15cm (product_components).
+  const comboTemplate = async (componentNo, size) => {
+    const id = await insertId(tx, `
+      INSERT INTO templates (template_code, template_version, name, physical_size, config_json)
+      OUTPUT INSERTED.template_id
+      VALUES (@code, 1, N'Mẫu combo kiểm thử', @size, '{}')`, {
+      code: [sql.VarChar(64), `TPL-TEST-COMBO${componentNo}-${stamp}`], size: [sql.VarChar(20), size],
+    });
+    await query(tx, "INSERT INTO template_products (template_id, product_id, component_no) VALUES (@t, 8, @c)", {
+      t: [sql.Int, id], c: [sql.TinyInt, componentNo],
+    });
+    return id;
+  };
+  const stripTemplateId = await comboTemplate(1, "5x15cm");
+  const frameTemplateId = await comboTemplate(2, "10x15cm");
   const comboGroupId = await insertId(tx, `
     INSERT INTO combo_groups (user_id) OUTPUT INSERTED.combo_group_id VALUES (@userId)`, { userId: [sql.Int, userA] });
 
-  async function design(userId, productId, { comboGroup = null, printFile = true } = {}) {
+  async function design(userId, productId, { comboGroup = null, printFile = true, template = templateId, size = "5x15" } = {}) {
     const designId = await insertId(tx, `
       INSERT INTO designs (user_id, product_id, combo_group_id) OUTPUT INSERTED.design_id
       VALUES (@userId, @productId, @combo)`, {
@@ -71,8 +87,9 @@ async function createFixtures(tx) {
     const versionId = await insertId(tx, `
       INSERT INTO design_versions (design_id, version_no, template_id, physical_size, canvas_config_json, preview_file_id, print_file_id)
       OUTPUT INSERTED.version_id
-      VALUES (@designId, 1, @templateId, '5x15', '{}', @preview, @print)`, {
-      designId: [sql.Int, designId], templateId: [sql.Int, templateId], preview: [sql.Int, preview], print: [sql.Int, print],
+      VALUES (@designId, 1, @templateId, @size, '{}', @preview, @print)`, {
+      designId: [sql.Int, designId], templateId: [sql.Int, template], size: [sql.VarChar(20), size],
+      preview: [sql.Int, preview], print: [sql.Int, print],
     });
     return { designId, versionId, preview };
   }
@@ -82,8 +99,8 @@ async function createFixtures(tx) {
   const sp5 = await design(userA, 5);
   const sp6NoPrint = await design(userA, 6, { printFile: false });
   const sp7 = await design(userA, 7);
-  const comboStrip = await design(userA, 8, { comboGroup: comboGroupId });
-  const comboFrame = await design(userA, 8, { comboGroup: comboGroupId });
+  const comboStrip = await design(userA, 8, { comboGroup: comboGroupId, template: stripTemplateId, size: "5x15cm" });
+  const comboFrame = await design(userA, 8, { comboGroup: comboGroupId, template: frameTemplateId, size: "10x15cm" });
   const sp1OfB = await design(userB, 1);
   const memoryId = await insertId(tx, `
     INSERT INTO memories (owner_user_id, design_id, public_code, message)
@@ -165,6 +182,23 @@ async function main() {
       assert.equal(line.surcharge_per_unit, 5000);
       assert.equal(line.line_total, 148000);
     });
+    await check("File in bị lỗi/xóa sau khi lưu thiết kế thì không thêm được vào giỏ", async () => {
+      const printOf = { v: [sql.Int, f.sp1Other.versionId] };
+      await query(tx, "UPDATE files SET status = 'failed' WHERE file_id = (SELECT print_file_id FROM design_versions WHERE version_id = @v)", printOf);
+      try {
+        await expectError(add(A, sp1Body({ design_id: f.sp1Other.designId, version_id: f.sp1Other.versionId, quantity: 7 })), 409, "CART_DESIGN_NOT_READY");
+      } finally {
+        await query(tx, "UPDATE files SET status = 'ready' WHERE file_id = (SELECT print_file_id FROM design_versions WHERE version_id = @v)", printOf);
+      }
+    });
+    await check("Combo SP8 đảo thành phần (khung ở vị trí photostrip) bị từ chối", () =>
+      expectError(add(A, {
+        product_id: 8, quantity: 1, options: { gift_box: "COMBO_GIFTBOX_KRAFT" }, combo_group_id: f.comboGroupId,
+        components: [
+          { component_no: 1, design_id: f.comboFrame.designId, version_id: f.comboFrame.versionId },
+          { component_no: 2, design_id: f.comboStrip.designId, version_id: f.comboStrip.versionId },
+        ],
+      }), 400, "CART_COMBO_COMPONENT_MISMATCH"));
     await check("Combo SP8 + hộp quà: 1 dòng, 2 thành phần, (249.000 + 20.000) × 1 = 269.000đ", async () => {
       const result = await add(A, {
         product_id: 8, quantity: 1, options: { gift_box: "COMBO_GIFTBOX_KRAFT" }, combo_group_id: f.comboGroupId,

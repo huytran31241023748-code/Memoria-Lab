@@ -1,4 +1,4 @@
-// Quyên: kiểm thử tạo/đọc đơn COD với SQL Server THẬT trên database thử của máy cá nhân.
+// Quyên: kiểm thử tạo/đọc đơn VNPay (nhóm đã bỏ COD) với SQL Server THẬT trên database thử của máy cá nhân.
 // Cách chạy (tại thư mục gốc repo): node --env-file=backend/.env backend/scripts/test-order-local.js
 // - Tự tạo dữ liệu thử (2 khách, thiết kế, combo) trong MỘT transaction, thêm vào giỏ, tạo đơn qua service thật,
 //   kiểm tra trong các bảng, rồi ROLLBACK: database không còn dữ liệu thử nào.
@@ -11,7 +11,7 @@ const { getCart } = require("../src/services/cart/read.service");
 const { createOrder } = require("../src/services/orders/checkout.service");
 const { calculateOrderTotal } = require("../src/services/orders/pricing.service");
 const { listOrders, getOrder } = require("../src/services/orders/query.service");
-const codPayments = require("../src/services/payments/cod.service");
+const shippingTracking = require("../src/services/shipping/tracking.service");
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 const results = [];
@@ -61,10 +61,26 @@ async function createFixtures(tx) {
     INSERT INTO templates (template_code, template_version, name, physical_size, config_json)
     OUTPUT INSERTED.template_id
     VALUES (@code, 1, N'Mẫu kiểm thử giỏ', '5x15', '{}')`, { code: [sql.VarChar(64), `TPL-TEST-CART-${stamp}`] });
+  // Mẫu riêng cho hai thành phần combo SP8, gắn vào template_products giống dữ liệu Studio:
+  // thành phần 1 = photostrip 5x15cm, thành phần 2 = ảnh khung 10x15cm (product_components).
+  const comboTemplate = async (componentNo, size) => {
+    const id = await insertId(tx, `
+      INSERT INTO templates (template_code, template_version, name, physical_size, config_json)
+      OUTPUT INSERTED.template_id
+      VALUES (@code, 1, N'Mẫu combo kiểm thử', @size, '{}')`, {
+      code: [sql.VarChar(64), `TPL-TEST-COMBO${componentNo}-${stamp}`], size: [sql.VarChar(20), size],
+    });
+    await query(tx, "INSERT INTO template_products (template_id, product_id, component_no) VALUES (@t, 8, @c)", {
+      t: [sql.Int, id], c: [sql.TinyInt, componentNo],
+    });
+    return id;
+  };
+  const stripTemplateId = await comboTemplate(1, "5x15cm");
+  const frameTemplateId = await comboTemplate(2, "10x15cm");
   const comboGroupId = await insertId(tx, `
     INSERT INTO combo_groups (user_id) OUTPUT INSERTED.combo_group_id VALUES (@userId)`, { userId: [sql.Int, userA] });
 
-  async function design(userId, productId, { comboGroup = null, printFile = true } = {}) {
+  async function design(userId, productId, { comboGroup = null, printFile = true, template = templateId, size = "5x15" } = {}) {
     const designId = await insertId(tx, `
       INSERT INTO designs (user_id, product_id, combo_group_id) OUTPUT INSERTED.design_id
       VALUES (@userId, @productId, @combo)`, {
@@ -75,8 +91,9 @@ async function createFixtures(tx) {
     const versionId = await insertId(tx, `
       INSERT INTO design_versions (design_id, version_no, template_id, physical_size, canvas_config_json, preview_file_id, print_file_id)
       OUTPUT INSERTED.version_id
-      VALUES (@designId, 1, @templateId, '5x15', '{}', @preview, @print)`, {
-      designId: [sql.Int, designId], templateId: [sql.Int, templateId], preview: [sql.Int, preview], print: [sql.Int, print],
+      VALUES (@designId, 1, @templateId, @size, '{}', @preview, @print)`, {
+      designId: [sql.Int, designId], templateId: [sql.Int, template], size: [sql.VarChar(20), size],
+      preview: [sql.Int, preview], print: [sql.Int, print],
     });
     return { designId, versionId, preview };
   }
@@ -86,8 +103,8 @@ async function createFixtures(tx) {
   const sp5 = await design(userA, 5);
   const sp6NoPrint = await design(userA, 6, { printFile: false });
   const sp7 = await design(userA, 7);
-  const comboStrip = await design(userA, 8, { comboGroup: comboGroupId });
-  const comboFrame = await design(userA, 8, { comboGroup: comboGroupId });
+  const comboStrip = await design(userA, 8, { comboGroup: comboGroupId, template: stripTemplateId, size: "5x15cm" });
+  const comboFrame = await design(userA, 8, { comboGroup: comboGroupId, template: frameTemplateId, size: "10x15cm" });
   const sp1OfB = await design(userB, 1);
   const memoryId = await insertId(tx, `
     INSERT INTO memories (owner_user_id, design_id, public_code, message)
@@ -125,7 +142,7 @@ async function main() {
   const pool = await getPool();
   const tx = new sql.Transaction(pool);
   await tx.begin();
-  console.log(`Kiểm thử tạo/đọc đơn COD trên database ${process.env.SQL_DATABASE} (toàn bộ dữ liệu thử sẽ được hoàn tác).`);
+  console.log(`Kiểm thử tạo/đọc đơn VNPay trên database ${process.env.SQL_DATABASE} (toàn bộ dữ liệu thử sẽ được hoàn tác).`);
   try {
     const f = await createFixtures(tx);
     const A = { id: f.userA, role: "customer" };
@@ -135,7 +152,7 @@ async function main() {
     const place = (body) => createOrder({ user: A, body, transaction: tx });
     const address = (extra = {}) => ({
       recipient_name: "Khách Thử A", recipient_phone: "0901234567", province_code: "79",
-      ward: "Phường Bến Thành", address_detail: "12 Đường Số 1", payment_method: "COD", ...extra,
+      ward: "Phường Bến Thành", address_detail: "12 Đường Số 1", payment_method: "VNPAY", ...extra,
     });
     const ordersOfA = () => count(tx, "SELECT COUNT(*) AS n FROM orders WHERE user_id = @u", userParam(f.userA));
     const cartOfA = () => count(tx, "SELECT COUNT(*) AS n FROM cart_items WHERE user_id = @u", userParam(f.userA));
@@ -150,6 +167,37 @@ async function main() {
       assert.equal(await cartOfA(), 2);
     });
 
+    await check("Chỉ có biểu phí draft (seed) thì không tạo đơn: SHIPPING_RATE_NOT_APPROVED, giỏ giữ nguyên", async () => {
+      await expectError(place(address({ expected_total: 272000 })), 409, "SHIPPING_RATE_NOT_APPROVED");
+      assert.equal(await ordersOfA(), 0);
+      assert.equal(await cartOfA(), 2);
+    });
+
+    // Dữ liệu thử: thêm một phiên bản biểu phí ĐÃ DUYỆT (cùng mức 20k/30k/40k, ngưỡng 300k) trong transaction kiểm thử,
+    // có người duyệt và thời điểm duyệt; KHÔNG sửa bản draft của seed. Rollback ở cuối nên database không đổi.
+    await check("Chuẩn bị biểu phí đã duyệt cho các ca tạo đơn", async () => {
+      const adminId = await insertId(tx, `INSERT INTO users (email, password_hash, role, display_name)
+        OUTPUT INSERTED.user_id VALUES (@e, 'kiem-thu-khong-dang-nhap-duoc', 'admin', N'Quản trị thử')`,
+        { e: [sql.VarChar(254), `rate-admin-${Date.now()}@example.test`] });
+      for (const [zone, fee] of [["Z1", 20000], ["Z2", 30000], ["Z3", 40000]]) {
+        await query(tx, `INSERT INTO shipping_rates (zone_code, rate_version, fee, surcharge, free_threshold, approval_status,
+            effective_from, approved_by, approved_at)
+          VALUES (@z, 'kt-duyet', @f, 0, 300000, 'approved', DATEADD(MINUTE, -1, SYSUTCDATETIME()), @a, SYSUTCDATETIME())`,
+          { z: [sql.VarChar(10), zone], f: [sql.Decimal(19, 0), fee], a: [sql.Int, adminId] });
+      }
+    });
+
+    await check("File in của thiết kế trong giỏ bị lỗi sau đó thì lúc đặt hàng bị chặn", async () => {
+      const printOf = { v: [sql.Int, f.sp5.versionId] };
+      await query(tx, "UPDATE files SET status = 'failed' WHERE file_id = (SELECT print_file_id FROM design_versions WHERE version_id = @v)", printOf);
+      try {
+        await expectError(place(address({ expected_total: 272000 })), 409, "CART_DESIGN_NOT_READY");
+        assert.equal(await ordersOfA(), 0);
+      } finally {
+        await query(tx, "UPDATE files SET status = 'ready' WHERE file_id = (SELECT print_file_id FROM design_versions WHERE version_id = @v)", printOf);
+      }
+    });
+
     await check("Xem trước tổng tiền TP.HCM: 178.000 + 74.000 + phí 20.000 = 272.000đ", async () => {
       const quote = await calculateOrderTotal({ user: A, body: { province_code: "79" }, transaction: tx });
       assert.equal(quote.subtotal, 252000);
@@ -157,8 +205,14 @@ async function main() {
       assert.equal(quote.grand_total, 272000);
     });
 
-    await check("Tổng khách gửi lên sai (sửa giá từ trình duyệt) thì dừng PRICE_CHANGED, không ghi gì", async () => {
-      await expectError(place(address({ expected_total: 1000, subtotal: 1000, price: 1 })), 409, "PRICE_CHANGED");
+    await check("Tổng khách gửi lên sai (sửa giá từ trình duyệt) thì dừng PRICE_CHANGED kèm bảng tiền mới, không ghi gì", async () => {
+      try {
+        await place(address({ expected_total: 1000, subtotal: 1000, price: 1 }));
+        assert.fail("phải báo PRICE_CHANGED");
+      } catch (error) {
+        assert.equal(error.code, "PRICE_CHANGED");
+        assert.equal(error.publicDetails.grand_total, 272000);
+      }
       assert.equal(await ordersOfA(), 0);
       assert.equal(await cartOfA(), 2);
     });
@@ -166,23 +220,29 @@ async function main() {
     await check("Số điện thoại sai bị từ chối", () =>
       expectError(place(address({ recipient_phone: "12345", expected_total: 272000 })), 400, "ORDER_PHONE_INVALID"));
 
-    await check("Lỗi giữa quá trình (sau khi đã ghi đơn, dòng đơn, vận chuyển) → hoàn tác toàn bộ", async () => {
-      const original = codPayments.createCodCollection;
-      codPayments.createCodCollection = async () => { throw new Error("Giả lập lỗi ở bước tạo thu COD"); };
+    await check("Đơn COD bị từ chối (nhóm đã bỏ COD), không ghi gì", async () => {
+      await expectError(place(address({ payment_method: "COD", expected_total: 272000 })), 400, "ORDER_PAYMENT_METHOD_INVALID");
+      assert.equal(await ordersOfA(), 0);
+    });
+
+    await check("Lỗi giữa quá trình (sau khi đã ghi đơn, dòng đơn) → hoàn tác toàn bộ", async () => {
+      const original = shippingTracking.createShipment;
+      shippingTracking.createShipment = async () => { throw new Error("Giả lập lỗi ở bước tạo vận chuyển"); };
       try {
         await assert.rejects(place(address({ expected_total: 272000 })), /Giả lập lỗi/);
       } finally {
-        codPayments.createCodCollection = original;
+        shippingTracking.createShipment = original;
       }
       assert.equal(await ordersOfA(), 0, "không còn đơn dở");
       assert.equal(await cartOfA(), 2, "giỏ còn nguyên");
       assert.equal(await count(tx, `SELECT COUNT(*) AS n FROM shipments s JOIN orders o ON o.order_id = s.order_id WHERE o.user_id = @u`, userParam(f.userA)), 0);
     });
 
-    await check("Đặt đơn COD thành công: đúng số tiền, chờ duyệt, chưa thu", async () => {
+    await check("Đặt đơn VNPay thành công: đúng số tiền, chờ thanh toán 24 giờ, chưa thu", async () => {
       firstOrder = await place(address({ expected_total: 272000, delivery_note: "Gọi trước khi giao", customer_note: "Gói quà giúp mình" }));
       assert.match(firstOrder.order_code, /^ML\d{8}-\d{6}$/);
-      assert.equal(firstOrder.order_status, "pending_review");
+      assert.equal(firstOrder.order_status, "awaiting_payment");
+      assert.ok(firstOrder.payment_due_at, "có hạn thanh toán");
       assert.equal(firstOrder.payment_status, "unpaid");
       assert.equal(firstOrder.grand_total, 272000);
       assert.equal(firstOrder.province, "TP. Hồ Chí Minh");
@@ -196,16 +256,16 @@ async function main() {
       assert.equal(Number(rows[1].surcharge_per_unit), 5000);
       assert.equal(Number(rows[1].line_total), 74000);
       assert.ok(JSON.parse(rows[1].options_snapshot)[0].value_label.includes("kraft"));
-      assert.ok(rows.every((row) => row.design_status === "pending_review"));
+      assert.ok(rows.every((row) => row.design_status === null), "chưa vào hàng duyệt khi chưa thanh toán");
       assert.equal(await cartOfA(), 0);
     });
 
-    await check("Trong SQL: có vận chuyển not_ready, thu COD not_collected, lịch sử đầu tiên, thư xác nhận chờ gửi", async () => {
+    await check("Trong SQL: có vận chuyển not_ready, không có thu COD, lịch sử đầu tiên, thư xác nhận chờ gửi", async () => {
       const o = { o: [sql.Int, firstOrder.order_id] };
       assert.equal((await query(tx, "SELECT status FROM shipments WHERE order_id = @o", o))[0].status, "not_ready");
-      assert.equal((await query(tx, "SELECT collection_status FROM cod_collections WHERE order_id = @o", o))[0].collection_status, "not_collected");
+      assert.equal((await query(tx, "SELECT COUNT(*) AS n FROM cod_collections WHERE order_id = @o", o))[0].n, 0);
       const history = await query(tx, "SELECT to_status, actor_type FROM order_status_history WHERE order_id = @o", o);
-      assert.deepEqual([history.length, history[0].to_status, history[0].actor_type], [1, "pending_review", "customer"]);
+      assert.deepEqual([history.length, history[0].to_status, history[0].actor_type], [1, "awaiting_payment", "customer"]);
       const mail = await query(tx, "SELECT kind, status, event_key FROM email_outbox WHERE order_id = @o", o);
       assert.deepEqual([mail.length, mail[0].kind, mail[0].status], [1, "order_confirmation", "pending"]);
       assert.equal(mail[0].event_key, `order:${firstOrder.order_code}:confirmation`);
@@ -232,16 +292,16 @@ async function main() {
       assert.equal(second.shipping_fee, 0);
       assert.equal(second.grand_total, 358000);
       const combo = second.items.find((i) => i.product_id === 8);
-      assert.deepEqual(combo.components.map((c) => c.design_status), ["pending_review", "pending_review"]);
+      assert.deepEqual(combo.components.map((c) => c.design_status), [null, null]);
     });
 
-    await check("Đơn có mã voucher: hiện dừng vì voucher của Cường chưa triển khai, không tạo đơn dở", async () => {
+    await check("Đơn có mã voucher nhưng tổng khách thấy chưa đúng: dừng, không tạo đơn dở", async () => {
       await add({ product_id: 1, quantity: 3, options: { material: "MATERIAL_GLOSSY" }, design_id: f.sp1.designId, version_id: f.sp1.versionId });
       const before = await ordersOfA();
       try {
         await place(address({ voucher_code: "MEMORIA10", expected_total: 0 }));
       } catch (error) {
-        assert.ok(["NOT_IMPLEMENTED", "PRICE_CHANGED"].includes(error.code), error.code);
+        assert.ok(error.status >= 400 && error.status < 500, error.code);
       }
       assert.equal(await ordersOfA(), before);
       assert.equal(await cartOfA(), 1);

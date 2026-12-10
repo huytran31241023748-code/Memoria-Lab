@@ -33,12 +33,33 @@ const DESIGNS = [
   { design_id: 102, version_id: 505, user_id: 25, product_id: 5, combo_group_id: null, preview_file_id: 9005, print_file_id: 9006 },
   { design_id: 103, version_id: 506, user_id: 25, product_id: 6, combo_group_id: null, preview_file_id: 9007, print_file_id: null },
   { design_id: 104, version_id: 507, user_id: 25, product_id: 7, combo_group_id: null, preview_file_id: 9008, print_file_id: 9009 },
-  { design_id: 201, version_id: 601, user_id: 25, product_id: 8, combo_group_id: 301, preview_file_id: 9010, print_file_id: 9011 },
-  { design_id: 202, version_id: 602, user_id: 25, product_id: 8, combo_group_id: 301, preview_file_id: 9012, print_file_id: 9013 },
+  { design_id: 201, version_id: 601, user_id: 25, product_id: 8, combo_group_id: 301, preview_file_id: 9010, print_file_id: 9011, component_no: 1 },
+  { design_id: 202, version_id: 602, user_id: 25, product_id: 8, combo_group_id: 301, preview_file_id: 9012, print_file_id: 9013, component_no: 2 },
   { design_id: 109, version_id: 509, user_id: 26, product_id: 1, combo_group_id: null, preview_file_id: 9014, print_file_id: 9015 },
 ];
 const COMBO_GROUPS = [{ combo_group_id: 301, user_id: 25 }];
 const MEMORIES = [{ memory_id: 71, owner_user_id: 25, design_id: 104, share_status: "draft", locked_reason: null }];
+const COMBO_SPECS = [
+  { component_no: 1, name: "Ảnh cho Photostrip (1×3)", physical_size: "5x15cm" },
+  { component_no: 2, name: "Ảnh cho khung để bàn", physical_size: "10x15cm" },
+];
+// Ghép dòng trả về giống model SQL: file xem trước/in (loại, trạng thái, chủ, đã xóa) và thành phần của mẫu.
+// Mặc định file hợp lệ; từng ca kiểm thử ghi đè bằng các trường file/component riêng.
+function designRow(d) {
+  const file = (kind, id) => ({
+    [`${kind}_file_id`]: id,
+    [`${kind}_purpose`]: d[`${kind}_purpose`] ?? (id ? kind : null),
+    [`${kind}_status`]: d[`${kind}_status`] ?? (id ? "ready" : null),
+    [`${kind}_owner`]: d[`${kind}_owner`] ?? (id ? d.user_id : null),
+    [`${kind}_deleted_at`]: d[`${kind}_deleted_at`] ?? null,
+  });
+  return {
+    design_id: d.design_id, product_id: d.product_id, combo_group_id: d.combo_group_id, version_id: d.version_id,
+    physical_size: d.physical_size ?? (d.component_no === 2 ? "10x15cm" : "5x15cm"),
+    component_nos: d.product_id === 8 ? String(d.component_no ?? "") : null,
+    ...file("preview", d.preview_file_id), ...file("print", d.print_file_id),
+  };
+}
 
 let store;
 let calls;
@@ -55,9 +76,11 @@ function fakeModels() {
   });
   mock.method(cartModel, "findOwnedDesignVersion", async (data, tx) => {
     track("findOwnedDesignVersion", tx);
-    return DESIGNS.find((d) => d.design_id === data.designId && d.version_id === data.versionId
-      && d.user_id === data.userId && d.product_id === data.productId) || null;
+    const d = DESIGNS.find((row) => row.design_id === data.designId && row.version_id === data.versionId
+      && row.user_id === data.userId && row.product_id === data.productId);
+    return d ? designRow(d) : null;
   });
+  mock.method(cartModel, "findProductComponents", async ({ productId }) => (productId === 8 ? COMBO_SPECS : []));
   mock.method(cartModel, "findOwnedComboGroup", async ({ userId, comboGroupId }) =>
     COMBO_GROUPS.find((g) => g.combo_group_id === comboGroupId && g.user_id === userId) || null);
   mock.method(cartModel, "findOwnedMemory", async ({ userId, memoryId }) =>
@@ -245,7 +268,7 @@ test("combo thiếu thành phần hoặc hai thành phần trùng thiết kế b
 
 test("combo đã có trong giỏ với phiên bản khác thì báo cập nhật, không tự đổi", async () => {
   await add(KHACH_A, combo());
-  DESIGNS.push({ design_id: 202, version_id: 603, user_id: 25, product_id: 8, combo_group_id: 301, preview_file_id: 9020, print_file_id: 9021 });
+  DESIGNS.push({ design_id: 202, version_id: 603, user_id: 25, product_id: 8, combo_group_id: 301, preview_file_id: 9020, print_file_id: 9021, component_no: 2 });
   try {
     await rejectsWith(add(KHACH_A, combo({ components: [
       { component_no: 1, design_id: 201, version_id: 601 }, { component_no: 2, design_id: 202, version_id: 603 },
@@ -302,4 +325,51 @@ test("khách B không thấy giỏ của khách A", async () => {
   await add(KHACH_A, sp1());
   const cart = await getCart({ user: KHACH_B, query: { userId: 25 }, transaction: TX });
   assert.deepEqual(cart.items, []);
+});
+
+test("file xem trước/in chưa sẵn sàng, sai loại, sai chủ hoặc đã xóa thì không thêm được", async () => {
+  const cases = [
+    { print_status: "pending" },
+    { print_status: "failed" },
+    { preview_purpose: "source" },
+    { print_purpose: "preview" },
+    { print_owner: 26 },
+    { preview_deleted_at: new Date() },
+  ];
+  const original = DESIGNS[0];
+  try {
+    for (const override of cases) {
+      DESIGNS[0] = { ...original, ...override };
+      await rejectsWith(add(KHACH_A, sp1()), 409, "CART_DESIGN_NOT_READY");
+    }
+  } finally {
+    DESIGNS[0] = original;
+  }
+  const ok = await add(KHACH_A, sp1());
+  assert.equal(ok.cart.items.length, 1, "file hợp lệ vẫn thêm được");
+});
+
+test("combo SP8 sai thành phần bị từ chối: hai photostrip, hai khung, đảo thành phần, sai khổ, khác nhóm", async () => {
+  const extra = [
+    { design_id: 203, version_id: 604, user_id: 25, product_id: 8, combo_group_id: 301, preview_file_id: 9030, print_file_id: 9031, component_no: 1 },
+    { design_id: 204, version_id: 605, user_id: 25, product_id: 8, combo_group_id: 301, preview_file_id: 9032, print_file_id: 9033, component_no: 2 },
+    { design_id: 205, version_id: 606, user_id: 25, product_id: 8, combo_group_id: 301, preview_file_id: 9034, print_file_id: 9035, component_no: 2, physical_size: "5x15cm" },
+    { design_id: 206, version_id: 607, user_id: 25, product_id: 8, combo_group_id: 302, preview_file_id: 9036, print_file_id: 9037, component_no: 2 },
+  ];
+  DESIGNS.push(...extra);
+  COMBO_GROUPS.push({ combo_group_id: 302, user_id: 25 });
+  const parts = (one, two) => ({ components: [{ component_no: 1, ...one }, { component_no: 2, ...two }] });
+  try {
+    await rejectsWith(add(KHACH_A, combo(parts({ design_id: 201, version_id: 601 }, { design_id: 203, version_id: 604 }))), 400, "CART_COMBO_COMPONENT_MISMATCH");
+    await rejectsWith(add(KHACH_A, combo(parts({ design_id: 202, version_id: 602 }, { design_id: 204, version_id: 605 }))), 400, "CART_COMBO_COMPONENT_MISMATCH");
+    await rejectsWith(add(KHACH_A, combo(parts({ design_id: 202, version_id: 602 }, { design_id: 201, version_id: 601 }))), 400, "CART_COMBO_COMPONENT_MISMATCH");
+    await rejectsWith(add(KHACH_A, combo(parts({ design_id: 201, version_id: 601 }, { design_id: 205, version_id: 606 }))), 400, "CART_COMBO_COMPONENT_MISMATCH");
+    await rejectsWith(add(KHACH_A, combo(parts({ design_id: 201, version_id: 601 }, { design_id: 206, version_id: 607 }))), 404, "CART_DESIGN_NOT_FOUND");
+    assert.equal(store.items.length, 0);
+    const ok = await add(KHACH_A, combo());
+    assert.equal(ok.cart.items.length, 1, "combo đúng vẫn thêm được");
+  } finally {
+    DESIGNS.splice(DESIGNS.length - extra.length, extra.length);
+    COMBO_GROUPS.pop();
+  }
 });

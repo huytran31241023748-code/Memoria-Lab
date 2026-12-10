@@ -11,7 +11,6 @@ const confirmation = require("./confirmation-email.service");
 const query = require("./query.service");
 const voucherUsage = require("../vouchers/usage.service");
 const shippingTracking = require("../shipping/tracking.service");
-const codPayments = require("../payments/cod.service");
 // Quyên: điều phối tạo đơn bằng MỘT transaction (docs/api/README.md, mục "Quy định giao dịch khi tạo đơn").
 // Chỉ service này mở/commit/rollback. Hàm của Cường, Vũ Huy nhận transaction đang mở, không tự commit.
 // Bất kỳ bước nào lỗi → rollback toàn bộ: không còn đơn dở, không giữ lượt voucher, không có
@@ -28,7 +27,6 @@ function buildOrderCode(orderId, createdAt) {
 
 async function createOrder(command) {
   const input = validator.createOrder(command);
-  const isCod = input.paymentMethod === "COD";
 
   const order = await atomic.runAtomic(command?.transaction, async (transaction) => {
     // Bước 1–5: khóa và kiểm tra lại giỏ, tính tiền hàng, giảm voucher, phí giao (cùng công thức với xem trước).
@@ -43,18 +41,29 @@ async function createOrder(command) {
     if (prepared.grandTotal !== input.expectedTotal) {
       const error = new AppError(409, "PRICE_CHANGED",
         `Tổng tiền đã thay đổi thành ${prepared.grandTotal.toLocaleString("vi-VN")}đ. Vui lòng xem lại và xác nhận.`);
-      error.details = pricing.totalsView(prepared);
+      // Bảng tiền mới được trả về giao diện qua error middleware (chỉ các trường công khai).
+      const totals = pricing.totalsView(prepared);
+      error.publicDetails = {
+        subtotal: totals.subtotal,
+        voucher_code: totals.voucher_code,
+        discount_total: totals.discount_total,
+        free_shipping_applied: totals.free_shipping_applied,
+        shipping_fee: totals.shipping_fee,
+        grand_total: totals.grand_total,
+        currency: totals.currency,
+      };
       throw error;
     }
 
     // Bước 7: ghi đơn (bản chụp địa chỉ, giá, voucher, phí) rồi gán mã đơn chính thức.
-    const orderStatus = isCod ? "pending_review" : "awaiting_payment";
+    // Đơn VNPay: chờ thanh toán 24 giờ; thiết kế chỉ vào hàng duyệt sau khi đã thanh toán.
+    const orderStatus = "awaiting_payment";
     const saved = await orderModel.insertOrder({
       temporaryCode: `TMP-${crypto.randomUUID()}`,
       userId: input.userId,
       orderStatus,
       paymentMethod: input.paymentMethod,
-      paymentDueAt: isCod ? null : new Date(Date.now() + PAYMENT_DUE_HOURS * 3600 * 1000),
+      paymentDueAt: new Date(Date.now() + PAYMENT_DUE_HOURS * 3600 * 1000),
       recipientName: input.recipientName,
       recipientPhone: input.recipientPhone,
       provinceCode: input.provinceCode,
@@ -80,8 +89,7 @@ async function createOrder(command) {
     await orderModel.setOrderCode({ orderId, orderCode }, transaction);
 
     // Bước 8: dòng đơn khóa đúng cặp thiết kế/phiên bản; combo ghi 2 thành phần.
-    // COD vào hàng duyệt thiết kế ngay (pending_review); VNPay chờ thanh toán (NULL).
-    const designStatus = isCod ? "pending_review" : null;
+    const designStatus = null; // chưa vào hàng duyệt cho tới khi thanh toán xong
     for (const line of prepared.lines) {
       const item = await orderItemModel.insertOrderItem({
         orderId,
@@ -105,7 +113,7 @@ async function createOrder(command) {
       }
     }
 
-    // Bước 9: lượt voucher (Cường). COD trừ ngay (consumed), VNPay giữ chỗ (reserved).
+    // Bước 9: lượt voucher (Cường). Đơn VNPay giữ chỗ (reserved).
     if (prepared.voucher) {
       await voucherUsage.reserveVoucherUsage(transaction, {
         voucherId: prepared.voucher.voucherId,
@@ -115,9 +123,8 @@ async function createOrder(command) {
       });
     }
 
-    // Bước 10: vận chuyển và thu COD (Vũ Huy).
+    // Bước 10: vận chuyển (Vũ Huy). Nhóm đã bỏ COD nên không tạo thu COD.
     await shippingTracking.createShipment(transaction, { orderId, actorUserId: input.userId });
-    if (isCod) await codPayments.createCodCollection(transaction, { orderId });
 
     // Bước 11: lịch sử trạng thái đầu tiên.
     await historyModel.insertOrderStateEvent({

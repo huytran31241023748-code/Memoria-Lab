@@ -87,12 +87,28 @@ test("API báo phí không tin số tiền client gửi để miễn phí", asyn
   assert.equal(data.free_shipping.threshold, 300000);
 });
 
+// Tạo đơn chỉ dùng biểu phí đã duyệt (rà soát PR #32): các ca tạo đơn dưới đây giả lập bản approved.
+function useApprovedRates() {
+  rateModel.findApplicableRate.mock.mockImplementation(async ({ zoneCode }, tx) => {
+    seenTransactions.push(tx);
+    return RATES[zoneCode] ? { ...RATES[zoneCode], approval_status: "approved" } : null;
+  });
+}
+
+test("tạo đơn: biểu phí còn draft thì dừng, không tính phí để tạo đơn", async () => {
+  await assert.rejects(quoteShippingForOrder(FAKE_TX, { provinceCode: "79", amountAfterDiscount: 100000 }), {
+    status: 409,
+    code: "SHIPPING_RATE_NOT_APPROVED",
+  });
+});
+
 test("tạo đơn: đạt ngưỡng 300.000đ sau voucher thì phí = 0, dùng đúng transaction của Quyên", async () => {
+  useApprovedRates();
   const result = await quoteShippingForOrder(FAKE_TX, { provinceCode: "01", amountAfterDiscount: 300000 });
   assert.deepEqual(result, {
     shippingZone: "Z3",
     rateVersion: "v2",
-    rateApprovalStatus: "draft",
+    rateApprovalStatus: "approved",
     baseFee: 40000,
     freeThreshold: 300000,
     freeShippingApplied: true,
@@ -102,6 +118,7 @@ test("tạo đơn: đạt ngưỡng 300.000đ sau voucher thì phí = 0, dùng �
 });
 
 test("tạo đơn: chưa đạt ngưỡng thì giữ phí vùng, tính một lần mỗi đơn", async () => {
+  useApprovedRates();
   const result = await quoteShippingForOrder(FAKE_TX, { provinceCode: "79", amountAfterDiscount: 299999 });
   assert.equal(result.freeShippingApplied, false);
   assert.equal(result.shippingFee, 20000);
@@ -117,7 +134,7 @@ test("tạo đơn: thiếu hoặc sai số tiền sau voucher thì không xét n
 });
 
 test("biểu phí không có ngưỡng (free_threshold NULL) thì không miễn phí", async () => {
-  rateModel.findApplicableRate.mock.mockImplementation(async () => ({ ...RATES.Z1, free_threshold: null }));
+  rateModel.findApplicableRate.mock.mockImplementation(async () => ({ ...RATES.Z1, approval_status: "approved", free_threshold: null }));
   const result = await quoteShippingForOrder(FAKE_TX, { provinceCode: "79", amountAfterDiscount: 5000000 });
   assert.equal(result.shippingFee, 20000);
   assert.equal(result.freeShippingApplied, false);

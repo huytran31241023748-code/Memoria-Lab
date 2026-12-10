@@ -6,7 +6,8 @@ const { requireUser } = require("../cart/items.validator");
 const PHONE = /^0\d{9}$/;
 const PROVINCE_CODE = /^[A-Za-z0-9]{1,10}$/;
 const VOUCHER_CODE = /^[A-Z0-9_-]{1,64}$/;
-const PAYMENT_METHODS = new Set(["COD", "VNPAY"]);
+// Nhóm chốt 10/12: bỏ COD, demo chỉ thanh toán VNPay Sandbox.
+const PAYMENT_METHODS = new Set(["VNPAY"]);
 
 function invalid(code, message) {
   return new AppError(400, code, message);
@@ -68,7 +69,7 @@ function createOrder(input) {
   }
   const paymentMethod = typeof body.payment_method === "string" ? body.payment_method.trim().toUpperCase() : "";
   if (!PAYMENT_METHODS.has(paymentMethod)) {
-    throw invalid("ORDER_PAYMENT_METHOD_INVALID", "Vui lòng chọn phương thức thanh toán COD hoặc VNPay.");
+    throw invalid("ORDER_PAYMENT_METHOD_INVALID", "Đơn hàng chỉ hỗ trợ thanh toán VNPay.");
   }
   const expected = body.expected_total;
   if (!Number.isSafeInteger(expected) || expected < 0) {
