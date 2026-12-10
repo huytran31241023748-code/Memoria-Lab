@@ -75,7 +75,10 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 });
 
 test('header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phiên và tìm kiếm/giỏ hàng đúng thứ tự', () => {
-  for (const file of fs.readdirSync(root).filter(file => file.endsWith('.html'))) {
+  const storefrontPages = fs.readdirSync(root)
+    .filter(file => file.endsWith('.html') && file !== 'admin.html');
+
+  for (const file of storefrontPages) {
     const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'));
     try {
       const links = dom.window.document.querySelectorAll('header .header-actions a[aria-label="Tài khoản"]');

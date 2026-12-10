@@ -280,8 +280,21 @@ Kết quả hiện có: [15 ca HTTP/T-SQL riêng](../kiem-thu/bang-chung/auth-sq
 | Tạo đơn, bước 9 (sau khi đã có `order_id`) | `reserveVoucherUsage(transaction, { voucherId, userId, orderId, paymentMethod })` | Quyên | Kiểm tra lại giới hạn lượt rồi ghi `voucher_redemptions`: COD `state = consumed` (ghi `reserved_at`, `consumed_at`); VNPay `state = reserved` |
 | Hủy đơn trước `in_production` | `releaseVoucherUsage(transaction, { orderId, actorUserId, reason })` | Quyên, trong giao dịch hủy đơn | Chuyển `state = released`, ghi `released_at`. Đơn không dùng voucher hoặc đã `released` thì không làm gì, không báo lỗi |
 | Đơn VNPay quá hạn 24 giờ, chuyển `cancelled` | `releaseVoucherUsage(...)` như trên | Luồng hủy đơn quá hạn | Như dòng trên |
-| VNPay thanh toán thành công | Chưa có hàm. Đề nghị Cường thêm, ví dụ `consumeVoucherUsage(transaction, { orderId })` | Vũ Huy, trong giao dịch ghi nhận `paid` | Chuyển `reserved` → `consumed`. Cường và Vũ Huy chốt tên |
+| VNPay thanh toán thành công | `consumeVoucherUsage(transaction, { orderId })` | Vũ Huy, trong giao dịch ghi nhận `paid` | Chuyển `reserved` → `consumed`, ghi `consumed_at`. Gọi lặp không ghi thêm lượt |
+`items` gồm các dòng `{ productId, quantity, lineTotal }`. `subtotal` là tổng
+tiền hàng do backend tính và dùng để xét `min_order`. Voucher theo sản phẩm
+chỉ giảm trên tổng `lineTotal` của các sản phẩm có trong `voucher_products`.
 
+Giảm theo phần trăm làm tròn xuống đến đồng. Mức giảm không vượt tiền hàng đủ
+điều kiện hoặc `max_discount` nếu có. Checkout xét miễn phí giao hàng trên
+`subtotal - discountTotal`.
+
+Ví dụ với `subtotal = 250000`, `MEMORIA10` trả `discountTotal = 25000` và
+`MEMORIA20K` trả `discountTotal = 20000`.
+
+Gọi lại `reserveVoucherUsage` với cùng đơn, voucher và khách hàng không ghi
+thêm lượt. `releaseVoucherUsage` chỉ cập nhật lượt đang ở `reserved` hoặc
+`consumed`.
 Cách truyền giao dịch và xử lý rollback:
 - Quyên mở `sql.Transaction`, truyền đúng đối tượng đó làm tham số đầu tiên. Hàm voucher truy vấn bằng `new sql.Request(transaction)`, không lấy kết nối mới từ pool, không gọi `begin`, `commit`, `rollback`.
 - Hàm voucher không tự bắt rồi bỏ qua lỗi. Không đạt điều kiện thì ném lỗi có mã, ví dụ `VOUCHER_NOT_FOUND`, `VOUCHER_EXPIRED`, `VOUCHER_MIN_ORDER_NOT_MET`, `VOUCHER_LIMIT_REACHED`, `VOUCHER_ALREADY_USED`.

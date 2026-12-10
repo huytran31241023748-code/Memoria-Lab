@@ -24,11 +24,26 @@ function buildPublic(root = path.resolve(__dirname, '..')) {
         if (name.startsWith('.') || name === 'node_modules') continue;
         collect(path.join(source, name), path.join(relative, name));
       }
+<<<<<<< HEAD
     } else if (stat.isFile() && (
       publicExtensions.has(path.extname(source).toLowerCase())
       || path.basename(source) === 'KONVA-LICENSE.txt'
     ) && path.basename(source) !== 'package.json') {
       entries.push([source, relative]);
+=======
+        } else if (stat.isFile()) {
+      const isStudioFontLicense =
+        path.dirname(relative) === path.join('assets', 'studio', 'fonts') &&
+        ['BeVietnamPro-OFL.txt', 'PlayfairDisplay-OFL.txt'].includes(path.basename(relative));
+
+      const isPublicAsset =
+        publicExtensions.has(path.extname(source).toLowerCase()) &&
+        path.basename(source) !== 'package.json';
+
+      if (isPublicAsset || isStudioFontLicense) {
+        entries.push([source, relative]);
+      }
+>>>>>>> origin/main
     }
   }
   for (const name of fs.readdirSync(root).sort()) {
