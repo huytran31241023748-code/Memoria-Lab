@@ -111,8 +111,8 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 
 | Bước | Việc | Module |
 | --- | --- | --- |
-| 1 | Đọc các dòng `cart_items` thuộc `user_id` trong phiên và khóa các dòng này. Giỏ rỗng thì dừng, trả `400 CART_EMPTY` | Quyên |
-| 2 | Kiểm tra sản phẩm, lựa chọn, số lượng là số nguyên dương (baseline 09/12 bỏ trần 10), thiết kế và phiên bản thuộc đúng khách. SP8 đủ 2 dòng `cart_item_components`. SP7 có `memory_id` của cùng khách và cùng `design_id` | Quyên, dùng dữ liệu Kim Anh, Vanh, Huy |
+| 1 | Đọc các dòng `cart_items` thuộc `user_id` trong phiên và khóa các dòng này. Giỏ rỗng thì dừng, trả `400 CART_EMPTY`. **GĐ3:** chỉ xét các dòng trong `cart_item_ids` khách chọn; dòng chọn không còn trong giỏ thì trả `409 CART_SELECTION_CHANGED` | Quyên |
+| 2 | Kiểm tra sản phẩm, lựa chọn, số lượng là số nguyên dương (baseline 09/12 bỏ trần 10), thiết kế và phiên bản thuộc đúng khách, file xem trước/in sẵn sàng. SP8 đủ 2 dòng `cart_item_components`. **GĐ3:** dòng chưa có ảnh/chưa hoàn thiện trả `409 CART_DESIGN_NOT_READY` kèm `details.cart_item_id`; SP7 không còn bắt `memory_id` (QR cấp khi tạo đơn), nếu dòng có `memory_id` thì vẫn kiểm tra đúng chủ | Quyên, dùng dữ liệu Kim Anh, Vanh, Huy |
 | 3 | Tính tiền: đơn giá, phụ thu, `line_total`, `subtotal` | Quyên, dùng giá Kim Anh |
 | 4 | Tính giảm giá voucher trên tiền hàng | Cường |
 | 5 | Tính phí giao theo `province_code` và tiền hàng sau giảm (đủ ngưỡng miễn phí thì `shipping_fee = 0`). Tính `grand_total = subtotal − discount_total + shipping_fee` | Vũ Huy; Quyên chốt tổng |
@@ -122,7 +122,7 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 | 9 | Ghi `voucher_redemptions`: `reserved` (đơn VNPay) | Cường |
 | 10 | Mọi đơn: tạo `shipments` trạng thái `not_ready`. Nhóm đã bỏ COD nên không tạo `cod_collections` | Vũ Huy |
 | 11 | Ghi dòng đầu tiên của `order_status_history` (`actor_type = customer`, `actor_user_id` = khách) | Quyên |
-| 12 | Xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`); ghi `email_outbox` (`kind = order_confirmation`, `status = pending`) | Quyên |
+| 12 | Chỉ xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`), các dòng không chọn giữ nguyên; ghi `email_outbox` (`kind = order_confirmation`, `status = pending`). **GĐ3:** trước bước này gọi điểm nối cấp QR SP7 của Huy (`issueOrderItemQr`, xem mục 10) | Quyên |
 | 13 | Commit | Quyên |
 
 Sau khi commit:
@@ -274,6 +274,49 @@ Cách truyền giao dịch và xử lý rollback:
 Xem trước tổng tiền trước khi đặt: `calculateOrderTotal({ province_code, voucher_code })` dùng cùng công thức với tạo đơn; chưa có route, đề xuất `POST /api/orders/quote` (Huy quyết định). Trang thanh toán gửi lại `grand_total` nhận được làm `expected_total`.
 
 Kiểm thử: `npm test` (`backend/tests/cart.test.js`, `checkout.test.js`, dữ liệu giả); trên SQL Server máy cá nhân: `node --env-file=backend/.env backend/scripts/test-cart-local.js` và `test-order-local.js` (tự rollback, chỉ chạy với localhost).
+
+**10. Cập nhật GĐ3 theo QUY TẮC THIẾT KẾ (10/12) — Quyên.** Căn cứ: tab QUY TẮC THIẾT KẾ của Doc nhóm, mục 1, 3.2, 8, 9, 10.2, 12, 13.1, 17; `ai-development-skills/PROJECT-CONTEXT.md`. Trạng thái: đã code trên nhánh `feature/cart-orders` (PR #32), thử bằng dữ liệu giả lập (`npm test`) và script SQL local; chưa thử trên Azure/Render.
+
+*a) Giỏ nhận dòng chưa có ảnh.* `POST /api/cart/items` không bắt `design_id`/`version_id`/`combo_group_id`; không gửi thiết kế là thêm dòng "Chưa có ảnh". Thiết kế đã gửi chỉ cần đúng chủ, đúng sản phẩm, phiên bản thuộc thiết kế; file chưa sẵn sàng vẫn lưu được. SP8 nhận 1–2 thành phần. SP7 không bắt `memory_id`. Cần migration `backend/database/migrations/009-cart-lines-without-design.sql` (nới `CK_cart_items_3`, `CK_cart_items_4`; Huy chốt số và áp dụng Azure). Khách chưa đăng nhập vẫn giữ giỏ trên trình duyệt (không lưu dòng khách vãng lai trong CSDL).
+
+*b) Trạng thái từng dòng giỏ (Bảng 6).* `GET /api/cart` trả thêm cho mỗi dòng `status`, `status_label`, `action`, `checkout_eligible`; cả giỏ có `eligible_count`, `has_unready_items`. Chỉ `ready` được chọn thanh toán.
+
+| `status` | Hiển thị | Nút | Được chọn thanh toán |
+| --- | --- | --- | --- |
+| `no_photos` | Chưa có ảnh | Thêm ảnh | Không |
+| `missing_photos` | Có ảnh nhưng còn thiếu (SP8 mới có 1 thành phần) | Bổ sung ảnh | Không |
+| `processing` | Đang tải/xử lý ảnh (file `pending`) | — (hiện tiến trình) | Không |
+| `not_finalized` | Đủ ảnh nhưng chưa hoàn thiện (chưa có đủ file xem trước và file in) | Hoàn thiện | Không |
+| `invalid` | File/thiết kế không còn hợp lệ (lỗi, đã xóa, sai loại, sai chủ) | Kiểm tra lại | Không |
+| `unavailable` | Sản phẩm/lựa chọn không còn khả dụng | Đổi lựa chọn hoặc Xóa | Không |
+| `ready` | Đã hoàn thiện | Chỉnh sửa | Có |
+
+Giới hạn: backend không đếm ảnh trong canvas; SP1–SP7 "thiếu ảnh" và "chưa hoàn thiện" cùng hiện `not_finalized` cho tới khi Studio/upload của Vanh, Kim Anh tạo đủ file xem trước và file in.
+
+*c) "Cập nhật vào giỏ".* `PATCH /api/cart/items/:itemId` nhận `quantity` và/hoặc thiết kế mới (cùng dạng với POST) để gắn vào đúng dòng đó. Không tạo dòng mới; nếu thiết kế đó đã ở dòng khác cùng lựa chọn thì trả `409 CART_LINE_DUPLICATE`. Chỉ khi gọi thành công thì ảnh trong giỏ mới đổi.
+
+*d) Chuyển giỏ trình duyệt vào tài khoản.* `POST /api/cart/merge` body `{ items: [{ product_id, quantity, options, personal_note }] }` (tối đa 50 dòng; `options` theo mã hoặc theo nhãn đang lưu trong `memoria_cart`, ví dụ `{"Chất liệu": "Giấy ảnh bóng"}`). Dòng trùng được cộng số lượng theo cùng quy tắc giỏ. Trả `merged[]`, `skipped[]` (vị trí, mã lỗi, lý do), `cart`. Giao diện xóa giỏ trình duyệt sau khi gọi thành công và báo các dòng trong `skipped`, không âm thầm bỏ.
+
+*e) Chỉ đặt dòng được chọn.* `POST /api/orders/quote` và `POST /api/orders` bắt buộc `cart_item_ids` (mảng mã dòng, ≥ 1, không trùng). Tổng tiền chỉ tính các dòng này; tạo đơn chỉ xóa các dòng này. Lỗi: `ORDER_NO_ITEMS_SELECTED` (400), `CART_SELECTION_CHANGED` (409), `CART_DESIGN_NOT_READY` (409, kèm `details.cart_item_id`).
+
+*f) Sau khi VNPay xác nhận thanh toán thành công.* `moveOrderAfterPaymentSuccess(transaction, { orderId })` trong `backend/src/services/orders/state.service.js`, gọi trong cùng transaction IPN của Vũ Huy ngay sau `markOrderPaidOnce`: `order_status` `awaiting_payment` → `approved` (hiển thị **"Chờ sản xuất"**, không còn bước Admin duyệt), lượt voucher `reserved` → `consumed` (`consumeVoucherUsage` của Cường), ghi `order_status_history` với `actor_type = system`. Gọi lặp không chuyển thêm. `design_status` của dòng đơn giữ `NULL`; các mã `pending_review`/`needs_revision` và cột duyệt giữ trong schema nhưng không dùng (không tự DROP).
+
+Nhãn trạng thái xử lý đơn: `awaiting_payment` Chờ thanh toán · `approved` Chờ sản xuất · `in_production` Đang sản xuất · `handed_over` Đang giao hàng · `completed` Hoàn thành · `cancelled` Đã hủy. Trạng thái thanh toán (`payment_status`, Vũ Huy) hiển thị riêng.
+
+*g) Điểm nối QR SP7 (Huy).* Khi tạo đơn, `backend/src/services/orders/qr-link.service.js` gọi `issueOrderItemQr(transaction, { orderId, orderItemId, userId, designId, versionId })` trong `backend/src/services/memories/qr-code.service.js` cho từng dòng SP7, nếu Huy đã bàn giao hàm này. Chưa có thì đơn vẫn tạo được; không tự tạo QR thay Huy.
+
+*h) Bỏ gửi bản sửa.* Giao diện không còn nút "Gửi bản sửa", "Chờ Admin duyệt", "Gửi lại để duyệt" (QUY TẮC 12.2). Route khung `POST /api/orders/:orderId/revisions` (501) chưa gỡ khỏi bản đồ file chung; không dùng.
+
+*i) Ví dụ tính tiền (biểu phí 20.000/30.000/40.000đ, miễn phí khi tiền hàng sau giảm ≥ 300.000đ).*
+
+| Ví dụ | Dòng được chọn | Tiền hàng | Giảm | Phí giao | Tổng |
+| --- | --- | --- | --- | --- | --- |
+| A — TP.HCM (Z1) | SP7 × 2 (119.000đ/cái) | 238.000 | MEMORIA10: 23.800 | 20.000 | 238.000 − 23.800 + 20.000 = 234.200 |
+| B — Hà Nội (Z3) | Combo SP8 + hộp quà kraft × 1: (249.000 + 20.000) × 1 | 269.000 | — | 40.000 | 269.000 + 40.000 = 309.000 |
+| C — ngưỡng miễn phí | Tiền hàng sau giảm 299.999đ | 299.999 | — | theo vùng (20.000/30.000/40.000) | vẫn tính phí giao |
+| C — ngưỡng miễn phí | Tiền hàng sau giảm 300.000đ | 300.000 | — | 0 | 300.000 |
+
+Kiểm thử: `npm test` (dữ liệu giả lập); SQL Server máy cá nhân sau khi chạy migration 009: `node --env-file=backend/.env backend/scripts/test-cart-local.js` và `test-order-local.js`.
 
 ## Thanh toán, COD và vận chuyển (Vũ Huy)
 
