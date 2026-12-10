@@ -37,6 +37,25 @@ window.products = [
       "Chất liệu": ["Giấy ảnh bóng", "Giấy mỹ thuật nhám"]
     },
 
+    options: [
+      {
+        code: "MATERIAL_GLOSSY",
+        group: "material",
+        optionLabel: "Chất liệu",
+        label: "Giấy ảnh bóng",
+        surcharge: 0,
+        surchargeStatus: "documented"
+      },
+      {
+        code: "MATERIAL_MATTE",
+        group: "material",
+        optionLabel: "Chất liệu",
+        label: "Giấy mỹ thuật nhám",
+        surcharge: 0,
+        surchargeStatus: "documented"
+      }
+    ],
+
     description:
       "Dải ảnh cá nhân hóa 3 khung, phong cách Hàn Quốc; phù hợp lưu giữ khoảnh khắc cùng bạn bè hoặc người thương.",
 
