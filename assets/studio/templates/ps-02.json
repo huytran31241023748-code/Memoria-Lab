@@ -87,7 +87,7 @@
   "sticker_layers": [],
   "background": {
     "type": "color",
-    "value": "{\"color\":\"#F7EEE8\",\"frame_style\":\"classic\"}"
+    "value": "#F7EEE8"
   },
   "locked_zones": [
     {
