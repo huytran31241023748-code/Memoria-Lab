@@ -1,5 +1,8 @@
 # API nền tảng và hợp đồng cần hoàn thiện
 
+> Cập nhật 11/12/2026: tài liệu hợp đồng tích hợp các PR nền #28/#32/#34/#43. Trạng thái code trên từng nhánh có thể khác bảng tổng hợp; chưa xác nhận đã triển khai hoặc nghiệm thu toàn luồng. GĐ3 tiếp tục nối camera/upload, Studio và giỏ. Giữ tên trường theo baseline; chỉ VNPay, bỏ duyệt thiết kế. File in chỉ tải khi đúng chủ, phiên bản đã thanh toán và file sẵn sàng.
+
+
 Đọc [điểm nối và trách nhiệm](../quyet-dinh-ky-thuat.md). Danh mục bên dưới mô tả route hiện có; không tự thêm endpoint chỉ vì một ví dụ trong đặc tả thành viên khác dùng tên khác. Chủ module chốt hợp đồng API với người sử dụng; Huy kiểm soát tên bảng/cột/quan hệ, Yến chuẩn bị mã lớp kết nối mssql, Huy cấu hình kết nối thực tế. Chủ module tự cập nhật đúng phần của mình trong tài liệu này; Huy điều phối merge khi nhiều PR đụng cùng đoạn, không ghi đè hợp đồng của nhau. Các kết quả/endpoint đã chạy phải được giữ nguyên khi cập nhật tài liệu.
 
 Thành công `{success:true,data:...}`; lỗi `{success:false,error:{code,message},requestId}`.
@@ -30,8 +33,8 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/auth/addresses` | Quang | Thêm địa chỉ của chủ phiên |
 | PATCH | `/api/auth/addresses/:addressId` | Quang | Sửa địa chỉ hoặc đặt làm mặc định |
 | DELETE | `/api/auth/addresses/:addressId` | Quang | Xóa địa chỉ chính chủ; chọn địa chỉ thay thế nếu cần |
-| GET | `/api/products` | Kim Anh | Chưa triển khai; công khai/callback |
-| GET | `/api/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
+| GET | `/api/products` | Kim Anh | Đã code; test unit mock; chưa xác minh SQL Server thật; công khai |
+| GET | `/api/products/:productId` | Kim Anh | Đã code; test unit mock; chưa xác minh SQL Server thật; công khai |
 | POST | `/api/designs` | Vanh | Chưa triển khai; cần xác thực |
 | GET | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
 | PUT | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
@@ -74,6 +77,41 @@ Trước khi bật một endpoint, chủ phần việc bổ sung bảng: yêu c�
 quyền sở hữu, điều kiện trạng thái, lỗi và ví dụ. Admin gọi service nghiệp vụ của chủ module;
 không viết công thức tiền/trạng thái đơn thứ hai trong `admin.service.js`.
 
+
+## Danh mục sản phẩm (Kim Anh)
+
+Hai endpoint đọc catalog dùng envelope chung `{ success: true, data }`; lỗi theo middleware chung.
+
+### GET `/api/products`
+
+Query tùy chọn:
+
+- `search`: tìm theo tên, mô tả và thông tin trong `specs_json`.
+- `category`: `photostrip`, `cards`, `frames`, `combo`.
+- `material`, `physical_size`, `theme`: lọc thuộc tính sản phẩm.
+- `min_price`, `max_price`: khoảng giá VND, số nguyên không âm.
+- `sort`: `price_asc`, `price_desc`, `name_asc`, `name_desc`; mặc định `name_asc`.
+
+Ví dụ: `GET /api/products?category=photostrip&material=Gi%E1%BA%A5y%20%E1%BA%A3nh%20b%C3%B3ng&sort=price_asc`.
+
+Mỗi sản phẩm trả về `id`, `name`, `price` (giá gốc VND), `category`, `description`, `image`, `gallery`, `filterAttributes`, `specs`, và `options` (mã/nhãn nhóm lựa chọn, giá trị và phụ thu đang hoạt động). Kết quả chỉ gồm sản phẩm đang hoạt động.
+
+### GET `/api/products/:productId`
+
+- ID phải là số nguyên dương an toàn; sai định dạng trả `400 INVALID_PRODUCT_ID`.
+- Không tìm thấy hoặc sản phẩm ngừng hoạt động trả `404 PRODUCT_NOT_FOUND`.
+- Ngoài các trường catalog, chi tiết có `detailDescription`, `previewOptions`, `options` (mã lựa chọn, nhóm, nhãn, phụ thu), và `photoUploadGroups` lấy từ `product_components`.
+
+Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như dữ liệu tham khảo theo lựa chọn. Không dùng giá hay tổng tiền do trình duyệt gửi làm giá chuẩn của đơn hàng; checkout phải đọc lại sản phẩm/biến thể và tính tiền trong transaction phía server. Checkout hiện chưa triển khai nên chưa được xem là luồng đặt hàng đã sẵn sàng.
+
+### Kiểm thử và giới hạn
+
+- Unit tests kiểm tra validator, mapping service và binding tham số SQL bằng mock; các test này không thực thi truy vấn trên SQL Server.
+- Test JSDOM kiểm tra trang danh sách gọi API và truyền bộ lọc, trang chi tiết hiển thị phụ thu, thêm vào giỏ và khôi phục giá sau khi tải lại. Đây là kiểm thử giao diện với API giả lập, không thay thế kiểm thử trên trình duyệt thật.
+- Có test tích hợp tùy chọn tại `backend/tests/products-sql.integration.test.js`. Chỉ chạy khi đặt `RUN_SQL_INTEGRATION=true` và cấu hình SQL Server; test bao gồm từng bộ lọc, lọc kết hợp, tìm kiếm, sắp xếp, chi tiết, 404 và phụ thu của sản phẩm 5/8. Nếu không bật biến môi trường, test được skip.
+- Chưa có bằng chứng lần chạy tích hợp SQL Server thật trong PR này. Cần người phụ trách hạ tầng xác nhận baseline/seed tương thích và kết nối SQL Server dùng chung trước khi chạy test tích hợp.
+- Checkout/pricing service chưa triển khai tính lại giá và phụ thu trong transaction; giá từ trình duyệt chỉ phục vụ hiển thị, không được dùng làm giá chuẩn cho đơn hàng.
+
 ## Upload file (Yến)
 
 **Phạm vi:** khách đã xác thực tải ảnh nguồn trực tiếp lên Cloudflare R2 riêng. Không gửi binary qua Vercel Function. Cấu hình R2 thiếu thì API trả `503 FILE_STORAGE_NOT_CONFIGURED`; endpoint cần middleware xác thực server của Quang hoạt động.
@@ -85,7 +123,11 @@ Quyền: customer đã đăng nhập. Tạo dòng `files.status = pending`, `pur
 Request JSON:
 
 ```json
-{ "purpose": "source", "mime_type": "image/jpeg", "size_bytes": 1250000 }
+{
+  "purpose": "source",
+  "mime_type": "image/jpeg",
+  "size_bytes": 1250000
+}
 ```
 
 Chỉ nhận `image/jpeg`, `image/png`, `image/webp`; kích thước 1–10.000.000 byte. `mime_type` và `size_bytes` chỉ là khai báo ban đầu, backend kiểm tra lại nội dung thực ở bước complete. Response chứa `file_id`, `status`, `upload_url`, `upload_method = PUT`, `upload_headers` gồm `Content-Type`, và `expires_at`. Client PUT binary trực tiếp vào URL với đúng header, không gửi credentials khác.
@@ -118,8 +160,8 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 
 | Bước | Việc | Module |
 | --- | --- | --- |
-| 1 | Đọc các dòng `cart_items` thuộc `user_id` trong phiên và khóa các dòng này. Giỏ rỗng thì dừng, trả `400 CART_EMPTY` | Quyên |
-| 2 | Kiểm tra sản phẩm, lựa chọn, số lượng là số nguyên dương (baseline 09/12 bỏ trần 10), thiết kế và phiên bản thuộc đúng khách. SP8 đủ 2 dòng `cart_item_components`. SP7 có `memory_id` của cùng khách và cùng `design_id` | Quyên, dùng dữ liệu Kim Anh, Vanh, Huy |
+| 1 | Đọc các dòng `cart_items` thuộc `user_id` trong phiên và khóa các dòng này. Giỏ rỗng thì dừng, trả `400 CART_EMPTY`. **GĐ3:** chỉ xét các dòng trong `cart_item_ids` khách chọn; dòng chọn không còn trong giỏ thì trả `409 CART_SELECTION_CHANGED` | Quyên |
+| 2 | Kiểm tra sản phẩm, lựa chọn, số lượng là số nguyên dương (baseline 09/12 bỏ trần 10), thiết kế và phiên bản thuộc đúng khách, file xem trước/in sẵn sàng. SP8 đủ 2 dòng `cart_item_components`. **GĐ3:** dòng chưa có ảnh/chưa hoàn thiện trả `409 CART_DESIGN_NOT_READY` kèm `details.cart_item_id`; SP7 không còn bắt `memory_id` (QR cấp khi tạo đơn), nếu dòng có `memory_id` thì vẫn kiểm tra đúng chủ | Quyên, dùng dữ liệu Kim Anh, Vanh, Huy |
 | 3 | Tính tiền: đơn giá, phụ thu, `line_total`, `subtotal` | Quyên, dùng giá Kim Anh |
 | 4 | Tính giảm giá voucher trên tiền hàng | Cường |
 | 5 | Tính phí giao theo `province_code` và tiền hàng sau giảm (đủ ngưỡng miễn phí thì `shipping_fee = 0`). Tính `grand_total = subtotal − discount_total + shipping_fee` | Vũ Huy; Quyên chốt tổng |
@@ -129,7 +171,7 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 | 9 | Ghi `voucher_redemptions`: `reserved` (đơn VNPay) | Cường |
 | 10 | Mọi đơn: tạo `shipments` trạng thái `not_ready`. Nhóm đã bỏ COD nên không tạo `cod_collections` | Vũ Huy |
 | 11 | Ghi dòng đầu tiên của `order_status_history` (`actor_type = customer`, `actor_user_id` = khách) | Quyên |
-| 12 | Xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`); ghi `email_outbox` (`kind = order_confirmation`, `status = pending`) | Quyên |
+| 12 | Chỉ xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`), các dòng không chọn giữ nguyên; ghi `email_outbox` (`kind = order_confirmation`, `status = pending`). **GĐ3:** trước bước này gọi điểm nối cấp QR SP7 của Huy (`issueOrderItemQr`, xem mục 10) | Quyên |
 | 13 | Commit | Quyên |
 
 Sau khi commit:
@@ -202,7 +244,7 @@ Login báo lỗi định dạng trước truy vấn; dữ liệu đúng định 
 
 ### Ảnh đại diện — task quản lý tài khoản GĐ2
 
-Ảnh đại diện: chạy [migration avatar](../../backend/database/migrations/auth-avatar.draft.sql) sau baseline `users`/`files` trước code avatar. `POST /api/auth/avatar/uploads` nhận `{mime_type,size_bytes}`, chỉ JPEG/PNG/WebP tối đa 10.000.000 byte. Server tự chọn `purpose=avatar`; không nhận `user_id` hoặc URL do trình duyệt tự khai. Trả hợp đồng PUT có chữ ký như upload chung. Sau PUT thành công, gọi `POST /api/auth/avatar/uploads/:fileId/complete` với `{}`; backend đọc và xác minh nội dung thật rồi trả `{file_id,avatarChanged:true}`. Sai chủ hoặc nhầm file source trả 404. `GET /api/auth/avatar` chỉ trả URL đọc ngắn hạn của ảnh ready thuộc chủ phiên, không trả storage_key. Không có ảnh trả `{file_id:null,url:null,expires_at:null}`. Không mở quyền đọc avatar cho tài khoản khác hoặc QR. API `/api/uploads` vẫn chỉ nhận source như trước. Chưa cấu hình R2 thì không báo tải thành công.
+Ảnh đại diện: chạy [migration avatar](https://github.com/huytran31241023748-code/Memoria-Lab/blob/cf4ef0cef12e3684b604e39f98584b22a0b03d1a/backend/database/migrations/auth-avatar.draft.sql) sau baseline `users`/`files` trước code avatar. `POST /api/auth/avatar/uploads` nhận `{mime_type,size_bytes}`, chỉ JPEG/PNG/WebP tối đa 10.000.000 byte. Server tự chọn `purpose=avatar`; không nhận `user_id` hoặc URL do trình duyệt tự khai. Trả hợp đồng PUT có chữ ký như upload chung. Sau PUT thành công, gọi `POST /api/auth/avatar/uploads/:fileId/complete` với `{}`; backend đọc và xác minh nội dung thật rồi trả `{file_id,avatarChanged:true}`. Sai chủ hoặc nhầm file source trả 404. `GET /api/auth/avatar` chỉ trả URL đọc ngắn hạn của ảnh ready thuộc chủ phiên, không trả storage_key. Không có ảnh trả `{file_id:null,url:null,expires_at:null}`. Không mở quyền đọc avatar cho tài khoản khác hoặc QR. API `/api/uploads` vẫn chỉ nhận source như trước. Chưa cấu hình R2 thì không báo tải thành công.
 
 Popup hỗ trợ chọn một ảnh và kéo thả trên desktop. Mobile dùng trình chọn ảnh/tệp của hệ điều hành; Google Drive phụ thuộc ứng dụng và trình duyệt thiết bị, không tích hợp OAuth Drive riêng. Avatar cũ được giữ trong kho, không tự xóa file hoặc quyết định thời hạn dọn file ngoài chính sách nhóm. Đã thử SQL riêng, kho giả lập và tải/đọc/xóa một ảnh mẫu trên R2 thật. CORS bucket vẫn trả 403 cho localhost và Vercel; trình duyệt và thiết bị thật chưa nghiệm thu.
 
@@ -308,6 +350,49 @@ Cách truyền giao dịch và xử lý rollback:
 Xem trước tổng tiền trước khi đặt: `calculateOrderTotal({ province_code, voucher_code })` dùng cùng công thức với tạo đơn; chưa có route, đề xuất `POST /api/orders/quote` (Huy quyết định). Trang thanh toán gửi lại `grand_total` nhận được làm `expected_total`.
 
 Kiểm thử: `npm test` (`backend/tests/cart.test.js`, `checkout.test.js`, dữ liệu giả); trên SQL Server máy cá nhân: `node --env-file=backend/.env backend/scripts/test-cart-local.js` và `test-order-local.js` (tự rollback, chỉ chạy với localhost).
+
+**10. Cập nhật GĐ3 theo QUY TẮC THIẾT KẾ (10/12) — Quyên.** Căn cứ: tab QUY TẮC THIẾT KẾ của Doc nhóm, mục 1, 3.2, 8, 9, 10.2, 12, 13.1, 17; `ai-development-skills/PROJECT-CONTEXT.md`. Trạng thái: đã code trên nhánh `feature/cart-orders` (PR #32), thử bằng dữ liệu giả lập (`npm test`) và script SQL local; chưa thử trên Azure/Render.
+
+*a) Giỏ nhận dòng chưa có ảnh.* `POST /api/cart/items` không bắt `design_id`/`version_id`/`combo_group_id`; không gửi thiết kế là thêm dòng "Chưa có ảnh". Thiết kế đã gửi chỉ cần đúng chủ, đúng sản phẩm, phiên bản thuộc thiết kế; file chưa sẵn sàng vẫn lưu được. SP8 nhận 1–2 thành phần. SP7 không bắt `memory_id`. Cần migration `backend/database/migrations/009-cart-lines-without-design.sql` (nới `CK_cart_items_3`, `CK_cart_items_4`; Huy chốt số và áp dụng Azure). Khách chưa đăng nhập vẫn giữ giỏ trên trình duyệt (không lưu dòng khách vãng lai trong CSDL).
+
+*b) Trạng thái từng dòng giỏ (Bảng 6).* `GET /api/cart` trả thêm cho mỗi dòng `status`, `status_label`, `action`, `checkout_eligible`; cả giỏ có `eligible_count`, `has_unready_items`. Chỉ `ready` được chọn thanh toán.
+
+| `status` | Hiển thị | Nút | Được chọn thanh toán |
+| --- | --- | --- | --- |
+| `no_photos` | Chưa có ảnh | Thêm ảnh | Không |
+| `missing_photos` | Có ảnh nhưng còn thiếu (SP8 mới có 1 thành phần) | Bổ sung ảnh | Không |
+| `processing` | Đang tải/xử lý ảnh (file `pending`) | — (hiện tiến trình) | Không |
+| `not_finalized` | Đủ ảnh nhưng chưa hoàn thiện (chưa có đủ file xem trước và file in) | Hoàn thiện | Không |
+| `invalid` | File/thiết kế không còn hợp lệ (lỗi, đã xóa, sai loại, sai chủ) | Kiểm tra lại | Không |
+| `unavailable` | Sản phẩm/lựa chọn không còn khả dụng | Đổi lựa chọn hoặc Xóa | Không |
+| `ready` | Đã hoàn thiện | Chỉnh sửa | Có |
+
+Giới hạn: backend không đếm ảnh trong canvas; SP1–SP7 "thiếu ảnh" và "chưa hoàn thiện" cùng hiện `not_finalized` cho tới khi Studio/upload của Vanh, Kim Anh tạo đủ file xem trước và file in.
+
+*c) "Cập nhật vào giỏ".* `PATCH /api/cart/items/:itemId` nhận `quantity` và/hoặc thiết kế mới (cùng dạng với POST) để gắn vào đúng dòng đó. Không tạo dòng mới; nếu thiết kế đó đã ở dòng khác cùng lựa chọn thì trả `409 CART_LINE_DUPLICATE`. Chỉ khi gọi thành công thì ảnh trong giỏ mới đổi.
+
+*d) Chuyển giỏ trình duyệt vào tài khoản.* `POST /api/cart/merge` body `{ items: [{ product_id, quantity, options, personal_note }] }` (tối đa 50 dòng; `options` theo mã hoặc theo nhãn đang lưu trong `memoria_cart`, ví dụ `{"Chất liệu": "Giấy ảnh bóng"}`). Dòng trùng được cộng số lượng theo cùng quy tắc giỏ. Trả `merged[]`, `skipped[]` (vị trí, mã lỗi, lý do), `cart`. Giao diện xóa giỏ trình duyệt sau khi gọi thành công và báo các dòng trong `skipped`, không âm thầm bỏ.
+
+*e) Chỉ đặt dòng được chọn.* `POST /api/orders/quote` và `POST /api/orders` bắt buộc `cart_item_ids` (mảng mã dòng, ≥ 1, không trùng). Tổng tiền chỉ tính các dòng này; tạo đơn chỉ xóa các dòng này. Lỗi: `ORDER_NO_ITEMS_SELECTED` (400), `CART_SELECTION_CHANGED` (409), `CART_DESIGN_NOT_READY` (409, kèm `details.cart_item_id`).
+
+*f) Sau khi VNPay xác nhận thanh toán thành công.* `moveOrderAfterPaymentSuccess(transaction, { orderId })` trong `backend/src/services/orders/state.service.js`, gọi trong cùng transaction IPN của Vũ Huy ngay sau `markOrderPaidOnce`: `order_status` `awaiting_payment` → `approved` (hiển thị **"Chờ sản xuất"**, không còn bước Admin duyệt), lượt voucher `reserved` → `consumed` (`consumeVoucherUsage` của Cường), ghi `order_status_history` với `actor_type = system`. Gọi lặp không chuyển thêm. `design_status` của dòng đơn giữ `NULL`; các mã `pending_review`/`needs_revision` và cột duyệt giữ trong schema nhưng không dùng (không tự DROP).
+
+Nhãn trạng thái xử lý đơn: `awaiting_payment` Chờ thanh toán · `approved` Chờ sản xuất · `in_production` Đang sản xuất · `handed_over` Đang giao hàng · `completed` Hoàn thành · `cancelled` Đã hủy. Trạng thái thanh toán (`payment_status`, Vũ Huy) hiển thị riêng.
+
+*g) Điểm nối QR SP7 (Huy).* Khi tạo đơn, `backend/src/services/orders/qr-link.service.js` gọi `issueOrderItemQr(transaction, { orderId, orderItemId, userId, designId, versionId })` trong `backend/src/services/memories/qr-code.service.js` cho từng dòng SP7, nếu Huy đã bàn giao hàm này. Chưa có thì đơn vẫn tạo được; không tự tạo QR thay Huy.
+
+*h) Bỏ gửi bản sửa.* Giao diện không còn nút "Gửi bản sửa", "Chờ Admin duyệt", "Gửi lại để duyệt" (QUY TẮC 12.2). Route khung `POST /api/orders/:orderId/revisions` (501) chưa gỡ khỏi bản đồ file chung; không dùng.
+
+*i) Ví dụ tính tiền (biểu phí 20.000/30.000/40.000đ, miễn phí khi tiền hàng sau giảm ≥ 300.000đ).*
+
+| Ví dụ | Dòng được chọn | Tiền hàng | Giảm | Phí giao | Tổng |
+| --- | --- | --- | --- | --- | --- |
+| A — TP.HCM (Z1) | SP7 × 2 (119.000đ/cái) | 238.000 | MEMORIA10: 23.800 | 20.000 | 238.000 − 23.800 + 20.000 = 234.200 |
+| B — Hà Nội (Z3) | Combo SP8 + hộp quà kraft × 1: (249.000 + 20.000) × 1 | 269.000 | — | 40.000 | 269.000 + 40.000 = 309.000 |
+| C — ngưỡng miễn phí | Tiền hàng sau giảm 299.999đ | 299.999 | — | theo vùng (20.000/30.000/40.000) | vẫn tính phí giao |
+| C — ngưỡng miễn phí | Tiền hàng sau giảm 300.000đ | 300.000 | — | 0 | 300.000 |
+
+Kiểm thử: `npm test` (dữ liệu giả lập); SQL Server máy cá nhân sau khi chạy migration 009: `node --env-file=backend/.env backend/scripts/test-cart-local.js` và `test-order-local.js`.
 
 ## Thanh toán, COD và vận chuyển (Vũ Huy)
 
