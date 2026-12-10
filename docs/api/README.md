@@ -91,9 +91,11 @@ Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như d�
 
 ### Kiểm thử và giới hạn
 
-- Có unit tests cho validator, mapping service và binding tham số SQL bằng mock.
-- Chưa có kiểm thử tích hợp với SQL Server thật hoặc end-to-end trên trình duyệt.
-- SQL Server phải có baseline tương thích và dữ liệu seed; cấu hình kết nối do người phụ trách hạ tầng thực hiện.
+- Unit tests kiểm tra validator, mapping service và binding tham số SQL bằng mock; các test này không thực thi truy vấn trên SQL Server.
+- Test JSDOM kiểm tra trang danh sách gọi API và truyền bộ lọc, trang chi tiết hiển thị phụ thu, thêm vào giỏ và khôi phục giá sau khi tải lại. Đây là kiểm thử giao diện với API giả lập, không thay thế kiểm thử trên trình duyệt thật.
+- Có test tích hợp tùy chọn tại `backend/tests/products-sql.integration.test.js`. Chỉ chạy khi đặt `RUN_SQL_INTEGRATION=true` và cấu hình SQL Server; test bao gồm từng bộ lọc, lọc kết hợp, tìm kiếm, sắp xếp, chi tiết, 404 và phụ thu của sản phẩm 5/8. Nếu không bật biến môi trường, test được skip.
+- Chưa có bằng chứng lần chạy tích hợp SQL Server thật trong PR này. Cần người phụ trách hạ tầng xác nhận baseline/seed tương thích và kết nối SQL Server dùng chung trước khi chạy test tích hợp.
+- Checkout/pricing service chưa triển khai tính lại giá và phụ thu trong transaction; giá từ trình duyệt chỉ phục vụ hiển thị, không được dùng làm giá chuẩn cho đơn hàng.
 
 ## Giỏ hàng và đơn hàng (Quyên)
 
