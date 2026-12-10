@@ -56,7 +56,7 @@ async function makeConfig(productId, sourceFileIds) {
   ];
   config.background = {
     type: "color",
-    value: JSON.stringify({ color: "#F5C9D7", frame_style: "pastel-y2k" }),
+    value: "#F5C9D7",
   };
   return config;
 }
@@ -306,7 +306,7 @@ test("v1 reopen, export, and immutable v2 workflow round-trip every supported St
 
       const v2Config = structuredClone(v1Config);
       v2Config.text_layers[0].content = `Lời nhắn v2 SP${productId}`;
-      v2Config.background.value = JSON.stringify({ color: "#FFFFFF", frame_style: "classic" });
+      v2Config.background.value = "#FFFFFF";
       const v2 = await workflow.persistence.updateDesign({
         user: user(),
         params: { designId: String(v1.design_id) },

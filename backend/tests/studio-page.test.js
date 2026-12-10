@@ -52,9 +52,9 @@ test("canvas config supports only the agreed products and uses each catalog size
   assert.deepEqual(Object.keys(standard).sort(), [
     "background", "image_transforms", "locked_zones", "qr_zone", "source_images", "sticker_layers", "text_layers",
   ]);
-  assert.deepEqual(JSON.parse(standard.background.value), { color: "#F7EEE8" });
+  assert.equal(standard.background.value, "#F7EEE8");
   assert.ok(standard.locked_zones.every((zone) => zone.x === 36 && zone.y === 36));
-  assert.equal(JSON.parse(createStudioState({ productId: 1 }).config.background.value).frame_style, "classic");
+  assert.equal(createStudioState({ productId: 1 }).config.background.value, "#F7EEE8");
   for (const productId of [4, 6, 7, 8, 99]) {
     assert.equal(isSupportedStudioProduct(productId), false);
     assert.throws(() => createCanvasConfig(productId), /SP1, SP2, SP3, SP5/);
@@ -373,13 +373,13 @@ test("Studio exposes the four supported products, frames and saved-design select
     const { document } = dom.window;
     assert.match(document.querySelector("#canvas-title")?.textContent || "", /Photostrip 1×3/);
     assert.ok(document.querySelector("#sticker-picker"));
-    assert.equal(document.querySelectorAll("#frame-style option").length, 4);
+    assert.equal(document.querySelectorAll("#frame-style option").length, 1);
     assert.ok(document.querySelector("#saved-designs"));
     assert.ok(document.querySelector("#studio-login-link"));
     const products = [...document.querySelector("#product-select").options].map((option) => Number(option.value));
     assert.deepEqual(products, [1, 2, 3, 5]);
     assert.equal(document.querySelector("#preview-order-button"), null);
-    assert.equal(document.querySelector("#download-png-button")?.disabled, false);
+    assert.equal(document.querySelector("#download-png-button")?.disabled, true);
     assert.doesNotMatch(html, /Đang tải thiết kế/);
     assert.equal(document.querySelector("#background-pattern"), null);
     assert.doesNotMatch(html, /Hoa văn nền|Chấm bi|Ô cờ|Kẻ sọc/);

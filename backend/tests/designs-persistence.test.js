@@ -352,6 +352,7 @@ test("get returns canonical latest version only for its owner", async () => {
 test("design asset streams only the owner's ready file and never returns its storage key", async () => {
   let storageKey;
   const service = createPersistenceService({
+    versions: { findPaidOrderReference: async () => true },
     designs: {
       getOwnedDesign: async ({ userId, versionId }) => userId === 2 && versionId === 42
         ? { version_id: 42, preview_file_id: 21, print_file_id: 22 }

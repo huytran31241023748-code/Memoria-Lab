@@ -39,9 +39,8 @@ test("xác minh PNG từ nội dung và metadata 300 ppi cho PNG in", async () =
     }),
     (error) => error.code === "UPLOAD_TYPE_MISMATCH",
   );
-  const { add300PpiMetadata } = await import("../../js/studio/export.js");
-  const printBlob = await add300PpiMetadata(new Blob([png], { type: "image/png" }));
-  const print = Buffer.from(await printBlob.arrayBuffer());
+  // Fixture PNG 1×1 có pHYs 300 ppi; kiểm thử backend không phụ thuộc frontend Studio.
+  const print = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAACXBIWXMAAC4jAAAuIwF4pT92AAAAC0lEQVR42mP8/x8AAwMCAO+/l2cAAAAASUVORK5CYII=', 'base64');
   const printVerified = await validateFileContent({
     buffer: print,
     expectedMimeType: "image/png",
