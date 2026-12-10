@@ -223,6 +223,7 @@ window.products = [
       {
         code: "CARD_ENVELOPE_NONE",
         group: "envelope",
+        optionLabel: "Phong bì",
         label: "Không thêm phong bì",
         surcharge: 0,
         surchargeStatus: "documented"
@@ -230,6 +231,7 @@ window.products = [
       {
         code: "CARD_ENVELOPE_KRAFT",
         group: "envelope",
+        optionLabel: "Phong bì",
         label: "Thêm phong bì giấy kraft",
         accessoryCode: "KRAFT_ENVELOPE",
         surcharge: 5000,
@@ -386,6 +388,7 @@ window.products = [
       {
         code: "COMBO_GIFTBOX_NONE",
         group: "gift_box",
+        optionLabel: "Hộp quà",
         label: "Không thêm hộp quà",
         surcharge: 0,
         surchargeStatus: "documented"
@@ -393,6 +396,7 @@ window.products = [
       {
         code: "COMBO_GIFTBOX_KRAFT",
         group: "gift_box",
+        optionLabel: "Hộp quà",
         label: "Thêm hộp giấy kraft",
         accessoryCode: "KRAFT_GIFT_BOX",
         surcharge: 20000,
