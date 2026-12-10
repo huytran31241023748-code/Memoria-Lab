@@ -12,7 +12,7 @@
   const money = (value) => (format.formatMoney ? format.formatMoney(value) : `${value} đ`);
   const escape = (value) => (format.escapeHtml ? format.escapeHtml(value) : String(value ?? ""));
   const LOGIN_URL = "login.html?next=%2Fcart.html";
-  const state = { mode: "unknown", cart: null, busy: false };
+  const state = { mode: "unknown", cart: null, busy: false, selected: null };
 
   async function callApi(path, options = {}) {
     const response = await fetch(`/api/${path}`, {
@@ -66,16 +66,28 @@
     return action;
   }
 
+  function persistSelection() {
+    try { sessionStorage.setItem('memoria_checkout_selection', JSON.stringify([...state.selected])); return true; }
+    catch { showNotice('Không lưu được lựa chọn. Vui lòng cho phép lưu trữ rồi thử lại.', 'error'); return false; }
+  }
   function renderCheckoutAction() {
     const action = ensureCheckoutAction();
     if (!action) return;
     if (state.mode === "server") {
-      const blocked = state.cart?.has_unavailable_items;
+      const selected = state.cart.items.filter(item => item.checkout_eligible && state.selected?.has(item.cart_item_id));
+      const blocked = selected.length === 0;
       action.innerHTML = `
-        <p class="cart-checkout-action__note">Phí giao hàng và mã giảm giá được tính ở bước thanh toán.</p>
-        ${blocked ? '<p class="cart-checkout-action__warn">Có sản phẩm không còn áp dụng. Vui lòng xóa dòng đó trước khi đặt hàng.</p>' : ""}
-        <a class="btn btn--primary cart-summary__checkout${blocked ? " is-disabled" : ""}" href="checkout.html"
-           ${blocked ? 'aria-disabled="true" tabindex="-1"' : ""}>Đặt hàng</a>`;
+        <label><input type="checkbox" id="cart-select-all" ${selected.length && selected.length === state.cart.items.filter(i => i.checkout_eligible).length ? 'checked' : ''}> Chọn tất cả dòng đã hoàn thiện</label>
+        <p class="cart-checkout-action__note">Chỉ thanh toán các dòng được chọn. Dòng chưa hoàn thiện vẫn được giữ trong giỏ.</p>
+        <a class="btn btn--primary cart-summary__checkout${blocked ? ' is-disabled' : ''}" href="checkout.html"
+          ${blocked ? 'aria-disabled="true" tabindex="-1"' : ''}>Thanh toán ${selected.length} dòng đã chọn</a>`;
+      action.querySelector('#cart-select-all').addEventListener('change', event => {
+        state.selected = new Set(event.target.checked ? state.cart.items.filter(i => i.checkout_eligible).map(i => i.cart_item_id) : []);
+        persistSelection(); renderServerCart();
+      });
+      action.querySelector('a').addEventListener('click', event => {
+        if (blocked || !persistSelection()) event.preventDefault();
+      });
     } else if (state.mode === "guest") {
       action.innerHTML = `
         <p class="cart-checkout-action__note">Đăng nhập để lưu giỏ theo tài khoản và đặt hàng.</p>
@@ -101,11 +113,14 @@
     return `
       <li class="cart-item${item.available ? "" : " cart-item--unavailable"}" data-server-item-id="${id}">
         <div class="cart-item__info">
+          <label><input type="checkbox" data-cart-select="${id}" aria-label="Chọn ${name}" ${state.selected?.has(id) ? 'checked' : ''} ${item.checkout_eligible ? '' : 'disabled'}></label>
           <a class="cart-item__thumb-link" href="product-detail.html?id=${Number(item.product_id)}" aria-label="Xem chi tiết ${name}">${image}</a>
           <div class="cart-item__meta">
             <h3 class="cart-item__name"><a href="product-detail.html?id=${Number(item.product_id)}">${name}</a></h3>
             <div class="cart-item__customization"><ul>${options}${combo}</ul>${note}</div>
             ${warn}
+            <p class="cart-item__status">${escape(item.status_label || '')}</p>
+            ${item.status === 'processing' ? '' : `<button type="button" class="text-link" data-server-action="edit" data-server-item-id="${id}">${escape(item.status === 'unavailable' ? 'Đổi lựa chọn' : item.action || 'Thêm ảnh')}</button>`}
           </div>
         </div>
         <div class="cart-item__price"><span class="cart-item__mobile-label">Đơn giá:</span><span>${money(item.unit_price + item.surcharge_per_unit)}</span></div>
@@ -135,6 +150,8 @@
     const empty = document.getElementById("cart-empty");
     const list = document.getElementById("cart-items-list");
     if (!content || !empty || !list || !cart) return;
+    const eligibleIds = cart.items.filter(i => i.checkout_eligible).map(i => i.cart_item_id);
+    state.selected = state.selected === null ? new Set(eligibleIds) : new Set([...state.selected].filter(id => eligibleIds.includes(id)));
     setHeaderCount(cart.total_quantity);
     if (!cart.items.length) {
       content.hidden = true;
@@ -147,8 +164,9 @@
     list.innerHTML = cart.items.map(renderServerItem).join("");
     const qty = document.getElementById("summary-total-qty");
     const total = document.getElementById("summary-total-price");
-    if (qty) qty.textContent = String(cart.total_quantity);
-    if (total) total.textContent = money(cart.subtotal);
+    const selected = cart.items.filter(i => state.selected.has(i.cart_item_id));
+    if (qty) qty.textContent = String(selected.reduce((sum, i) => sum + i.quantity, 0));
+    if (total) total.textContent = money(selected.reduce((sum, i) => sum + i.line_total, 0));
     const label = total?.previousElementSibling;
     if (label) label.textContent = "Tạm tính";
     renderCheckoutAction();
@@ -190,12 +208,23 @@
       const item = state.cart?.items.find((entry) => entry.cart_item_id === id);
       if (!item) return;
       const action = button.dataset.serverAction;
-      if (action === "increase") updateQuantity(id, item.quantity + 1);
+      if (action === 'edit') {
+        if (item.status === 'unavailable') window.location.assign(`product-detail.html?id=${item.product_id}`);
+        else window.location.assign(`product-detail.html?id=${item.product_id}`);
+      }
+      else if (action === "increase") updateQuantity(id, item.quantity + 1);
       else if (action === "decrease" && item.quantity > 1) updateQuantity(id, item.quantity - 1);
       else if (action === "remove" && window.confirm(`Xóa "${item.product_name}" khỏi giỏ hàng?`)) removeItem(id);
     });
     list?.addEventListener("change", (event) => {
       if (state.mode !== "server") return;
+      const choice = event.target.closest('input[data-cart-select]');
+      if (choice) {
+        const id = Number(choice.dataset.cartSelect);
+        if (choice.checked && state.cart.items.some(i => i.cart_item_id === id && i.checkout_eligible)) state.selected.add(id);
+        else state.selected.delete(id);
+        persistSelection(); renderServerCart(); return;
+      }
       const input = event.target.closest("input[data-server-item-id]");
       if (!input) return;
       const quantity = Number(input.value);
