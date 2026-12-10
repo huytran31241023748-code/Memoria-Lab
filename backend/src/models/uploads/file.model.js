@@ -1,5 +1,5 @@
 const { getPool, sql } = require("../../config/database");
-const COLUMNS = "file_id, user_id, purpose, storage_key, mime_type, size_bytes, width, height, status, created_at";
+const COLUMNS = "file_id, user_id, purpose, storage_key, mime_type, size_bytes, width, height, status, created_at, deleted_at";
 
 async function createRequest() {
   const pool = await getPool();
@@ -37,8 +37,8 @@ async function findOwnedFile(data, transaction) {
     }).join(", ")})`
     : "";
   const result = await request.query(`
-    SELECT ${COLUMNS} FROM dbo.files
-    WHERE file_id = @fileId AND user_id = @userId ${purposeFilter} ${statusFilter}`);
+    SELECT ${COLUMNS} FROM dbo.files ${transaction ? "WITH (UPDLOCK, HOLDLOCK)" : ""}
+    WHERE file_id = @fileId AND user_id = @userId AND deleted_at IS NULL ${purposeFilter} ${statusFilter}`);
   return result.recordset[0] || null;
 }
 
@@ -46,27 +46,31 @@ async function markFileReady(data, transaction) {
   const request = transaction ? new sql.Request(transaction) : await createRequest();
   request.input("fileId", sql.Int, data.fileId);
   request.input("userId", sql.Int, data.userId);
+  request.input("purpose", sql.VarChar(20), data.purpose);
+  request.input("storageKey", sql.NVarChar(512), data.storageKey);
   request.input("mimeType", sql.VarChar(100), data.mimeType);
   request.input("sizeBytes", sql.BigInt, data.sizeBytes);
   request.input("width", sql.Int, data.width);
   request.input("height", sql.Int, data.height);
-  request.input("purpose", sql.VarChar(16), data.purpose || 'source');
   const result = await request.query(`
     UPDATE dbo.files
-    SET mime_type = @mimeType, size_bytes = @sizeBytes, width = @width, height = @height, status = 'ready'
+    SET storage_key = @storageKey, mime_type = @mimeType, size_bytes = @sizeBytes,
+      width = @width, height = @height, status = 'ready'
     OUTPUT INSERTED.${COLUMNS.split(", ").join(", INSERTED.")}
-    WHERE file_id = @fileId AND user_id = @userId AND purpose = @purpose AND status = 'pending'`);
+    WHERE file_id = @fileId AND user_id = @userId AND purpose = @purpose
+      AND status = 'pending' AND deleted_at IS NULL`);
   return result.recordset[0] || null;
 }
 
-async function markFileFailed({ fileId, userId, purpose = 'source' }, transaction) {
+async function markFileFailed({ fileId, userId, purpose }, transaction) {
   const request = transaction ? new sql.Request(transaction) : await createRequest();
   request.input("fileId", sql.Int, fileId);
   request.input("userId", sql.Int, userId);
-  request.input("purpose", sql.VarChar(16), purpose);
+  request.input("purpose", sql.VarChar(20), purpose);
   const result = await request.query(`
     UPDATE dbo.files SET status = 'failed'
-    WHERE file_id = @fileId AND user_id = @userId AND purpose = @purpose AND status = 'pending'`);
+    WHERE file_id = @fileId AND user_id = @userId AND purpose = @purpose
+      AND status = 'pending' AND deleted_at IS NULL`);
   return result.rowsAffected[0] === 1;
 }
 
