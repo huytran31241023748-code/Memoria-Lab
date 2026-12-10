@@ -41,7 +41,10 @@
             option.label === selectedValue,
         );
 
-        if (!config) return;
+        if (!config) {
+          surchargeTotal = NaN;
+          return;
+        }
 
         const surcharge = Number(config.surcharge ?? 0);
 
