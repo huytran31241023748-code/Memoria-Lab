@@ -1,8 +1,8 @@
 import { apiRequest } from "../core/api-client.js";
 // Quyên: kiểm tra mã giảm giá ở trang thanh toán.
-// Gọi POST /api/orders/quote (xem trước tổng tiền của Quyên); server tự đọc giỏ và gọi evaluateVoucher của Cường
+// Gọi POST /api/orders/quote (xem trước tổng tiền của Quyên) với đúng các dòng được chọn; server gọi evaluateVoucher của Cường
 // trong cùng công thức với lúc tạo đơn. Trình duyệt không tự tính giảm giá.
-export async function applyCheckoutVoucher(code, provinceCode) {
+export async function applyCheckoutVoucher(code, provinceCode, cartItemIds = []) {
   const voucherCode = String(code ?? "").trim().toUpperCase();
   if (!voucherCode) return null;
   if (!provinceCode) {
@@ -10,7 +10,7 @@ export async function applyCheckoutVoucher(code, provinceCode) {
   }
   const { data } = await apiRequest("orders/quote", {
     method: "POST",
-    body: JSON.stringify({ province_code: provinceCode, voucher_code: voucherCode }),
+    body: JSON.stringify({ province_code: provinceCode, voucher_code: voucherCode, cart_item_ids: cartItemIds }),
   });
   const discount = Number(data?.discount_total);
   if (!Number.isSafeInteger(discount) || discount < 0) {

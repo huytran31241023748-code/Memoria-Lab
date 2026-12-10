@@ -133,7 +133,8 @@
               <small class="checkout-field__hint" id="voucher-note" aria-live="polite"></small>
             </label>
           </div>
-          <button class="btn btn--primary cart-summary__checkout" id="checkout-submit" type="submit" form="checkout-form" disabled>Đặt hàng</button>
+          <p class="checkout-lock-note" id="checkout-lock-note">Vui lòng kiểm tra ảnh và nội dung. Thiết kế đã thanh toán thành công sẽ được khóa và không thể chỉnh sửa.</p>
+          <button class="btn btn--primary cart-summary__checkout" id="checkout-submit" type="submit" form="checkout-form" aria-describedby="checkout-lock-note" disabled>Đặt hàng và thanh toán</button>
           <a class="text-link" href="cart.html">← Quay lại giỏ hàng</a>
         </aside>
       </section>

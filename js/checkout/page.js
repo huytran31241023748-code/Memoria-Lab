@@ -6,6 +6,7 @@ import { applyCheckoutVoucher } from "./voucher.js";
 import { PAYMENT_METHODS, selectCheckoutPayment, requestVnpayUrl } from "./payment.js";
 import { submitCheckout } from "./submit.js";
 import { computeTotals, renderCheckoutSummary, escapeHtml } from "./summary.js";
+import { selectCheckoutLines } from "./selection.js";
 // Quyên: trang checkout.html – đọc giỏ theo tài khoản, form người nhận, phí giao, mã giảm giá, đặt đơn rồi chuyển sang VNPay.
 // Chưa đăng nhập thì quay về giỏ để đăng nhập; giỏ trống thì mời tiếp tục mua sắm.
 
@@ -44,7 +45,8 @@ export async function mountCheckout(document) {
   async function loadCart() {
     try {
       const { data } = await apiRequest("cart", { cache: "no-store" });
-      state.cart = data;
+      // Chỉ thanh toán các dòng đã chọn ở giỏ và đã hoàn thiện; dòng thiếu ảnh vẫn nằm ở giỏ.
+      state.cart = selectCheckoutLines(data);
     } catch (error) {
       if (error.status === 401) {
         document.defaultView.location.href = LOGIN_URL;
@@ -57,10 +59,6 @@ export async function mountCheckout(document) {
       root.querySelector("#checkout-layout").hidden = true;
       root.querySelector("#checkout-empty").hidden = false;
       return false;
-    }
-    if (state.cart.has_unavailable_items) {
-      say("Giỏ có sản phẩm không còn áp dụng. Vui lòng quay lại giỏ hàng để xóa dòng đó.");
-      submitButton.disabled = true;
     }
     return true;
   }
@@ -94,7 +92,7 @@ export async function mountCheckout(document) {
     state.serverTotals = null;
     voucherButton.disabled = true;
     try {
-      state.voucher = await applyCheckoutVoucher(voucherInput.value, select.value);
+      state.voucher = await applyCheckoutVoucher(voucherInput.value, select.value, state.cart.cart_item_ids);
       voucherNote.textContent = state.voucher ? `Đã áp dụng ${state.voucher.code}.` : "";
       voucherNote.className = "checkout-field__hint checkout-field__hint--ok";
     } catch (error) {
@@ -129,6 +127,7 @@ export async function mountCheckout(document) {
       return;
     }
     if (state.voucher) body.voucher_code = state.voucher.code;
+    body.cart_item_ids = state.cart.cart_item_ids;
     body.expected_total = totals.grandTotal;
 
     submitButton.disabled = true;
@@ -146,17 +145,17 @@ export async function mountCheckout(document) {
         document.defaultView.location.href = LOGIN_URL;
         return;
       }
-      if (error.code === "PRICE_CHANGED" || error.code === "CART_EMPTY" || error.code === "ORDER_ITEM_UNAVAILABLE") {
+      if (["PRICE_CHANGED", "CART_EMPTY", "ORDER_ITEM_UNAVAILABLE", "CART_SELECTION_CHANGED", "CART_DESIGN_NOT_READY"].includes(error.code)) {
         // Giá hoặc giỏ đã đổi: tải lại giỏ; với PRICE_CHANGED hiện đúng bảng tiền server vừa tính để khách xác nhận.
         await loadCart();
         if (select.value) state.quote = await quoteCheckoutShipping(select.value).catch(() => null);
         state.serverTotals = error.code === "PRICE_CHANGED" && error.details ? error.details : null;
         refresh();
       }
-      say(state.serverTotals ? `${error.message} Bấm "Đặt hàng" để xác nhận tổng mới.` : error.message);
+      say(state.serverTotals ? `${error.message} Bấm "Đặt hàng và thanh toán" để xác nhận tổng mới.` : error.message);
       submitButton.disabled = false;
     } finally {
-      submitButton.textContent = "Đặt hàng";
+      submitButton.textContent = "Đặt hàng và thanh toán";
     }
   });
 
