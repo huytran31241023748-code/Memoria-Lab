@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const db = require("../src/models/payments/db-session.model");
+const { closePool } = require("../src/config/database");
 const catalogService = require("../src/services/products/catalog.service");
 const detailService = require("../src/services/products/detail.service");
 
@@ -11,7 +11,7 @@ test("SQL integration: catalog filters, search, ordering and detail pricing", {
   skip: !enabled
     ? "Set RUN_SQL_INTEGRATION=true with the shared SQL Server environment."
     : false,
-}, async (t) => {
+}, async () => {
   const all = await catalogService.listProducts({ query: {} });
   assert.ok(Array.isArray(all));
   assert.ok(all.length >= 8, "Expected the eight seeded demo products.");
@@ -95,5 +95,5 @@ test("SQL integration: catalog filters, search, ordering and detail pricing", {
 });
 
 test.after(async () => {
-  if (enabled) await db.closePool?.();
+  if (enabled) await closePool();
 });
