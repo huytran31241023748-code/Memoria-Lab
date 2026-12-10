@@ -50,21 +50,23 @@ async function markFileReady(data, transaction) {
   request.input("sizeBytes", sql.BigInt, data.sizeBytes);
   request.input("width", sql.Int, data.width);
   request.input("height", sql.Int, data.height);
+  request.input("purpose", sql.VarChar(16), data.purpose || 'source');
   const result = await request.query(`
     UPDATE dbo.files
     SET mime_type = @mimeType, size_bytes = @sizeBytes, width = @width, height = @height, status = 'ready'
     OUTPUT INSERTED.${COLUMNS.split(", ").join(", INSERTED.")}
-    WHERE file_id = @fileId AND user_id = @userId AND purpose = 'source' AND status = 'pending'`);
+    WHERE file_id = @fileId AND user_id = @userId AND purpose = @purpose AND status = 'pending'`);
   return result.recordset[0] || null;
 }
 
-async function markFileFailed({ fileId, userId }, transaction) {
+async function markFileFailed({ fileId, userId, purpose = 'source' }, transaction) {
   const request = transaction ? new sql.Request(transaction) : await createRequest();
   request.input("fileId", sql.Int, fileId);
   request.input("userId", sql.Int, userId);
+  request.input("purpose", sql.VarChar(16), purpose);
   const result = await request.query(`
     UPDATE dbo.files SET status = 'failed'
-    WHERE file_id = @fileId AND user_id = @userId AND purpose = 'source' AND status = 'pending'`);
+    WHERE file_id = @fileId AND user_id = @userId AND purpose = @purpose AND status = 'pending'`);
   return result.rowsAffected[0] === 1;
 }
 

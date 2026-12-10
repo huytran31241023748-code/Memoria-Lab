@@ -41,9 +41,11 @@ export function mountAccountHeader(document, location = document.defaultView.loc
     entry.hidden = !user;
     guestLinks.hidden = Boolean(user);
     entry.dataset.accountState = state.kind;
-    entry.setAttribute('aria-label', 'Tài khoản');
+    const admin = user?.role === 'admin';
+    entry.setAttribute('href', admin ? 'admin.html' : 'account.html');
+    entry.setAttribute('aria-label', admin ? 'Quản trị' : 'Tài khoản');
     entry.toggleAttribute('aria-busy', state.kind === 'loading');
-    entry.title = state.kind === 'error' ? 'Chưa thể kiểm tra phiên đăng nhập. Vui lòng thử lại.' : 'Tài khoản';
+    entry.title = state.kind === 'error' ? 'Chưa thể kiểm tra phiên đăng nhập. Vui lòng thử lại.' : admin ? 'Quản trị' : 'Tài khoản';
     if (accountShell) {
       accountShell.querySelector('[data-account-placeholder]').hidden = !user || state.kind === 'loading';
       const status = accountShell.querySelector('[data-account-status]');
@@ -51,6 +53,11 @@ export function mountAccountHeader(document, location = document.defaultView.loc
         : state.kind === 'loading' ? 'Đang kiểm tra tài khoản…' : '';
       status.hidden = state.kind === 'user';
       if (state.kind === 'guest') location.assign('/login.html?next=%2Faccount.html');
+      if (state.kind !== 'loading') {
+        document.dispatchEvent(new view.CustomEvent('memoria:account-profile', {
+          detail: state.kind === 'user' ? user : null,
+        }));
+      }
     }
     if (!loginForm) return;
     const success = document.querySelector('[data-auth-success]');
@@ -62,14 +69,18 @@ export function mountAccountHeader(document, location = document.defaultView.loc
     description.textContent = user ? 'Tiếp tục khám phá những món quà dành cho bạn.' : initialDescription;
     if (user && state.kind === 'user') {
       success.querySelector('p').textContent = `Chào ${user.display_name}! Bạn đang đăng nhập với email ${user.email}.`;
-      const next = safeReturnPath(url.searchParams.get('next'), location.href) || '/index.html';
+      const next = safeReturnPath(url.searchParams.get('next'), location.href)
+        || (admin ? '/admin.html' : '/index.html');
       success.querySelector('a').setAttribute('href', next);
-      success.querySelector('a').textContent = 'Tiếp tục khám phá →';
+      success.querySelector('a').textContent = next === '/admin.html' ? 'Vào trang quản trị →' : 'Tiếp tục khám phá →';
       formStatus.hidden = true;
     } else if (state.kind === 'loading' || state.kind === 'error' || loggedOut) {
       success.querySelector('p').textContent = '';
       formStatus.textContent = state.kind === 'loading' ? 'Đang kiểm tra phiên đăng nhập…'
         : state.kind === 'error' ? 'Chưa thể kiểm tra phiên đăng nhập. Vui lòng tải lại trang để thử lại.' : 'Bạn đã đăng xuất.';
+      formStatus.hidden = false;
+    } else if (url.searchParams.get('password_changed') === '1') {
+      formStatus.textContent = 'Đổi mật khẩu thành công. Vui lòng đăng nhập lại.';
       formStatus.hidden = false;
     } else if (url.searchParams.get('registered') === '1') {
       formStatus.textContent = 'Đăng ký thành công. Bạn hãy đăng nhập để tiếp tục.';

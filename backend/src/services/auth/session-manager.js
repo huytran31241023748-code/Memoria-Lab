@@ -47,7 +47,10 @@ function createSessionManager({ store = sessionStore, now = Date.now } = {}) {
     if (!validAccount(row) || !validLifetime(row, row.checked_at instanceof Date ? row.checked_at.getTime() : now())) return null;
     return {
       user: { id: row.user_id, role: row.role },
-      profile: { id: row.user_id, email: row.email, role: row.role, display_name: row.display_name, phone: row.phone },
+      profile: {
+        id: row.user_id, email: row.email, role: row.role, display_name: row.display_name, phone: row.phone,
+        birth_date: row.birth_date ?? null, gender: row.gender ?? null,
+      },
       session: { tokenHash, expiresAt: row.expires_at, absoluteExpiresAt: row.absolute_expires_at },
     };
   }

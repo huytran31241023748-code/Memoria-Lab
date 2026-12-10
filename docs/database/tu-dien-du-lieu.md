@@ -12,12 +12,13 @@
 | --- | --- | --- | --- | --- |
 | `users` | `user_id` | `INT` | Bắt buộc | PK. Nguồn của `user_id` và `owner_user_id` ở các module sử dụng. |
 | `users` | `email`, `password_hash`, `role`, `status` | Chuỗi theo đặc tả tài khoản | Bắt buộc | Email duy nhất sau chuẩn hóa. Vai trò là `customer` hoặc `admin`. Mật khẩu lưu dạng băm. |
+| `users` | `avatar_file_id` | `INT` | `NULL` khi chưa có avatar | GĐ2 bổ sung qua migration auth-avatar; FK → files.file_id không cascade. API chỉ gắn file ready có purpose avatar và cùng user_id; chỉ chủ phiên được nhận URL đọc có hạn. |
 | `auth_sessions` | `session_token_hash` | `BINARY(32)` | Bắt buộc | PK. Bản băm SHA-256 của mã phiên. |
 | `auth_sessions` | `user_id` | `INT` | Bắt buộc | FK → `users.user_id`. Một tài khoản có thể có nhiều phiên. |
 | `auth_sessions` | `created_at`, `expires_at`, `absolute_expires_at` | `DATETIME2` theo UTC | Bắt buộc | Thời điểm tạo, hạn theo hoạt động và hạn tối đa. Backend kiểm tra cả hai hạn. |
 | `auth_sessions` | `revoked_at` | `DATETIME2` theo UTC | `NULL` khi chưa thu hồi | Đăng xuất thu hồi phiên hiện tại. Khóa tài khoản hoặc đổi/đặt lại mật khẩu thu hồi các phiên của tài khoản. |
 
-Sổ địa chỉ dùng `address.account_id` để chỉ chủ tài khoản. Khi chuyển sang checkout, ánh xạ `address.phone` → `recipient_phone` và `address.detail` → `address_detail`. Số điện thoại lưu dạng chuỗi 10 chữ số bắt đầu bằng `0`. `district` để `NULL` nếu địa danh không có cấp quận/huyện. Đơn giữ bản lưu địa chỉ tại thời điểm đặt.
+Sổ địa chỉ liên kết tài khoản qua addresses.user_id. Cập nhật 10/12 theo yêu cầu bổ sung district và ward bắt buộc trên form/API. Migration auth-address-street.draft.sql thêm street_address NVARCHAR(255) NULL để giữ dữ liệu cũ. API thêm/sửa yêu cầu street_address, ghép với thông tin bổ sung để lưu detail và bàn cho checkout qua address_detail. SQL ràng buộc địa chỉ có street_address phải có district và ward hợp lệ. Đơn đã đặt giữ bản chụp địa chỉ.
 
 Nguồn đối chiếu: [Tài khoản và phân quyền của Quang](../giai-doan-1/quang-tai-khoan-phan-quyen.md), [giỏ và đơn của Quyên](../giai-doan-1/quyen-gio-hang-don-hang.md), [vận chuyển của Vũ Huy](../giai-doan-1/vu-huy-thanh-toan-van-chuyen.md).
 
@@ -46,7 +47,7 @@ Nguồn đối chiếu: [danh mục Kim Anh](../giai-doan-1/kim-anh-san-pham.md)
 | --- | --- | --- | --- |
 | `files` | `file_id` | `INT IDENTITY` | PK nội bộ. Mã `img_01` chỉ là khóa tạm trong trình duyệt, không phải ID database. |
 | `files` | `user_id` | `INT` | Bắt buộc, FK → `users.user_id`; lấy từ phiên xác thực server, không nhận chủ sở hữu do client khai báo. |
-| `files` | `purpose` | `VARCHAR(16)` | Một trong `source`, `preview`, `print`, `share_copy`, `music`. Endpoint upload công khai chỉ cho tạo `source`; file in, QR share-copy, nhạc và tài nguyên Studio đi qua module quản lý tương ứng. |
+| `files` | `purpose` | `VARCHAR(16)` | Một trong `source`, `preview`, `print`, `share_copy`, `music`; migration avatar bổ sung `avatar` riêng. Endpoint `/api/uploads` chỉ tạo `source`; avatar dùng endpoint auth riêng. File in, QR share-copy, nhạc và tài nguyên Studio đi qua module quản lý tương ứng. |
 | `files` | `storage_key` | `NVARCHAR(512)` | Khóa object nội bộ trong bucket Cloudflare R2 riêng; duy nhất, không lưu URL ký hoặc URL công khai. Không trả khóa này cho client. |
 | `files` | `mime_type`, `size_bytes` | `VARCHAR(100)`, `BIGINT` | MIME phải được phát hiện từ nội dung, không tin khai báo/đuôi file. `source`: JPEG/PNG/WebP ≤ 10.000.000 byte; `print`: PNG ≤ 20.971.520 byte. |
 | `files` | `width`, `height` | `INT NULL` | Kích thước pixel đọc từ nội dung sau upload; cả hai NULL khi `pending` hoặc `music`, nếu có thì đều dương. Q04 chưa chốt ngưỡng pixel nguồn. |

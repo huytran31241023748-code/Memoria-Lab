@@ -1,14 +1,38 @@
-const { notImplemented } = require("../../utils/app-error");
 const { AppError } = require("../../utils/app-error");
-// Đọc danh tính hiện tại từ phiên; chỉnh sửa hồ sơ thuộc bước triển khai tiếp theo.
+const accounts = require('../../models/auth/account.model');
+const validator = require('../../validators/auth/profile.validator');
+const { authTransaction } = require('../../models/auth/transaction');
+const { verifyPassword, hashPassword } = require('../../utils/auth/password');
 async function getProfile(command) {
   if (!command.auth || command.auth.profile.id !== command.user?.id) {
     throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');
   }
-  const { id, email, role, display_name, phone } = command.auth.profile;
-  return { id, email, role, display_name, phone };
+  const { id, email, role, display_name, phone, birth_date = null, gender = null } = command.auth.profile;
+  return { id, email, role, display_name, phone, birth_date, gender };
 }
 async function updateProfile(command) {
-  throw notImplemented("hồ sơ tài khoản hiện tại");
+  const profile = validator.updateProfile(command.body);
+  const user = await accounts.updateOwnProfile(command.user.id, profile);
+  if (!user) throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');
+  return user;
 }
-module.exports = { getProfile, updateProfile };
+async function changePassword(command) {
+  const input = validator.changePassword(command.body);
+  const tokenHash = command.auth?.session?.tokenHash;
+  if (!command.user || !Buffer.isBuffer(tokenHash) || tokenHash.length !== 32) {
+    throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');
+  }
+  const account = await accounts.findOwnPassword(command.user.id);
+  if (!account) throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');
+  if (!await verifyPassword(input.currentPassword, account.password_hash)) {
+    throw new AppError(400, 'CURRENT_PASSWORD_INVALID', 'Mật khẩu hiện tại không đúng.');
+  }
+  const newHash = await hashPassword(input.password);
+  return authTransaction(async transaction => {
+    const changed = await accounts.changeOwnPassword(command.user.id, account.password_hash, newHash, tokenHash, transaction);
+    if (!changed) throw new AppError(409, 'PASSWORD_CHANGE_CONFLICT', 'Thông tin đăng nhập đã thay đổi. Vui lòng đăng nhập lại.');
+    return { passwordChanged: true };
+  });
+}
+
+module.exports = { getProfile, updateProfile, changePassword };

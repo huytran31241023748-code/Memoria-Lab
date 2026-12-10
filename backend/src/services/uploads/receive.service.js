@@ -5,20 +5,21 @@ const validator = require("../../validators/uploads/receive.validator");
 const storage = require("./r2-storage.service");
 const contentValidator = require("./validation.service");
 
-async function receiveUpload(command) {
+async function receiveUpload(command, { purpose = 'source' } = {}) {
+  if (!['source', 'avatar'].includes(purpose)) throw new AppError(400, 'UPLOAD_PURPOSE_INVALID', 'Loại file không hợp lệ.');
   const input = validator.receiveUpload(command);
   const userId = command?.user?.id;
   if (!Number.isSafeInteger(userId) || userId < 1) {
     throw new AppError(401, "AUTH_REQUIRED", "Vui lòng đăng nhập để tiếp tục.");
   }
-  const storageKey = `source/${randomUUID()}`;
+  const storageKey = `${purpose}/${randomUUID()}`;
   const upload = await storage.createUploadUrl({
     storageKey,
     contentType: input.mimeType,
   });
   const file = await fileModel.insertFileMetadata({
     userId,
-    purpose: input.purpose,
+    purpose,
     storageKey,
     mimeType: input.mimeType,
     sizeBytes: input.sizeBytes,
@@ -34,7 +35,8 @@ async function receiveUpload(command) {
   };
 }
 
-async function completeUpload(command) {
+async function completeUpload(command, { purpose = 'source' } = {}) {
+  if (!['source', 'avatar'].includes(purpose)) throw new AppError(400, 'UPLOAD_PURPOSE_INVALID', 'Loại file không hợp lệ.');
   const input = validator.completeUpload(command);
   const userId = command?.user?.id;
   if (!Number.isSafeInteger(userId) || userId < 1) {
@@ -43,7 +45,7 @@ async function completeUpload(command) {
   const file = await fileModel.findOwnedFile({
     fileId: input.fileId,
     userId,
-    purposes: ["source"],
+    purposes: [purpose],
   });
   if (!file || file.status === "deleted" || file.status === "failed") {
     throw new AppError(404, "FILE_NOT_FOUND", "Không tìm thấy file.");
@@ -67,7 +69,7 @@ async function completeUpload(command) {
     });
   } catch (error) {
     if (error.status === 413 || error.status === 422) {
-      await fileModel.markFileFailed({ fileId: file.file_id, userId });
+      await fileModel.markFileFailed({ fileId: file.file_id, userId, purpose });
       await storage.deleteObject({ storageKey: file.storage_key });
     }
     throw error;
@@ -84,12 +86,13 @@ async function completeUpload(command) {
     }
   } catch (error) {
     if (error.status >= 400 && error.status < 500) {
-      await fileModel.markFileFailed({ fileId: file.file_id, userId });
+      await fileModel.markFileFailed({ fileId: file.file_id, userId, purpose });
       await storage.deleteObject({ storageKey: file.storage_key });
     }
     throw error;
   }
   let ready = await fileModel.markFileReady({
+    purpose,
     fileId: file.file_id,
     userId,
     mimeType: verified.mimeType,
@@ -101,7 +104,7 @@ async function completeUpload(command) {
     ready = await fileModel.findOwnedFile({
       fileId: file.file_id,
       userId,
-      purposes: ["source"],
+      purposes: [purpose],
       statuses: ["ready"],
     });
   }

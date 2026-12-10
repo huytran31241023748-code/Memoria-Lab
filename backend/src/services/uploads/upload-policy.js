@@ -2,7 +2,7 @@ const MAX_SOURCE_BYTES = 10_000_000;
 const MAX_PRINT_BYTES = 20_971_520;
 const SOURCE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const FILE_STATUSES = new Set(["pending", "ready", "failed", "deleted"]);
-const FILE_PURPOSES = new Set(["source", "preview", "print", "share_copy", "music"]);
+const FILE_PURPOSES = new Set(["source", "preview", "print", "share_copy", "music", "avatar"]);
 
 module.exports = {
   MAX_SOURCE_BYTES,

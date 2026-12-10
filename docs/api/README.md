@@ -11,18 +11,25 @@ Tiền VND là số nguyên, không nhận tổng tiền client làm giá chuẩ
 Upload đã có code tạo lượt tải, hoàn tất và đọc file riêng tư; chưa nghiệm thu kho R2 và luồng đăng nhập/upload thật trên môi trường triển khai.
 Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt buộc** xác minh chữ ký/số tiền/mã đơn và chống lặp.
 
-**Auth GĐ2 mốc 18h:** đăng ký/login/logout, phiên, đọc danh tính và quyền; xem [module auth](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2). Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc task 08:30, các khung main giữ chưa triển khai. Kết quả SQL riêng không xác nhận Azure/Render. Đặc tả GĐ1 giữ tại [tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
+**Auth GĐ2 mốc 18h:** đăng ký/login/logout, phiên, đọc danh tính và quyền; xem [module auth](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2). Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc task 08:30, được bổ sung trong lượt quản lý tài khoản. Kết quả SQL riêng không xác nhận Azure/Render. Đặc tả GĐ1 giữ tại [tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
 
 | Phương thức | Đường dẫn | Chủ module | Trạng thái |
 | --- | --- | --- | --- |
 | POST | `/api/auth/register` | Quang | Đã viết và thử SQL riêng; cần Origin/Referer tin cậy; Azure chưa nghiệm thu |
 | POST | `/api/auth/login` | Quang | Đã viết và thử SQL riêng; cần Origin/Referer, cấu hình auth và SQL; Azure chưa nghiệm thu |
 | POST | `/api/auth/logout` | Quang | Đã thử thu hồi phiên/cookie trên SQL riêng; cần xác thực và Origin/Referer tin cậy; Azure chưa nghiệm thu |
-| POST | `/api/auth/password-reset` | Quang | Khung main chưa triển khai; task 08:30, ngoài bàn giao 18h |
+| POST | `/api/auth/password-reset` | Quang | Ghi yêu cầu gửi liên kết, phản hồi chung; SQL riêng đã thử, gửi email thật chưa nghiệm thu |
+| POST | `/api/auth/password-reset/complete` | Quang | Token một lần, đổi mật khẩu, thu hồi phiên và xếp thông báo email |
 | GET | `/api/auth/me` | Quang | Đã thử đọc phiên/danh tính trên SQL riêng; cần xác thực; Azure chưa nghiệm thu |
-| PATCH | `/api/auth/me` | Quang | Chưa triển khai; cần xác thực |
-| GET | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
-| POST | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
+| PATCH | `/api/auth/me` | Quang | Sửa hồ sơ chính chủ, cần phiên và Origin/Referer tin cậy |
+| POST | `/api/auth/password-change` | Quang | Đổi mật khẩu chính chủ và thu hồi các phiên |
+| GET | `/api/auth/avatar` | Quang | URL ảnh đại diện có hạn của chủ phiên; chưa có ảnh trả URL null |
+| POST | `/api/auth/avatar/uploads` | Quang | Xin lượt tải avatar riêng; cần phiên và Origin/Referer tin cậy |
+| POST | `/api/auth/avatar/uploads/:fileId/complete` | Quang | Kiểm tra nội dung ảnh và gắn avatar chính chủ |
+| GET | `/api/auth/addresses` | Quang | Đọc sổ chính chủ và danh mục tỉnh/thành |
+| POST | `/api/auth/addresses` | Quang | Thêm địa chỉ của chủ phiên |
+| PATCH | `/api/auth/addresses/:addressId` | Quang | Sửa địa chỉ hoặc đặt làm mặc định |
+| DELETE | `/api/auth/addresses/:addressId` | Quang | Xóa địa chỉ chính chủ; chọn địa chỉ thay thế nếu cần |
 | GET | `/api/products` | Kim Anh | Chưa triển khai; công khai/callback |
 | GET | `/api/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
 | POST | `/api/designs` | Vanh | Chưa triển khai; cần xác thực |
@@ -187,11 +194,38 @@ Phạm vi: đăng ký/login/logout, phiên, quyền Customer/Admin và đọc da
 | Route | Đầu vào / xác thực | Thành công | Lỗi |
 | --- | --- | --- | --- |
 | POST /api/auth/register | email/password/display_name; phone/confirm_password tùy chọn; Origin/Referer tin cậy | 201 data.user={id,email,role,display_name,phone}; customer/active, chưa đặt cookie | 400 VALIDATION_ERROR; 409 EMAIL_IN_USE; 403 CSRF_REJECTED; 503 cấu hình/storage |
-| POST /api/auth/login | email/password; Origin/Referer tin cậy | 200 data.user; cookie phiên mới, thu hồi cookie hiện tại | 401 INVALID_CREDENTIALS chung; 429 LOGIN_THROTTLED và Retry-After; 400/403/503 phù hợp |
+| POST /api/auth/login | email/password; Origin/Referer tin cậy | 200 data.user; cookie phiên mới, thu hồi cookie hiện tại | 401 INVALID_CREDENTIALS chung; 400/403/503 phù hợp |
 | POST /api/auth/logout | Cookie phiên; JSON {}; Origin/Referer tin cậy | 200 data=null; thu hồi phiên, xóa cookie | 401 AUTH_REQUIRED; 400/403/503 phù hợp |
-| GET /api/auth/me | Cookie phiên; không chọn user bằng body/query/header | 200 data={id,email,role,display_name,phone} của chủ phiên; no-store | 401 AUTH_REQUIRED; 503 cấu hình/storage |
+| GET /api/auth/me | Cookie phiên; không chọn user bằng body/query/header | 200 data={id,email,role,display_name,phone,birth_date,gender} của chủ phiên; no-store | 401 AUTH_REQUIRED; 503 cấu hình/storage |
 
-Login báo lỗi định dạng trước truy vấn; dữ liệu đúng định dạng nhưng email chưa đăng ký, mật khẩu sai hoặc tài khoản locked cùng trả “Email hoặc mật khẩu không đúng.”. Cấu hình thiếu/lỗi không tạo phiên giả. Hồ sơ/địa chỉ/reset/email thuộc task 08:30; khung main giữ 501 và không tính là chức năng đã bàn giao. Không thêm route xác nhận reset trong PR 18h.
+Login báo lỗi định dạng trước truy vấn; dữ liệu đúng định dạng nhưng email chưa đăng ký, mật khẩu sai hoặc tài khoản locked cùng trả “Email hoặc mật khẩu không đúng.”. Cấu hình thiếu/lỗi không tạo phiên giả. Hồ sơ/địa chỉ/reset/email thuộc task 08:30; không tính vào bàn giao 18h.
+
+### Ảnh đại diện — task quản lý tài khoản GĐ2
+
+Ảnh đại diện: chạy [migration avatar](../../backend/database/migrations/auth-avatar.draft.sql) sau baseline `users`/`files` trước code avatar. `POST /api/auth/avatar/uploads` nhận `{mime_type,size_bytes}`, chỉ JPEG/PNG/WebP tối đa 10.000.000 byte. Server tự chọn `purpose=avatar`; không nhận `user_id` hoặc URL do trình duyệt tự khai. Trả hợp đồng PUT có chữ ký như upload chung. Sau PUT thành công, gọi `POST /api/auth/avatar/uploads/:fileId/complete` với `{}`; backend đọc và xác minh nội dung thật rồi trả `{file_id,avatarChanged:true}`. Sai chủ hoặc nhầm file source trả 404. `GET /api/auth/avatar` chỉ trả URL đọc ngắn hạn của ảnh ready thuộc chủ phiên, không trả storage_key. Không có ảnh trả `{file_id:null,url:null,expires_at:null}`. Không mở quyền đọc avatar cho tài khoản khác hoặc QR. API `/api/uploads` vẫn chỉ nhận source như trước. Chưa cấu hình R2 thì không báo tải thành công.
+
+Popup hỗ trợ chọn một ảnh và kéo thả trên desktop. Mobile dùng trình chọn ảnh/tệp của hệ điều hành; Google Drive phụ thuộc ứng dụng và trình duyệt thiết bị, không tích hợp OAuth Drive riêng. Avatar cũ được giữ trong kho, không tự xóa file hoặc quyết định thời hạn dọn file ngoài chính sách nhóm. Đã thử SQL riêng, kho giả lập và tải/đọc/xóa một ảnh mẫu trên R2 thật. CORS bucket vẫn trả 403 cho localhost và Vercel; trình duyệt và thiết bị thật chưa nghiệm thu.
+
+### Khôi phục mật khẩu — task quản lý tài khoản GĐ2
+
+Hai POST dưới đây yêu cầu Origin/Referer tin cậy, không yêu cầu đang đăng nhập:
+
+| Route | JSON gửi | Kết quả |
+| --- | --- | --- |
+| `/api/auth/password-reset` | `{email}` đã kiểm tra và chuẩn hóa | `202 data={requested:true}` giống nhau với email có/không có hoặc tài khoản bị khóa; email hợp lệ của tài khoản active được ghi vào hàng đợi SQL |
+| `/api/auth/password-reset/complete` | `{token,password,confirm_password}` | `200 data={passwordChanged:true,notification:'pending'}`; đổi hash và thu hồi toàn bộ phiên trong cùng giao dịch, xóa cookie hiện tại |
+
+Thiếu/sai trường trả `400 VALIDATION_ERROR`. Token sai, hết hạn hoặc đã dùng trả `400 RESET_LINK_INVALID`. Link dùng một lần, hạn 30 phút, chỉ lưu hash token trong `password_reset_requests`; link mới vô hiệu hóa link cũ. Trang `password-reset.html` xóa token khỏi thanh địa chỉ sau khi đọc và không lưu token vào localStorage.
+
+Email đi qua `email.service.sendEmail({to,subject,text})` dùng Brevo HTTPS của dịch vụ chung. Cấu hình riêng `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`; không ghi khóa vào tài liệu hoặc repository. API xác nhận đã tiếp nhận yêu cầu, không xác nhận thư đã vào inbox. Worker trong tiến trình backend xử lý `email_outbox` khi có yêu cầu và mỗi 30 giây, khóa từng `event_key` bằng SQL application lock; chỉ xử lý sự kiện `auth:` và không đụng thư đơn hàng. Lỗi gửi giữ sự kiện để thử lại, không hoàn tác mật khẩu đã đổi. Trạng thái `sending` do tiến trình dừng được xử lý lại. Nếu nhà cung cấp đã nhận thư nhưng tiến trình dừng trước khi ghi `sent`, có thể gửi trùng ở lượt thử lại; không cam kết gửi đúng một lần.
+
+Đã thử SQL Server riêng và giả lập HTTP Brevo. Một thư thử thật qua dịch vụ chung được Brevo tiếp nhận ngày 10/12/2026; chưa xác nhận thư vào hộp thư và chưa nghiệm thu luồng reset thật trên Azure/Render. Cách chạy tại [hướng dẫn backend](../../backend/README.md).
+
+Ở task 08:30, `PATCH /api/auth/me` nhận ít nhất một trường trong `display_name` (1–100 ký tự), `phone` (10 chữ số bắt đầu bằng 0), `birth_date` (ngày hợp lệ dạng YYYY-MM-DD, không ở tương lai) và `gender` (`male`, `female`, `other`). Gửi `null` để xóa điện thoại, ngày sinh hoặc giới tính. Trường không gửi giữ giá trị hiện tại. Backend lấy chủ hồ sơ từ phiên. Phản hồi 200 dùng cùng cấu trúc với GET. Đầu vào sai hoặc có trường ngoài danh sách trả 400, thiếu phiên trả 401 và sai nguồn trả 403.
+
+POST /api/auth/password-change yêu cầu phiên và Origin/Referer tin cậy. Nhận current_password, password và confirm_password. Mật khẩu mới theo quy tắc 8–16 ký tự đã chốt. Thành công trả 200 với data={passwordChanged:true}, xóa cookie và thu hồi mọi phiên chính chủ trong cùng giao dịch cập nhật hash. Sai mật khẩu hiện tại trả 400 CURRENT_PASSWORD_INVALID, xác nhận sai trả 400 VALIDATION_ERROR, thiếu phiên trả 401, sai nguồn trả 403, thay đổi đồng thời hoặc phiên đã thay đổi trả 409 PASSWORD_CHANGE_CONFLICT. Giao diện về login.html?password_changed=1 và yêu cầu đăng nhập lại.
+
+Sổ địa chỉ lấy chủ từ phiên. GET trả {addresses, provinces}. POST/PATCH yêu cầu recipient_name, phone, province_code, district, ward và street_address (số nhà/tên đường, tối đa 255 ký tự). detail đầu vào là thông tin bổ sung tùy chọn tối đa 253 ký tự. SQL và GET lưu/trả detail đã ghép số nhà/tên đường cùng phần bổ sung để checkout nhận đủ địa chỉ. PATCH {is_default:true} đổi mặc định. Xóa mặc định khi còn địa chỉ khác cần replacement_address_id của cùng chủ. Thiếu địa chỉ thay thế trả 409. Sai chủ hoặc không tồn tại trả 404. Mọi thao tác ghi kiểm tra Origin/Referer. Đơn đã đặt giữ bản chụp địa chỉ.
 
 ### Các module dùng chung xác thực mốc 18:00
 
