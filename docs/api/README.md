@@ -279,6 +279,22 @@ Kiểm thử: `npm test` (`backend/tests/cart.test.js`, `checkout.test.js`, dữ
 
 Trạng thái GĐ2, 08/12: đã code và chạy test đơn vị bằng model giả lập (`backend/tests/shipping-quote.test.js`, `payments-cod.test.js`, `payments-vnpay.test.js`, `shipping-tracking.test.js`). **Chưa** chạy trên SQL Server, **chưa** giao dịch trên VNPay Sandbox thật, **chưa** kiểm chứng callback công khai. Bảng/cột theo hợp đồng dữ liệu nhóm GĐ2; script SQL chờ Huy chốt.
 
+Trạng thái GĐ2 phần Shipping (cập nhật 10/12): đã code và chạy unit test bằng mock (`backend/tests/shipping-quote.test.js`, `shipping-tracking.test.js`). **Chưa** kiểm thử trên SQL Server local, Azure SQL hoặc backend trên Render. Cấu trúc và dữ liệu nền tương ứng `001`–`004` đã nằm trong baseline chung (`create-tables.sql`, `seed.sql`), không chạy lại. Phần thanh toán, COD, VNPay trong mục này giữ nguyên nội dung 08/12 và không thuộc phạm vi bàn giao Shipping.
+
+### Chính sách phí giao hàng (quy ước dữ liệu chung GĐ2)
+
+Nhóm tự tính phí theo bảng phí, không tích hợp API hãng vận chuyển. Mức phí và quy tắc không miễn phí trong đặc tả GĐ1 **đã được thay** bằng bảng dưới; khi đọc tài liệu GĐ1 không dùng các mức cũ.
+
+| Vùng | `zone_code` | Phí mỗi đơn |
+| --- | --- | ---: |
+| TP. Hồ Chí Minh | Z1 | 20.000đ |
+| Miền Nam còn lại | Z2 | 30.000đ |
+| Miền Trung, Tây Nguyên và miền Bắc (gồm Lâm Đồng) | Z3 | 40.000đ |
+
+Miễn phí giao hàng khi `amountAfterDiscount = subtotal − discount_total ≥ free_threshold` (hiện 300.000đ ở mọi vùng; ngưỡng riêng theo vùng đang là đề xuất chờ leader duyệt, xem [module shipping](../architecture/modules/shipping.md#đề-xuất-cải-tiến-chính-sách-phí-chờ-leader-duyệt-chưa-áp-dụng)); ngược lại phí = mức của vùng. Ví dụ: sau voucher 150.000đ, 250.000đ hoặc 299.999đ thì Z1/Z2/Z3 lần lượt 20.000/30.000/40.000đ; 300.000đ trở lên thì 0đ ở mọi vùng. Phí tính một lần cho cả đơn, không phụ phí số lượng, vùng xa, trọng lượng hay theo sản phẩm. Mức phí và ngưỡng đọc từ `shipping_rates`, không viết cứng trong code.
+
+Biểu phí có hai trạng thái dùng được: `draft` chỉ để **báo phí tham khảo** (API trả `rate_is_official = false` và cảnh báo); **chốt phí cho đơn chỉ dùng `approved`**. Chưa có bản `approved` thì tạo đơn báo `SHIPPING_RATE_NOT_APPROVED`; code không tự đổi `draft` thành `approved` và không điền người/thời điểm phê duyệt.
+
 Quy ước chung: `grand_total` là nguồn duy nhất của số tiền phải thu; không nhận tổng tiền từ client. `payment_status` của đơn chỉ dùng `unpaid`, `paid`, `needs_review`, `refund_requested`, `refunded`. Không đổi `order_status` (Quyên). Trạng thái giao hàng không tự đổi thanh toán/COD.
 
 ### Hàm dùng trong transaction tạo đơn (bàn giao Quyên)
@@ -287,11 +303,11 @@ Các hàm nhận transaction đang mở, chỉ đọc/ghi qua transaction đó, 
 
 | Hàm | Tệp | Bước | Đầu vào | Đầu ra |
 | --- | --- | --- | --- | --- |
-| `quoteShippingForOrder(transaction, { provinceCode, amountAfterDiscount })` | `services/shipping/quote.service.js` | 5 | `amountAfterDiscount = subtotal − discount_total` do backend tính, số nguyên VND ≥ 0 | `{ shippingZone, rateVersion, rateApprovalStatus, baseFee, freeThreshold, freeShippingApplied, shippingFee }` |
+| `quoteShippingForOrder(transaction, { provinceCode, amountAfterDiscount })` | `services/shipping/quote.service.js` | 5 | `amountAfterDiscount = subtotal − discount_total` do backend tính, số nguyên VND ≥ 0 | `{ shippingZone, rateVersion, rateApprovalStatus ('approved'), baseFee, freeThreshold, amountAfterDiscount, amountToFreeShipping, freeShippingApplied, shippingFee, freeShippingMessage }` |
 | `createShipment(transaction, { orderId, actorUserId? })` | `services/shipping/tracking.service.js` | 10 | `orderId` của đơn vừa ghi | Lô `not_ready`, `carrier`/`tracking_code` = `null`; gọi lặp trả lô cũ (`created: false`) |
 | `createCodCollection(transaction, { orderId })` | `services/payments/cod.service.js` | 10, chỉ COD | `orderId`; đơn phải `payment_method = COD` | `{ cod_id, collection_status: 'not_collected', amount_due (= grand_total), payment_status: 'unpaid', created }` |
 
-Tên `quoteShipping` trong bảng đề xuất của Quyên đã là thao tác HTTP `POST /api/shipping/quote`, nên hàm trong transaction đặt tên `quoteShippingForOrder`. Lỗi có thể nhận: `SHIPPING_ADDRESS_INVALID`, `SHIPPING_PROVINCE_UNKNOWN` (400), `SHIPPING_AMOUNT_INVALID` (400), `SHIPPING_RATE_UNAVAILABLE`/`SHIPPING_RATE_INVALID` (503), `ORDER_NOT_FOUND` (404), `PAYMENT_METHOD_MISMATCH` (400), `TRANSACTION_REQUIRED` (500).
+Tên `quoteShipping` trong bảng đề xuất của Quyên đã là thao tác HTTP `POST /api/shipping/quote`, nên hàm trong transaction đặt tên `quoteShippingForOrder`. Lỗi có thể nhận: `SHIPPING_ADDRESS_INVALID`, `SHIPPING_PROVINCE_UNKNOWN` (400), `SHIPPING_AMOUNT_INVALID` (400), `SHIPPING_RATE_NOT_APPROVED` (409, chỉ có biểu phí nháp), `SHIPPING_RATE_UNAVAILABLE`/`SHIPPING_RATE_INVALID` (503), `ORDER_NOT_FOUND` (404), `PAYMENT_METHOD_MISMATCH` (400), `TRANSACTION_REQUIRED` (500, thiếu transaction đang mở; kiểm tra trước khi truy vấn).
 
 ```js
 const { quoteShippingForOrder, createShipment } = require("../shipping.service");
@@ -302,16 +318,27 @@ await createShipment(transaction, { orderId, actorUserId: userId });
 if (paymentMethod === "COD") await createCodCollection(transaction, { orderId });
 ```
 
-Quy tắc phí: phí theo vùng của `provinces.zone_code` và bản `shipping_rates` đang hiệu lực (ưu tiên `approved`, không dùng `retired`); tính một lần mỗi đơn; không cộng `surcharge`; `amountAfterDiscount ≥ free_threshold` thì `shippingFee = 0`; `free_threshold` NULL thì không miễn phí. Mã tỉnh không có trong danh mục thì báo lỗi, không tự đoán vùng.
+Quy tắc phí khi tạo đơn: phí theo vùng của `provinces.zone_code` và bản `shipping_rates` **`approved`** đang hiệu lực; tính một lần mỗi đơn; không cộng `surcharge`; `amountAfterDiscount ≥ free_threshold` thì `shippingFee = 0`; `free_threshold` NULL thì không miễn phí. `amountToFreeShipping` là số tiền còn thiếu để được miễn phí (0 khi đã đạt, `null` khi biểu phí không có ngưỡng), dùng để nhắc khách nếu Quyên muốn hiển thị; `freeShippingMessage` là câu nhắc dựng sẵn ("Mua thêm 80.000đ để được miễn phí giao hàng.", "Đơn hàng đã đủ điều kiện miễn phí giao hàng." hoặc câu báo biểu phí không có ngưỡng). Ngưỡng lấy theo dòng biểu phí của vùng, nên mỗi vùng có thể có ngưỡng khác nhau khi leader duyệt phiên bản biểu phí mới. Mã tỉnh không có trong danh mục thì báo lỗi, không tự đoán vùng. Khách đổi địa chỉ, giỏ hoặc voucher thì gọi lại hàm với dữ liệu mới; đơn đã đặt giữ snapshot `shipping_zone`, `rate_version`, `shipping_fee`.
+
+**Thay đổi so với bản 08/12 (Quyên cần biết):** trước đây hàm dùng bản `draft` khi chưa có `approved`; nay tạo đơn báo `SHIPPING_RATE_NOT_APPROVED` (409) cho đến khi Huy phê duyệt biểu phí. Các trường `amountAfterDiscount`, `amountToFreeShipping`, `freeShippingMessage` là trường thêm, không đổi tên trường cũ.
 
 ### POST `/api/shipping/quote`
 
-Quyền: đã đăng nhập. Đầu vào: `{ "province_code": "79" }` (bắt buộc, chữ/số ≤ 10 ký tự); `province`, `ward`, `district`, `address_detail` nếu gửi phải là chuỗi. Không nhận số tiền sau voucher từ trình duyệt, nên API này **không** xét miễn phí; phí cuối chốt ở `quoteShippingForOrder` khi tạo đơn.
+Quyền: đã đăng nhập. Đầu vào: `{ "province_code": "79" }` (bắt buộc, chữ/số ≤ 10 ký tự); `province`, `ward`, `district`, `address_detail` nếu gửi phải là chuỗi. Các trường `subtotal`, `discount_total`, `shipping_fee`, `grand_total` nếu gửi đều bị bỏ qua. Không nhận số tiền sau voucher từ trình duyệt, nên API này **không** kết luận đơn được miễn phí; phí cuối chốt ở `quoteShippingForOrder` khi tạo đơn.
+
+Kết quả gồm: phí cơ bản của vùng (`fee`), phiên bản và trạng thái biểu phí (`rate_version`, `rate_approval_status`, `rate_is_official`, `rate_notice` khi là bản nháp), điều kiện miễn phí (`free_shipping.threshold`, `basis = amount_after_discount`, `message` để hiển thị) và bảng phí các vùng đang hiệu lực (`zone_fees`, mỗi vùng có `fee` và `free_threshold`) để checkout hiển thị chính sách. Các trường `rate_is_official`, `rate_notice`, `free_shipping.basis`, `free_shipping.message`, `zone_fees` là trường thêm so với bản 08/12, không đổi trường cũ.
 
 ```json
 { "success": true, "data": { "province_code": "79", "province_name": "TP. Hồ Chí Minh", "zone_code": "Z1", "zone_name": "TP. Hồ Chí Minh",
-  "rate_version": "v2", "rate_approval_status": "draft", "fee": 20000,
-  "free_shipping": { "evaluated": false, "threshold": 300000, "reason": "Miễn phí giao hàng chỉ được xét khi tạo đơn, dựa trên số tiền sau voucher do hệ thống tính." } } }
+  "rate_version": "demo-v1", "rate_approval_status": "draft", "rate_is_official": false,
+  "rate_notice": "Biểu phí tham khảo, chưa được phê duyệt; chưa dùng để đặt hàng chính thức.", "fee": 20000,
+  "free_shipping": { "evaluated": false, "threshold": 300000, "basis": "amount_after_discount",
+    "message": "Miễn phí giao hàng cho đơn từ 300.000đ (tính trên tiền hàng sau khi trừ voucher).",
+    "reason": "Miễn phí giao hàng chỉ được xét khi tạo đơn, dựa trên số tiền sau voucher do hệ thống tính." },
+  "zone_fees": [
+    { "zone_code": "Z1", "zone_name": "TP. Hồ Chí Minh", "fee": 20000, "free_threshold": 300000, "rate_version": "demo-v1", "rate_approval_status": "draft" },
+    { "zone_code": "Z2", "zone_name": "Miền Nam còn lại", "fee": 30000, "free_threshold": 300000, "rate_version": "demo-v1", "rate_approval_status": "draft" },
+    { "zone_code": "Z3", "zone_name": "Miền Trung, Tây Nguyên, miền Bắc", "fee": 40000, "free_threshold": 300000, "rate_version": "demo-v1", "rate_approval_status": "draft" } ] } }
 ```
 
 ```json
