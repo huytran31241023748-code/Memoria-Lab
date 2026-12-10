@@ -46,8 +46,13 @@
       $$("#detail-choices select").forEach((select) => {
         options[select.dataset.optionLabel || select.id] = select.value;
       });
+      let labels;
+      try {
+        const adapter = window.MemoriaCartOptions;
+        labels = adapter.optionLabels(product, adapter.optionCodes(product, options));
+      } catch (error) { purchaseNote.textContent = error.message; return; }
       const customization = {
-        options,
+        options: labels,
         personalNote: $("#personal-note").value,
       };
       window.addToCartWithFeedback(product, quantity, addButton, customization);
