@@ -1,5 +1,6 @@
 const {
   DeleteObjectCommand,
+  CopyObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
@@ -107,6 +108,46 @@ async function readObject({ storageKey, maxBytes }) {
   return Buffer.concat(chunks, length);
 }
 
+async function readObjectStream({ storageKey, maxBytes }) {
+  const config = getStorageConfig();
+  const storage = getClient(config);
+  let head;
+  try {
+    head = await storage.send(new HeadObjectCommand({
+      Bucket: config.bucket,
+      Key: storageKey,
+    }));
+  } catch (error) {
+    if (error.name === "NotFound" || error.name === "NoSuchKey" ||
+        error.$metadata?.httpStatusCode === 404) {
+      throw new AppError(404, "FILE_NOT_FOUND", "Không tìm thấy file.");
+    }
+    throw error;
+  }
+  if (!Number.isSafeInteger(head.ContentLength) || head.ContentLength < 1 || head.ContentLength > maxBytes) {
+    throw new AppError(413, "FILE_SIZE_INVALID", "Kích thước file không hợp lệ hoặc vượt giới hạn.");
+  }
+  const response = await storage.send(new GetObjectCommand({
+    Bucket: config.bucket,
+    Key: storageKey,
+  }));
+  if (!response.Body) {
+    throw new AppError(422, "FILE_CONTENT_INVALID", "Không đọc được nội dung file.");
+  }
+  return { body: response.Body, contentLength: head.ContentLength };
+}
+
+async function promoteObject({ sourceKey, destinationKey }) {
+  const config = getStorageConfig();
+  const storage = getClient(config);
+  const encodedSource = sourceKey.split("/").map(encodeURIComponent).join("/");
+  await storage.send(new CopyObjectCommand({
+    Bucket: config.bucket,
+    Key: destinationKey,
+    CopySource: `${config.bucket}/${encodedSource}`,
+  }));
+}
+
 async function createReadUrl({ storageKey }) {
   const config = getStorageConfig();
   const expiresIn = Math.min(config.uploadUrlTtlSeconds, 300);
@@ -126,4 +167,11 @@ async function deleteObject({ storageKey }) {
   }));
 }
 
-module.exports = { createUploadUrl, readObject, createReadUrl, deleteObject };
+module.exports = {
+  createUploadUrl,
+  readObject,
+  readObjectStream,
+  promoteObject,
+  createReadUrl,
+  deleteObject,
+};
