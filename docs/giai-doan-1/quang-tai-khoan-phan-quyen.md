@@ -136,6 +136,22 @@ Bảng dưới đây là đầu vào thiết kế Figma tài khoản và điểm
 | Đổi/khôi phục mật khẩu | Yêu cầu email, mở link khôi phục, đặt mật khẩu mới theo FR-AUTH-04 | Link sai/hết hạn/đã dùng; thông báo yêu cầu email không tiết lộ tài khoản tồn tại | Đăng nhập lại theo cơ chế phiên được chốt |
 | Phiên hết hạn | Hiển thị yêu cầu đăng nhập lại | Trạng thái lưu thiết kế/giỏ chưa hoàn tất | Quay lại hành động trước đó sau khi server kiểm tra lại quyền/dữ liệu |
 
+### Phản hồi biểu mẫu đăng nhập
+
+| Trường hợp | Backend xử lý | Giao diện phản hồi |
+| --- | --- | --- |
+| Bỏ trống email hoặc mật khẩu | Từ chối vì thiếu dữ liệu, không tạo phiên | Nhắc nhập trường còn thiếu |
+| Email sai định dạng | Từ chối dữ liệu đầu vào trước xác thực | Nhắc nhập email đúng định dạng |
+| Mật khẩu sai định dạng | Từ chối nếu dưới 8 hoặc trên 16 ký tự, thiếu chữ hoa, chữ thường, số hoặc ký tự đặc biệt; không trim/cắt mật khẩu | Báo tại ô mật khẩu: “Mật khẩu phải có 8–16 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.” |
+| Email chưa đăng ký | Xác thực thất bại, không tạo phiên | “Email hoặc mật khẩu không đúng.” |
+| Email đã đăng ký, mật khẩu đúng định dạng nhưng không khớp | So khớp bản băm thất bại, không tạo phiên | “Email hoặc mật khẩu không đúng.” |
+| Email và mật khẩu đều đúng | Tạo phiên từ dữ liệu SQL và trả thông tin hiển thị được phép | Chuyển sang trạng thái đã đăng nhập |
+| Sai thông tin xác thực nhiều lần | Bộ đếm SQL: 5 lần trong 15 phút thì chặn 15 phút; đây là chính sách đã xác nhận khi triển khai GĐ2 | Báo thử lại sau; không ghi đã nghiệm thu SQL nếu chỉ mới thử local |
+| Lỗi hệ thống hoặc không truy cập được SQL | Trả lỗi hệ thống, không xác nhận đăng nhập thành công | Báo không thể đăng nhập lúc này và cho thử lại |
+| Phiên hết hạn hoặc đã đăng xuất | Từ chối chức năng yêu cầu đăng nhập, không cấp lại quyền từ danh tính client tự khai | Trở về trạng thái khách và xóa thông tin cá nhân đang hiển thị |
+
+Trong bản 18h, đăng ký/đăng nhập dùng cùng quy tắc email và mật khẩu đã xác nhận; backend kiểm tra lại dữ liệu. Đúng định dạng không đồng nghĩa đã có tài khoản hoặc đã xác minh quyền sở hữu email. Hồ sơ/reset/email thuộc task sau, không triển khai từ bảng phản hồi này.
+
 Khi Guest đang thiết kế rồi bấm lưu giỏ, giao diện giữ bản nháp trong phiên hợp lệ theo Q07, ghi nhớ hành động định thực hiện và mở đăng nhập. Đăng nhập thành công thì kiểm tra lại tài nguyên, gắn đúng Customer và chỉ tạo dòng giỏ sau khi server xác nhận. Đăng nhập lỗi không tạo dòng giỏ. Nếu đổi tài khoản, hết hạn phiên hoặc dữ liệu tạm không còn hợp lệ, yêu cầu người dùng chọn/kiểm tra lại trước khi lưu; không tự chuyển ảnh của người khác. Yến và Vanh cần thống nhất cách lưu nháp, Quyên cần xác nhận điểm quay lại giỏ/checkout.
 
 **Cần nhận từ Yến/Vanh/Quyên:** Figma tài khoản, cách giữ bản nháp trong phiên Q07 và điểm quay lại giỏ/checkout để xác nhận màn hình thực tế.

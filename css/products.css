@@ -547,3 +547,57 @@
   .product-sort { width: 100%; }
   .product-sort select { flex: 1; min-width: 0; }
 }
+
+
+/* ========================================
+   BỘ LỌC THUỘC TÍNH SẢN PHẨM
+======================================== */
+
+.product-attribute-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.product-attribute-filters__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.product-attribute-filters__item label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.product-attribute-filters__item select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.product-attribute-filters__item select:hover {
+  border-color: var(--primary);
+}
+
+.product-attribute-filters__item select:focus-visible {
+  outline: 3px solid var(--lavender);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .product-attribute-filters {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

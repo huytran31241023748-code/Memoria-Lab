@@ -1,5 +1,10 @@
-# Phông hỗ trợ tiếng Việt và giấy phép
+# Font Studio
 
-Cường chuẩn bị tệp thực hạn 05/12 theo đặc tả Vanh 02/12; bản đối chiếu quy cách hạn 03/12.
-Chưa có bộ tài nguyên hoàn chỉnh. Ghi mã/đường dẫn/nguồn/quyền sử dụng trong manifest; không dùng ảnh gallery làm mẫu chỉnh sửa.
-Không lưu ảnh nguồn khách hàng ở đây vì assets là tài nguyên công khai.
+Bộ font gồm hai tệp TTF từ Google Fonts, kèm giấy phép SIL Open Font License 1.1.
+
+| Mã | Font | Tệp | Giấy phép |
+|---|---|---|---|
+| FNT-01 | Playfair Display | PlayfairDisplay-Variable.ttf | [OFL](PlayfairDisplay-OFL.txt) |
+| FNT-02 | Be Vietnam Pro | BeVietnamPro-Regular.ttf | [OFL](BeVietnamPro-OFL.txt) |
+
+Nguồn và đường dẫn tệp của từng font được ghi trong [manifest.json](../manifest.json).

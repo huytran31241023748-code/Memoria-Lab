@@ -40,7 +40,26 @@ Với QR, nháp chưa gắn đơn hết hạn sau 7 ngày từ lần cập nhậ
 
 Nguồn đối chiếu: [danh mục Kim Anh](../giai-doan-1/kim-anh-san-pham.md), [Studio của Vanh](../giai-doan-1/vanh-thiet-ke-studio.md), [giỏ và đơn của Quyên](../giai-doan-1/quyen-gio-hang-don-hang.md), [QR của Huy](../giai-doan-1/huy-qr-trien-khai.md), [thanh toán của Vũ Huy](../giai-doan-1/vu-huy-thanh-toan-van-chuyen.md).
 
-## 3. Dữ liệu thử dùng để đối chiếu
+## 3. File và upload
+
+| Bảng | Cột | Kiểu SQL | Khóa, quy tắc và quyền |
+| --- | --- | --- | --- |
+| `files` | `file_id` | `INT IDENTITY` | PK nội bộ. Mã `img_01` chỉ là khóa tạm trong trình duyệt, không phải ID database. |
+| `files` | `user_id` | `INT` | Bắt buộc, FK → `users.user_id`; lấy từ phiên xác thực server, không nhận chủ sở hữu do client khai báo. |
+| `files` | `purpose` | `VARCHAR(16)` | Một trong `source`, `preview`, `print`, `share_copy`, `music`. Endpoint upload công khai chỉ cho tạo `source`; file in, QR share-copy, nhạc và tài nguyên Studio đi qua module quản lý tương ứng. |
+| `files` | `storage_key` | `NVARCHAR(512)` | Khóa object nội bộ trong bucket Cloudflare R2 riêng; duy nhất, không lưu URL ký hoặc URL công khai. Không trả khóa này cho client. |
+| `files` | `mime_type`, `size_bytes` | `VARCHAR(100)`, `BIGINT` | MIME phải được phát hiện từ nội dung, không tin khai báo/đuôi file. `source`: JPEG/PNG/WebP ≤ 10.000.000 byte; `print`: PNG ≤ 20.971.520 byte. |
+| `files` | `width`, `height` | `INT NULL` | Kích thước pixel đọc từ nội dung sau upload; cả hai NULL khi `pending` hoặc `music`, nếu có thì đều dương. Q04 chưa chốt ngưỡng pixel nguồn. |
+| `files` | `status` | `VARCHAR(20)` | `pending` → `ready` sau xác minh; sai nội dung chuyển `failed`; `deleted` dành cho quy trình dọn sau này. Chỉ `ready` mới được cấp URL đọc. |
+| `files` | `created_at`, `deleted_at` | `DATETIME2` UTC | `created_at` do SQL Server ghi; `deleted_at` chỉ có khi trạng thái `deleted`. |
+
+**Quyền và luồng upload:** người dùng đã xác thực xin URL PUT có chữ ký ngắn hạn, tải trực tiếp lên bucket riêng, rồi gọi bước complete. Backend đọc object, so MIME/dung lượng khai báo với nội dung thực và lấy pixel trước khi chuyển `pending` → `ready`. `GET /api/uploads/:fileId` chỉ cấp URL đọc ngắn hạn cho `source`/`preview` của đúng chủ sở hữu. Sai chủ hoặc không tồn tại trả cùng `404`.
+
+QR không dùng endpoint riêng tư này: Huy kiểm tra trạng thái `active`, hạn và đơn trước khi cấp bản `share_copy` theo Q06–Q07; không cho link QR đọc `source`. File `print` chỉ Cường/Admin tải qua kiểm tra đúng đơn, đúng phiên bản đã duyệt. Xem [đặc tả quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md), [Q06–Q08](../giai-doan-1/huy-qr-trien-khai.md) và [quy trình upload](../api/README.md#upload-file-yến).
+
+Không seed dòng `files` giả và không tự đặt hạn xóa ảnh nguồn. Thời hạn dọn `share_copy` theo Q07 là trách nhiệm luồng QR; dọn file khác cần chính sách được duyệt. Migration: [006-uploads-files-schema.sql](../../backend/database/migrations/006-uploads-files-schema.sql), chạy sau baseline và verify-schema.sql; không phụ thuộc seed COD 005. Bản upload cũ VARCHAR(20)/DATETIME2(3) được giữ nguyên khi cập nhật; baseline dùng VARCHAR(16)/DATETIME2(7).
+
+## 4. Dữ liệu thử dùng để đối chiếu
 
 | Ca | Tham chiếu | Kết quả cần đối chiếu |
 | --- | --- | --- |

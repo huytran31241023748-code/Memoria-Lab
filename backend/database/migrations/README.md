@@ -3,6 +3,66 @@ Từ điều chỉnh 07/12, Huy quản lý cấu trúc CSDL, quan hệ và thứ
 Ghi điều kiện chạy, thay đổi bảng/cột, ảnh hưởng dữ liệu/API, cách xác minh và hướng khôi phục.
 Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không có migration nghiệp vụ trong PR dựng khung.
 
+## Baseline dùng chung ngày 09/12/2026 — Huy
+
+**Trạng thái:** đã xây bộ SQL thực thi và kiểm tra ngoại tuyến; chưa chạy DDL/seed trên SQL Server hoặc Azure trong lượt bàn giao này. Không coi file có nội dung hoặc kiểm thử JavaScript đạt là nghiệm thu CSDL thật.
+
+### Chạy trên database thử mới
+
+1. Chủ module dùng SQL Server của mình, mở SSMS bằng tài khoản có quyền tạo cấu trúc và chọn một database thử mới. Không chọn master. Database ứng dụng Azure giữ nguyên cho đến khi Huy thực hiện lượt áp dụng riêng.
+2. Mở và Execute [create-tables.sql](../create-tables.sql). File tạo đủ 46 bảng, liên kết và chỉ mục; không tạo database hoặc tài khoản đăng nhập, không xóa dữ liệu. Toàn lượt nằm trong transaction; lỗi thì rollback.
+3. Chạy [verify-schema.sql](../verify-schema.sql). Mong đợi 46 dòng bảng đã đối chiếu và không có THROW; kiểm tra 377 cột về kiểu/độ dài/precision/scale/NULL/IDENTITY, cùng FK/CHECK được bật và trusted. Kiểm tra này không thay thử nghiệp vụ hoặc quyền ứng dụng.
+4. Chạy [seed.sql](../seed.sql) để nạp danh mục/dữ liệu demo, rồi đọc kết quả: 8 sản phẩm, 2 voucher, 34 tỉnh (Z1=1/Z2=7/Z3=26), 3 biểu phí DRAFT. Chạy lại bỏ qua dữ liệu giống nhau; khác dữ liệu thì dừng/rollback, không UPDATE hoặc xóa dữ liệu cũ.
+5. Tự cấu hình backend/.env tới DB này và chạy npm.cmd run db:check rồi npm.cmd start tại gốc repo. Kiểm thử module và ghi môi trường, commit, ca thử thực tế. File .env chỉ cấu hình kết nối, không tạo hoặc chuyển bảng/dữ liệu.
+
+Baseline đánh dấu phiên bản bằng extended property MemoriaLabBaseline=2026-12-09-v1. Nếu DB đã có bảng nghiệp vụ nhưng chưa có dấu này, script dừng trước khi tạo bảng; không xóa bảng của người khác để chạy tiếp. Giữ DB đã có, dùng DB thử mới hoặc soạn migration đối chiếu riêng. Khi cần sửa baseline đã triển khai, dùng migration mới; không đổi file cũ rồi chạy đè.
+
+### Nguồn và thứ tự đã thống nhất
+
+| Phần | Nguồn kế thừa | Cách dùng với baseline |
+| --- | --- | --- |
+| Tài khoản, phiên, token, địa chỉ, outbox | Hợp đồng và SQL của Quang trong PR #23, mốc b32b08e | Giữ kiểu/độ dài/collation của các cột mà code auth sử dụng. Chưa merge auth nên baseline chưa làm đăng nhập hoạt động. Không chạy lại các bản auth draft để tự ALTER schema. |
+| Shipping, payments, COD | [001-shipping-payments-schema.sql](001-shipping-payments-schema.sql) của Vũ Huy | Baseline tạo bảng cha, sau đó thực thi nội dung 001 được nhúng nguyên văn. Không đổi file 001. Không cần chạy 001 thêm lần nữa. |
+| Sản phẩm/lựa chọn/ảnh | js/products.js trên main 41098c9 và QUY ƯỚC CHUNG | ID 1–8, giá cơ bản, 24 đường dẫn ảnh; SP1 không QR, chỉ SP7 có QR; SP8 hai thành phần. |
+| Voucher, template, tài nguyên | Đặc tả của Cường và QUY ƯỚC CHUNG | Tạo bảng có đủ quan hệ để Cường viết và tự kiểm thử chức năng; không viết thay service voucher/Admin. |
+| Vùng/tỉnh/phí mẫu | seed.sql | Seed đã có dữ liệu tương ứng phạm vi 002/003/004. Không chạy chồng các seed cũ: 003 còn mã NULL, 004 còn thời điểm NULL; file cũ giữ làm dấu vết bàn giao. 005 chỉ dùng sau khi có đơn và tài khoản thử hợp lệ. |
+
+Các bảng được tạo trước, khóa ngoại nối sau khi đủ bảng cha; vì vậy không còn vòng chờ orders → shipping → addresses. Khóa cặp design_id/version_id kiểm tra phiên bản thuộc thiết kế. Không CASCADE DELETE dữ liệu nghiệp vụ.
+
+**Nguồn mã tỉnh:** [Phụ lục I Quyết định 19/2025/QĐ-TTg](https://xaydungchinhsach.chinhphu.vn/bang-danh-muc-va-ma-so-cua-34-tinh-thanh-moi-cac-don-vi-hanh-chinh-cap-xa-moi-11925070418263625.htm). Mã giữ dạng chuỗi hai chữ số; tên hiển thị rút gọn theo bộ vận chuyển nhóm. Phân vùng là quy tắc giao hàng đã chốt của nhóm, không phải phân vùng hành chính: Lâm Đồng ở Z3.
+
+### Cường sử dụng ngay phần nào
+
+- Voucher: dùng vouchers, voucher_products, voucher_redemptions; bảng cha users/products/orders đã có. Seed không tạo đơn, mật khẩu hoặc lượt dùng giả. Có thể thử đọc/tính giảm từ danh mục trước; thử giữ/trừ/hoàn lượt với tài khoản/đơn thử hợp lệ khi đã chuẩn bị đủ.
+- Hai mã **đã chốt**, không còn chờ Huy chọn mức giảm: MEMORIA10 = 10%, trần 50.000đ, tiền hàng tối thiểu 200.000đ; MEMORIA20K = 20.000đ, tiền hàng tối thiểu 250.000đ. Mỗi mã 100 lượt tổng, 1 lượt/tài khoản; phạm vi all gồm SP8. Bộ seed demo có hiệu lực [01/12/2026, 01/01/2027) UTC; hết kỳ dùng bộ dữ liệu thử mới, không tự ghi lại mã cũ.
+- Templates/assets: dùng files, templates, template_products, assets, design_versions, design_version_assets. Không nạp template, đường dẫn preview hoặc file_id giả để báo có tài nguyên thật; chủ phần việc tự chuẩn bị file/mẫu hợp lệ.
+- Quang cung cấp cách seed hai khách/một Admin và code auth tại PR #23. Khi chưa merge, lấy cùng phiên bản code/script trong PR nếu cần dùng wrapper seed; không chỉ sao chép một file SQL thiếu bộ băm. Baseline không tạo mật khẩu mặc định và không cấp role Admin.
+- Cách voucher nhận transaction/commit/rollback vẫn do Quyên bàn giao. Schema tạo xong không làm checkout.service.js hết notImplemented; Cường không phải chờ checkout để viết và thử riêng hàm kiểm tra điều kiện/tính giảm, nhưng luồng tạo đơn thật còn cần code của Quyên.
+
+### Đối chiếu bảng dữ liệu nhóm cung cấp
+
+Baseline có đủ các trường trong bảng đối chiếu, gồm orders.updated_at. Backend phải gán updated_at=SYSUTCDATETIME() khi sửa đơn; DEFAULT chỉ ghi thời điểm tạo, không tự chạy lại khi UPDATE.
+
+Các trường bổ sung kế thừa migration vận chuyển là shipping_zones.description/created_at, shipping_rates.rate_id, delivery_attempts.delivery_attempt_id/created_at và cod_collections.created_at. Đây là khóa/lịch sử kỹ thuật phục vụ code hiện có; bổ sung vào bảng mô tả thay vì xóa khỏi schema.
+
+Bảng tổng quát cần ghi ngoại lệ DECIMAL(19,2) cho vouchers.value và orders.voucher_value_snapshot; các cột tiền VND khác vẫn DECIMAL(19,0). cod_collections.collection_status có thêm mismatch để ghi nhận thu sai tiền theo code vận chuyển hiện có. Biểu phí seed đúng số tiền đã thống nhất nhưng còn draft; chỉ dùng vào checkout sau lượt phê duyệt thật của Admin.
+
+Các mốc phiên 30 phút, QR 7/180 ngày, 128 bit ngẫu nhiên, chuẩn PNG 300 ppi/lề 3 mm, quyền xem file, trả lượt voucher và điều kiện sản xuất phải được kiểm thử tại service tương ứng. Việc có bảng/cột không xác nhận các chức năng này đã triển khai.
+
+### Những quy tắc phải giữ trong service
+
+SQL tạo cấu trúc và ràng buộc cơ bản, không thay toàn bộ nghiệp vụ. Chủ module kiểm tra quyền sở hữu, SP8 đủ hai thành phần, đúng template/sản phẩm, khóa bản thiết kế đã đặt, chuyển trạng thái hợp lệ, giới hạn lượt voucher và tính lại tiền trong transaction của Quyên. Không dùng trạng thái trong DB để bỏ kiểm tra quyền ở API.
+
+Tiền VND dùng DECIMAL(19,0). Riêng vouchers.value/voucher_value_snapshot dùng DECIMAL(19,2) vì cùng cột chứa phần trăm; CHECK bắt fixed là số nguyên. JSON dùng NVARCHAR(MAX) và ISJSON. Quantity là số nguyên dương, không áp trần 10 cũ. File source tối đa 10.000.000 byte (10 MB), print 20.971.520 byte (20 MiB); kiểm tra MIME/nội dung/ppi thực tế do module upload/export. Hạn/entropy public_code do backend thực thi, CHECK độ dài không chứng minh ngẫu nhiên.
+
+### Khi áp dụng Azure và bàn giao
+
+Huy kiểm tra DB đích rồi chạy cùng thứ tự create-tables → verify-schema → seed bằng tài khoản quản trị. Ghi commit, kết quả thật và phần còn thiếu ở hướng dẫn này và docs/trien-khai/phien-ban.md; không điền trước ngày áp dụng. Chủ module sau đó tự đổi cấu hình sang Azure và kiểm thử tích hợp riêng. Đổi .env local không thay biến môi trường Vercel, merge code không tự chạy SQL.
+
+Biểu phí seed là demo-v1, hiệu lực demo từ 01/12/2026, trạng thái draft, chưa có approved_by/approved_at. Không giả phê duyệt. Không seed thanh toán, COD đã thu, đơn hàng, thiết kế hoặc file cá nhân. Không chạy backup/restore hoặc cấp quyền trong baseline này.
+
+Bản đồ đầy đủ 46 bảng/cột nằm ở [schema-baseline.md](../../../docs/database/schema-baseline.md). Từ điển/ERD GĐ1 giữ nguyên lịch sử; khi lệch bản triển khai, đối chiếu SQL baseline và migration mới, không lấy ghi chú cũ để đổi tên cột.
+
 ## Ai thực hiện
 
 | Người | Dữ liệu và trách nhiệm |
@@ -20,8 +80,42 @@ Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không c
 
 1. Chủ module gửi Huy bảng/cột/khóa/quan hệ cần thêm hoặc sửa, mục đích và người sử dụng. Thống nhất với chủ module bị ảnh hưởng trước khi lập trình phần phụ thuộc; dùng cấu trúc đã chốt không cần duyệt lại từng truy vấn.
 2. Chủ module tự viết script và dữ liệu thử, ghi phụ thuộc/thứ tự, cách chạy, ảnh hưởng dữ liệu cũ, kiểm tra và khôi phục. Giữ baseline create-tables.sql/seed.sql; không để nhiều người tự ghi đè cùng một file.
-3. Bàn PR/commit có thể chạy được cho Huy và bên nhận. Huy kiểm tra quan hệ, thứ tự và phiên bản; lỗi truy vấn/nghiệp vụ do chủ module sửa. Không ghi thành công nếu script chưa chạy.
+3. Bàn giao Pull Request/commit kèm kết quả tự chạy cho Huy và người sử dụng tiếp. Huy kiểm tra quan hệ, thứ tự và phiên bản; lỗi truy vấn/nghiệp vụ do chủ module sửa. Không ghi thành công nếu script chưa chạy.
 4. Huy thiết lập môi trường SQL Server dùng chung và cấu hình kết nối thực tế, tổng hợp kết quả chạy trên DB mới/cập nhật phù hợp. Mỗi người phát triển trên DB riêng theo cùng script; không bắt cả nhóm dùng DB máy Huy hoặc Yến. Merge code không tự chạy SQL và không cấp quyền thay đổi DB Production.
 5. SQL dùng cho phần tích hợp ngày 05 phải có trước từ ngày 04; thay đổi bàn cuối 05 dùng từ 06. Module ngày 06 dùng cấu trúc ổn định ngày 05; thay đổi cuối 06 dùng từ 07. Bộ SQL ngày 08 phục vụ triển khai 09; patch SQL 11 phục vụ ứng viên 12 và nghiệm thu 13.
 
 Các ngày là kế hoạch gốc; phần còn thiếu ghi trạng thái/hạn bù thống nhất trước khi bên nhận tích hợp, không ghi hồi tố. Yến và chủ module cung cấp nội dung/bằng chứng để Huy tiếp tục Word 3.3.6; không yêu cầu viết lại phần đã hoàn thành. Quyên bàn cách nhận transaction/rollback ngày 04 cho Cường; voucher tham gia transaction đó, không tự commit đơn. Yến không phải viết lại transaction nghiệp vụ thay Quyên.
+## Trạng thái database chung — 09/12/2026
+
+**Người thực hiện:** Trần Lâm Huy.
+**Máy chủ:** memorialab-dev-huy-jp.database.windows.net
+**Database:** MemoriaLab_Dev.
+
+### Đã thực hiện
+
+- Thử bộ SQL trên database local MemoriaLab_SchemaTest trước khi áp dụng Azure.
+- Trên Azure: chạy create-tables.sql → cập nhật upload 006-uploads-files-schema.sql → seed.sql → verify-schema.sql.
+- Kết quả: đối chiếu 46 bảng thành công; migration upload và seed chạy lại không báo lỗi.
+- Dữ liệu nền: 8 sản phẩm, 2 voucher MEMORIA10/MEMORIA20K, 34 tỉnh/thành và 3 biểu phí trạng thái draft.
+- Bản tạo bảng/seed/kiểm tra lấy từ bộ chung trên main; migration upload dùng bản sửa trong PR25. Chưa ghi nhận mã commit chính xác của các tệp đã chạy.
+
+### Thành viên tiếp tục
+
+- Dùng cấu hình Azure đã được cấp trong backend/.env; chạy npm.cmd run db:check trước khi kiểm thử module.
+- Không chạy lại bộ tạo bảng hoặc các script vận chuyển 001–004: cấu trúc và dữ liệu tương ứng đã có trong bộ chung.
+- Quang chuẩn bị tài khoản thử theo hướng dẫn seed xác thực; công bố mã tài khoản thực tế trên Azure cho người sử dụng.
+- Chủ module kiểm thử đọc/ghi, quyền truy cập và tình huống lỗi; ghi kết quả tại docs/kiem-thu/ket-qua.csv.
+- Thay đổi cấu trúc tiếp theo phải có migration riêng để Huy kiểm tra và áp dụng.
+
+### Chưa nghiệm thu
+
+- Chưa nạp tài khoản thử; chưa chạy 005-cod-shipment-test-data.sql vì cần Admin và các đơn COD hợp lệ.
+- Biểu phí đang draft, chưa được coi là biểu phí đã duyệt.
+- Kết quả SQL không xác nhận auth, checkout, thanh toán, upload/R2, email, QR hoặc kết nối Vercel–Azure đã hoạt động.
+
+
+## Bộ SQL xác thực GĐ2 — mốc 18:00
+
+Thứ tự phát triển riêng: [tài khoản/thử sai](auth-accounts-and-attempts.draft.sql) → [phiên](auth-sessions.draft.sql) → [seed tài khoản](auth-seed-accounts.sql) qua [wrapper](../../scripts/seed-auth.js) → [xác minh 19 cột và ràng buộc](auth-verify.sql). Phiên phụ thuộc users; seed cần cấu hình/mật khẩu riêng và không chạy lặp để ghi đè. Nếu bảng đã có từ baseline, đối chiếu cấu trúc trước, không tạo lại DB chung. Huy thống nhất số/thứ tự migration.
+
+Cách chạy, dữ liệu hai Customer/một Admin, môi trường và xử lý lỗi tại [bàn giao auth](auth-handoff.md); [nội dung PR](auth-pr-description.md). Kết quả tại [sổ kiểm thử](../../../docs/kiem-thu/ket-qua.csv). Trạng thái áp dụng Azure giữ theo phần Huy công bố ở trên. Script địa chỉ/reset/email thuộc task sau.

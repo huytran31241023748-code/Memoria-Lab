@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 
 <html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1.0" name="viewport"/><meta content="Chi tiết sản phẩm và quà tặng cá nhân hóa tại Memoria Lab." name="description"/><title>Chi tiết sản phẩm | Memoria Lab</title>
-  <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
-  <link rel="icon" href="images/memoria-favicon.svg" type="image/svg+xml" sizes="any"><link href="css/style.css?v=ux-20261112" rel="stylesheet"/>
+  <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=2" type="image/svg+xml" sizes="any"><link href="css/style.css?v=ux-20261112" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/account-entry.css">
+  <script type="module" src="js/account/header.js"></script>
 <link href="css/product-detail.css?v=gallery-layout-v3" rel="stylesheet"/>  <script src="js/products.js?v=photo-upload-config-v2" defer></script>
   <script src="js/cart/identity.js?v=modules-20261202" defer></script>
   <script src="js/cart/persistence.js?v=modules-20261202" defer></script>
@@ -27,12 +29,22 @@
   <script src="js/product-detail/related-products.js?v=modules-20261202" defer></script>
   <script src="js/product-detail/purchase-controls.js?v=modules-20261202" defer></script>
   <script src="js/product-detail.js?v=modules-20261202" defer></script>
+  <link rel="stylesheet" href="css/brand-footer.css?v=1">
 </head><body><header class="site-header">
 <div class="container site-header__inner">
-<a aria-label="Memoria Lab - Trang chủ" class="brand" href="index.html"><span class="brand__name">Memoria Lab</span></a>
+<a aria-label="Memoria Lab - Trang chủ" class="brand" href="index.html"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt="" aria-hidden="true"><span class="brand__name">Memoria Lab</span></a>
 <nav aria-label="Điều hướng chính" class="site-nav">
 <a class="nav-link" href="index.html">Trang chủ</a><a class="nav-link nav-link--active" href="products.html">Sản phẩm</a><a class="nav-link" href="about.html">Về chúng tôi</a><a class="nav-link" href="contact.html">Liên hệ</a></nav>
-<div aria-label="Tiện ích" class="header-actions"><a aria-label="Tìm kiếm sản phẩm" class="icon-button" href="products.html#product-search">⌕</a><button aria-label="Giỏ hàng" class="icon-button" type="button">🛒</button></div></div></header><main class="detail-page"><div class="container product-detail-notice" hidden="" id="product-detail-notice" role="status"></div><div class="container">
+<div aria-label="Tiện ích" class="header-actions">
+        <div class="account-guest" data-account-guest>
+          <a href="login.html">Đăng nhập</a><span aria-hidden="true">|</span><a href="register.html">Đăng ký</a>
+        </div>
+        <a class="icon-button account-entry" href="account.html" aria-label="Tài khoản" data-account-entry hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg>
+        </a>
+        <a aria-label="Tìm kiếm sản phẩm" class="icon-button" href="products.html#product-search">⌕</a>
+        <button aria-label="Giỏ hàng" class="icon-button" type="button">🛒</button>
+      </div></div></header><main class="detail-page"><div class="container product-detail-notice" hidden="" id="product-detail-notice" role="status"></div><div class="container">
 <nav aria-label="Đường dẫn" class="breadcrumb"><a href="index.html">Trang chủ</a><span aria-hidden="true">/</span><a href="products.html">Sản phẩm</a><span aria-hidden="true">/</span><span aria-current="page">Photostrip 1×3 – Hàn Quốc</span></nav>
 <section aria-labelledby="product-title" class="product-detail" hidden=""><div class="product-gallery" role="group" aria-label="Ảnh sản phẩm">
   <input class="gallery-input" type="radio" name="gallery" id="view-1" checked hidden>
@@ -74,7 +86,7 @@
 <a class="back-link" href="products.html">← Quay lại danh sách sản phẩm</a></div></section>
 <section aria-label="Thông tin chi tiết" class="product-tabs" hidden=""><input aria-label="Mô tả" checked="" class="tab-input" id="tab-description" name="product-tab" type="radio"/><input aria-label="Thông tin sản phẩm" class="tab-input" id="tab-specs" name="product-tab" type="radio"/><input aria-label="Đánh giá" class="tab-input" id="tab-reviews" name="product-tab" type="radio"/><div class="tab-bar"><label for="tab-description">Mô tả</label><label for="tab-specs">Thông tin sản phẩm</label><label for="tab-reviews">Đánh giá</label></div><div class="tab-panel" id="description-panel"></div><div class="tab-panel" id="specs-panel"><h2>Thông tin sản phẩm</h2><dl class="spec-list"></dl></div><div class="tab-panel" id="reviews-panel"><h2>Đánh giá sản phẩm</h2><p>Chưa có đánh giá.</p></div></section>
 <section aria-labelledby="related-title" class="related-products" hidden=""><p class="eyebrow">CÙNG LƯU GIỮ KỶ NIỆM</p><h2 id="related-title">Có thể bạn cũng thích</h2><div class="related-grid"></div></section></div></main><footer class="site-footer"><div class="container"><div class="site-footer__inner">
-<div class="site-footer__brand"><a aria-label="Memoria Lab - Quay về trang chủ" class="brand brand--footer" href="index.html">Memoria Lab</a><p class="site-footer__tagline">Capture Moments · Design Memories · Print Your Story</p><p class="site-footer__desc">Nền tảng thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm QR và dịch vụ đặt in.</p></div>
+<div class="site-footer__brand"><a aria-label="Memoria Lab - Quay về trang chủ" class="brand brand--footer" href="index.html"><img class="brand__mark" src="images/memoria-brand-mark-light.svg" width="40" height="40" alt="" aria-hidden="true">Memoria Lab</a><p class="site-footer__tagline">Capture Moments · Design Memories · Print Your Story</p><p class="site-footer__desc">Nền tảng thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm QR và dịch vụ đặt in.</p></div>
 <div class="site-footer__nav"><h3 class="site-footer__title">Liên kết nhanh</h3><nav aria-label="Liên kết chân trang" class="footer-links"><a class="footer-link" href="index.html">Trang chủ</a><a class="footer-link" href="products.html">Sản phẩm</a><a class="footer-link" href="about.html">Về chúng tôi</a><a class="footer-link" href="contact.html">Liên hệ</a></nav></div>
 <div class="site-footer__contact">
   <h3 class="site-footer__title">Kết nối</h3>

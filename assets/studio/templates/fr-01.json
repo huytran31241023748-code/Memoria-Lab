@@ -1,0 +1,43 @@
+{
+  "source_images": [
+    {
+      "slot_index": 1,
+      "file_id": null,
+      "filter": "Gốc"
+    }
+  ],
+  "image_transforms": [
+    {
+      "slot_index": 1,
+      "x": 36,
+      "y": 36,
+      "width": 1109,
+      "height": 1700,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "rotation": 0,
+      "z_index": 1
+    }
+  ],
+  "text_layers": [],
+  "sticker_layers": [],
+  "background": {
+    "type": "color",
+    "value": "#F7EEE8"
+  },
+  "locked_zones": [
+    {
+      "id": "safe-margin",
+      "x": 36,
+      "y": 36,
+      "width": 1109,
+      "height": 1700,
+      "locked": true
+    }
+  ],
+  "qr_zone": null
+}

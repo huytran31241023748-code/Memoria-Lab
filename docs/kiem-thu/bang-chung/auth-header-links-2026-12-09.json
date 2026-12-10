@@ -1,0 +1,457 @@
+{
+  "date": "2026-12-09",
+  "version": "working tree feature/auth-session; base 04151a4; chưa commit",
+  "environment": "Edge headless / localhost:3000 / SQL Server riêng MemoriaLab_AuthTest",
+  "results": [
+    {
+      "page": "index.html",
+      "state": "guest",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "products.html",
+      "state": "guest",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "cart.html",
+      "state": "guest",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "about.html",
+      "state": "guest",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "contact.html",
+      "state": "guest",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "product-detail.html?id=1",
+      "state": "guest",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "login.html",
+      "state": "guest",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "register.html",
+      "state": "guest",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "password-reset.html",
+      "state": "guest",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "index.html",
+      "state": "guest",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "products.html",
+      "state": "guest",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "cart.html",
+      "state": "guest",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "about.html",
+      "state": "guest",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "contact.html",
+      "state": "guest",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "product-detail.html?id=1",
+      "state": "guest",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "login.html",
+      "state": "guest",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "register.html",
+      "state": "guest",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "password-reset.html",
+      "state": "guest",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "index.html",
+      "state": "guest",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "products.html",
+      "state": "guest",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "cart.html",
+      "state": "guest",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "about.html",
+      "state": "guest",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "contact.html",
+      "state": "guest",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "product-detail.html?id=1",
+      "state": "guest",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "login.html",
+      "state": "guest",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "register.html",
+      "state": "guest",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "password-reset.html",
+      "state": "guest",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "index.html",
+      "state": "guest",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "products.html",
+      "state": "guest",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "cart.html",
+      "state": "guest",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "about.html",
+      "state": "guest",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "contact.html",
+      "state": "guest",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "product-detail.html?id=1",
+      "state": "guest",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "login.html",
+      "state": "guest",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "register.html",
+      "state": "guest",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "password-reset.html",
+      "state": "guest",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "index.html",
+      "state": "user",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "products.html",
+      "state": "user",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "cart.html",
+      "state": "user",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "about.html",
+      "state": "user",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "contact.html",
+      "state": "user",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "product-detail.html?id=1",
+      "state": "user",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "login.html",
+      "state": "user",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "register.html",
+      "state": "user",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "password-reset.html",
+      "state": "user",
+      "width": 1366,
+      "passed": true
+    },
+    {
+      "page": "index.html",
+      "state": "user",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "products.html",
+      "state": "user",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "cart.html",
+      "state": "user",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "about.html",
+      "state": "user",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "contact.html",
+      "state": "user",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "product-detail.html?id=1",
+      "state": "user",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "login.html",
+      "state": "user",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "register.html",
+      "state": "user",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "password-reset.html",
+      "state": "user",
+      "width": 768,
+      "passed": true
+    },
+    {
+      "page": "index.html",
+      "state": "user",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "products.html",
+      "state": "user",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "cart.html",
+      "state": "user",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "about.html",
+      "state": "user",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "contact.html",
+      "state": "user",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "product-detail.html?id=1",
+      "state": "user",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "login.html",
+      "state": "user",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "register.html",
+      "state": "user",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "password-reset.html",
+      "state": "user",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "page": "index.html",
+      "state": "user",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "products.html",
+      "state": "user",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "cart.html",
+      "state": "user",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "about.html",
+      "state": "user",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "contact.html",
+      "state": "user",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "product-detail.html?id=1",
+      "state": "user",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "login.html",
+      "state": "user",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "register.html",
+      "state": "user",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "page": "password-reset.html",
+      "state": "user",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "step": "native account icon leads to account shell",
+      "passed": true
+    },
+    {
+      "step": "logout on shell revokes session and returns login",
+      "passed": true
+    },
+    {
+      "step": "guest account route preserves next to login",
+      "passed": true
+    }
+  ],
+  "javascriptErrors": 0,
+  "secretsStored": false,
+  "limits": [
+    "Account chỉ là khung; chưa triển khai hồ sơ/địa chỉ/đổi mật khẩu",
+    "Chưa nghiệm thu Azure/Vercel hoặc mobile thật"
+  ]
+}
