@@ -122,7 +122,22 @@ async function attachExportFiles({
   return result.recordset[0] || null;
 }
 
+async function findPaidOrderReference({ designId, versionId, userId }) {
+  const result = await queryVersion(request => {
+    request.input('design_id', database.sql.Int, designId);
+    request.input('version_id', database.sql.Int, versionId);
+    request.input('user_id', database.sql.Int, userId);
+  }, `SELECT TOP (1) oi.order_item_id FROM dbo.order_items oi
+      JOIN dbo.orders o ON o.order_id=oi.order_id
+      WHERE o.user_id=@user_id AND o.payment_status='paid' AND (
+        (oi.design_id=@design_id AND oi.version_id=@version_id)
+        OR EXISTS (SELECT 1 FROM dbo.order_item_components c WHERE c.order_item_id=oi.order_item_id
+          AND c.design_id=@design_id AND c.version_id=@version_id));`);
+  return result.recordset.length > 0;
+}
+
 module.exports = {
+  findPaidOrderReference,
   insertVersion,
   findLatestVersion,
   findVersionByPair,
