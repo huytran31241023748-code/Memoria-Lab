@@ -6,9 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Khám phá Memoria Lab - nền tảng sáng tạo quà tặng kỷ niệm cá nhân hóa, kết nối Photobooth, thiết kế và in ấn.">
     <title>Về chúng tôi | Memoria Lab</title>
-  <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
-  <link rel="icon" href="images/memoria-favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=2" type="image/svg+xml" sizes="any">
     <link rel="stylesheet" href="css/style.css?v=ket-noi">
+  <link rel="stylesheet" href="css/account-entry.css">
+  <script type="module" src="js/account/header.js"></script>
     <link rel="stylesheet" href="css/about.css">
     <script src="js/products.js?v=gallery-2" defer></script>
     <script src="js/cart/identity.js?v=modules-20261202" defer></script>
@@ -24,6 +26,7 @@
   <script src="js/cart/events.js?v=modules-20261202" defer></script>
   <script src="js/cart/feedback.js?v=modules-20261202" defer></script>
   <script src="js/cart-ui.js?v=modules-20261202" defer></script>
+  <link rel="stylesheet" href="css/brand-footer.css?v=1">
 </head>
 
 <body>
@@ -31,7 +34,7 @@
   <!-- HEADER DÙNG CHUNG CHO 4 TRANG -->
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt="" aria-hidden="true">
         <span class="brand__name">Memoria Lab</span>
       </a>
 
@@ -43,6 +46,12 @@
       </nav>
 
       <div class="header-actions" aria-label="Tiện ích">
+        <div class="account-guest" data-account-guest>
+          <a href="login.html">Đăng nhập</a><span aria-hidden="true">|</span><a href="register.html">Đăng ký</a>
+        </div>
+        <a class="icon-button account-entry" href="account.html" aria-label="Tài khoản" data-account-entry hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg>
+        </a>
         <a class="icon-button"
    href="products.html#product-search"
    aria-label="Tìm kiếm sản phẩm">⌕</a>
@@ -309,7 +318,7 @@
       <div class="site-footer__inner">
         <!-- Nhóm 1: Logo (về index.html), Tagline & Giới thiệu ngắn -->
         <div class="site-footer__brand">
-          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ">
+          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__mark" src="images/memoria-brand-mark-light.svg" width="40" height="40" alt="" aria-hidden="true">
             Memoria Lab
           </a>
           <p class="site-footer__tagline">

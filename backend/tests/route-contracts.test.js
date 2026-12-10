@@ -1,3 +1,4 @@
+
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
@@ -29,6 +30,7 @@ test("tất cả endpoint giữ chốt quyền/trạng thái chưa triển khai 
         // Các endpoint chưa triển khai khác tiếp tục trả 501.
         const unauthenticatedStatus =
           isProductRoute || isVnpayRoute ? 503 : 501;
+
         assert.equal(
           res.status,
           route.authenticationRequired ? 401 : unauthenticatedStatus,

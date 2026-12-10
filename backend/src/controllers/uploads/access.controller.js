@@ -1,5 +1,13 @@
 const service = require("../../services/uploads/access.service");
-const { createController } = require("../../utils/create-controller");
 module.exports = {
-  readPrivateFile: createController(service.readPrivateFile),
+  readPrivateFile: async (req, res) => {
+    const data = await service.readPrivateFile({
+      user: req.user,
+      params: req.params,
+      query: req.query,
+      body: req.body,
+    });
+    res.set("Cache-Control", "private, no-store");
+    res.json({ success: true, data });
+  },
 };

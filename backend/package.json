@@ -8,12 +8,19 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
+    "start:auth-local": "node --env-file=.env.auth-local src/server.js",
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
-    "test": "node --test tests/*.test.js",
-    "db:check": "node --env-file-if-exists=.env scripts/check-db.js"
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:auth-sql": "node --env-file=.env.auth-local --test --test-concurrency=1 tests/auth-sql.integration.js",
+    "db:check": "node --env-file-if-exists=.env scripts/check-db.js",
+    "db:check:auth-local": "node --env-file=.env.auth-local scripts/check-db.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1186.0",
+    "@aws-sdk/s3-request-presigner": "^3.1186.0",
     "express": "5.3.0",
+    "file-type": "^22.3.0",
+    "image-size": "^2.3.0",
     "mssql": "12.8.3"
   },
   "devDependencies": {
