@@ -8,6 +8,7 @@ const originalModel = require.cache[modelPath];
 
 const calls = [];
 const fakeRequest = {
+  recordset: [{ product_id: 1, name: "Sản phẩm test" }],
   inputs: {},
   input(name, type, value) {
     this.inputs[name] = { type, value };
@@ -15,7 +16,7 @@ const fakeRequest = {
   },
   async query(sql) {
     calls.push({ inputs: { ...this.inputs }, sql });
-    return { recordset: [{ product_id: 1, name: "Sản phẩm test" }] };
+    return { recordset: this.recordset };
   },
 };
 const fakeDb = {
@@ -39,6 +40,7 @@ const productModel = require("../src/models/products/product.model");
 test.beforeEach(() => {
   calls.length = 0;
   fakeRequest.inputs = {};
+  fakeRequest.recordset = [{ product_id: 1, name: "Sản phẩm test" }];
 });
 
 test("findProducts binds every filter and uses static SQL ordering", async () => {
@@ -79,6 +81,12 @@ test("findProductById binds ID instead of interpolating it into SQL", async () =
   assert.match(calls[1].sql, /p\.product_id = @productId/);
   assert.doesNotMatch(calls[1].sql, /42/);
   assert.match(calls[1].sql, /components_json/);
+});
+
+test("findProductById returns null when the active product does not exist", async () => {
+  fakeRequest.recordset = [];
+  const product = await productModel.findProductById({ productId: 2147483647 });
+  assert.equal(product, null);
 });
 
 test.after(() => {
