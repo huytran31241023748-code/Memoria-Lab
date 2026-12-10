@@ -163,4 +163,17 @@ test("product detail uses API options and keeps surcharge price after cart reloa
   } finally {
     second.close();
   }
+
+  const tampered = [{
+    ...stored[0],
+    options: { "Phong bì": "Giá trị không tồn tại" },
+  }];
+  const third = await openPage("product-detail.html", fetchImpl, "?id=5", tampered);
+  try {
+    await waitFor(() => third.document.getElementById("product-title").textContent === envelopeProduct.name);
+    assert.equal(third.window.getCart().length, 0);
+    assert.deepEqual(third.errors, []);
+  } finally {
+    third.close();
+  }
 });
