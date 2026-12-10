@@ -74,7 +74,7 @@ test("findProducts binds every filter and uses static SQL ordering", async () =>
 test("findProductById binds ID instead of interpolating it into SQL", async () => {
   const rows = await productModel.findProductById({ productId: 42 });
 
-  assert.equal(rows[0].product_id, 1);
+  assert.equal(rows.product_id, 1);
   assert.equal(fakeRequest.inputs.productId.value, 42);
   assert.match(calls[1].sql, /p\.product_id = @productId/);
   assert.doesNotMatch(calls[1].sql, /42/);
