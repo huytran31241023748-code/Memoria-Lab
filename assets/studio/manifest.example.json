@@ -1,7 +1,66 @@
 {
-  "status": "template_not_delivered",
-  "owner": "Cường",
-  "recipient": "Vanh",
-  "deadline": "05/12",
-  "assets": []
+  "version": 1,
+  "studio_revision": "a06d70de100991afa710d61a419f09cf35e3fcab",
+  "templates": [
+    {
+      "template_code": "TPL-PS-01",
+      "template_version": 1,
+      "physical_size": "5x15",
+      "canvas": {
+        "width": 591,
+        "height": 1772,
+        "ppi": 300,
+        "safe_margin_mm": 3
+      },
+      "config_path": "assets/studio/templates/ps-01.json",
+      "preview_path": "assets/studio/templates/ps-01.preview.png",
+      "products": [
+        {
+          "product_id": 1,
+          "component_no": 1
+        },
+        {
+          "product_id": 8,
+          "component_no": 1
+        }
+      ],
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js"
+    }
+  ],
+  "assets": [
+    {
+      "code": "stk_heart_pink",
+      "type": "sticker",
+      "name": "Trái tim hồng",
+      "path": "assets/studio/stickers/stk_heart_pink.svg",
+      "studio_id": "heart-pink",
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js",
+      "license_source": "assets/studio/stickers/README.md",
+      "license_status": "confirmed"
+    },
+    {
+      "code": "BG-01",
+      "type": "background",
+      "name": "Gradient Memoria Lab 5x15",
+      "path": "assets/studio/backgrounds/bg-01-5x15.png",
+      "physical_size": "5x15",
+      "width": 591,
+      "height": 1772,
+      "ppi": 300,
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/css/style.css",
+      "license_source": "Original gradient created for the Memoria Lab project",
+      "license_status": "confirmed"
+    },
+    {
+      "code": "FNT-01",
+      "type": "font",
+      "name": "Playfair Display",
+      "path": "assets/studio/fonts/PlayfairDisplay-Variable.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/playfairdisplay",
+      "license": "OFL-1.1",
+      "license_path": "assets/studio/fonts/PlayfairDisplay-OFL.txt",
+      "license_source": "https://github.com/google/fonts/blob/main/ofl/playfairdisplay/OFL.txt",
+      "license_status": "confirmed"
+    }
+  ]
 }

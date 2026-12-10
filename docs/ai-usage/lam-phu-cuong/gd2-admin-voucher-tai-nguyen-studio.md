@@ -9,6 +9,7 @@
 - **Voucher.** AI hỗ trợ viết và rà soát logic tính giảm giá, kiểm tra phạm vi sản phẩm và giới hạn lượt, giữ lượt, ghi nhận và hoàn lượt. AI hỗ trợ soạn hợp đồng API, câu lệnh kiểm thử SQL và đoạn dọn dữ liệu thử.
 - **Admin.** AI hỗ trợ viết khung điều hướng, giao diện danh sách và biểu mẫu voucher, kiểm tra quyền Admin ở API và xử lý trường hợp xóa mã đã có lượt sử dụng.
 - **Studio.** AI hỗ trợ viết migration `007`, trích cấu hình và sticker từ catalog Studio của Vanh, tạo ảnh xem trước của mẫu và ảnh nền, đóng gói font kèm giấy phép OFL, lập manifest và cập nhật script build. Cường đối chiếu cấu hình theo sản phẩm, phạm vi sử dụng sticker trong Memoria Lab và tệp bàn giao.
+- **Ảnh xem trước Studio.** AI tạo ảnh minh họa chủ đề kỷ niệm, sau đó ghép vào các ô ảnh theo tọa độ từ JSON để tạo 7 PNG cho màn chọn mẫu. Vùng QR của SP7 dùng nhãn minh họa.
 
 ## Kết quả đã kiểm chứng
 
