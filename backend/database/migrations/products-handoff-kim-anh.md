@@ -25,7 +25,9 @@ Chạy tại thư mục `backend` sau khi cấu hình .env đúng môi trường
 
 ```powershell
 npm.cmd run db:check
+$env:RUN_SQL_INTEGRATION = "true"
 node --env-file=.env --test --test-concurrency=1 tests/products-sql.integration.test.js
+Remove-Item Env:RUN_SQL_INTEGRATION
 ```
 
 Có thể chạy tương đương trên môi trường hỗ trợ biến môi trường:
