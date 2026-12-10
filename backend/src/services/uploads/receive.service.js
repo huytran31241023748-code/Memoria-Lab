@@ -5,20 +5,22 @@ const validator = require("../../validators/uploads/receive.validator");
 const storage = require("./r2-storage.service");
 const contentValidator = require("./validation.service");
 
-async function receiveUpload(command) {
+async function receiveUpload(command, { purpose } = {}) {
+  if (purpose !== undefined && purpose !== 'avatar' && purpose !== 'source') throw new AppError(400,'UPLOAD_PURPOSE_INVALID','Loại file không hợp lệ.');
   const input = validator.receiveUpload(command);
   const userId = command?.user?.id;
   if (!Number.isSafeInteger(userId) || userId < 1) {
     throw new AppError(401, "AUTH_REQUIRED", "Vui lòng đăng nhập để tiếp tục.");
   }
-  const storageKey = `${input.purpose}/staging/${randomUUID()}`;
+  const selectedPurpose = purpose || input.purpose;
+  const storageKey = `${selectedPurpose}/staging/${randomUUID()}`;
   const upload = await storage.createUploadUrl({
     storageKey,
     contentType: input.mimeType,
   });
   const file = await fileModel.insertFileMetadata({
     userId,
-    purpose: input.purpose,
+    purpose: selectedPurpose,
     storageKey,
     mimeType: input.mimeType,
     sizeBytes: input.sizeBytes,
@@ -34,7 +36,8 @@ async function receiveUpload(command) {
   };
 }
 
-async function completeUpload(command) {
+async function completeUpload(command, { purpose } = {}) {
+  if (purpose !== undefined && !['source','avatar'].includes(purpose)) throw new AppError(400,'UPLOAD_PURPOSE_INVALID','Loại file không hợp lệ.');
   const input = validator.completeUpload(command);
   const userId = command?.user?.id;
   if (!Number.isSafeInteger(userId) || userId < 1) {
@@ -43,7 +46,7 @@ async function completeUpload(command) {
   const file = await fileModel.findOwnedFile({
     fileId: input.fileId,
     userId,
-    purposes: ["source", "preview", "print"],
+    purposes: purpose ? [purpose] : ["source", "preview", "print"],
   });
   if (!file || file.status === "deleted" || file.status === "failed") {
     throw new AppError(404, "FILE_NOT_FOUND", "Không tìm thấy file.");
@@ -51,7 +54,7 @@ async function completeUpload(command) {
   if (file.status === "ready") {
     return responseFile(file);
   }
-  const maxBytes = file.purpose === "source" ? 10_000_000 : 20_971_520;
+  const maxBytes = ["source","avatar"].includes(file.purpose) ? 10_000_000 : 20_971_520;
   const finalStorageKey = `${file.purpose}/${randomUUID()}`;
   try {
     await storage.promoteObject({
