@@ -5,4 +5,9 @@
 - Thực hiện: dựng lại hình học vector theo ý tưởng được chọn; cập nhật SVG, ICO và URL phiên bản favicon trên các trang. Thêm biểu tượng vector nền trong suốt để dùng lại, chưa thay wordmark header/footer.
 - Giới hạn: bản vector được tinh giản cho tab nhỏ, không phải bản cắt ảnh từ bảng concept. Không thay nghiệp vụ/API/SQL.
 
-- Kiểm tra: SVG hợp lệ; ICO có các cỡ 16/32/48/64 px; 16 trang dùng URL phiên bản mới; build tạo 173 tệp công khai; kiểm tra dự án đạt 411 tệp JavaScript và 908 liên kết (dùng thư viện cục bộ đã cài qua NODE_PATH).
+## Bổ sung biểu tượng header/footer và sửa giỏ hàng
+
+- Yêu cầu: đặt biểu tượng cạnh tên thương hiệu ở đầu/cuối trang; dùng màu kem trên footer tối; sửa SVG liên hệ bị phóng lớn ở giỏ hàng.
+- Thay đổi: thêm ảnh trang trí có kích thước cố định vào liên kết thương hiệu; thêm biến thể màu sáng; chuyển quy tắc liên hệ footer từ style.css sang CSS thành phần chung được nạp sau CSS riêng trên 16 trang. Không nạp toàn bộ style.css vào giỏ hàng để tránh ghi đè bố cục.
+
+- Kiểm tra bổ sung: build đạt 175 tệp; kiểm tra dự án đạt 411 JavaScript/908 liên kết; diff không có lỗi khoảng trắng. Chưa kiểm tra trực quan desktop/mobile vì Chromium trong môi trường bị đóng khi khởi động.
