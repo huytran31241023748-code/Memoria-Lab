@@ -30,13 +30,32 @@ test("các điểm vào mới import được toàn bộ file con theo chức n�
   }
 });
 
-test("sáu trang giữ markup nền ngoài điểm vào tài khoản được bổ sung", () => {
+test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đã duyệt", () => {
   for (const [file, expectedHash] of Object.entries(staticBaseline.pages)) {
     const dom = new JSDOM(fs.readFileSync(path.join(root, file), "utf8"));
     const document = dom.window.document;
     // Bổ sung có chủ đích: chỉ loại đúng icon tài khoản và CSS riêng khỏi so sánh baseline.
     // Nội dung/nút giỏ/điều hướng còn lại vẫn phải khớp; icon được kiểm tra riêng bên dưới.
     document.querySelectorAll('[data-account-entry], [data-account-guest], link[href="css/account-entry.css"]').forEach(node => node.remove());
+    // Chỉ chuẩn hóa các bổ sung nhận diện đã duyệt; giữ nguyên baseline nội dung.
+    const marks = document.querySelectorAll('img.brand__mark');
+    assert.equal(marks.length, 2, `${file}: biểu tượng header/footer`);
+    for (const mark of marks) {
+      const expected = mark.closest('.brand--footer')
+        ? 'images/memoria-brand-mark-light.svg' : 'images/memoria-brand-mark.svg';
+      assert.equal(mark.getAttribute('src'), expected, file);
+      assert.equal(mark.getAttribute('alt'), '', file);
+      mark.remove();
+    }
+    const sharedCss = document.querySelectorAll('link[href="css/brand-footer.css?v=1"]');
+    assert.equal(sharedCss.length, 1, `${file}: CSS thương hiệu và footer dùng chung`);
+    sharedCss[0].remove();
+    for (const icon of document.querySelectorAll('link[rel="icon"]')) {
+      const href = icon.getAttribute('href');
+      if (['favicon.ico?v=2', 'images/memoria-favicon.svg?v=2'].includes(href)) {
+        icon.setAttribute('href', href.replace('?v=2', ''));
+      }
+    }
     document.querySelectorAll("script").forEach((node) => node.remove());
     const walker = document.createTreeWalker(
       document.documentElement,
