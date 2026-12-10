@@ -1,3 +1,4 @@
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -10,27 +11,43 @@ async function openPage(file, fetchImpl, query = "", storedCart) {
   const errors = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on("jsdomError", (error) => errors.push(error));
+
   const dom = new JSDOM(fs.readFileSync(path.join(root, file), "utf8"), {
     url: `https://memoria.test/${file}${query}`,
     runScripts: "outside-only",
     virtualConsole,
   });
+
   const { window } = dom;
   window.fetch = fetchImpl;
   window.URL.createObjectURL = () => "blob:product-test";
   window.URL.revokeObjectURL = () => {};
+
   if (storedCart !== undefined) {
     window.localStorage.setItem("memoria_cart", JSON.stringify(storedCart));
   }
+
   const ready = new Promise((resolve) => {
     window.document.addEventListener("DOMContentLoaded", resolve, { once: true });
   });
+
   for (const script of window.document.querySelectorAll("script[src]")) {
+    if (script.getAttribute("type")?.trim().toLowerCase() === "module") {
+      continue;
+    }
+
     const source = script.getAttribute("src").split("?")[0];
     window.eval(fs.readFileSync(path.join(root, source), "utf8"));
   }
+
   await ready;
-  return { window, document: window.document, errors, close: () => dom.window.close() };
+
+  return {
+    window,
+    document: window.document,
+    errors,
+    close: () => dom.window.close(),
+  };
 }
 
 async function waitFor(assertion) {
@@ -38,6 +55,7 @@ async function waitFor(assertion) {
     if (assertion()) return;
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
+
   assert.fail("Timed out waiting for the product page to finish loading.");
 }
 
@@ -57,61 +75,114 @@ const envelopeProduct = {
   description: "Thiệp ảnh và lời chúc.",
   image: "images/products/gallery/card-overview.webp",
   gallery: [],
-  filterAttributes: { materials: ["Giấy bìa mỹ thuật"], sizes: ["A5"], styles: [] },
+  filterAttributes: {
+    materials: ["Giấy bìa mỹ thuật"],
+    sizes: ["A5"],
+    styles: [],
+  },
   specs: { "Kích thước / quy cách": "A5" },
   detailDescription: ["Thiệp cá nhân hóa."],
   previewOptions: {
     "Phong bì": ["Không thêm phong bì", "Thêm phong bì giấy kraft"],
   },
   options: [
-    { code: "CARD_ENVELOPE_NONE", group: "envelope", optionLabel: "Phong bì", label: "Không thêm phong bì", surcharge: 0 },
-    { code: "CARD_ENVELOPE_KRAFT", group: "envelope", optionLabel: "Phong bì", label: "Thêm phong bì giấy kraft", surcharge: 5000 },
+    {
+      code: "CARD_ENVELOPE_NONE",
+      group: "envelope",
+      optionLabel: "Phong bì",
+      label: "Không thêm phong bì",
+      surcharge: 0,
+    },
+    {
+      code: "CARD_ENVELOPE_KRAFT",
+      group: "envelope",
+      optionLabel: "Phong bì",
+      label: "Thêm phong bì giấy kraft",
+      surcharge: 5000,
+    },
   ],
-  photoUploadGroups: [{ label: "Ảnh mặt trước thiệp", count: 1, layout: "single", allowMore: false, maxCount: 1, hasQr: false }],
+  photoUploadGroups: [
+    {
+      label: "Ảnh mặt trước thiệp",
+      count: 1,
+      layout: "single",
+      allowMore: false,
+      maxCount: 1,
+      hasQr: false,
+    },
+  ],
 };
 
 test("product listing page loads from API and sends category, search and price filters", async () => {
   const calls = [];
+
   const page = await openPage("products.html", async (url) => {
     calls.push(String(url));
-    return response([{
-      id: 1,
-      name: "Photostrip API",
-      price: 89000,
-      category: "photostrip",
-      description: "Từ database",
-      image: "/photostrip.webp",
-      gallery: [],
-      filterAttributes: { materials: [], sizes: [], styles: [] },
-      specs: {},
-      options: [],
-    }]);
+
+    return response([
+      {
+        id: 1,
+        name: "Photostrip API",
+        price: 89000,
+        category: "photostrip",
+        description: "Từ database",
+        image: "/photostrip.webp",
+        gallery: [],
+        filterAttributes: { materials: [], sizes: [], styles: [] },
+        specs: {},
+        options: [],
+      },
+    ]);
   });
+
   try {
     const { window, document } = page;
     const list = document.getElementById("product-list");
+
     await waitFor(() => !list.hasAttribute("aria-busy"));
-    assert.equal(document.querySelector(".product-card__title-link").textContent, "Photostrip API");
+
+    assert.equal(
+      document.querySelector(".product-card__title-link").textContent,
+      "Photostrip API",
+    );
     assert.ok(calls[0].includes("/api/products"));
 
     document.querySelector('[data-filter="photostrip"]').click();
+
     await waitFor(() => calls.length >= 2 && !list.hasAttribute("aria-busy"));
-    assert.equal(new URL(calls[1], "https://memoria.test").searchParams.get("category"), "photostrip");
+
+    assert.equal(
+      new URL(calls[1], "https://memoria.test").searchParams.get("category"),
+      "photostrip",
+    );
 
     const search = document.getElementById("product-search");
     search.value = "ảnh kỷ niệm";
+
     document.getElementById("product-search-form").dispatchEvent(
       new window.Event("submit", { bubbles: true, cancelable: true }),
     );
+
     await waitFor(() => calls.length >= 3 && !list.hasAttribute("aria-busy"));
-    assert.equal(new URL(calls[2], "https://memoria.test").searchParams.get("search"), "ảnh kỷ niệm");
+
+    assert.equal(
+      new URL(calls[2], "https://memoria.test").searchParams.get("search"),
+      "ảnh kỷ niệm",
+    );
 
     document.getElementById("product-price-filter").value = "under-100";
+
     document.getElementById("product-price-filter").dispatchEvent(
       new window.Event("change", { bubbles: true }),
     );
+
     await waitFor(() => calls.length >= 4 && !list.hasAttribute("aria-busy"));
-    assert.equal(new URL(calls[3], "https://memoria.test").searchParams.get("max_price"), "99999");
+
+    assert.equal(
+      new URL(calls[3], "https://memoria.test").searchParams.get("max_price"),
+      "99999",
+    );
+
     assert.deepEqual(page.errors, []);
   } finally {
     page.close();
@@ -120,24 +191,44 @@ test("product listing page loads from API and sends category, search and price f
 
 test("product detail uses API options and keeps surcharge price after cart reload", async () => {
   const fetchImpl = async (url) => {
-    if (String(url).endsWith("/api/products/5")) return response(envelopeProduct);
-    if (String(url).startsWith("/api/products")) return response([envelopeProduct]);
+    if (String(url).endsWith("/api/products/5")) {
+      return response(envelopeProduct);
+    }
+
+    if (String(url).startsWith("/api/products")) {
+      return response([envelopeProduct]);
+    }
+
     throw new Error(`Unexpected API URL: ${url}`);
   };
 
   const first = await openPage("product-detail.html", fetchImpl, "?id=5");
   let stored;
+
   try {
     const { window, document } = first;
-    await waitFor(() => document.getElementById("product-title").textContent === envelopeProduct.name);
-    const choice = document.querySelector('#detail-choices select[data-option-label="Phong bì"]');
+
+    await waitFor(
+      () =>
+        document.getElementById("product-title").textContent ===
+        envelopeProduct.name,
+    );
+
+    const choice = document.querySelector(
+      '#detail-choices select[data-option-label="Phong bì"]',
+    );
+
     assert.ok(choice);
+
     choice.value = "Thêm phong bì giấy kraft";
     choice.dispatchEvent(new window.Event("change", { bubbles: true }));
+
     assert.match(document.querySelector(".product-price").textContent, /74\.000/);
 
     document.getElementById("detail-add-to-cart").click();
+
     const cart = window.getCart();
+
     assert.equal(cart.length, 1);
     assert.equal(cart[0].price, 74000);
 
@@ -148,29 +239,57 @@ test("product detail uses API options and keeps surcharge price after cart reloa
       }),
       false,
     );
+
     assert.equal(window.getCart().length, 1);
+
     stored = cart;
+
     assert.deepEqual(first.errors, []);
   } finally {
     first.close();
   }
 
-  const second = await openPage("product-detail.html", fetchImpl, "?id=5", stored);
+  const second = await openPage(
+    "product-detail.html",
+    fetchImpl,
+    "?id=5",
+    stored,
+  );
+
   try {
-    await waitFor(() => second.document.getElementById("product-title").textContent === envelopeProduct.name);
+    await waitFor(
+      () =>
+        second.document.getElementById("product-title").textContent ===
+        envelopeProduct.name,
+    );
+
     assert.equal(second.window.getCart()[0].price, 74000);
     assert.deepEqual(second.errors, []);
   } finally {
     second.close();
   }
 
-  const tampered = [{
-    ...stored[0],
-    options: { "Phong bì": "Giá trị không tồn tại" },
-  }];
-  const third = await openPage("product-detail.html", fetchImpl, "?id=5", tampered);
+  const tampered = [
+    {
+      ...stored[0],
+      options: { "Phong bì": "Giá trị không tồn tại" },
+    },
+  ];
+
+  const third = await openPage(
+    "product-detail.html",
+    fetchImpl,
+    "?id=5",
+    tampered,
+  );
+
   try {
-    await waitFor(() => third.document.getElementById("product-title").textContent === envelopeProduct.name);
+    await waitFor(
+      () =>
+        third.document.getElementById("product-title").textContent ===
+        envelopeProduct.name,
+    );
+
     assert.equal(third.window.getCart().length, 0);
     assert.deepEqual(third.errors, []);
   } finally {

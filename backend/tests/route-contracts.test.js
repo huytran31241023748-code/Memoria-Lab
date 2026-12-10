@@ -1,4 +1,3 @@
-
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
@@ -18,7 +17,9 @@ test("tất cả endpoint giữ chốt quyền/trạng thái chưa triển khai 
     for (const module of manifest) {
       for (const route of module.routes) {
         const target = route.path.replace(/:[a-zA-Z]+/g, "1");
-        const res = await fetch(base + target, { method: route.method });
+        const res = await fetch(base + target, {
+          method: route.method,
+        });
 
         const isProductRoute =
           target === "/api/products" ||
@@ -26,10 +27,13 @@ test("tất cả endpoint giữ chốt quyền/trạng thái chưa triển khai 
 
         const isVnpayRoute = target.startsWith("/api/payments/vnpay/");
 
-        // Sản phẩm và VNPay thiếu cấu hình trả 503.
-        // Các endpoint chưa triển khai khác tiếp tục trả 501.
+        const isAuthConfigRoute =
+          target === "/api/auth/register" ||
+          target === "/api/auth/login";
+
+        // Sản phẩm, VNPay và auth cần cấu hình môi trường trả 503.
         const unauthenticatedStatus =
-          isProductRoute || isVnpayRoute ? 503 : 501;
+          isProductRoute || isVnpayRoute || isAuthConfigRoute ? 503 : 501;
 
         assert.equal(
           res.status,
