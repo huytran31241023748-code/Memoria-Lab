@@ -189,6 +189,7 @@ function validateCanvasConfig(value, productId) {
   exactKeys(background, ["type", "value"], "background");
   if (!["color", "image"].includes(background.type)) throw invalid("background.type không hợp lệ.");
   string(background.value, "background.value", 512);
+  if (background.type === 'color' && !/^#[0-9a-f]{6}$/i.test(background.value)) throw invalid('Nền màu phải dùng mã HEX sáu ký tự.');
 
   for (const [index, item] of config.locked_zones.entries()) {
     object(item, `locked_zones[${index}]`);
