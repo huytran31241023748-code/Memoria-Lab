@@ -1,5 +1,24 @@
 # Báo cáo kiểm tra tài nguyên Studio — Giai đoạn 2
 
+## Đối chiếu lại với main ngày 11/12/2026
+
+Mốc đối chiếu: `main` tại `4f105870705d2205db8395ed419ae09332df3c12`. Các nhận xét lỗi bên dưới là kết quả kiểm tra ngày 10/12 tại phiên bản bàn giao cũ, **không còn là danh sách lỗi hiện hành**. Giữ phần này để bảo toàn lịch sử kiểm tra.
+
+| Nhận xét cũ | Kết quả đối chiếu hiện tại | Bằng chứng |
+| --- | --- | --- |
+| Cả 7 `background.value` sai schema | Đã sửa thành mã màu `#F7EEE8` | 7 JSON tại `assets/studio/templates/`; commit `4822123` trên main |
+| BG-01..03 và FNT-01..02 thiếu `license_status` | Cả 5 đã có `confirmed` | `manifest.json`, mảng `assets`; đây là metadata khai báo, không phải thẩm định pháp lý độc lập |
+| Manifest ví dụ còn `template_not_delivered` | Đã thay bằng ví dụ có template và tài nguyên | `manifest.example.json` |
+| README templates/backgrounds/fonts chưa cập nhật | Đã mô tả bộ tài nguyên bàn giao | 3 README tương ứng |
+| Preview chỉ là khung trống 2.4–4.5 KB | Đã thay bằng preview có ảnh minh họa; dung lượng khoảng 187–409 KB/tệp | Commit `54c248c`; 7 PNG preview. Không dùng preview để kết luận file in đã đạt |
+| Chưa tích hợp tài nguyên thật vào Studio | Chưa nghiệm thu tích hợp | PR #34 còn tách biệt; báo cáo tài nguyên không chứng minh luồng Studio/API/R2 đã chạy |
+
+Đã kiểm tra lại: parse manifest, manifest ví dụ và 7 JSON template; các đường dẫn tài nguyên được khai báo đều hiện diện; 24 SVG parse XML thành công. Không chạy lại phép kiểm glyph font hoặc thử in/QR trên thiết bị trong lần đối chiếu này. Không thay tài nguyên hoặc code Studio.
+
+Các hạng mục đã được sửa trên main không giao sửa lại cho Cường. Khi ghép PR #34, cần kiểm tra reader Studio sử dụng cùng schema nền màu của bộ tài nguyên hiện tại.
+
+## Kết quả kiểm tra lịch sử ngày 10/12/2026
+
 ## Thông tin chung
 
 | Mục | Nội dung |
