@@ -23,7 +23,58 @@ import { STUDIO_STICKERS } from "./sticker-catalog.js";
 
 const $ = (selector) => document.querySelector(selector);
 const MAX_SOURCE_BYTES = 10_000_000;
+const PHOTOBOOTH_STORAGE_KEY = "memoria_photobooth_captures";
+const STUDIO_NOTE_STORAGE_KEY = "memoria_studio_memory_note";
+const STUDIO_PREVIEW_STORAGE_KEY = "memoria_studio_preview_state";
 const UNSUPPORTED_MESSAGE = "Sản phẩm này chưa nằm trong phạm vi Studio hiện tại (SP1, SP2, SP3, SP5).";
+
+function readPhotoboothCaptures() {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(PHOTOBOOTH_STORAGE_KEY) || "null");
+    if (!stored || !Array.isArray(stored.photos)) return null;
+    return stored;
+  } catch {
+    return null;
+  }
+}
+
+function readStudioPreviewState() {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(STUDIO_PREVIEW_STORAGE_KEY) || "null");
+    return stored && typeof stored === "object" && stored.config ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+async function createCleanPreviewDataUrl(canvas, product) {
+  const sourceDataUrl = await canvas.exportDataUrl(1);
+  const image = new Image();
+  image.decoding = "async";
+  image.src = sourceDataUrl;
+  await new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = reject;
+  });
+  const offscreen = document.createElement("canvas");
+  offscreen.width = product.width;
+  offscreen.height = product.height;
+  const context = offscreen.getContext("2d", { alpha: true });
+  if (!context) throw new Error("Không thể tạo vùng render bản xem trước.");
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, offscreen.width, offscreen.height);
+  context.drawImage(image, 0, 0, offscreen.width, offscreen.height);
+  return offscreen.toDataURL("image/png");
+}
+
+function normalizePhotoboothFilter(filter) {
+  return {
+    none: "Gốc",
+    warm: "Ấm",
+    vintage: "Vintage",
+    bw: "Trắng đen",
+  }[filter] || (typeof filter === "string" ? filter : "Gốc");
+}
 
 function showToast(message, kind = "info") {
   const toast = $("#studio-toast");
@@ -38,7 +89,8 @@ function setBusy(isBusy) {
   $(".studio-workspace").setAttribute("aria-busy", String(isBusy));
   for (const selector of [
     "#undo-button", "#redo-button", "#save-draft-button", "#save-design-bottom-button", "#download-png-button",
-    "#photo-upload", "#image-filter", "#caption-text", "#free-text",
+    "#change-product-button", "#preview-button", "#save-before-product-change", "#discard-before-product-change", "#cancel-product-change",
+    "#photo-upload", "#image-filter", "#caption-text", "#free-text", "#memory-note",
     "#font-select", "#font-size", "#text-color", "#add-caption-button", "#add-text-button",
     "#layer-forward-button", "#layer-back-button", "#delete-layer-button", "#frame-style", "#product-select",
   ]) {
@@ -75,7 +127,8 @@ function updateProductChrome(productId) {
   $("#canvas-title").textContent = `${product.name} · ${sizeLabel}`;
   $("#canvas-size").textContent = `${product.slots} khung ảnh · ${sizeLabel}`;
   $("#canvas-dimensions").textContent = `${product.width} × ${product.height} px`;
-  $("#studio-product-name").textContent = product.name;
+  $("#canvas-dimensions-toolbar").textContent = `${product.width} Ã— ${product.height} px`;
+  $("#studio-product-name")?.replaceChildren(document.createTextNode(product.name));
 }
 
 function unsupportedProductMessage(productId) {
@@ -88,7 +141,8 @@ function unsupportedProductMessage(productId) {
 
 function updateTextCounts() {
   $("#caption-count").textContent = `${Array.from($("#caption-text").value).length}/60`;
-  $("#free-text-count").textContent = `${Array.from($("#free-text").value).length}/300`;
+  $("#free-text-count").textContent = `${Array.from($("#free-text").value).length}/60`;
+  $("#memory-note-count").textContent = `${Array.from($("#memory-note").value).length}/300`;
 }
 
 function drawLayerList(canvas, state) {
@@ -161,13 +215,21 @@ async function startStudio() {
   });
 
   const params = new URLSearchParams(location.search);
+  const isPhotoboothFlow = params.get("flow") === "photobooth";
   const requestedDesignId = params.get("designId");
   const requestedProductParam = params.get("product_id") ?? params.get("productId");
   const requestedProductId = requestedProductParam === null ? null : Number(requestedProductParam);
+  const previewState = params.get("fromPreview") === "1" ? readStudioPreviewState() : null;
   const initialProductId = isSupportedStudioProduct(requestedProductId)
     ? requestedProductId
-    : STUDIO_PRODUCT_IDS[0];
+    : (isSupportedStudioProduct(previewState?.productId) ? Number(previewState.productId) : STUDIO_PRODUCT_IDS[0]);
   const state = createStudioState({ productId: initialProductId });
+  if (previewState?.config && Number(previewState.productId) === initialProductId) {
+    state.config = previewState.config;
+    state.selectedFrameId = previewState.frameId ?? null;
+    state.selectedBgColor = previewState.backgroundColor ?? null;
+  }
+  $("#memory-note").value = sessionStorage.getItem(`${STUDIO_NOTE_STORAGE_KEY}:${initialProductId}`) || "";
   let product = STUDIO_PRODUCTS[initialProductId];
   let unsupportedProductId = requestedProductParam !== null && !isSupportedStudioProduct(requestedProductId)
     ? requestedProductParam
@@ -180,7 +242,51 @@ async function startStudio() {
   const localOnlySlots = new Set();
   const localObjectUrls = new Set();
   let isAuthenticated = false;
+  let selectedFrameId = state.selectedFrameId ?? "classic-cream";
+  let selectedBgColor = state.selectedBgColor ?? null;
   const productSelect = $("#product-select");
+  const backLink = $("#studio-back-link");
+
+  if (backLink) {
+    backLink.href = isPhotoboothFlow
+      ? `photobooth.html?productId=${initialProductId}&flow=photobooth`
+      : "products.html";
+    backLink.textContent = "← Thay ảnh";
+  }
+  const imageFilterControl = $("#image-filter-control");
+  if (imageFilterControl) imageFilterControl.hidden = isPhotoboothFlow;
+  const uploadRow = $("#studio-upload-row");
+  if (uploadRow) uploadRow.hidden = isPhotoboothFlow;
+  const replacePhotoButton = $("#replace-photo-button");
+  if (replacePhotoButton) {
+    replacePhotoButton.hidden = !isPhotoboothFlow;
+    replacePhotoButton.href = `photobooth.html?productId=${initialProductId}&flow=photobooth`;
+  }
+
+  const selectFrameCard = (style) => {
+    const frameId = {
+      classic: "classic-cream",
+      "luxe-christmas": "christmas-red",
+      "midnight-snow": "pine-snow",
+      "pastel-y2k": "y2k-korea",
+      "pastel-flower": "pastel-floral",
+    }[style] || style;
+    for (const card of document.querySelectorAll(".frame-card")) {
+      const selected = card.dataset.frameStyle === frameId;
+      card.classList.toggle("is-selected", selected);
+      card.setAttribute("aria-pressed", String(selected));
+    }
+  };
+
+  const syncSelectionUI = () => {
+    state.selectedFrameId = selectedFrameId;
+    state.selectedBgColor = selectedBgColor;
+    selectFrameCard(selectedFrameId);
+    document.querySelectorAll(".color-swatch").forEach((swatch) => {
+      swatch.classList.toggle("is-selected", selectedBgColor !== null && swatch.dataset.color === selectedBgColor);
+    });
+  };
+  syncSelectionUI();
 
   productSelect.value = String(initialProductId);
   if (unsupportedProductId !== null) {
@@ -213,12 +319,12 @@ async function startStudio() {
     const selected = canvas.getSelectedText();
     if (!selected) {
       $("#free-text").value = "";
-      $("#free-text").maxLength = 300;
+      $("#free-text").maxLength = 60;
       updateTextCounts();
       return;
     }
     $("#free-text").value = selected.content;
-    $("#free-text").maxLength = selected.zone === "caption" ? 60 : 300;
+    $("#free-text").maxLength = 60;
     $("#font-select").value = selected.font_family;
     $("#font-size").value = String(Math.round(selected.font_size));
     $("#text-color").value = selected.color;
@@ -282,6 +388,37 @@ async function startStudio() {
     updateHistoryButtons(historyStack);
   }
 
+  async function hydratePhotoboothCaptures() {
+    if (!isPhotoboothFlow) return 0;
+    const stored = readPhotoboothCaptures();
+    if (!stored) return 0;
+    const filters = Array.isArray(stored.filters) ? stored.filters : [];
+    const available = stored.photos.filter((photo) => typeof photo === "string" && /^data:image\//.test(photo));
+    const count = Math.min(product.slots, stored.photos.length);
+    restoringHistory = true;
+    try {
+      for (let index = 0; index < count; index += 1) {
+        const photo = stored.photos[index];
+        if (typeof photo !== "string" || !/^data:image\//.test(photo)) continue;
+        const slot = index + 1;
+        localOnlySlots.add(slot);
+        await canvas.setLocalImage(slot, photo);
+        canvas.setFilter(slot, normalizePhotoboothFilter(filters[index]));
+      }
+    } finally {
+      restoringHistory = false;
+    }
+    state.config = canvas.getConfig();
+    historyStack = createStudioHistory(captureSnapshot());
+    drawSlots(state, canvas);
+    drawLayerList(canvas, state);
+    updateHistoryButtons(historyStack);
+    if (available.length > product.slots) {
+      showToast(`Đang giữ ${available.length - product.slots} ảnh thừa trong bộ nhớ tạm để bạn có thể dùng lại khi đổi mẫu.`, "info");
+    }
+    return Math.min(available.length, product.slots);
+  }
+
   function releaseLocalImages() {
     localOnlySlots.clear();
     for (const url of localObjectUrls) URL.revokeObjectURL(url);
@@ -298,12 +435,14 @@ async function startStudio() {
     });
     $("#saved-designs").value = "";
     $("#frame-style").value = "classic";
-    document.querySelectorAll(".color-swatch").forEach((swatch) => {
-      swatch.classList.toggle("is-selected", swatch.dataset.color === "#F7EEE8");
-    });
+    selectedFrameId = "classic-cream";
+    selectedBgColor = null;
+    syncSelectionUI();
     clearUnsupportedSelection();
     await mountCanvasForProduct(productId, freshState.config);
     $("#session-message").textContent = `${product.name} đã sẵn sàng. Chọn ô ảnh, thêm chữ hoặc sticker để bắt đầu.`;
+    if (backLink && isPhotoboothFlow) backLink.href = `photobooth.html?productId=${productId}&flow=photobooth`;
+    if (replacePhotoButton && isPhotoboothFlow) replacePhotoButton.href = `photobooth.html?productId=${productId}&flow=photobooth`;
     updateQuery({ productId });
   }
 
@@ -328,7 +467,23 @@ async function startStudio() {
   }
 
   await mountCanvasForProduct(initialProductId, state.config);
-  $("#session-message").textContent = `${product.name} đã sẵn sàng. Chọn ô ảnh, thêm chữ hoặc sticker để bắt đầu.`;
+  if (previewState?.localImages && Number(previewState.productId) === state.productId) {
+    for (const [slot, sourceUrl] of previewState.localImages) {
+      if (!Number.isSafeInteger(Number(slot)) || typeof sourceUrl !== "string") continue;
+      try {
+        localOnlySlots.add(Number(slot));
+        await canvas.setLocalImage(Number(slot), sourceUrl);
+      } catch (error) { showToast(`Không khôi phục được ảnh ô ${slot}: ${error.message}`, "error"); }
+    }
+    state.config = canvas.getConfig();
+  }
+  const hydratedPhotoCount = await hydratePhotoboothCaptures();
+  const photoboothSessionMessage = hydratedPhotoCount > 0
+    ? `${product.name} đã sẵn sàng với ${hydratedPhotoCount}/${product.slots} ảnh từ Photobooth. Bạn có thể tiếp tục chỉnh sửa.`
+    : null;
+  $("#session-message").textContent = isPhotoboothFlow && hydratedPhotoCount > 0
+    ? photoboothSessionMessage
+    : `${product.name} đã sẵn sàng. Chọn ô ảnh, thêm chữ hoặc sticker để bắt đầu.`;
   if (unsupportedProductId !== null) setUnsupportedSelection(unsupportedProductId);
 
   function handleError(error) {
@@ -386,10 +541,10 @@ async function startStudio() {
   }
 
   async function saveDesign(mode) {
-    if (document.body.classList.contains("studio-is-busy")) return;
+    if (document.body.classList.contains("studio-is-busy")) return false;
     if (unsupportedProductId !== null) {
       showToast(unsupportedProductMessage(unsupportedProductId), "error");
-      return;
+      return false;
     }
     const configSnapshot = canvas.getConfig();
     const saveState = {
@@ -408,9 +563,11 @@ async function startStudio() {
       : null;
     setBusy(true);
     showToast(mode === "draft" ? "Đang lưu bản nháp…" : "Đang lưu và chuẩn bị file cho giỏ hàng…");
-    try { await persist(mode, configSnapshot, saveState, missingSlots, renderedFiles); }
+    let succeeded = false;
+    try { await persist(mode, configSnapshot, saveState, missingSlots, renderedFiles); succeeded = true; }
     catch (error) { handleError(error); }
     finally { setBusy(false); updateHistoryButtons(historyStack); }
+    return succeeded;
   }
 
   async function downloadPng() {
@@ -461,9 +618,88 @@ async function startStudio() {
     finally { setBusy(false); updateHistoryButtons(historyStack); }
   });
 
+  $("#change-product-button").addEventListener("click", () => {
+    if (!state.dirty && localOnlySlots.size === 0) {
+      location.href = `studio-select.html?productId=${state.productId}`;
+      return;
+    }
+    $("#product-change-dialog").showModal();
+  });
+  $("#cancel-product-change").addEventListener("click", () => $("#product-change-dialog").close());
+  $("#discard-before-product-change").addEventListener("click", () => {
+    $("#product-change-dialog").close();
+    location.href = `studio-select.html?productId=${state.productId}`;
+  });
+  $("#save-before-product-change").addEventListener("click", async () => {
+    const saved = await saveDesign("draft");
+    if (!saved) return;
+    $("#product-change-dialog").close();
+    location.href = `studio-select.html?productId=${state.productId}`;
+  });
+
   $("#save-draft-button").addEventListener("click", () => saveDesign("draft"));
   $("#save-design-bottom-button").addEventListener("click", () => saveDesign("cart-ready"));
-  $("#download-png-button").addEventListener("click", downloadPng);
+  $("#preview-button").addEventListener("click", async () => {
+    if (!$("#studio-preview-dialog")) return;
+    if (document.body.classList.contains("studio-is-busy")) return;
+    setBusy(true);
+    showToast("Đang tạo bản xem trước…");
+    try {
+      const previewImage = $("#studio-preview-image");
+      previewImage.src = await canvas.exportDataUrl(1);
+      const previewNote = $("#studio-preview-note");
+      previewNote.textContent = $("#memory-note").value.trim() ? `Lời nhắn kỷ niệm: ${$("#memory-note").value.trim()}` : "";
+      previewNote.hidden = !previewNote.textContent;
+      $("#studio-preview-dialog").showModal();
+    } catch (error) { handleError(error); }
+    finally { setBusy(false); updateHistoryButtons(historyStack); }
+  });
+  $("#preview-button").addEventListener("click", async () => {
+    if (document.body.classList.contains("studio-is-busy")) return;
+    setBusy(true);
+    try {
+      const previewUrl = new URL("studio-preview.html", location.href);
+      for (const key of ["productId", "product_id", "flow", "cartItemId", "draftId", "designId"]) {
+        const value = params.get(key);
+        if (value !== null) previewUrl.searchParams.set(key, value);
+      }
+      previewUrl.searchParams.set("productId", String(state.productId));
+      const previewDataUrl = await createCleanPreviewDataUrl(canvas, product);
+      const configSnapshot = canvas.getConfig();
+      const textLayers = Array.isArray(configSnapshot.text_layers) ? configSnapshot.text_layers : [];
+      sessionStorage.setItem(STUDIO_PREVIEW_STORAGE_KEY, JSON.stringify({
+        version: 1,
+        productId: state.productId,
+        product: STUDIO_PRODUCTS[state.productId],
+        frameId: state.selectedFrameId ?? null,
+        backgroundColor: state.selectedBgColor ?? null,
+        config: configSnapshot,
+        photos: configSnapshot.source_images || [],
+        filters: (configSnapshot.source_images || []).map((item) => item.filter || "Gốc"),
+        stickers: textLayers.filter((item) => item.content?.startsWith("studio-sticker:")),
+        texts: textLayers.filter((item) => !item.content?.startsWith("studio-sticker:")),
+        caption: textLayers.find((item) => item.zone === "caption")?.content || "",
+        note300: $("#memory-note").value.trim().slice(0, 300),
+        quantity: Number(sessionStorage.getItem("memoria_studio_preview_quantity") || 1),
+        selectedOptions: {},
+        localImages: [...localOnlySlots]
+          .map((slot) => [slot, canvas.getLocalImage(slot)])
+          .filter(([, source]) => typeof source === "string" && source.startsWith("data:image/")),
+        memoryNote: $("#memory-note").value.trim().slice(0, 300),
+        previewDataUrl,
+        renderedImage: previewDataUrl,
+        query: Object.fromEntries(params.entries()),
+        designId: state.designId,
+        versionId: state.versionId,
+        dirty: state.dirty,
+        savedAt: new Date().toISOString(),
+      }));
+      location.assign(previewUrl.href);
+    } catch (error) { handleError(error); }
+    finally { setBusy(false); }
+  });
+  $("#preview-button-canvas")?.addEventListener("click", () => $("#preview-button").click());
+
   $("#photo-upload").addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -514,6 +750,11 @@ async function startStudio() {
     }
   });
 
+  if (isPhotoboothFlow) {
+    document.querySelector('label[for="photo-upload"]')?.remove();
+    $("#photo-upload")?.remove();
+  }
+
   $("#image-filter").addEventListener("change", (event) => {
     const match = state.selectedId?.match(/^image-slot-(\d+)$/);
     if (!match || !canvas.setFilter(Number(match[1]), event.target.value)) {
@@ -523,14 +764,33 @@ async function startStudio() {
 
   for (const swatch of document.querySelectorAll(".color-swatch")) {
     swatch.addEventListener("click", () => {
-      document.querySelectorAll(".color-swatch").forEach((item) => item.classList.toggle("is-selected", item === swatch));
-      setStudioBackground({ canvas, color: swatch.dataset.color });
+      selectedFrameId = null;
+      selectedBgColor = swatch.dataset.color;
+      syncSelectionUI();
+      canvas.setBackground(selectedBgColor, null, null);
     });
   }
 
-  $("#frame-style").addEventListener("change", (event) => {
-    canvas.setFrameStyle(event.target.value);
+  $("#frame-style").addEventListener("change", async (event) => {
+    const style = event.target.value;
+    selectedFrameId = ({ classic: "classic-cream", "luxe-christmas": "christmas-red", "midnight-snow": "pine-snow", "pastel-y2k": "y2k-korea" }[style] || style);
+    selectedBgColor = null;
+    syncSelectionUI();
+    try { await canvas.setFrameStyle(selectedFrameId); }
+    catch (error) { handleError(error); }
   });
+  for (const card of document.querySelectorAll(".frame-card")) {
+    card.addEventListener("click", async () => {
+      const style = card.dataset.frameStyle;
+      const compatibilityStyle = ({ "classic-cream": "classic", "christmas-red": "luxe-christmas", "pine-snow": "midnight-snow", "y2k-korea": "pastel-y2k" }[style] || style);
+      $("#frame-style").value = compatibilityStyle;
+      selectedFrameId = style;
+      selectedBgColor = null;
+      syncSelectionUI();
+      try { await canvas.setFrameStyle(style); }
+      catch (error) { handleError(error); }
+    });
+  }
 
   document.querySelectorAll(".sticker-button").forEach((button) => {
     button.addEventListener("click", async () => {
@@ -545,6 +805,10 @@ async function startStudio() {
     if (!canvas.getSelectedText()) return;
     try { canvas.updateSelectedText({ content: event.target.value }); }
     catch (error) { showToast(error.message, "error"); }
+  });
+  $("#memory-note").addEventListener("input", (event) => {
+    sessionStorage.setItem(`${STUDIO_NOTE_STORAGE_KEY}:${state.productId}`, event.target.value.slice(0, 300));
+    updateTextCounts();
   });
   const updateSelectedTextStyle = () => {
     if (!canvas.getSelectedText()) return;
@@ -630,7 +894,8 @@ async function startStudio() {
       if (!response?.success || !Number.isSafeInteger(user?.id)) throw new Error("Phiên đăng nhập không hợp lệ.");
       isAuthenticated = true;
       $("#studio-login-link").hidden = true;
-      $("#session-message").textContent = `Đang thiết kế với tài khoản ${user.display_name || user.email}.`;
+      $("#session-message").textContent = photoboothSessionMessage
+        || `Đang thiết kế với tài khoản ${user.display_name || user.email}.`;
       return true;
     })
     .catch((error) => {
@@ -639,9 +904,10 @@ async function startStudio() {
       $("#saved-designs").disabled = true;
       $("#saved-designs").dataset.available = "false";
       $("#saved-designs").replaceChildren(new Option("Đăng nhập để xem thiết kế", ""));
-      $("#session-message").textContent = error.status === 401
+      $("#session-message").textContent = photoboothSessionMessage
+        || (error.status === 401
         ? "Mẫu vẫn thao tác được. Đăng nhập để tải ảnh riêng tư và lưu thiết kế."
-        : `Mẫu vẫn thao tác được; không xác minh được phiên: ${error.message}`;
+        : `Mẫu vẫn thao tác được; không xác minh được phiên: ${error.message}`);
       return false;
     });
 
@@ -681,10 +947,20 @@ async function startStudio() {
     let background;
     try { background = JSON.parse(state.config.background.value); }
     catch { background = { color: state.config.background.value }; }
-    $("#frame-style").value = background.frame_style || "classic";
-    document.querySelectorAll(".color-swatch").forEach((swatch) => {
-      swatch.classList.toggle("is-selected", swatch.dataset.color === background.color);
-    });
+    const restoredFrameId = background.frame_id || ({
+      classic: "classic-cream",
+      "luxe-christmas": "christmas-red",
+      "midnight-snow": "pine-snow",
+      "pastel-y2k": "y2k-korea",
+      "pastel-flower": "pastel-floral",
+    }[background.frame_style] || null);
+    const restoredBgColor = Object.hasOwn(background, "background_color")
+      ? background.background_color
+      : (restoredFrameId ? null : background.color);
+    selectedFrameId = restoredFrameId;
+    selectedBgColor = restoredFrameId ? null : restoredBgColor;
+    $("#frame-style").value = ({ "classic-cream": "classic", "christmas-red": "luxe-christmas", "pine-snow": "midnight-snow", "y2k-korea": "pastel-y2k" }[restoredFrameId] || "classic");
+    syncSelectionUI();
     state.dirty = false;
     updateHistoryButtons(historyStack);
     updateQuery({ designId: design.design_id, productId: design.product_id });
