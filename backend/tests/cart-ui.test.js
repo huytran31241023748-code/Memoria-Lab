@@ -12,7 +12,7 @@ const SERVER_CART = {
     {
       cart_item_id: 1001, product_id: 1, product_name: "Photostrip 1×3 – Hàn Quốc", image_path: "images/a.webp",
       options: [{ option_code: "material", option_label: "Chất liệu", value_code: "MATERIAL_GLOSSY", value_label: "Giấy ảnh bóng", surcharge: 0 }],
-      quantity: 2, unit_price: 89000, surcharge_per_unit: 0, line_total: 178000, components: [], personal_note: "<b>x</b>", available: true,
+      quantity: 2, unit_price: 89000, surcharge_per_unit: 0, line_total: 178000, components: [], personal_note: "<b>x</b>", available: true, checkout_eligible: true, status: "ready",
     },
   ],
   total_quantity: 2, subtotal: 178000, currency: "VND", has_unavailable_items: false,
@@ -135,4 +135,22 @@ test("trang thanh toán: chỉ có VNPay (nhóm đã bỏ COD), danh sách 34 t�
   assert.equal(PROVINCES.length, 34);
   const seed = fs.readFileSync(path.join(root, "backend/database/seed.sql"), "utf8");
   for (const province of PROVINCES) assert.ok(seed.includes(`(N'${province.code}',N'${province.name}',`), province.name);
+});
+
+test('chọn thanh toán dòng hoàn thiện, giữ dòng lỗi và tổng theo ô chọn', async () => {
+  const cart = structuredClone(SERVER_CART);
+  cart.items[0].checkout_eligible = true; cart.items[0].status = 'ready';
+  cart.items.push({ ...cart.items[0], cart_item_id: 1002, checkout_eligible: false, available: false, status:'unavailable', unavailable_reason:'Ngừng bán' });
+  cart.has_unavailable_items = true;
+  const page = await openCart(() => reply(200,{success:true,data:cart}));
+  try {
+    const choices = page.document.querySelectorAll('[data-cart-select]');
+    assert.equal(choices.length,2);
+    assert.equal(choices[0].checked,true); assert.equal(choices[1].disabled,true);
+    assert.equal(page.document.querySelector('.cart-summary__checkout').getAttribute('aria-disabled'),null);
+    assert.match(page.document.querySelector('#summary-total-price').textContent,/178\.000/);
+    choices[0].click();
+    assert.deepEqual(JSON.parse(page.window.sessionStorage.getItem('memoria_checkout_selection')),[]);
+    assert.equal(page.document.querySelector('.cart-summary__checkout').getAttribute('aria-disabled'),'true');
+  } finally {page.close();}
 });
