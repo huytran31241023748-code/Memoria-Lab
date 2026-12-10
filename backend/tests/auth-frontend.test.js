@@ -111,44 +111,6 @@ test('nút hiện mật khẩu, chống gửi lặp và phản hồi sai thông 
   assert.match(p.document.querySelector('[data-form-status]').textContent, /không đúng/);
 });
 
-test('quên mật khẩu gọi route hiện có, không giả gửi email khi dịch vụ chưa sẵn sàng', async t => {
-  const p = await page('password-reset.html');
-  t.after(() => p.dom.window.close());
-  let sent;
-  t.mock.method(globalThis, 'fetch', async (url, options) => {
-    sent = { url, body: JSON.parse(options.body) };
-    return Response.json({ error: { code: 'EMAIL_SERVICE_UNAVAILABLE' } }, { status: 503 });
-  });
-  fill(p, { email: 'USER@EXAMPLE.TEST' });
-  await submit(p);
-  assert.deepEqual(sent, { url: '/api/auth/password-reset', body: { email: 'user@example.test' } });
-  assert.equal(p.document.querySelector('[data-auth-success]').hidden, true);
-  assert.match(p.document.querySelector('[data-form-status]').textContent, /Chưa thể gửi email/);
-});
-
-test('đặt lại mật khẩu có header/footer, loại token khỏi URL và gửi đúng route xác nhận', async t => {
-  const p = await page('password-reset.html', '?token=FAKE_RESET_TOKEN');
-  t.after(() => p.dom.window.close());
-  let sent;
-  const request = t.mock.method(globalThis, 'fetch', async (url, options) => {
-    sent = { url, body: JSON.parse(options.body) };
-    return Response.json({ success: true, data: { passwordChanged: true, notification: 'pending' } });
-  });
-  assert.equal(p.dom.window.location.search, '?mode=new');
-  assert.equal(p.document.querySelector('#auth-title').textContent, 'Đặt lại mật khẩu');
-  assert.equal(p.form.querySelector('[data-reset-complete]').hidden, false);
-  assert.equal(p.form.querySelector('[data-reset-request]').hidden, true);
-  assert.ok(p.document.querySelector('header'));
-  assert.ok(p.document.querySelector('footer'));
-  fill(p, { password: 'Aa12345!', confirm_password: 'Aa12345!' });
-  await submit(p);
-  assert.equal(request.mock.callCount(), 1);
-  assert.deepEqual(sent, { url: '/api/auth/password-reset/complete', body: { token: 'FAKE_RESET_TOKEN', password: 'Aa12345!', confirm_password: 'Aa12345!' } });
-  assert.equal(p.document.querySelector('[data-auth-success]').hidden, false);
-  assert.match(p.document.querySelector('[data-auth-success]').textContent, /Mật khẩu đã được cập nhật/);
-  assert.match(p.document.querySelector('[data-auth-success]').textContent, /đang chờ gửi lại/);
-});
-
 test('đích tiếp tục từ chối URL ngoài, credentials, đường chưa có và vòng lặp trang auth', async () => {
   const { safeReturnPath } = await import(moduleUrl('navigation.js'));
   const base = 'https://memoria.test/login.html';
@@ -171,25 +133,4 @@ test('login hiển thị riêng thiếu trường, email sai định dạng và 
   assert.match(p.document.querySelector('#email-error').textContent, /định dạng/);
   assert.match(p.document.querySelector('#password-error').textContent, /không đúng định dạng/);
   assert.equal(request.mock.callCount(), 0);
-});
-
-test('màn hình đặt lại ở chế độ xem mẫu không có token không gửi yêu cầu đổi mật khẩu', async t => {
-  const p = await page('password-reset.html', '?mode=new');
-  t.after(() => p.dom.window.close());
-  const request = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Không có token'); });
-  fill(p, { password: 'NewPass2!', confirm_password: 'NewPass2!' });
-  await submit(p);
-  assert.equal(request.mock.callCount(), 0);
-  assert.match(p.document.querySelector('[data-form-status]').textContent, /mở liên kết/);
-});
-
-test('quên mật khẩu dùng phản hồi chung, không khẳng định đã gửi email hoặc tài khoản tồn tại', async t => {
-  const p = await page('password-reset.html');
-  t.after(() => p.dom.window.close());
-  t.mock.method(globalThis, 'fetch', async () => Response.json({ success: true, data: { requested: true } }, { status: 202 }));
-  fill(p, { email: 'user@example.test' });
-  await submit(p);
-  assert.equal(p.document.querySelector('[data-auth-success]').hidden, false);
-  assert.match(p.document.querySelector('[data-auth-success]').textContent, /Nếu email đã được đăng ký/);
-  assert.ok(!p.document.querySelector('[data-auth-success]').textContent.includes('đã gửi'));
 });

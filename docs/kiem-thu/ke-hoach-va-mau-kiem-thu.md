@@ -90,7 +90,7 @@ Theo bảng phản hồi mới nhất: thiếu trường/sai định dạng có 
 
 - `auth-http.test.js`: thêm ca mật khẩu login sai định dạng bị từ chối trước tra tài khoản; ca email chưa đăng ký/mật khẩu sai/locked xác nhận cùng mã và thông báo chung.
 - `auth-frontend.test.js`: 11 ca, gồm lỗi thiếu trường/email sai định dạng/mật khẩu sai định dạng, gọi route xác nhận reset, không có token thì không gửi, email chưa tồn tại và chỉ báo nhận gửi sau xác nhận API.
-- [auth-reset.test.js](../../backend/tests/auth-reset.test.js): 10 ca dùng storage/email giả lập. Bao phủ nguồn request, email chuẩn hóa/không tồn tại, chỉ lưu hash, không trả token qua JSON, email lỗi/từ chối người nhận, token hết hạn/đã dùng, đổi mật khẩu/thu hồi phiên chính chủ, hai xác nhận đồng thời, xác nhận lệch và outbox gửi lại khi email lỗi sau commit.
+- `auth-reset.test.js` (bản task sau đã tách): 10 ca dùng storage/email giả lập. Bao phủ nguồn request, email chuẩn hóa/không tồn tại, chỉ lưu hash, không trả token qua JSON, email lỗi/từ chối người nhận, token hết hạn/đã dùng, đổi mật khẩu/thu hồi phiên chính chủ, hai xác nhận đồng thời, xác nhận lệch và outbox gửi lại khi email lỗi sau commit.
 - Lượt `npm.cmd run check` đạt; `npm.cmd test`: **89 test, 88 đạt, 1 bỏ qua symlink Windows, 0 lỗi**. Auth gồm 53 test local. Kết quả giả lập không xác nhận khóa/transaction/index trên Azure hoặc thư tới hộp thư thật.
 
 Script reset/outbox đã đặt đúng folder migrations, chưa áp dụng lên DB chung; không chạy seed hoặc gửi email thật. Dịch vụ email chung hiện vẫn là khung, chưa thêm thư viện SMTP. Chưa kiểm thử SQL/email thật, kiểm soát lưu lượng gửi hoặc worker gửi lại trên Vercel. API mới chưa được nghiệm thu triển khai công khai.
@@ -103,11 +103,11 @@ Kết nối SQL từ dự án thành công, database thực tế khớp cấu h�
 
 Bộ mới tại [phiếu bàn giao](../../backend/database/migrations/auth-handoff.md) và [nội dung PR](../../backend/database/migrations/auth-pr-description.md) gồm schema tài khoản/phiên/token/địa chỉ/email_outbox, SQL dữ liệu thử hai Customer/một Admin và hai địa chỉ A/B, wrapper cùng phụ thuộc trong PR của module. Chưa áp dụng cấu trúc hoặc chạy seed vào Azure. Script verify phiên bản mới đối chiếu 43 cột của sáu bảng; core_only=1 chỉ 19 cột xác thực. Phiên bản mới chưa được chạy trên SQL thật trong lượt này, không dùng kết quả verify 29 cột trước đó để ghi đã tạo schema mới.
 
-Theo xác nhận mới nhất, yêu cầu quên mật khẩu trả chung 202/data.requested=true cho email chưa đăng ký, active hoặc locked. Công việc phù hợp lưu trong email_outbox; worker mới sinh token/gửi thư. Không khẳng định thư đã gửi từ phản hồi tiếp nhận. Bảng auth_email_notifications riêng đã bỏ khỏi schema/code; gửi lại cùng event_key. Email chung Nodemailer/Gmail SMTP/App Password, worker triển khai và kiểm soát lưu lượng còn chờ bàn giao/tích hợp.
+Theo xác nhận mới nhất, yêu cầu quên mật khẩu trả chung 202/data.requested=true cho email chưa đăng ký, active hoặc locked. Công việc phù hợp lưu trong email_outbox; worker mới sinh token/gửi thư. Không khẳng định thư đã gửi từ phản hồi tiếp nhận. Bảng auth_email_notifications riêng đã bỏ khỏi schema/code; gửi lại cùng event_key. Cập nhật dịch vụ 09/12: email chung dùng Brevo Transactional Email API qua HTTPS; provider, worker triển khai và kiểm soát lưu lượng còn chờ bàn giao/tích hợp. Kết quả 11 test ở bảng dưới là bản trước lượt đổi hợp đồng mock sang Brevo; lượt mới được ghi riêng ở cuối tài liệu.
 
 | Kiểm tra đã chạy trên clone | Kết quả thực tế |
 | --- | --- |
-| [auth-reset.test.js](../../backend/tests/auth-reset.test.js) | 11 test storage/email giả lập: phản hồi chung, email chuẩn hóa, queue/retry cùng event_key, token một lần/hết hạn, đổi mật khẩu/thu hồi phiên, lỗi SMTP, đồng thời và token B không đổi A |
+| `auth-reset.test.js` (bản task sau đã tách) | 11 test storage/email giả lập: phản hồi chung, email chuẩn hóa, queue/retry cùng event_key, token một lần/hết hạn, đổi mật khẩu/thu hồi phiên, lỗi SMTP, đồng thời và token B không đổi A |
 | [auth-seed.test.js](../../backend/tests/auth-seed.test.js) | 5 test pool giả lập: mật khẩu băm đúng, trả ID SQL giả lập cấp, không công bố hash/PW, sai DB/mật khẩu thì dừng, cần mã tỉnh được cấp, lỗi SQL không giả thành công |
 | `npm.cmd run check` | Đạt; kiểm tra cú pháp/liên kết/bản đồ file, không thay chạy DDL |
 | `npm.cmd test` mới nhất | 95 test: 94 đạt, 1 bỏ qua symlink Windows, 0 lỗi; 59 test auth local |
@@ -151,3 +151,23 @@ Theo xác nhận tiếp theo, thay menu xổ xuống bằng đúng thứ tự: k
 - Bộ auth-header có 9 ca DOM đạt theo flow mới; các ca menu trước đó là bằng chứng lịch sử. Giữ kiểm tra 401, lỗi /me, phản hồi cũ, bfcache, login có phiên và logout thành công/thất bại. Thêm ca khung account cho khách và cập nhật danh sách đích nội bộ. Không bỏ kiểm tra bảo mật để đổi giao diện.
 - [Bằng chứng Edge/SQL local](bang-chung/auth-header-links-2026-12-09.json): 72 lượt kiểm tra thứ tự/ẩn hiện trên chín trang × bốn chiều rộng 1366/768/390/320 × hai trạng thái; ba lượt bổ sung cho icon mở account, logout thật (/me=401) và khách mở account về login giữ next. Tổng **75/75 đạt**, không lỗi JS hoặc tràn ngang. Đã xem ảnh header guest/user ở 320 px và guest desktop. Không thay nghiệm thu Azure/Vercel hoặc thiết bị mobile thật.
 - npm.cmd run check đạt: 400 JS, 890 liên kết, 356 trách nhiệm. npm.cmd test: **104 test, 103 đạt, 1 bỏ qua symlink Windows, 0 lỗi** (39,45 giây). Sổ kết quả có 75 ca trình duyệt và 9 ca DOM mới. git diff --check không có lỗi khoảng trắng. Không đổi schema/API hoặc dữ liệu Azure.
+
+### Ghép main 83de52b vào nhánh auth — 09/12
+
+Phiên bản thử: working tree feature/auth-session, HEAD auth b32b08e, MERGE_HEAD 83de52b, merge chưa commit. Nội dung conflict ở AI_USAGE_LOG.md, migrations/README.md, route-contracts.test.js và docs/api/README.md đã được ghép; chỉ người dùng đánh dấu resolved/commit/push sau kiểm tra. Log GĐ2 auth chuyển sang [khai báo cá nhân](../ai-usage/pham-dinh-quang/gd2-authentication.md); GĐ1 và phần các thành viên khác giữ theo main.
+
+Test route giữ 401 cho endpoint cần phiên; auth và callback VNPay thiếu cấu hình trả 503, phần chưa triển khai trả 501. Giữ ví dụ cookie/middleware auth, hợp đồng thanh toán/vận chuyển và bản công bố Huy đã áp dụng baseline 46 bảng. Không lấy bản công bố schema làm kết quả nghiệm thu auth Azure; không chạy DDL/seed hoặc gửi email trong lượt ghép này.
+
+- npm.cmd run check đạt: 412 tệp JS, 918 liên kết, 356 trách nhiệm, 48 dòng phân công, 230 mục báo cáo (trước khi thêm bản ghi lượt này).
+- npm.cmd test: **192 test, 191 đạt, 1 bỏ qua symlink Windows, 0 lỗi**, thời gian 107,62 giây. Gồm các test auth và các bộ thanh toán/vận chuyển, health/schema và Studio có trên main. Không bỏ test hoặc hạ chốt bảo mật để giải quyết conflict.
+- Kết quả SQL riêng 15 ca và header/trình duyệt 75 lượt trước đó vẫn gắn với bản auth trước merge, không đổi thành kết quả SQL/bản triển khai sau ghép. Cần thử lại chức năng trên môi trường tích hợp khi được công bố sẵn sàng.
+
+### Thu hẹp bản bàn giao về task 18:00 — 09/12
+
+Phạm vi hiện tại: đăng ký/login/logout, băm mật khẩu, phiên, danh tính server và quyền Customer/Admin. GET /me và header kiểm tra phiên được giữ; account.html chỉ là khung với logout. Hồ sơ, địa chỉ, đổi/reset mật khẩu, mail/Brevo và các script/test tương ứng không thuộc bản nộp 18h. Khung chưa triển khai đã có trên main được giữ; không bỏ test bảo mật của auth.
+
+Các mục kết quả phía trên là lịch sử bản trước khi tách, có cả đầu việc task sau; không dùng số test/lượt thử cũ để nghiệm thu bản 18h mới. Kết quả mới phải ghi riêng working tree HEAD a74945e đang merge c7120d7, môi trường và giới hạn. Không chạy SQL chung hoặc gửi email trong lượt tách.
+
+- npm.cmd run check đạt trước khi thêm bản ghi này: 407 JS, 902 liên kết, 351 tệp trách nhiệm, 48 dòng phân công, 230 mục báo cáo. npm.cmd test: **177 test, 176 đạt, 1 bỏ qua symlink Windows, 0 lỗi**, 39,37 giây. Ca mới kiểm tra reset còn khung 501, route xác nhận và trang khôi phục chưa công bố trả 404, không tra tài khoản.
+- npm.cmd run test:auth-sql: **15/15 đạt**, 0 bỏ qua, 34,69 giây, trên 127.0.0.1:14333/MemoriaLab_AuthTest. Kiểm tra đủ 19 cột của users/login_attempts/auth_sessions, app không có DDL; hai Customer/một Admin, đăng ký/email trùng/race, sai dữ liệu/nguồn, login/khóa, danh tính server, hết/gia hạn/thu hồi phiên, quyền, seed lặp an toàn. Ca SQL không yêu cầu bảng reset/token của task sau. Dữ liệu phát sinh của lượt thử được dọn riêng, ba fixture giữ nguyên.
+- Chạy script auth-verify.sql ở chế độ chỉ đọc trên DB local: 19/19 cột khớp, CHECK/FK đang bật và trusted. npm.cmd run build đạt: 172 file công khai. [Bằng chứng bản 18h](bang-chung/auth-18h-scope-2026-12-09.json). Chưa nghiệm thu Azure/Render/Vercel hoặc gửi mail thật.

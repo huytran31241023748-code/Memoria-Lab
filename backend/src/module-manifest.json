@@ -35,13 +35,6 @@
         "implementationFile": "backend/src/services/auth/password-reset.service.js"
       },
       {
-        "method": "POST",
-        "path": "/api/auth/password-reset/complete",
-        "authenticationRequired": false,
-        "operation": "completePasswordReset",
-        "implementationFile": "backend/src/services/auth/password-reset.service.js"
-      },
-      {
         "method": "GET",
         "path": "/api/auth/me",
         "authenticationRequired": true,

@@ -1,5 +1,5 @@
 // Chạy riêng bằng npm run test:auth-sql; không nằm trong npm test giả lập.
-// Chỉ dùng DB local chuyên kiểm thử. Không gọi SMTP hoặc truy cập Azure.
+// Chỉ dùng DB local chuyên kiểm thử xác thực 18h. Không gọi email hoặc truy cập Azure.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
@@ -100,14 +100,12 @@ async function alterSession(cookie, sql) {
   await pool.request().input('hash', database.sql.Binary(32), tokenHashOf(cookie)).query(sql);
 }
 
-test('SQL-01: schema core/token tồn tại; app chỉ có quyền đọc ghi, không có quyền tạo bảng', async () => {
+test('SQL-01: 19 cột schema auth 18h tồn tại; app chỉ đọc ghi, không có quyền tạo bảng', async () => {
   const row = (await pool.request().query(`SELECT
     (SELECT COUNT(*) FROM sys.columns WHERE object_id IN (OBJECT_ID('dbo.users'),OBJECT_ID('dbo.login_attempts'),OBJECT_ID('dbo.auth_sessions'))) AS columns,
-    (SELECT COUNT(*) FROM sys.columns WHERE object_id=OBJECT_ID('dbo.password_reset_requests')) AS reset_columns,
     HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','CREATE TABLE') AS ddl,
     HAS_PERMS_BY_NAME('dbo','SCHEMA','ALTER') AS alter_schema;`)).recordset[0];
   assert.equal(row.columns, 19);
-  assert.equal(row.reset_columns, 5);
   assert.equal(row.ddl, 0);
   assert.equal(row.alter_schema, 0);
 });

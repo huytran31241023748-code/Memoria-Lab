@@ -1,6 +1,6 @@
 # Cường — Đầu vào giai đoạn 1
 
-Trạng thái: đã điền đủ mục 1-5 (đã đồng bộ theo Tab 32 và QUY ƯỚC CHUNG).
+Trạng thái: đã điền đủ mục 1-5 (đã đồng bộ theo Tab 32, QUY ƯỚC CHUNG và file của Vanh).
 
 ## 1. Voucher
 Loại: GitHub · DL: 02/12 · Bàn giao: Quyên, Yến, Vũ Huy
@@ -129,20 +129,20 @@ Ngày 02 lập mã/tên/loại/sản phẩm/đường dẫn/nguồn/người chu
 | `TPL-PS-01` | Photostrip cơ bản (không QR) | SP1 (Photostrip 1×3), thành phần 1 của SP8 | `5x15` (`591×1772 px`) | `assets/studio/templates/ps-01.json` | Tự thiết kế | Cường |
 | `TPL-PS-02` | Photostrip chủ đề 1×4 | SP2 (Photostrip 1×4) | `5x15` (`591×1772 px`) | `assets/studio/templates/ps-02.json` | Tự thiết kế | Cường |
 | `TPL-PC-01` | Postcard / Thiệp 2×2 | SP3 (bổ sung theo Tab 32 A12) | `10x15` (`1181×1772 px`) | `assets/studio/templates/pc-01.json` | Tự thiết kế | Cường |
-| `TPL-CD-01` | Thiệp kỷ niệm | SP5 (bổ sung theo Tab 32 A12) | `10x15` (`1181×1772 px`) | `assets/studio/templates/cd-01.json` | Tự thiết kế | Cường |
+| `TPL-CD-01` | Thiệp kỷ niệm | SP5 (bổ sung theo Tab 32 A12) | `A5` (`1748×2480 px`) | `assets/studio/templates/cd-01.json` | Tự thiết kế | Cường |
 | `TPL-QR-01` | Photostrip kèm vùng QR | SP7 (Photostrip QR) | `5x15` (`591×1772 px`) | `assets/studio/templates/qr-01.json` | Tự thiết kế, `qr_zone` bị khóa | Cường + Vanh |
 | `TPL-SB-01` | Scrapbook A5 một mặt | SP6 (Scrapbook) | `A5` (`1748×2480 px`) | `assets/studio/templates/sb-01.json` | Tự thiết kế | Cường |
-| `TPL-FR-01` | Ảnh trong khung | SP4 và thành phần 2 của SP8 (Combo) | `10x15` / `A5` | `assets/studio/templates/fr-01.json` | Tự thiết kế | Cường |
+| `TPL-FR-01` | Ảnh trong khung | SP4 và thành phần 2 của SP8 (Combo) | `10x15` (`1181×1772 px`) | `assets/studio/templates/fr-01.json` | Tự thiết kế | Cường |
 
 ### Sticker, nền, phông (`assets`)
 
 | Mã (`code`) | Loại (`type`) | Nội dung | Định dạng | Đường dẫn dự kiến | Nguồn |
 |---|---|---|---|---|---|
-| `STK-01..n` *(đối chiếu chuẩn `stk_*` với Vanh)* | `sticker` | Trái tim, ngôi sao, hoa, chữ trang trí | PNG trong suốt / SVG | `assets/studio/stickers/` | Cần ghi `license_source` |
+| `stk_*` (ví dụ `stk_heart_01`, `stk_star_01`...) | `sticker` | Trái tim, ngôi sao, hoa, chữ trang trí | PNG trong suốt / SVG | `assets/studio/stickers/` | Cần ghi `license_source` |
 | `BG-01..n` | `background` | Màu trơn, họa tiết giấy, gradient | PNG/JPG đúng khổ in (`300 ppi`, lề `3 mm`) | `assets/studio/backgrounds/` | Cần ghi `license_source` |
 | `FNT-01..n` | `font` | Phông có dấu tiếng Việt | WOFF2/TTF | `assets/studio/fonts/` | Google Fonts (ghi `license_source`) |
 
-**Cần bổ sung:** file tài nguyên thật (manifest/preview/font/ảnh) trong `assets/studio/` và chốt một chuẩn mã sticker thống nhất với Vanh; khổ vật lý (`5x15`, `10x15`, `A5`) và mã sản phẩm `1-8` đã chốt theo `QUY ƯỚC CHUNG`.
+**Cần bổ sung:** file tài nguyên thật (manifest/preview/font/ảnh) trong `assets/studio/`; chuẩn mã template, mã sticker (`stk_*`), khổ vật lý (`5x15`, `10x15`, `A5`) và mã sản phẩm `1-8` đã chốt đồng bộ theo `QUY ƯỚC CHUNG` và file của Vanh.
 
 ## 5. Đối chiếu trạng thái trong Admin
 Loại: GitHub · DL: 03/12 · Bàn giao: Yến, Quyên, Vanh, Vũ Huy, Huy
@@ -233,7 +233,7 @@ Viết 2.6.7; đầu vào 2.4.2 cho Quang trong [tài liệu nhóm](https://docs
 | Mục 1 — Voucher | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Quyên, Yến, Vũ Huy | 03/12 | Đã chốt `MEMORIA10`, `MEMORIA20K` và quy tắc miễn ship sau giảm |
 | Mục 2 — Admin | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quang | 03/12 | Đã chốt theo mục 5 và QUY ƯỚC CHUNG |
 | Mục 3 — Dashboard | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quyên, Vũ Huy | 03/12 | Đã chốt đếm SP8 là 1 combo và tách Sandbox |
-| Mục 4 — Tài nguyên Studio | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Vanh, Kim Anh | 03/12 | File tài nguyên thật trong `assets/studio/` và chốt chuẩn mã sticker |
+| Mục 4 — Tài nguyên Studio | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Vanh, Kim Anh | 03/12 | File tài nguyên thật trong `assets/studio/` (đã đồng bộ chuẩn `stk_*` và khổ in theo Vanh) |
 | Mục 5 — Đối chiếu trạng thái | *[link commit](https://github.com/huytran31241023748-code/Memoria-Lab/blob/main/docs/giai-doan-1/cuong-admin-voucher-tai-nguyen.md)* | Yến, Quyên, Vanh, Vũ Huy, Huy | 08/12 | Đã đồng bộ theo Tab 32 và QUY ƯỚC CHUNG |
 
 ## Nơi lập trình sau khi bàn giao đặc tả

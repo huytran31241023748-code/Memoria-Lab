@@ -7,8 +7,7 @@ router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }
 router.post("/register", requirePublicAuthOrigin, controller.registerAccount);
 router.post("/login", requirePublicAuthOrigin, controller.login);
 router.post("/logout", requireAuthOrigin, requireAuth, controller.logout);
-router.post("/password-reset", requirePublicAuthOrigin, controller.requestPasswordReset);
-router.post("/password-reset/complete", requirePublicAuthOrigin, controller.completePasswordReset);
+router.post("/password-reset", controller.requestPasswordReset); // Khung trên main; task 08:30, trả 501.
 router.get("/me", requireAuth, controller.getProfile);
 router.patch("/me", requireAuth, controller.updateProfile);
 router.get("/addresses", requireAuth, controller.listAddresses);

@@ -1,11 +1,6 @@
-import { postAuth } from './request.js';
-
-export function submitPasswordReset(body) {
-  return postAuth('password-reset', { email: body.email.trim().toLowerCase() });
-}
-
-export function completePasswordReset(body) {
-  return postAuth('password-reset/complete', {
-    token: body.token, password: body.password, confirm_password: body.confirm_password,
-  });
+import { notImplemented } from "../core/not-implemented.js";
+// Quang: yêu cầu và hoàn tất khôi phục. Chưa gắn vào giao diện đang chạy.
+// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.6; không trả thành công giả.
+export function submitPasswordReset(context) {
+  throw notImplemented("yêu cầu và hoàn tất khôi phục");
 }

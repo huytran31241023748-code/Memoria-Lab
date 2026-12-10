@@ -115,7 +115,7 @@ Yến nhận bằng chứng kết nối của Huy để bổ sung mục báo cá
 
 ## Nền phiên xác thực GĐ2
 
-**Trạng thái bản làm việc:** đã viết đăng ký, login, logout, đọc danh tính hiện tại, phiên, phân quyền và backend khôi phục mật khẩu. Tài khoản/phiên/thử sai đã chạy DDL/seed và 15/15 ca HTTP/T-SQL thật trên SQL Server riêng; token đã tạo và đối chiếu metadata. Giao diện đã nối API, xem [module account](../docs/architecture/modules/account.md#giao-diện-tài-khoản-gđ2). Chưa nghiệm thu Azure, địa chỉ hoặc email thật. Dịch vụ email chung chưa triển khai/cấu hình. Hồ sơ chỉnh sửa, CRUD địa chỉ và đổi mật khẩu bằng phiên còn khung; chưa hoàn thành toàn bộ tài khoản GĐ2.
+**Phạm vi mốc 18:00:** đăng ký/login/logout, băm mật khẩu, phiên và quyền Customer/Admin; GET /me đọc danh tính cho header. Đã có kết quả SQL riêng, chưa nghiệm thu Azure/Render/Vercel. Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc mốc sau.
 
 ### Chính sách auth đã xác nhận
 
@@ -139,7 +139,7 @@ HTTPS dùng cookie `__Host-memoria_session`, localhost development/test dùng `m
 
 1. [Schema tài khoản và thử sai bản thảo](database/migrations/auth-accounts-and-attempts.draft.sql).
 2. [Schema phiên bản thảo](database/migrations/auth-sessions.draft.sql), chạy sau users.
-3. Bộ đầy đủ gồm token khôi phục, địa chỉ, email_outbox và hai tệp SQL seed tại [phiếu bàn giao](database/migrations/auth-handoff.md). Chủ module tự chạy/kiểm thử bằng quyền phù hợp trên SQL Server riêng trước; Huy rà, đánh số migration và áp dụng bản đã thử lên Azure chung rồi công bố phiên bản. Các file bản thảo không chạy từ build/start, không đổi bảng/dữ liệu cũ.
+3. [Xác minh auth](database/migrations/auth-verify.sql) chỉ đọc 19 cột và metadata ba bảng của mốc 18h. Cách chạy/phụ thuộc và xử lý lỗi tại [phiếu bàn giao](database/migrations/auth-handoff.md).
 4. [Script seed auth](scripts/seed-auth.js) chuẩn bị hai Customer và một Admin giả; chủ module tự chạy trên database riêng đã có schema, việc nạp Azure chỉ do Huy/người được giao quyền thực hiện. Nhập riêng `AUTH_SEED_DATABASE_CONFIRM` đúng tên DB và ba biến mật khẩu riêng `AUTH_SEED_CUSTOMER_A_PASSWORD`, `AUTH_SEED_CUSTOMER_B_PASSWORD`, `AUTH_SEED_ADMIN_PASSWORD`. Mật khẩu phải đúng quy tắc 8–16, khác nhau; script dừng/rollback nếu email đã có, không ghi đè tài khoản. Không đưa các giá trị này lên GitHub hoặc log.
 5. Sau khi được phép và cấu hình riêng, chạy từ gốc `node --env-file=backend/.env backend/scripts/seed-auth.js` nếu .env trỏ DB thử. Trên máy hiện tại dùng `node --env-file=backend/.env.auth-local backend/scripts/seed-auth.js`; đã chạy thành công một lần, không chạy lại để ghi đè ba fixture.
 
@@ -162,13 +162,3 @@ npm.cmd run start:auth-local
 Lệnh start mở website tại http://localhost:3000, trang /login.html; dừng server cũ cùng cổng nếu còn chạy. Lệnh test SQL tách khỏi npm test, yêu cầu schema và ba fixture đã có, AUTH_SQL_TEST_DATABASE_CONFIRM=MemoriaLab_AuthTest; chỉ chấp nhận DB local 127.0.0.1 chuyên thử, không gửi email. 15/15 ca đã đạt, gồm race đăng ký và sáu lần sai đồng thời; xem [bằng chứng](../docs/kiem-thu/bang-chung/auth-sql-local-2026-12-09.json). Bộ kiểm tra dọn tài khoản đăng ký trong từng lượt và thu hồi phiên thử, giữ ba fixture ban đầu. Tài khoản Admin qua middleware tới dashboard 501 chỉ chứng minh quyền, không xác nhận dashboard hoạt động. npm.cmd start thường vẫn đọc backend/.env và có thể trỏ Azure.
 
 Header kiểm tra phiên server trên mọi trang: khách thấy Đăng nhập/Đăng ký trước tìm kiếm/giỏ hàng, có phiên thay hai chữ bằng icon người dẫn trực tiếp account.html. Không có menu xổ xuống. account.html chỉ là khung chung chờ nội dung hồ sơ/địa chỉ/đổi mật khẩu; khách phải đăng nhập, có phiên có thể đăng xuất. Mở login khi đã đăng nhập hiện trạng thái tương ứng. Xem [hướng dẫn SSMS, dữ liệu đăng ký và Admin thử](database/migrations/auth-handoff.md#6-xem-tài-khoản-và-dùng-admin-trên-db-thử). Vai trò Admin của website không thay quyền truy cập SQL Server.
-
-### Khôi phục mật khẩu và email
-
-Script [auth-password-reset.draft.sql](database/migrations/auth-password-reset.draft.sql) chỉ tạo bảng token, sau users/auth_sessions. [Địa chỉ](database/migrations/auth-addresses.draft.sql) phụ thuộc users/provinces; [email_outbox](database/migrations/auth-email-outbox.draft.sql) dùng chung phụ thuộc users/orders; chưa áp dụng vào DB chung. Xem [thiết kế và phụ thuộc email](../docs/architecture/modules/auth.md).
-
-`POST /api/auth/password-reset` nhận email, dùng một INSERT SELECT xếp công việc password_reset cho tài khoản active rồi trả chung 202/data.requested=true, không tiết lộ email tồn tại hoặc đợi SMTP. Worker mới sinh token và gửi qua dịch vụ email chung. `POST /api/auth/password-reset/complete` nhận token/password/confirm_password, xác nhận token trước khi đổi mật khẩu. Đổi mật khẩu, dùng token, thu hồi mọi phiên và ghi outbox cùng transaction; response 200 chỉ rõ notification đã được chấp nhận hay còn pending. Không tự đăng nhập sau reset.
-
-Email chung nhận `{to,subject,text}`, trả `{accepted:true}` hoặc danh sách accepted chứa người nhận; lỗi phải throw. Yến cung cấp Nodemailer + Gmail SMTP + App Password, Huy cấu hình riêng theo hợp đồng sender. File email.service.js hiện vẫn là khung, nên chưa gửi thư thật. Không đưa khóa SMTP vào tài liệu; lượt chỉnh auth này không thay dịch vụ email của thành viên khác hoặc cài thêm thư viện.
-
-Công việc password_reset/password_changed trong email_outbox có thể xử lý/gửi lại trong DB phát triển đã được phép: cấu hình riêng `AUTH_NOTIFICATION_DATABASE_CONFIRM` đúng tên DB rồi chạy từ gốc `node --env-file=backend/.env backend/scripts/retry-auth-notifications.js`. Không chạy script này trên DB chung khi chưa được giao quyền, không coi có script là đã có worker tự động trên Vercel.

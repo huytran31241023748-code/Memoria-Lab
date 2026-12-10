@@ -11,7 +11,7 @@ function validEmail(value) {
 
 export function validateAuthForm(mode, body) {
   const errors = {};
-  if (mode !== 'new-password') {
+  if (['login', 'register'].includes(mode)) {
     if (!body.email?.trim()) errors.email = 'Vui lòng nhập email.';
     else if (!validEmail(body.email)) errors.email = 'Email không đúng định dạng. Vui lòng kiểm tra lại.';
   }
@@ -23,7 +23,7 @@ export function validateAuthForm(mode, body) {
     if (body.phone?.trim() && !/^0[0-9]{9}$/.test(body.phone.trim())) errors.phone = 'Số điện thoại cần có 10 chữ số, bắt đầu bằng 0.';
   }
   if (mode === 'login' && !body.password) errors.password = 'Vui lòng nhập mật khẩu.';
-  if (['login', 'register', 'new-password'].includes(mode) && (body.password || mode !== 'login')) {
+  if (['login', 'register'].includes(mode) && (body.password || mode !== 'login')) {
     const password = body.password || '';
     if (!password.isWellFormed() || [...password].length < 8 || [...password].length > 16 || /\p{Cc}/u.test(password)
       || !/\p{Lu}/u.test(password) || !/\p{Ll}/u.test(password) || !/[0-9]/.test(password) || !/[\p{P}\p{S}]/u.test(password)) {

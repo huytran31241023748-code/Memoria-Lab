@@ -5,11 +5,11 @@ Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không c
 
 ## Baseline dùng chung ngày 09/12/2026 — Huy
 
-**Trạng thái:** đã xây bộ SQL thực thi và kiểm tra ngoại tuyến; chưa chạy DDL/seed trên SQL Server hoặc Azure trong lượt bàn giao này. Không coi file có nội dung hoặc kiểm thử JavaScript đạt là nghiệm thu CSDL thật.
+**Trạng thái lúc lập baseline:** đã xây bộ SQL thực thi và kiểm tra ngoại tuyến; khi đó chưa chạy DDL/seed trên SQL Server hoặc Azure. Kết quả áp dụng sau đó được ghi riêng trong mục trạng thái database chung bên dưới. Không coi file có nội dung hoặc kiểm thử JavaScript đạt là nghiệm thu CSDL thật.
 
 ### Chạy trên database thử mới
 
-1. Chủ module dùng SQL Server của mình, mở SSMS bằng tài khoản có quyền tạo cấu trúc và chọn một database thử mới. Không chọn master. Database ứng dụng Azure giữ nguyên cho đến khi Huy thực hiện lượt áp dụng riêng.
+1. Chủ module dùng SQL Server của mình, mở SSMS bằng tài khoản có quyền tạo cấu trúc và chọn một database thử mới. Không chọn master. Không dùng bước thử này để thay đổi database Azure; trạng thái áp dụng Azure được ghi riêng bên dưới.
 2. Mở và Execute [create-tables.sql](../create-tables.sql). File tạo đủ 46 bảng, liên kết và chỉ mục; không tạo database hoặc tài khoản đăng nhập, không xóa dữ liệu. Toàn lượt nằm trong transaction; lỗi thì rollback.
 3. Chạy [verify-schema.sql](../verify-schema.sql). Mong đợi 46 dòng bảng đã đối chiếu và không có THROW; kiểm tra 377 cột về kiểu/độ dài/precision/scale/NULL/IDENTITY, cùng FK/CHECK được bật và trusted. Kiểm tra này không thay thử nghiệp vụ hoặc quyền ứng dụng.
 4. Chạy [seed.sql](../seed.sql) để nạp danh mục/dữ liệu demo, rồi đọc kết quả: 8 sản phẩm, 2 voucher, 34 tỉnh (Z1=1/Z2=7/Z3=26), 3 biểu phí DRAFT. Chạy lại bỏ qua dữ liệu giống nhau; khác dữ liệu thì dừng/rollback, không UPDATE hoặc xóa dữ liệu cũ.
@@ -21,7 +21,7 @@ Baseline đánh dấu phiên bản bằng extended property MemoriaLabBaseline=2
 
 | Phần | Nguồn kế thừa | Cách dùng với baseline |
 | --- | --- | --- |
-| Tài khoản, phiên, token, địa chỉ, outbox | Hợp đồng và SQL của Quang trong PR #23, mốc b32b08e | Giữ kiểu/độ dài/collation của các cột mà code auth sử dụng. Chưa merge auth nên baseline chưa làm đăng nhập hoạt động. Không chạy lại các bản auth draft để tự ALTER schema. |
+| Tài khoản, phiên, token, địa chỉ, outbox | Hợp đồng và SQL của Quang trong PR #23, mốc b32b08e | Code Auth đã có trên main; giữ kiểu/độ dài/collation của các cột mà code sử dụng. Azure chưa có fixture Auth để nghiệm thu luồng thật; không chạy các bản auth draft để tự ALTER schema. |
 | Shipping, payments, COD | [001-shipping-payments-schema.sql](001-shipping-payments-schema.sql) của Vũ Huy | Baseline tạo bảng cha, sau đó thực thi nội dung 001 được nhúng nguyên văn. Không đổi file 001. Không cần chạy 001 thêm lần nữa. |
 | Sản phẩm/lựa chọn/ảnh | js/products.js trên main 41098c9 và QUY ƯỚC CHUNG | ID 1–8, giá cơ bản, 24 đường dẫn ảnh; SP1 không QR, chỉ SP7 có QR; SP8 hai thành phần. |
 | Voucher, template, tài nguyên | Đặc tả của Cường và QUY ƯỚC CHUNG | Tạo bảng có đủ quan hệ để Cường viết và tự kiểm thử chức năng; không viết thay service voucher/Admin. |
@@ -85,58 +85,49 @@ Bản đồ đầy đủ 46 bảng/cột nằm ở [schema-baseline.md](../../..
 5. SQL dùng cho phần tích hợp ngày 05 phải có trước từ ngày 04; thay đổi bàn cuối 05 dùng từ 06. Module ngày 06 dùng cấu trúc ổn định ngày 05; thay đổi cuối 06 dùng từ 07. Bộ SQL ngày 08 phục vụ triển khai 09; patch SQL 11 phục vụ ứng viên 12 và nghiệm thu 13.
 
 Các ngày là kế hoạch gốc; phần còn thiếu ghi trạng thái/hạn bù thống nhất trước khi bên nhận tích hợp, không ghi hồi tố. Yến và chủ module cung cấp nội dung/bằng chứng để Huy tiếp tục Word 3.3.6; không yêu cầu viết lại phần đã hoàn thành. Quyên bàn cách nhận transaction/rollback ngày 04 cho Cường; voucher tham gia transaction đó, không tự commit đơn. Yến không phải viết lại transaction nghiệp vụ thay Quyên.
+## Trạng thái database chung — 09/12/2026
+
+**Người thực hiện:** Trần Lâm Huy.
+**Máy chủ:** memorialab-dev-huy-jp.database.windows.net
+**Database:** MemoriaLab_Dev.
+
+### Đã thực hiện
+
+- Thử bộ SQL trên database local MemoriaLab_SchemaTest trước khi áp dụng Azure.
+- Trên Azure: chạy create-tables.sql → cập nhật upload 006-uploads-files-schema.sql → seed.sql → verify-schema.sql.
+- Kết quả: đối chiếu 46 bảng thành công; migration upload và seed chạy lại không báo lỗi.
+- Dữ liệu nền: 8 sản phẩm, 2 voucher MEMORIA10/MEMORIA20K, 34 tỉnh/thành và 3 biểu phí trạng thái draft.
+- Bản tạo bảng/seed/kiểm tra lấy từ bộ chung trên main; migration upload dùng bản sửa trong PR25. Chưa ghi nhận mã commit chính xác của các tệp đã chạy.
+
+### Thành viên tiếp tục
+
+- Dùng cấu hình Azure đã được cấp trong backend/.env; chạy npm.cmd run db:check trước khi kiểm thử module.
+- Không chạy lại bộ tạo bảng hoặc các script vận chuyển 001–004: cấu trúc và dữ liệu tương ứng đã có trong bộ chung.
+- Quang chuẩn bị tài khoản thử theo hướng dẫn seed xác thực; công bố mã tài khoản thực tế trên Azure cho người sử dụng.
+- Chủ module kiểm thử đọc/ghi, quyền truy cập và tình huống lỗi; ghi kết quả tại docs/kiem-thu/ket-qua.csv.
+- Thay đổi cấu trúc tiếp theo phải có migration riêng để Huy kiểm tra và áp dụng.
+
+### Chưa nghiệm thu
+
+- Chưa nạp tài khoản thử; chưa chạy 005-cod-shipment-test-data.sql vì cần Admin và các đơn COD hợp lệ.
+- Biểu phí đang draft, chưa được coi là biểu phí đã duyệt.
+- Kết quả SQL không xác nhận auth, checkout, thanh toán, upload/R2, email, QR hoặc kết nối Vercel–Azure đã hoạt động.
+
+Chỉ ghi đã áp dụng Azure khi có kết quả thật; bảng này không chặn việc chủ module tự tạo/test DB riêng. SQL kết nối được không chứng minh có bảng/dữ liệu hay SMTP hoạt động. Chủ module cập nhật kết quả đọc/ghi thật trên DB riêng trước khi bàn giao, rồi ghi lượt Azure riêng sau khi môi trường chung được công bố sẵn sàng tại docs/kiem-thu/ket-qua.csv; bản ghi này không thay báo cáo Word.
 
 ## Thiết kế, phiên bản và combo — Vanh
 
-Các script được đặt tên chưa đánh số để Huy thống nhất thứ tự migration toàn nhóm:
+Schema Studio phụ thuộc Users, Products, Files và Templates trong baseline. Trên Azure `MemoriaLab_Dev`, các bảng `combo_groups`, `designs` và `design_versions` đã được xác nhận tồn tại; không chạy lại baseline hoặc tự áp dụng DDL trên database chung. Với database riêng mới, Huy thống nhất thứ tự/tên migration trước khi chạy [designs-schema.sql](designs-schema.sql), script chỉ quản lý bảng Studio và kiểm tra kiểu cột, JSON cùng FK phụ thuộc.
 
-1. Chạy các schema đã duyệt cho Users và Products, cùng các bảng Files/Templates và `template_products` mà Studio tham chiếu.
-2. Chạy [designs-schema.sql](designs-schema.sql). Script chỉ tạo hoặc kiểm tra `combo_groups`, `designs`, `design_versions` với ID INT, JSON `NVARCHAR(MAX)`/`ISJSON`, và FK tới các module phụ thuộc; không tạo hay sửa bảng thuộc module khác.
-3. Sau khi tài khoản `khach.a@example.test`, sản phẩm 7 và template `TPL-QR-01` đang active được cấp bởi các module sở hữu, chạy [designs-seed.sql](designs-seed.sql). Seed không gán cứng ID và không ghi đè phiên bản đã có; thiếu customer thì lỗi, thiếu product/template thì báo `SKIPPED` và không thêm fixture.
-4. Ghi lại `design_id`, `version_id`, `user_id`, `product_id`, `template_id` thực tế từ kết quả truy vấn; ID ở DB riêng không mặc định trùng Azure. File ID preview/print được để `NULL` trong draft vì Studio không tạo dữ liệu thuộc module Files.
+Chỉ chạy [designs-seed.sql](designs-seed.sql) trên database thử riêng sau khi chủ module đã cung cấp Customer A đang active, sản phẩm 7 và template `TPL-QR-01` active được liên kết với sản phẩm. Seed không gán cứng ID và không ghi đè phiên bản đã có; thiếu customer thì lỗi, thiếu product/template thì báo `SKIPPED`. Ghi lại các ID thực tế trả về; ID DB riêng không mặc định trùng Azure.
 
-`combo_group_id` là INT và thiết kế đơn để NULL. `design_versions` dùng `version_id`, `version_no`, `template_id` INT, `physical_size`, `canvas_config_json`, `preview_file_id`, `print_file_id`; `template_id` bắt buộc theo baseline còn hai file ID được NULL khi lưu nháp. JSON tuân theo các key Studio trong [hợp đồng API](../../../docs/api/README.md). Preview/PNG tham chiếu qua `files.file_id`; URL không được lưu trực tiếp trên phiên bản.
+`combo_group_id` là INT và thiết kế đơn để NULL. `design_versions.template_id` là INT, bắt buộc theo baseline; `preview_file_id` và `print_file_id` có thể NULL ở bản nháp và nếu có phải tham chiếu file thật trong `files`. JSON dùng `canvas_config_json` dạng `NVARCHAR(MAX)`/`ISJSON`; không lưu URL file trực tiếp trong phiên bản. API hiện chưa ghi file hoặc tạo metadata Files; route đọc asset trả 501 cho tới khi Files tích hợp truy xuất theo file ID. Tình trạng thiếu user/template/file trên Azure và các ca Studio bị chặn được ghi trong [sổ kiểm thử](../../../docs/kiem-thu/ket-qua.csv).
 
-**Giới hạn xác minh:** baseline [create-tables.sql](../create-tables.sql) có bảng `dbo.products`, nhưng lượt này chưa chạy migration/seed trên SQL Server hoặc Azure. Không công bố ID thiết kế/phiên bản thực tế trước khi seed thành công trên DB có customer, sản phẩm và template hợp lệ.
+## Bộ SQL xác thực GĐ2 — mốc 18:00
 
-API Studio hiện chỉ lưu `preview_file_id`/`print_file_id` đã có trong Files hoặc `NULL`; không ghi file, không tạo hàng Files và chưa cung cấp URL tải ảnh. Route đọc file trả 501 đến khi module Files bàn giao adapter và kiểm tra quyền truy cập.
+Thứ tự phát triển riêng: [tài khoản/thử sai](auth-accounts-and-attempts.draft.sql) → [phiên](auth-sessions.draft.sql) → [seed tài khoản](auth-seed-accounts.sql) qua [wrapper](../../scripts/seed-auth.js) → [xác minh 19 cột và ràng buộc](auth-verify.sql). Phiên phụ thuộc users; seed cần cấu hình/mật khẩu riêng và không chạy lặp để ghi đè. Nếu bảng đã có từ baseline, đối chiếu cấu trúc trước, không tạo lại DB chung. Huy thống nhất số/thứ tự migration.
 
-## Bộ SQL và dữ liệu thử auth GĐ2
-
-Xem [phiếu bàn giao](auth-handoff.md) và [nội dung PR của module](auth-pr-description.md). Theo thẻ QUAN TRỌNG GĐ2, chủ module tự chạy cấu trúc/seed và kiểm thử chức năng trên SQL Server riêng trước khi bàn giao bản đã chốt. SQL, dữ liệu thử, wrapper và backend/UI đi cùng PR trên nhánh chức năng hiện tại. Huy rà và áp dụng bản đã thử lên Azure chung theo đợt; chủ module tự kiểm thử tích hợp lại sau công bố sẵn sàng. Không cần chờ Huy tạo bảng Azure mới bắt đầu tự thử, không tự chạy cấu trúc/seed vào DB nhóm.
-
-DB riêng phải thực sự khác DB chung: kiểm tra server/database trong SSMS và cấu hình backend đang dùng, dùng tài khoản cục bộ và đúng cổng TCP thực tế. Clone chỉ tách mã nguồn, không tách dữ liệu. Hai lượt SQL Server riêng và Azure phải ghi riêng môi trường, phiên bản/commit và kết quả tại docs/kiem-thu/ket-qua.csv; không coi test giả lập là đã chạy SQL. Lượt 09/12 trên MemoriaLab_AuthTest đã chạy/rerun schema tài khoản, thử sai, phiên và token; seed hai Customer/một Admin, 15/15 ca HTTP/T-SQL đạt. Xem [bằng chứng local](../../../docs/kiem-thu/bang-chung/auth-sql-local-2026-12-09.json). Địa chỉ/email và lượt Azure chưa chạy; bảng sẵn sàng Azure dưới đây giữ nguyên trạng thái chờ xác nhận.
-
-| Phần | Tệp | Phụ thuộc |
-| --- | --- | --- |
-| Tài khoản, thử sai | [auth-accounts-and-attempts.draft.sql](auth-accounts-and-attempts.draft.sql) | Database đã được phép |
-| Phiên | [auth-sessions.draft.sql](auth-sessions.draft.sql) | users |
-| Dữ liệu hai Customer/một Admin | [auth-seed-accounts.sql](auth-seed-accounts.sql), wrapper [seed-auth.js](../../scripts/seed-auth.js) | users và cấu hình seed riêng; không chạy lặp |
-| Token khôi phục | [auth-password-reset.draft.sql](auth-password-reset.draft.sql) | users/auth_sessions |
-| Địa chỉ | [auth-addresses.draft.sql](auth-addresses.draft.sql) | users và provinces do phần vận chuyển bàn |
-| Dữ liệu địa chỉ A/B | [auth-seed-addresses.sql](auth-seed-addresses.sql), wrapper [seed-auth-addresses.js](../../scripts/seed-auth-addresses.js) | Tài khoản thử, addresses, mã tỉnh thực tế trong danh mục; không chạy lặp |
-| Email dùng chung | [auth-email-outbox.draft.sql](auth-email-outbox.draft.sql) | users/orders; đối chiếu với script email Yến đã có, không tạo bảng riêng cho auth |
-| Xác minh chỉ đọc | [auth-verify.sql](auth-verify.sql) | core_only=1: 19 cột auth; =0: 43 cột cả địa chỉ/reset/email |
-
-Các tên .draft chưa được tự đánh số migration toàn nhóm; Huy thống nhất thứ tự trước khi gộp. Không sửa baseline create-tables.sql/seed.sql. Seed nhận mật khẩu từ môi trường riêng, bind hash vào SQL; kết quả chỉ công bố ID SQL cấp/email giả/role hoặc ID địa chỉ, không công bố mật khẩu/hash/token.
-
-### Bản ghi sẵn sàng Azure do bên triển khai cập nhật
-
-| Phần | Tệp/commit đã áp dụng | Bảng và dữ liệu đã có | ID fixture đã công bố | Phần còn thiếu | Trạng thái |
-| --- | --- | --- | --- | --- | --- |
-| Auth tài khoản/phiên | Chưa xác nhận | Chưa xác nhận | Chưa seed | Huy rà/áp dụng và công bố quyền đọc ghi | Chờ áp dụng |
-| Địa chỉ | Chưa xác nhận | Chưa xác nhận | Chưa seed | provinces, schema địa chỉ và mã tỉnh thử | Chờ phụ thuộc |
-| Reset/email | Chưa xác nhận | Chưa xác nhận | Không seed token đang hoạt động | email_outbox, dịch vụ email chung/cấu hình/worker | Chờ phụ thuộc |
-
-Chỉ ghi đã áp dụng Azure khi có kết quả thật; bảng này không chặn việc chủ module tự tạo/test DB riêng. SQL kết nối được không chứng minh có bảng/dữ liệu hay SMTP hoạt động. Chủ module cập nhật kết quả đọc/ghi thật trên DB riêng trước khi bàn giao, rồi ghi lượt Azure riêng sau khi môi trường chung được công bố sẵn sàng tại docs/kiem-thu/ket-qua.csv; bản ghi này không thay báo cáo Word.
 ## Upload metadata
-
-`006-uploads-files-schema.sql` chạy sau `create-tables.sql` và `verify-schema.sql`; **không phụ thuộc dữ liệu thử COD trong 005**. Với baseline 46 bảng, script giữ nguyên cột, dữ liệu và khóa ngoại đã có, bổ sung CHECK, unique storage_key, default pending và index còn thiếu. Với database thử chỉ có users, script vẫn có thể tạo files mới.
-
-- Baseline dùng purpose VARCHAR(16), DATETIME2(7); bản upload cũ dùng VARCHAR(20), DATETIME2(3) cũng được chấp nhận. Không đổi kiểu cột hoặc độ chính xác thời gian của bảng đã có.
-- Kiểm tra khóa ngoại theo quan hệ thực tế, không yêu cầu đổi FK_base_files_7 thành FK_files_users.
-- CHECK/UNIQUE áp dụng cả dữ liệu cũ. Nếu vi phạm, transaction rollback toàn bộ; không xóa/sửa dữ liệu tự động. Báo tên lỗi và tệp/commit để chủ module xử lý riêng.
-- Chạy lại không tạo thêm bảng, dòng dữ liệu hoặc ràng buộc cùng tên. Giữ các CHECK cũ của baseline. Không đưa migration vào build/start/deploy.
 
 **Thử trên database riêng trước:** chạy bộ 46 bảng → verify-schema.sql → 006 → chạy lại 006 → verify-schema.sql. Sau đó chạy phép thử trong `backend/tests/uploads-schema.sql.test.js` bằng tài khoản quản trị local (lệnh bên dưới). Phép thử tạo dữ liệu tạm trong transaction rồi rollback; bộ đếm IDENTITY có thể tăng dù dữ liệu đã rollback. Không chạy phép thử trên database chung/Production.
 
@@ -149,6 +140,7 @@ node --env-file=backend/.env.upload-local --test backend/tests/uploads-schema.sq
 
 File cấu hình riêng tuân theo backend/.env.example; không dùng cấu hình Azure cho phép thử trên. Kiểm tra file cấu hình được Git bỏ qua trước khi lưu mật khẩu. `UPLOAD_SQL_TEST_DATABASE_CONFIRM` phải khớp database thử được chọn và kết nối phải là máy local.
 
-**Áp dụng Azure sau khi thử đạt:** Huy dùng tài khoản quản trị, xác nhận đúng MemoriaLab_Dev trên Azure rồi chạy create-tables.sql → verify-schema.sql → 006 → seed.sql → verify-schema.sql. Nếu create-tables.sql báo database có cấu trúc không khớp, dừng đối chiếu; không xóa bảng để chạy tiếp. Ghi commit, database, thời điểm, kết quả thực tế vào bản ghi bàn giao. Chưa có kết quả SQL của bản sửa này thì không ghi đã nghiệm thu.
+**Azure:** trạng thái `create-tables.sql`, `006`, `seed.sql` và `verify-schema.sql` đã áp dụng được ghi ở phần trên; không chạy lại chúng trên database chung chỉ để kiểm thử upload. Với thay đổi mới, chủ module thử bằng migration và bài kiểm tra local trước; Huy rà soát rồi mới áp dụng theo đợt, ghi commit, database, thời điểm và kết quả thật. Nếu schema không khớp thì dừng đối chiếu, không xóa bảng để chạy tiếp.
 
 `files.status`: pending, ready, failed, deleted; purpose: source, preview, print, share_copy, music. API khách chỉ upload source. Không seed file/object R2 giả; SQL thành công không thay kiểm thử auth/R2/email hay upload thực tế.
+Cách chạy, dữ liệu hai Customer/một Admin, môi trường và xử lý lỗi tại [bàn giao auth](auth-handoff.md); [nội dung PR](auth-pr-description.md). Kết quả tại [sổ kiểm thử](../../../docs/kiem-thu/ket-qua.csv). Trạng thái áp dụng Azure giữ theo phần Huy công bố ở trên. Script địa chỉ/reset/email thuộc task sau.
