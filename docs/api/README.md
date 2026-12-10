@@ -1,5 +1,8 @@
 # API nền tảng và hợp đồng cần hoàn thiện
 
+> Cập nhật 11/12/2026: tài liệu hợp đồng tích hợp các PR nền #28/#32/#34/#43. Trạng thái code trên từng nhánh có thể khác bảng tổng hợp; chưa xác nhận đã triển khai hoặc nghiệm thu toàn luồng. GĐ3 tiếp tục nối camera/upload, Studio và giỏ. Giữ tên trường theo baseline; chỉ VNPay, bỏ duyệt thiết kế. File in chỉ tải khi đúng chủ, phiên bản đã thanh toán và file sẵn sàng.
+
+
 Đọc [điểm nối và trách nhiệm](../quyet-dinh-ky-thuat.md). Danh mục bên dưới mô tả route hiện có; không tự thêm endpoint chỉ vì một ví dụ trong đặc tả thành viên khác dùng tên khác. Chủ module chốt hợp đồng API với người sử dụng; Huy kiểm soát tên bảng/cột/quan hệ, Yến chuẩn bị mã lớp kết nối mssql, Huy cấu hình kết nối thực tế. Chủ module tự cập nhật đúng phần của mình trong tài liệu này; Huy điều phối merge khi nhiều PR đụng cùng đoạn, không ghi đè hợp đồng của nhau. Các kết quả/endpoint đã chạy phải được giữ nguyên khi cập nhật tài liệu.
 
 Thành công `{success:true,data:...}`; lỗi `{success:false,error:{code,message},requestId}`.
@@ -11,18 +14,25 @@ Tiền VND là số nguyên, không nhận tổng tiền client làm giá chuẩ
 Upload đã có code tạo lượt tải, hoàn tất và đọc file riêng tư; chưa nghiệm thu kho R2 và luồng đăng nhập/upload thật trên môi trường triển khai.
 Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt buộc** xác minh chữ ký/số tiền/mã đơn và chống lặp.
 
-**Auth GĐ2 mốc 18h:** đăng ký/login/logout, phiên, đọc danh tính và quyền; xem [module auth](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2). Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc task 08:30, các khung main giữ chưa triển khai. Kết quả SQL riêng không xác nhận Azure/Render. Đặc tả GĐ1 giữ tại [tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
+**Auth GĐ2 mốc 18h:** đăng ký/login/logout, phiên, đọc danh tính và quyền; xem [module auth](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2). Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc task 08:30, được bổ sung trong lượt quản lý tài khoản. Kết quả SQL riêng không xác nhận Azure/Render. Đặc tả GĐ1 giữ tại [tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
 
 | Phương thức | Đường dẫn | Chủ module | Trạng thái |
 | --- | --- | --- | --- |
 | POST | `/api/auth/register` | Quang | Đã viết và thử SQL riêng; cần Origin/Referer tin cậy; Azure chưa nghiệm thu |
 | POST | `/api/auth/login` | Quang | Đã viết và thử SQL riêng; cần Origin/Referer, cấu hình auth và SQL; Azure chưa nghiệm thu |
 | POST | `/api/auth/logout` | Quang | Đã thử thu hồi phiên/cookie trên SQL riêng; cần xác thực và Origin/Referer tin cậy; Azure chưa nghiệm thu |
-| POST | `/api/auth/password-reset` | Quang | Khung main chưa triển khai; task 08:30, ngoài bàn giao 18h |
+| POST | `/api/auth/password-reset` | Quang | Ghi yêu cầu gửi liên kết, phản hồi chung; SQL riêng đã thử, gửi email thật chưa nghiệm thu |
+| POST | `/api/auth/password-reset/complete` | Quang | Token một lần, đổi mật khẩu, thu hồi phiên và xếp thông báo email |
 | GET | `/api/auth/me` | Quang | Đã thử đọc phiên/danh tính trên SQL riêng; cần xác thực; Azure chưa nghiệm thu |
-| PATCH | `/api/auth/me` | Quang | Chưa triển khai; cần xác thực |
-| GET | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
-| POST | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
+| PATCH | `/api/auth/me` | Quang | Sửa hồ sơ chính chủ, cần phiên và Origin/Referer tin cậy |
+| POST | `/api/auth/password-change` | Quang | Đổi mật khẩu chính chủ và thu hồi các phiên |
+| GET | `/api/auth/avatar` | Quang | URL ảnh đại diện có hạn của chủ phiên; chưa có ảnh trả URL null |
+| POST | `/api/auth/avatar/uploads` | Quang | Xin lượt tải avatar riêng; cần phiên và Origin/Referer tin cậy |
+| POST | `/api/auth/avatar/uploads/:fileId/complete` | Quang | Kiểm tra nội dung ảnh và gắn avatar chính chủ |
+| GET | `/api/auth/addresses` | Quang | Đọc sổ chính chủ và danh mục tỉnh/thành |
+| POST | `/api/auth/addresses` | Quang | Thêm địa chỉ của chủ phiên |
+| PATCH | `/api/auth/addresses/:addressId` | Quang | Sửa địa chỉ hoặc đặt làm mặc định |
+| DELETE | `/api/auth/addresses/:addressId` | Quang | Xóa địa chỉ chính chủ; chọn địa chỉ thay thế nếu cần |
 | GET | `/api/products` | Kim Anh | Đã code; test unit mock; chưa xác minh SQL Server thật; công khai |
 | GET | `/api/products/:productId` | Kim Anh | Đã code; test unit mock; chưa xác minh SQL Server thật; công khai |
 | POST | `/api/designs` | Vanh | Chưa triển khai; cần xác thực |
@@ -35,7 +45,7 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | PATCH | `/api/cart/items/:itemId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | DELETE | `/api/cart/items/:itemId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | GET | `/api/orders` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
-| POST | `/api/orders` | Quyên | Đã code COD/VNPay chờ thanh toán; voucher chờ Cường (PR #32, chờ merge); cần xác thực |
+| POST | `/api/orders` | Quyên | Đã code đơn VNPay chờ thanh toán (nhóm bỏ COD 10/12); voucher chờ Cường (PR #32, chờ merge); cần xác thực |
 | GET | `/api/orders/:orderId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | POST | `/api/orders/:orderId/cancel` | Quyên | Chưa triển khai; cần xác thực |
 | POST | `/api/orders/:orderId/revisions` | Quyên | Chưa triển khai; cần xác thực |
@@ -49,7 +59,8 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/payments/cod` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
 | POST | `/api/shipping/quote` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
 | GET | `/api/shipping/:orderId` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL; cần xác thực |
-| POST | `/api/vouchers/quote` | Cường | Chưa triển khai; cần xác thực |
+| POST | `/api/vouchers/quote` | Cường | Có route; cần xác thực |
+| POST | `/api/orders/quote` | Quyên | Xem trước tổng tiền và mã giảm giá trước khi đặt (`province_code`, `voucher_code`); trang thanh toán dùng route này |
 | POST | `/api/uploads` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
 | POST | `/api/uploads/:fileId/complete` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
 | GET | `/api/uploads/:fileId` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
@@ -143,24 +154,24 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 
 **1. Ai giữ giao dịch.** Chỉ service tạo đơn của Quyên (`backend/src/services/orders/checkout.service.js`) được mở giao dịch, commit và rollback. Hàm của module khác nhận giao dịch đang mở, chỉ đọc/ghi qua giao dịch đó; không tự commit, không tự rollback, không mở giao dịch riêng.
 
-**2. Đầu vào `POST /api/orders` (GĐ2).** `recipient_name`, `recipient_phone` (10 số, bắt đầu bằng 0), `province_code` (tên tỉnh/thành do server lấy từ bảng `provinces`), `ward`, `address_detail`, `district` (không bắt buộc), `delivery_note` (≤ 255 ký tự), `customer_note` (≤ 500 ký tự), `payment_method` (`COD`/`VNPAY`), `voucher_code` (nếu có), `expected_total` (tổng khách đã thấy, chỉ để so sánh). GĐ2 khách nhập trực tiếp địa chỉ; nối sổ địa chỉ của Quang từ GĐ3. Không nhận giá hay tổng tiền từ trình duyệt làm số chuẩn.
+**2. Đầu vào `POST /api/orders` (GĐ2).** `recipient_name`, `recipient_phone` (10 số, bắt đầu bằng 0), `province_code` (tên tỉnh/thành do server lấy từ bảng `provinces`), `ward`, `address_detail`, `district` (không bắt buộc), `delivery_note` (≤ 255 ký tự), `customer_note` (≤ 500 ký tự), `payment_method` (chỉ `VNPAY`; nhóm bỏ COD ngày 10/12), `voucher_code` (nếu có), `expected_total` (tổng khách đã thấy, chỉ để so sánh). GĐ2 khách nhập trực tiếp địa chỉ; nối sổ địa chỉ của Quang từ GĐ3. Không nhận giá hay tổng tiền từ trình duyệt làm số chuẩn.
 
 **3. Các bước trong một giao dịch.**
 
 | Bước | Việc | Module |
 | --- | --- | --- |
-| 1 | Đọc các dòng `cart_items` thuộc `user_id` trong phiên và khóa các dòng này. Giỏ rỗng thì dừng, trả `400 CART_EMPTY` | Quyên |
-| 2 | Kiểm tra sản phẩm, lựa chọn, số lượng là số nguyên dương (baseline 09/12 bỏ trần 10), thiết kế và phiên bản thuộc đúng khách. SP8 đủ 2 dòng `cart_item_components`. SP7 có `memory_id` của cùng khách và cùng `design_id` | Quyên, dùng dữ liệu Kim Anh, Vanh, Huy |
+| 1 | Đọc các dòng `cart_items` thuộc `user_id` trong phiên và khóa các dòng này. Giỏ rỗng thì dừng, trả `400 CART_EMPTY`. **GĐ3:** chỉ xét các dòng trong `cart_item_ids` khách chọn; dòng chọn không còn trong giỏ thì trả `409 CART_SELECTION_CHANGED` | Quyên |
+| 2 | Kiểm tra sản phẩm, lựa chọn, số lượng là số nguyên dương (baseline 09/12 bỏ trần 10), thiết kế và phiên bản thuộc đúng khách, file xem trước/in sẵn sàng. SP8 đủ 2 dòng `cart_item_components`. **GĐ3:** dòng chưa có ảnh/chưa hoàn thiện trả `409 CART_DESIGN_NOT_READY` kèm `details.cart_item_id`; SP7 không còn bắt `memory_id` (QR cấp khi tạo đơn), nếu dòng có `memory_id` thì vẫn kiểm tra đúng chủ | Quyên, dùng dữ liệu Kim Anh, Vanh, Huy |
 | 3 | Tính tiền: đơn giá, phụ thu, `line_total`, `subtotal` | Quyên, dùng giá Kim Anh |
 | 4 | Tính giảm giá voucher trên tiền hàng | Cường |
 | 5 | Tính phí giao theo `province_code` và tiền hàng sau giảm (đủ ngưỡng miễn phí thì `shipping_fee = 0`). Tính `grand_total = subtotal − discount_total + shipping_fee` | Vũ Huy; Quyên chốt tổng |
 | 6 | So `grand_total` với `expected_total`. Khác nhau thì rollback, trả `409 PRICE_CHANGED` kèm số mới để khách xác nhận lại | Quyên |
-| 7 | Tạo `order_code` và ghi `orders`: bản chụp địa chỉ, giá, voucher (`voucher_id`, `voucher_code`, `voucher_type_snapshot`, `voucher_value_snapshot`), `shipping_zone`, `rate_version`, `shipping_fee`, `grand_total`. `payment_status = unpaid`. COD: `order_status = pending_review`. VNPay: `order_status = awaiting_payment`, `payment_due_at` = lúc tạo + 24 giờ | Quyên |
-| 8 | Ghi `order_items` (kèm `personal_note`, khóa đúng cặp thiết kế/phiên bản); SP8 ghi thêm `order_item_components`. `design_status`: COD là `pending_review`, VNPay để `NULL` | Quyên |
-| 9 | Ghi `voucher_redemptions`: VNPay là `reserved`, COD là `consumed` | Cường |
-| 10 | Mọi đơn: tạo `shipments` trạng thái `not_ready`. Đơn COD: tạo `cod_collections` trạng thái `not_collected` | Vũ Huy |
+| 7 | Tạo `order_code` và ghi `orders`: bản chụp địa chỉ, giá, voucher (`voucher_id`, `voucher_code`, `voucher_type_snapshot`, `voucher_value_snapshot`), `shipping_zone`, `rate_version`, `shipping_fee`, `grand_total`. `payment_status = unpaid`, `order_status = awaiting_payment`, `payment_due_at` = lúc tạo + 24 giờ | Quyên |
+| 8 | Ghi `order_items` (kèm `personal_note`, khóa đúng cặp thiết kế/phiên bản); SP8 ghi thêm `order_item_components`. `design_status` để `NULL` cho tới khi đơn đã thanh toán | Quyên |
+| 9 | Ghi `voucher_redemptions`: `reserved` (đơn VNPay) | Cường |
+| 10 | Mọi đơn: tạo `shipments` trạng thái `not_ready`. Nhóm đã bỏ COD nên không tạo `cod_collections` | Vũ Huy |
 | 11 | Ghi dòng đầu tiên của `order_status_history` (`actor_type = customer`, `actor_user_id` = khách) | Quyên |
-| 12 | Xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`); ghi `email_outbox` (`kind = order_confirmation`, `status = pending`) | Quyên |
+| 12 | Chỉ xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`), các dòng không chọn giữ nguyên; ghi `email_outbox` (`kind = order_confirmation`, `status = pending`). **GĐ3:** trước bước này gọi điểm nối cấp QR SP7 của Huy (`issueOrderItemQr`, xem mục 10) | Quyên |
 | 13 | Commit | Quyên |
 
 Sau khi commit:
@@ -225,11 +236,38 @@ Phạm vi: đăng ký/login/logout, phiên, quyền Customer/Admin và đọc da
 | Route | Đầu vào / xác thực | Thành công | Lỗi |
 | --- | --- | --- | --- |
 | POST /api/auth/register | email/password/display_name; phone/confirm_password tùy chọn; Origin/Referer tin cậy | 201 data.user={id,email,role,display_name,phone}; customer/active, chưa đặt cookie | 400 VALIDATION_ERROR; 409 EMAIL_IN_USE; 403 CSRF_REJECTED; 503 cấu hình/storage |
-| POST /api/auth/login | email/password; Origin/Referer tin cậy | 200 data.user; cookie phiên mới, thu hồi cookie hiện tại | 401 INVALID_CREDENTIALS chung; 429 LOGIN_THROTTLED và Retry-After; 400/403/503 phù hợp |
+| POST /api/auth/login | email/password; Origin/Referer tin cậy | 200 data.user; cookie phiên mới, thu hồi cookie hiện tại | 401 INVALID_CREDENTIALS chung; 400/403/503 phù hợp |
 | POST /api/auth/logout | Cookie phiên; JSON {}; Origin/Referer tin cậy | 200 data=null; thu hồi phiên, xóa cookie | 401 AUTH_REQUIRED; 400/403/503 phù hợp |
-| GET /api/auth/me | Cookie phiên; không chọn user bằng body/query/header | 200 data={id,email,role,display_name,phone} của chủ phiên; no-store | 401 AUTH_REQUIRED; 503 cấu hình/storage |
+| GET /api/auth/me | Cookie phiên; không chọn user bằng body/query/header | 200 data={id,email,role,display_name,phone,birth_date,gender} của chủ phiên; no-store | 401 AUTH_REQUIRED; 503 cấu hình/storage |
 
-Login báo lỗi định dạng trước truy vấn; dữ liệu đúng định dạng nhưng email chưa đăng ký, mật khẩu sai hoặc tài khoản locked cùng trả “Email hoặc mật khẩu không đúng.”. Cấu hình thiếu/lỗi không tạo phiên giả. Hồ sơ/địa chỉ/reset/email thuộc task 08:30; khung main giữ 501 và không tính là chức năng đã bàn giao. Không thêm route xác nhận reset trong PR 18h.
+Login báo lỗi định dạng trước truy vấn; dữ liệu đúng định dạng nhưng email chưa đăng ký, mật khẩu sai hoặc tài khoản locked cùng trả “Email hoặc mật khẩu không đúng.”. Cấu hình thiếu/lỗi không tạo phiên giả. Hồ sơ/địa chỉ/reset/email thuộc task 08:30; không tính vào bàn giao 18h.
+
+### Ảnh đại diện — task quản lý tài khoản GĐ2
+
+Ảnh đại diện: chạy [migration avatar](../../backend/database/migrations/auth-avatar.draft.sql) sau baseline `users`/`files` trước code avatar. `POST /api/auth/avatar/uploads` nhận `{mime_type,size_bytes}`, chỉ JPEG/PNG/WebP tối đa 10.000.000 byte. Server tự chọn `purpose=avatar`; không nhận `user_id` hoặc URL do trình duyệt tự khai. Trả hợp đồng PUT có chữ ký như upload chung. Sau PUT thành công, gọi `POST /api/auth/avatar/uploads/:fileId/complete` với `{}`; backend đọc và xác minh nội dung thật rồi trả `{file_id,avatarChanged:true}`. Sai chủ hoặc nhầm file source trả 404. `GET /api/auth/avatar` chỉ trả URL đọc ngắn hạn của ảnh ready thuộc chủ phiên, không trả storage_key. Không có ảnh trả `{file_id:null,url:null,expires_at:null}`. Không mở quyền đọc avatar cho tài khoản khác hoặc QR. API `/api/uploads` vẫn chỉ nhận source như trước. Chưa cấu hình R2 thì không báo tải thành công.
+
+Popup hỗ trợ chọn một ảnh và kéo thả trên desktop. Mobile dùng trình chọn ảnh/tệp của hệ điều hành; Google Drive phụ thuộc ứng dụng và trình duyệt thiết bị, không tích hợp OAuth Drive riêng. Avatar cũ được giữ trong kho, không tự xóa file hoặc quyết định thời hạn dọn file ngoài chính sách nhóm. Đã thử SQL riêng, kho giả lập và tải/đọc/xóa một ảnh mẫu trên R2 thật. CORS bucket vẫn trả 403 cho localhost và Vercel; trình duyệt và thiết bị thật chưa nghiệm thu.
+
+### Khôi phục mật khẩu — task quản lý tài khoản GĐ2
+
+Hai POST dưới đây yêu cầu Origin/Referer tin cậy, không yêu cầu đang đăng nhập:
+
+| Route | JSON gửi | Kết quả |
+| --- | --- | --- |
+| `/api/auth/password-reset` | `{email}` đã kiểm tra và chuẩn hóa | `202 data={requested:true}` giống nhau với email có/không có hoặc tài khoản bị khóa; email hợp lệ của tài khoản active được ghi vào hàng đợi SQL |
+| `/api/auth/password-reset/complete` | `{token,password,confirm_password}` | `200 data={passwordChanged:true,notification:'pending'}`; đổi hash và thu hồi toàn bộ phiên trong cùng giao dịch, xóa cookie hiện tại |
+
+Thiếu/sai trường trả `400 VALIDATION_ERROR`. Token sai, hết hạn hoặc đã dùng trả `400 RESET_LINK_INVALID`. Link dùng một lần, hạn 30 phút, chỉ lưu hash token trong `password_reset_requests`; link mới vô hiệu hóa link cũ. Trang `password-reset.html` xóa token khỏi thanh địa chỉ sau khi đọc và không lưu token vào localStorage.
+
+Email đi qua `email.service.sendEmail({to,subject,text})` dùng Brevo HTTPS của dịch vụ chung. Cấu hình riêng `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`; không ghi khóa vào tài liệu hoặc repository. API xác nhận đã tiếp nhận yêu cầu, không xác nhận thư đã vào inbox. Worker trong tiến trình backend xử lý `email_outbox` khi có yêu cầu và mỗi 30 giây, khóa từng `event_key` bằng SQL application lock; chỉ xử lý sự kiện `auth:` và không đụng thư đơn hàng. Lỗi gửi giữ sự kiện để thử lại, không hoàn tác mật khẩu đã đổi. Trạng thái `sending` do tiến trình dừng được xử lý lại. Nếu nhà cung cấp đã nhận thư nhưng tiến trình dừng trước khi ghi `sent`, có thể gửi trùng ở lượt thử lại; không cam kết gửi đúng một lần.
+
+Đã thử SQL Server riêng và giả lập HTTP Brevo. Một thư thử thật qua dịch vụ chung được Brevo tiếp nhận ngày 10/12/2026; chưa xác nhận thư vào hộp thư và chưa nghiệm thu luồng reset thật trên Azure/Render. Cách chạy tại [hướng dẫn backend](../../backend/README.md).
+
+Ở task 08:30, `PATCH /api/auth/me` nhận ít nhất một trường trong `display_name` (1–100 ký tự), `phone` (10 chữ số bắt đầu bằng 0), `birth_date` (ngày hợp lệ dạng YYYY-MM-DD, không ở tương lai) và `gender` (`male`, `female`, `other`). Gửi `null` để xóa điện thoại, ngày sinh hoặc giới tính. Trường không gửi giữ giá trị hiện tại. Backend lấy chủ hồ sơ từ phiên. Phản hồi 200 dùng cùng cấu trúc với GET. Đầu vào sai hoặc có trường ngoài danh sách trả 400, thiếu phiên trả 401 và sai nguồn trả 403.
+
+POST /api/auth/password-change yêu cầu phiên và Origin/Referer tin cậy. Nhận current_password, password và confirm_password. Mật khẩu mới theo quy tắc 8–16 ký tự đã chốt. Thành công trả 200 với data={passwordChanged:true}, xóa cookie và thu hồi mọi phiên chính chủ trong cùng giao dịch cập nhật hash. Sai mật khẩu hiện tại trả 400 CURRENT_PASSWORD_INVALID, xác nhận sai trả 400 VALIDATION_ERROR, thiếu phiên trả 401, sai nguồn trả 403, thay đổi đồng thời hoặc phiên đã thay đổi trả 409 PASSWORD_CHANGE_CONFLICT. Giao diện về login.html?password_changed=1 và yêu cầu đăng nhập lại.
+
+Sổ địa chỉ lấy chủ từ phiên. GET trả {addresses, provinces}. POST/PATCH yêu cầu recipient_name, phone, province_code, district, ward và street_address (số nhà/tên đường, tối đa 255 ký tự). detail đầu vào là thông tin bổ sung tùy chọn tối đa 253 ký tự. SQL và GET lưu/trả detail đã ghép số nhà/tên đường cùng phần bổ sung để checkout nhận đủ địa chỉ. PATCH {is_default:true} đổi mặc định. Xóa mặc định khi còn địa chỉ khác cần replacement_address_id của cùng chủ. Thiếu địa chỉ thay thế trả 409. Sai chủ hoặc không tồn tại trả 404. Mọi thao tác ghi kiểm tra Origin/Referer. Đơn đã đặt giữ bản chụp địa chỉ.
 
 ### Các module dùng chung xác thực mốc 18:00
 
@@ -276,8 +314,21 @@ Kết quả hiện có: [15 ca HTTP/T-SQL riêng](../kiem-thu/bang-chung/auth-sq
 | Tạo đơn, bước 9 (sau khi đã có `order_id`) | `reserveVoucherUsage(transaction, { voucherId, userId, orderId, paymentMethod })` | Quyên | Kiểm tra lại giới hạn lượt rồi ghi `voucher_redemptions`: COD `state = consumed` (ghi `reserved_at`, `consumed_at`); VNPay `state = reserved` |
 | Hủy đơn trước `in_production` | `releaseVoucherUsage(transaction, { orderId, actorUserId, reason })` | Quyên, trong giao dịch hủy đơn | Chuyển `state = released`, ghi `released_at`. Đơn không dùng voucher hoặc đã `released` thì không làm gì, không báo lỗi |
 | Đơn VNPay quá hạn 24 giờ, chuyển `cancelled` | `releaseVoucherUsage(...)` như trên | Luồng hủy đơn quá hạn | Như dòng trên |
-| VNPay thanh toán thành công | Chưa có hàm. Đề nghị Cường thêm, ví dụ `consumeVoucherUsage(transaction, { orderId })` | Vũ Huy, trong giao dịch ghi nhận `paid` | Chuyển `reserved` → `consumed`. Cường và Vũ Huy chốt tên |
+| VNPay thanh toán thành công | `consumeVoucherUsage(transaction, { orderId })` | Vũ Huy, trong giao dịch ghi nhận `paid` | Chuyển `reserved` → `consumed`, ghi `consumed_at`. Gọi lặp không ghi thêm lượt |
+`items` gồm các dòng `{ productId, quantity, lineTotal }`. `subtotal` là tổng
+tiền hàng do backend tính và dùng để xét `min_order`. Voucher theo sản phẩm
+chỉ giảm trên tổng `lineTotal` của các sản phẩm có trong `voucher_products`.
 
+Giảm theo phần trăm làm tròn xuống đến đồng. Mức giảm không vượt tiền hàng đủ
+điều kiện hoặc `max_discount` nếu có. Checkout xét miễn phí giao hàng trên
+`subtotal - discountTotal`.
+
+Ví dụ với `subtotal = 250000`, `MEMORIA10` trả `discountTotal = 25000` và
+`MEMORIA20K` trả `discountTotal = 20000`.
+
+Gọi lại `reserveVoucherUsage` với cùng đơn, voucher và khách hàng không ghi
+thêm lượt. `releaseVoucherUsage` chỉ cập nhật lượt đang ở `reserved` hoặc
+`consumed`.
 Cách truyền giao dịch và xử lý rollback:
 - Quyên mở `sql.Transaction`, truyền đúng đối tượng đó làm tham số đầu tiên. Hàm voucher truy vấn bằng `new sql.Request(transaction)`, không lấy kết nối mới từ pool, không gọi `begin`, `commit`, `rollback`.
 - Hàm voucher không tự bắt rồi bỏ qua lỗi. Không đạt điều kiện thì ném lỗi có mã, ví dụ `VOUCHER_NOT_FOUND`, `VOUCHER_EXPIRED`, `VOUCHER_MIN_ORDER_NOT_MET`, `VOUCHER_LIMIT_REACHED`, `VOUCHER_ALREADY_USED`.
@@ -300,9 +351,68 @@ Xem trước tổng tiền trước khi đặt: `calculateOrderTotal({ province_
 
 Kiểm thử: `npm test` (`backend/tests/cart.test.js`, `checkout.test.js`, dữ liệu giả); trên SQL Server máy cá nhân: `node --env-file=backend/.env backend/scripts/test-cart-local.js` và `test-order-local.js` (tự rollback, chỉ chạy với localhost).
 
+**10. Cập nhật GĐ3 theo QUY TẮC THIẾT KẾ (10/12) — Quyên.** Căn cứ: tab QUY TẮC THIẾT KẾ của Doc nhóm, mục 1, 3.2, 8, 9, 10.2, 12, 13.1, 17; `ai-development-skills/PROJECT-CONTEXT.md`. Trạng thái: đã code trên nhánh `feature/cart-orders` (PR #32), thử bằng dữ liệu giả lập (`npm test`) và script SQL local; chưa thử trên Azure/Render.
+
+*a) Giỏ nhận dòng chưa có ảnh.* `POST /api/cart/items` không bắt `design_id`/`version_id`/`combo_group_id`; không gửi thiết kế là thêm dòng "Chưa có ảnh". Thiết kế đã gửi chỉ cần đúng chủ, đúng sản phẩm, phiên bản thuộc thiết kế; file chưa sẵn sàng vẫn lưu được. SP8 nhận 1–2 thành phần. SP7 không bắt `memory_id`. Cần migration `backend/database/migrations/009-cart-lines-without-design.sql` (nới `CK_cart_items_3`, `CK_cart_items_4`; Huy chốt số và áp dụng Azure). Khách chưa đăng nhập vẫn giữ giỏ trên trình duyệt (không lưu dòng khách vãng lai trong CSDL).
+
+*b) Trạng thái từng dòng giỏ (Bảng 6).* `GET /api/cart` trả thêm cho mỗi dòng `status`, `status_label`, `action`, `checkout_eligible`; cả giỏ có `eligible_count`, `has_unready_items`. Chỉ `ready` được chọn thanh toán.
+
+| `status` | Hiển thị | Nút | Được chọn thanh toán |
+| --- | --- | --- | --- |
+| `no_photos` | Chưa có ảnh | Thêm ảnh | Không |
+| `missing_photos` | Có ảnh nhưng còn thiếu (SP8 mới có 1 thành phần) | Bổ sung ảnh | Không |
+| `processing` | Đang tải/xử lý ảnh (file `pending`) | — (hiện tiến trình) | Không |
+| `not_finalized` | Đủ ảnh nhưng chưa hoàn thiện (chưa có đủ file xem trước và file in) | Hoàn thiện | Không |
+| `invalid` | File/thiết kế không còn hợp lệ (lỗi, đã xóa, sai loại, sai chủ) | Kiểm tra lại | Không |
+| `unavailable` | Sản phẩm/lựa chọn không còn khả dụng | Đổi lựa chọn hoặc Xóa | Không |
+| `ready` | Đã hoàn thiện | Chỉnh sửa | Có |
+
+Giới hạn: backend không đếm ảnh trong canvas; SP1–SP7 "thiếu ảnh" và "chưa hoàn thiện" cùng hiện `not_finalized` cho tới khi Studio/upload của Vanh, Kim Anh tạo đủ file xem trước và file in.
+
+*c) "Cập nhật vào giỏ".* `PATCH /api/cart/items/:itemId` nhận `quantity` và/hoặc thiết kế mới (cùng dạng với POST) để gắn vào đúng dòng đó. Không tạo dòng mới; nếu thiết kế đó đã ở dòng khác cùng lựa chọn thì trả `409 CART_LINE_DUPLICATE`. Chỉ khi gọi thành công thì ảnh trong giỏ mới đổi.
+
+*d) Chuyển giỏ trình duyệt vào tài khoản.* `POST /api/cart/merge` body `{ items: [{ product_id, quantity, options, personal_note }] }` (tối đa 50 dòng; `options` theo mã hoặc theo nhãn đang lưu trong `memoria_cart`, ví dụ `{"Chất liệu": "Giấy ảnh bóng"}`). Dòng trùng được cộng số lượng theo cùng quy tắc giỏ. Trả `merged[]`, `skipped[]` (vị trí, mã lỗi, lý do), `cart`. Giao diện xóa giỏ trình duyệt sau khi gọi thành công và báo các dòng trong `skipped`, không âm thầm bỏ.
+
+*e) Chỉ đặt dòng được chọn.* `POST /api/orders/quote` và `POST /api/orders` bắt buộc `cart_item_ids` (mảng mã dòng, ≥ 1, không trùng). Tổng tiền chỉ tính các dòng này; tạo đơn chỉ xóa các dòng này. Lỗi: `ORDER_NO_ITEMS_SELECTED` (400), `CART_SELECTION_CHANGED` (409), `CART_DESIGN_NOT_READY` (409, kèm `details.cart_item_id`).
+
+*f) Sau khi VNPay xác nhận thanh toán thành công.* `moveOrderAfterPaymentSuccess(transaction, { orderId })` trong `backend/src/services/orders/state.service.js`, gọi trong cùng transaction IPN của Vũ Huy ngay sau `markOrderPaidOnce`: `order_status` `awaiting_payment` → `approved` (hiển thị **"Chờ sản xuất"**, không còn bước Admin duyệt), lượt voucher `reserved` → `consumed` (`consumeVoucherUsage` của Cường), ghi `order_status_history` với `actor_type = system`. Gọi lặp không chuyển thêm. `design_status` của dòng đơn giữ `NULL`; các mã `pending_review`/`needs_revision` và cột duyệt giữ trong schema nhưng không dùng (không tự DROP).
+
+Nhãn trạng thái xử lý đơn: `awaiting_payment` Chờ thanh toán · `approved` Chờ sản xuất · `in_production` Đang sản xuất · `handed_over` Đang giao hàng · `completed` Hoàn thành · `cancelled` Đã hủy. Trạng thái thanh toán (`payment_status`, Vũ Huy) hiển thị riêng.
+
+*g) Điểm nối QR SP7 (Huy).* Khi tạo đơn, `backend/src/services/orders/qr-link.service.js` gọi `issueOrderItemQr(transaction, { orderId, orderItemId, userId, designId, versionId })` trong `backend/src/services/memories/qr-code.service.js` cho từng dòng SP7, nếu Huy đã bàn giao hàm này. Chưa có thì đơn vẫn tạo được; không tự tạo QR thay Huy.
+
+*h) Bỏ gửi bản sửa.* Giao diện không còn nút "Gửi bản sửa", "Chờ Admin duyệt", "Gửi lại để duyệt" (QUY TẮC 12.2). Route khung `POST /api/orders/:orderId/revisions` (501) chưa gỡ khỏi bản đồ file chung; không dùng.
+
+*i) Ví dụ tính tiền (biểu phí 20.000/30.000/40.000đ, miễn phí khi tiền hàng sau giảm ≥ 300.000đ).*
+
+| Ví dụ | Dòng được chọn | Tiền hàng | Giảm | Phí giao | Tổng |
+| --- | --- | --- | --- | --- | --- |
+| A — TP.HCM (Z1) | SP7 × 2 (119.000đ/cái) | 238.000 | MEMORIA10: 23.800 | 20.000 | 238.000 − 23.800 + 20.000 = 234.200 |
+| B — Hà Nội (Z3) | Combo SP8 + hộp quà kraft × 1: (249.000 + 20.000) × 1 | 269.000 | — | 40.000 | 269.000 + 40.000 = 309.000 |
+| C — ngưỡng miễn phí | Tiền hàng sau giảm 299.999đ | 299.999 | — | theo vùng (20.000/30.000/40.000) | vẫn tính phí giao |
+| C — ngưỡng miễn phí | Tiền hàng sau giảm 300.000đ | 300.000 | — | 0 | 300.000 |
+
+Kiểm thử: `npm test` (dữ liệu giả lập); SQL Server máy cá nhân sau khi chạy migration 009: `node --env-file=backend/.env backend/scripts/test-cart-local.js` và `test-order-local.js`.
+
 ## Thanh toán, COD và vận chuyển (Vũ Huy)
 
 Trạng thái GĐ2, 08/12: đã code và chạy test đơn vị bằng model giả lập (`backend/tests/shipping-quote.test.js`, `payments-cod.test.js`, `payments-vnpay.test.js`, `shipping-tracking.test.js`). **Chưa** chạy trên SQL Server, **chưa** giao dịch trên VNPay Sandbox thật, **chưa** kiểm chứng callback công khai. Bảng/cột theo hợp đồng dữ liệu nhóm GĐ2; script SQL chờ Huy chốt.
+
+Trạng thái GĐ2 phần Shipping (cập nhật 10/12): đã code và chạy unit test bằng mock (`backend/tests/shipping-quote.test.js`, `shipping-tracking.test.js`). **Chưa** kiểm thử trên SQL Server local, Azure SQL hoặc backend trên Render. Cấu trúc và dữ liệu nền tương ứng `001`–`004` đã nằm trong baseline chung (`create-tables.sql`, `seed.sql`), không chạy lại. Phần thanh toán, COD, VNPay trong mục này giữ nguyên nội dung 08/12 và không thuộc phạm vi bàn giao Shipping.
+
+### Chính sách phí giao hàng (quy ước dữ liệu chung GĐ2)
+
+Nhóm tự tính phí theo bảng phí, không tích hợp API hãng vận chuyển. Mức phí và quy tắc không miễn phí trong đặc tả GĐ1 **đã được thay** bằng bảng dưới; khi đọc tài liệu GĐ1 không dùng các mức cũ.
+
+| Vùng | `zone_code` | Phí mỗi đơn |
+| --- | --- | ---: |
+| TP. Hồ Chí Minh | Z1 | 20.000đ |
+| Miền Nam còn lại | Z2 | 30.000đ |
+| Miền Trung, Tây Nguyên và miền Bắc (gồm Lâm Đồng) | Z3 | 40.000đ |
+
+Miễn phí giao hàng khi `amountAfterDiscount = subtotal − discount_total ≥ free_threshold` (hiện 300.000đ ở mọi vùng; ngưỡng riêng theo vùng đang là đề xuất chờ leader duyệt, xem [module shipping](../architecture/modules/shipping.md#đề-xuất-cải-tiến-chính-sách-phí-chờ-leader-duyệt-chưa-áp-dụng)); ngược lại phí = mức của vùng. Ví dụ: sau voucher 150.000đ, 250.000đ hoặc 299.999đ thì Z1/Z2/Z3 lần lượt 20.000/30.000/40.000đ; 300.000đ trở lên thì 0đ ở mọi vùng. Phí tính một lần cho cả đơn, không phụ phí số lượng, vùng xa, trọng lượng hay theo sản phẩm. Mức phí và ngưỡng đọc từ `shipping_rates`, không viết cứng trong code.
+
+Biểu phí có hai trạng thái dùng được: `draft` chỉ để **báo phí tham khảo** (API trả `rate_is_official = false` và cảnh báo); **chốt phí cho đơn chỉ dùng `approved`**. Chưa có bản `approved` thì tạo đơn báo `SHIPPING_RATE_NOT_APPROVED`; code không tự đổi `draft` thành `approved` và không điền người/thời điểm phê duyệt.
 
 Quy ước chung: `grand_total` là nguồn duy nhất của số tiền phải thu; không nhận tổng tiền từ client. `payment_status` của đơn chỉ dùng `unpaid`, `paid`, `needs_review`, `refund_requested`, `refunded`. Không đổi `order_status` (Quyên). Trạng thái giao hàng không tự đổi thanh toán/COD.
 
@@ -312,11 +422,11 @@ Các hàm nhận transaction đang mở, chỉ đọc/ghi qua transaction đó, 
 
 | Hàm | Tệp | Bước | Đầu vào | Đầu ra |
 | --- | --- | --- | --- | --- |
-| `quoteShippingForOrder(transaction, { provinceCode, amountAfterDiscount })` | `services/shipping/quote.service.js` | 5 | `amountAfterDiscount = subtotal − discount_total` do backend tính, số nguyên VND ≥ 0 | `{ shippingZone, rateVersion, rateApprovalStatus, baseFee, freeThreshold, freeShippingApplied, shippingFee }` |
+| `quoteShippingForOrder(transaction, { provinceCode, amountAfterDiscount })` | `services/shipping/quote.service.js` | 5 | `amountAfterDiscount = subtotal − discount_total` do backend tính, số nguyên VND ≥ 0 | `{ shippingZone, rateVersion, rateApprovalStatus ('approved'), baseFee, freeThreshold, amountAfterDiscount, amountToFreeShipping, freeShippingApplied, shippingFee, freeShippingMessage }` |
 | `createShipment(transaction, { orderId, actorUserId? })` | `services/shipping/tracking.service.js` | 10 | `orderId` của đơn vừa ghi | Lô `not_ready`, `carrier`/`tracking_code` = `null`; gọi lặp trả lô cũ (`created: false`) |
 | `createCodCollection(transaction, { orderId })` | `services/payments/cod.service.js` | 10, chỉ COD | `orderId`; đơn phải `payment_method = COD` | `{ cod_id, collection_status: 'not_collected', amount_due (= grand_total), payment_status: 'unpaid', created }` |
 
-Tên `quoteShipping` trong bảng đề xuất của Quyên đã là thao tác HTTP `POST /api/shipping/quote`, nên hàm trong transaction đặt tên `quoteShippingForOrder`. Lỗi có thể nhận: `SHIPPING_ADDRESS_INVALID`, `SHIPPING_PROVINCE_UNKNOWN` (400), `SHIPPING_AMOUNT_INVALID` (400), `SHIPPING_RATE_UNAVAILABLE`/`SHIPPING_RATE_INVALID` (503), `ORDER_NOT_FOUND` (404), `PAYMENT_METHOD_MISMATCH` (400), `TRANSACTION_REQUIRED` (500).
+Tên `quoteShipping` trong bảng đề xuất của Quyên đã là thao tác HTTP `POST /api/shipping/quote`, nên hàm trong transaction đặt tên `quoteShippingForOrder`. Lỗi có thể nhận: `SHIPPING_ADDRESS_INVALID`, `SHIPPING_PROVINCE_UNKNOWN` (400), `SHIPPING_AMOUNT_INVALID` (400), `SHIPPING_RATE_NOT_APPROVED` (409, chỉ có biểu phí nháp), `SHIPPING_RATE_UNAVAILABLE`/`SHIPPING_RATE_INVALID` (503), `ORDER_NOT_FOUND` (404), `PAYMENT_METHOD_MISMATCH` (400), `TRANSACTION_REQUIRED` (500, thiếu transaction đang mở; kiểm tra trước khi truy vấn).
 
 ```js
 const { quoteShippingForOrder, createShipment } = require("../shipping.service");
@@ -327,16 +437,27 @@ await createShipment(transaction, { orderId, actorUserId: userId });
 if (paymentMethod === "COD") await createCodCollection(transaction, { orderId });
 ```
 
-Quy tắc phí: phí theo vùng của `provinces.zone_code` và bản `shipping_rates` đang hiệu lực (ưu tiên `approved`, không dùng `retired`); tính một lần mỗi đơn; không cộng `surcharge`; `amountAfterDiscount ≥ free_threshold` thì `shippingFee = 0`; `free_threshold` NULL thì không miễn phí. Mã tỉnh không có trong danh mục thì báo lỗi, không tự đoán vùng.
+Quy tắc phí khi tạo đơn: phí theo vùng của `provinces.zone_code` và bản `shipping_rates` **`approved`** đang hiệu lực; tính một lần mỗi đơn; không cộng `surcharge`; `amountAfterDiscount ≥ free_threshold` thì `shippingFee = 0`; `free_threshold` NULL thì không miễn phí. `amountToFreeShipping` là số tiền còn thiếu để được miễn phí (0 khi đã đạt, `null` khi biểu phí không có ngưỡng), dùng để nhắc khách nếu Quyên muốn hiển thị; `freeShippingMessage` là câu nhắc dựng sẵn ("Mua thêm 80.000đ để được miễn phí giao hàng.", "Đơn hàng đã đủ điều kiện miễn phí giao hàng." hoặc câu báo biểu phí không có ngưỡng). Ngưỡng lấy theo dòng biểu phí của vùng, nên mỗi vùng có thể có ngưỡng khác nhau khi leader duyệt phiên bản biểu phí mới. Mã tỉnh không có trong danh mục thì báo lỗi, không tự đoán vùng. Khách đổi địa chỉ, giỏ hoặc voucher thì gọi lại hàm với dữ liệu mới; đơn đã đặt giữ snapshot `shipping_zone`, `rate_version`, `shipping_fee`.
+
+**Thay đổi so với bản 08/12 (Quyên cần biết):** trước đây hàm dùng bản `draft` khi chưa có `approved`; nay tạo đơn báo `SHIPPING_RATE_NOT_APPROVED` (409) cho đến khi Huy phê duyệt biểu phí. Các trường `amountAfterDiscount`, `amountToFreeShipping`, `freeShippingMessage` là trường thêm, không đổi tên trường cũ.
 
 ### POST `/api/shipping/quote`
 
-Quyền: đã đăng nhập. Đầu vào: `{ "province_code": "79" }` (bắt buộc, chữ/số ≤ 10 ký tự); `province`, `ward`, `district`, `address_detail` nếu gửi phải là chuỗi. Không nhận số tiền sau voucher từ trình duyệt, nên API này **không** xét miễn phí; phí cuối chốt ở `quoteShippingForOrder` khi tạo đơn.
+Quyền: đã đăng nhập. Đầu vào: `{ "province_code": "79" }` (bắt buộc, chữ/số ≤ 10 ký tự); `province`, `ward`, `district`, `address_detail` nếu gửi phải là chuỗi. Các trường `subtotal`, `discount_total`, `shipping_fee`, `grand_total` nếu gửi đều bị bỏ qua. Không nhận số tiền sau voucher từ trình duyệt, nên API này **không** kết luận đơn được miễn phí; phí cuối chốt ở `quoteShippingForOrder` khi tạo đơn.
+
+Kết quả gồm: phí cơ bản của vùng (`fee`), phiên bản và trạng thái biểu phí (`rate_version`, `rate_approval_status`, `rate_is_official`, `rate_notice` khi là bản nháp), điều kiện miễn phí (`free_shipping.threshold`, `basis = amount_after_discount`, `message` để hiển thị) và bảng phí các vùng đang hiệu lực (`zone_fees`, mỗi vùng có `fee` và `free_threshold`) để checkout hiển thị chính sách. Các trường `rate_is_official`, `rate_notice`, `free_shipping.basis`, `free_shipping.message`, `zone_fees` là trường thêm so với bản 08/12, không đổi trường cũ.
 
 ```json
 { "success": true, "data": { "province_code": "79", "province_name": "TP. Hồ Chí Minh", "zone_code": "Z1", "zone_name": "TP. Hồ Chí Minh",
-  "rate_version": "v2", "rate_approval_status": "draft", "fee": 20000,
-  "free_shipping": { "evaluated": false, "threshold": 300000, "reason": "Miễn phí giao hàng chỉ được xét khi tạo đơn, dựa trên số tiền sau voucher do hệ thống tính." } } }
+  "rate_version": "demo-v1", "rate_approval_status": "draft", "rate_is_official": false,
+  "rate_notice": "Biểu phí tham khảo, chưa được phê duyệt; chưa dùng để đặt hàng chính thức.", "fee": 20000,
+  "free_shipping": { "evaluated": false, "threshold": 300000, "basis": "amount_after_discount",
+    "message": "Miễn phí giao hàng cho đơn từ 300.000đ (tính trên tiền hàng sau khi trừ voucher).",
+    "reason": "Miễn phí giao hàng chỉ được xét khi tạo đơn, dựa trên số tiền sau voucher do hệ thống tính." },
+  "zone_fees": [
+    { "zone_code": "Z1", "zone_name": "TP. Hồ Chí Minh", "fee": 20000, "free_threshold": 300000, "rate_version": "demo-v1", "rate_approval_status": "draft" },
+    { "zone_code": "Z2", "zone_name": "Miền Nam còn lại", "fee": 30000, "free_threshold": 300000, "rate_version": "demo-v1", "rate_approval_status": "draft" },
+    { "zone_code": "Z3", "zone_name": "Miền Trung, Tây Nguyên, miền Bắc", "fee": 40000, "free_threshold": 300000, "rate_version": "demo-v1", "rate_approval_status": "draft" } ] } }
 ```
 
 ```json
