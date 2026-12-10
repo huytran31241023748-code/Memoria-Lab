@@ -96,7 +96,7 @@ test("product listing page loads from API and sends category, search and price f
 
     document.querySelector('[data-filter="photostrip"]').click();
     await waitFor(() => calls.length >= 2 && !list.hasAttribute("aria-busy"));
-    assert.equal(new URL(calls[1]).searchParams.get("category"), "photostrip");
+    assert.equal(new URL(calls[1], "https://memoria.test").searchParams.get("category"), "photostrip");
 
     const search = document.getElementById("product-search");
     search.value = "ảnh kỷ niệm";
@@ -104,14 +104,14 @@ test("product listing page loads from API and sends category, search and price f
       new window.Event("submit", { bubbles: true, cancelable: true }),
     );
     await waitFor(() => calls.length >= 3 && !list.hasAttribute("aria-busy"));
-    assert.equal(new URL(calls[2]).searchParams.get("search"), "ảnh kỷ niệm");
+    assert.equal(new URL(calls[2], "https://memoria.test").searchParams.get("search"), "ảnh kỷ niệm");
 
     document.getElementById("product-price-filter").value = "under-100";
     document.getElementById("product-price-filter").dispatchEvent(
       new window.Event("change", { bubbles: true }),
     );
     await waitFor(() => calls.length >= 4 && !list.hasAttribute("aria-busy"));
-    assert.equal(new URL(calls[3]).searchParams.get("max_price"), "99999");
+    assert.equal(new URL(calls[3], "https://memoria.test").searchParams.get("max_price"), "99999");
     assert.deepEqual(page.errors, []);
   } finally {
     page.close();
