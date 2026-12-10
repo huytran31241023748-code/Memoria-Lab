@@ -63,7 +63,7 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
     image_transforms: imageTransforms,
     text_layers: [],
     sticker_layers: [],
-    background: { type: "color", value: JSON.stringify({ color: background }) },
+    background: { type: "color", value: background },
     locked_zones: [{
       id: "safe-margin",
       x: margin,
@@ -79,8 +79,6 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
 export function createStudioState(context = {}) {
   const productId = Number(context.productId ?? STUDIO_PRODUCT_IDS[0]);
   const config = createCanvasConfig(productId, { slotCount: context.slotCount });
-  const frameStyle = "classic";
-  config.background.value = JSON.stringify({ color: "#F7EEE8", frame_style: frameStyle });
   return {
     productId,
     slotCount: config.source_images.length,

@@ -708,7 +708,7 @@ async function mountStudioCanvasInternal({
 
   function setBackground(color, nextFrameStyle = frameStyle) {
     frameStyle = nextFrameStyle;
-    currentConfig.background = { type: "color", value: JSON.stringify({ color, frame_style: frameStyle }) };
+    currentConfig.background = { type: "color", value: color };
     drawBackground();
     drawFrameDecorations();
     const selected = selectedId;

@@ -45,6 +45,7 @@ function setBusy(isBusy) {
     const control = $(selector);
     if (control) {
       control.disabled = isBusy
+        || (control.id === "download-png-button" && !control.dataset.versionAvailable)
         || (control.matches("#save-draft-button, #save-design-bottom-button, #download-png-button")
           && control.dataset.productUnsupported === "true");
     }
@@ -351,6 +352,7 @@ async function startStudio() {
     state.designId = design.design_id;
     state.versionId = design.version_id;
     state.versionNo = design.version_no;
+    $("#download-png-button").dataset.versionAvailable="true";
     state.templateId = design.template_id;
     state.config = canvas.getConfig();
     state.dirty = JSON.stringify(state.config) !== JSON.stringify(configSnapshot);
@@ -414,27 +416,19 @@ async function startStudio() {
   }
 
   async function downloadPng() {
-    if (document.body.classList.contains("studio-is-busy")) return;
-    if (unsupportedProductId !== null) {
-      showToast(unsupportedProductMessage(unsupportedProductId), "error");
-      return;
-    }
+    if (!state.designId || !state.versionId) { showToast('Hãy mở phiên bản đã đặt hàng để tải ảnh thành phẩm.', 'error'); return; }
     setBusy(true);
-    showToast("Đang xuất PNG…");
     try {
-      const blob = await exportStudioPng({ canvas, product });
-      if (savedPngUrl) URL.revokeObjectURL(savedPngUrl);
-      savedPng = blob;
-      savedPngUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = savedPngUrl;
-      link.download = "memoria-lab-design.png";
-      document.body.append(link);
-      link.click();
-      link.remove();
-      showToast("Xuất PNG thành công. Tệp đã được tải về thiết bị.", "success");
-    } catch (error) { handleError(error); }
-    finally { setBusy(false); updateHistoryButtons(historyStack); }
+      const response = await fetch(`/api/designs/${state.designId}/assets/${state.versionId}/print`, {credentials:'same-origin',cache:'no-store'});
+      if (!response.ok) {
+        const body=await response.json().catch(()=>null);
+        throw new Error(body?.error?.message || 'Ảnh thành phẩm chưa sẵn sàng.');
+      }
+      const url=URL.createObjectURL(await response.blob());
+      const link=document.createElement('a'); link.href=url; link.download = "memoria-lab-design.png"; link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    } catch(error) { handleError(error); }
+    finally {setBusy(false);updateHistoryButtons(historyStack);}
   }
 
   productSelect.addEventListener("change", async (event) => {
@@ -689,6 +683,7 @@ async function startStudio() {
     updateHistoryButtons(historyStack);
     updateQuery({ designId: design.design_id, productId: design.product_id });
     $("#saved-designs").value = String(design.design_id);
+    $("#download-png-button").dataset.versionAvailable="true";
     showToast(`Đã mở thiết kế ${design.design_id}, phiên bản v${design.version_no}.`, "success");
   }
 
