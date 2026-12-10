@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const cartModel = require("../src/models/cart/cart.model");
 const cartItemModel = require("../src/models/cart/cart-item.model");
 const { getCart } = require("../src/services/cart/read.service");
-const { addCartItem, updateCartItem, removeCartItem, customizationHash } = require("../src/services/cart/items.service");
+const { addCartItem, updateCartItem, removeCartItem, mergeGuestCart, customizationHash } = require("../src/services/cart/items.service");
 
 const TX = { name: "transaction-kiem-thu" };
 const KHACH_A = { id: 25, role: "customer" };
@@ -61,6 +61,21 @@ function designRow(d) {
   };
 }
 
+// Tình trạng file của phiên bản đang gắn vào dòng giỏ/thành phần combo (giống các cột model SQL trả thêm).
+function versionFiles(versionId) {
+  const d = DESIGNS.find((row) => row.version_id === versionId);
+  if (!d) return { version_preview_file_id: null, print_file_id: null };
+  const row = designRow(d);
+  return {
+    version_preview_file_id: row.preview_file_id,
+    print_file_id: row.print_file_id,
+    preview_purpose: row.preview_purpose, preview_status: row.preview_status, preview_owner: row.preview_owner,
+    preview_deleted_at: row.preview_deleted_at,
+    print_purpose: row.print_purpose, print_status: row.print_status, print_owner: row.print_owner,
+    print_deleted_at: row.print_deleted_at,
+  };
+}
+
 let store;
 let calls;
 
@@ -93,12 +108,17 @@ function fakeModels() {
       base_price: PRODUCTS[i.product_id].base_price,
       product_active: PRODUCTS[i.product_id].is_active,
       image_path: `images/products/${i.product_id}.webp`,
+      ...versionFiles(i.version_id),
     }));
   });
   mock.method(cartModel, "findOwnedCartComponents", async ({ userId }) =>
     store.components
       .filter((k) => store.items.some((i) => i.cart_item_id === k.cart_item_id && i.user_id === userId))
-      .map((k) => ({ ...k, preview_file_id: DESIGNS.find((d) => d.version_id === k.version_id).preview_file_id })));
+      .map((k) => {
+        const files = versionFiles(k.version_id);
+        const { version_preview_file_id: previewFileId, ...rest } = files;
+        return { ...k, ...rest, preview_file_id: previewFileId };
+      }));
   mock.method(cartModel, "findOptionsForCart", async ({ userId }) => {
     const ids = new Set(store.items.filter((i) => i.user_id === userId).map((i) => i.product_id));
     return store.options.filter((row) => ids.has(row.product_id));
@@ -109,7 +129,21 @@ function fakeModels() {
     return store.items.find((i) => i.user_id === data.userId && i.product_id === data.productId
       && i.customization_hash.equals(data.customizationHash)
       && (data.comboGroupId ? i.combo_group_id === data.comboGroupId
-        : i.combo_group_id === null && i.design_id === data.designId && i.version_id === data.versionId)) || null;
+        : i.combo_group_id === null && i.design_id === (data.designId ?? null) && i.version_id === (data.versionId ?? null))) || null;
+  });
+  mock.method(cartItemModel, "findOwnedLine", async ({ userId, cartItemId }) =>
+    store.items.find((i) => i.cart_item_id === cartItemId && i.user_id === userId) || null);
+  mock.method(cartItemModel, "setLineDesign", async (data) => {
+    const row = store.items.find((i) => i.cart_item_id === data.cartItemId && i.user_id === data.userId);
+    if (!row) return null;
+    Object.assign(row, {
+      design_id: data.designId, version_id: data.versionId, combo_group_id: data.comboGroupId,
+      preview_file_id: data.previewFileId, memory_id: data.memoryId,
+    });
+    return { cart_item_id: row.cart_item_id, quantity: row.quantity };
+  });
+  mock.method(cartItemModel, "deleteComponentsOfLine", async ({ cartItemId }) => {
+    store.components = store.components.filter((k) => k.cart_item_id !== cartItemId);
   });
   mock.method(cartItemModel, "findComponentsOfLine", async ({ cartItemId }) =>
     store.components.filter((k) => k.cart_item_id === cartItemId));
@@ -117,9 +151,9 @@ function fakeModels() {
     track("insertCartItem", tx);
     const row = {
       cart_item_id: store.nextId++, user_id: data.userId, product_id: data.productId, options_json: data.optionsJson,
-      customization_hash: data.customizationHash, quantity: data.quantity, design_id: data.designId,
-      version_id: data.versionId, combo_group_id: data.comboGroupId, preview_file_id: data.previewFileId,
-      memory_id: data.memoryId, personal_note: data.personalNote, updated_at: new Date(),
+      customization_hash: data.customizationHash, quantity: data.quantity, design_id: data.designId ?? null,
+      version_id: data.versionId ?? null, combo_group_id: data.comboGroupId ?? null, preview_file_id: data.previewFileId ?? null,
+      memory_id: data.memoryId ?? null, personal_note: data.personalNote, updated_at: new Date(),
     };
     store.items.push(row);
     return { cart_item_id: row.cart_item_id, quantity: row.quantity };
@@ -243,12 +277,36 @@ test("thiết kế của người khác hoặc sai sản phẩm không thêm đ�
   assert.equal(store.items.length, 0);
 });
 
-test("thiết kế chưa có file in thì chưa thêm được", async () => {
-  await rejectsWith(add(KHACH_A, { product_id: 6, quantity: 1, design_id: 103, version_id: 506 }), 409, "CART_DESIGN_NOT_READY");
+test("thiết kế chưa có file in vẫn vào giỏ nhưng ở trạng thái Hoàn thiện, không được chọn thanh toán", async () => {
+  const result = await add(KHACH_A, { product_id: 6, quantity: 1, design_id: 103, version_id: 506 });
+  const line = result.cart.items[0];
+  assert.equal(line.status, "not_finalized");
+  assert.equal(line.action, "Hoàn thiện");
+  assert.equal(line.checkout_eligible, false);
+  assert.equal(result.cart.eligible_count, 0);
+  assert.equal(result.cart.has_unready_items, true);
 });
 
-test("thiếu thiết kế thì không thêm được", async () => {
-  await rejectsWith(add(KHACH_A, { product_id: 1, quantity: 1, options: { material: "MATERIAL_GLOSSY" } }), 400, "CART_DESIGN_REQUIRED");
+test("thêm giỏ chưa có ảnh (không gửi thiết kế): dòng 'Chưa có ảnh', nút Thêm ảnh, không được chọn thanh toán", async () => {
+  const result = await add(KHACH_A, { product_id: 1, quantity: 1, options: { material: "MATERIAL_GLOSSY" } });
+  const line = result.cart.items[0];
+  assert.equal(line.design_id, null);
+  assert.equal(line.status, "no_photos");
+  assert.equal(line.action, "Thêm ảnh");
+  assert.equal(line.checkout_eligible, false);
+  const again = await add(KHACH_A, { product_id: 1, quantity: 2, options: { material: "MATERIAL_GLOSSY" } });
+  assert.equal(again.merged, true, "hai lần thêm cùng sản phẩm chưa ảnh, cùng lựa chọn thì cộng số lượng");
+  assert.equal(again.cart.items[0].quantity, 3);
+  await rejectsWith(add(KHACH_A, { product_id: 1, quantity: 1, options: { material: "MATERIAL_GLOSSY" }, design_id: 101 }), 400, "CART_DESIGN_REQUIRED");
+});
+
+test("dòng đã hoàn thiện có trạng thái 'Đã hoàn thiện', được chọn thanh toán", async () => {
+  const result = await add(KHACH_A, sp1());
+  const line = result.cart.items[0];
+  assert.equal(line.status, "ready");
+  assert.equal(line.action, "Chỉnh sửa");
+  assert.equal(line.checkout_eligible, true);
+  assert.equal(result.cart.eligible_count, 1);
 });
 
 test("combo SP8 là một dòng giữ đủ 2 thiết kế, hộp quà +20.000đ", async () => {
@@ -259,11 +317,16 @@ test("combo SP8 là một dòng giữ đủ 2 thiết kế, hộp quà +20.000đ
   assert.deepEqual(line.components.map((c) => [c.component_no, c.design_id, c.version_id]), [[1, 201, 601], [2, 202, 602]]);
 });
 
-test("combo thiếu thành phần hoặc hai thành phần trùng thiết kế bị từ chối", async () => {
-  await rejectsWith(add(KHACH_A, combo({ components: [{ component_no: 1, design_id: 201, version_id: 601 }] })), 400, "CART_COMBO_INCOMPLETE");
+test("combo mới có 1 thành phần vào giỏ ở trạng thái Bổ sung ảnh; hai thành phần trùng thiết kế bị từ chối", async () => {
+  const partial = await add(KHACH_A, combo({ components: [{ component_no: 1, design_id: 201, version_id: 601 }] }));
+  assert.equal(partial.cart.items[0].status, "missing_photos");
+  assert.equal(partial.cart.items[0].action, "Bổ sung ảnh");
+  assert.equal(partial.cart.items[0].checkout_eligible, false);
   await rejectsWith(add(KHACH_A, combo({ components: [
     { component_no: 1, design_id: 201, version_id: 601 }, { component_no: 2, design_id: 201, version_id: 601 },
   ] })), 400, "CART_COMBO_INCOMPLETE");
+  const empty = await add(KHACH_B, { product_id: 8, quantity: 1, options: { gift_box: "COMBO_GIFTBOX_NONE" } });
+  assert.equal(empty.cart.items[0].status, "no_photos", "combo chưa có ảnh vẫn thêm được");
 });
 
 test("combo đã có trong giỏ với phiên bản khác thì báo cập nhật, không tự đổi", async () => {
@@ -278,17 +341,17 @@ test("combo đã có trong giỏ với phiên bản khác thì báo cập nhật
   }
 });
 
-test("SP7 bắt buộc có trang kỷ niệm của đúng thiết kế", async () => {
+test("SP7 không cần trang kỷ niệm ở giỏ (QR cấp khi tạo đơn); nếu gửi thì phải đúng thiết kế", async () => {
   const body = { product_id: 7, quantity: 1, design_id: 104, version_id: 507 };
-  await rejectsWith(add(KHACH_A, body), 400, "CART_MEMORY_REQUIRED");
+  const result = await add(KHACH_A, body);
+  assert.equal(result.cart.items[0].memory_id, null);
+  assert.equal(result.cart.items[0].checkout_eligible, true);
   MEMORIES.push({ memory_id: 72, owner_user_id: 25, design_id: 999, share_status: "draft", locked_reason: null });
   try {
     await rejectsWith(add(KHACH_A, { ...body, memory_id: 72 }), 404, "CART_MEMORY_NOT_FOUND");
   } finally {
     MEMORIES.pop();
   }
-  const result = await add(KHACH_A, { ...body, memory_id: 71 });
-  assert.equal(result.cart.items[0].memory_id, 71);
   await rejectsWith(add(KHACH_A, sp1({ memory_id: 71 })), 400, "CART_MEMORY_INVALID");
 });
 
@@ -327,26 +390,84 @@ test("khách B không thấy giỏ của khách A", async () => {
   assert.deepEqual(cart.items, []);
 });
 
-test("file xem trước/in chưa sẵn sàng, sai loại, sai chủ hoặc đã xóa thì không thêm được", async () => {
+test("file đang xử lý thì dòng 'Đang tải/xử lý'; file lỗi, sai loại, sai chủ hoặc đã xóa thì 'Kiểm tra lại'; đều không được chọn thanh toán", async () => {
   const cases = [
-    { print_status: "pending" },
-    { print_status: "failed" },
-    { preview_purpose: "source" },
-    { print_purpose: "preview" },
-    { print_owner: 26 },
-    { preview_deleted_at: new Date() },
+    [{ print_status: "pending" }, "processing"],
+    [{ print_status: "failed" }, "invalid"],
+    [{ preview_purpose: "source" }, "invalid"],
+    [{ print_purpose: "preview" }, "invalid"],
+    [{ print_owner: 26 }, "invalid"],
+    [{ preview_deleted_at: new Date() }, "invalid"],
   ];
   const original = DESIGNS[0];
   try {
-    for (const override of cases) {
+    for (const [override, status] of cases) {
+      store.items = [];
       DESIGNS[0] = { ...original, ...override };
-      await rejectsWith(add(KHACH_A, sp1()), 409, "CART_DESIGN_NOT_READY");
+      const result = await add(KHACH_A, sp1());
+      assert.equal(result.cart.items[0].status, status, JSON.stringify(override));
+      assert.equal(result.cart.items[0].checkout_eligible, false);
     }
   } finally {
     DESIGNS[0] = original;
   }
-  const ok = await add(KHACH_A, sp1());
-  assert.equal(ok.cart.items.length, 1, "file hợp lệ vẫn thêm được");
+});
+
+test("Cập nhật vào giỏ: gắn thiết kế cho dòng chưa có ảnh, không tạo dòng mới; dòng người khác báo không tìm thấy", async () => {
+  const { cart_item_id: itemId } = await add(KHACH_A, { product_id: 1, quantity: 2, options: { material: "MATERIAL_GLOSSY" } });
+  const update = (user, body) => updateCartItem({ user, params: { itemId: String(itemId) }, body, transaction: TX });
+  await rejectsWith(update(KHACH_B, { design_id: 101, version_id: 501 }), 404, "CART_ITEM_NOT_FOUND");
+  await rejectsWith(update(KHACH_A, { design_id: 102, version_id: 505 }), 404, "CART_DESIGN_NOT_FOUND");
+  const result = await update(KHACH_A, { design_id: 101, version_id: 501 });
+  assert.equal(result.cart.items.length, 1);
+  assert.equal(result.cart.items[0].design_id, 101);
+  assert.equal(result.cart.items[0].quantity, 2, "giữ số lượng");
+  assert.equal(result.cart.items[0].status, "ready");
+  const next = await update(KHACH_A, { design_id: 101, version_id: 502, quantity: 3 });
+  assert.equal(next.cart.items[0].version_id, 502);
+  assert.equal(next.cart.items[0].quantity, 3);
+});
+
+test("Cập nhật vào giỏ: thiết kế đã nằm ở dòng khác thì báo, không tự gộp hay xóa", async () => {
+  await add(KHACH_A, sp1());
+  const { cart_item_id: itemId } = await add(KHACH_A, { product_id: 1, quantity: 1, options: { material: "MATERIAL_GLOSSY" } });
+  await rejectsWith(updateCartItem({ user: KHACH_A, params: { itemId: String(itemId) }, body: { design_id: 101, version_id: 501 }, transaction: TX }), 409, "CART_LINE_DUPLICATE");
+  assert.equal(store.items.length, 2);
+});
+
+test("combo: cập nhật đủ 2 thành phần cho dòng đang thiếu thì thành 'Đã hoàn thiện'", async () => {
+  const { cart_item_id: itemId } = await add(KHACH_A, combo({ components: [{ component_no: 1, design_id: 201, version_id: 601 }] }));
+  const result = await updateCartItem({ user: KHACH_A, params: { itemId: String(itemId) }, body: {
+    combo_group_id: 301,
+    components: [{ component_no: 1, design_id: 201, version_id: 601 }, { component_no: 2, design_id: 202, version_id: 602 }],
+  }, transaction: TX });
+  assert.equal(result.cart.items[0].status, "ready");
+  assert.equal(store.components.filter((k) => k.cart_item_id === itemId).length, 2);
+});
+
+test("chuyển giỏ trình duyệt vào tài khoản sau đăng nhập: nhận nhãn lựa chọn, cộng dòng trùng, báo dòng không chuyển được", async () => {
+  await add(KHACH_A, { product_id: 1, quantity: 1, options: { material: "MATERIAL_GLOSSY" } });
+  PRODUCTS[6].is_active = false;
+  try {
+    const result = await mergeGuestCart({ user: KHACH_A, transaction: TX, body: { items: [
+      { product_id: 1, quantity: 2, options: { "Chất liệu": "Giấy ảnh bóng" } },
+      { product_id: 5, quantity: 1, options: { envelope: "CARD_ENVELOPE_KRAFT" }, personal_note: "Tặng mẹ" },
+      { product_id: 5, quantity: 1, options: { "Phong bì": "Phong bì vàng 24K" } },
+      { product_id: 6, quantity: 1 },
+      { product_id: "abc" },
+    ] } });
+    assert.equal(result.merged.length, 2);
+    assert.equal(result.merged[0].merged, true);
+    assert.deepEqual(result.skipped.map((row) => [row.index, row.code]), [
+      [2, "CART_OPTION_INVALID"], [3, "CART_PRODUCT_INACTIVE"], [4, "CART_PRODUCT_INVALID"],
+    ]);
+    const sp1Line = result.cart.items.find((item) => item.product_id === 1);
+    assert.equal(sp1Line.quantity, 3);
+    assert.ok(result.cart.items.every((item) => item.status === "no_photos"));
+  } finally {
+    PRODUCTS[6].is_active = true;
+  }
+  await rejectsWith(mergeGuestCart({ body: { items: [{ product_id: 1 }] }, transaction: TX }), 401, "AUTH_REQUIRED");
 });
 
 test("combo SP8 sai thành phần bị từ chối: hai photostrip, hai khung, đảo thành phần, sai khổ, khác nhóm", async () => {

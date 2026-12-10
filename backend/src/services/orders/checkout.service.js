@@ -11,6 +11,7 @@ const confirmation = require("./confirmation-email.service");
 const query = require("./query.service");
 const voucherUsage = require("../vouchers/usage.service");
 const shippingTracking = require("../shipping/tracking.service");
+const qr = require("./qr-link.service");
 // Quyên: điều phối tạo đơn bằng MỘT transaction (docs/api/README.md, mục "Quy định giao dịch khi tạo đơn").
 // Chỉ service này mở/commit/rollback. Hàm của Cường, Vũ Huy nhận transaction đang mở, không tự commit.
 // Bất kỳ bước nào lỗi → rollback toàn bộ: không còn đơn dở, không giữ lượt voucher, không có
@@ -34,6 +35,7 @@ async function createOrder(command) {
       userId: input.userId,
       provinceCode: input.provinceCode,
       voucherCode: input.voucherCode,
+      cartItemIds: input.cartItemIds,
       lock: true,
     });
 
@@ -56,7 +58,7 @@ async function createOrder(command) {
     }
 
     // Bước 7: ghi đơn (bản chụp địa chỉ, giá, voucher, phí) rồi gán mã đơn chính thức.
-    // Đơn VNPay: chờ thanh toán 24 giờ; thiết kế chỉ vào hàng duyệt sau khi đã thanh toán.
+    // Đơn VNPay: chờ thanh toán 24 giờ. Nhóm đã bỏ bước duyệt thiết kế (QUY TẮC THIẾT KẾ 10/12).
     const orderStatus = "awaiting_payment";
     const saved = await orderModel.insertOrder({
       temporaryCode: `TMP-${crypto.randomUUID()}`,
@@ -89,7 +91,7 @@ async function createOrder(command) {
     await orderModel.setOrderCode({ orderId, orderCode }, transaction);
 
     // Bước 8: dòng đơn khóa đúng cặp thiết kế/phiên bản; combo ghi 2 thành phần.
-    const designStatus = null; // chưa vào hàng duyệt cho tới khi thanh toán xong
+    const designStatus = null; // đã bỏ duyệt thiết kế: cột design_status giữ NULL, không dùng nữa
     for (const line of prepared.lines) {
       const item = await orderItemModel.insertOrderItem({
         orderId,
@@ -131,7 +133,11 @@ async function createOrder(command) {
       orderId, fromStatus: null, toStatus: orderStatus, actorType: "customer", actorUserId: input.userId, reason: "Tạo đơn",
     }, transaction);
 
-    // Bước 12: xóa các dòng giỏ vừa đặt; ghi thư xác nhận chờ gửi.
+    // Điểm nối QR SP7 (Huy): QR cấp khi tạo đơn thành công, gắn đúng dòng SP7 (QUY TẮC 13.1).
+    // API của Huy chưa có (memories còn 501) nên chỉ gọi khi Huy đã bàn giao hàm issueOrderItemQr.
+    await qr.issueForOrder(transaction, { orderId, userId: input.userId });
+
+    // Bước 12: chỉ xóa các dòng giỏ vừa đặt; dòng không chọn vẫn ở giỏ. Ghi thư xác nhận chờ gửi.
     await cartItemModel.deleteCartLines({ userId: input.userId, cartItemIds: prepared.lines.map((line) => line.cartItemId) }, transaction);
     await confirmation.queueOrderConfirmation({ userId: input.userId, orderId, orderCode }, transaction);
 

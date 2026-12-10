@@ -106,7 +106,11 @@ function setup() {
   });
 
   mock.method(rateModel, "findProvinceZone", async ({ provinceCode }) => PROVINCES[provinceCode] || null);
-  mock.method(rateModel, "findApplicableRate", async ({ zoneCode }) => db.rates[zoneCode] || null);
+  mock.method(rateModel, "findApplicableRate", async ({ zoneCode, approvedOnly = false }) => {
+    const rate = db.rates[zoneCode] || null;
+    if (rate && approvedOnly && rate.approval_status !== "approved") return null;
+    return rate;
+  });
 
   mock.method(orderModel, "insertOrder", async (data, tx) => {
     seen("insertOrder", tx);
@@ -160,9 +164,14 @@ function setup() {
 beforeEach(setup);
 afterEach(() => mock.restoreAll());
 
+// Mặc định chọn thanh toán mọi dòng đang có của khách A (giỏ trống → một mã không tồn tại để vẫn báo CART_EMPTY).
+const allLinesOfA = () => {
+  const ids = db.cart.filter((row) => row.user_id === 25).map((row) => row.cart_item_id);
+  return ids.length ? ids : [999999];
+};
 const address = (extra = {}) => ({
   recipient_name: "Khách Thử A", recipient_phone: "0901234567", province_code: "79", ward: "Phường Bến Thành",
-  address_detail: "12 Đường Số 1", payment_method: "VNPAY", ...extra,
+  address_detail: "12 Đường Số 1", payment_method: "VNPAY", cart_item_ids: allLinesOfA(), ...extra,
 });
 const order = (user, body) => createOrder({ user, body, transaction: TX });
 async function rejectsWith(promise, status, code) {
@@ -173,7 +182,7 @@ async function rejectsWith(promise, status, code) {
   });
 }
 
-test("tạo đơn VNPay: tính lại tiền ở server, chờ thanh toán 24 giờ, chưa vào hàng duyệt, xóa giỏ, có thư chờ gửi", async () => {
+test("tạo đơn VNPay: tính lại tiền ở server, chờ thanh toán 24 giờ, không có bước duyệt, xóa dòng đã đặt, có thư chờ gửi", async () => {
   db.cart.push(cartLine(1, 25, 1, { quantity: 2, options_json: '{"material":"MATERIAL_GLOSSY"}' }));
   // 89.000 × 2 = 178.000; TP.HCM Z1 phí 20.000 → 198.000
   const result = await order(A, address({ expected_total: 198000, price: 1, subtotal: 1, grand_total: 1 }));
@@ -285,7 +294,7 @@ test("nhóm đã bỏ COD: đơn COD bị từ chối, viết thường vnpay v�
 
 test("xem trước tổng tiền dùng cùng công thức, không ghi gì", async () => {
   db.cart.push(cartLine(1, 25, 5, { quantity: 2, options_json: '{"envelope":"CARD_ENVELOPE_KRAFT"}' }));
-  const quote = await calculateOrderTotal({ user: A, body: { province_code: "01" }, transaction: TX });
+  const quote = await calculateOrderTotal({ user: A, body: { province_code: "01", cart_item_ids: allLinesOfA() }, transaction: TX });
   assert.equal(quote.subtotal, 148000);
   assert.equal(quote.shipping_fee, 40000);
   assert.equal(quote.grand_total, 188000);
@@ -299,7 +308,7 @@ test("xem trước có mã giảm giá: trả số giảm do Cường tính, rou
     assert.equal(input.voucherCode, "MEMORIA10");
     return { voucherId: 1, voucherCode: "MEMORIA10", type: "percent", value: 10, discountTotal: 26700 };
   });
-  const quote = await calculateOrderTotal({ user: A, body: { province_code: "79", voucher_code: "memoria10" }, transaction: TX });
+  const quote = await calculateOrderTotal({ user: A, body: { province_code: "79", voucher_code: "memoria10", cart_item_ids: allLinesOfA() }, transaction: TX });
   assert.equal(quote.discount_total, 26700);
   assert.equal(quote.voucher_code, "MEMORIA10");
   assert.equal(quote.grand_total, 260300);
@@ -391,6 +400,52 @@ test("qua route HTTP: PRICE_CHANGED trả 409 kèm bảng tiền mới; xác nh�
   } finally {
     server.close();
   }
+});
+
+test("chỉ đặt các dòng được chọn: dòng không chọn (kể cả đang thiếu ảnh) vẫn ở giỏ", async () => {
+  db.cart.push(cartLine(1, 25, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}' }));
+  db.cart.push(cartLine(2, 25, 5, { options_json: '{"envelope":"CARD_ENVELOPE_KRAFT"}' }));
+  db.cart.push(cartLine(3, 25, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}', design_id: null, version_id: null }));
+  const quote = await calculateOrderTotal({ user: A, body: { province_code: "79", cart_item_ids: [1] }, transaction: TX });
+  assert.equal(quote.subtotal, 89000, "tổng chỉ tính dòng được chọn");
+  assert.deepEqual(quote.items.map((item) => item.cart_item_id), [1]);
+  const created = await order(A, address({ cart_item_ids: [1], expected_total: 109000 }));
+  assert.equal(created.items.length, 1);
+  assert.deepEqual(db.cart.map((row) => row.cart_item_id).sort(), [2, 3], "dòng 2 (không chọn) và dòng 3 (thiếu ảnh) vẫn còn");
+});
+
+test("chọn dòng chưa có ảnh hoặc combo thiếu thành phần thì không đặt được, báo đúng dòng cần sửa", async () => {
+  db.cart.push(cartLine(1, 25, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}' }));
+  db.cart.push(cartLine(3, 25, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}', design_id: null, version_id: null }));
+  db.cart.push(cartLine(4, 25, 8, { options_json: '{"gift_box":"COMBO_GIFTBOX_KRAFT"}', design_id: null, version_id: null, combo_group_id: 301 }));
+  db.components.push({ cart_item_id: 4, component_no: 1, design_id: 201, version_id: 601 });
+  for (const id of [3, 4]) {
+    await assert.rejects(order(A, address({ cart_item_ids: [1, id], expected_total: 109000 })), (error) => {
+      assert.equal(error.status, 409);
+      assert.equal(error.code, "CART_DESIGN_NOT_READY");
+      assert.equal(error.publicDetails.cart_item_id, id);
+      return true;
+    });
+  }
+  assert.equal(db.orders.length, 0);
+  assert.equal(db.cart.length, 3, "giỏ giữ nguyên");
+});
+
+test("không chọn dòng nào, chọn trùng hoặc dòng không còn trong giỏ thì không đặt được", async () => {
+  db.cart.push(cartLine(1, 25, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}' }));
+  db.cart.push(cartLine(9, 26, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}' }));
+  await rejectsWith(order(A, address({ cart_item_ids: [], expected_total: 109000 })), 400, "ORDER_NO_ITEMS_SELECTED");
+  await rejectsWith(order(A, address({ cart_item_ids: [1, 1], expected_total: 109000 })), 400, "ORDER_INPUT_INVALID");
+  await rejectsWith(order(A, address({ cart_item_ids: [1, 9], expected_total: 109000 })), 409, "CART_SELECTION_CHANGED");
+  assert.equal(db.orders.length, 0);
+});
+
+test("SP7 không cần trang kỷ niệm ở giỏ vẫn đặt được (QR cấp khi tạo đơn)", async () => {
+  db.products[7] = { name: "Dải ảnh + QR Digital Keepsake", base_price: 119000, product_active: true, specs_json: "{}" };
+  db.cart.push(cartLine(1, 25, 7, { memory_id: null }));
+  const created = await order(A, address({ expected_total: 139000 }));
+  assert.equal(created.items[0].memory_id, null);
+  assert.equal(created.order_status, "awaiting_payment");
 });
 
 test("lỗi 5xx không trả dữ liệu nội bộ ra ngoài", async () => {

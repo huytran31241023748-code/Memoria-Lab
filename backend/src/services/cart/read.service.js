@@ -1,9 +1,12 @@
 const cartModel = require("../../models/cart/cart.model");
 const validator = require("../../validators/cart/read.validator");
 const { calculateLineAmounts } = require("../orders/pricing.service");
+const { classifyLine } = require("./line-check.service");
 // Quyên: đọc giỏ thuộc tài khoản đang đăng nhập.
 // Giá không lưu trong giỏ: mỗi lần đọc lấy giá và phụ thu hiện hành từ bảng sản phẩm.
 // Tạm tính chỉ gồm tiền hàng; voucher và phí giao tính khi tạo đơn.
+// Mỗi dòng có trạng thái hoàn thiện ảnh và cờ checkout_eligible (QUY TẮC THIẾT KẾ 8.2, Bảng 6):
+// chỉ dòng "Đã hoàn thiện" mới được chọn thanh toán; "Chọn tất cả" ở giao diện chỉ chọn các dòng này.
 
 function parseOptions(optionsJson) {
   try {
@@ -31,7 +34,7 @@ function indexOptions(rows) {
   return byProduct;
 }
 
-function describeLine(row, optionIndex, components) {
+function describeLine(row, optionIndex, components, userId) {
   const chosen = parseOptions(row.options_json);
   const productOptions = optionIndex[row.product_id] || {};
   const options = [];
@@ -54,6 +57,7 @@ function describeLine(row, optionIndex, components) {
     surcharges.push(value.surcharge);
   }
   const amounts = calculateLineAmounts({ basePrice: row.base_price, surcharges, quantity: row.quantity });
+  const state = classifyLine({ row, components, unavailableReason, userId });
   return {
     cart_item_id: row.cart_item_id,
     product_id: row.product_id,
@@ -78,6 +82,10 @@ function describeLine(row, optionIndex, components) {
     personal_note: row.personal_note || "",
     available: !unavailableReason,
     unavailable_reason: unavailableReason,
+    status: state.status,
+    status_label: state.status_label,
+    action: state.action,
+    checkout_eligible: state.checkout_eligible,
     updated_at: row.updated_at,
   };
 }
@@ -86,14 +94,17 @@ function describeLine(row, optionIndex, components) {
 async function buildCartView(userId, transaction) {
   const rows = await cartModel.findOwnedCart({ userId }, transaction);
   if (rows.length === 0) {
-    return { items: [], total_quantity: 0, subtotal: 0, currency: "VND", has_unavailable_items: false };
+    return {
+      items: [], total_quantity: 0, subtotal: 0, currency: "VND", has_unavailable_items: false,
+      eligible_count: 0, has_unready_items: false,
+    };
   }
   // Chạy lần lượt: một transaction của mssql không cho chạy song song nhiều câu lệnh.
   const componentRows = await cartModel.findOwnedCartComponents({ userId }, transaction);
   const optionRows = await cartModel.findOptionsForCart({ userId }, transaction);
   const optionIndex = indexOptions(optionRows);
   const items = rows.map((row) =>
-    describeLine(row, optionIndex, componentRows.filter((item) => item.cart_item_id === row.cart_item_id)));
+    describeLine(row, optionIndex, componentRows.filter((item) => item.cart_item_id === row.cart_item_id), userId));
   const available = items.filter((item) => item.available);
   return {
     items,
@@ -101,6 +112,9 @@ async function buildCartView(userId, transaction) {
     subtotal: available.reduce((sum, item) => sum + item.line_total, 0),
     currency: "VND",
     has_unavailable_items: available.length !== items.length,
+    // Số dòng được phép chọn thanh toán và có dòng nào còn thiếu ảnh/chưa hoàn thiện hay không.
+    eligible_count: items.filter((item) => item.checkout_eligible).length,
+    has_unready_items: items.some((item) => !item.checkout_eligible),
   };
 }
 

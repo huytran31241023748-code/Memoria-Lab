@@ -78,6 +78,19 @@ async function findOrderById({ orderId }, transaction) {
   return result.recordset[0] || null;
 }
 
+// Chuyển trạng thái xử lý của đơn có điều kiện (chỉ khi đang ở fromStatus), trả true nếu đã chuyển.
+// Gọi lặp (callback VNPay đến hai lần) sẽ không chuyển thêm lần nữa.
+async function updateOrderStatus({ orderId, fromStatus, toStatus }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("orderId", sql.Int, orderId);
+  request.input("fromStatus", sql.VarChar(32), fromStatus);
+  request.input("toStatus", sql.VarChar(32), toStatus);
+  const result = await request.query(`
+    UPDATE orders SET order_status = @toStatus, updated_at = SYSUTCDATETIME()
+    WHERE order_id = @orderId AND order_status = @fromStatus`);
+  return result.rowsAffected[0] === 1;
+}
+
 // Hàng chờ thư xác nhận đơn. Ghi cùng transaction tạo đơn: có đơn thì chắc chắn có thư chờ gửi.
 // event_key duy nhất theo mã đơn nên gửi lại không tạo thư trùng.
 async function insertConfirmationOutbox({ userId, orderId, eventKey }, transaction) {
@@ -111,6 +124,7 @@ async function markConfirmationSent({ eventKey }, transaction) {
 }
 
 module.exports = {
+  updateOrderStatus,
   insertOrder,
   setOrderCode,
   findOwnedOrders,

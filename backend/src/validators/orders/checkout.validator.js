@@ -59,6 +59,24 @@ function voucherCode(body) {
   return value.trim().toUpperCase();
 }
 
+// Các dòng giỏ khách đã chọn để thanh toán (QUY TẮC THIẾT KẾ 8.5, 9.1). Bắt buộc, ít nhất 1 dòng, không trùng.
+// Chỉ những dòng này được tính tiền và đưa vào đơn; các dòng không chọn vẫn ở giỏ.
+const MAX_SELECTED_LINES = 100;
+function cartItemIds(body) {
+  const value = body.cart_item_ids;
+  if (!Array.isArray(value) || value.length === 0) {
+    throw invalid("ORDER_NO_ITEMS_SELECTED", "Vui lòng chọn ít nhất một sản phẩm đã hoàn thiện để thanh toán.");
+  }
+  if (value.length > MAX_SELECTED_LINES) {
+    throw invalid("ORDER_INPUT_INVALID", `Mỗi đơn tối đa ${MAX_SELECTED_LINES} dòng hàng.`);
+  }
+  const ids = value.map((item) => (typeof item === "string" && /^\d+$/.test(item.trim()) ? Number(item.trim()) : item));
+  if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0 || id > 2147483647) || new Set(ids).size !== ids.length) {
+    throw invalid("ORDER_INPUT_INVALID", "Danh sách sản phẩm được chọn không hợp lệ.");
+  }
+  return ids;
+}
+
 // POST /api/orders
 function createOrder(input) {
   const userId = requireUser(input);
@@ -87,8 +105,9 @@ function createOrder(input) {
     customerNote: note(body, "customer_note", 500, "Ghi chú cho cửa hàng"),
     paymentMethod,
     voucherCode: voucherCode(body),
+    cartItemIds: cartItemIds(body),
     expectedTotal: expected,
   };
 }
 
-module.exports = { createOrder, provinceCode, voucherCode, requireBody };
+module.exports = { createOrder, provinceCode, voucherCode, cartItemIds, requireBody };

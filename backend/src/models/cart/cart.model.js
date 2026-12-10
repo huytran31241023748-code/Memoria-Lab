@@ -84,8 +84,13 @@ async function findOwnedMemory({ userId, memoryId }, transaction) {
   return result.recordset[0] || null;
 }
 
-// Các dòng giỏ của khách, kèm tên/giá/thông số hiện hành và ảnh chính của sản phẩm.
+// Các dòng giỏ của khách, kèm tên/giá/thông số hiện hành, ảnh chính của sản phẩm và tình trạng hai file
+// (xem trước, in) của phiên bản thiết kế đang gắn để giỏ biết dòng đã hoàn thiện chưa (QUY TẮC 8.2).
 // lock = true (lúc tạo đơn): khóa các dòng giỏ tới hết transaction để hai lần bấm đặt hàng không cùng dùng một giỏ.
+const FILE_COLUMNS = (alias, prefix) => `
+           ${alias}.purpose AS ${prefix}_purpose, ${alias}.status AS ${prefix}_status,
+           ${alias}.user_id AS ${prefix}_owner, ${alias}.deleted_at AS ${prefix}_deleted_at`;
+
 async function findOwnedCart({ userId, lock = false }, transaction) {
   const request = await db.createRequest(transaction);
   request.input("userId", sql.Int, userId);
@@ -93,9 +98,14 @@ async function findOwnedCart({ userId, lock = false }, transaction) {
   const result = await request.query(`
     SELECT c.cart_item_id, c.product_id, p.name AS product_name, p.base_price, p.is_active AS product_active,
            p.specs_json, c.options_json, c.quantity, c.design_id, c.version_id, c.combo_group_id, c.preview_file_id,
-           c.memory_id, c.personal_note, c.created_at, c.updated_at, img.image_path
+           c.memory_id, c.personal_note, c.created_at, c.updated_at, img.image_path,
+           v.preview_file_id AS version_preview_file_id, v.print_file_id, ${FILE_COLUMNS("pf", "preview")},
+           ${FILE_COLUMNS("rf", "print")}
     FROM cart_items c ${hint}
     JOIN products p ON p.product_id = c.product_id
+    LEFT JOIN design_versions v ON v.design_id = c.design_id AND v.version_id = c.version_id
+    LEFT JOIN files pf ON pf.file_id = v.preview_file_id
+    LEFT JOIN files rf ON rf.file_id = v.print_file_id
     OUTER APPLY (
       SELECT TOP (1) i.image_path FROM product_images i
       WHERE i.product_id = c.product_id AND i.role = 'main' ORDER BY i.sort_no
@@ -109,10 +119,13 @@ async function findOwnedCartComponents({ userId }, transaction) {
   const request = await db.createRequest(transaction);
   request.input("userId", sql.Int, userId);
   const result = await request.query(`
-    SELECT k.cart_item_id, k.component_no, k.design_id, k.version_id, v.preview_file_id
+    SELECT k.cart_item_id, k.component_no, k.design_id, k.version_id, v.preview_file_id, v.print_file_id,
+           ${FILE_COLUMNS("pf", "preview")}, ${FILE_COLUMNS("rf", "print")}
     FROM cart_item_components k
     JOIN cart_items c ON c.cart_item_id = k.cart_item_id
     JOIN design_versions v ON v.design_id = k.design_id AND v.version_id = k.version_id
+    LEFT JOIN files pf ON pf.file_id = v.preview_file_id
+    LEFT JOIN files rf ON rf.file_id = v.print_file_id
     WHERE c.user_id = @userId
     ORDER BY k.cart_item_id, k.component_no`);
   return result.recordset;

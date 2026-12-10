@@ -4,9 +4,11 @@
 //   kiểm tra trong các bảng, rồi ROLLBACK: database không còn dữ liệu thử nào.
 // - Có ca cố tình gây lỗi giữa quá trình tạo đơn để kiểm tra hoàn tác (không còn đơn dở, giỏ còn nguyên).
 // - Không chạy trên Azure chung: chỉ cho phép SQL_SERVER là localhost/127.0.0.1.
+// - Cần đã chạy migration 009-cart-lines-without-design.sql (các ca giỏ chưa có ảnh).
 const assert = require("node:assert/strict");
 const { getPool, closePool, sql } = require("../src/config/database");
-const { addCartItem } = require("../src/services/cart/items.service");
+const { addCartItem, removeCartItem } = require("../src/services/cart/items.service");
+const orderState = require("../src/services/orders/state.service");
 const { getCart } = require("../src/services/cart/read.service");
 const { createOrder } = require("../src/services/orders/checkout.service");
 const { calculateOrderTotal } = require("../src/services/orders/pricing.service");
@@ -149,7 +151,14 @@ async function main() {
     const B = { id: f.userB, role: "customer" };
     const userParam = (id) => ({ u: [sql.Int, id] });
     const add = (body) => addCartItem({ user: A, body, transaction: tx });
-    const place = (body) => createOrder({ user: A, body, transaction: tx });
+    // Mặc định chọn thanh toán mọi dòng đang có trong giỏ của khách A (QUY TẮC 8.5: chỉ đặt các dòng được chọn).
+    const linesOfA = async () => {
+      const rows = await query(tx, "SELECT cart_item_id FROM cart_items WHERE user_id = @u ORDER BY cart_item_id", { u: [sql.Int, f.userA] });
+      return rows.length ? rows.map((row) => row.cart_item_id) : [2147483647];
+    };
+    const place = async (body) => createOrder({
+      user: A, body: { cart_item_ids: await linesOfA(), ...body }, transaction: tx,
+    });
     const address = (extra = {}) => ({
       recipient_name: "Khách Thử A", recipient_phone: "0901234567", province_code: "79",
       ward: "Phường Bến Thành", address_detail: "12 Đường Số 1", payment_method: "VNPAY", ...extra,
@@ -199,7 +208,7 @@ async function main() {
     });
 
     await check("Xem trước tổng tiền TP.HCM: 178.000 + 74.000 + phí 20.000 = 272.000đ", async () => {
-      const quote = await calculateOrderTotal({ user: A, body: { province_code: "79" }, transaction: tx });
+      const quote = await calculateOrderTotal({ user: A, body: { province_code: "79", cart_item_ids: await linesOfA() }, transaction: tx });
       assert.equal(quote.subtotal, 252000);
       assert.equal(quote.shipping_fee, 20000);
       assert.equal(quote.grand_total, 272000);
@@ -256,7 +265,7 @@ async function main() {
       assert.equal(Number(rows[1].surcharge_per_unit), 5000);
       assert.equal(Number(rows[1].line_total), 74000);
       assert.ok(JSON.parse(rows[1].options_snapshot)[0].value_label.includes("kraft"));
-      assert.ok(rows.every((row) => row.design_status === null), "chưa vào hàng duyệt khi chưa thanh toán");
+      assert.ok(rows.every((row) => row.design_status === null), "đã bỏ duyệt: design_status giữ NULL");
       assert.equal(await cartOfA(), 0);
     });
 
@@ -269,6 +278,16 @@ async function main() {
       const mail = await query(tx, "SELECT kind, status, event_key FROM email_outbox WHERE order_id = @o", o);
       assert.deepEqual([mail.length, mail[0].kind, mail[0].status], [1, "order_confirmation", "pending"]);
       assert.equal(mail[0].event_key, `order:${firstOrder.order_code}:confirmation`);
+    });
+
+    await check("Sau khi VNPay xác nhận thanh toán: đơn chuyển 'Chờ sản xuất' (approved), lịch sử ghi hệ thống; gọi lặp không chuyển thêm", async () => {
+      const o = { o: [sql.Int, firstOrder.order_id] };
+      const first = await orderState.moveOrderAfterPaymentSuccess(tx, { orderId: firstOrder.order_id });
+      const again = await orderState.moveOrderAfterPaymentSuccess(tx, { orderId: firstOrder.order_id });
+      assert.deepEqual([first.moved, again.moved], [true, false]);
+      assert.equal((await query(tx, "SELECT order_status FROM orders WHERE order_id = @o", o))[0].order_status, "approved");
+      const history = await query(tx, "SELECT to_status, actor_type FROM order_status_history WHERE order_id = @o ORDER BY history_id", o);
+      assert.deepEqual(history.map((row) => [row.to_status, row.actor_type]), [["awaiting_payment", "customer"], ["approved", "system"]]);
     });
 
     await check("Đổi giá sản phẩm sau khi đặt: đơn vẫn giữ giá lúc đặt", async () => {
@@ -314,6 +333,16 @@ async function main() {
 
     await check("Khách B mở chi tiết đơn của khách A thì báo không tìm thấy", () =>
       expectError(getOrder({ user: B, params: { orderId: String(firstOrder.order_id) }, transaction: tx }), 404, "ORDER_NOT_FOUND"));
+
+    await check("Chỉ đặt dòng được chọn: dòng chưa có ảnh không chọn vẫn ở giỏ; chọn dòng chưa có ảnh thì bị chặn — cần migration 009", async () => {
+      const noPhoto = await add({ product_id: 5, quantity: 1, options: { envelope: "CARD_ENVELOPE_NONE" } });
+      await expectError(createOrder({
+        user: A, body: address({ cart_item_ids: [noPhoto.cart_item_id], expected_total: 0 }), transaction: tx,
+      }), 409, "CART_DESIGN_NOT_READY");
+      const cart = await getCart({ user: A, transaction: tx });
+      assert.equal(cart.items.find((item) => item.cart_item_id === noPhoto.cart_item_id).checkout_eligible, false);
+      await removeCartItem({ user: A, params: { itemId: String(noPhoto.cart_item_id) }, transaction: tx });
+    });
 
     await check("Giỏ của khách A sau khi đặt chỉ còn dòng chưa đặt", async () => {
       const cart = await getCart({ user: A, transaction: tx });

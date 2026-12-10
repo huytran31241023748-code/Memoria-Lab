@@ -8,6 +8,7 @@ const sql = db.sql;
 // Tìm dòng giỏ trùng khóa nhận diện và khóa dòng đó cho tới hết transaction.
 // SP1–SP7: user + sản phẩm + thiết kế + phiên bản + hash(lựa chọn, ghi chú).
 // SP8: user + sản phẩm + nhóm combo + hash. Khớp 2 chỉ mục UNIQUE trong create-tables.sql.
+// Dòng chưa có ảnh (không thiết kế, không nhóm combo) so bằng IS NULL, khớp chỉ mục UX_cart_single_identity.
 async function findSameCartLine(data, transaction) {
   const request = await db.createRequest(transaction);
   request.input("userId", sql.Int, data.userId);
@@ -17,16 +18,58 @@ async function findSameCartLine(data, transaction) {
   if (data.comboGroupId) {
     request.input("comboGroupId", sql.Int, data.comboGroupId);
     where = "combo_group_id = @comboGroupId";
-  } else {
+  } else if (data.designId) {
     request.input("designId", sql.Int, data.designId);
     request.input("versionId", sql.Int, data.versionId);
     where = "combo_group_id IS NULL AND design_id = @designId AND version_id = @versionId";
+  } else {
+    where = "combo_group_id IS NULL AND design_id IS NULL AND version_id IS NULL";
   }
   const result = await request.query(`
     SELECT cart_item_id, quantity, memory_id
     FROM cart_items WITH (UPDLOCK, HOLDLOCK)
     WHERE user_id = @userId AND product_id = @productId AND customization_hash = @hash AND ${where}`);
   return result.recordset[0] || null;
+}
+
+// Đọc một dòng giỏ thuộc đúng khách và khóa tới hết transaction (dùng khi "Cập nhật vào giỏ").
+async function findOwnedLine({ userId, cartItemId }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("userId", sql.Int, userId);
+  request.input("cartItemId", sql.Int, cartItemId);
+  const result = await request.query(`
+    SELECT cart_item_id, product_id, options_json, customization_hash, quantity, design_id, version_id,
+           combo_group_id, memory_id, personal_note
+    FROM cart_items WITH (UPDLOCK, HOLDLOCK)
+    WHERE cart_item_id = @cartItemId AND user_id = @userId`);
+  return result.recordset[0] || null;
+}
+
+// Gắn thiết kế mới cho đúng dòng giỏ (thêm ảnh cho dòng chưa có ảnh, hoặc thay phiên bản sau khi sửa).
+// Chỉ đổi khi khách bấm "Cập nhật vào giỏ" thành công; thoát giữa chừng thì dòng giữ bản cũ (QUY TẮC 8.4).
+async function setLineDesign(data, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("userId", sql.Int, data.userId);
+  request.input("cartItemId", sql.Int, data.cartItemId);
+  request.input("designId", sql.Int, data.designId);
+  request.input("versionId", sql.Int, data.versionId);
+  request.input("comboGroupId", sql.Int, data.comboGroupId);
+  request.input("previewFileId", sql.Int, data.previewFileId);
+  request.input("memoryId", sql.Int, data.memoryId);
+  const result = await request.query(`
+    UPDATE cart_items
+    SET design_id = @designId, version_id = @versionId, combo_group_id = @comboGroupId,
+        preview_file_id = @previewFileId, memory_id = @memoryId, updated_at = SYSUTCDATETIME()
+    OUTPUT INSERTED.cart_item_id, INSERTED.quantity
+    WHERE cart_item_id = @cartItemId AND user_id = @userId`);
+  return result.recordset[0] || null;
+}
+
+// Xóa toàn bộ thành phần combo của một dòng (trước khi ghi lại thành phần mới).
+async function deleteComponentsOfLine({ cartItemId }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("cartItemId", sql.Int, cartItemId);
+  await request.query("DELETE FROM cart_item_components WHERE cart_item_id = @cartItemId");
 }
 
 async function findComponentsOfLine({ cartItemId }, transaction) {
@@ -126,6 +169,9 @@ async function deleteCartLines({ userId, cartItemIds }, transaction) {
 
 module.exports = {
   deleteCartLines,
+  findOwnedLine,
+  setLineDesign,
+  deleteComponentsOfLine,
   findSameCartLine,
   findComponentsOfLine,
   insertCartItem,

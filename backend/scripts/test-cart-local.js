@@ -3,7 +3,8 @@
 // - Tự tạo dữ liệu thử (2 khách, file, mẫu, thiết kế, combo, trang kỷ niệm) trong MỘT transaction,
 //   chạy các ca kiểm thử qua service giỏ hàng, rồi ROLLBACK: database không còn dữ liệu thử nào.
 // - Không chạy trên Azure chung: chỉ cho phép SQL_SERVER là localhost/127.0.0.1.
-// - Cần database đã chạy create-tables.sql và seed.sql (8 sản phẩm, lựa chọn, phụ thu).
+// - Cần database đã chạy create-tables.sql, seed.sql (8 sản phẩm, lựa chọn, phụ thu)
+//   và migration 009-cart-lines-without-design.sql (giỏ nhận dòng chưa có ảnh, SP7 chưa cần trang kỷ niệm).
 const assert = require("node:assert/strict");
 const { getPool, closePool, sql } = require("../src/config/database");
 const { getCart } = require("../src/services/cart/read.service");
@@ -182,11 +183,14 @@ async function main() {
       assert.equal(line.surcharge_per_unit, 5000);
       assert.equal(line.line_total, 148000);
     });
-    await check("File in bị lỗi/xóa sau khi lưu thiết kế thì không thêm được vào giỏ", async () => {
+    await check("File in bị lỗi sau khi lưu thiết kế: vẫn vào giỏ nhưng dòng 'Kiểm tra lại', không được chọn thanh toán", async () => {
       const printOf = { v: [sql.Int, f.sp1Other.versionId] };
       await query(tx, "UPDATE files SET status = 'failed' WHERE file_id = (SELECT print_file_id FROM design_versions WHERE version_id = @v)", printOf);
       try {
-        await expectError(add(A, sp1Body({ design_id: f.sp1Other.designId, version_id: f.sp1Other.versionId, quantity: 7 })), 409, "CART_DESIGN_NOT_READY");
+        const cart = await getCart({ user: A, transaction: tx });
+        const line = cart.items.find((item) => item.version_id === f.sp1Other.versionId);
+        assert.equal(line.status, "invalid");
+        assert.equal(line.checkout_eligible, false);
       } finally {
         await query(tx, "UPDATE files SET status = 'ready' WHERE file_id = (SELECT print_file_id FROM design_versions WHERE version_id = @v)", printOf);
       }
@@ -218,12 +222,35 @@ async function main() {
       });
       assert.equal(result.cart.items.find((item) => item.product_id === 7).memory_id, f.memoryId);
     });
-    await check("SP7 thiếu trang kỷ niệm bị từ chối", () =>
-      expectError(add(A, { product_id: 7, quantity: 1, design_id: f.sp7.designId, version_id: f.sp7.versionId }), 400, "CART_MEMORY_REQUIRED"));
+    await check("SP7 chưa có trang kỷ niệm vẫn lưu được vào giỏ (QR cấp khi tạo đơn) — cần migration 009", async () => {
+      const result = await add(B, { product_id: 7, quantity: 1 });
+      assert.equal(result.cart.items[0].memory_id, null);
+      await removeCartItem({ user: B, params: { itemId: String(result.cart_item_id) }, transaction: tx });
+    });
+    await check("Thêm giỏ chưa có ảnh: dòng 'Chưa có ảnh', không được chọn thanh toán — cần migration 009", async () => {
+      const result = await add(B, { product_id: 1, quantity: 1, options: { material: "MATERIAL_GLOSSY" } });
+      const line = result.cart.items[0];
+      assert.equal(line.design_id, null);
+      assert.equal(line.status, "no_photos");
+      assert.equal(line.checkout_eligible, false);
+      await check("Cập nhật vào giỏ: gắn thiết kế cho dòng chưa có ảnh, không tạo dòng mới", async () => {
+        const fOfB = { design_id: f.sp1OfB.designId, version_id: f.sp1OfB.versionId };
+        const updated = await updateCartItem({ user: B, params: { itemId: String(result.cart_item_id) }, body: fOfB, transaction: tx });
+        assert.equal(updated.cart.items.length, 1);
+        assert.equal(updated.cart.items[0].design_id, f.sp1OfB.designId);
+        assert.equal(updated.cart.items[0].checkout_eligible, true);
+      });
+      await removeCartItem({ user: B, params: { itemId: String(result.cart_item_id) }, transaction: tx });
+    });
     await check("Dùng thiết kế của khách B để thêm vào giỏ khách A bị từ chối", () =>
       expectError(add(A, sp1Body({ design_id: f.sp1OfB.designId, version_id: f.sp1OfB.versionId })), 404, "CART_DESIGN_NOT_FOUND"));
-    await check("Thiết kế chưa có file in bị từ chối", () =>
-      expectError(add(A, { product_id: 6, quantity: 1, design_id: f.sp6NoPrint.designId, version_id: f.sp6NoPrint.versionId }), 409, "CART_DESIGN_NOT_READY"));
+    await check("Thiết kế chưa có file in: vào giỏ ở trạng thái 'Hoàn thiện', không được chọn thanh toán", async () => {
+      const result = await add(A, { product_id: 6, quantity: 1, design_id: f.sp6NoPrint.designId, version_id: f.sp6NoPrint.versionId });
+      const line = result.cart.items.find((item) => item.product_id === 6);
+      assert.equal(line.status, "not_finalized");
+      assert.equal(line.checkout_eligible, false);
+      await removeCartItem({ user: A, params: { itemId: String(result.cart_item_id) }, transaction: tx });
+    });
     await check("Lựa chọn không có trong bảng sản phẩm bị từ chối", () =>
       expectError(add(A, sp1Body({ options: { material: "VANG_24K" } })), 400, "CART_OPTION_INVALID"));
     await check("Số lượng 0 bị từ chối", () => expectError(add(A, sp1Body({ quantity: 0 })), 400, "CART_QUANTITY_INVALID"));

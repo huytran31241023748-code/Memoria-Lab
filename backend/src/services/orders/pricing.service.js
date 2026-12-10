@@ -48,22 +48,35 @@ function unavailable(productName, reason) {
   return new AppError(409, "ORDER_ITEM_UNAVAILABLE", `${productName}: ${reason} Vui lòng cập nhật giỏ hàng.`);
 }
 
-// Kiểm tra lại từng dòng giỏ lúc đặt và tính tiền theo giá hiện hành. Trả các dòng đã sẵn sàng ghi vào đơn.
-async function priceCartLines(userId, transaction, { lock }) {
-  const rows = await cartModel.findOwnedCart({ userId, lock }, transaction);
-  if (rows.length === 0) throw new AppError(400, "CART_EMPTY", "Giỏ hàng đang trống.");
+// Lỗi của một dòng được chọn: trả kèm cart_item_id để giao diện chỉ đúng dòng cần sửa (QUY TẮC 9.1).
+function lineError(row, error) {
+  error.publicDetails = { ...(error.publicDetails || {}), cart_item_id: row.cart_item_id };
+  return error;
+}
+
+// Kiểm tra lại từng dòng giỏ được chọn lúc đặt và tính tiền theo giá hiện hành. Trả các dòng đã sẵn sàng ghi vào đơn.
+// Chỉ các dòng trong cartItemIds được xét; dòng không chọn không ảnh hưởng (kể cả đang thiếu ảnh).
+async function priceCartLines(userId, transaction, { lock, cartItemIds }) {
+  const allRows = await cartModel.findOwnedCart({ userId, lock }, transaction);
+  if (allRows.length === 0) throw new AppError(400, "CART_EMPTY", "Giỏ hàng đang trống.");
+  const selected = new Set(cartItemIds);
+  const rows = allRows.filter((row) => selected.has(row.cart_item_id));
+  if (rows.length !== selected.size) {
+    // Dòng đã bị xóa/đặt ở tab khác hoặc không thuộc khách: báo để khách tải lại giỏ, không tạo đơn thiếu.
+    throw new AppError(409, "CART_SELECTION_CHANGED", "Giỏ hàng vừa thay đổi. Vui lòng tải lại giỏ và chọn lại sản phẩm.");
+  }
   const componentRows = await cartModel.findOwnedCartComponents({ userId }, transaction);
   const optionRows = await cartModel.findOptionsForCart({ userId }, transaction);
 
   const lines = [];
   for (const row of rows) {
-    if (!row.product_active) throw unavailable(row.product_name, "sản phẩm đã ngừng bán.");
+    if (!row.product_active) throw lineError(row, unavailable(row.product_name, "sản phẩm đã ngừng bán."));
     const chosen = parseOptions(row.options_json);
     const productOptions = optionRows.filter((option) => option.product_id === row.product_id);
     try {
       lineCheck.checkOptions(chosen, productOptions);
     } catch {
-      throw unavailable(row.product_name, "lựa chọn không còn áp dụng.");
+      throw lineError(row, unavailable(row.product_name, "lựa chọn không còn áp dụng."));
     }
     const options = Object.entries(chosen).map(([optionCode, valueCode]) => {
       const value = productOptions.find((option) => option.option_code === optionCode && option.value_code === valueCode);
@@ -79,18 +92,30 @@ async function priceCartLines(userId, transaction, { lock }) {
     const components = componentRows
       .filter((item) => item.cart_item_id === row.cart_item_id)
       .map((item) => ({ componentNo: item.component_no, designId: item.design_id, versionId: item.version_id }));
-    if (row.product_id === COMBO_PRODUCT_ID) {
-      if (components.length !== 2) throw unavailable(row.product_name, "combo thiếu thành phần thiết kế.");
-      await lineCheck.requireComboComponents({
-        userId, productId: row.product_id, comboGroupId: row.combo_group_id, components,
-      }, transaction);
-    } else {
-      await lineCheck.requireReadyDesign({
-        userId, productId: row.product_id, designId: row.design_id, versionId: row.version_id, comboGroupId: null,
-      }, transaction);
-    }
-    if (row.product_id === QR_PRODUCT_ID) {
-      await lineCheck.requireUsableMemory({ userId, memoryId: row.memory_id, designId: row.design_id }, transaction);
+    // Dòng chưa có ảnh/còn thiếu ảnh/chưa hoàn thiện không được đặt (QUY TẮC 8.2). Backend kiểm tra lại,
+    // không chỉ dựa vào việc giao diện khóa ô chọn.
+    try {
+      if (row.product_id === COMBO_PRODUCT_ID) {
+        if (!row.combo_group_id || components.length !== 2) {
+          throw new AppError(409, "CART_DESIGN_NOT_READY", `${row.product_name}: combo chưa đủ 2 thiết kế. Vui lòng bổ sung ảnh.`);
+        }
+        await lineCheck.requireComboComponents({
+          userId, productId: row.product_id, comboGroupId: row.combo_group_id, components,
+        }, transaction);
+      } else {
+        if (!row.design_id) {
+          throw new AppError(409, "CART_DESIGN_NOT_READY", `${row.product_name}: chưa có ảnh. Vui lòng thêm ảnh và hoàn thiện thiết kế.`);
+        }
+        await lineCheck.requireReadyDesign({
+          userId, productId: row.product_id, designId: row.design_id, versionId: row.version_id, comboGroupId: null,
+        }, transaction);
+      }
+      // SP7: trang kỷ niệm không bắt buộc ở giỏ (QR cấp khi tạo đơn). Nếu dòng đã gắn thì vẫn kiểm tra đúng chủ.
+      if (row.product_id === QR_PRODUCT_ID && row.memory_id) {
+        await lineCheck.requireUsableMemory({ userId, memoryId: row.memory_id, designId: row.design_id }, transaction);
+      }
+    } catch (error) {
+      throw lineError(row, error);
     }
 
     const amounts = calculateLineAmounts({
@@ -117,8 +142,8 @@ async function priceCartLines(userId, transaction, { lock }) {
 }
 
 // Tính toàn bộ số tiền của đơn trong transaction đang mở. lock = true khi tạo đơn thật.
-async function prepareOrder(transaction, { userId, provinceCode, voucherCode, lock = false }) {
-  const lines = await priceCartLines(userId, transaction, { lock });
+async function prepareOrder(transaction, { userId, provinceCode, voucherCode, cartItemIds, lock = false }) {
+  const lines = await priceCartLines(userId, transaction, { lock, cartItemIds });
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
 
   let voucher = null;
