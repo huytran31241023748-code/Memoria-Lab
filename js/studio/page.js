@@ -47,7 +47,8 @@ function setBusy(isBusy) {
       control.disabled = isBusy
         || (control.id === "download-png-button" && !control.dataset.versionAvailable)
         || (control.matches("#save-draft-button, #save-design-bottom-button, #download-png-button")
-          && control.dataset.productUnsupported === "true");
+          && control.dataset.productUnsupported === "true")
+        || (control.id === "product-select" && control.dataset.cartLocked === "true");
     }
   }
   const savedDesigns = $("#saved-designs");
