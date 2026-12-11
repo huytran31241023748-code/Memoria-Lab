@@ -258,11 +258,60 @@
     }, true);
   }
 
+  async function mergeBrowserCartIntoAccount(serverCart) {
+    const guestItems = typeof window.getCart === "function" ? window.getCart() : [];
+    if (!guestItems.length) return serverCart;
+    const mergedIndexes = new Set();
+    const skipped = [];
+    let latestCart = serverCart;
+    for (let offset = 0; offset < guestItems.length; offset += 50) {
+      const batch = guestItems.slice(offset, offset + 50);
+      const result = await callApi("cart/merge", {
+        method: "POST",
+        body: JSON.stringify({
+          items: batch.map(item => ({
+            product_id: Number(item.productId),
+            quantity: Number(item.quantity),
+            options: item.options || {},
+            personal_note: item.personalNote || "",
+          })),
+        }),
+      });
+      (result.merged || []).forEach(item => mergedIndexes.add(offset + item.index));
+      (result.skipped || []).forEach(item => skipped.push({
+        ...item,
+        index: offset + item.index,
+      }));
+      latestCart = result.cart || latestCart;
+    }
+
+    let localRemovalFailed = false;
+    for (const index of [...mergedIndexes].sort((a, b) => b - a)) {
+      const item = guestItems[index];
+      if (item && typeof window.removeCartItem === "function"
+        && !window.removeCartItem(item.cartItemId)) localRemovalFailed = true;
+    }
+    if (skipped.length || localRemovalFailed) {
+      const details = skipped.map(item => {
+        const guest = guestItems[item.index];
+        return `<li>${escape(guest?.name || `Dòng ${item.index + 1}`)}: ${escape(item.message || item.code || "Chưa chuyển được")}</li>`;
+      }).join("");
+      showNotice(
+        `Đã chuyển ${mergedIndexes.size}/${guestItems.length} dòng giỏ khách. ${localRemovalFailed ? "Có dòng đã chuyển nhưng chưa xóa được bản cục bộ." : ""}${details ? `<p>Các dòng chưa chuyển vẫn được giữ trên thiết bị:</p><ul>${details}</ul>` : ""}`,
+        "error",
+      );
+    } else {
+      showNotice(`Đã chuyển ${mergedIndexes.size} dòng giỏ trên trình duyệt vào giỏ tài khoản.`, "success");
+    }
+    return latestCart;
+  }
+
   async function start() {
     if (!document.getElementById("cart-items-list") || typeof fetch !== "function") return;
     try {
-      state.cart = await callApi("cart");
+      const serverCart = await callApi("cart");
       state.mode = "server";
+      state.cart = await mergeBrowserCartIntoAccount(serverCart);
       ui.syncHeaderCartIcon = () => setHeaderCount(state.cart?.total_quantity || 0);
       renderServerCart();
     } catch (error) {
@@ -270,6 +319,10 @@
         state.mode = "guest";
         showNotice(`Bạn đang xem giỏ trên trình duyệt này. <a class="text-link" href="${LOGIN_URL}">Đăng nhập</a> để lưu giỏ theo tài khoản và đặt hàng.`);
         renderCheckoutAction();
+      } else if (state.mode === "server") {
+        state.cart = await callApi("cart").catch(() => state.cart);
+        showNotice(`Không chuyển được toàn bộ giỏ trên trình duyệt: ${escape(error.message)}. Các dòng cục bộ vẫn được giữ.`, "error");
+        renderServerCart();
       }
       // Lỗi mạng/không có backend: giữ nguyên giỏ trình duyệt như trước.
     }
