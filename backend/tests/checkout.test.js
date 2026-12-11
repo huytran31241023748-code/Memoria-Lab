@@ -10,6 +10,7 @@ const rateModel = require("../src/models/shipping/rate.model");
 const orderModel = require("../src/models/orders/order.model");
 const orderItemModel = require("../src/models/orders/order-item.model");
 const historyModel = require("../src/models/orders/state-history.model");
+const memoryModel = require("../src/models/memories/memory.model");
 const voucherEligibility = require("../src/services/vouchers/eligibility.service");
 const voucherUsage = require("../src/services/vouchers/usage.service");
 const shippingTracking = require("../src/services/shipping/tracking.service");
@@ -59,6 +60,7 @@ function setup() {
     orders: [],
     items: [],
     itemComponents: [],
+    memories: [],
     history: [],
     outbox: [],
     nextOrder: 1203,
@@ -156,6 +158,11 @@ function setup() {
   mock.method(historyModel, "insertOrderStateEvent", async (data, tx) => { seen("history", tx); db.history.push(data); });
   mock.method(historyModel, "findOrderHistory", async ({ orderId }) =>
     db.history.filter((h) => h.orderId === orderId).map((h) => ({ to_status: h.toStatus, actor_type: h.actorType, reason: h.reason })));
+  mock.method(memoryModel, "insertMemory", async (data, tx) => {
+    seen("insertMemory", tx);
+    db.memories.push(data);
+    return db.memories.length + 70;
+  });
 
   mock.method(shippingTracking, "createShipment", async (tx, input) => { seen("createShipment", tx); return { orderId: input.orderId }; });
   mock.method(voucherUsage, "reserveVoucherUsage", async (tx, input) => { seen("reserveVoucher", tx); calls.push({ name: "reserveInput", input }); });
@@ -440,11 +447,16 @@ test("không chọn dòng nào, chọn trùng hoặc dòng không còn trong gi�
   assert.equal(db.orders.length, 0);
 });
 
-test("SP7 không cần trang kỷ niệm ở giỏ vẫn đặt được (QR cấp khi tạo đơn)", async () => {
+test("hai dòng SP7 không cần QR trong giỏ và được cấp hai mã trước khi ghi dòng đơn", async () => {
   db.products[7] = { name: "Dải ảnh + QR Digital Keepsake", base_price: 119000, product_active: true, specs_json: "{}" };
-  db.cart.push(cartLine(1, 25, 7, { memory_id: null }));
-  const created = await order(A, address({ expected_total: 139000 }));
-  assert.equal(created.items[0].memory_id, null);
+  db.cart.push(cartLine(1, 25, 7), cartLine(2, 25, 7));
+  const created = await order(A, address({ expected_total: 258000 }));
+  assert.deepEqual(created.items.map(item => item.memory_id), [71, 72]);
+  assert.notEqual(db.memories[0].publicCode, db.memories[1].publicCode);
+  assert.deepEqual(calls.filter(({ name }) => ["insertMemory", "insertOrderItem"].includes(name)), [
+    { name: "insertMemory", tx: TX }, { name: "insertOrderItem", tx: TX },
+    { name: "insertMemory", tx: TX }, { name: "insertOrderItem", tx: TX },
+  ]);
   assert.equal(created.order_status, "awaiting_payment");
 });
 

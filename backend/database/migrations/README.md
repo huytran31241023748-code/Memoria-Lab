@@ -3,6 +3,10 @@ Từ điều chỉnh 07/12, Huy quản lý cấu trúc CSDL, quan hệ và thứ
 Ghi điều kiện chạy, thay đổi bảng/cột, ảnh hưởng dữ liệu/API, cách xác minh và hướng khôi phục.
 Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không có migration nghiệp vụ trong PR dựng khung.
 
+## 010 · Tiêu đề trang kỷ niệm SP7
+
+Chạy [010-memories-title.sql](010-memories-title.sql) sau baseline có `dbo.memories` và `dbo.order_items.memory_id`. Script thêm `title NVARCHAR(120) NOT NULL DEFAULT N''`, giữ dữ liệu đã lưu và thêm chỉ mục tra dòng đơn theo `memory_id`. Script chạy lại được và rollback khi gặp lỗi. Kiểm tra cột bằng `sys.columns` và thử đọc/lưu tiêu đề qua [API QR](../../../docs/api/memory-order-handoff.md). Khi cần lùi phiên bản backend, có thể giữ cột và chỉ mục để bảo toàn tiêu đề đã lưu.
+
 ## Baseline dùng chung ngày 09/12/2026 — Huy
 
 **Trạng thái lúc lập baseline:** đã xây bộ SQL thực thi và kiểm tra ngoại tuyến; khi đó chưa chạy DDL/seed trên SQL Server hoặc Azure. Kết quả áp dụng sau đó được ghi riêng trong mục trạng thái database chung bên dưới. Không coi file có nội dung hoặc kiểm thử JavaScript đạt là nghiệm thu CSDL thật.

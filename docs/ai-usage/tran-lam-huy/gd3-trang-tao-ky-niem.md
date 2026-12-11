@@ -17,6 +17,7 @@
 - Gom thông tin QR, trạng thái chia sẻ và nút lưu thành một cột cạnh album trên màn hình rộng. Kiểm tra bố cục với album từ một đến mười ảnh. Trên màn đã lưu, căn giữa tiêu đề album và hiển thị dòng mô tả theo đường thẳng.
 - Căn đáy ô lời nhắn với đáy ảnh chính trên màn hình rộng, trả lời dẫn ở màn chỉnh sửa về chữ thẳng và làm rõ nút Lên bị khóa ở ảnh đầu. Bổ sung chuông, nhành lá và hộp quà có chuyển động ở màn chỉnh sửa và màn đã lưu.
 - Bỏ hộp quà khỏi màn chỉnh sửa và giới hạn nền ảnh ở màn đã lưu trong khung ảnh chính để cặp chuông giữ nền trong.
+- Chuẩn bị backend QR trên nhánh local dựa trên PR giao diện. Thêm truy vấn SQL theo chủ dòng SP7 đã thanh toán, cấp mã trong transaction tạo đơn, giữ mã khi sửa và dùng lại lớp upload `share_copy` của nhóm. Kiểm tra migration và luồng lưu/đọc trên SQL Server local; kiểm thử bằng kho ảnh giả lập. Azure SQL, Cloudflare R2 và VNPay Sandbox chưa được chạy trong lượt này.
 
 <details>
 <summary>Prompt tạo bộ ảnh Giáng sinh</summary>

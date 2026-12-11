@@ -1,8 +1,13 @@
-const { notImplemented } = require("../../utils/app-error");
-// Huy: điền quy tắc đã thống nhất trước khi gắn middleware này vào route.
-function getSharedMemory(input) {
-  throw notImplemented(
-    "kiểm tra đầu vào chỉ đọc nội dung được chia sẻ, không ảnh nguồn/đơn",
-  );
+const { AppError } = require("../../utils/app-error");
+
+function unavailable() {
+  return new AppError(404, "MEMORY_NOT_AVAILABLE", "Trang kỷ niệm không khả dụng.");
 }
-module.exports = { getSharedMemory };
+
+function getSharedMemory(command) {
+  const shareCode = command.params?.shareCode;
+  if (typeof shareCode !== "string" || !/^[A-Za-z0-9_-]{22,128}$/.test(shareCode)) throw unavailable();
+  return { shareCode };
+}
+
+module.exports = { getSharedMemory, unavailable };

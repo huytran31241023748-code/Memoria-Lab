@@ -466,7 +466,7 @@
     "owner": "Huy",
     "purpose": "QR và nội dung kỷ niệm được chia sẻ",
     "plannedDelivery": "05–08/12",
-    "status": "not_implemented",
+    "status": "implemented_local",
     "routes": [
       {
         "method": "POST",
@@ -481,6 +481,48 @@
         "authenticationRequired": false,
         "operation": "getSharedMemory",
         "implementationFile": "backend/src/services/memories/sharing.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memories/shared/:shareCode/photos/:fileId",
+        "authenticationRequired": false,
+        "operation": "streamSharedPhoto",
+        "implementationFile": "backend/src/services/memories/sharing.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memories/editor/:orderItemId",
+        "authenticationRequired": true,
+        "operation": "getEditorMemory",
+        "implementationFile": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memories/editor/:orderItemId/qr",
+        "authenticationRequired": true,
+        "operation": "createMemoryQr",
+        "implementationFile": "backend/src/services/memories/qr-code.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memories/editor/:orderItemId/photos/:fileId",
+        "authenticationRequired": true,
+        "operation": "streamOwnerPhoto",
+        "implementationFile": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memories/editor/:orderItemId/photos",
+        "authenticationRequired": true,
+        "operation": "receiveMemoryPhoto",
+        "implementationFile": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memories/editor/:orderItemId/photos/:fileId/complete",
+        "authenticationRequired": true,
+        "operation": "completeMemoryPhoto",
+        "implementationFile": "backend/src/services/memories/content.service.js"
       },
       {
         "method": "PATCH",
@@ -515,7 +557,7 @@
         "service": "backend/src/services/memories/content.service.js"
       },
       {
-        "name": "createMemoryQr",
+        "name": "issueOrderItemQr",
         "service": "backend/src/services/memories/qr-code.service.js"
       }
     ]

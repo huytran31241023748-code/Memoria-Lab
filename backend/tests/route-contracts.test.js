@@ -20,9 +20,12 @@ test("endpoint chưa xác thực giữ chốt quyền và auth chưa cấu hình
         if (route.authenticationRequired) assert.equal(res.status, 401, `${route.method} ${target}`);
         else if (['/api/auth/register','/api/auth/login'].includes(target) || target.startsWith('/api/payments/vnpay/')) {
           assert.equal(res.status,503,`${route.method} ${target}`);
+        } else if (target.startsWith('/api/memories/shared/')) {
+          assert.equal(res.status, 404, `${route.method} ${target}`);
         } else assert.ok([501,503].includes(res.status), `${route.method} ${target}: ${res.status}`);
         const payload = await res.json();
         assert.equal(payload.success, false);
+        if (target.startsWith('/api/memories/shared/')) assert.equal(payload.error.code, 'MEMORY_NOT_AVAILABLE');
       }
     }
   } finally {
