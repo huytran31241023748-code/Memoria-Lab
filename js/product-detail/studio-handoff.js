@@ -33,7 +33,7 @@ export async function beginProductStudioHandoff({
   storage = window.sessionStorage,
   request = apiRequest,
   optionAdapter = window.MemoriaCartOptions,
-  guestCartApi = window,
+  guestCartApi = typeof window !== "undefined" ? window : {},
 } = {}) {
   const productId = Number(product?.id);
   const fileIds = collectStudioFileIds(photoState);
