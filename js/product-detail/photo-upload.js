@@ -121,6 +121,28 @@
       ready: uploadSection.dataset.photosReady === "true",
     });
     window.MemoriaProductDetailPhotoState = uploadSection.getUploadedPhotoState;
+
+    // Không cho giỏ hàng âm thầm bỏ qua file upload chưa được gắn vào thiết kế/dòng hàng.
+    // Điểm nối sẽ được thay bằng hợp đồng đã thống nhất với Vanh và Quyên.
+    const addButton = $("#detail-add-to-cart");
+    addButton?.addEventListener("click", event => {
+      const state = uploadSection.getUploadedPhotoState();
+      const selected = state.groups.flatMap(group => group.photos)
+        .filter(photo => photo.state !== "empty");
+      if (!selected.length) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (selected.some(photo => photo.state !== "ready")) {
+        summary.textContent = "Bạn đã chọn ảnh nhưng vẫn còn ảnh chưa tải và xác minh thành công. Hãy đăng nhập hoặc thử tải lại từng ảnh trước khi tiếp tục.";
+        summary.dataset.state = "error";
+        return;
+      }
+      const destination = [1, 2, 3, 5].includes(Number(product.id))
+        ? "Studio (Vanh)"
+        : "công cụ bố cục/căn cắt của sản phẩm (Vanh)";
+      summary.textContent = "Ảnh đã tải và xác minh. Chưa thể thêm vào giỏ vì cần nối file với " + destination + "; giao diện sẽ không giả báo hoàn tất hoặc bỏ mã file.";
+      summary.dataset.state = "info";
+    }, true);
     window.addEventListener("beforeunload", () => {
       temporaryUrls.forEach(url => URL.revokeObjectURL(url));
       temporaryUrls.clear();
