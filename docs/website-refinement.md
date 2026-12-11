@@ -51,7 +51,7 @@ Ghi kết quả vào docs/kiem-thu/ket-qua.csv, lỗi vào docs/kiem-thu/loi-va-
 | --- | --- | --- |
 | Huy | `memory.html`, `memory-edit.html`, `css/memory.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
 | Quang | `login.html`, `register.html`, `password-reset.html`, `account.html`, `css/account.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
-| Kim Anh | `photobooth.html`, `css/photobooth.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
+| Kim Anh | `products.html`, `product-detail.html`, `css/products.css`, `css/product-detail.css`, `js/product-detail/` | Danh sách, chi tiết 8 sản phẩm và upload ảnh; phối hợp Vanh/Yến/Quang/Quyên theo hợp đồng, không sở hữu Photobooth. |
 | Quyên | `checkout.html`, `order-result.html`, `orders.html`, `order-detail.html`, `css/checkout.css`, `css/orders.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
 | Vanh | `studio.html`, `css/studio.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
 | Vũ Huy | `payment-result.html`, `css/payment-result.css`, `help.html`, `css/help.css` | Chỉ phần chức năng đang làm ở GĐ2; phần còn lại và tinh chỉnh đầy đủ GĐ3. Tiếp tục file đã có, không tạo lại. |
