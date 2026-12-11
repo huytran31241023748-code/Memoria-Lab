@@ -100,12 +100,22 @@
 
       addButton.disabled = true;
       try {
-        const authResponse = await fetch("/api/auth/me", {
-          credentials: "same-origin",
-          cache: "no-store",
-        });
-        if (authResponse.status === 401) {
+        let authResponse;
+        try {
+          authResponse = await fetch("/api/auth/me", {
+            credentials: "same-origin",
+            cache: "no-store",
+          });
+        } catch {
           window.addToCartWithFeedback(product, quantity, addButton, customization);
+          purchaseNote.textContent = "Chưa kết nối được tài khoản; sản phẩm đã được giữ trong giỏ trên trình duyệt này.";
+          return;
+        }
+        if (authResponse.status === 401 || authResponse.status === 404 || authResponse.status >= 500) {
+          window.addToCartWithFeedback(product, quantity, addButton, customization);
+          if (authResponse.status !== 401) {
+            purchaseNote.textContent = "Dịch vụ tài khoản tạm thời chưa sẵn sàng; sản phẩm đã được giữ trong giỏ trên trình duyệt này.";
+          }
           return;
         }
         const authPayload = await authResponse.json().catch(() => null);
