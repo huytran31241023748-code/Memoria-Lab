@@ -46,7 +46,7 @@ Giá/phụ thu, giới hạn ảnh, DPI/QR, thời hạn lưu, voucher, phí và
 | --- | --- | --- |
 | Tài khoản/phiên/quyền | Quang | Backend nhận danh tính đã xác thực; không tin mã khách client tự khai |
 | Sản phẩm/lựa chọn/giá | Kim Anh | Vanh/Quyên/Cường dùng cùng ID và giá do server tra lại |
-| Photobooth → Studio | Kim Anh, Vanh chốt hợp đồng | Thứ tự ảnh, hiệu ứng đã áp dụng, tham chiếu file, sản phẩm/mẫu; ảnh không mất khi chuyển trang |
+| Upload từ chi tiết sản phẩm → Studio | Kim Anh làm giao diện sản phẩm; Vanh sở hữu Studio và chốt hợp đồng tiếp nhận | Giữ đúng sản phẩm, lựa chọn, mẫu/bố cục đã hỗ trợ, tham chiếu file và thứ tự ảnh, nguồn upload từ trang sản phẩm, ngữ cảnh dòng giỏ khi chỉnh sửa. Tên trường/đường dẫn phải thống nhất với API và code Vanh đang triển khai; chưa tự đặt payload hoặc session key. Photobooth thuộc Vanh. |
 | Studio → giỏ | Vanh | Quyên nhận thiết kế/phiên bản/preview và cấu hình; combo có hai tham chiếu thành phần |
 | Tổng tiền và đơn | Quyên | Nhận giá, voucher, phí từ chủ module; tạo đơn/snapshot/voucher trong giao dịch nhất quán |
 | Thiết kế theo đơn | Vanh/Quyên | Đơn giữ bản độc lập; sửa giỏ/template không thay bản đã đặt |

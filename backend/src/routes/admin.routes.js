@@ -5,6 +5,7 @@ const { requireRole } = require("../middlewares/role.middleware");
 const { requireAuthOrigin } = require("../middlewares/auth-origin.middleware");
 const { createController } = require("../utils/create-controller");
 const vouchers = require("../services/vouchers/management.service");
+const reviews = require("../services/reviews/moderation.service");
 
 const router = Router();
 
@@ -23,5 +24,9 @@ router.post("/vouchers", requireAuthOrigin, createController(vouchers.createVouc
 router.put("/vouchers/:voucherId", requireAuthOrigin, createController(vouchers.updateVoucher));
 router.patch("/vouchers/:voucherId/pause", requireAuthOrigin, createController(vouchers.pauseVoucher));
 router.delete("/vouchers/:voucherId", requireAuthOrigin, createController(vouchers.deleteVoucher));
+
+module.exports = router;
+router.get("/reviews", createController(reviews.listAdminReviews));
+router.patch("/reviews/:reviewId/status", requireAuthOrigin, createController(reviews.moderateReview));
 
 module.exports = router;

@@ -105,7 +105,9 @@ async function handleVerifiedIpn(transaction, params, lookup) {
   }
 
   const reportedAmount = Number(params.vnp_Amount) / 100;
-  const amountMatched = Number.isSafeInteger(reportedAmount) && reportedAmount === Number(attempt.amount);
+  // Yêu cầu luôn gửi vnp_CurrCode=VND. IPN thường không kèm vnp_CurrCode; nếu có thì phải là VND.
+  const currencyMatched = params.vnp_CurrCode === undefined || params.vnp_CurrCode === "VND";
+  const amountMatched = currencyMatched && Number.isSafeInteger(reportedAmount) && reportedAmount === Number(attempt.amount);
   const gatewayFields = {
     gatewayTxnNo: params.vnp_TransactionNo || null,
     bankCode: params.vnp_BankCode || null,
@@ -136,7 +138,9 @@ async function handleVerifiedIpn(transaction, params, lookup) {
 
   // P8: sai số tiền.
   if (!amountMatched) {
-    const ok = await sendToReview(`Sai số tiền: VNPay báo ${params.vnp_Amount}/100, lần thử ${attempt.amount}.`);
+    const ok = await sendToReview(currencyMatched
+      ? `Sai số tiền: VNPay báo ${params.vnp_Amount}/100, lần thử ${attempt.amount}.`
+      : `Sai đơn vị tiền: VNPay báo ${params.vnp_CurrCode}, lần thử dùng VND.`);
     return ok ? RSP.invalidAmount : RSP.alreadyConfirmed;
   }
 
@@ -155,6 +159,13 @@ async function handleVerifiedIpn(transaction, params, lookup) {
     });
     await logEvent(transaction, { attemptId: attempt.attempt_id, params, signatureValid: true, processingResult: applied ? "applied" : "duplicate", note: `Lần thử chuyển ${toStatus}.` });
     return applied ? RSP.success : RSP.alreadyConfirmed;
+  }
+
+  // Số tiền lần thử phải bằng tổng tiền đơn hiện tại (lần thử lưu grand_total lúc tạo yêu cầu).
+  // Lệch thì đối soát, trả 04; không sửa grand_total, không ghi paid.
+  if (Number(attempt.amount) !== Number(order.grand_total)) {
+    const ok = await sendToReview(`Số tiền lần thử ${attempt.amount} khác tổng tiền đơn ${order.grand_total}.`);
+    return ok ? RSP.invalidAmount : RSP.alreadyConfirmed;
   }
 
   // P9, P10 và trường hợp bất thường khác: đối soát, không ghi nhận thành công.

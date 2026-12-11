@@ -1,7 +1,12 @@
 const { Router } = require("express");
 const controller = require("../controllers/shipping.controller");
 const { requireAuth } = require("../middlewares/auth.middleware");
+const { requireRole } = require("../middlewares/role.middleware");
+const { requireAuthOrigin } = require("../middlewares/auth-origin.middleware");
 const router = Router();
 router.post("/quote", requireAuth, controller.quoteShipping);
+// Vũ Huy: màn Admin Vận chuyển. Đặt trước /:orderId để "admin" không bị hiểu là mã đơn.
+router.get("/admin", requireAuth, requireRole("admin"), controller.listAdminShipments);
+router.patch("/admin/:orderId", requireAuthOrigin, requireAuth, requireRole("admin"), controller.updateShipmentByAdmin);
 router.get("/:orderId", requireAuth, controller.getShipment);
 module.exports = router;

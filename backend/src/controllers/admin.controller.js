@@ -4,4 +4,5 @@ module.exports = {
   ...require("./admin/order-list.controller"),
   ...require("./admin/design-approval.controller"),
   ...require("./admin/print-access.controller"),
+  ...require("./reviews/moderation.controller"),
 };

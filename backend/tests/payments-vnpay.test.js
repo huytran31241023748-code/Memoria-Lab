@@ -151,6 +151,34 @@ test("thiếu cấu hình hoặc cổng không phải Sandbox: 503, không lộ 
   await assert.rejects(create(), { status: 503, code: "VNPAY_NOT_CONFIGURED" });
 });
 
+test("cổng thanh toán: chỉ chấp nhận đúng hai hostname Sandbox qua HTTPS", () => {
+  const { readVnpayConfig } = require("../src/services/payments/vnpay-config.service");
+  const read = (paymentUrl) => readVnpayConfig({ ...FAKE_ENV, VNPAY_PAYMENT_URL: paymentUrl }, ["paymentUrl"]);
+  for (const ok of [
+    "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html",
+    "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html",
+    "https://SANDBOX.VNPAYTEST.VN/paymentv2/vpcpay.html", // URL parser chuẩn hóa chữ thường
+  ]) {
+    assert.equal(read(ok).paymentUrl, ok, ok);
+  }
+  for (const bad of [
+    "http://sandbox.vnpaytest.vn/paymentv2/vpcpay.html", // không phải HTTPS
+    "https://sandbox.vnpaytest.vn.example.com/paymentv2/vpcpay.html", // hậu tố giả
+    "https://evil-sandbox.vnpaytest.vn/paymentv2/vpcpay.html", // tên miền con khác
+    "https://sandboxvnpaytest.vn/paymentv2/vpcpay.html",
+    "https://sandbox.vnpaytest.vn.evil/paymentv2/vpcpay.html",
+    "https://sandbox.vnpaytest.vn@evil.example/paymentv2/vpcpay.html", // userinfo đánh lừa
+    "https://user@sandbox.vnpaytest.vn/paymentv2/vpcpay.html",
+    "https://sandbox.vnpaytest.vn:8443/paymentv2/vpcpay.html", // cổng khác
+    "https://pay.vnpay.vn/vpcpay.html", // cổng thật (production)
+    "https://vnpayment.vn/paymentv2/vpcpay.html",
+    "sandbox.vnpaytest.vn/paymentv2/vpcpay.html", // thiếu giao thức
+    "",
+  ]) {
+    assert.throws(() => read(bad), { status: 503, code: "VNPAY_NOT_CONFIGURED" }, bad);
+  }
+});
+
 // ---------- IPN P1–P10 ----------
 test("P1 thành công: lần thử succeeded, đơn paid đúng một lần, đơn chuyển Chờ sản xuất (phần của Quyên)", async () => {
   const { txn_ref } = await create();
@@ -201,6 +229,60 @@ test("Return URL sai chữ ký: 400, không đổi dữ liệu", async () => {
   const { txn_ref } = await create();
   const query = { ...callback(attemptOf(txn_ref)), vnp_Amount: "1" };
   await assert.rejects(readVnpayReturn({ query }), { status: 400, code: "VNPAY_SIGNATURE_INVALID" });
+});
+
+test("Return đọc lại nhiều lần (tải lại trang, mở lại URL): kết quả như nhau, không ghi dữ liệu", async () => {
+  const { txn_ref } = await create();
+  const query = callback(attemptOf(txn_ref));
+  const before = JSON.stringify(store.state);
+  const first = await readVnpayReturn({ query });
+  const second = await readVnpayReturn({ query: { ...query } });
+  assert.deepEqual(second, first);
+  assert.equal(JSON.stringify(store.state), before, "Return không ghi gì vào dữ liệu");
+});
+
+test("Return khách hủy hoặc thất bại khi IPN chưa tới: vẫn là đang xác minh, kèm kết quả cổng để giải thích", async () => {
+  const { txn_ref } = await create();
+  const cancelled = await readVnpayReturn({ query: callback(attemptOf(txn_ref), { vnp_ResponseCode: "24", vnp_TransactionStatus: "02" }) });
+  assert.equal(cancelled.display_status, "awaiting_verification");
+  assert.equal(cancelled.gateway_outcome, "cancelled");
+  assert.equal(cancelled.gateway_reported_success, false);
+  const failed = await readVnpayReturn({ query: callback(attemptOf(txn_ref), { vnp_ResponseCode: "51", vnp_TransactionStatus: "02" }) });
+  assert.equal(failed.gateway_outcome, "failed");
+  assert.equal(attemptOf(txn_ref).status, "pending");
+  await ipn(callback(attemptOf(txn_ref), { vnp_ResponseCode: "24", vnp_TransactionStatus: "02" }));
+  const after = await readVnpayReturn({ query: callback(attemptOf(txn_ref), { vnp_ResponseCode: "24", vnp_TransactionStatus: "02" }) });
+  assert.equal(after.display_status, "cancelled");
+  assert.equal(order(1203).payment_status, "unpaid");
+});
+
+test("Return có chữ ký đúng nhưng số tiền lệch lần thử: chỉ báo đang kiểm tra, không xác nhận thành công", async () => {
+  const { txn_ref } = await create();
+  await ipn(callback(attemptOf(txn_ref)));
+  const data = await readVnpayReturn({ query: callback(attemptOf(txn_ref), { vnp_Amount: "100" }) });
+  assert.equal(data.amount_matched, false);
+  assert.equal(data.display_status, "under_review");
+  assert.equal(data.verified_at, null);
+});
+
+test("IPN/Return có vnp_CurrCode khác VND: đưa vào đối soát, không ghi nhận thành công", async () => {
+  const { txn_ref } = await create();
+  const params = callback(attemptOf(txn_ref), { vnp_CurrCode: "USD" });
+  const back = await readVnpayReturn({ query: params });
+  assert.equal(back.amount_matched, false);
+  assert.equal(back.display_status, "under_review");
+  const result = await ipn(params);
+  assert.deepEqual(result, { RspCode: "04", Message: "invalid amount" });
+  assert.equal(attemptOf(txn_ref).status, "needs_review");
+  assert.equal(order(1203).payment_status, "needs_review");
+});
+
+test("Return không tìm thấy giao dịch hoặc sai mã website: báo lỗi, không lộ dữ liệu", async () => {
+  await create();
+  await assert.rejects(readVnpayReturn({ query: callback({ amount: 249000, txn_ref: "ML9999T1" }) }), { status: 404, code: "PAYMENT_ATTEMPT_NOT_FOUND" });
+  const { txn_ref } = await create();
+  await assert.rejects(readVnpayReturn({ query: callback(attemptOf(txn_ref), { vnp_TmnCode: "OTHER123" }) }), { status: 400, code: "VNPAY_SIGNATURE_INVALID" });
+  await assert.rejects(readVnpayReturn({ query: { vnp_TxnRef: txn_ref } }), { status: 400, code: "VNPAY_RETURN_INVALID" });
 });
 
 test("P5 IPN lặp: không ghi lại, trả 02, ghi event duplicate", async () => {
@@ -383,4 +465,77 @@ test("IPN lỗi bất ngờ khi ghi dữ liệu: trả 99 để VNPay gọi lạ
   assert.equal(result.RspCode, "99");
   assert.equal(attemptOf(txn_ref).status, "pending", "rollback lần thử");
   assert.equal(order(1203).payment_status, "unpaid");
+});
+
+// ---------- Review cuối 11/12: Return kết hợp trạng thái đơn; đối chiếu số tiền xuyên suốt ----------
+test("Return: lần thử cũ thất bại nhưng đơn đã paid bởi lần thử khác → paid_verified (lần thử khác), không mời thanh toán lại", async () => {
+  const first = await create();
+  await ipn(callback(attemptOf(first.txn_ref), { vnp_ResponseCode: "51", vnp_TransactionStatus: "02" }));
+  assert.equal(attemptOf(first.txn_ref).status, "failed");
+  const second = await create();
+  await ipn(callback(attemptOf(second.txn_ref)));
+  assert.equal(order(1203).payment_status, "paid");
+  const data = await readVnpayReturn({ query: callback(attemptOf(first.txn_ref), { vnp_ResponseCode: "51", vnp_TransactionStatus: "02" }) });
+  assert.equal(data.display_status, "paid_verified");
+  assert.equal(data.paid_by_other_attempt, true);
+  assert.equal(data.attempt_status, "failed");
+  assert.equal(data.verified_at, null, "lần thử này không phải lần được ghi nhận");
+  assert.equal(data.order_total, 278000);
+  const own = await readVnpayReturn({ query: callback(attemptOf(second.txn_ref)) });
+  assert.equal(own.display_status, "paid_verified");
+  assert.equal(own.paid_by_other_attempt, false);
+});
+
+test("Return: lần thử succeeded nhưng đơn đã hoàn tiền / đang hoàn tiền → không hiển thị paid_verified", async () => {
+  const { txn_ref } = await create();
+  await ipn(callback(attemptOf(txn_ref)));
+  for (const status of ["refund_requested", "refunded"]) {
+    order(1203).payment_status = status;
+    const data = await readVnpayReturn({ query: callback(attemptOf(txn_ref)) });
+    assert.equal(data.display_status, status);
+    assert.equal(data.verified_at, null);
+  }
+});
+
+test("Return: số tiền lần thử (278.000) khác tổng tiền đơn (300.000) → đối soát, không paid_verified", async () => {
+  const { txn_ref } = await create();
+  await ipn(callback(attemptOf(txn_ref)));
+  order(1203).grand_total = 300000;
+  const data = await readVnpayReturn({ query: callback(attemptOf(txn_ref)) });
+  assert.equal(data.amount_matched, true, "khớp số tiền cổng báo với lần thử");
+  assert.equal(data.display_status, "under_review");
+  assert.equal(data.verified_at, null);
+  assert.equal(data.order_total, 300000);
+});
+
+test("Return: đơn needs_review hoặc đơn unpaid mà lần thử succeeded → đối soát", async () => {
+  const { txn_ref } = await create();
+  await ipn(callback(attemptOf(txn_ref), { vnp_ResponseCode: "51", vnp_TransactionStatus: "02" }));
+  order(1203).payment_status = "needs_review";
+  assert.equal((await readVnpayReturn({ query: callback(attemptOf(txn_ref)) })).display_status, "under_review");
+  order(1203).payment_status = "unpaid";
+  attemptOf(txn_ref).status = "succeeded";
+  attemptOf(txn_ref).amount_matched = true;
+  assert.equal((await readVnpayReturn({ query: callback(attemptOf(txn_ref)) })).display_status, "under_review");
+});
+
+test("IPN thành công nhưng số tiền lần thử khác tổng tiền đơn: 04, đối soát, không ghi paid, không sửa grand_total", async () => {
+  const { txn_ref } = await create();
+  order(1203).grand_total = 300000;
+  const result = await ipn(callback(attemptOf(txn_ref)));
+  assert.equal(result.RspCode, "04");
+  assert.equal(attemptOf(txn_ref).status, "needs_review");
+  assert.match(attemptOf(txn_ref).reconciliation_note, /khác tổng tiền đơn/);
+  assert.equal(order(1203).payment_status, "needs_review");
+  assert.equal(order(1203).grand_total, 300000);
+  assert.equal(store.state.attempts.filter((a) => a.status === "succeeded").length, 0);
+});
+
+test("Tạo yêu cầu: lần thử pending còn hạn nhưng số tiền khác tổng tiền đơn → không dùng lại URL cũ", async () => {
+  const first = await create();
+  order(1203).grand_total = 300000;
+  const second = await create();
+  assert.notEqual(second.txn_ref, first.txn_ref);
+  assert.equal(second.reused, false);
+  assert.equal(second.amount, 300000);
 });

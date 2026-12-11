@@ -154,3 +154,41 @@ test('chọn thanh toán dòng hoàn thiện, giữ dòng lỗi và tổng theo 
     assert.equal(page.document.querySelector('.cart-summary__checkout').getAttribute('aria-disabled'),'true');
   } finally {page.close();}
 });
+
+
+test("đăng nhập: chuyển các dòng giỏ khách thành công, giữ nguyên dòng bị từ chối", async () => {
+  const accountCart = structuredClone(SERVER_CART);
+  accountCart.items = [];
+  accountCart.total_quantity = 0;
+  accountCart.subtotal = 0;
+  const mergedCart = structuredClone(SERVER_CART);
+  mergedCart.items[0].checkout_eligible = false;
+  mergedCart.items[0].status = "missing_photos";
+  let mergeCalls = 0;
+  const page = await openCart((url, options = {}) => {
+    if (url === "/api/cart/merge") {
+      mergeCalls += 1;
+      const items = JSON.parse(options.body).items;
+      assert.equal(items.length, 2);
+      return reply(200, { success: true, data: {
+        merged: [{ index: 0, cart_item_id: 1001, merged: false }],
+        skipped: [{ index: 1, code: "CART_OPTION_INVALID", message: "Lựa chọn không còn áp dụng." }],
+        cart: mergedCart,
+      } });
+    }
+    return reply(200, { success: true, data: accountCart });
+  });
+  try {
+    const { window, document } = page;
+    window.addToCart(1, 1, { personalNote: "Ảnh kỷ niệm" });
+    window.addToCart(2, 1, { personalNote: "Dòng bị giữ lại" });
+    await window.MemoriaServerCart.start();
+    assert.equal(mergeCalls, 1);
+    assert.equal(window.getCart().length, 1, "chỉ dòng chuyển thành công mới bị xóa khỏi trình duyệt");
+    assert.equal(window.getCart()[0].productId, 2);
+    assert.match(document.querySelector("#cart-server-notice").textContent, /Lựa chọn không còn áp dụng/);
+    assert.deepEqual(page.errors, []);
+  } finally {
+    page.close();
+  }
+});
