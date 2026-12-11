@@ -24,6 +24,13 @@
     groupsContainer.className = "photostrip-customizer__groups";
     const temporaryUrls = new Set();
     const slotHandles = [];
+    const studioSupported = [1, 2, 3, 5].includes(Number(product.id));
+    const continueButton = document.createElement("button");
+    continueButton.type = "button";
+    continueButton.className = "btn btn--primary photostrip-customizer__continue";
+    continueButton.textContent = "Tiếp tục thiết kế tại Studio";
+    continueButton.hidden = !studioSupported;
+    continueButton.disabled = true;
 
     function updateSummary() {
       const all = slotHandles.flatMap(group => group.slots);
@@ -43,6 +50,7 @@
       uploadSection.dataset.requiredPhotoCount = String(required.length);
       uploadSection.dataset.readyPhotoCount = String(ready);
       uploadSection.dataset.photosReady = String(ready === required.length && required.length > 0);
+      continueButton.disabled = !studioSupported || ready !== required.length || pending > 0 || failed > 0 || required.length === 0;
     }
 
     groups.forEach((group, groupIndex) => {
@@ -105,6 +113,7 @@
       groupsContainer.append(layoutNote);
     }
     uploadSection.append(heading, help, groupsContainer, summary);
+    if (studioSupported) uploadSection.append(continueButton);
     $(".product-detail").after(uploadSection);
     updateSummary();
 
@@ -122,8 +131,29 @@
     });
     window.MemoriaProductDetailPhotoState = uploadSection.getUploadedPhotoState;
 
+    continueButton.addEventListener("click", async () => {
+      if (continueButton.disabled) return;
+      continueButton.disabled = true;
+      continueButton.textContent = "Đang chuyển ảnh sang Studio…";
+      try {
+        const { beginProductStudioHandoff } = await import("./studio-handoff.js");
+        await beginProductStudioHandoff({
+          product,
+          photoState: uploadSection.getUploadedPhotoState(),
+          documentRef: document,
+        });
+      } catch (error) {
+        summary.textContent = error.message || "Không thể chuyển ảnh sang Studio. Vui lòng thử lại.";
+        summary.dataset.state = "error";
+        continueButton.disabled = false;
+        continueButton.textContent = "Thử chuyển sang Studio lại";
+        if (error.status === 401) {
+          summary.textContent += " Ảnh đã xác minh vẫn được giữ; hãy đăng nhập lại rồi thử tiếp tục.";
+        }
+      }
+    });
+
     // Không cho giỏ hàng âm thầm bỏ qua file upload chưa được gắn vào thiết kế/dòng hàng.
-    // Điểm nối sẽ được thay bằng hợp đồng đã thống nhất với Vanh và Quyên.
     const addButton = $("#detail-add-to-cart");
     addButton?.addEventListener("click", event => {
       const state = uploadSection.getUploadedPhotoState();
@@ -137,10 +167,11 @@
         summary.dataset.state = "error";
         return;
       }
-      const destination = [1, 2, 3, 5].includes(Number(product.id))
-        ? "Studio (Vanh)"
-        : "công cụ bố cục/căn cắt của sản phẩm (Vanh)";
-      summary.textContent = "Ảnh đã tải và xác minh. Chưa thể thêm vào giỏ vì cần nối file với " + destination + "; giao diện sẽ không giả báo hoàn tất hoặc bỏ mã file.";
+      if (studioSupported) {
+        summary.textContent = "Ảnh đã được xác minh. Bấm “Tiếp tục thiết kế tại Studio” để mở đúng sản phẩm và chuyển ảnh theo thứ tự.";
+      } else {
+        summary.textContent = "Ảnh đã được xác minh nhưng công cụ bố cục/căn cắt và lưu thiết kế cho sản phẩm này chưa được Vanh bàn giao. Ảnh chưa được gắn vào giỏ; không thể báo hoàn tất ở bước này.";
+      }
       summary.dataset.state = "info";
     }, true);
     window.addEventListener("beforeunload", () => {
