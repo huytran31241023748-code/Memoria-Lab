@@ -2,8 +2,8 @@ const PRODUCT_1 = { name: "Photostrip 1×3 – Hàn Quốc", width: 591, height:
 const PRODUCT_2 = { name: "Photostrip 1×4 – Vintage", width: 591, height: 1772, physicalSize: "5x15", slots: 4, templateCode: "TPL-PS-02", layout: "strip" };
 const PRODUCT_3 = { name: "Postcard 2×2 – Y2K", width: 1772, height: 1181, physicalSize: "10x15", orientation: "landscape", slots: 4, templateCode: "TPL-PC-01", layout: "grid" };
 const PRODUCT_5 = { name: "Thiệp kỷ niệm cá nhân hóa", width: 1748, height: 2480, physicalSize: "A5", orientation: "portrait", slots: 1, templateCode: "TPL-CD-01", layout: "single" };
-const PRODUCT_4 = { name: "Khung tranh Desktop Custom", width: 1181, height: 1772, physicalSize: "10x15", orientation: "portrait", slots: 1, minSlots: 1, maxSlots: 4, templateCode: null, layout: "fixed", fixedLayout: true };
-const PRODUCT_6 = { name: "Scrapbook để bàn", width: 1748, height: 2480, physicalSize: "A5", orientation: "portrait", slots: 4, minSlots: 4, maxSlots: 8, templateCode: null, layout: "fixed", fixedLayout: true };
+const PRODUCT_4 = { name: "Khung tranh Desktop Custom", width: 1181, height: 1772, physicalSize: "10x15", orientation: "portrait", slots: 1, minSlots: 1, maxSlots: 1, templateCode: null, layout: "fixed", fixedLayout: true };
+const PRODUCT_6 = { name: "Scrapbook để bàn", width: 1748, height: 2480, physicalSize: "A5", orientation: "portrait", slots: 3, minSlots: 3, maxSlots: 3, templateCode: null, layout: "fixed", fixedLayout: true };
 
 export const STUDIO_PRODUCTS = Object.freeze({ 1: PRODUCT_1, 2: PRODUCT_2, 3: PRODUCT_3, 4: PRODUCT_4, 5: PRODUCT_5, 6: PRODUCT_6 });
 export const STUDIO_PRODUCT_IDS = Object.freeze([1, 2, 3, 4, 5, 6]);
@@ -55,7 +55,13 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
   } else if (normalizedProductId === 5) {
     boxes = [{ x: (width - 1400) / 2, y: 280, width: 1400, height: 780 }];
   } else if (product.fixedLayout) {
-    boxes = createFixedLayoutSlots(width, height, count, { margin, gap });
+    boxes = normalizedProductId === 6
+      ? [
+        { x: width * 0.12, y: height * 0.11, width: width * 0.42, height: height * 0.25 },
+        { x: width * 0.49, y: height * 0.29, width: width * 0.40, height: height * 0.25 },
+        { x: width * 0.14, y: height * 0.48, width: width * 0.42, height: height * 0.25 },
+      ]
+      : createFixedLayoutSlots(width, height, count, { margin, gap });
   } else if (count === 1) {
     boxes = [{ x: margin, y: margin, width: innerWidth, height: height - margin * 2 }];
   } else {
@@ -66,7 +72,8 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
     boxes = Array.from({ length: count }, (_, index) => ({ x: margin + (index % columns) * (boxWidth + gap), y: margin + Math.floor(index / columns) * (boxHeight + gap), width: boxWidth, height: boxHeight }));
   }
   const sourceImages = boxes.map((_, index) => ({ slot_index: index + 1, file_id: null, filter: "Gốc" }));
-  const imageTransforms = boxes.map((box, index) => ({ slot_index: index + 1, ...box, crop: { x: 0, y: 0, width: 1, height: 1 }, rotation: 0, z_index: index + 1 }));
+  const scrapbookRotations = [-4, 4, -3];
+  const imageTransforms = boxes.map((box, index) => ({ slot_index: index + 1, ...box, crop: { x: 0, y: 0, width: 1, height: 1 }, rotation: normalizedProductId === 6 ? scrapbookRotations[index] : 0, z_index: index + 1 }));
   return {
     source_images: sourceImages,
     image_transforms: imageTransforms,

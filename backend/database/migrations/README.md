@@ -3,6 +3,18 @@ Từ điều chỉnh 07/12, Huy quản lý cấu trúc CSDL, quan hệ và thứ
 Ghi điều kiện chạy, thay đổi bảng/cột, ảnh hưởng dữ liệu/API, cách xác minh và hướng khôi phục.
 Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không có migration nghiệp vụ trong PR dựng khung.
 
+## 011 · Chỉ mục màn Admin Thanh toán/Vận chuyển — Vũ Huy
+
+Ba tệp, chạy theo thứ tự sau baseline `create-tables.sql` → `verify-schema.sql` → `seed.sql` (baseline đã gồm 001–004; không chạy 005 COD):
+
+1. [011-payment-shipping-admin.sql](011-payment-shipping-admin.sql) — **cấu trúc**: thêm 3 chỉ mục `IX_orders_payment_admin`, `IX_shipments_status_updated`, `IX_shipments_tracking_code` (lọc). Không đổi bảng/cột/dữ liệu, không DROP/TRUNCATE. `IF NOT EXISTS`, trong transaction; in số chỉ mục tạo mới/đã có.
+2. [011-payment-shipping-admin-seed-local.sql](011-payment-shipping-admin-seed-local.sql) — **seed chỉ dùng local**: thêm lô vận chuyển `not_ready` (kèm lịch sử) cho đơn chưa hủy tạo trước khi có bước tạo lô. Không tạo đơn, tài khoản, lần thanh toán, mã vận đơn; không ghi `approved_by`. Chạy lại không tạo trùng. Có chốt chặn: từ chối Azure SQL (EngineEdition 5/8), database `MemoriaLab_Dev` và database có tên không chứa `Local`, `Test` hoặc `GD3`.
+3. [011-payment-shipping-admin-verify.sql](011-payment-shipping-admin-verify.sql) — **kiểm tra** chỉ SELECT: biểu phí 20.000/30.000/40.000 và ngưỡng 300.000, Lâm Đồng thuộc Z3, mỗi đơn tối đa một lần thử thành công, đơn `paid` có lần thử khớp tổng tiền, tiền tệ/`txn_ref`, lô vận chuyển mâu thuẫn, giao thất bại thiếu lý do, lô từ `ready_to_ship` của đơn VNPay chưa `paid` (11c), snapshot phí trong đơn khớp biểu phí và ngưỡng sau voucher (14). Mong đợi 0 ở cột `problem_rows`.
+
+**Đã chạy SQL Server local (11/12/2026, Vũ Huy)** — SQL Server 2019 Express 15.0.2220.5, instance mặc định, xác thực Windows, `sqlcmd -b`; hai database thử riêng `MemoriaLab_VuHuyGD3_Empty` (baseline + seed rồi 011) và `MemoriaLab_VuHuyGD3_Data` (baseline + seed + 5 đơn VNPay thử rồi mới 011). Cả hai: mọi script exit 0, verify toàn 0 lỗi, chạy lại 011/seed-local tạo 0 chỉ mục/0 lô; 29/29 ca ràng buộc (rollback) đạt. Chưa chạy trên Azure (chỉ Huy áp dụng). Kiểm thử ở tầng CSDL, chưa phải backend Node kết nối SQL thật. Kết quả trên thuộc phiên bản script trước review cuối. **Bản sau review** (seed-local có chốt chặn môi trường; verify tách nhóm lỗi/tham khảo và thêm mục 11d "lô từ `ready_to_ship` trở đi nhưng đơn VNPay chưa vào sản xuất") **đã chạy lại 11/12/2026 19:15–19:18** trên đúng hai database thử, có guard kiểm tra máy, instance mặc định, `DB_NAME()` và dấu baseline: 011 và seed-local chạy 2 lần tạo 0 chỉ mục, 0 lô; verify mọi mục lỗi = 0; cài 11 lỗi rồi rollback, verify phát hiện 11/11; 29/29 ca ràng buộc đạt; không tạo `approved_by`. Vẫn là kiểm thử tầng CSDL, không phải backend Node trên SQL thật.
+
+API dùng chỉ mục: `GET /api/payments/admin`, `GET /api/shipping/admin` ([bàn giao GĐ3](../../../docs/api/payments-shipping-gd3-handoff.md)). Khôi phục: có thể giữ chỉ mục khi lùi backend.
+
 ## 010 · Tiêu đề trang kỷ niệm SP7
 
 Chạy [010-memories-title.sql](010-memories-title.sql) sau baseline có `dbo.memories` và `dbo.order_items.memory_id`. Script thêm `title NVARCHAR(120) NOT NULL DEFAULT N''`, giữ dữ liệu đã lưu và thêm chỉ mục tra dòng đơn theo `memory_id`. Script chạy lại được và rollback khi gặp lỗi. Kiểm tra cột bằng `sys.columns` và thử đọc/lưu tiêu đề qua [API QR](../../../docs/api/memory-order-handoff.md). Khi cần lùi phiên bản backend, có thể giữ cột và chỉ mục để bảo toàn tiêu đề đã lưu.
@@ -161,3 +173,15 @@ Cách chạy, dữ liệu hai Customer/một Admin, môi trường và xử lý 
 ### Bản sửa tương thích avatar và Studio — 11/12
 
 Chạy 006 trước migration avatar; migration avatar phải mở rộng cả CHECK loại file baseline và 006 nếu cùng tồn tại. Upload dùng chung nhận source/preview/print; avatar chỉ qua endpoint tài khoản riêng. Bản sửa code không xác nhận các migration mới đã chạy Azure.
+
+### 012 — Scope ảnh SP4/SP6
+
+`012-product-photo-scope.sql` đổi SP4 thành đúng 1 ảnh, SP6 thành đúng 3 ảnh (`stack-3`), thêm `TPL-SB-01` v2 có 3 ô trên A5. Mẫu v1, thiết kế, phiên bản và đơn hàng cũ không bị ghi đè. Không thay đổi SP8 (3 ảnh dải + 1 ảnh khung).
+
+- **Database hiện có:** sau khi đã có baseline, seed, 007 và 008, chạy **toàn bộ 012**. Không chạy lại create-tables hoặc seed chỉ để cập nhật scope. Script dừng và rollback nếu quy cách hiện tại khác cả bản cũ lẫn bản mới hoặc mẫu v2 đã tồn tại với nội dung khác.
+- **Database mới:** giữ chuỗi tạo mới hiện hành; seed mới đã có số ảnh mới, nhưng vẫn cần chạy 007 → 008 → **012** để có mẫu SP6 v2.
+- Chạy lại 012 được. Không đổi cấu hình v1 trong 007 để tránh xung đột các database đã nạp mẫu. Các migration còn lại vẫn theo phụ thuộc riêng.
+- Phối hợp triển khai frontend/backend và 012 trong cùng đợt. API chi tiết sản phẩm lấy số ảnh từ `product_components`, backend kiểm tra số ô theo scope mới.
+- Bản nháp/ảnh chờ trong giỏ theo quy cách cũ không tự cắt/xóa ảnh. Khách cần tạo lại cấu hình SP4/SP6 đúng số ô mới; các file cũ và bản đã đặt hàng vẫn được giữ. Khôi phục ảnh chờ có số ô cũ sẽ báo không tương thích thay vì âm thầm bỏ ảnh.
+- Công cụ căn/cắt/xuất của upload riêng SP4/6/7/8 trên main vẫn chờ bàn giao; 012 và việc đổi số ảnh không xác nhận luồng đó đã nghiệm thu.
+- Đã thử SQL Server local trên hai database riêng tạo mới: seed cũ và seed mới, chạy 012 hai lượt, kiểm tra giữ nguyên mẫu v1/SP8 và từ chối dữ liệu ngoài dự kiến. **Chưa chạy Azure.**

@@ -406,16 +406,17 @@ test("fixed layouts expose SP4 and SP6 without adding them to the creative menu"
   assert.equal(isSupportedStudioProduct(6), true);
   assert.deepEqual(
     [STUDIO_PRODUCTS[4].width, STUDIO_PRODUCTS[4].height, STUDIO_PRODUCTS[4].minSlots, STUDIO_PRODUCTS[4].maxSlots],
-    [1181, 1772, 1, 4],
+    [1181, 1772, 1, 1],
   );
   assert.deepEqual(
     [STUDIO_PRODUCTS[6].width, STUDIO_PRODUCTS[6].height, STUDIO_PRODUCTS[6].minSlots, STUDIO_PRODUCTS[6].maxSlots],
-    [1748, 2480, 4, 8],
+    [1748, 2480, 3, 3],
   );
-  assert.equal(createCanvasConfig(4, { slotCount: 4 }).source_images.length, 4);
-  assert.equal(createCanvasConfig(6, { slotCount: 8 }).source_images.length, 8);
-  assert.throws(() => createCanvasConfig(4, { slotCount: 5 }), /1.*4/);
-  assert.throws(() => createCanvasConfig(6, { slotCount: 3 }), /4.*8/);
+  assert.equal(createCanvasConfig(4, { slotCount: 1 }).source_images.length, 1);
+  assert.equal(createCanvasConfig(6, { slotCount: 3 }).source_images.length, 3);
+  assert.deepEqual(createCanvasConfig(6).image_transforms.map((item) => item.rotation), [-4, 4, -3]);
+  assert.throws(() => createCanvasConfig(4, { slotCount: 2 }), /1.*1/);
+  assert.throws(() => createCanvasConfig(6, { slotCount: 4 }), /3.*3/);
 });
 
 test("24 multicolor SVG stickers persist with schema-compatible markers and remain selectable", async () => {

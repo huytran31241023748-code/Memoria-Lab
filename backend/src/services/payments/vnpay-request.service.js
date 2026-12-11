@@ -80,7 +80,9 @@ async function createVnpayPayment(command) {
     }
 
     await attemptModel.expireStalePendingAttempts({ orderId: order.order_id, now }, transaction);
-    const reusable = await attemptModel.findReusablePendingAttempt({ orderId: order.order_id, now }, transaction);
+    const pending = await attemptModel.findReusablePendingAttempt({ orderId: order.order_id, now }, transaction);
+    // Chỉ dùng lại URL còn hạn khi số tiền lần thử vẫn bằng tổng tiền đơn hiện tại.
+    const reusable = pending && Number(pending.amount) === amount ? pending : null;
     let attempt = reusable;
     if (!attempt) {
       const attemptNo = await attemptModel.getNextAttemptNo({ orderId: order.order_id }, transaction);

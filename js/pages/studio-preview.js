@@ -199,16 +199,18 @@ function init() {
   const localSlots = new Set((data.localImageSlots || []).map((slot) => Number(slot)));
   const available = (data.config.source_images || []).filter((source) => Number.isSafeInteger(source.file_id) || localSlots.has(Number(source.slot_index))).length;
   const fixedLayout = isFixedLayout(data);
-  const hasAppearance = fixedLayout || Boolean(data.frameId || data.backgroundColor);
+  const uploadSource = data.source === "upload";
+  const lockedAppearance = fixedLayout || uploadSource;
+  const hasAppearance = lockedAppearance || Boolean(data.frameId || data.backgroundColor);
   const complete = slots > 0 && available >= slots && hasAppearance;
 
   $("#preview-product-name").textContent = productName;
   $("#summary-product").textContent = productName;
-  $("#summary-style").textContent = fixedLayout ? "Bố cục cố định" : frameLabel(data.frameId, data.backgroundColor);
+  $("#summary-style").textContent = lockedAppearance ? "Bố cục cố định theo sản phẩm" : frameLabel(data.frameId, data.backgroundColor);
   $("#summary-size").textContent = displaySize;
   $("#preview-price").textContent = money(product.price);
   const layout = product.photoUploadGroups?.[0]?.layout || product.layout || "single";
-  const layoutLabel = fixedLayout ? "Bố cục cố định" : layout === "strip-4" ? "1:4" : layout === "strip-3" ? "1:3" : ["grid", "grid-2"].includes(layout) ? "2:2" : "A5";
+  const layoutLabel = lockedAppearance ? "Bố cục cố định" : layout === "strip-4" ? "1:4" : layout === "strip-3" ? "1:3" : ["grid", "grid-2"].includes(layout) ? "2:2" : "A5";
   $("#preview-size-badge").textContent = `${layoutLabel} · ${displaySize}`;
   if (data.previewDataUrl || data.renderedImage) {
     $("#preview-rendered-image").src = data.previewDataUrl || data.renderedImage;
@@ -251,8 +253,8 @@ function init() {
   addButton.addEventListener("click", async () => {
     if (addButton.disabled) return;
     const customization = {
-      options: fixedLayout
-        ? { "Bố cục": "Bố cục cố định" }
+      options: lockedAppearance
+        ? {}
         : data.options && typeof data.options === "object"
           ? Object.fromEntries(Object.entries(data.options).filter(([key, value]) => typeof key === "string" && typeof value === "string" && !/^data:image\//i.test(value) && !/data:image|preview|frameId|appearanceMode|backgroundColor/i.test(key)))
           : data.frameId
@@ -263,8 +265,8 @@ function init() {
       personalNote: "",
     };
     const thumbnailDataUrl = await createCartThumbnail(data.previewDataUrl || data.renderedImage || "");
-    const appearanceMode = fixedLayout ? "fixed" : data.backgroundColor ? "color" : "frame";
-    const templateCode = data.frameId ? `TPL-${String(data.frameId).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toUpperCase()}` : "TPL-BASIC";
+    const appearanceMode = lockedAppearance ? "fixed" : data.backgroundColor ? "color" : "frame";
+    const templateCode = lockedAppearance ? "TPL-UPLOAD" : data.frameId ? `TPL-${String(data.frameId).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toUpperCase()}` : "TPL-BASIC";
     const payload = {
       customization,
       design: {
@@ -301,7 +303,7 @@ function init() {
     const previewImage = data.previewDataUrl || data.renderedImage || "";
     $("#cart-success-thumbnail").src = previewImage;
     $("#cart-success-product").textContent = product.name;
-    $("#cart-success-style").textContent = fixedLayout ? "Bố cục cố định" : frameLabel(data.frameId, data.backgroundColor);
+    $("#cart-success-style").textContent = lockedAppearance ? "Bố cục cố định theo sản phẩm" : frameLabel(data.frameId, data.backgroundColor);
     $("#cart-success-quantity").textContent = `Số lượng · ${quantity}`;
     if (successModal?.showModal) successModal.showModal();
     addButton.disabled = true;

@@ -168,6 +168,13 @@
           </div>
           <div class="slot-list" id="slot-list" aria-label="Các ô ảnh" hidden></div>
           <p class="fixed-layout-status" id="fixed-layout-status" role="status" aria-live="polite" hidden>Đã thêm 0/0 ảnh cho bố cục này</p>
+          <div class="slot-swap" id="slot-swap" hidden>
+            <label class="tool-label" for="swap-target-slot">Đổi chỗ ảnh</label>
+            <div class="slot-swap__controls">
+              <select class="studio-control" id="swap-target-slot" aria-label="Chọn ô ảnh muốn đổi chỗ"></select>
+              <button class="studio-button studio-button--outline" id="swap-slot-button" type="button">Đổi chỗ với ô đang chọn</button>
+            </div>
+          </div>
           <div class="image-filter-control" id="image-filter-control">
             <label class="tool-label" for="image-filter">Bộ lọc ảnh đang chọn</label>
             <select id="image-filter" class="studio-control">

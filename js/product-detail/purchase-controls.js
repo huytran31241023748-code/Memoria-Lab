@@ -55,6 +55,81 @@
         options: labels,
         personalNote: $("#personal-note").value,
       };
+
+      const editCartItemId = addButton.dataset.editCartItemId;
+      if (editCartItemId) {
+        addButton.disabled = true;
+        (async () => {
+          try {
+            const response = await fetch("/api/cart", {
+              credentials: "same-origin",
+              cache: "no-store",
+            });
+            const payload = await response.json().catch(() => null);
+            if (!response.ok || payload?.success !== true) {
+              throw new Error(payload?.error?.message || "Không thể kiểm tra dòng giỏ hiện tại.");
+            }
+            const currentLine = payload.data?.items?.find(
+              item => String(item.cart_item_id) === String(editCartItemId),
+            );
+            if (!currentLine || Number(currentLine.product_id) !== Number(product.id)) {
+              throw new Error("Dòng giỏ hiện tại không còn tồn tại hoặc không đúng sản phẩm.");
+            }
+            const currentOptions = Object.fromEntries((currentLine.options || [])
+              .map(option => [option.option_code, option.value_code]));
+            const selectedCodes = window.MemoriaCartOptions.optionCodes(product, options);
+            if (JSON.stringify(Object.entries(currentOptions).sort())
+              !== JSON.stringify(Object.entries(selectedCodes).sort())
+              || String(currentLine.personal_note || "") !== String(customization.personalNote || "").trim()) {
+              throw new Error("API giỏ hiện chưa hỗ trợ đổi lựa chọn hoặc ghi chú của dòng đã có. Hãy giữ nguyên thông tin hiện tại để tránh tạo dòng trùng.");
+            }
+            const update = await fetch(`/api/cart/items/${encodeURIComponent(editCartItemId)}`, {
+              method: "PATCH",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ quantity }),
+            });
+            const updatePayload = await update.json().catch(() => null);
+            if (!update.ok || updatePayload?.success !== true) {
+              throw new Error(updatePayload?.error?.message || "Không cập nhật được số lượng dòng giỏ.");
+            }
+            purchaseNote.textContent = "Đã cập nhật số lượng của đúng dòng giỏ. Tùy chọn và ghi chú hiện tại được giữ nguyên.";
+          } catch (error) {
+            purchaseNote.textContent = error.message || "Không cập nhật được dòng giỏ.";
+          } finally {
+            addButton.disabled = false;
+          }
+        })();
+        return;
+      }
+
+      const guestCartItemId = addButton.dataset.guestCartItemId;
+      if (guestCartItemId) {
+        const guestLine = (typeof window.getCart === "function" ? window.getCart() : [])
+          .find(item => String(item.cartItemId) === guestCartItemId);
+        if (!guestLine || String(guestLine.productId) !== String(product.id)) {
+          purchaseNote.textContent = "Không tìm thấy dòng giỏ khách đang chỉnh sửa. Vui lòng quay lại giỏ hàng.";
+          return;
+        }
+        const adapter = window.MemoriaCartOptions;
+        const currentCodes = adapter.optionCodes(product, guestLine.options || {});
+        const selectedCodes = adapter.optionCodes(product, options);
+        if (JSON.stringify(Object.entries(currentCodes).sort())
+          !== JSON.stringify(Object.entries(selectedCodes).sort())
+          || String(guestLine.personalNote || "").trim() !== String(customization.personalNote || "").trim()) {
+          purchaseNote.textContent = "Giỏ khách chưa hỗ trợ đổi lựa chọn hoặc ghi chú tại bước này. Hãy giữ nguyên thông tin để tiếp tục đúng dòng.";
+          return;
+        }
+        if (!window.updateCartItemQuantity?.(guestLine.cartItemId, quantity)) {
+          purchaseNote.textContent = "Không cập nhật được số lượng của dòng giỏ khách.";
+          return;
+        }
+        purchaseNote.textContent = "Đã cập nhật số lượng của đúng dòng giỏ khách.";
+        return;
+      }
+
+      // Giữ thao tác thêm giỏ đồng bộ và hoạt động cả khi khách chưa đăng nhập.
+      // Giỏ trình duyệt được chuyển sang giỏ tài khoản qua POST /api/cart/merge khi đăng nhập.
       window.addToCartWithFeedback(product, quantity, addButton, customization);
     });
   }

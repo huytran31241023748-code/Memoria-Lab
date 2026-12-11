@@ -240,11 +240,18 @@ function drawLayerList(canvas, state) {
 function drawSlots(state, canvas) {
   const list = $("#slot-list");
   const status = $("#fixed-layout-status");
+  const swap = $("#slot-swap");
+  const swapTarget = $("#swap-target-slot");
   const sources = Array.isArray(state?.config?.source_images) ? state.config.source_images : [];
+  if (list) list.hidden = !(document.body.classList.contains("studio-upload-layout") || state.fixedLayout);
   const readyCount = sources.filter((source) => Number.isSafeInteger(source.file_id) || Boolean(canvas.getLocalImage(source.slot_index))).length;
   if (status) {
     status.hidden = !state.fixedLayout;
     status.textContent = `Đã thêm ${readyCount}/${sources.length} ảnh cho bố cục này`;
+  }
+  if (swap && swapTarget) {
+    swap.hidden = !document.body.classList.contains("studio-upload-layout") || sources.length < 2;
+    swapTarget.replaceChildren(...sources.filter((source) => source.slot_index !== state.selectedSlot).map((source) => new Option(`Ô ${source.slot_index}`, String(source.slot_index))));
   }
   if (!list) return;
   list.replaceChildren();
@@ -298,6 +305,7 @@ async function startStudio() {
 
   const params = new URLSearchParams(location.search);
   const isPhotoboothFlow = params.get("flow") === "photobooth";
+  const isUploadFlow = params.get("source") === "upload";
   const requestedDesignId = params.get("designId");
   const requestedProductParam = params.get("product_id") ?? params.get("productId");
   const requestedProductId = requestedProductParam === null ? null : Number(requestedProductParam);
@@ -310,7 +318,8 @@ async function startStudio() {
     ? Number(uploadHandoff.slot_count)
     : undefined;
   const state = createStudioState({ productId: initialProductId, slotCount: handoffSlotCount });
-  const fixedLayout = state.fixedLayout || params.get("fixedLayout") === "1";
+  const fixedLayout = isUploadFlow && (state.fixedLayout || params.get("fixedLayout") === "1");
+  document.body.classList.toggle("studio-upload-layout", isUploadFlow);
   document.body.classList.toggle("studio-fixed-layout", fixedLayout);
   if (uploadHandoff && Number(uploadHandoff.product_id) === initialProductId) {
     state.config.source_images.forEach((source, index) => {
@@ -334,8 +343,8 @@ async function startStudio() {
   const localOnlySlots = new Set();
   const localObjectUrls = new Set();
   let isAuthenticated = false;
-  let selectedFrameId = state.selectedFrameId ?? "classic-cream";
-  let selectedBgColor = state.selectedBgColor ?? null;
+  let selectedFrameId = isUploadFlow ? null : (state.selectedFrameId ?? "classic-cream");
+  let selectedBgColor = isUploadFlow ? null : (state.selectedBgColor ?? null);
   const productSelect = $("#product-select");
   const backLink = $("#studio-back-link");
   const productDetailHref = () => {
@@ -355,7 +364,7 @@ async function startStudio() {
     backLink.textContent = "← Thay ảnh";
   }
   const imageFilterControl = $("#image-filter-control");
-  if (imageFilterControl) imageFilterControl.hidden = isPhotoboothFlow;
+  if (imageFilterControl) imageFilterControl.hidden = isPhotoboothFlow || isUploadFlow;
   const uploadRow = $("#studio-upload-row");
   if (uploadRow) uploadRow.hidden = isPhotoboothFlow;
   const replacePhotoButton = $("#replace-photo-button");
@@ -713,14 +722,14 @@ async function startStudio() {
       showToast(unsupportedProductMessage(unsupportedProductId), "error");
       return false;
     }
-    if (state.fixedLayout) {
+    if (isUploadFlow || state.fixedLayout) {
       setBusy(true);
       ctaActionStatusOnly = true;
       try {
         savePreviewState({
           version: 2,
-          source: "upload",
-          fixedLayout: true,
+          source: isUploadFlow ? "upload" : "studio",
+          fixedLayout,
           productId: state.productId,
           product: STUDIO_PRODUCTS[state.productId],
           config: canvas.getConfig(),
@@ -855,8 +864,8 @@ async function startStudio() {
         fixedLayout,
         productId: state.productId,
         product: STUDIO_PRODUCTS[state.productId],
-        frameId: state.selectedFrameId ?? null,
-        backgroundColor: state.selectedBgColor ?? null,
+        frameId: isUploadFlow ? null : (state.selectedFrameId ?? null),
+        backgroundColor: isUploadFlow ? null : (state.selectedBgColor ?? null),
         config: configSnapshot,
         quantity: Number(sessionStorage.getItem("memoria_studio_preview_quantity") || 1),
         localImageSlots: [...localOnlySlots],
@@ -914,6 +923,24 @@ async function startStudio() {
         setStatusFromError(error);
         showToast(`Ảnh vẫn hiển thị để chỉnh sửa trên thiết bị, nhưng chưa đồng bộ: ${error.message}`, "error");
       }
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setBusy(false);
+      updateHistoryButtons(historyStack);
+    }
+  });
+
+  on("#swap-slot-button", "click", async () => {
+    const target = Number($("#swap-target-slot")?.value);
+    if (!isUploadFlow || !Number.isSafeInteger(target) || target < 1 || target === state.selectedSlot) return;
+    setBusy(true);
+    try {
+      await canvas.swapSlots(state.selectedSlot, target);
+      state.config = canvas.getConfig();
+      historyStack.push(captureSnapshot());
+      drawSlots(state, canvas);
+      showToast(`Đã đổi chỗ ô ${state.selectedSlot} và ô ${target}.`, "success");
     } catch (error) {
       handleError(error);
     } finally {

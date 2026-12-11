@@ -461,6 +461,41 @@ async function mountStudioCanvasInternal({
 
   function drawFrameDecorations() {
     frameLayer.destroyChildren();
+    if (product.fixedLayout) {
+      const scrapbook = product.name.includes("Scrapbook");
+      if (!scrapbook) {
+        const wood = ["#b97845", "#d29a61", "#9b5d37", "#e2b57c"];
+        frameLayer.add(new K.Rect({ x: 0, y: 0, width: stage.width(), height: stage.height(), fill: wood[1], listening: false }));
+        frameLayer.add(new K.Rect({ x: 12 * displayScale, y: 12 * displayScale, width: stage.width() - 24 * displayScale, height: stage.height() - 24 * displayScale, fill: "#f7f3ef", stroke: wood[0], strokeWidth: 8 * displayScale, listening: false }));
+        for (let index = 0; index < 7; index += 1) {
+          const y = (28 + index * 18) * displayScale;
+          frameLayer.add(new K.Line({ points: [18 * displayScale, y, stage.width() - 18 * displayScale, y + (index % 2 ? 2 : -2) * displayScale], stroke: wood[index % wood.length], opacity: .35, strokeWidth: Math.max(1, displayScale), listening: false }));
+        }
+        frameLayer.add(new K.Rect({ x: 27 * displayScale, y: 27 * displayScale, width: stage.width() - 54 * displayScale, height: stage.height() - 54 * displayScale, stroke: "#8f5735", strokeWidth: 2 * displayScale, listening: false }));
+      } else {
+        frameLayer.add(new K.Rect({ x: 0, y: 0, width: stage.width(), height: stage.height(), fill: "#f4eadb", listening: false }));
+        for (let index = 0; index < 18; index += 1) {
+          const x = (index * 137 % product.width) * displayScale;
+          const y = (index * 211 % product.height) * displayScale;
+          frameLayer.add(new K.Circle({ x, y, radius: Math.max(1, 2 * displayScale), fill: index % 2 ? "#ead5c4" : "#fff7e9", opacity: .45, listening: false }));
+        }
+        const flower = (x, y, scale, color) => {
+          for (let index = 0; index < 5; index += 1) {
+            const angle = (Math.PI * 2 * index) / 5;
+            frameLayer.add(new K.Circle({ x: (x + Math.cos(angle) * 18 * scale) * displayScale, y: (y + Math.sin(angle) * 18 * scale) * displayScale, radius: 13 * scale * displayScale, fill: color, opacity: .82, listening: false }));
+          }
+          frameLayer.add(new K.Circle({ x: x * displayScale, y: y * displayScale, radius: 8 * scale * displayScale, fill: "#e8b86f", listening: false }));
+        };
+        flower(1450, 230, 1.5, "#e7a4b4");
+        flower(130, 1130, .65, "#f0dfbd");
+        flower(310, 2150, 1.05, "#e7a4b4");
+        frameLayer.add(new K.Rect({ x: 1210 * displayScale, y: 2150 * displayScale, width: 380 * displayScale, height: 150 * displayScale, stroke: "#9b765b", strokeWidth: 2 * displayScale, cornerRadius: 10 * displayScale, listening: false }));
+        frameLayer.add(new K.Text({ x: 1240 * displayScale, y: 2200 * displayScale, width: 320 * displayScale, text: "memories", align: "center", fontFamily: "Playfair Display, Georgia", fontSize: 38 * displayScale, fill: "#8d6a56", listening: false }));
+        flower(1550, 2155, .28, "#e7a4b4");
+      }
+      frameLayer.batchDraw();
+      return;
+    }
     const { frameStyle } = parseBackground(currentConfig.background);
     const theme = {
       classic: { fill: null, border: "#d8c1be", accent: "#8a4c61", label: "" },
@@ -1091,6 +1126,26 @@ async function mountStudioCanvasInternal({
     return render(currentConfig);
   }
 
+  async function swapSlots(firstSlot, secondSlot) {
+    if (firstSlot === secondSlot) return getConfig();
+    const first = currentConfig.source_images.find((item) => item.slot_index === firstSlot);
+    const second = currentConfig.source_images.find((item) => item.slot_index === secondSlot);
+    const firstTransform = currentConfig.image_transforms.find((item) => item.slot_index === firstSlot);
+    const secondTransform = currentConfig.image_transforms.find((item) => item.slot_index === secondSlot);
+    if (!first || !second || !firstTransform || !secondTransform) throw new RangeError("Ô ảnh không tồn tại.");
+    [first.file_id, second.file_id] = [second.file_id, first.file_id];
+    [first.filter, second.filter] = [second.filter, first.filter];
+    const transformKeys = ["crop", "width", "height", "x", "y", "rotation"];
+    for (const key of transformKeys) [firstTransform[key], secondTransform[key]] = [secondTransform[key], firstTransform[key]];
+    const firstLocal = localImageSources.get(firstSlot);
+    const secondLocal = localImageSources.get(secondSlot);
+    if (secondLocal) localImageSources.set(firstSlot, secondLocal); else localImageSources.delete(firstSlot);
+    if (firstLocal) localImageSources.set(secondSlot, firstLocal); else localImageSources.delete(secondSlot);
+    await render(currentConfig);
+    emitChange();
+    return getConfig();
+  }
+
   async function setLocalImage(slotIndex, sourceUrl) {
     const source = currentConfig.source_images.find((item) => item.slot_index === slotIndex);
     const transform = currentConfig.image_transforms.find((item) => item.slot_index === slotIndex);
@@ -1161,6 +1216,7 @@ async function mountStudioCanvasInternal({
     deleteSelected,
     moveSelected,
     setImage,
+    swapSlots,
     setLocalImage,
     clearLocalImages,
     getLocalImage,
