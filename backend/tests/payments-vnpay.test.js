@@ -152,14 +152,18 @@ test("thiếu cấu hình hoặc cổng không phải Sandbox: 503, không lộ 
 });
 
 // ---------- IPN P1–P10 ----------
-test("P1 thành công: lần thử succeeded, đơn paid đúng một lần, order_status giữ nguyên", async () => {
+test("P1 thành công: lần thử succeeded, đơn paid đúng một lần, đơn chuyển Chờ sản xuất (phần của Quyên)", async () => {
   const { txn_ref } = await create();
   const result = await ipn(callback(attemptOf(txn_ref)));
   assert.deepEqual(result, { RspCode: "00", Message: "Confirm Success" });
   assert.equal(attemptOf(txn_ref).status, "succeeded");
   assert.equal(attemptOf(txn_ref).gateway_txn_no, "14226112");
   assert.equal(order(1203).payment_status, "paid");
-  assert.equal(order(1203).order_status, "awaiting_payment");
+  // QUY TẮC THIẾT KẾ 10/12: bỏ duyệt thiết kế; Quyên chuyển đơn awaiting_payment → approved ("Chờ sản xuất"),
+  // trừ lượt voucher và ghi lịch sử trong cùng transaction IPN.
+  assert.equal(order(1203).order_status, "approved");
+  assert.deepEqual(store.state.consumedVouchers, [1203]);
+  assert.equal(store.state.orderHistory.at(-1).actorType, "system");
   assert.equal(store.state.events.at(-1).processingResult, "applied");
   assert.equal(store.state.events.at(-1).rawParams.vnp_SecureHash, undefined, "không lưu chữ ký");
 });

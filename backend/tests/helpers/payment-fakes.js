@@ -8,6 +8,10 @@ const codModel = require("../../src/models/payments/cod-collection.model");
 const attemptModel = require("../../src/models/payments/attempt.model");
 const eventModel = require("../../src/models/payments/event.model");
 const shipmentModel = require("../../src/models/shipping/shipment.model");
+// Quyên: phần chạy sau khi thanh toán thành công (đơn → Chờ sản xuất, trừ lượt voucher, ghi lịch sử).
+const quyenOrderModel = require("../../src/models/orders/order.model");
+const quyenHistoryModel = require("../../src/models/orders/state-history.model");
+const voucherUsage = require("../../src/services/vouchers/usage.service");
 
 const clone = (value) => structuredClone(value);
 
@@ -20,6 +24,8 @@ function installFakeStore(seed = {}) {
     deliveryAttempts: [],
     attempts: [],
     events: [],
+    orderHistory: [],
+    consumedVouchers: [],
   };
   const ids = { cod: 500, shipment: 7000, attempt: 9000 };
   const transactions = [];
@@ -46,6 +52,15 @@ function installFakeStore(seed = {}) {
     row.payment_status_updated_at = new Date();
     return true;
   });
+
+  mock.method(quyenOrderModel, "updateOrderStatus", async ({ orderId, fromStatus, toStatus }) => {
+    const row = order(orderId);
+    if (!row || row.order_status !== fromStatus) return false;
+    row.order_status = toStatus;
+    return true;
+  });
+  mock.method(quyenHistoryModel, "insertOrderStateEvent", async (data) => { state.orderHistory.push(clone(data)); });
+  mock.method(voucherUsage, "consumeVoucherUsage", async (_tx, { orderId }) => { state.consumedVouchers.push(orderId); });
 
   mock.method(codModel, "findCodCollection", async ({ orderId }) => clone(state.cod.find((c) => c.order_id === orderId) || null));
   mock.method(codModel, "insertCodCollection", async ({ orderId }) => {

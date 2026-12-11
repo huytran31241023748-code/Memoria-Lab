@@ -6,6 +6,7 @@ const signature = require("./signature.service");
 const idempotency = require("./idempotency.service");
 const vnpayConfig = require("./vnpay-config.service");
 const validator = require("../../validators/payments/vnpay-ipn.validator");
+const orderState = require("../orders/state.service");
 // Vũ Huy: xử lý IPN (VNPay gọi server-to-server). Đây là nơi DUY NHẤT ghi nhận thanh toán VNPay.
 // Thứ tự theo tài liệu VNPay: kiểm tra checksum → tìm giao dịch → kiểm tra số tiền →
 // kiểm tra trạng thái trước khi cập nhật → cập nhật → trả RspCode/Message.
@@ -176,6 +177,7 @@ async function handleVerifiedIpn(transaction, params, lookup) {
   }
   const orderPaid = await idempotency.markOrderPaidOnce({ transaction, orderId: order.order_id });
   if (!orderPaid) throw new Error("PAYMENT_STATUS_CHANGED_DURING_IPN"); // rollback, VNPay sẽ gọi lại
+  await orderState.moveOrderAfterPaymentSuccess(transaction, { orderId: order.order_id }); // Quyên: đơn → Chờ sản xuất, trừ lượt voucher
   await logEvent(transaction, { attemptId: attempt.attempt_id, params, signatureValid: true, processingResult: "applied", note: "Thanh toán thành công đã xác minh." });
   return RSP.success;
 }

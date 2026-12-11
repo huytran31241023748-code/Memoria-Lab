@@ -1,6 +1,21 @@
-import { notImplemented } from "../core/not-implemented.js";
-// Quyên: gọi API phí và hiển thị kết quả. Chưa gắn vào giao diện đang chạy.
-// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.8; không trả thành công giả.
-export function quoteCheckoutShipping(context) {
-  throw notImplemented("gọi API phí và hiển thị kết quả");
+import { apiRequest } from "../core/api-client.js";
+// Quyên: hỏi phí giao theo tỉnh/thành bằng API của Vũ Huy (POST /api/shipping/quote).
+// Miễn phí giao chỉ xét trên tiền hàng sau giảm; server xét lại khi tạo đơn.
+export async function quoteCheckoutShipping(provinceCode) {
+  const { data } = await apiRequest("shipping/quote", {
+    method: "POST",
+    body: JSON.stringify({ province_code: provinceCode }),
+  });
+  return {
+    provinceName: data.province_name,
+    zone: data.zone_code,
+    fee: Number(data.fee),
+    freeThreshold: data.free_shipping?.threshold == null ? null : Number(data.free_shipping.threshold),
+  };
+}
+
+// Phí áp dụng cho tiền hàng sau giảm (giống quy tắc trong shipping/quote.service.js).
+export function shippingFeeFor(quote, amountAfterDiscount) {
+  if (!quote) return null;
+  return quote.freeThreshold !== null && amountAfterDiscount >= quote.freeThreshold ? 0 : quote.fee;
 }

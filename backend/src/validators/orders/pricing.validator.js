@@ -1,6 +1,10 @@
-const { notImplemented } = require("../../utils/app-error");
-// Quyên: điền quy tắc đã thống nhất trước khi gắn middleware này vào route.
+const { requireUser } = require("../cart/items.validator");
+const { provinceCode, voucherCode, cartItemIds, requireBody } = require("./checkout.validator");
+// Quyên: xem trước tổng tiền trước khi đặt (cùng công thức với lúc tạo đơn).
+// Đầu vào: province_code, voucher_code (nếu có), cart_item_ids (các dòng được chọn). Không nhận số tiền nào từ trình duyệt.
 function calculateOrderTotal(input) {
-  throw notImplemented("kiểm tra đầu vào công thức tiền duy nhất tại server");
+  const userId = requireUser(input);
+  const body = requireBody(input);
+  return { userId, provinceCode: provinceCode(body), voucherCode: voucherCode(body), cartItemIds: cartItemIds(body) };
 }
 module.exports = { calculateOrderTotal };

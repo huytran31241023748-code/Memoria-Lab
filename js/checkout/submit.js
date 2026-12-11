@@ -1,8 +1,13 @@
-import { notImplemented } from "../core/not-implemented.js";
-// Quyên: tạo đơn, trạng thái đang xử lý và chống gửi lặp phù hợp backend. Chưa gắn vào giao diện đang chạy.
-// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.8; không trả thành công giả.
-export function submitCheckout(context) {
-  throw notImplemented(
-    "tạo đơn, trạng thái đang xử lý và chống gửi lặp phù hợp backend",
-  );
+import { apiRequest } from "../core/api-client.js";
+// Quyên: gửi yêu cầu tạo đơn (POST /api/orders). Không gửi giá/tổng làm số chuẩn;
+// expected_total là tổng khách đang thấy để server so sánh (khác thì trả PRICE_CHANGED).
+// Chống gửi lặp: nút bị khóa trong lúc gửi; server cũng khóa giỏ nên lần gửi thứ hai báo CART_EMPTY.
+let pending = null;
+
+export function submitCheckout(body) {
+  if (pending) return pending;
+  pending = apiRequest("orders", { method: "POST", body: JSON.stringify(body) })
+    .then((payload) => payload.data)
+    .finally(() => { pending = null; });
+  return pending;
 }

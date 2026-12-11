@@ -4,4 +4,5 @@ module.exports = {
   addCartItem: createController(service.addCartItem),
   updateCartItem: createController(service.updateCartItem),
   removeCartItem: createController(service.removeCartItem),
+  mergeGuestCart: createController(service.mergeGuestCart),
 };

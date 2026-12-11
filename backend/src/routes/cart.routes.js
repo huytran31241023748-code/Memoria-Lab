@@ -6,4 +6,6 @@ router.get("/", requireAuth, controller.getCart);
 router.post("/items", requireAuth, controller.addCartItem);
 router.patch("/items/:itemId", requireAuth, controller.updateCartItem);
 router.delete("/items/:itemId", requireAuth, controller.removeCartItem);
+// Sau khi đăng nhập: chuyển giỏ trên trình duyệt (memoria_cart) vào giỏ tài khoản (QUY TẮC 8.3).
+router.post("/merge", requireAuth, controller.mergeGuestCart);
 module.exports = router;

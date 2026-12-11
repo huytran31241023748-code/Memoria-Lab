@@ -8,6 +8,7 @@ export async function apiRequest(resource, options = {}) {
     const error = new Error(payload?.error?.message || 'Không thể kết nối chức năng. Vui lòng thử lại.');
     error.code = payload?.error?.code || 'HTTP_ERROR';
     error.status = response.status;
+    if (payload?.error?.details) error.details = payload.error.details;
     throw error;
   }
   return payload;

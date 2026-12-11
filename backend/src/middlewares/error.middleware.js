@@ -8,6 +8,13 @@ function errorMiddleware(error, req, res, next) {
   if (status === 429 && Number.isSafeInteger(error.retryAfter) && error.retryAfter > 0) {
     res.set('Retry-After', String(error.retryAfter));
   }
-  res.status(status).json({ success: false, error: { code, message }, requestId: req.requestId });
+  const payload = { code, message };
+  // Chỉ trả thêm dữ liệu khi lỗi tự khai báo phần được phép công khai (ví dụ PRICE_CHANGED kèm bảng tiền mới).
+  // Lỗi 5xx và dữ liệu nội bộ khác (error.details, stack…) không bao giờ được trả ra.
+  if (status < 500 && !parseError && !tooLarge && error.publicDetails
+    && typeof error.publicDetails === 'object' && !Array.isArray(error.publicDetails)) {
+    payload.details = error.publicDetails;
+  }
+  res.status(status).json({ success: false, error: payload, requestId: req.requestId });
 }
 module.exports = { errorMiddleware };

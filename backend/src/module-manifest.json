@@ -347,6 +347,13 @@
         "authenticationRequired": true,
         "operation": "removeCartItem",
         "implementationFile": "backend/src/services/cart/items.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/cart/merge",
+        "authenticationRequired": true,
+        "operation": "mergeGuestCart",
+        "implementationFile": "backend/src/services/cart/items.service.js"
       }
     ],
     "operations": [
@@ -364,6 +371,10 @@
       },
       {
         "name": "removeCartItem",
+        "service": "backend/src/services/cart/items.service.js"
+      },
+      {
+        "name": "mergeGuestCart",
         "service": "backend/src/services/cart/items.service.js"
       }
     ]
