@@ -160,9 +160,9 @@
       const cartItemId = new URLSearchParams(window.location.search).get("cart_item_id");
       if (!cartItemId || !productPageOnly) return;
       const key = `memoria:product-pending-uploads:${cartItemId}`;
-      const raw = sessionStorage.getItem(key);
-      if (!raw) return;
       try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return;
         const pending = JSON.parse(raw);
         if (pending.product_id !== Number(product.id)
           || pending.cart_item_id !== Number(cartItemId)
