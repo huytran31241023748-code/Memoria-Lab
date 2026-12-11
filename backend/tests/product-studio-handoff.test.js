@@ -238,3 +238,105 @@ test("guest cart context restores the local line without calling the server cart
   assert.equal(values["#personal-note"].value, "Tui gửi lời thương");
   assert.equal(select.value, "Nhám");
 });
+
+
+test("product-page photo rules enforce SP4/SP6 counts and preserve SP8 as two groups", async () => {
+  const { collectPendingPhotoGroups } = await import("../../js/product-detail/studio-handoff.js");
+  const make = (start, count) => Array.from({ length: count }, (_, index) => ({
+    slotIndex: index + 1, fileId: start + index, state: "ready",
+  }));
+  assert.equal(collectPendingPhotoGroups({
+    productId: 4, ready: true, groups: [{ photos: make(10, 1) }],
+  })[0].file_ids.length, 1);
+  assert.equal(collectPendingPhotoGroups({
+    productId: 6, ready: true, groups: [{ photos: make(20, 8) }],
+  })[0].file_ids.length, 8);
+  assert.throws(() => collectPendingPhotoGroups({
+    productId: 6, ready: true, groups: [{ photos: make(20, 3) }],
+  }), /cần từ 4 đến 8 ảnh/);
+  const combo = collectPendingPhotoGroups({
+    productId: 8, ready: true,
+    groups: [{ layout: "strip-3", photos: make(30, 3) }, { layout: "single", photos: make(40, 1) }],
+  });
+  assert.deepEqual(combo.map(group => group.file_ids), [[30, 31, 32], [40]]);
+});
+
+test("SP8 saves two verified photo groups to one combo cart line without splitting products", async () => {
+  const { saveProductPhotosToCart } = await import("../../js/product-detail/studio-handoff.js");
+  const stored = new Map();
+  const calls = [];
+  const storage = {
+    setItem(key, value) { stored.set(key, String(value)); },
+    removeItem(key) { stored.delete(key); },
+    getItem(key) { return stored.get(key) ?? null; },
+  };
+  const doc = {
+    querySelectorAll: () => [],
+    querySelector: selector => selector === "#quantity" ? { value: "1" } : { value: "" },
+  };
+  const request = async (path, options = {}) => {
+    calls.push([path, options]);
+    if (path === "auth/me") return { data: { id: 7 } };
+    if (path === "cart/items") return { data: { cart_item_id: 88 } };
+    throw new Error("Unexpected route " + path);
+  };
+  const result = await saveProductPhotosToCart({
+    product: { id: 8, options: [] },
+    photoState: {
+      productId: 8, ready: true,
+      groups: [
+        { layout: "strip-3", photos: [81, 82, 83].map((fileId, index) => ({ slotIndex: index + 1, fileId, state: "ready" })) },
+        { layout: "single", photos: [{ slotIndex: 1, fileId: 84, state: "ready" }] },
+      ],
+    },
+    documentRef: doc,
+    locationRef: { href: "https://memoria.test/product-detail.html?id=8", search: "?id=8" },
+    storage,
+    request,
+    optionAdapter: { optionCodes: () => ({}), optionLabels: () => ({}) },
+    guestCartApi: { getCart: () => [] },
+  });
+  assert.equal(calls.filter(([path]) => path === "cart/items").length, 1);
+  assert.deepEqual(JSON.parse(calls.find(([path]) => path === "cart/items")[1].body), {
+    product_id: 8, quantity: 1, options: {}, personal_note: "",
+  });
+  assert.equal(result.cart_item_id, 88);
+  assert.equal(result.combo_components, 2);
+  assert.deepEqual(result.groups.map(group => group.file_ids), [[81, 82, 83], [84]]);
+  assert.equal(JSON.parse(storage.getItem("memoria:product-pending-uploads:88")).cart_item_id, 88);
+});
+
+test("SP7 pending photo line reserves QR behavior without creating memory before checkout", async () => {
+  const { saveProductPhotosToCart } = await import("../../js/product-detail/studio-handoff.js");
+  const stored = new Map();
+  const storage = {
+    setItem(key, value) { stored.set(key, String(value)); },
+    removeItem(key) { stored.delete(key); },
+    getItem(key) { return stored.get(key) ?? null; },
+  };
+  const request = async path => {
+    if (path === "auth/me") return { data: { id: 7 } };
+    if (path === "cart/items") return { data: { cart_item_id: 77 } };
+    throw new Error("Unexpected route " + path);
+  };
+  const result = await saveProductPhotosToCart({
+    product: { id: 7, options: [] },
+    photoState: {
+      productId: 7, ready: true,
+      groups: [{ layout: "strip-3", photos: [91, 92, 93].map((fileId, index) => ({
+        slotIndex: index + 1, fileId, state: "ready",
+      })) }],
+    },
+    documentRef: {
+      querySelectorAll: () => [],
+      querySelector: selector => selector === "#quantity" ? { value: "1" } : { value: "" },
+    },
+    locationRef: { href: "https://memoria.test/product-detail.html?id=7", search: "?id=7" },
+    storage,
+    request,
+    optionAdapter: { optionCodes: () => ({}), optionLabels: () => ({}) },
+    guestCartApi: { getCart: () => [] },
+  });
+  assert.equal(result.qr_fixed, true);
+  assert.equal(Object.hasOwn(result, "memory_id"), false);
+});
