@@ -34,15 +34,20 @@ function frameLabel(frameId, backgroundColor) {
 }
 
 function isFixedLayout(data) {
-  return Boolean(data?.fixedLayout) || [4, 6].includes(Number(data?.productId));
+  return Boolean(data?.fixedLayout) || [4, 6, 7, 8].includes(Number(data?.productId));
 }
 
 function productFromState(data) {
   const products = Array.isArray(window.products) ? window.products : [];
-  return products.find((item) => Number(item.id) === Number(data?.productId)) || {
-    id: Number(data?.productId), name: data?.product?.name || `Sản phẩm SP${data?.productId}`,
-    price: ({ 1: 89000, 2: 99000, 3: 129000, 4: 159000, 5: 69000, 6: 149000 })[Number(data?.productId)] || 0,
-    filterAttributes: { sizes: ["—"] },
+  const productId = Number(data?.productId);
+  return products.find((item) => Number(item.id) === productId) || {
+    id: productId, name: data?.product?.name || `Sản phẩm SP${data?.productId}`,
+    price: ({ 1: 89000, 2: 99000, 3: 129000, 4: 159000, 5: 69000, 6: 149000, 7: 119000, 8: 249000 })[productId] || 0,
+    filterAttributes: { sizes: productId === 8 ? ["5 × 15 cm", "10 × 15 cm"] : productId === 7 ? ["5 × 15 cm"] : ["—"] },
+    componentSlots: productId === 8 ? [
+      { label: "Dải ảnh", start: 1, count: 3 },
+      { label: "Ảnh trong khung", start: 4, count: 1 },
+    ] : [],
   };
 }
 
@@ -192,7 +197,9 @@ function init() {
   const product = productFromState(data);
   const productName = product.name;
   const size = product.filterAttributes?.sizes?.[0] || data.product?.physicalSize || "—";
-  const displaySize = Number(data.productId) === 3 || data.product?.orientation === "landscape"
+  const displaySize = Number(data.productId) === 8
+    ? data.product?.physicalSizeLabel || "5 × 15 cm + 10 × 15 cm"
+    : Number(data.productId) === 3 || data.product?.orientation === "landscape"
     ? `${size} (Nằm ngang)`
     : size;
   const slots = Array.isArray(data.config.source_images) ? data.config.source_images.length : Number(data.product?.slots || 0);
@@ -203,14 +210,20 @@ function init() {
   const lockedAppearance = fixedLayout || uploadSource;
   const hasAppearance = lockedAppearance || Boolean(data.frameId || data.backgroundColor);
   const complete = slots > 0 && available >= slots && hasAppearance;
+  const componentSlots = data.product?.componentSlots || product.componentSlots || [];
 
   $("#preview-product-name").textContent = productName;
   $("#summary-product").textContent = productName;
   $("#summary-style").textContent = lockedAppearance ? "Bố cục cố định theo sản phẩm" : frameLabel(data.frameId, data.backgroundColor);
+  $("#summary-options").textContent = componentSlots.length > 0
+    ? componentSlots.map((component) => `${component.label}: ${component.count} ảnh`).join(" · ")
+    : "Không có";
   $("#summary-size").textContent = displaySize;
   $("#preview-price").textContent = money(product.price);
   const layout = product.photoUploadGroups?.[0]?.layout || product.layout || "single";
-  const layoutLabel = lockedAppearance ? "Bố cục cố định" : layout === "strip-4" ? "1:4" : layout === "strip-3" ? "1:3" : ["grid", "grid-2"].includes(layout) ? "2:2" : "A5";
+  const layoutLabel = Number(data.productId) === 8
+    ? "Combo 2 thành phần"
+    : lockedAppearance ? "Bố cục cố định" : layout === "strip-4" ? "1:4" : layout === "strip-3" ? "1:3" : ["grid", "grid-2"].includes(layout) ? "2:2" : "A5";
   $("#preview-size-badge").textContent = `${layoutLabel} · ${displaySize}`;
   if (data.previewDataUrl || data.renderedImage) {
     $("#preview-rendered-image").src = data.previewDataUrl || data.renderedImage;

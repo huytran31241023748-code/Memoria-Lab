@@ -207,8 +207,11 @@ textarea.studio-control { resize: vertical; }
 .studio-upload-layout .studio-tools > .tool-card:first-child > .tool-card-heading { display: none; }
 .slot-swap { margin-top: 11px; }
 .slot-swap__controls { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 8px; }
+.fixed-layout-status[hidden],
+.studio-upload-layout #delete-photo-button[hidden] { display: none !important; }
 .studio-fixed-layout .studio-canvas-card { border-color: #d7b6bd; }
-.studio-fixed-layout .fixed-layout-status { display: block; margin: 11px 0 0; padding: 9px 11px; border-radius: 10px; background: #fbf0f3; color: var(--accent); font-size: 12px; font-weight: 600; }
+.studio-fixed-layout .fixed-layout-status,
+.studio-upload-layout .fixed-layout-status { display: block; margin: 11px 0 0; padding: 9px 11px; border-radius: 10px; background: #fbf0f3; color: var(--accent); font-size: 12px; font-weight: 600; }
 .studio-fixed-layout .slot-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1050px) {
   .studio-workspace { grid-template-columns: minmax(0, 1fr) minmax(320px, .85fr); }

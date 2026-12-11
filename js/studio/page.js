@@ -28,7 +28,7 @@ const PHOTOBOOTH_STORAGE_KEY = "memoria_photobooth_captures";
 const STUDIO_PREVIEW_STORAGE_KEY = "memoria_studio_preview_state";
 const MAX_PREVIEW_STATE_BYTES = 480 * 1024;
 const MAX_PREVIEW_IMAGE_BYTES = 360 * 1024;
-const UNSUPPORTED_MESSAGE = "Sản phẩm này chưa nằm trong phạm vi Studio hiện tại (SP1, SP2, SP3, SP5).";
+const UNSUPPORTED_MESSAGE = "Sản phẩm này chưa nằm trong phạm vi Studio hiện tại (SP1, SP2, SP3, SP4, SP5, SP6, SP7, SP8).";
 
 let ctaActionStatusOnly = false;
 
@@ -182,9 +182,9 @@ function updateQuery({ designId = null, productId }) {
 function updateProductChrome(productId, slotCount = null) {
   const product = STUDIO_PRODUCTS[productId];
   if (!product) return;
-  const sizeLabel = product.physicalSize === "A5"
+  const sizeLabel = product.physicalSizeLabel || (product.physicalSize === "A5"
     ? "A5"
-    : `${product.physicalSize.replace("x", " × ")} cm${product.orientation === "landscape" ? " (Nằm ngang)" : ""}`;
+    : `${product.physicalSize.replace("x", " × ")} cm${product.orientation === "landscape" ? " (Nằm ngang)" : ""}`);
   const canvasTitle = $("#canvas-title");
   const canvasSize = $("#canvas-size");
   const canvasDimensions = $("#canvas-dimensions");
@@ -242,16 +242,30 @@ function drawSlots(state, canvas) {
   const status = $("#fixed-layout-status");
   const swap = $("#slot-swap");
   const swapTarget = $("#swap-target-slot");
+  const deletePhoto = $("#delete-photo-button");
   const sources = Array.isArray(state?.config?.source_images) ? state.config.source_images : [];
   if (list) list.hidden = !(document.body.classList.contains("studio-upload-layout") || state.fixedLayout);
   const readyCount = sources.filter((source) => Number.isSafeInteger(source.file_id) || Boolean(canvas.getLocalImage(source.slot_index))).length;
   if (status) {
-    status.hidden = !state.fixedLayout;
-    status.textContent = `Đã thêm ${readyCount}/${sources.length} ảnh cho bố cục này`;
+    status.hidden = !document.body.classList.contains("studio-upload-layout") && !state.fixedLayout;
+    const componentSummary = STUDIO_PRODUCTS[state.productId]?.componentSlots?.map((component) => {
+      const end = component.start + component.count;
+      const ready = sources.filter((source) => source.slot_index >= component.start && source.slot_index < end)
+        .filter((source) => Number.isSafeInteger(source.file_id) || Boolean(canvas.getLocalImage(source.slot_index))).length;
+      return `${component.label}: ${ready}/${component.count}`;
+    }) || [];
+    status.textContent = componentSummary.length > 0
+      ? `${componentSummary.join(" · ")} · Đã thêm ${readyCount}/${sources.length} ảnh`
+      : `Đã thêm ${readyCount}/${sources.length} ảnh cho bố cục này`;
   }
   if (swap && swapTarget) {
     swap.hidden = !document.body.classList.contains("studio-upload-layout") || sources.length < 2;
     swapTarget.replaceChildren(...sources.filter((source) => source.slot_index !== state.selectedSlot).map((source) => new Option(`Ô ${source.slot_index}`, String(source.slot_index))));
+  }
+  if (deletePhoto) {
+    const selected = sources.find((source) => source.slot_index === state.selectedSlot);
+    deletePhoto.hidden = !document.body.classList.contains("studio-upload-layout") || !selected
+      || (!Number.isSafeInteger(selected.file_id) && !canvas.getLocalImage(selected.slot_index));
   }
   if (!list) return;
   list.replaceChildren();
@@ -345,6 +359,14 @@ async function startStudio() {
   let isAuthenticated = false;
   let selectedFrameId = isUploadFlow ? null : (state.selectedFrameId ?? "classic-cream");
   let selectedBgColor = isUploadFlow ? null : (state.selectedBgColor ?? null);
+  const syncImageZoomControl = () => {
+    const wrapper = $("#image-zoom-control");
+    const input = $("#image-zoom");
+    const scale = canvas?.getSelectedImageScale?.();
+    const visible = isUploadFlow && Number.isFinite(scale);
+    if (wrapper) wrapper.hidden = !visible;
+    if (input && visible) input.value = String(Math.min(4, Math.max(0.2, scale)));
+  };
   const productSelect = $("#product-select");
   const backLink = $("#studio-back-link");
   const productDetailHref = () => {
@@ -489,6 +511,7 @@ async function startStudio() {
       product,
       config: state.config,
       request: apiRequest,
+      allowFreeImageTransform: isUploadFlow,
       onChange: syncCanvasState,
       onImageLoadError: (error) => showToast(`Không tải được ảnh đã lưu: ${error.message}`, "error"),
       onSelectionChange: (selectedId) => {
@@ -499,6 +522,7 @@ async function startStudio() {
           drawSlots(state, canvas);
           drawLayerList(canvas, state);
           syncTextEditor();
+          syncImageZoomControl();
         }
       },
     });
@@ -947,6 +971,23 @@ async function startStudio() {
       setBusy(false);
       updateHistoryButtons(historyStack);
     }
+  });
+
+  on("#delete-photo-button", "click", () => {
+    if (!isUploadFlow || !canvas.deleteSelected()) {
+      showToast("Chọn ô ảnh đã có ảnh trước khi xóa.", "error");
+      return;
+    }
+    state.config = canvas.getConfig();
+    drawSlots(state, canvas);
+    updateHistoryButtons(historyStack);
+    showToast("Đã gỡ ảnh khỏi ô. File gốc vẫn được giữ nguyên.", "success");
+  });
+
+  on("#image-zoom", "input", (event) => {
+    if (!isUploadFlow || !canvas) return;
+    canvas.setSelectedImageScale(Number(event.target.value));
+    state.config = canvas.getConfig();
   });
 
   if (isPhotoboothFlow) {

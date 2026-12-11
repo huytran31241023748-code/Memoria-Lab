@@ -16,7 +16,7 @@ export { editStudioHistory } from "./history.js";
 export { showStudioPreview } from "./preview.js";
 export { persistStudioDesign } from "./persistence.js";
 export { exportStudioPng, captureStudioExportFiles, captureStudioExportDataUrls } from "./export.js";
-export { placeStudioQr } from "./qr.js";
+export { placeStudioQr, createStudioQrPlacement } from "./qr.js";
 export { editComboDesigns } from "./combo.js";
 export { createStudioHistory } from "./history.js";
 export {

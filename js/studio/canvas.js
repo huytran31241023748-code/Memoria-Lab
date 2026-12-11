@@ -85,6 +85,7 @@ async function mountStudioCanvasInternal({
   product,
   config,
   request,
+  allowFreeImageTransform = false,
   onChange = () => {},
   onSelectionChange = () => {},
   onImageLoadError = () => {},
@@ -120,7 +121,7 @@ async function mountStudioCanvasInternal({
       const selected = transformer.nodes()[0];
       if (selected?.getAttr("studioType") === "image") {
         const slot = selected.getParent();
-        if (newBox.width < slot.width() || newBox.height < slot.height()) return oldBox;
+        if (!allowFreeImageTransform && (newBox.width < slot.width() || newBox.height < slot.height())) return oldBox;
       }
       return newBox;
     },
@@ -132,11 +133,13 @@ async function mountStudioCanvasInternal({
     enabledAnchors: ["top-left", "top-right", "bottom-left", "bottom-right"],
   });
   transformerLayer.add(transformer);
+  if (allowFreeImageTransform) transformer.hide();
   let currentConfig = structuredClone(config);
   let selectedId = null;
   let frameStyle = parseBackground(currentConfig.background).frameStyle;
   let destroyed = false;
   const localImageSources = new Map();
+  let fixedLayoutBackgroundImage = null;
 
   function updateSlotBoundsForFrame(style) {
     for (const [slot, bounds] of baseSlotBounds) {
@@ -174,9 +177,14 @@ async function mountStudioCanvasInternal({
       return;
     }
     selectedId = node.id();
-    transformer.nodes([node]);
-    transformer.rotateEnabled(node.getAttr("studioType") !== "image");
-    transformer.show();
+    if (allowFreeImageTransform && node.getAttr("studioType") === "image") {
+      transformer.nodes([]);
+      transformer.hide();
+    } else {
+      transformer.nodes([node]);
+      transformer.rotateEnabled(node.getAttr("studioType") !== "image");
+      transformer.show();
+    }
     onSelectionChange(selectedId);
     transformerLayer.batchDraw();
     contentLayer.batchDraw();
@@ -208,11 +216,13 @@ async function mountStudioCanvasInternal({
     layer.add(node);
   }
 
-  function createSlotGroup(source) {
+  function createSlotGroup(source, transform = null) {
     const bounds = initialSlotBounds.get(source.slot_index);
     if (!bounds) throw new Error(`Thiếu khung cắt cho ô ảnh ${source.slot_index}.`);
     const id = `image-slot-group-${source.slot_index}`;
     const existing = contentLayer.findOne(`#${id}`);
+    const slotRotation = allowFreeImageTransform && product.width === 1748 && product.height === 2480
+      ? Number(transform?.rotation || 0) : 0;
     if (existing) {
       existing.destroyChildren();
       existing.setAttrs({
@@ -226,7 +236,7 @@ async function mountStudioCanvasInternal({
       existing.setAttr("studioType", "image-slot");
       existing.setAttr("slotIndex", source.slot_index);
       existing.draggable(false);
-      existing.rotation(0);
+      existing.rotation(slotRotation);
       return existing;
     }
     const geometry = scaledRect(bounds.x, bounds.y, bounds.width, bounds.height);
@@ -246,6 +256,7 @@ async function mountStudioCanvasInternal({
       slotIndex: source.slot_index,
       draggable: false,
       listening: true,
+      rotation: slotRotation,
     });
     contentLayer.add(group);
     return group;
@@ -266,7 +277,8 @@ async function mountStudioCanvasInternal({
   }
 
   function addImagePlaceholder(source) {
-    const slotGroup = createSlotGroup(source);
+    const transform = currentConfig.image_transforms.find((item) => item.slot_index === source.slot_index);
+    const slotGroup = createSlotGroup(source, transform);
     addSlotBacking(slotGroup, source.slot_index);
     slotGroup.add(new K.Text({
       x: 0,
@@ -324,21 +336,20 @@ async function mountStudioCanvasInternal({
 
   function addImageNode(source, transform, image) {
     const bounds = initialSlotBounds.get(source.slot_index);
-    const slotGroup = createSlotGroup(source);
+    const slotGroup = createSlotGroup(source, transform);
     addSlotBacking(slotGroup, source.slot_index);
     const isInitialCover = transform.crop.width <= 1;
-    const minScale = Math.max(
-      slotGroup.width() / (transform.width * displayScale),
-      slotGroup.height() / (transform.height * displayScale),
-      1,
-    );
     const cover = isInitialCover
       ? getCoverGeometry(image, slotGroup.width(), slotGroup.height())
       : {
-        width: transform.width * displayScale * minScale,
-        height: transform.height * displayScale * minScale,
+        width: transform.width * displayScale,
+        height: transform.height * displayScale,
         crop: transform.crop,
       };
+    const coverScale = Math.max(
+      slotGroup.width() / cover.width,
+      slotGroup.height() / cover.height,
+    );
     const imageWidth = cover.width / displayScale;
     const imageHeight = cover.height / displayScale;
     const minX = bounds.x + bounds.width - imageWidth;
@@ -368,33 +379,50 @@ async function mountStudioCanvasInternal({
       ...nodeGeometry,
       image,
       crop: cover.crop,
-      rotation: transform.rotation || 0,
+      rotation: allowFreeImageTransform && product.width === 1748 && product.height === 2480 ? 0 : (transform.rotation || 0),
       id: `image-slot-${source.slot_index}`,
       stroke: frame,
       strokeWidth: 1,
       filters: getImageFilter(source.filter, K),
       dragBoundFunc(position) {
-        const parentPosition = slotGroup.absolutePosition();
         const imageWidth = node.width() * node.scaleX();
         const imageHeight = node.height() * node.scaleY();
-        return clampCoverPosition(position, parentPosition, slotGroup.width(), slotGroup.height(), imageWidth, imageHeight);
+        const parentPosition = slotGroup.absolutePosition();
+        if (!slotGroup.rotation()) return clampCoverPosition(position, parentPosition, slotGroup.width(), slotGroup.height(), imageWidth, imageHeight);
+        const parentTransform = slotGroup.getAbsoluteTransform().copy();
+        const localPosition = parentTransform.invert().point(position);
+        const localClamped = clampCoverPosition(
+          localPosition,
+          { x: 0, y: 0 },
+          slotGroup.width(),
+          slotGroup.height(),
+          imageWidth,
+          imageHeight,
+        );
+        return parentTransform.point(localClamped);
       },
     });
     if (source.filter === "Ấm") node.brightness(0.12);
     if (source.filter !== "Gốc") node.cache({ pixelRatio: filterCachePixelRatio() });
     node.setAttr("studioType", "image");
     node.setAttr("slotIndex", source.slot_index);
+    node.setAttr("coverScale", coverScale);
+    node.setAttr("baseWidth", node.width());
+    node.setAttr("baseHeight", node.height());
     const clampAfterScale = (imageNode) => {
-      const minScale = Math.max(
+      const minScale = allowFreeImageTransform ? imageNode.getAttr("coverScale") : Math.max(
         slotGroup.width() / imageNode.width(),
         slotGroup.height() / imageNode.height(),
       );
-      const scale = Math.max(minScale, imageNode.scaleX(), imageNode.scaleY());
+      const scale = allowFreeImageTransform
+        ? Math.min(4, Math.max(minScale, imageNode.scaleX(), imageNode.scaleY()))
+        : Math.max(minScale, imageNode.scaleX(), imageNode.scaleY());
       imageNode.scale({ x: scale, y: scale });
       const clamped = imageNode.dragBoundFunc()(imageNode.absolutePosition());
+      const localClamped = slotGroup.getAbsoluteTransform().copy().invert().point(clamped);
       imageNode.position({
-        x: clamped.x - slotGroup.absolutePosition().x,
-        y: clamped.y - slotGroup.absolutePosition().y,
+        x: localClamped.x,
+        y: localClamped.y,
       });
       if (imageNode.filters().length > 0) {
         imageNode.clearCache();
@@ -403,6 +431,7 @@ async function mountStudioCanvasInternal({
       updateAfterTransform(imageNode);
     };
     registerEditable(node, { layer: slotGroup, onTransformEnd: clampAfterScale });
+    node.setAttr("clampAfterScale", clampAfterScale);
     return true;
   }
 
@@ -462,36 +491,90 @@ async function mountStudioCanvasInternal({
   function drawFrameDecorations() {
     frameLayer.destroyChildren();
     if (product.fixedLayout) {
-      const scrapbook = product.name.includes("Scrapbook");
-      if (!scrapbook) {
+      const drawWoodFrame = ({ x = 0, y = 0, frameWidth = width, frameHeight = height }) => {
         const wood = ["#b97845", "#d29a61", "#9b5d37", "#e2b57c"];
-        frameLayer.add(new K.Rect({ x: 0, y: 0, width: stage.width(), height: stage.height(), fill: wood[1], listening: false }));
-        frameLayer.add(new K.Rect({ x: 12 * displayScale, y: 12 * displayScale, width: stage.width() - 24 * displayScale, height: stage.height() - 24 * displayScale, fill: "#f7f3ef", stroke: wood[0], strokeWidth: 8 * displayScale, listening: false }));
+        const outer = scaledRect(x, y, frameWidth, frameHeight);
+        frameLayer.add(new K.Rect({ ...outer, fill: wood[1], listening: false }));
+        frameLayer.add(new K.Rect({
+          x: (x + 12) * displayScale,
+          y: (y + 12) * displayScale,
+          width: (frameWidth - 24) * displayScale,
+          height: (frameHeight - 24) * displayScale,
+          fill: "#f7f3ef",
+          stroke: wood[0],
+          strokeWidth: 8 * displayScale,
+          listening: false,
+        }));
         for (let index = 0; index < 7; index += 1) {
-          const y = (28 + index * 18) * displayScale;
-          frameLayer.add(new K.Line({ points: [18 * displayScale, y, stage.width() - 18 * displayScale, y + (index % 2 ? 2 : -2) * displayScale], stroke: wood[index % wood.length], opacity: .35, strokeWidth: Math.max(1, displayScale), listening: false }));
+          const lineY = (y + 28 + index * 18) * displayScale;
+          frameLayer.add(new K.Line({
+            points: [(x + 18) * displayScale, lineY, (x + frameWidth - 18) * displayScale, lineY + (index % 2 ? 2 : -2) * displayScale],
+            stroke: wood[index % wood.length],
+            opacity: .35,
+            strokeWidth: Math.max(1, displayScale),
+            listening: false,
+          }));
         }
-        frameLayer.add(new K.Rect({ x: 27 * displayScale, y: 27 * displayScale, width: stage.width() - 54 * displayScale, height: stage.height() - 54 * displayScale, stroke: "#8f5735", strokeWidth: 2 * displayScale, listening: false }));
+        frameLayer.add(new K.Rect({
+          x: (x + 27) * displayScale,
+          y: (y + 27) * displayScale,
+          width: (frameWidth - 54) * displayScale,
+          height: (frameHeight - 54) * displayScale,
+          stroke: "#8f5735",
+          strokeWidth: 2 * displayScale,
+          listening: false,
+        }));
+      };
+      const scrapbook = product.layout === "fixed" && product.width === 1748 && product.height === 2480;
+      if (product.layout === "qr-strip") {
+        frameLayer.add(new K.Rect({ x: 0, y: 0, width: stage.width(), height: stage.height(), fill: "#f7f3ef", listening: false }));
+        frameLayer.add(new K.Rect({ x: 18 * displayScale, y: 18 * displayScale, width: stage.width() - 36 * displayScale, height: stage.height() - 36 * displayScale, stroke: "#d29a61", strokeWidth: 8 * displayScale, listening: false }));
+      } else if (product.layout === "combo") {
+        frameLayer.add(new K.Rect({ x: 0, y: 0, width: stage.width(), height: stage.height(), fill: "#fbf8f3", listening: false }));
+        frameLayer.add(new K.Rect({ x: 18 * displayScale, y: 18 * displayScale, width: 555 * displayScale, height: stage.height() - 36 * displayScale, fill: "#f7eee8", stroke: "#d8c1be", strokeWidth: 5 * displayScale, listening: false }));
+        drawWoodFrame({ x: 675, frameWidth: 1159, frameHeight: height });
+      } else if (!scrapbook) {
+        drawWoodFrame({});
       } else {
-        frameLayer.add(new K.Rect({ x: 0, y: 0, width: stage.width(), height: stage.height(), fill: "#f4eadb", listening: false }));
-        for (let index = 0; index < 18; index += 1) {
-          const x = (index * 137 % product.width) * displayScale;
-          const y = (index * 211 % product.height) * displayScale;
-          frameLayer.add(new K.Circle({ x, y, radius: Math.max(1, 2 * displayScale), fill: index % 2 ? "#ead5c4" : "#fff7e9", opacity: .45, listening: false }));
+        if (fixedLayoutBackgroundImage) {
+          frameLayer.add(new K.Image({
+            x: 0,
+            y: 0,
+            width: stage.width(),
+            height: stage.height(),
+            image: fixedLayoutBackgroundImage,
+            listening: false,
+          }));
         }
-        const flower = (x, y, scale, color) => {
-          for (let index = 0; index < 5; index += 1) {
-            const angle = (Math.PI * 2 * index) / 5;
-            frameLayer.add(new K.Circle({ x: (x + Math.cos(angle) * 18 * scale) * displayScale, y: (y + Math.sin(angle) * 18 * scale) * displayScale, radius: 13 * scale * displayScale, fill: color, opacity: .82, listening: false }));
-          }
-          frameLayer.add(new K.Circle({ x: x * displayScale, y: y * displayScale, radius: 8 * scale * displayScale, fill: "#e8b86f", listening: false }));
-        };
-        flower(1450, 230, 1.5, "#e7a4b4");
-        flower(130, 1130, .65, "#f0dfbd");
-        flower(310, 2150, 1.05, "#e7a4b4");
-        frameLayer.add(new K.Rect({ x: 1210 * displayScale, y: 2150 * displayScale, width: 380 * displayScale, height: 150 * displayScale, stroke: "#9b765b", strokeWidth: 2 * displayScale, cornerRadius: 10 * displayScale, listening: false }));
-        frameLayer.add(new K.Text({ x: 1240 * displayScale, y: 2200 * displayScale, width: 320 * displayScale, text: "memories", align: "center", fontFamily: "Playfair Display, Georgia", fontSize: 38 * displayScale, fill: "#8d6a56", listening: false }));
-        flower(1550, 2155, .28, "#e7a4b4");
+      }
+      if (product.layout === "qr-strip" || product.layout === "combo") {
+        for (const bounds of initialSlotBounds.values()) {
+          const rect = scaledRect(bounds.x, bounds.y, bounds.width, bounds.height);
+          frameLayer.add(new K.Rect({ ...rect, stroke: "#d8c1be", strokeWidth: 8 * displayScale, cornerRadius: 4 * displayScale, listening: false }));
+        }
+      }
+      if (product.layout === "qr-strip" && currentConfig.qr_zone?.enabled) {
+        const zone = currentConfig.qr_zone;
+        const rect = scaledRect(zone.x, zone.y, zone.width, zone.height);
+        frameLayer.add(new K.Rect({
+          ...rect,
+          fill: "#fff",
+          stroke: "#8C4A60",
+          strokeWidth: Math.max(1, 2 * displayScale),
+          dash: [5 * displayScale, 4 * displayScale],
+          cornerRadius: 4 * displayScale,
+          listening: false,
+        }));
+        frameLayer.add(new K.Text({
+          ...rect,
+          text: "Vị trí mã QR\n(cấp sau khi đặt hàng)",
+          align: "center",
+          verticalAlign: "middle",
+          fontFamily: "Poppins, Arial",
+          fontSize: Math.max(8, 11 * displayScale),
+          fill: "#8C4A60",
+          listening: false,
+        }));
       }
       frameLayer.batchDraw();
       return;
@@ -810,7 +893,7 @@ async function mountStudioCanvasInternal({
         dash: [5 * displayScale, 5 * displayScale],
       }));
     }
-    if (currentConfig.qr_zone?.enabled) {
+    if (currentConfig.qr_zone?.enabled && !product.fixedLayout) {
       const zone = currentConfig.qr_zone;
       const rect = scaledRect(zone.x, zone.y, zone.width, zone.height);
       guideLayer.add(new K.Rect({
@@ -823,7 +906,7 @@ async function mountStudioCanvasInternal({
       }));
       guideLayer.add(new K.Text({
         ...rect,
-        text: "VÙNG QR\nCỐ ĐỊNH",
+        text: "Vị trí mã QR\n(cấp sau khi đặt hàng)",
         align: "center",
         verticalAlign: "middle",
         fontFamily: "Poppins, Arial",
@@ -851,7 +934,9 @@ async function mountStudioCanvasInternal({
       width: (node.width() * node.scaleX()) / displayScale,
       height: (node.height() * node.scaleY()) / displayScale,
       crop: { x: crop.x, y: crop.y, width: crop.width, height: crop.height },
-      rotation: node.rotation(),
+      rotation: allowFreeImageTransform && product.width === 1748 && product.height === 2480
+        ? slotGroup.rotation() + node.rotation()
+        : node.rotation(),
       z_index: previous.z_index,
     };
   }
@@ -1172,6 +1257,23 @@ async function mountStudioCanvasInternal({
     return localImageSources.get(slotIndex) || null;
   }
 
+  function getSelectedImageScale() {
+    const node = selectedId ? contentLayer.findOne(`#${selectedId}`) : null;
+    return node?.getAttr("studioType") === "image" ? node.scaleX() : null;
+  }
+
+  function setSelectedImageScale(value) {
+    const node = selectedId ? contentLayer.findOne(`#${selectedId}`) : null;
+    if (!node || node.getAttr("studioType") !== "image") return null;
+    const minScale = Number(node.getAttr("coverScale")) || 1;
+    const scale = Math.min(4, Math.max(minScale, Number(value) || minScale));
+    node.scale({ x: scale, y: scale });
+    node.getAttr("clampAfterScale")?.(node);
+    contentLayer.batchDraw();
+    transformerLayer.batchDraw();
+    return scale;
+  }
+
   function getUnavailableSourceSlots() {
     return currentConfig.source_images
       .filter((source) => {
@@ -1204,6 +1306,10 @@ async function mountStudioCanvasInternal({
     }
   }
 
+  if (product.layout === "fixed" && product.width === 1748 && product.height === 2480) {
+    try { fixedLayoutBackgroundImage = await loadImage("images/sp6-scrapbook-bg.png"); }
+    catch (error) { onImageLoadError(error); }
+  }
   await render(config);
   return {
     getConfig,
@@ -1220,6 +1326,8 @@ async function mountStudioCanvasInternal({
     setLocalImage,
     clearLocalImages,
     getLocalImage,
+    getSelectedImageScale,
+    setSelectedImageScale,
     getUnavailableSourceSlots,
     addSticker,
     getSelectedText,

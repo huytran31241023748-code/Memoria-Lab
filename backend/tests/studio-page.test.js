@@ -33,7 +33,7 @@ test("canvas config supports only the agreed products and uses each catalog size
     3: { name: "Postcard 2×2 – Y2K", size: "10x15", pixels: [1772, 1181], slots: 4, template: "TPL-PC-01" },
     5: { name: "Thiệp kỷ niệm cá nhân hóa", size: "A5", pixels: [1748, 2480], slots: 1, template: "TPL-CD-01" },
   };
-  assert.deepEqual(Object.keys(STUDIO_PRODUCTS).map(Number), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(Object.keys(STUDIO_PRODUCTS).map(Number), [1, 2, 3, 4, 5, 6, 7, 8]);
   for (const [productIdText, item] of Object.entries(expected)) {
     const productId = Number(productIdText);
     const config = createCanvasConfig(productId);
@@ -60,10 +60,10 @@ test("canvas config supports only the agreed products and uses each catalog size
   assert.equal(standard.background.value, "#F7EEE8");
   assert.ok(standard.locked_zones.every((zone) => zone.x === 36 && zone.y === 36));
   assert.equal(createStudioState({ productId: 1 }).config.background.value, "#F7EEE8");
-  for (const productId of [7, 8, 99]) {
-    assert.equal(isSupportedStudioProduct(productId), false);
-    assert.throws(() => createCanvasConfig(productId), /SP1, SP2, SP3, SP4, SP5, SP6/);
-  }
+  assert.equal(isSupportedStudioProduct(7), true);
+  assert.equal(isSupportedStudioProduct(8), true);
+  assert.equal(isSupportedStudioProduct(99), false);
+  assert.throws(() => createCanvasConfig(99), /SP1, SP2, SP3, SP4, SP5, SP6, SP7, SP8/);
 });
 
 test("20-entry history drops the oldest state and discards a redo branch", async () => {
@@ -175,7 +175,7 @@ test("design API uses the selected product and rejects products outside Studio s
   let called = false;
   await assert.rejects(
     saveStudioDesign(
-      { productId: 7 },
+      { productId: 99 },
       {},
       async () => { called = true; },
     ),
@@ -414,9 +414,62 @@ test("fixed layouts expose SP4 and SP6 without adding them to the creative menu"
   );
   assert.equal(createCanvasConfig(4, { slotCount: 1 }).source_images.length, 1);
   assert.equal(createCanvasConfig(6, { slotCount: 3 }).source_images.length, 3);
-  assert.deepEqual(createCanvasConfig(6).image_transforms.map((item) => item.rotation), [-4, 4, -3]);
+  const scrapbook = createCanvasConfig(6);
+  assert.deepEqual(scrapbook.image_transforms.map((item) => item.rotation), [-3.7, 3, -1.7]);
+  assert.deepEqual(scrapbook.image_transforms[0], {
+    slot_index: 1, x: 110, y: 245, width: 960, height: 577,
+    crop: { x: 0, y: 0, width: 1, height: 1 }, rotation: -3.7, z_index: 1,
+  });
   assert.throws(() => createCanvasConfig(4, { slotCount: 2 }), /1.*1/);
   assert.throws(() => createCanvasConfig(6, { slotCount: 4 }), /3.*3/);
+});
+
+test("SP7 upload layout locks the QR zone and SP8 keeps both combo components in one canvas", async () => {
+  const { STUDIO_PRODUCTS, createCanvasConfig } = await import("../../js/studio/state.js");
+  const { createStudioQrPlacement } = await import("../../js/studio/qr.js");
+  const keepsake = createCanvasConfig(7);
+  assert.equal(STUDIO_PRODUCTS[7].fixedLayout, true);
+  assert.equal(keepsake.source_images.length, 3);
+  assert.deepEqual(keepsake.qr_zone, {
+    enabled: true, locked: true, x: 72, y: 1480, width: 447, height: 220,
+  });
+  assert.equal(createStudioQrPlacement({ productId: 7, config: keepsake }, "https://example.test/qr").qrUrl, "https://example.test/qr");
+  assert.ok(keepsake.image_transforms.every((slot) => slot.y + slot.height <= keepsake.qr_zone.y));
+
+  const combo = createCanvasConfig(8);
+  assert.equal(STUDIO_PRODUCTS[8].fixedLayout, true);
+  assert.equal(combo.source_images.length, 4);
+  assert.deepEqual(STUDIO_PRODUCTS[8].componentSlots, [
+    { label: "Dải ảnh", start: 1, count: 3 },
+    { label: "Ảnh trong khung", start: 4, count: 1 },
+  ]);
+  assert.ok(combo.image_transforms[0].x < combo.image_transforms[3].x);
+  assert.ok(combo.image_transforms[3].width > combo.image_transforms[0].width);
+});
+
+test("SP7/SP8 upload UI keeps the fixed layout controls and combo preview contract", () => {
+  const page = fs.readFileSync(path.join(root, "studio.html"), "utf8");
+  const preview = fs.readFileSync(path.join(root, "studio-preview.html"), "utf8");
+  const state = fs.readFileSync(path.join(root, "js/studio/state.js"), "utf8");
+  const canvas = fs.readFileSync(path.join(root, "js/studio/canvas.js"), "utf8");
+  const previewScript = fs.readFileSync(path.join(root, "js/pages/studio-preview.js"), "utf8");
+  assert.match(page, /id="fixed-layout-status"/);
+  assert.match(state, /enabled: true, locked: true, x: 72/);
+  assert.match(canvas, /Vị trí mã QR\\n\(cấp sau khi đặt hàng\)/);
+  assert.match(preview, /id="summary-options"/);
+  assert.match(previewScript, /\[4, 6, 7, 8\]/);
+  assert.match(previewScript, /componentSlots/);
+});
+
+test("upload Studio provides per-slot deletion and uses the fixed SP6 background asset", () => {
+  const page = fs.readFileSync(path.join(root, "studio.html"), "utf8");
+  const canvas = fs.readFileSync(path.join(root, "js/studio/canvas.js"), "utf8");
+  const state = fs.readFileSync(path.join(root, "js/studio/state.js"), "utf8");
+  assert.match(page, /id="delete-photo-button"[^>]*>Xóa ảnh/);
+  assert.match(canvas, /function deleteSelected\(\)/);
+  assert.match(canvas, /images\/sp6-scrapbook-bg\.png/);
+  assert.match(state, /x: 110, y: 245, width: 960, height: 577/);
+  assert.match(canvas, /allowFreeImageTransform/);
 });
 
 test("24 multicolor SVG stickers persist with schema-compatible markers and remain selectable", async () => {
