@@ -15,7 +15,7 @@ async function findReviews({ productId, offset, limit }, transaction) {
     FROM dbo.reviews
     WHERE product_id = @productId AND status = 'visible';
 
-    SELECT r.review_id, r.product_id, r.order_item_id, r.rating, r.comment,
+    SELECT r.review_id, r.product_id, r.rating, r.comment,
       r.created_at, u.display_name
     FROM dbo.reviews r
     INNER JOIN dbo.users u ON u.user_id = r.user_id
@@ -25,6 +25,36 @@ async function findReviews({ productId, offset, limit }, transaction) {
   `);
   return {
     summary: result.recordsets?.[0]?.[0] || { review_count: 0, average_rating: 0 },
+    reviews: result.recordsets?.[1] || [],
+  };
+}
+
+
+async function findAdminReviews({ productId, status, offset, limit }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("productId", sql.Int, productId);
+  request.input("status", sql.VarChar(20), status);
+  request.input("offset", sql.Int, offset);
+  request.input("limit", sql.Int, limit);
+  const result = await request.query(`
+    SELECT COUNT(*) AS total
+    FROM dbo.reviews r
+    WHERE (@productId IS NULL OR r.product_id = @productId)
+      AND (@status IS NULL OR r.status = @status);
+
+    SELECT r.review_id, r.product_id, p.name AS product_name,
+      r.order_item_id, r.user_id, u.display_name, u.email,
+      r.rating, r.comment, r.status, r.created_at, r.updated_at
+    FROM dbo.reviews r
+    INNER JOIN dbo.users u ON u.user_id = r.user_id
+    INNER JOIN dbo.products p ON p.product_id = r.product_id
+    WHERE (@productId IS NULL OR r.product_id = @productId)
+      AND (@status IS NULL OR r.status = @status)
+    ORDER BY r.created_at DESC, r.review_id DESC
+    OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY;
+  `);
+  return {
+    total: Number(result.recordsets?.[0]?.[0]?.total || 0),
     reviews: result.recordsets?.[1] || [],
   };
 }
@@ -85,4 +115,4 @@ async function updateReviewStatus({ reviewId, status }, transaction) {
   return result.recordset?.[0] || null;
 }
 
-module.exports = { findReviews, saveReview, updateReviewStatus };
+module.exports = { findReviews, findAdminReviews, saveReview, updateReviewStatus };
