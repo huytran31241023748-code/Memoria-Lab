@@ -720,7 +720,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(190px, 1fr));
   gap: 14px;
-  width: min( min(560px, calc(100vw - 40px)), 560px);
+  width: min(560px, calc(100vw - 40px));
   margin: 0;
   padding: 20px;
   border: 1px solid var(--border);
