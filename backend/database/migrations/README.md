@@ -3,6 +3,13 @@ Từ điều chỉnh 07/12, Huy quản lý cấu trúc CSDL, quan hệ và thứ
 Ghi điều kiện chạy, thay đổi bảng/cột, ảnh hưởng dữ liệu/API, cách xác minh và hướng khôi phục.
 Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không có migration nghiệp vụ trong PR dựng khung.
 
+## 013 · Hộp thư Liên hệ
+
+- Chạy [013-contact-messages.sql](013-contact-messages.sql) trên database của ứng dụng trước khi triển khai API Liên hệ. Migration độc lập với seed và các bảng đơn hàng. Script tạo `dbo.contact_messages` cùng các ràng buộc và chỉ mục, không seed nội dung, chạy lại được và rollback nếu lỗi.
+- API dùng cấu hình SQL Server và `APP_BASE_URL` hiện có. Tài khoản ứng dụng cần quyền đọc, thêm và cập nhật bảng này để nhận form và xử lý yêu cầu trong Admin. Migration không tạo tài khoản hay cấp quyền.
+- Sau khi chạy, gửi một yêu cầu thử từ `contact.html`, đối chiếu mã trả về với `contact_id` trong `dbo.contact_messages`, rồi thử chuyển trạng thái trong **Admin → Liên hệ**. Khi cần lùi phiên bản ứng dụng, giữ bảng để bảo toàn các yêu cầu đã gửi.
+- Đã chạy trên SQL Server local riêng, gồm gửi form và đọc lại dữ liệu. Chưa áp dụng trên Azure SQL.
+
 ## 011 · Chỉ mục màn Admin Thanh toán/Vận chuyển — Vũ Huy
 
 Ba tệp, chạy theo thứ tự sau baseline `create-tables.sql` → `verify-schema.sql` → `seed.sql` (baseline đã gồm 001–004; không chạy 005 COD):

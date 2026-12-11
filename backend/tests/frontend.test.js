@@ -10,6 +10,61 @@ const { createHash } = require("node:crypto");
 const staticBaseline = require("./fixtures/static-dom-baseline.json");
 const { pathToFileURL } = require("node:url");
 
+test("Liên hệ chỉ hiện phong thư khi API xác nhận đã lưu và trả mã hợp lệ", async (t) => {
+  const dom = new JSDOM(fs.readFileSync(path.join(root, "contact.html"), "utf8"));
+  t.after(() => dom.window.close());
+  const { mountContactForm } = await import(pathToFileURL(path.join(root, "js/pages/contact.js")).href);
+  const form = dom.window.document.querySelector("#contact-form");
+  const receipt = form.querySelector(".contact-receipt");
+  const result = form.querySelector(".contact-form__result");
+  const hint = form.querySelector(".contact-order-field__hint");
+  t.mock.method(globalThis, "FormData", function BrowserFormData(formElement) {
+    return new dom.window.FormData(formElement);
+  });
+  let respond;
+  t.mock.method(globalThis, "fetch", () => new Promise((resolve) => { respond = resolve; }));
+
+  function submit() {
+    form.dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+    assert.equal(result.dataset.state, "pending");
+    assert.equal(receipt.hidden, true);
+  }
+
+  async function finish(response) {
+    respond(response);
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+
+  mountContactForm(form);
+  assert.equal(receipt.hidden, true);
+  assert.equal(hint.hidden, true);
+  form.elements.topic.value = "order";
+  form.elements.topic.dispatchEvent(new dom.window.Event("change"));
+  assert.equal(form.dataset.topic, "order");
+  assert.equal(hint.hidden, false);
+  form.elements.full_name.value = "Khách thử";
+  form.elements.email.value = "contact@example.test";
+  form.elements.message.value = "Cho mình hỏi về đơn hàng.";
+
+  submit();
+  await finish(Response.json({ success: false }, { status: 503 }));
+  assert.equal(result.dataset.state, "error");
+  assert.equal(receipt.hidden, true);
+  assert.equal(form.elements.message.value, "Cho mình hỏi về đơn hàng.");
+
+  submit();
+  await finish(Response.json({ success: true, data: {} }, { status: 201 }));
+  assert.equal(result.dataset.state, "error");
+  assert.equal(receipt.hidden, true);
+
+  submit();
+  await finish(Response.json({ success: true, data: { contact_id: 42 } }, { status: 201 }));
+  assert.equal(result.dataset.state, "success");
+  assert.equal(receipt.hidden, false);
+  assert.match(result.querySelector('[role="status"]').textContent, /#42/);
+  assert.equal(hint.hidden, true);
+});
+
 test("các điểm vào mới import được toàn bộ file con theo chức năng", async () => {
   for (const page of [
     "auth",
