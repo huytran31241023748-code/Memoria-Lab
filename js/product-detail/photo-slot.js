@@ -87,6 +87,9 @@
       stateLabel.dataset.state = isError ? "error" : state;
       retryButton.hidden = !["failed", "needs-login"].includes(state);
       loginLink.hidden = state !== "needs-login";
+      const busy = ["checking", "uploading"].includes(state);
+      input.disabled = busy;
+      removeButton.disabled = busy;
       publish();
     }
     function clearSlot() {
