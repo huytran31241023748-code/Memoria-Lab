@@ -136,6 +136,7 @@ export async function beginProductStudioHandoff({
     if (!Number.isSafeInteger(cartItemId) || cartItemId < 1) {
       throw new Error("Giỏ hàng không trả về mã dòng hợp lệ; ảnh chưa được chuyển sang Studio.");
     }
+  }
 
   const handoff = {
     product_id: productId,
