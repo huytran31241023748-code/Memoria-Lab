@@ -62,7 +62,6 @@
           console.error("Memoria product cart context:", cartError);
         }
       }
-      detail.buildPhotoUploader(context);
       detail.renderGallery(context);
       detail.renderRelated(context);
       detail.initPurchaseControls(context);
