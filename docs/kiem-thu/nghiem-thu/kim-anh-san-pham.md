@@ -17,7 +17,7 @@ PR #45 được điều chỉnh theo phân công mới: Kim Anh phụ trách dan
 
 ### Kiểm tra tự động
 
-GitHub Actions: https://github.com/huytran31241023748-code/Memoria-Lab/actions/runs/48782241484
+GitHub Actions: https://github.com/huytran31241023748-code/Memoria-Lab/actions/runs/48782751677
 
 - `npm ci`: thành công.
 - `npm run check`: thành công.
