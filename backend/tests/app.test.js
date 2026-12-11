@@ -24,10 +24,10 @@ test('readiness 503 khi SQL hỏng, không lộ lỗi/secret', async () => {
   const text = await res.text();
   assert.doesNotMatch(text, /password|private|SELECT secret/);
 });
-test('module công khai chưa làm trả 501, không trả dữ liệu giả', async () => {
+test('API sản phẩm đã có xử lý nhưng báo 503 khi SQL chưa cấu hình', async () => {
   const res = await fetch(base + '/api/products');
-  assert.equal(res.status, 501);
-  assert.equal((await res.json()).error.code, 'NOT_IMPLEMENTED');
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error.code, 'DB_NOT_CONFIGURED');
 });
 test('giỏ và Admin không nhận danh tính tự khai từ trình duyệt', async () => {
   for (const url of ['/api/cart?userId=1','/api/admin/dashboard']) {
