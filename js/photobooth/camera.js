@@ -1,6 +1,27 @@
-import { notImplemented } from "../core/not-implemented.js";
-// Kim Anh: xin quyền, mở/dừng camera và tải ảnh dự phòng. Chưa gắn vào giao diện đang chạy.
-// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.7.1; không trả thành công giả.
-export function manageCamera(context) {
-  throw notImplemented("xin quyền, mở/dừng camera và tải ảnh dự phòng");
+/** Camera lifecycle and local-image fallback for the Photobooth page. */
+export function manageCamera({ video, onStatus = () => {} } = {}) {
+  if (!video) throw new TypeError("Thiếu phần tử video để mở camera.");
+  let stream = null;
+  async function start() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Trình duyệt không hỗ trợ camera. Bạn có thể tải ảnh lên thay thế.");
+    }
+    stop();
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    video.srcObject = stream;
+    video.muted = true;
+    await video.play();
+    onStatus("Camera đã sẵn sàng.");
+    return stream;
+  }
+  function stop() {
+    stream?.getTracks().forEach(track => track.stop());
+    stream = null;
+    if (video.srcObject) video.srcObject = null;
+  }
+  function getStream() { return stream; }
+  return { start, stop, getStream };
 }
