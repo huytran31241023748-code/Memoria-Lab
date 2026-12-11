@@ -90,63 +90,52 @@ export async function beginProductStudioHandoff({
     }
     cartItemId = Number(line.cart_item_id);
     existingDesignId = Number.isSafeInteger(line.design_id) ? line.design_id : null;
-  } else if (guestCartItemId) {
+  } else {
     const guestItems = typeof guestCartApi.getCart === "function" ? guestCartApi.getCart() : [];
-    const targetIndex = guestItems.findIndex(item => String(item.cartItemId) === guestCartItemId);
-    if (targetIndex < 0) throw new Error("Không tìm thấy dòng giỏ khách cần tiếp tục.");
-    const guestLine = guestItems[targetIndex];
-    if (String(guestLine.productId) !== String(productId)) {
-      throw new Error("Dòng giỏ khách không thuộc sản phẩm đang mở.");
+    let targetIndex = -1;
+    if (guestCartItemId) {
+      targetIndex = guestItems.findIndex(item => String(item.cartItemId) === guestCartItemId);
+      if (targetIndex < 0) throw new Error("Không tìm thấy dòng giỏ khách cần tiếp tục.");
+    } else {
+      targetIndex = guestItems.findIndex(item => {
+        if (String(item.productId) !== String(productId)
+          || String(item.personalNote || "").trim() !== personalNote) return false;
+        const guestOptionCodes = optionAdapter.optionCodes(product, item.options || {});
+        return JSON.stringify(Object.entries(guestOptionCodes).sort())
+          === JSON.stringify(Object.entries(options).sort());
+      });
     }
-    const guestOptionCodes = optionAdapter.optionCodes(product, guestLine.options || {});
-    if (JSON.stringify(Object.entries(guestOptionCodes).sort())
-      !== JSON.stringify(Object.entries(options).sort())) {
-      throw new Error("Lựa chọn hiện tại khác dòng giỏ khách. Vui lòng giữ nguyên lựa chọn để tiếp tục đúng dòng.");
-    }
-    if (Number(guestLine.quantity) !== quantity
-      && typeof guestCartApi.updateCartItemQuantity === "function") {
-      if (!guestCartApi.updateCartItemQuantity(guestLine.cartItemId, quantity)) {
-        throw new Error("Không cập nhật được số lượng của dòng giỏ khách.");
+    if (targetIndex >= 0) {
+      const guestLine = guestItems[targetIndex];
+      if (String(guestLine.productId) !== String(productId)
+        || String(guestLine.personalNote || "").trim() !== personalNote) {
+        throw new Error("Dòng giỏ khách không khớp sản phẩm hoặc ghi chú.");
+      }
+      const guestOptionCodes = optionAdapter.optionCodes(product, guestLine.options || {});
+      if (JSON.stringify(Object.entries(guestOptionCodes).sort())
+        !== JSON.stringify(Object.entries(options).sort())) {
+        throw new Error("Lựa chọn hiện tại khác dòng giỏ khách. Vui lòng giữ nguyên lựa chọn để tiếp tục đúng dòng.");
       }
     }
-    const currentGuestItems = guestCartApi.getCart();
-    const merged = await request("cart/merge", {
-      method: "POST",
-      body: JSON.stringify({
-        items: currentGuestItems.map(item => ({
-          product_id: Number(item.productId),
-          quantity: Number(item.quantity),
-          options: item.options || {},
-          personal_note: item.personalNote || "",
-        })),
-      }),
-    });
-    const transferred = new Map((merged?.data?.merged || []).map(item => [item.index, item]));
-    for (const [index, item] of (merged?.data?.merged || []).map(item => [item.index, item])) {
-      const local = currentGuestItems[index];
-      if (local && typeof guestCartApi.removeCartItem === "function") guestCartApi.removeCartItem(local.cartItemId);
+    if (guestItems.length) {
+      const merged = await mergeBrowserCart({ request, guestCartApi, targetIndex, quantity });
+      cartItemId = merged.cartItemId;
     }
-    const target = transferred.get(targetIndex);
-    if (!target?.cart_item_id) {
-      const skipped = (merged?.data?.skipped || []).find(item => item.index === targetIndex);
-      throw new Error(skipped?.message || "Không thể chuyển dòng giỏ khách vào tài khoản; dòng gốc vẫn được giữ.");
+    if (!cartItemId) {
+      const created = await request("cart/items", {
+        method: "POST",
+        body: JSON.stringify({
+          product_id: productId,
+          quantity,
+          options,
+          personal_note: personalNote,
+        }),
+      });
+      cartItemId = created?.data?.cart_item_id;
     }
-    cartItemId = Number(target.cart_item_id);
-  } else {
-    const created = await request("cart/items", {
-      method: "POST",
-      body: JSON.stringify({
-        product_id: productId,
-        quantity,
-        options,
-        personal_note: personalNote,
-      }),
-    });
-    cartItemId = created?.data?.cart_item_id;
     if (!Number.isSafeInteger(cartItemId) || cartItemId < 1) {
       throw new Error("Giỏ hàng không trả về mã dòng hợp lệ; ảnh chưa được chuyển sang Studio.");
     }
-  }
 
   const handoff = {
     product_id: productId,
