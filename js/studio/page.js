@@ -167,8 +167,13 @@ async function startStudio() {
   const requestedCartItemParam = params.get("cart_item_id");
   const requestedCartItemId = requestedCartItemParam && /^\\d+$/.test(requestedCartItemParam)
     ? Number(requestedCartItemParam) : null;
+  if (requestedCartItemParam !== null
+    && (!Number.isSafeInteger(requestedCartItemId) || requestedCartItemId < 1)) {
+    throw new Error("Mã dòng giỏ hàng trong đường dẫn không hợp lệ.");
+  }
   let productHandoff = null;
-  if (params.get("handoff") === "product") {
+  const handoffRequested = params.get("handoff") === "product";
+  if (handoffRequested) {
     try {
       const raw = sessionStorage.getItem("memoria:product-studio-handoff");
       const parsed = raw ? JSON.parse(raw) : null;
@@ -183,6 +188,9 @@ async function startStudio() {
       }
     } catch {
       productHandoff = null;
+    }
+    if (!productHandoff) {
+      throw new Error("Không tìm thấy dữ liệu bàn giao ảnh trong phiên hiện tại. Hãy quay lại trang sản phẩm và chuyển ảnh sang Studio lại.");
     }
   }
   const requestedProductId = requestedProductParam === null ? null : Number(requestedProductParam);
@@ -205,6 +213,7 @@ async function startStudio() {
   let isAuthenticated = false;
   const productSelect = $("#product-select");
 
+  if (Number.isSafeInteger(requestedCartItemId)) productSelect.disabled = true;
   productSelect.value = String(initialProductId);
   if (unsupportedProductId !== null) {
     productSelect.add(new Option(unsupportedProductMessage(unsupportedProductId), String(unsupportedProductId)));
