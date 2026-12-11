@@ -33,7 +33,7 @@ test("canvas config supports only the agreed products and uses each catalog size
     3: { name: "Postcard 2×2 – Y2K", size: "10x15", pixels: [1772, 1181], slots: 4, template: "TPL-PC-01" },
     5: { name: "Thiệp kỷ niệm cá nhân hóa", size: "A5", pixels: [1748, 2480], slots: 1, template: "TPL-CD-01" },
   };
-  assert.deepEqual(Object.keys(STUDIO_PRODUCTS).map(Number), [1, 2, 3, 5]);
+  assert.deepEqual(Object.keys(STUDIO_PRODUCTS).map(Number), [1, 2, 3, 4, 5, 6]);
   for (const [productIdText, item] of Object.entries(expected)) {
     const productId = Number(productIdText);
     const config = createCanvasConfig(productId);
@@ -60,9 +60,9 @@ test("canvas config supports only the agreed products and uses each catalog size
   assert.equal(standard.background.value, "#F7EEE8");
   assert.ok(standard.locked_zones.every((zone) => zone.x === 36 && zone.y === 36));
   assert.equal(createStudioState({ productId: 1 }).config.background.value, "#F7EEE8");
-  for (const productId of [4, 6, 7, 8, 99]) {
+  for (const productId of [7, 8, 99]) {
     assert.equal(isSupportedStudioProduct(productId), false);
-    assert.throws(() => createCanvasConfig(productId), /SP1, SP2, SP3, SP5/);
+    assert.throws(() => createCanvasConfig(productId), /SP1, SP2, SP3, SP4, SP5, SP6/);
   }
 });
 
@@ -398,6 +398,24 @@ test("Studio exposes the four supported products, frames and saved-design select
   } finally {
     dom.window.close();
   }
+});
+
+test("fixed layouts expose SP4 and SP6 without adding them to the creative menu", async () => {
+  const { STUDIO_PRODUCTS, createCanvasConfig, isSupportedStudioProduct } = await import("../../js/studio/state.js");
+  assert.equal(isSupportedStudioProduct(4), true);
+  assert.equal(isSupportedStudioProduct(6), true);
+  assert.deepEqual(
+    [STUDIO_PRODUCTS[4].width, STUDIO_PRODUCTS[4].height, STUDIO_PRODUCTS[4].minSlots, STUDIO_PRODUCTS[4].maxSlots],
+    [1181, 1772, 1, 4],
+  );
+  assert.deepEqual(
+    [STUDIO_PRODUCTS[6].width, STUDIO_PRODUCTS[6].height, STUDIO_PRODUCTS[6].minSlots, STUDIO_PRODUCTS[6].maxSlots],
+    [1748, 2480, 4, 8],
+  );
+  assert.equal(createCanvasConfig(4, { slotCount: 4 }).source_images.length, 4);
+  assert.equal(createCanvasConfig(6, { slotCount: 8 }).source_images.length, 8);
+  assert.throws(() => createCanvasConfig(4, { slotCount: 5 }), /1.*4/);
+  assert.throws(() => createCanvasConfig(6, { slotCount: 3 }), /4.*8/);
 });
 
 test("24 multicolor SVG stickers persist with schema-compatible markers and remain selectable", async () => {

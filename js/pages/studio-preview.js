@@ -33,11 +33,15 @@ function frameLabel(frameId, backgroundColor) {
   }[frameId] || "Mẫu khung tùy chỉnh");
 }
 
+function isFixedLayout(data) {
+  return Boolean(data?.fixedLayout) || [4, 6].includes(Number(data?.productId));
+}
+
 function productFromState(data) {
   const products = Array.isArray(window.products) ? window.products : [];
   return products.find((item) => Number(item.id) === Number(data?.productId)) || {
     id: Number(data?.productId), name: data?.product?.name || `Sản phẩm SP${data?.productId}`,
-    price: ({ 1: 89000, 2: 99000, 3: 129000, 5: 69000 })[Number(data?.productId)] || 0,
+    price: ({ 1: 89000, 2: 99000, 3: 129000, 4: 159000, 5: 69000, 6: 149000 })[Number(data?.productId)] || 0,
     filterAttributes: { sizes: ["—"] },
   };
 }
@@ -194,16 +198,18 @@ function init() {
   const slots = Array.isArray(data.config.source_images) ? data.config.source_images.length : Number(data.product?.slots || 0);
   const localSlots = new Set((data.localImageSlots || []).map((slot) => Number(slot)));
   const available = (data.config.source_images || []).filter((source) => Number.isSafeInteger(source.file_id) || localSlots.has(Number(source.slot_index))).length;
-  const hasAppearance = Boolean(data.frameId || data.backgroundColor);
+  const fixedLayout = isFixedLayout(data);
+  const hasAppearance = fixedLayout || Boolean(data.frameId || data.backgroundColor);
   const complete = slots > 0 && available >= slots && hasAppearance;
 
   $("#preview-product-name").textContent = productName;
   $("#summary-product").textContent = productName;
-  $("#summary-style").textContent = frameLabel(data.frameId, data.backgroundColor);
+  $("#summary-style").textContent = fixedLayout ? "Bố cục cố định" : frameLabel(data.frameId, data.backgroundColor);
   $("#summary-size").textContent = displaySize;
   $("#preview-price").textContent = money(product.price);
   const layout = product.photoUploadGroups?.[0]?.layout || product.layout || "single";
-  $("#preview-size-badge").textContent = `TỶ LỆ ${layout === "strip-4" ? "1:4" : layout === "strip-3" ? "1:3" : ["grid", "grid-2"].includes(layout) ? "2:2" : "A5"} · ${displaySize}`;
+  const layoutLabel = fixedLayout ? "Bố cục cố định" : layout === "strip-4" ? "1:4" : layout === "strip-3" ? "1:3" : ["grid", "grid-2"].includes(layout) ? "2:2" : "A5";
+  $("#preview-size-badge").textContent = `${layoutLabel} · ${displaySize}`;
   if (data.previewDataUrl || data.renderedImage) {
     $("#preview-rendered-image").src = data.previewDataUrl || data.renderedImage;
     $("#preview-rendered-image").hidden = false;
@@ -245,15 +251,19 @@ function init() {
   addButton.addEventListener("click", async () => {
     if (addButton.disabled) return;
     const customization = {
-      options: data.frameId
-        ? { "Mẫu khung": frameLabel(data.frameId, "") }
-        : data.backgroundColor
-          ? { "Màu nền": data.backgroundColor }
-          : {},
+      options: fixedLayout
+        ? { "Bố cục": "Bố cục cố định" }
+        : data.options && typeof data.options === "object"
+          ? Object.fromEntries(Object.entries(data.options).filter(([key, value]) => typeof key === "string" && typeof value === "string" && !/^data:image\//i.test(value) && !/data:image|preview|frameId|appearanceMode|backgroundColor/i.test(key)))
+          : data.frameId
+            ? { "Mẫu khung": frameLabel(data.frameId, "") }
+            : data.backgroundColor
+              ? { "Màu nền": data.backgroundColor }
+              : {},
       personalNote: "",
     };
     const thumbnailDataUrl = await createCartThumbnail(data.previewDataUrl || data.renderedImage || "");
-    const appearanceMode = data.backgroundColor ? "color" : "frame";
+    const appearanceMode = fixedLayout ? "fixed" : data.backgroundColor ? "color" : "frame";
     const templateCode = data.frameId ? `TPL-${String(data.frameId).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toUpperCase()}` : "TPL-BASIC";
     const payload = {
       customization,
@@ -266,6 +276,7 @@ function init() {
         frame_id: data.frameId || null,
         background_color: data.backgroundColor || null,
         preview_data_url: data.previewDataUrl || data.renderedImage || "",
+        image: thumbnailDataUrl,
       },
     };
     let success = false;
@@ -290,7 +301,7 @@ function init() {
     const previewImage = data.previewDataUrl || data.renderedImage || "";
     $("#cart-success-thumbnail").src = previewImage;
     $("#cart-success-product").textContent = product.name;
-    $("#cart-success-style").textContent = frameLabel(data.frameId, data.backgroundColor);
+    $("#cart-success-style").textContent = fixedLayout ? "Bố cục cố định" : frameLabel(data.frameId, data.backgroundColor);
     $("#cart-success-quantity").textContent = `Số lượng · ${quantity}`;
     if (successModal?.showModal) successModal.showModal();
     addButton.disabled = true;

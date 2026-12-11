@@ -10,7 +10,7 @@ export async function loadStudioDesign(designId, request = apiRequest) {
     || typeof design.canvas_config_json !== "string") {
     throw new Error("API không trả về phiên bản thiết kế hợp lệ.");
   }
-  if (!isSupportedStudioProduct(design.product_id)) {
+  if (!isSupportedStudioProduct(design.product_id) || STUDIO_PRODUCTS[design.product_id]?.fixedLayout) {
     throw new Error(`Sản phẩm SP${design.product_id} chưa nằm trong phạm vi Studio hiện tại (SP1, SP2, SP3, SP5).`);
   }
   const product = STUDIO_PRODUCTS[design.product_id];

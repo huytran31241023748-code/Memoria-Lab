@@ -54,9 +54,18 @@
       clean.personalNote,
     ]);
   }
+  const studioDisplayOptionLabels = new Set([
+    "M\u1eabu khung",
+    "M\u00e0u n\u1ec1n",
+    "B\u1ed1 c\u1ee5c",
+  ]);
+  function isStudioDisplayOption(label) {
+    return studioDisplayOptionLabels.has(String(label || "").trim());
+  }
   api.normalizeProductId = normalizeProductId;
   api.normalizeQuantity = normalizeQuantity;
   api.isSafeLineTotal = isSafeLineTotal;
   api.normalizeCustomization = normalizeCustomization;
   api.createCartItemId = createCartItemId;
+  api.isStudioDisplayOption = isStudioDisplayOption;
 })();

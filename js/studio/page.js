@@ -51,6 +51,15 @@ function readStudioPreviewState() {
   }
 }
 
+function readStudioUploadHandoff() {
+  try {
+    const value = JSON.parse(sessionStorage.getItem("memoria:product-studio-handoff") || "null");
+    return value && value.source === "upload" && Array.isArray(value.file_ids) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 async function createCleanPreviewDataUrl(canvas, product) {
   const sourceDataUrl = await canvas.exportDataUrl(1);
   const image = new Image();
@@ -170,7 +179,7 @@ function updateQuery({ designId = null, productId }) {
   history.replaceState(null, "", url);
 }
 
-function updateProductChrome(productId) {
+function updateProductChrome(productId, slotCount = null) {
   const product = STUDIO_PRODUCTS[productId];
   if (!product) return;
   const sizeLabel = product.physicalSize === "A5"
@@ -181,7 +190,7 @@ function updateProductChrome(productId) {
   const canvasDimensions = $("#canvas-dimensions");
   const canvasDimensionsToolbar = $("#canvas-dimensions-toolbar");
   if (canvasTitle) canvasTitle.textContent = `${product.name} · ${sizeLabel}`;
-  if (canvasSize) canvasSize.textContent = `${product.slots} khung ảnh · ${sizeLabel}`;
+  if (canvasSize) canvasSize.textContent = `${slotCount || product.slots} khung ảnh · ${sizeLabel}`;
   if (canvasDimensions) canvasDimensions.textContent = `${product.width} × ${product.height} px`;
   if (canvasDimensionsToolbar) canvasDimensionsToolbar.textContent = `${product.width} × ${product.height} px`;
   $("#studio-product-name")?.replaceChildren(document.createTextNode(product.name));
@@ -230,9 +239,16 @@ function drawLayerList(canvas, state) {
 
 function drawSlots(state, canvas) {
   const list = $("#slot-list");
+  const status = $("#fixed-layout-status");
+  const sources = Array.isArray(state?.config?.source_images) ? state.config.source_images : [];
+  const readyCount = sources.filter((source) => Number.isSafeInteger(source.file_id) || Boolean(canvas.getLocalImage(source.slot_index))).length;
+  if (status) {
+    status.hidden = !state.fixedLayout;
+    status.textContent = `Đã thêm ${readyCount}/${sources.length} ảnh cho bố cục này`;
+  }
   if (!list) return;
   list.replaceChildren();
-  for (const source of state.config.source_images) {
+  for (const source of sources) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "slot-button";
@@ -285,11 +301,22 @@ async function startStudio() {
   const requestedDesignId = params.get("designId");
   const requestedProductParam = params.get("product_id") ?? params.get("productId");
   const requestedProductId = requestedProductParam === null ? null : Number(requestedProductParam);
+  const uploadHandoff = params.get("source") === "upload" ? readStudioUploadHandoff() : null;
   const previewState = params.get("fromPreview") === "1" ? readStudioPreviewState() : null;
   const initialProductId = isSupportedStudioProduct(requestedProductId)
     ? requestedProductId
     : (isSupportedStudioProduct(previewState?.productId) ? Number(previewState.productId) : STUDIO_PRODUCT_IDS[0]);
-  const state = createStudioState({ productId: initialProductId });
+  const handoffSlotCount = uploadHandoff && Number(uploadHandoff.product_id) === initialProductId
+    ? Number(uploadHandoff.slot_count)
+    : undefined;
+  const state = createStudioState({ productId: initialProductId, slotCount: handoffSlotCount });
+  const fixedLayout = state.fixedLayout || params.get("fixedLayout") === "1";
+  document.body.classList.toggle("studio-fixed-layout", fixedLayout);
+  if (uploadHandoff && Number(uploadHandoff.product_id) === initialProductId) {
+    state.config.source_images.forEach((source, index) => {
+      source.file_id = Number.isSafeInteger(uploadHandoff.file_ids[index]) ? uploadHandoff.file_ids[index] : null;
+    });
+  }
   if (previewState?.config && Number(previewState.productId) === initialProductId) {
     state.config = previewState.config;
     state.selectedFrameId = previewState.frameId ?? null;
@@ -311,9 +338,18 @@ async function startStudio() {
   let selectedBgColor = state.selectedBgColor ?? null;
   const productSelect = $("#product-select");
   const backLink = $("#studio-back-link");
+  const productDetailHref = () => {
+    const target = new URL(`product-detail.html?id=${initialProductId}`, location.href);
+    if (uploadHandoff?.cart_item_id) target.searchParams.set("cart_item_id", String(uploadHandoff.cart_item_id));
+    if (uploadHandoff?.guest_cart_item_id) target.searchParams.set("guest_cart_item_id", String(uploadHandoff.guest_cart_item_id));
+    target.searchParams.set("source", "upload");
+    return `${target.pathname}${target.search}`;
+  };
 
   if (backLink) {
-    backLink.href = isPhotoboothFlow
+    backLink.href = params.get("source") === "upload"
+      ? productDetailHref()
+      : isPhotoboothFlow
       ? `photobooth.html?productId=${initialProductId}&flow=photobooth`
       : "products.html";
     backLink.textContent = "← Thay ảnh";
@@ -324,8 +360,10 @@ async function startStudio() {
   if (uploadRow) uploadRow.hidden = isPhotoboothFlow;
   const replacePhotoButton = $("#replace-photo-button");
   if (replacePhotoButton) {
-    replacePhotoButton.hidden = !isPhotoboothFlow;
-    replacePhotoButton.href = `photobooth.html?productId=${initialProductId}&flow=photobooth`;
+    replacePhotoButton.hidden = !isPhotoboothFlow && params.get("source") !== "upload";
+    replacePhotoButton.href = params.get("source") === "upload"
+      ? productDetailHref()
+      : `photobooth.html?productId=${initialProductId}&flow=photobooth`;
   }
 
   const selectFrameCard = (style) => {
@@ -523,7 +561,7 @@ async function startStudio() {
     updateQuery({ productId });
   }
 
-  updateProductChrome(initialProductId);
+  updateProductChrome(initialProductId, state.config.source_images.length);
   const canvasSizeMessage = $("#canvas-size");
   const sessionMessage = $("#session-message");
   if (canvasSizeMessage) canvasSizeMessage.textContent = "Mẫu thiết kế sẵn sàng chỉnh sửa.";
@@ -675,6 +713,31 @@ async function startStudio() {
       showToast(unsupportedProductMessage(unsupportedProductId), "error");
       return false;
     }
+    if (state.fixedLayout) {
+      setBusy(true);
+      ctaActionStatusOnly = true;
+      try {
+        savePreviewState({
+          version: 2,
+          source: "upload",
+          fixedLayout: true,
+          productId: state.productId,
+          product: STUDIO_PRODUCTS[state.productId],
+          config: canvas.getConfig(),
+          localImageSlots: [],
+          query: Object.fromEntries(params.entries()),
+          savedAt: new Date().toISOString(),
+        });
+        showCtaStatus(mode === "draft" ? "Đã lưu bản nháp bố cục." : "Bố cục đã sẵn sàng cho bước xem trước.", "success");
+        return true;
+      } catch (error) {
+        showCtaStatus(error.message || "Không thể lưu bố cục hiện tại.", "error");
+        return false;
+      } finally {
+        ctaActionStatusOnly = false;
+        setBusy(false);
+      }
+    }
     const configSnapshot = canvas.getConfig();
     const saveState = {
       productId: state.productId,
@@ -779,7 +842,7 @@ async function startStudio() {
     showCtaStatus("Äang táº¡o báº£n xem trÆ°á»›câ€¦");
     try {
       const previewUrl = new URL("studio-preview.html", location.href);
-      for (const key of ["productId", "product_id", "flow", "cartItemId", "draftId", "designId"]) {
+      for (const key of ["productId", "product_id", "flow", "source", "fixedLayout", "cartItemId", "draftId", "designId"]) {
         const value = params.get(key);
         if (value !== null) previewUrl.searchParams.set(key, value);
       }
@@ -788,6 +851,8 @@ async function startStudio() {
       const configSnapshot = canvas.getConfig();
       savePreviewState({
         version: 2,
+        source: params.get("source") || (isPhotoboothFlow ? "photobooth" : "studio"),
+        fixedLayout,
         productId: state.productId,
         product: STUDIO_PRODUCTS[state.productId],
         frameId: state.selectedFrameId ?? null,

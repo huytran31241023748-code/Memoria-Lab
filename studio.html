@@ -167,6 +167,7 @@
             <span class="tool-hint">JPEG, PNG hoặc WebP · tối đa 10 MB</span>
           </div>
           <div class="slot-list" id="slot-list" aria-label="Các ô ảnh" hidden></div>
+          <p class="fixed-layout-status" id="fixed-layout-status" role="status" aria-live="polite" hidden>Đã thêm 0/0 ảnh cho bố cục này</p>
           <div class="image-filter-control" id="image-filter-control">
             <label class="tool-label" for="image-filter">Bộ lọc ảnh đang chọn</label>
             <select id="image-filter" class="studio-control">
@@ -179,7 +180,7 @@
           </div>
         </section>
 
-        <section class="tool-card">
+        <section class="tool-card studio-fixed-hide">
           <div class="tool-card-heading"><span class="tool-step">02</span><h2>Màu nền</h2></div>
           <div class="color-palette" role="group" aria-label="Chọn màu nền">
             <button type="button" class="color-swatch" data-color="#F7EEE8" aria-label="Kem ấm"></button>
@@ -195,7 +196,7 @@
           </div>
         </section>
 
-        <section class="tool-card">
+        <section class="tool-card studio-fixed-hide">
           <div class="tool-card-heading"><span class="tool-step">03</span><h2>Sticker &amp; Chữ</h2></div>
           <div class="sticker-row" id="sticker-picker" aria-label="24 sticker SVG nhiều màu"></div>
           <label class="tool-label" for="caption-text">Lời nhắn dưới ảnh <span id="caption-count">0/60</span></label>
@@ -224,7 +225,7 @@
           <button id="add-text-button" class="studio-button studio-button--outline studio-full-width" type="button">＋ Thêm chữ tự do</button>
         </section>
 
-        <section class="tool-card">
+        <section class="tool-card studio-fixed-hide">
           <div class="tool-card-heading"><span class="tool-step">04</span><h2>Các lớp</h2></div>
           <ul class="layer-list" id="layer-list" aria-label="Danh sách lớp thiết kế"></ul>
           <div class="layer-actions">

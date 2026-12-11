@@ -55,6 +55,10 @@
       detail.renderGallery(context);
       detail.renderRelated(context);
       detail.initPurchaseControls(context);
+      if (params.has("cart_item_id") || params.has("guest_cart_item_id")) {
+        const { restoreProductCartContext } = await import("./product-detail/cart-context.js");
+        await restoreProductCartContext({ product, locationRef: window.location });
+      }
       $$("section.product-detail, section.product-tabs, section.related-products")
         .forEach(section => { section.hidden = false; });
     } catch (error) {

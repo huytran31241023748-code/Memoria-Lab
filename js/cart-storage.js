@@ -129,7 +129,7 @@
             option.label === selectedValue,
         );
 
-        if (!config) {
+        if (!config && !window.MemoriaCart?.isStudioDisplayOption?.(optionLabel)) {
           surchargeTotal = NaN;
           return;
         }
@@ -232,7 +232,7 @@
           productId: product.id,
           name: product.name,
           price: unitPrice,
-          image: product.image,
+          image: String(entry.image || product.image || ""),
           quantity,
           options: customization.options,
           personalNote: customization.personalNote,

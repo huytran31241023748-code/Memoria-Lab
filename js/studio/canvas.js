@@ -58,6 +58,17 @@ export function getStudioDisplayScale(width, height, availableWidth, availableHe
   return Math.min(availableWidth / width, availableHeight / height);
 }
 
+// Shared by fixed layouts (SP4/SP6 and the later SP7/SP8 layouts) so every
+// editor uses the same slot bounds when fitting, cropping and exporting.
+export function getFixedLayoutSlotBounds(config) {
+  return new Map((config?.image_transforms || []).map((item) => [item.slot_index, {
+    x: item.x,
+    y: item.y,
+    width: item.width,
+    height: item.height,
+  }]));
+}
+
 function filterCachePixelRatio() {
   return Math.max(2, globalThis.window?.devicePixelRatio || 2);
 }
@@ -87,12 +98,7 @@ async function mountStudioCanvasInternal({
   const availableWidth = Math.max(220, host.clientWidth || 420);
   const availableHeight = (globalThis.window?.innerWidth || 1024) <= 600 ? 520 : 420;
   const displayScale = getStudioDisplayScale(width, height, availableWidth, availableHeight);
-  const baseSlotBounds = new Map(config.image_transforms.map((item) => [item.slot_index, {
-    x: item.x,
-    y: item.y,
-    width: item.width,
-    height: item.height,
-  }]));
+  const baseSlotBounds = getFixedLayoutSlotBounds(config);
   const initialSlotBounds = new Map(baseSlotBounds);
   const stage = new K.Stage({
     container: host,
