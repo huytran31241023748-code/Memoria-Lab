@@ -1,4 +1,5 @@
 
+const { createHash } = require('node:crypto');
 const {
   emailConfig,
   validateEmailConfig,
@@ -6,6 +7,15 @@ const {
 
 const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
 const EMAIL_TIMEOUT_MS = 15000;
+
+function providerIdempotencyKey(eventKey) {
+  if (typeof eventKey !== 'string' || !eventKey.trim()) return undefined;
+  const bytes = createHash('sha256').update(eventKey).digest().subarray(0, 16);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = bytes.toString('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
 
 function validateSendEmailInput({ to, subject, text }) {
   if (typeof to !== 'string' || !to.trim()) {
@@ -35,33 +45,32 @@ function validateSendEmailInput({ to, subject, text }) {
   }
 }
 
-async function sendEmail({ to, subject, text }) {
+async function sendEmail({ to, subject, text, eventKey }, { fetchImpl = fetch } = {}) {
   validateSendEmailInput({ to, subject, text });
   validateEmailConfig();
 
   let response;
 
   try {
-    response = await fetch(BREVO_API_URL, {
+    const idempotencyKey = providerIdempotencyKey(eventKey);
+    const body = {
+      sender: {
+        email: emailConfig.senderEmail,
+        name: emailConfig.senderName,
+      },
+      to: [{ email: to.trim() }],
+      subject: subject.trim(),
+      textContent: text,
+    };
+    if (idempotencyKey) body.headers = { IdempotencyKey: idempotencyKey };
+    response = await fetchImpl(BREVO_API_URL, {
       method: 'POST',
       headers: {
         accept: 'application/json',
         'api-key': emailConfig.apiKey,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({
-        sender: {
-          email: emailConfig.senderEmail,
-          name: emailConfig.senderName,
-        },
-        to: [
-          {
-            email: to.trim(),
-          },
-        ],
-        subject: subject.trim(),
-        textContent: text,
-      }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
     });
   } catch (cause) {
@@ -108,4 +117,5 @@ async function sendEmail({ to, subject, text }) {
 
 module.exports = {
   sendEmail,
+  providerIdempotencyKey,
 };

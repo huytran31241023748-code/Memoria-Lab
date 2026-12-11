@@ -110,6 +110,7 @@ function createPersistenceService({
       const versionNo = 1;
       const version = await versions.insertVersion({
         designId: design.design_id,
+        userId,
         versionNo,
         templateId: template.template_id,
         physicalSize: template.physical_size,
@@ -195,6 +196,7 @@ function createPersistenceService({
       const versionNo = latest.version_no + 1;
       const version = await versions.insertVersion({
         designId: input.designId,
+        userId,
         versionNo,
         templateId: template.template_id,
         physicalSize: template.physical_size,
@@ -284,10 +286,18 @@ function createPersistenceService({
       || Number(file.size_bytes) < 1 || Number(file.size_bytes) > 20_971_520) {
       throw new AppError(404, "DESIGN_FILE_NOT_FOUND", "Không tìm thấy file thiết kế.");
     }
-    const stream = await fileStorage.readObjectStream({
-      storageKey: file.storage_key,
-      maxBytes: 20_971_520,
-    });
+    let stream;
+    try {
+      stream = await fileStorage.readObjectStream({
+        storageKey: file.storage_key,
+        maxBytes: 20_971_520,
+      });
+    } catch {
+      if (files.transitionFile) {
+        await files.transitionFile({ fileId: file.file_id, userId, purpose: file.purpose, from: "ready", to: "unavailable" }).catch(() => {});
+      }
+      throw new AppError(503, "FILE_UNAVAILABLE", "File hiá»‡n khÃ´ng truy cáº­p Ä‘Æ°á»£c. Vui lÃ²ng thá»­ láº¡i sau.");
+    }
     if (stream.contentLength !== Number(file.size_bytes)) {
       stream.body.destroy?.();
       throw new AppError(422, "DESIGN_FILE_METADATA_INVALID", "Kích thước file lưu trữ không khớp metadata.");

@@ -15,6 +15,8 @@ router.get("/orders", controller.listAdminOrders);
 router.post("/orders/:orderId/approve", controller.approveDesign);
 router.post("/orders/:orderId/request-revision", controller.requestDesignRevision);
 router.get("/orders/:orderId/print", controller.readApprovedPrint);
+router.get("/orders/:orderId/print-files", controller.listOrderPrintFiles);
+router.get("/orders/:orderId/print-files/:fileId", controller.readOrderPrintFile);
 
 router.get("/vouchers", createController(vouchers.listVouchers));
 router.post("/vouchers", requireAuthOrigin, createController(vouchers.createVoucher));

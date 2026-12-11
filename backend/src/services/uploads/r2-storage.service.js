@@ -137,6 +137,23 @@ async function readObjectStream({ storageKey, maxBytes }) {
   return { body: response.Body, contentLength: head.ContentLength };
 }
 
+async function headObject({ storageKey, maxBytes }) {
+  const config = getStorageConfig();
+  let head;
+  try {
+    head = await getClient(config).send(new HeadObjectCommand({ Bucket: config.bucket, Key: storageKey }));
+  } catch (error) {
+    if (error.name === "NotFound" || error.name === "NoSuchKey" || error.$metadata?.httpStatusCode === 404) {
+      throw new AppError(404, "FILE_NOT_FOUND", "KhÃ´ng tÃ¬m tháº¥y file.");
+    }
+    throw error;
+  }
+  if (!Number.isSafeInteger(head.ContentLength) || head.ContentLength < 1 || head.ContentLength > maxBytes) {
+    throw new AppError(413, "FILE_SIZE_INVALID", "KÃ­ch thÆ°á»›c file khÃ´ng há»£p lá»‡ hoáº·c vÆ°á»£t giá»›i háº¡n.");
+  }
+  return { contentLength: head.ContentLength };
+}
+
 async function promoteObject({ sourceKey, destinationKey }) {
   const config = getStorageConfig();
   const storage = getClient(config);
@@ -146,6 +163,11 @@ async function promoteObject({ sourceKey, destinationKey }) {
     Key: destinationKey,
     CopySource: `${config.bucket}/${encodedSource}`,
   }));
+}
+
+async function writeObject({ storageKey, body, contentType }) {
+  const config = getStorageConfig();
+  await getClient(config).send(new PutObjectCommand({ Bucket: config.bucket, Key: storageKey, Body: body, ContentType: contentType }));
 }
 
 async function createReadUrl({ storageKey }) {
@@ -171,7 +193,9 @@ module.exports = {
   createUploadUrl,
   readObject,
   readObjectStream,
+  headObject,
   promoteObject,
+  writeObject,
   createReadUrl,
   deleteObject,
 };

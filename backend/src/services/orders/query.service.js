@@ -69,6 +69,7 @@ async function buildOrderView(orderId, transaction) {
       design_status: item.design_status,
       admin_feedback: item.admin_feedback,
       preview_file_id: item.preview_file_id,
+      print_file_status: item.product_id === 7 ? item.print_file_status : null,
       components: components
         .filter((component) => component.order_item_id === item.order_item_id)
         .map((component) => ({

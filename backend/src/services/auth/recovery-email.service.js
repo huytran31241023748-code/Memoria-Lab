@@ -5,9 +5,11 @@ const { AppError } = require('../../utils/app-error');
 const tokens = require('../../models/auth/reset-token.model');
 const { createSessionToken, hashSessionToken } = require('../../utils/auth/session-token');
 
-async function sendAccepted(message) {
+async function sendAccepted(message, eventKey) {
   try {
-    const receipt = await emailService.sendEmail(message);
+    const email = { ...message };
+    if (eventKey) email.eventKey = eventKey;
+    const receipt = await emailService.sendEmail(email);
     if (receipt?.accepted !== true && !(Array.isArray(receipt?.accepted) && receipt.accepted.includes(message.to))) {
       throw new Error('Email transport did not accept recipient');
     }
@@ -15,12 +17,12 @@ async function sendAccepted(message) {
     throw new AppError(503, 'EMAIL_SERVICE_UNAVAILABLE', 'Chưa thể gửi email lúc này. Vui lòng thử lại sau.');
   }
 }
-async function sendResetLink(email, token) {
+async function sendResetLink(email, token, eventKey) {
   const { origin } = readSessionCookieConfig();
   const url = new URL('/password-reset.html', origin);
   url.searchParams.set('token', token);
   await sendAccepted({ to: email, subject: 'Memoria Lab — Khôi phục mật khẩu',
-    text: `Bạn đã yêu cầu đặt lại mật khẩu Memoria Lab.\n\nMở liên kết sau để tạo mật khẩu mới:\n${url.href}\n\nLiên kết dùng một lần, có hiệu lực trong 30 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này. Không chia sẻ liên kết với người khác.` });
+    text: `Bạn đã yêu cầu đặt lại mật khẩu Memoria Lab.\n\nMở liên kết sau để tạo mật khẩu mới:\n${url.href}\n\nLiên kết dùng một lần, có hiệu lực trong 30 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này. Không chia sẻ liên kết với người khác.` }, eventKey);
 }
 async function deliverRecoveryNotification(eventKey) {
   return notifications.withNotificationLock(eventKey, () => deliverLockedNotification(eventKey));
@@ -38,10 +40,10 @@ async function deliverLockedNotification(eventKey) {
       const token = createSessionToken();
       tokenHash = hashSessionToken(token);
       await tokens.insertResetToken({ userId: row.user_id, tokenHash });
-      await sendResetLink(row.email, token);
+      await sendResetLink(row.email, token, eventKey);
     } else if (row.kind === 'password_changed') {
       await sendAccepted({ to: row.email, subject: 'Memoria Lab — Mật khẩu đã được thay đổi',
-        text: `Mật khẩu tài khoản Memoria Lab của bạn đã được thay đổi lúc ${row.created_at.toISOString()} (UTC).\n\nCác phiên đăng nhập cũ đã được thu hồi. Bạn có thể đăng nhập lại bằng mật khẩu mới. Nếu không thực hiện thay đổi này, hãy liên hệ bộ phận hỗ trợ Memoria Lab.` });
+        text: `Mật khẩu tài khoản Memoria Lab của bạn đã được thay đổi lúc ${row.created_at.toISOString()} (UTC).\n\nCác phiên đăng nhập cũ đã được thu hồi. Bạn có thể đăng nhập lại bằng mật khẩu mới. Nếu không thực hiện thay đổi này, hãy liên hệ bộ phận hỗ trợ Memoria Lab.` }, eventKey);
     } else throw new Error('Unsupported auth email kind');
     accepted = true;
     await notifications.markSent(eventKey);
