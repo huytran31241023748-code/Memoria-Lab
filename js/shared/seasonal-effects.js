@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
   const canvas = document.createElement("canvas");
   canvas.className = "memoria-snowfall";
   canvas.setAttribute("aria-hidden", "true");
