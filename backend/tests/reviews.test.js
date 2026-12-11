@@ -180,6 +180,7 @@ test("review model updates visibility through a parameterized status update", as
 
 test("review services map list, duplicate submission and missing moderation target", async () => {
   const originalFind = reviewModel.findReviews;
+  const originalAdminFind = reviewModel.findAdminReviews;
   const originalSave = reviewModel.saveReview;
   const originalUpdate = reviewModel.updateReviewStatus;
   try {
@@ -209,6 +210,7 @@ test("review services map list, duplicate submission and missing moderation targ
     }), e => e.code === "REVIEW_NOT_FOUND");
   } finally {
     reviewModel.findReviews = originalFind;
+    reviewModel.findAdminReviews = originalAdminFind;
     reviewModel.saveReview = originalSave;
     reviewModel.updateReviewStatus = originalUpdate;
   }
