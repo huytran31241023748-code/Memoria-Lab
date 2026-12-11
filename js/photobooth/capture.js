@@ -1,6 +1,17 @@
-import { notImplemented } from "../core/not-implemented.js";
-// Kim Anh: chụp ảnh từ nguồn camera đã cho phép. Chưa gắn vào giao diện đang chạy.
-// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.7.1; không trả thành công giả.
-export function capturePhoto(context) {
-  throw notImplemented("chụp ảnh từ nguồn camera đã cho phép");
+/** Capture one frame from a permitted video stream or an uploaded image. */
+export function capturePhoto({ video, image, filter = "none", maxWidth = 1600 } = {}) {
+  const source = video && video.readyState >= 2 ? video : image;
+  if (!source) throw new Error("Chưa có ảnh để chụp.");
+  const width = source.videoWidth || source.naturalWidth || source.width;
+  const height = source.videoHeight || source.naturalHeight || source.height;
+  if (!width || !height) throw new Error("Ảnh chưa sẵn sàng. Vui lòng thử lại.");
+  const scale = Math.min(1, maxWidth / width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Trình duyệt không thể xử lý ảnh.");
+  context.filter = filter || "none";
+  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.9);
 }
