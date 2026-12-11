@@ -858,12 +858,12 @@
     "path": "js/admin/payments.js",
     "module": "admin",
     "owner": "Vũ Huy",
-    "responsibility": "Vũ Huy cung cấp màn hình giao dịch/thu COD",
-    "status": "not_implemented",
+    "responsibility": "màn Admin Thanh toán chỉ đọc: danh sách, lọc, tìm kiếm, chi tiết, lịch sử lần thử",
+    "status": "implemented_frontend_unverified_sql",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
     "dependsOn": [
-      "js/core/not-implemented.js"
+      "js/core/api-client.js"
     ],
     "integrationOwner": "Cường"
   },
@@ -871,12 +871,12 @@
     "path": "js/admin/shipping.js",
     "module": "admin",
     "owner": "Vũ Huy",
-    "responsibility": "Vũ Huy cung cấp màn hình vận chuyển",
-    "status": "not_implemented",
+    "responsibility": "màn Admin Vận chuyển: lọc, cập nhật trạng thái, nhập mã vận đơn",
+    "status": "implemented_frontend_unverified_sql",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
     "dependsOn": [
-      "js/core/not-implemented.js"
+      "js/core/api-client.js"
     ],
     "integrationOwner": "Cường"
   },
@@ -907,12 +907,13 @@
     "path": "js/payment-result/result.js",
     "module": "payment-result",
     "owner": "Vũ Huy",
-    "responsibility": "đọc kết quả đã được server đối chiếu; không tự ghi đã thu",
-    "status": "not_implemented",
+    "responsibility": "xác minh Return qua backend, hiển thị 5 trạng thái với nút theo quy định 10; thanh toán lại cùng đơn; tải thành phẩm khi sẵn sàng và trang kỷ niệm SP7 sau khi paid; gắn vào order-result.html của Quyên",
+    "status": "implemented_frontend_unverified_sql",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.9.1",
     "dependsOn": [
-      "js/core/not-implemented.js"
+      "js/core/api-client.js",
+      "js/checkout/payment.js"
     ]
   },
   {

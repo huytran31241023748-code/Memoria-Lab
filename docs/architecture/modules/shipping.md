@@ -19,6 +19,8 @@
 | [backend/src/models/shipping/shipment.model.js](../../../backend/src/models/shipping/shipment.model.js) | Vũ Huy | Truy vấn shipment | `not_implemented` |
 | [backend/src/models/shipping.model.js](../../../backend/src/models/shipping.model.js) | Vũ Huy | Điểm nối truy vấn | `adapter` |
 | [backend/src/routes/shipping.routes.js](../../../backend/src/routes/shipping.routes.js) | Vũ Huy | Định tuyến theo thao tác và chốt quyền | `adapter` |
+| [backend/src/services/shipping/admin-shipment.service.js](../../../backend/src/services/shipping/admin-shipment.service.js) | Vũ Huy | Màn Admin Vận chuyển: `GET /api/shipping/admin`, `PATCH /api/shipping/admin/:orderId` (đi qua `updateShipment`) | `implemented_unverified_sql` |
+| [backend/src/models/shipping/admin-shipment.model.js](../../../backend/src/models/shipping/admin-shipment.model.js) | Vũ Huy | Truy vấn chỉ đọc danh sách vận chuyển | `implemented_unverified_sql` |
 
 ## Cách làm đúng phạm vi
 

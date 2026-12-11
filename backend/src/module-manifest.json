@@ -596,6 +596,20 @@
         "authenticationRequired": true,
         "operation": "registerCod",
         "implementationFile": "backend/src/services/payments/cod.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/payments/admin",
+        "authenticationRequired": true,
+        "operation": "listAdminPayments",
+        "implementationFile": "backend/src/services/payments/admin-payment.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/payments/admin/:orderId",
+        "authenticationRequired": true,
+        "operation": "getAdminPaymentDetail",
+        "implementationFile": "backend/src/services/payments/admin-payment.service.js"
       }
     ],
     "operations": [
@@ -626,6 +640,14 @@
       {
         "name": "recordCodCollection",
         "service": "backend/src/services/payments/cod.service.js"
+      },
+      {
+        "name": "listAdminPayments",
+        "service": "backend/src/services/payments/admin-payment.service.js"
+      },
+      {
+        "name": "getAdminPaymentDetail",
+        "service": "backend/src/services/payments/admin-payment.service.js"
       }
     ]
   },
@@ -649,6 +671,20 @@
         "authenticationRequired": true,
         "operation": "getShipment",
         "implementationFile": "backend/src/services/shipping/tracking.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/shipping/admin",
+        "authenticationRequired": true,
+        "operation": "listAdminShipments",
+        "implementationFile": "backend/src/services/shipping/admin-shipment.service.js"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/shipping/admin/:orderId",
+        "authenticationRequired": true,
+        "operation": "updateShipmentByAdmin",
+        "implementationFile": "backend/src/services/shipping/admin-shipment.service.js"
       }
     ],
     "operations": [
@@ -663,6 +699,14 @@
       {
         "name": "updateShipment",
         "service": "backend/src/services/shipping/tracking.service.js"
+      },
+      {
+        "name": "listAdminShipments",
+        "service": "backend/src/services/shipping/admin-shipment.service.js"
+      },
+      {
+        "name": "updateShipmentByAdmin",
+        "service": "backend/src/services/shipping/admin-shipment.service.js"
       }
     ]
   },

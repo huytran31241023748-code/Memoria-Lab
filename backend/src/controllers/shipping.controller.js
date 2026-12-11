@@ -2,4 +2,5 @@
 module.exports = {
   ...require("./shipping/quote.controller"),
   ...require("./shipping/tracking.controller"),
+  ...require("./shipping/admin-shipment.controller"),
 };
