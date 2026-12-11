@@ -887,8 +887,10 @@ body.lightbox-open { overflow: hidden; }
   color: #9c3025;
   text-decoration-thickness: 2px;
 }
-.purchase-note[data-state="success"] { color: #24633a; }
-.purchase-note[data-state="error"] { color: #9c3025; }
+#purchase-note[data-state="success"] { color: #24633a; }
+#purchase-note[data-state="error"] { color: #9c3025; }
+.photostrip-customizer__continue[aria-busy="true"] { cursor: progress; opacity: .78; }
+.photostrip-customizer__continue[data-state="success"] { border-color: #6da77d; }
 @media (prefers-reduced-motion: reduce) {
   .product-detail,
   .product-tabs,
