@@ -1,13 +1,13 @@
 import { apiRequest } from "../core/api-client.js";
 
-export async function restoreProductCartContext({ product, documentRef = document, locationRef = window.location, request = apiRequest } = {}) {
+export async function restoreProductCartContext({ product, documentRef = document, locationRef = window.location, request = apiRequest, guestCartApi = window } = {}) {
   const params = new URLSearchParams(locationRef.search);
   const rawId = params.get("cart_item_id");
   const guestId = params.get("guest_cart_item_id");
   if (rawId === null && guestId === null) return null;
 
   if (rawId === null && guestId !== null) {
-    const guestItems = typeof window.getCart === "function" ? window.getCart() : [];
+    const guestItems = typeof guestCartApi.getCart === "function" ? guestCartApi.getCart() : [];
     const guestLine = guestItems.find(item => String(item.cartItemId) === guestId);
     if (!guestLine || String(guestLine.productId) !== String(product.id)) {
       throw new Error("Không tìm thấy dòng giỏ khách hiện tại. Vui lòng quay lại giỏ hàng.");
