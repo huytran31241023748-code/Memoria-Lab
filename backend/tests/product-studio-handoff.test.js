@@ -340,3 +340,62 @@ test("SP7 pending photo line reserves QR behavior without creating memory before
   assert.equal(result.qr_fixed, true);
   assert.equal(Object.hasOwn(result, "memory_id"), false);
 });
+
+
+test("Studio handoff automatically reuses a matching browser cart line without duplicating it", async () => {
+  const { beginProductStudioHandoff } = await import("../../js/product-detail/studio-handoff.js");
+  const stored = new Map();
+  const guestItems = [{
+    cartItemId: "guest-match", productId: 1, quantity: 1,
+    options: { "Chất liệu": "Giấy ảnh bóng" }, personalNote: "Giữ nguyên",
+  }];
+  const removed = [];
+  const calls = [];
+  let destination = "";
+  const request = async (path, options = {}) => {
+    calls.push([path, options]);
+    if (path === "auth/me") return { data: { id: 9 } };
+    if (path === "cart/merge") return { data: {
+      merged: [{ index: 0, cart_item_id: 91 }],
+      skipped: [],
+      cart: { items: [] },
+    } };
+    throw new Error("Unexpected route " + path);
+  };
+  const result = await beginProductStudioHandoff({
+    product: { id: 1, options: [] },
+    photoState: {
+      productId: 1, ready: true,
+      groups: [{ photos: [101, 102, 103].map((fileId, index) => ({
+        slotIndex: index + 1, fileId, state: "ready",
+      })) }],
+    },
+    documentRef: {
+      querySelectorAll: () => [{ dataset: { optionLabel: "Chất liệu" }, value: "Giấy ảnh bóng" }],
+      querySelector: selector => selector === "#quantity" ? { value: "1" } : { value: "Giữ nguyên" },
+    },
+    locationRef: {
+      href: "https://memoria.test/product-detail.html?id=1",
+      search: "?id=1",
+      assign: url => { destination = url; },
+    },
+    storage: {
+      setItem(key, value) { stored.set(key, String(value)); },
+      removeItem(key) { stored.delete(key); },
+      getItem(key) { return stored.get(key) ?? null; },
+    },
+    request,
+    optionAdapter: {
+      optionCodes: () => ({ material: "GLOSSY" }),
+    },
+    guestCartApi: {
+      getCart: () => guestItems.filter(item => !removed.includes(item.cartItemId)),
+      updateCartItemQuantity: () => true,
+      removeCartItem: id => { removed.push(id); return true; },
+    },
+  });
+  assert.equal(result.cart_item_id, 91);
+  assert.deepEqual(calls.map(([path]) => path), ["auth/me", "cart/merge"]);
+  assert.deepEqual(removed, ["guest-match"]);
+  assert.equal(new URL(destination).searchParams.get("cart_item_id"), "91");
+});
