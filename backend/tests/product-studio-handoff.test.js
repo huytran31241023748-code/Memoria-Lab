@@ -230,6 +230,7 @@ test("guest cart context restores the local line without calling the server cart
       createTextNode: text => ({ textContent: text }),
     },
     locationRef: { search: "?id=1&guest_cart_item_id=guest-line" },
+    guestCartApi: { getCart: () => [line] },
     request: async () => { throw new Error("Guest context must not call server."); },
   });
   assert.equal(result.cartItemId, "guest-line");
