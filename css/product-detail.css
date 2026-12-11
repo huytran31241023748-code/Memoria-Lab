@@ -767,96 +767,33 @@ body.lightbox-open { overflow: hidden; }
 }
 
 
-/* GĐ3 — phản hồi tương tác cho trang chi tiết và khu vực tải ảnh. */
-.product-detail,
-.product-tabs,
-.related-products,
-.photostrip-customizer {
-  animation: product-detail-enter .38s ease both;
-}
-.product-detail { animation-delay: .02s; }
-.product-tabs { animation-delay: .06s; }
-.related-products { animation-delay: .1s; }
-@keyframes product-detail-enter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.gallery-stage img {
-  transition: transform .28s ease, filter .28s ease;
-}
-.gallery-stage:hover img { transform: scale(1.025); }
-.gallery-thumbs label {
-  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
-}
-.gallery-thumbs label:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(80, 48, 62, .1);
-}
+/* GĐ3 — phản hồi thao tác, ưu tiên cảm ứng và bàn phím. */
+.photostrip-customizer { scroll-margin-top: 1rem; }
+.gallery-thumbs label,
 .option-label span,
 .detail-quantity button,
 .purchase-actions .btn,
-.photostrip-upload-group,
 .photostrip-upload-slot__picker,
 .photostrip-upload-group__add,
 .photostrip-upload-slot__remove,
 .photostrip-upload-slot__retry,
-.photostrip-upload-slot__login {
-  transition: transform .18s ease, border-color .18s ease, background-color .18s ease,
-    box-shadow .18s ease, color .18s ease, opacity .18s ease;
+.photostrip-upload-slot__login,
+.photostrip-customizer__continue {
+  transition: border-color .16s ease, background-color .16s ease,
+    box-shadow .16s ease, opacity .16s ease;
 }
-.option-label:hover span {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-.detail-quantity button:not(:disabled):hover,
-.photostrip-upload-group__add:not(:disabled):hover,
-.photostrip-upload-slot__retry:not(:disabled):hover,
-.photostrip-upload-slot__login:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 14px rgba(80, 48, 62, .12);
-}
-.purchase-actions .btn {
-  cursor: pointer;
-}
-.purchase-actions .btn:not(:disabled):hover {
-  transform: translateY(-2px);
-  box-shadow: 0 9px 22px rgba(80, 48, 62, .16);
-  filter: brightness(1.035);
-}
-.purchase-actions .btn:not(:disabled):active,
-.detail-quantity button:not(:disabled):active,
-.photostrip-upload-group__add:not(:disabled):active {
-  transform: translateY(0) scale(.985);
-}
-.purchase-actions .btn:disabled,
-.detail-quantity button:disabled,
-.photostrip-upload-group__add:disabled,
-.photostrip-upload-slot__retry:disabled {
-  cursor: not-allowed;
-  opacity: .55;
-}
-.photostrip-customizer {
-  scroll-margin-top: 24px;
-  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
-  box-shadow: 0 8px 28px rgba(80, 48, 62, .045);
-}
-.photostrip-customizer[data-state="success"] {
-  border-color: #83b995;
-}
-.photostrip-customizer[data-state="error"] {
-  border-color: #d98c83;
-}
-.photostrip-upload-group:hover {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
-  box-shadow: 0 8px 22px rgba(80, 48, 62, .07);
-}
-.photostrip-upload-slot__picker:hover {
-  border-style: solid;
-  box-shadow: 0 7px 18px rgba(80, 48, 62, .1);
-  transform: translateY(-2px);
-}
-.photostrip-upload-slot.has-image .photostrip-upload-slot__picker {
-  border-style: solid;
+.gallery-thumbs label:focus-within,
+.option-label:focus-within span,
+.detail-quantity button:focus-visible,
+.purchase-actions .btn:focus-visible,
+.photostrip-upload-slot__picker:focus-within,
+.photostrip-upload-group__add:focus-visible,
+.photostrip-upload-slot__remove:focus-visible,
+.photostrip-upload-slot__retry:focus-visible,
+.photostrip-upload-slot__login:focus-visible,
+.photostrip-customizer__continue:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, white);
+  outline-offset: 3px;
 }
 .photostrip-upload-slot[data-upload-state="checking"] .photostrip-upload-slot__picker,
 .photostrip-upload-slot[data-upload-state="uploading"] .photostrip-upload-slot__picker {
@@ -870,68 +807,51 @@ body.lightbox-open { overflow: hidden; }
 .photostrip-upload-slot[data-upload-state="needs-login"] .photostrip-upload-slot__picker {
   border-color: #c65d50;
 }
-.photostrip-upload-slot__image {
-  transition: transform .25s ease, opacity .2s ease;
+.photostrip-customizer[data-state="error"] { border-color: #c65d50; }
+.photostrip-customizer[data-state="photos-ready"],
+.photostrip-customizer[data-state="photos-saved"] {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
 }
-.photostrip-upload-slot__picker:hover .photostrip-upload-slot__image {
-  transform: scale(1.035);
+.photostrip-customizer__continue[aria-busy="true"] {
+  cursor: progress;
+  opacity: .72;
 }
-.photostrip-customizer__summary {
-  animation: product-status-in .22s ease both;
+.purchase-actions .btn:disabled,
+.detail-quantity button:disabled,
+.photostrip-upload-group__add:disabled,
+.photostrip-upload-slot__retry:disabled,
+.photostrip-customizer__continue:disabled {
+  cursor: not-allowed;
+  opacity: .55;
 }
-@keyframes product-status-in {
-  from { opacity: .55; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.photostrip-upload-slot__remove:hover {
-  color: #9c3025;
-  text-decoration-thickness: 2px;
-}
-#purchase-note[data-state="success"] { color: #24633a; }
-#purchase-note[data-state="error"] { color: #9c3025; }
-.photostrip-customizer__continue[aria-busy="true"] { cursor: progress; opacity: .78; }
-.photostrip-customizer__continue[data-state="success"] { border-color: #6da77d; }
-@media (prefers-reduced-motion: reduce) {
-  .product-detail,
-  .product-tabs,
-  .related-products,
-  .photostrip-customizer,
-  .photostrip-customizer__summary {
-    animation: none;
+@media (hover: hover) and (pointer: fine) {
+  .gallery-stage img { transition: transform .2s ease; }
+  .gallery-stage:hover img { transform: scale(1.015); }
+  .gallery-thumbs label:hover,
+  .option-label:hover span,
+  .detail-quantity button:not(:disabled):hover,
+  .purchase-actions .btn:not(:disabled):hover,
+  .photostrip-upload-group__add:not(:disabled):hover,
+  .photostrip-upload-slot__picker:hover,
+  .photostrip-upload-slot__retry:not(:disabled):hover,
+  .photostrip-upload-slot__login:hover,
+  .photostrip-customizer__continue:not(:disabled):hover {
+    border-color: var(--accent);
+    box-shadow: 0 5px 14px rgba(80, 48, 62, .1);
   }
+}
+@media (prefers-reduced-motion: reduce) {
   .gallery-stage img,
   .gallery-thumbs label,
   .option-label span,
   .detail-quantity button,
   .purchase-actions .btn,
-  .photostrip-upload-group,
   .photostrip-upload-slot__picker,
   .photostrip-upload-group__add,
   .photostrip-upload-slot__remove,
   .photostrip-upload-slot__retry,
-  .photostrip-upload-slot__login {
+  .photostrip-upload-slot__login,
+  .photostrip-customizer__continue {
     transition: none;
   }
-}
-
-
-/* Nút tiếp tục/lưu ảnh cũng cần phản hồi như các CTA chính. */
-.photostrip-customizer__continue {
-  cursor: pointer;
-  transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease,
-    background-color .18s ease, border-color .18s ease;
-}
-.photostrip-customizer__continue:not(:disabled):hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(80, 48, 62, .14);
-}
-.photostrip-customizer__continue:not(:disabled):active {
-  transform: translateY(0) scale(.985);
-}
-.photostrip-customizer__continue:disabled {
-  cursor: not-allowed;
-  opacity: .58;
-}
-@media (prefers-reduced-motion: reduce) {
-  .photostrip-customizer__continue { transition: none; }
 }
