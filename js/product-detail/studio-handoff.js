@@ -33,6 +33,7 @@ export async function beginProductStudioHandoff({
   storage = window.sessionStorage,
   request = apiRequest,
   optionAdapter = window.MemoriaCartOptions,
+  guestCartApi = window,
 } = {}) {
   const productId = Number(product?.id);
   const fileIds = collectStudioFileIds(photoState);
@@ -90,7 +91,7 @@ export async function beginProductStudioHandoff({
     cartItemId = Number(line.cart_item_id);
     existingDesignId = Number.isSafeInteger(line.design_id) ? line.design_id : null;
   } else if (guestCartItemId) {
-    const guestItems = typeof window.getCart === "function" ? window.getCart() : [];
+    const guestItems = typeof guestCartApi.getCart === "function" ? guestCartApi.getCart() : [];
     const targetIndex = guestItems.findIndex(item => String(item.cartItemId) === guestCartItemId);
     if (targetIndex < 0) throw new Error("Không tìm thấy dòng giỏ khách cần tiếp tục.");
     const guestLine = guestItems[targetIndex];
@@ -103,12 +104,12 @@ export async function beginProductStudioHandoff({
       throw new Error("Lựa chọn hiện tại khác dòng giỏ khách. Vui lòng giữ nguyên lựa chọn để tiếp tục đúng dòng.");
     }
     if (Number(guestLine.quantity) !== quantity
-      && typeof window.updateCartItemQuantity === "function") {
-      if (!window.updateCartItemQuantity(guestLine.cartItemId, quantity)) {
+      && typeof guestCartApi.updateCartItemQuantity === "function") {
+      if (!guestCartApi.updateCartItemQuantity(guestLine.cartItemId, quantity)) {
         throw new Error("Không cập nhật được số lượng của dòng giỏ khách.");
       }
     }
-    const currentGuestItems = window.getCart();
+    const currentGuestItems = guestCartApi.getCart();
     const merged = await request("cart/merge", {
       method: "POST",
       body: JSON.stringify({
@@ -123,7 +124,7 @@ export async function beginProductStudioHandoff({
     const transferred = new Map((merged?.data?.merged || []).map(item => [item.index, item]));
     for (const [index, item] of (merged?.data?.merged || []).map(item => [item.index, item])) {
       const local = currentGuestItems[index];
-      if (local && typeof window.removeCartItem === "function") window.removeCartItem(local.cartItemId);
+      if (local && typeof guestCartApi.removeCartItem === "function") guestCartApi.removeCartItem(local.cartItemId);
     }
     const target = transferred.get(targetIndex);
     if (!target?.cart_item_id) {
