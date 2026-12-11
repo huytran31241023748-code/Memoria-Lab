@@ -79,8 +79,9 @@ export async function beginProductStudioHandoff({
       throw new Error("Không tìm thấy đúng dòng sản phẩm trong giỏ. Vui lòng mở lại từ giỏ hàng.");
     }
     const existingOptions = Object.fromEntries((line.options || []).map(option => [option.option_code, option.value_code]));
-    if (JSON.stringify(Object.entries(existingOptions).sort()) !== JSON.stringify(Object.entries(options).sort())) {
-      throw new Error("Lựa chọn sản phẩm đã khác dòng giỏ hiện tại. Hãy giữ đúng lựa chọn hoặc tạo dòng giỏ mới.");
+    if (JSON.stringify(Object.entries(existingOptions).sort()) !== JSON.stringify(Object.entries(options).sort())
+      || String(line.personal_note || "") !== personalNote) {
+      throw new Error("Lựa chọn hoặc ghi chú đã khác dòng giỏ hiện tại. Hãy giữ nguyên thông tin để tiếp tục đúng dòng.");
     }
     if (line.quantity !== quantity) {
       await request(`cart/items/${requestedCartItemId}`, {
