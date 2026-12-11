@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hướng dẫn cá nhân hóa sản phẩm, thanh toán VNPay Sandbox, phí giao hàng và theo dõi đơn tại Memoria Lab.">
+  <title>Hướng dẫn đặt hàng, thanh toán và giao hàng | Memoria Lab</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=2" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="css/style.css?v=ket-noi">
+  <link rel="stylesheet" href="css/account-entry.css">
+  <script type="module" src="js/account/header.js"></script>
+  <link rel="stylesheet" href="css/help.css">
+  <script src="js/products.js?v=gallery-2" defer></script>
+  <script src="js/cart/identity.js?v=modules-20261202" defer></script>
+  <script src="js/cart/persistence.js?v=modules-20261202" defer></script>
+  <script src="js/cart/commands.js?v=modules-20261202" defer></script>
+  <script src="js/cart/summary.js?v=modules-20261202" defer></script>
+  <script src="js/cart.js?v=modules-20261202" defer></script>
+  <script src="js/cart-storage.js" defer></script>
+  <script src="js/shared/format.js?v=modules-20261202" defer></script>
+  <script src="js/cart/header-badge.js?v=modules-20261202" defer></script>
+  <script src="js/cart/item-view.js?v=modules-20261202" defer></script>
+  <script src="js/cart/page-view.js?v=modules-20261202" defer></script>
+  <script src="js/cart/events.js?v=modules-20261202" defer></script>
+  <script src="js/cart/feedback.js?v=modules-20261202" defer></script>
+  <script src="js/cart-ui.js?v=modules-20261202" defer></script>
+  <link rel="stylesheet" href="css/brand-footer.css?v=1">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt="" aria-hidden="true">
+        <span class="brand__name">Memoria Lab</span>
+      </a>
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a class="nav-link" href="index.html">Trang chủ</a>
+        <a class="nav-link" href="products.html">Sản phẩm</a>
+        <a class="nav-link" href="about.html">Về chúng tôi</a>
+        <a class="nav-link" href="contact.html">Liên hệ</a>
+      </nav>
+      <div class="header-actions" aria-label="Tiện ích">
+        <div class="account-guest" data-account-guest>
+          <a href="login.html">Đăng nhập</a><span aria-hidden="true">|</span><a href="register.html">Đăng ký</a>
+        </div>
+        <a class="icon-button account-entry" href="account.html" aria-label="Tài khoản" data-account-entry hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg>
+        </a>
+        <a class="icon-button" href="products.html#product-search" aria-label="Tìm kiếm sản phẩm">⌕</a>
+        <a class="icon-button" href="cart.html" aria-label="Giỏ hàng">🛒</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="help-page">
+    <section class="help-hero container" aria-labelledby="help-title">
+      <h1 id="help-title">Hướng dẫn đặt hàng, thanh toán và giao hàng</h1>
+      <p>Thông tin về cá nhân hóa sản phẩm, thanh toán VNPay Sandbox, phí giao hàng và cách theo dõi đơn tại Memoria Lab.</p>
+      <nav class="help-toc" aria-label="Mục lục hướng dẫn">
+        <a href="#ca-nhan-hoa">Cá nhân hóa</a>
+        <a href="#sau-thanh-toan">Sau thanh toán</a>
+        <a href="#thanh-toan">Thanh toán</a>
+        <a href="#giao-hang">Giao hàng</a>
+        <a href="#ho-tro">Hỗ trợ</a>
+      </nav>
+    </section>
+
+    <section class="help-section container" id="ca-nhan-hoa" aria-labelledby="help-personalize-title">
+      <h2 id="help-personalize-title">Chọn sản phẩm và cá nhân hóa</h2>
+      <div class="help-faq">
+        <details class="help-faq__item" id="hai-luong">
+          <summary>Có những cách nào để tạo thiết kế?</summary>
+          <div class="help-faq__answer">
+            <p>Bạn chọn sản phẩm trước, sau đó cá nhân hóa theo một trong hai cách:</p>
+            <ul>
+              <li><strong>Chụp trực tiếp bằng camera</strong> trên website, rồi chỉnh sửa thiết kế.</li>
+              <li><strong>Tải ảnh có sẵn</strong> từ thiết bị lên, rồi chỉnh sửa hoặc đặt vào bố cục của sản phẩm.</li>
+            </ul>
+          </div>
+        </details>
+        <details class="help-faq__item" id="chup-truc-tiep">
+          <summary>Sản phẩm nào chụp trực tiếp được?</summary>
+          <div class="help-faq__answer">
+            <p>Chụp trực tiếp bằng camera chỉ áp dụng cho <strong>sản phẩm 1, 2, 3 và 5</strong>. Trình duyệt sẽ hỏi quyền dùng camera trước khi chụp.</p>
+            <p>Với bốn sản phẩm này, từ trang chi tiết sản phẩm bạn cũng có thể <strong>tải ảnh lên rồi chỉnh sửa</strong>.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="bo-cuc-co-dinh">
+          <summary>Sản phẩm 4, 6, 7 và 8 cá nhân hóa thế nào?</summary>
+          <div class="help-faq__answer">
+            <p>Sản phẩm 4, 6, 7 và 8 dùng <strong>luồng tải ảnh riêng</strong> và <strong>bố cục cố định</strong>; ảnh của bạn được đặt vào các vị trí có sẵn của sản phẩm.</p>
+            <p>Sản phẩm 8 gồm <strong>hai thành phần</strong>; mỗi thành phần cần được thiết kế đủ trước khi đặt hàng.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="du-anh">
+          <summary>Vì sao chưa đặt hàng được?</summary>
+          <div class="help-faq__answer">
+            <p>Mỗi sản phẩm cần <strong>đủ số ảnh theo bố cục</strong> trước khi thanh toán. Nếu còn ô trống, hãy bổ sung ảnh rồi tiếp tục.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="luu-thiet-ke">
+          <summary>Thiết kế của tôi có được lưu lại không?</summary>
+          <div class="help-faq__answer">
+            <p>Có. Thiết kế đang làm dở (bản nháp) và thiết kế đã đặt hàng đều được lưu trong tài khoản của bạn.</p>
+            <p>Thiết kế thuộc đơn <strong>đã thanh toán</strong> thì không chỉnh sửa được nữa.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="help-section container" id="sau-thanh-toan" aria-labelledby="help-after-title">
+      <h2 id="help-after-title">Sau khi thanh toán</h2>
+      <div class="help-faq">
+        <details class="help-faq__item" id="tai-thanh-pham">
+          <summary>Khi nào tôi tải được ảnh thành phẩm?</summary>
+          <div class="help-faq__answer">
+            <p>Sau khi đơn được xác nhận thanh toán, bạn tải ảnh thành phẩm tại trang kết quả đơn hàng khi file đã sẵn sàng. Nếu file chưa sẵn sàng, trang hiển thị <strong>"Đang chuẩn bị ảnh thành phẩm"</strong>; bạn quay lại sau để tải.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="trang-ky-niem">
+          <summary>Sản phẩm 7 có trang kỷ niệm ở đâu?</summary>
+          <div class="help-faq__answer">
+            <p>Với sản phẩm 7, sau khi thanh toán bạn mở được <strong>trang kỷ niệm</strong> gắn với mã QR của sản phẩm từ trang kết quả đơn hàng.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="help-section container" id="thanh-toan" aria-labelledby="help-payment-title">
+      <h2 id="help-payment-title">Thanh toán</h2>
+      <div class="help-faq">
+        <details class="help-faq__item" id="vnpay-sandbox">
+          <summary>Website thanh toán bằng hình thức nào?</summary>
+          <div class="help-faq__answer">
+            <p>Memoria Lab nhận thanh toán trực tuyến qua <strong>VNPay</strong> và hiện kết nối với <strong>môi trường thử nghiệm (VNPay Sandbox)</strong> phục vụ dự án học tập. Website không nhận thanh toán khi nhận hàng (COD).</p>
+            <p>Sau khi đặt hàng, bạn được chuyển sang trang VNPay để thanh toán rồi quay về trang kết quả đơn hàng.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="thoi-han">
+          <summary>Đường dẫn thanh toán có hiệu lực bao lâu?</summary>
+          <div class="help-faq__answer">
+            <p>Mỗi đường dẫn thanh toán VNPay có hiệu lực <strong>15 phút</strong>. Đơn hàng chờ thanh toán trong <strong>24 giờ</strong> kể từ khi đặt; trong thời gian này bạn có thể tạo lại yêu cầu thanh toán cho chính đơn đó.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="dang-xac-minh">
+          <summary>Vì sao trang kết quả hiện "Đang xác minh thanh toán"?</summary>
+          <div class="help-faq__answer">
+            <p>Thanh toán chỉ được ghi nhận khi hệ thống nhận được xác nhận chính thức từ VNPay. Việc quay về website có thể diễn ra trước khi xác nhận này tới, nên trang sẽ hiển thị <strong>Đang xác minh thanh toán</strong> và tự kiểm tra lại.</p>
+            <p>Trong lúc này, vui lòng <strong>không thanh toán lại</strong>. Bạn có thể bấm <em>Kiểm tra lại</em> hoặc xem trạng thái trong mục đơn hàng của tài khoản. Nếu trạng thái chưa đổi, hãy liên hệ hỗ trợ kèm mã đơn.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="thanh-toan-lai">
+          <summary>Thanh toán không thành công hoặc tôi đã hủy thì sao?</summary>
+          <div class="help-faq__answer">
+            <p>Đơn hàng <strong>không bị hủy</strong> và vẫn ở trạng thái chờ thanh toán. Bạn có thể bấm <em>Tiếp tục thanh toán</em> trên trang kết quả đơn hàng để thanh toán lại cho <strong>chính đơn đó</strong>, không cần đặt đơn mới, miễn là đơn còn trong thời hạn 24 giờ.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="can-doi-soat">
+          <summary>"Thanh toán đang được kiểm tra" nghĩa là gì?</summary>
+          <div class="help-faq__answer">
+            <p>Một số trường hợp cần đối soát thủ công, ví dụ thông tin số tiền không khớp, hoặc giao dịch được xác nhận sau khi đơn đã hết hạn hay đã bị hủy. Khi đó đơn chưa được ghi nhận là đã thanh toán.</p>
+            <p>Vui lòng không thanh toán lại và liên hệ hỗ trợ kèm mã đơn để được kiểm tra.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="help-section container" id="giao-hang" aria-labelledby="help-shipping-title">
+      <h2 id="help-shipping-title">Giao hàng</h2>
+      <div class="help-faq">
+        <details class="help-faq__item" id="phi-giao">
+          <summary>Phí giao hàng được tính thế nào?</summary>
+          <div class="help-faq__answer">
+            <p>Phí giao tính theo vùng của tỉnh/thành nhận hàng:</p>
+            <table class="help-table">
+            <caption>Biểu phí giao hàng</caption>
+            <thead><tr><th scope="col">Vùng</th><th scope="col">Khu vực</th><th scope="col">Phí giao</th></tr></thead>
+            <tbody>
+            <tr><td>Z1</td><td>TP. Hồ Chí Minh</td><td>20.000đ</td></tr>
+            <tr><td>Z2</td><td>Các tỉnh/thành miền Nam còn lại</td><td>30.000đ</td></tr>
+            <tr><td>Z3</td><td>Các tỉnh/thành miền Trung và miền Bắc</td><td>40.000đ</td></tr>
+            </tbody>
+            </table>
+            <p>Phí chính xác cho địa chỉ của bạn hiển thị ở bước thanh toán trước khi đặt hàng và được lưu cùng đơn.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="mien-phi">
+          <summary>Khi nào được miễn phí giao hàng?</summary>
+          <div class="help-faq__answer">
+            <p>Đơn được <strong>miễn phí giao hàng</strong> khi tiền hàng <strong>sau khi trừ mã giảm giá</strong> từ <strong>300.000đ</strong> trở lên. Phí giao không được tính vào mức này.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="theo-doi">
+          <summary>Làm sao theo dõi đơn đang giao?</summary>
+          <div class="help-faq__answer">
+            <p>Xem trạng thái giao trong mục đơn hàng của tài khoản. Các trạng thái gồm: <em>Chưa sẵn sàng</em>, <em>Sẵn sàng giao</em>, <em>Đang giao</em>, <em>Đã giao</em> và <em>Giao không thành công</em>. Mã vận đơn được hiển thị khi đơn đã được bàn giao cho đơn vị vận chuyển.</p>
+          </div>
+        </details>
+        <details class="help-faq__item" id="giao-that-bai">
+          <summary>Nếu giao hàng không thành công?</summary>
+          <div class="help-faq__answer">
+            <p>Lần giao không thành công được ghi lại kèm lý do và hướng xử lý tiếp theo. Vui lòng kiểm tra thông tin người nhận, số điện thoại và liên hệ hỗ trợ kèm mã đơn để được hướng dẫn.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="help-section help-support container" id="ho-tro" aria-labelledby="help-support-title">
+      <h2 id="help-support-title">Cần hỗ trợ thêm?</h2>
+      <p>Gửi câu hỏi kèm mã đơn hàng qua trang liên hệ để nhóm kiểm tra.</p>
+      <a class="btn btn--primary" href="contact.html">Liên hệ hỗ trợ</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__inner">
+        <div class="site-footer__brand">
+          <a class="brand brand--footer" href="index.html"><img class="brand__mark" src="images/memoria-brand-mark-light.svg" width="40" height="40" alt="" aria-hidden="true">Memoria Lab</a>
+          <p class="site-footer__desc">Quà tặng kỷ niệm cá nhân hóa từ ảnh và lời nhắn.</p>
+        </div>
+        <div class="site-footer__nav">
+          <h2 class="site-footer__title">Liên kết nhanh</h2>
+          <nav class="footer-links" aria-label="Liên kết chân trang">
+            <a class="footer-link" href="index.html">Trang chủ</a>
+            <a class="footer-link" href="products.html">Sản phẩm</a>
+            <a class="footer-link" href="about.html">Về chúng tôi</a>
+            <a class="footer-link" href="contact.html">Liên hệ</a>
+            <a class="footer-link footer-link--active" href="help.html" aria-current="page">Hướng dẫn</a>
+          </nav>
+        </div>
+        <div class="site-footer__contact">
+          <h2 class="site-footer__title">Kết nối</h2>
+          <ul class="footer-contact">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+              <span><span class="footer-contact__label">Email </span>memorialab.contact@gmail.com</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 2a13 13 0 0 1-6-6l2-2-2-5Z"/></svg>
+              <span><span class="footer-contact__label">Điện thoại </span>0349 800 003</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M13 21v-9h3m-6 0h3V9a2 2 0 0 1 2-2h1"/></svg>
+              <span>Facebook · @memorialab.vn</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <p class="site-footer__copyright">© 2026 Memoria Lab. Lưu giữ khoảnh khắc, tự tay thiết kế kỷ niệm.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

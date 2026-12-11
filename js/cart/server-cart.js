@@ -107,6 +107,20 @@
     const note = item.personal_note
       ? `<p class="cart-item__note"><strong>Ghi chú:</strong> ${escape(item.personal_note)}</p>` : "";
     const warn = item.available ? "" : `<p class="cart-item__unavailable">${escape(item.unavailable_reason)}</p>`;
+    let pendingPhotos = "";
+    try {
+      const rawPending = window.sessionStorage.getItem(`memoria:product-pending-uploads:${id}`);
+      const pending = rawPending ? JSON.parse(rawPending) : null;
+      if (pending && pending.cart_item_id === id
+        && pending.product_id === Number(item.product_id)
+        && Array.isArray(pending.groups)) {
+        const count = pending.groups.reduce((sum, group) =>
+          sum + (Array.isArray(group.file_ids) ? group.file_ids.filter(Number.isSafeInteger).length : 0), 0);
+        pendingPhotos = `<p class="cart-item__note">Đã tải ${count} ảnh trong phiên này; thiết kế vẫn chờ hoàn thiện bố cục nên chưa thể thanh toán.</p>`;
+      }
+    } catch {
+      pendingPhotos = "";
+    }
     const image = item.image_path
       ? `<img class="cart-item__thumb" src="${escape(item.image_path)}" alt="${name}" width="76" height="95" loading="lazy" decoding="async">`
       : "";
@@ -117,7 +131,7 @@
           <a class="cart-item__thumb-link" href="product-detail.html?id=${Number(item.product_id)}" aria-label="Xem chi tiết ${name}">${image}</a>
           <div class="cart-item__meta">
             <h3 class="cart-item__name"><a href="product-detail.html?id=${Number(item.product_id)}">${name}</a></h3>
-            <div class="cart-item__customization"><ul>${options}${combo}</ul>${note}</div>
+            <div class="cart-item__customization"><ul>${options}${combo}</ul>${note}${pendingPhotos}</div>
             ${warn}
             <p class="cart-item__status">${escape(item.status_label || '')}</p>
             ${item.status === 'processing' ? '' : `<button type="button" class="text-link" data-server-action="edit" data-server-item-id="${id}">${escape(item.status === 'unavailable' ? 'Đổi lựa chọn' : item.action || 'Thêm ảnh')}</button>`}
@@ -208,9 +222,20 @@
       const item = state.cart?.items.find((entry) => entry.cart_item_id === id);
       if (!item) return;
       const action = button.dataset.serverAction;
-      if (action === 'edit') {
-        if (item.status === 'unavailable') window.location.assign(`product-detail.html?id=${item.product_id}`);
-        else window.location.assign(`product-detail.html?id=${item.product_id}`);
+      if (action === "edit") {
+        const productId = Number(item.product_id);
+        const cartContext = `cart_item_id=${encodeURIComponent(id)}`;
+        if ([1, 2, 3, 5].includes(productId) && Number.isSafeInteger(item.design_id)
+          && Number.isSafeInteger(item.version_id)) {
+          const params = new URLSearchParams({
+            product_id: String(productId),
+            designId: String(item.design_id),
+            cart_item_id: String(id),
+          });
+          window.location.assign(`studio.html?${params.toString()}`);
+        } else {
+          window.location.assign(`product-detail.html?id=${productId}&${cartContext}`);
+        }
       }
       else if (action === "increase") updateQuantity(id, item.quantity + 1);
       else if (action === "decrease" && item.quantity > 1) updateQuantity(id, item.quantity - 1);
@@ -247,11 +272,60 @@
     }, true);
   }
 
+  async function mergeBrowserCartIntoAccount(serverCart) {
+    const guestItems = typeof window.getCart === "function" ? window.getCart() : [];
+    if (!guestItems.length) return serverCart;
+    const mergedIndexes = new Set();
+    const skipped = [];
+    let latestCart = serverCart;
+    for (let offset = 0; offset < guestItems.length; offset += 50) {
+      const batch = guestItems.slice(offset, offset + 50);
+      const result = await callApi("cart/merge", {
+        method: "POST",
+        body: JSON.stringify({
+          items: batch.map(item => ({
+            product_id: Number(item.productId),
+            quantity: Number(item.quantity),
+            options: item.options || {},
+            personal_note: item.personalNote || "",
+          })),
+        }),
+      });
+      (result.merged || []).forEach(item => mergedIndexes.add(offset + item.index));
+      (result.skipped || []).forEach(item => skipped.push({
+        ...item,
+        index: offset + item.index,
+      }));
+      latestCart = result.cart || latestCart;
+    }
+
+    let localRemovalFailed = false;
+    for (const index of [...mergedIndexes].sort((a, b) => b - a)) {
+      const item = guestItems[index];
+      if (item && typeof window.removeCartItem === "function"
+        && !window.removeCartItem(item.cartItemId)) localRemovalFailed = true;
+    }
+    if (skipped.length || localRemovalFailed) {
+      const details = skipped.map(item => {
+        const guest = guestItems[item.index];
+        return `<li>${escape(guest?.name || `Dòng ${item.index + 1}`)}: ${escape(item.message || item.code || "Chưa chuyển được")}</li>`;
+      }).join("");
+      showNotice(
+        `Đã chuyển ${mergedIndexes.size}/${guestItems.length} dòng giỏ khách. ${localRemovalFailed ? "Có dòng đã chuyển nhưng chưa xóa được bản cục bộ." : ""}${details ? `<p>Các dòng chưa chuyển vẫn được giữ trên thiết bị:</p><ul>${details}</ul>` : ""}`,
+        "error",
+      );
+    } else {
+      showNotice(`Đã chuyển ${mergedIndexes.size} dòng giỏ trên trình duyệt vào giỏ tài khoản.`, "success");
+    }
+    return latestCart;
+  }
+
   async function start() {
     if (!document.getElementById("cart-items-list") || typeof fetch !== "function") return;
     try {
-      state.cart = await callApi("cart");
+      const serverCart = await callApi("cart");
       state.mode = "server";
+      state.cart = await mergeBrowserCartIntoAccount(serverCart);
       ui.syncHeaderCartIcon = () => setHeaderCount(state.cart?.total_quantity || 0);
       renderServerCart();
     } catch (error) {
@@ -259,6 +333,10 @@
         state.mode = "guest";
         showNotice(`Bạn đang xem giỏ trên trình duyệt này. <a class="text-link" href="${LOGIN_URL}">Đăng nhập</a> để lưu giỏ theo tài khoản và đặt hàng.`);
         renderCheckoutAction();
+      } else if (state.mode === "server") {
+        state.cart = await callApi("cart").catch(() => state.cart);
+        showNotice(`Không chuyển được toàn bộ giỏ trên trình duyệt: ${escape(error.message)}. Các dòng cục bộ vẫn được giữ.`, "error");
+        renderServerCart();
       }
       // Lỗi mạng/không có backend: giữ nguyên giỏ trình duyệt như trước.
     }

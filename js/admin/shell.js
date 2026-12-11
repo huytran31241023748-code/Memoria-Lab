@@ -24,6 +24,11 @@ export function mountAdminShell(root = document) {
   function renderPage({ focus = false } = {}) {
     let page = view.location.hash.slice(1);
 
+    if (page === "contact-requests" && panelsByPage.has("contacts")) {
+      page = "contacts";
+      view.history.replaceState(view.history.state, "", "#contacts");
+    }
+
     if (page === "approval" && panelsByPage.has("print")) {
       page = "print";
       view.history.replaceState(view.history.state, "", "#print");

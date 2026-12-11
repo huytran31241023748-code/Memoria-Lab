@@ -48,8 +48,8 @@ test("Liên kết duyệt cũ chuyển sang file sản xuất và không còn m�
   assert.equal(document.querySelector('[data-admin-panel="approval"]'), null);
 });
 
-test("Sidebar giữ đúng nhóm và vị trí từng mục, liên hệ có một điểm ghép", async (t) => {
-  const { document } = await openAdmin(t, { hash: "#contact-requests" });
+test("Sidebar giữ đúng nhóm và panel liên hệ main; hash cũ chuyển sang #contacts", async (t) => {
+  const { dom, document } = await openAdmin(t, { hash: "#contact-requests" });
   const groups = [...document.querySelectorAll(".admin-nav-group")];
   assert.deepEqual(groups.map((group) => group.querySelector("h2").textContent), [
     "Tổng quan",
@@ -63,13 +63,32 @@ test("Sidebar giữ đúng nhóm và vị trí từng mục, liên hệ có mộ
     ["orders", "payments", "shipping", "vouchers"],
     ["products", "users", "reviews"],
     ["assets", "print"],
-    ["contact-requests"],
+    ["contacts"],
   ]);
-  const contactLink = document.querySelector('[data-admin-link="contact-requests"]');
-  assert.equal(contactLink.getAttribute("href"), "#contact-requests");
-  assert.equal(document.querySelectorAll('[data-admin-link="contact-requests"]').length, 1);
-  assert.equal(document.querySelectorAll("#admin-contact-requests-content").length, 1);
-  assert.equal(document.querySelector("#admin-contact-requests-content").closest("[data-admin-panel]").hidden, false);
+  const contactLink = document.querySelector('[data-admin-link="contacts"]');
+  assert.equal(contactLink.getAttribute("href"), "#contacts");
+  assert.equal(contactLink.textContent.trim(), "Yêu cầu liên hệ");
+  assert.equal(contactLink.closest(".admin-nav-group").querySelector("h2").textContent, "Chăm sóc khách hàng");
+  assert.equal(document.querySelectorAll('[data-admin-link="contacts"]').length, 1);
+  assert.equal(document.querySelectorAll('[data-admin-link="contact-requests"]').length, 0);
+  assert.equal(document.querySelectorAll('[data-admin-panel="contacts"]').length, 1);
+  assert.equal(document.querySelectorAll('[data-admin-panel="contact-requests"]').length, 0);
+  assert.equal(document.querySelectorAll("#admin-contacts-content").length, 1);
+  assert.ok(document.querySelector("#admin-contacts-content [data-contact-list]"));
+  assert.ok(document.querySelector("#admin-contacts-content [data-contact-status]"));
+  assert.ok(document.querySelector("#admin-contacts-content [data-contact-refresh]"));
+  assert.ok(document.querySelector('script[src="./js/admin/contacts.js"]'));
+  assert.equal(dom.window.location.hash, "#contacts");
+  assert.equal(document.querySelector("#admin-contacts-content").closest("[data-admin-panel]").hidden, false);
+  assert.equal(document.querySelector('[data-admin-link="contacts"]').getAttribute("aria-current"), "page");
+  assert.equal(document.querySelectorAll("[data-admin-panel]:not([hidden])").length, 1);
+
+  dom.window.history.replaceState(null, "", "#orders");
+  dom.window.dispatchEvent(new dom.window.HashChangeEvent("hashchange"));
+  dom.window.history.replaceState(null, "", "#contact-requests");
+  dom.window.dispatchEvent(new dom.window.HashChangeEvent("hashchange"));
+  assert.equal(dom.window.location.hash, "#contacts");
+  assert.equal(document.querySelector('[data-admin-panel="contacts"]').hidden, false);
   assert.equal(document.querySelectorAll("[data-admin-panel]:not([hidden])").length, 1);
 });
 

@@ -31,9 +31,9 @@ INSERT INTO @seed_product_components VALUES
 (1,1,N'Ảnh cho dải Photostrip (1×3)',N'5x15cm',N'strip-3',3,3,0),
 (2,1,N'Ảnh cho dải Photostrip (1×4)',N'5x15cm',N'strip-4',4,4,0),
 (3,1,N'Ảnh cho Postcard (2×2)',N'10x15cm',N'grid-2',4,4,0),
-(4,1,N'Ảnh cho khung để bàn',N'10x15cm',N'single',1,4,0),
+(4,1,N'Ảnh cho khung để bàn',N'10x15cm',N'single',1,1,0),
 (5,1,N'Ảnh mặt trước thiệp',N'A5',N'single',1,1,0),
-(6,1,N'Ảnh cho Scrapbook A5',N'A5',N'grid-2',4,8,0),
+(6,1,N'Ảnh cho Scrapbook A5',N'A5',N'stack-3',3,3,0),
 (7,1,N'Ảnh cho dải ảnh + QR',N'5x15cm',N'strip-3',3,3,1),
 (8,1,N'Ảnh cho Photostrip (1×3)',N'5x15cm',N'strip-3',3,3,0),
 (8,2,N'Ảnh cho khung để bàn',N'10x15cm',N'single',1,1,0);

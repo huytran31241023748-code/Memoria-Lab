@@ -110,3 +110,24 @@
   `066a3d302f90e978bf18cdd27d5f3954302fe7d1`, branch sau 194 commit, ahead 0.
   Main cùng sửa `admin.html`/`css/admin.css`, thêm panel `#contacts`; cần hòa giải
   với `#contact-requests` khi tích hợp. Không merge/push.
+
+## Tích hợp khung Admin và màn liên hệ từ main — 12/12/2026
+
+- Hòa giải `admin.html`/`css/admin.css`: giữ layout header/sidebar, logo tĩnh,
+  breakpoint/menu mobile và quy tắc `.admin-state` từ khung; nhận lại panel,
+  các selector `data-contact-*` và quy tắc `.admin-contact-*` của Huy. Bỏ menu
+  liên hệ trùng ở nhóm Tổng quan và panel placeholder cũ.
+- Đặt một mục `Yêu cầu liên hệ` ở nhóm Chăm sóc khách hàng. Dùng contract main
+  `#contacts`, `data-admin-link="contacts"`, `data-admin-panel="contacts"`,
+  `#admin-contacts-content` và `js/admin/contacts.js`; ánh xạ hash cũ
+  `#contact-requests` về `#contacts` trong shell. Không đổi API/backend nghiệp vụ.
+- Xác minh: test Admin/account/frontend/contact 51/51 đạt; `npm.cmd test` 484
+  ca (478 pass, 0 fail, 4 skip, 2 todo); project check đạt (490 JS, 1010 liên
+  kết); build đạt (291 tệp công khai). Skip gồm SQL chưa cấu hình và quyền
+  symlink Windows; todo là hai ca cart bị chặn do service chưa triển khai.
+  Node v26.13.1, trong khi engines khai báo 24.x.
+- Browser trên `http://127.0.0.1:3001/admin.html?merge=834854c#dashboard`:
+  390×844, 768×900, 1366×900; không tràn ngang, mobile toggle hoạt động, 768/1366
+  luôn hiện sidebar. `#contact-requests` được chuẩn hóa sang `#contacts`, panel
+  hoạt động và chỉ một panel visible. API trả 401 do không có phiên Admin; không
+  có dữ liệu phiên hoặc SQL thật được kiểm tra. Không commit/push.

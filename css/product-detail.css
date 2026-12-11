@@ -645,6 +645,7 @@ body.lightbox-open { overflow: hidden; }
 .photostrip-upload-grid[data-layout="strip-3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .photostrip-upload-grid[data-layout="strip-4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .photostrip-upload-grid[data-layout="grid-2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+.photostrip-upload-grid[data-layout="stack-3"] { grid-template-columns: minmax(0, 320px); }
 .photostrip-upload-grid[data-layout="single"] { grid-template-columns: minmax(0, 190px); }
 .photostrip-upload-slot { min-width: 0; text-align: center; }
 .photostrip-upload-slot__picker {
@@ -728,4 +729,149 @@ body.lightbox-open { overflow: hidden; }
 @media (max-width: 480px) {
   .photostrip-upload-grid[data-layout="strip-4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .photostrip-upload-grid[data-layout="strip-4"] .photostrip-upload-slot__picker { aspect-ratio: 4 / 3; }
+}
+
+
+/* Trạng thái upload ảnh sản phẩm: pending/ready/error được hiển thị rõ, không tính preview cục bộ là file hợp lệ. */
+.photostrip-customizer__summary{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#f6f0ec;color:var(--text);font-size:13px;line-height:1.5}
+.photostrip-customizer__summary[data-state="success"]{background:#edf7ef;color:#24633a}
+.photostrip-customizer__summary[data-state="error"]{background:#fff0ed;color:#9c3025}
+.photostrip-upload-slot__state{display:block;min-height:30px;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.35}
+.photostrip-upload-slot__state[data-state="ready"]{color:#24633a}
+.photostrip-upload-slot__state[data-state="error"]{color:#9c3025}
+.photostrip-upload-slot__retry,.photostrip-upload-slot__login{display:inline-block;margin:4px 3px;padding:5px 8px;border:1px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font:inherit;font-size:11px;text-decoration:none;cursor:pointer}
+.photostrip-upload-slot__retry[hidden],.photostrip-upload-slot__login[hidden]{display:none}
+
+
+/* SP7: vùng QR chỉ là vị trí cố định; mã thật được cấp sau checkout. */
+.photostrip-customizer__qr-area {
+  display: grid;
+  place-content: center;
+  gap: 0.4rem;
+  width: 8rem;
+  min-height: 8rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 2px dashed currentColor;
+  border-radius: 0.75rem;
+  text-align: center;
+  background: transparent;
+}
+
+.photostrip-customizer__qr-area strong {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.photostrip-customizer__qr-area span {
+  font-size: 0.7rem;
+}
+
+
+/* GĐ3 — phản hồi thao tác tại trang chi tiết; không chứa giao diện upload. */
+.gallery-thumbs label,
+.option-label span,
+.detail-quantity button,
+.purchase-actions .btn {
+  transition: border-color .16s ease, background-color .16s ease,
+    box-shadow .16s ease, opacity .16s ease;
+}
+.gallery-thumbs label:focus-within,
+.option-label:focus-within span,
+.detail-quantity button:focus-visible,
+.purchase-actions .btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, white);
+  outline-offset: 3px;
+}
+.purchase-actions .btn:disabled,
+.detail-quantity button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+@media (hover: hover) and (pointer: fine) {
+  .gallery-stage img { transition: transform .2s ease; }
+  .gallery-stage:hover img { transform: scale(1.015); }
+  .gallery-thumbs label:hover,
+  .option-label:hover span,
+  .detail-quantity button:not(:disabled):hover,
+  .purchase-actions .btn:not(:disabled):hover {
+    border-color: var(--accent);
+    box-shadow: 0 5px 14px rgba(80, 48, 62, .1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-stage img,
+  .gallery-thumbs label,
+  .option-label span,
+  .detail-quantity button,
+  .purchase-actions .btn {
+    transition: none;
+  }
+}
+
+
+/* Memoria Lab — chuyển động bổ sung cho trang chi tiết sản phẩm. */
+.memoria-snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  opacity: .78;
+}
+.ml-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.ml-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+.gallery-stage {
+  position: relative;
+}
+.gallery-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.18), transparent 38%, rgba(255,255,255,.08));
+  opacity: .5;
+}
+.product-detail,
+.product-tabs,
+.related-card {
+  transition: box-shadow .25s ease, border-color .25s ease;
+}
+.related-card img {
+  transition: transform .45s cubic-bezier(.2,.7,.2,1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .related-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 14px 30px rgba(80, 48, 62, .11);
+  }
+  .related-card:hover img {
+    transform: scale(1.035);
+  }
+  .product-tabs {
+    box-shadow: 0 8px 24px rgba(80, 48, 62, .035);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memoria-snowfall { display: none; }
+  .ml-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .related-card,
+  .related-card img,
+  .product-detail,
+  .product-tabs {
+    transition: none !important;
+    animation: none !important;
+  }
 }

@@ -13,7 +13,7 @@ heading và thuộc tính `hidden` do khung quản lý.
 | `products` | `#admin-products-content` | `js/admin/products.js` | Kim Anh |
 | `users` | `#admin-users-content` | `js/admin/users.js` | Quang |
 | `reviews` | `#admin-reviews-content` | `js/admin/reviews.js` | Quang |
-| `contact-requests` | `#admin-contact-requests-content` | Chưa triển khai | Chờ giao chủ module |
+| `contacts` | `#admin-contacts-content` | `js/admin/contacts.js` | Trần Lâm Huy |
 | `orders` | `#admin-orders-content` | `js/admin/orders.js` | Quyên |
 | `payments` | `#admin-payments-content` | `js/admin/payments.js` | Vũ Huy |
 | `shipping` | `#admin-shipping-content` | `js/admin/shipping.js` | Vũ Huy |
@@ -86,9 +86,12 @@ chỉ đổi panel; không tự cập nhật payment, order hoặc trạng thái
   Menu mở trong luồng ngay dưới header. Chọn mục đóng menu và focus heading;
   Escape đóng menu, trả focus về nút. Khi chuyển sang desktop sidebar luôn hiện,
   nút mobile ẩn; Escape không đóng sidebar.
-- Mục `Yêu cầu liên hệ` nằm trong nhóm `Chăm sóc khách hàng` sau
-  `Thiết kế và sản xuất`, dùng hash `#contact-requests` và container
-  `#admin-contact-requests-content`. Đây mới là placeholder, chưa có module nghiệp vụ.
+- Mục `Yêu cầu liên hệ` nằm trong nhóm `Chăm sóc khách hàng`, dùng link
+  `#contacts`, `data-admin-link="contacts"`, panel `data-admin-panel="contacts"`
+  và container `#admin-contacts-content`. Module hoạt động
+  `js/admin/contacts.js` và các thuộc tính `data-contact-*` giữ theo contract
+  từ main. Hash cũ `#contact-requests` được chuẩn hóa sang `#contacts`; chỉ có
+  một mục menu và một panel liên hệ.
 
 Quyền thực thi do API xác nhận trên server. Placeholder thể hiện chức năng đang
 hoàn thiện; không dùng nó làm bằng chứng nghiệp vụ đã hoạt động.
@@ -96,7 +99,7 @@ hoàn thiện; không dùng nó làm bằng chứng nghiệp vụ đã hoạt đ
 ## Kiểm tra và phạm vi bàn giao
 
 ```sh
-node --test backend/tests/admin-shell.test.js backend/tests/frontend.test.js backend/tests/auth-header.test.js backend/tests/auth-avatar.test.js
+node --test backend/tests/admin-shell.test.js backend/tests/frontend.test.js backend/tests/auth-header.test.js backend/tests/auth-avatar.test.js backend/tests/contact.test.js
 npm.cmd run check
 npm.cmd run build
 npm.cmd test
@@ -165,3 +168,28 @@ khung không triển khai nghiệp vụ Dashboard, tài nguyên, xuất file hay
   branch không ahead và 194 commit behind. Main cũng sửa `admin.html`/`css/admin.css`,
   thêm hộp thư `#contacts` và `js/admin/contacts.js`; phải hòa giải với contract
   `#contact-requests` khi tích hợp. Không merge trong lượt này.
+
+## Tích hợp màn liên hệ từ origin/main 12/12
+
+- Hòa giải giữ nguyên header/sidebar, logo tĩnh, menu responsive và các điểm ghép
+  từ khung Admin; giữ markup, `data-contact-*`, CSS, `js/admin/contacts.js` và
+  contract API của màn liên hệ từ main. Chỉ còn một mục `Yêu cầu liên hệ` trong
+  nhóm `Chăm sóc khách hàng` và một panel `contacts`.
+- Contract hiện hành là `#contacts`, `data-admin-link="contacts"`,
+  `data-admin-panel="contacts"` và `#admin-contacts-content`. Shell chuẩn hóa
+  hash cũ `#contact-requests` sang `#contacts`; module liên hệ vẫn nhận hash mới
+  để tải/dừng yêu cầu theo panel.
+- Kiểm thử liên quan sau tích hợp: 51 ca đạt, 0 lỗi/skip/todo. Full suite:
+  484 ca, 478 đạt, 0 lỗi, 4 bỏ qua, 2 todo, exit 0. Bốn skip là kiểm tra cần
+  SQL local/integration chưa cấu hình và quyền tạo symlink Windows; hai todo
+  cart service chưa triển khai. `npm.cmd run check` đạt (490 tệp JS, 1010 liên
+  kết); build đạt (291 tệp công khai).
+- Browser tại `http://127.0.0.1:3001/admin.html?merge=834854c#dashboard` xác nhận
+  390×844, 768×900 và 1366×900 không tràn ngang; logo/account giữ vị trí, menu
+  hiện chỉ ở mobile, sidebar luôn hiện từ 768px. Mobile mở menu rồi chọn liên hệ
+  đóng menu và mở đúng panel. Truy cập trực tiếp `#contact-requests` chuyển sang
+  `#contacts`, chỉ một panel hiển thị.
+- Không có phiên Admin hợp lệ: API trả 401, màn liên hệ hiển thị yêu cầu đăng
+  nhập. Test backend kiểm tra validation/quyền truy cập bằng mock phiên; không
+  kiểm chứng truy vấn hoặc dữ liệu SQL thật. Runtime Node v26.13.1 nằm ngoài
+  `engines.node: 24.x`.

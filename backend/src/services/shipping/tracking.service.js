@@ -16,6 +16,24 @@ const TRANSITIONS = {
   delivered: [],
 };
 
+// Leader 11/12: đơn VNPay phải đã thanh toán (payment_status = paid, đọc từ DB) trước khi sang ready_to_ship.
+// Đặc tả GĐ1: ready_to_ship là "đã đóng gói, sau khi sản xuất xong" nên đơn phải đã vào sản xuất
+// (order_status do Quyên quản lý; ở đây chỉ đọc, không cập nhật).
+const READY_TO_SHIP_ORDER_STATUSES = ["in_production", "handed_over"];
+
+function assertReadyToShip(order) {
+  if (order.payment_method !== "VNPAY") return; // đơn COD cũ giữ quy tắc trước đây; không tạo COD mới
+  if (order.payment_status === "needs_review") {
+    throw new AppError(409, "PAYMENT_UNDER_REVIEW", "Thanh toán của đơn đang chờ đối soát, chưa thể chuẩn bị giao.");
+  }
+  if (order.payment_status !== "paid") {
+    throw new AppError(409, "ORDER_NOT_PAID", "Đơn VNPay chưa được xác nhận thanh toán, chưa thể chuyển sang Sẵn sàng giao.");
+  }
+  if (!READY_TO_SHIP_ORDER_STATUSES.includes(order.order_status)) {
+    throw new AppError(409, "ORDER_NOT_IN_PRODUCTION", "Đơn chưa vào sản xuất, chưa thể chuyển sang Sẵn sàng giao.");
+  }
+}
+
 function shipmentView(shipment, extra = {}) {
   return {
     shipment_id: shipment.shipment_id,
@@ -76,7 +94,7 @@ async function getShipment(command) {
   return view;
 }
 
-// Cập nhật vận chuyển — dành cho service Admin (Cường) gọi; chưa có route riêng.
+// Cập nhật vận chuyển — route Admin: PATCH /api/shipping/admin/:orderId (admin-shipment.service.js).
 async function updateShipment(command) {
   const user = command?.user;
   if (!user) throw new AppError(401, "AUTH_REQUIRED", "Vui lòng đăng nhập để tiếp tục.");
@@ -84,7 +102,9 @@ async function updateShipment(command) {
   const input = validator.updateShipment(command);
 
   return db.runInTransaction(undefined, async (transaction) => {
-    const order = await orderModel.findOrderForPayment({ orderId: input.orderId }, transaction);
+    // Khóa đơn trước rồi mới khóa lô vận chuyển (cùng thứ tự với IPN) để điều kiện thanh toán
+    // được đọc và giữ nguyên trong suốt giao dịch cập nhật.
+    const order = await orderModel.findOrderForPayment({ orderId: input.orderId, lock: true }, transaction);
     if (!order) throw new AppError(404, "ORDER_NOT_FOUND", "Không tìm thấy đơn hàng.");
     const shipment = await shipmentModel.findShipment({ orderId: input.orderId, lock: true }, transaction);
     if (!shipment) throw new AppError(404, "SHIPMENT_NOT_FOUND", "Đơn chưa có thông tin vận chuyển.");
@@ -111,6 +131,7 @@ async function updateShipment(command) {
       if (order.order_status === "cancelled") {
         throw new AppError(409, "ORDER_CANCELLED", "Đơn đã hủy, không cập nhật giao hàng.");
       }
+      if (input.toStatus === "ready_to_ship") assertReadyToShip(order);
       next.toStatus = input.toStatus;
       if (input.toStatus === "shipping" && !next.shippedAt) next.shippedAt = now;
       if (input.toStatus === "delivered") {
@@ -152,4 +173,4 @@ async function updateShipment(command) {
   });
 }
 
-module.exports = { createShipment, getShipment, updateShipment, SHIPMENT_TRANSITIONS: TRANSITIONS };
+module.exports = { createShipment, getShipment, updateShipment, SHIPMENT_TRANSITIONS: TRANSITIONS, READY_TO_SHIP_ORDER_STATUSES };

@@ -36,8 +36,8 @@
 | [js/admin/print.js](../../../js/admin/print.js) | Cường | file in đúng bản được duyệt | `not_implemented` |
 | [js/admin/vouchers.js](../../../js/admin/vouchers.js) | Cường | điều kiện và lượt dùng voucher | `not_implemented` |
 | [js/admin/reviews.js](../../../js/admin/reviews.js) | Kim Anh | quản lý đánh giá theo quy tắc | `not_implemented` |
-| [js/admin/payments.js](../../../js/admin/payments.js) | Vũ Huy | Vũ Huy cung cấp màn hình giao dịch/thu COD | `not_implemented` |
-| [js/admin/shipping.js](../../../js/admin/shipping.js) | Vũ Huy | Vũ Huy cung cấp màn hình vận chuyển | `not_implemented` |
+| [js/admin/payments.js](../../../js/admin/payments.js) | Vũ Huy | màn Admin Thanh toán chỉ đọc (danh sách, lọc, chi tiết, lịch sử lần thử); Cường gắn vào khung | `implemented_frontend_unverified_sql` |
+| [js/admin/shipping.js](../../../js/admin/shipping.js) | Vũ Huy | màn Admin Vận chuyển (lọc, cập nhật trạng thái, mã vận đơn); Cường gắn vào khung | `implemented_frontend_unverified_sql` |
 | [js/admin/index.js](../../../js/admin/index.js) | Cường | Điểm nối các phần admin | `adapter_not_mounted` |
 | [js/pages/admin.js](../../../js/pages/admin.js) | Cường | Điểm vào trang admin | `adapter_not_mounted` |
 

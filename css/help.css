@@ -1,0 +1,65 @@
+/* Vũ Huy: trang Hướng dẫn thanh toán và giao hàng (help.html). Dùng biến màu của css/style.css. */
+.help-page { padding: 32px 0 56px; }
+.help-hero h1 { margin: 0 0 8px; }
+.help-hero p { margin: 0 0 16px; color: var(--muted); max-width: 680px; }
+.help-toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.help-toc a {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  text-decoration: none;
+}
+.help-toc a:hover { border-color: var(--primary); }
+.help-section { margin-top: 36px; scroll-margin-top: 96px; }
+.help-section h2 { margin: 0 0 12px; }
+.help-faq { display: grid; gap: 10px; }
+.help-faq__item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 12px);
+  background: var(--surface);
+  scroll-margin-top: 96px;
+}
+.help-faq__item summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 14px 44px 14px 16px;
+  position: relative;
+  font-weight: 600;
+}
+.help-faq__item summary::-webkit-details-marker { display: none; }
+.help-faq__item summary::after {
+  content: "+";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.3rem;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.help-faq__item[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+.help-faq__item summary:focus-visible,
+.help-toc a:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.help-faq__answer { padding: 0 16px 14px; line-height: 1.6; }
+.help-faq__answer p { margin: 0 0 8px; }
+.help-faq__answer ul { margin: 0 0 8px; padding-left: 20px; }
+.help-faq__answer li { margin: 0 0 4px; }
+.help-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.help-table caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+.help-table th,
+.help-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.help-support p { margin: 0 0 12px; }
+
+@media (max-width: 480px) {
+  .help-page { padding-top: 20px; }
+  .help-table th, .help-table td { padding: 6px; font-size: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-faq__item summary::after { transition: none; }
+  html:focus-within { scroll-behavior: auto; }
+}

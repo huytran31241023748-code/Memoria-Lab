@@ -113,7 +113,7 @@
         </div>
         <div class="admin-nav-group">
           <h2>Chăm sóc khách hàng</h2>
-          <a href="#contact-requests" data-admin-link="contact-requests">
+          <a href="#contacts" data-admin-link="contacts">
             <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/></svg>
             <span>Yêu cầu liên hệ</span>
           </a>
@@ -125,6 +125,22 @@
       <section class="admin-panel admin-panel--dashboard" data-admin-panel="dashboard" aria-labelledby="admin-dashboard-heading" hidden>
         <h1 id="admin-dashboard-heading" tabindex="-1">DASHBOARD</h1>
         <div id="admin-dashboard-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
+      </section>
+
+      <section class="admin-panel" data-admin-panel="contacts" aria-labelledby="admin-contacts-heading" hidden>
+        <h1 id="admin-contacts-heading" tabindex="-1">Yêu cầu liên hệ</h1>
+        <div id="admin-contacts-content">
+          <div class="admin-contact-toolbar">
+            <label>Trạng thái
+              <select data-contact-status><option value="">Tất cả</option><option value="new">Chưa xử lý</option><option value="resolved">Đã xử lý</option></select>
+            </label>
+            <button class="btn btn--secondary" type="button" data-contact-refresh>Làm mới</button>
+            <a href="./login.html" class="btn btn--secondary" data-contact-login hidden>Đăng nhập</a>
+          </div>
+          <p role="status" aria-atomic="true" data-contact-notice></p>
+          <div class="admin-contact-list" data-contact-list></div>
+          <button class="btn btn--secondary" type="button" data-contact-more hidden>Xem thêm yêu cầu</button>
+        </div>
       </section>
 
       <section class="admin-panel" data-admin-panel="orders" aria-labelledby="admin-orders-heading" hidden>
@@ -157,11 +173,6 @@
         <div id="admin-reviews-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
 
-      <section class="admin-panel" data-admin-panel="contact-requests" aria-labelledby="admin-contact-requests-heading" hidden>
-        <h1 id="admin-contact-requests-heading" tabindex="-1">Yêu cầu liên hệ</h1>
-        <div id="admin-contact-requests-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
-      </section>
-
       <section class="admin-panel" data-admin-panel="users" aria-labelledby="admin-users-heading" hidden>
         <h1 id="admin-users-heading" tabindex="-1">Người dùng</h1>
         <div id="admin-users-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
@@ -182,5 +193,6 @@
   <script type="module" src="./js/admin/shell.js"></script>
   <script type="module" src="./js/admin/vouchers.js"></script>
   <script type="module" src="./js/admin/account-header.js"></script>
+  <script type="module" src="./js/admin/contacts.js"></script>
 </body>
 </html>

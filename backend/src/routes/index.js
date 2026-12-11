@@ -13,5 +13,6 @@ router.use('/vouchers', require('./vouchers.routes'));
 router.use('/uploads', require('./uploads.routes'));
 router.use('/assets', require('./assets.routes'));
 router.use('/reviews', require('./reviews.routes'));
+router.use('/contact', require('./contact.routes'));
 router.use('/admin', require('./admin.routes'));
 module.exports = router;
