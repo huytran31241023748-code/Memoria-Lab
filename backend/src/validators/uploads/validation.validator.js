@@ -5,7 +5,7 @@ function validateFileContent(input) {
   if (!Buffer.isBuffer(buffer)) {
     throw new AppError(400, "UPLOAD_CONTENT_INVALID", "Không đọc được nội dung ảnh đã tải lên.");
   }
-  if (purpose !== "source") {
+  if (!["source", "preview", "print", "avatar"].includes(purpose)) {
     throw new AppError(400, "UPLOAD_PURPOSE_INVALID", "Loại file không được phép tải trực tiếp.");
   }
   return { buffer, expectedMimeType, purpose };

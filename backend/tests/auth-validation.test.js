@@ -78,3 +78,19 @@ test('seed từ chối production, thiếu cấu hình hoặc xác nhận sai DB
     SQL_USER: 'test-only', SQL_PASSWORD: 'test-only', AUTH_SEED_DATABASE_CONFIRM: 'OtherDb',
   }]) await assert.rejects(seedAuth(env), /Chỉ seed/);
 });
+const { saveAddress } = require('../src/validators/auth/addresses.validator');
+
+test('địa chỉ bắt buộc quận/huyện, phường/xã, số nhà/tên đường và ghép thông tin bổ sung', () => {
+  const address = {
+    recipient_name: 'Test Name', phone: '0912345678', province_code: '79',
+    district: 'Test District', ward: 'Test Ward', street_address: '1 Test Street',
+  };
+  assert.equal(saveAddress(address).detail, '1 Test Street');
+  assert.equal(saveAddress({ ...address, detail: 'Floor 2' }).detail, '1 Test Street, Floor 2');
+  for (const field of ['district', 'ward', 'street_address']) {
+    for (const value of [undefined, null, '', '   ']) {
+      assert.throws(() => saveAddress({ ...address, [field]: value }), error => error.status === 400);
+    }
+  }
+  assert.equal(saveAddress({ ...address, street_address: 'a'.repeat(255), detail: 'b'.repeat(253) }).detail.length, 510);
+});

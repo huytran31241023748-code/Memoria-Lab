@@ -122,12 +122,12 @@ Yến nhận bằng chứng kết nối của Huy để bổ sung mục báo cá
 - Email ASCII được trim và chuyển chữ thường; giữ dấu chấm và phần +tag. Đăng ký, login và khóa đếm dùng cùng hàm chuẩn hóa. SQL có UNIQUE tương ứng để chống đăng ký trùng đồng thời.
 - Đăng ký cần tên hiển thị 1–100 code point, điện thoại tùy chọn; nếu có điện thoại thì đúng 10 số bắt đầu bằng 0. Role/status/ID không nhận từ client; server tạo Customer active. Đăng ký thành công 201 chưa cấp phiên, giao diện chuyển đăng nhập.
 - **Mật khẩu 8–16 code point**, tối thiểu một chữ hoa, một chữ thường, một số ASCII và một dấu câu/ký hiệu. Không trim/cắt; khoảng trắng không tính là ký tự đặc biệt. Backend từ chối Unicode lỗi/ký tự điều khiển. Theo cập nhật ngày 09/12, login cũng kiểm tra định dạng trước so khớp mật khẩu gốc; tài khoản cũ ngoài quy tắc này cần khôi phục để đổi mật khẩu.
-- Thử sai 5 lần trong 15 phút thì chặn 15 phút; trả 429 và Retry-After. Cửa sổ/hạn chặn lấy theo UTC của SQL. Mỗi lượt login giữ transaction/khóa theo định danh; thất bại phải commit bộ đếm rồi mới trả lỗi, thành công xóa bộ đếm. Thời gian chặn không kéo dài vì request bị chặn tiếp theo.
+- Mật khẩu sai trả 401 và có thể nhập lại ngay. Luồng hiện tại bỏ qua bộ đếm khóa 15 phút theo email. Tài khoản bị Admin khóa vẫn bị từ chối.
 - scrypt N=131072/r=8/p=1, salt ngẫu nhiên riêng, kết quả 64 byte; mỗi process giới hạn hai KDF đồng thời để bảo vệ bộ nhớ. Đây không thay bộ đếm thử sai trong SQL. Email không tồn tại/hash lỗi vẫn qua phép băm giả cùng chi phí trước phản hồi chung.
 
 ### Cấu hình và cách gọi
 
-`APP_BASE_URL` là origin thực tế của ứng dụng; development dùng localhost HTTP, URL công khai dùng HTTPS. `SESSION_SECRET` ít nhất 32 byte ngẫu nhiên, cấp riêng qua môi trường và giống nhau giữa các instance, dùng HMAC khóa đếm. Không dùng mật khẩu SQL làm secret này. Đổi secret sẽ đổi khóa đếm nên cần điều phối khi vận hành; cookie phiên là mã ngẫu nhiên được tra bằng hash, không chứa ID/role.
+`APP_BASE_URL` là origin thực tế của ứng dụng; development dùng localhost HTTP, URL công khai dùng HTTPS. Cookie phiên là mã ngẫu nhiên được tra bằng hash, không chứa ID/role. `SESSION_SECRET` được giữ trong cấu hình thử để đối chiếu HMAC của bộ đếm lịch sử.
 
 POST đăng ký/login yêu cầu Origin đúng APP_BASE_URL, hoặc Referer có cùng origin nếu thiếu Origin; thiếu cả hai/Origin null/nguồn khác bị chặn trước SQL. Logout có cookie áp dụng cùng kiểm tra trước tra/gia hạn/thu hồi phiên; không cookie trả 401. JSON gửi với Content-Type application/json. Không tự bật header CSRF mới hoặc CORS có credentials trên toàn bộ module khác.
 
@@ -161,4 +161,38 @@ npm.cmd run start:auth-local
 
 Lệnh start mở website tại http://localhost:3000, trang /login.html; dừng server cũ cùng cổng nếu còn chạy. Lệnh test SQL tách khỏi npm test, yêu cầu schema và ba fixture đã có, AUTH_SQL_TEST_DATABASE_CONFIRM=MemoriaLab_AuthTest; chỉ chấp nhận DB local 127.0.0.1 chuyên thử, không gửi email. 15/15 ca đã đạt, gồm race đăng ký và sáu lần sai đồng thời; xem [bằng chứng](../docs/kiem-thu/bang-chung/auth-sql-local-2026-12-09.json). Bộ kiểm tra dọn tài khoản đăng ký trong từng lượt và thu hồi phiên thử, giữ ba fixture ban đầu. Tài khoản Admin qua middleware tới dashboard 501 chỉ chứng minh quyền, không xác nhận dashboard hoạt động. npm.cmd start thường vẫn đọc backend/.env và có thể trỏ Azure.
 
-Header kiểm tra phiên server trên mọi trang: khách thấy Đăng nhập/Đăng ký trước tìm kiếm/giỏ hàng, có phiên thay hai chữ bằng icon người dẫn trực tiếp account.html. Không có menu xổ xuống. account.html chỉ là khung chung chờ nội dung hồ sơ/địa chỉ/đổi mật khẩu; khách phải đăng nhập, có phiên có thể đăng xuất. Mở login khi đã đăng nhập hiện trạng thái tương ứng. Xem [hướng dẫn SSMS, dữ liệu đăng ký và Admin thử](database/migrations/auth-handoff.md#6-xem-tài-khoản-và-dùng-admin-trên-db-thử). Vai trò Admin của website không thay quyền truy cập SQL Server.
+Header kiểm tra phiên server trên mọi trang: khách thấy Đăng nhập/Đăng ký trước tìm kiếm/giỏ hàng, có phiên thay hai chữ bằng icon người dẫn trực tiếp account.html. Không có menu xổ xuống. account.html có hồ sơ, sổ địa chỉ và đổi mật khẩu chính chủ; khách phải đăng nhập, có phiên có thể đăng xuất. Mở login khi đã đăng nhập hiện trạng thái tương ứng. Xem [hướng dẫn SSMS, dữ liệu đăng ký và Admin thử](database/migrations/auth-handoff.md#6-xem-tài-khoản-và-dùng-admin-trên-db-thử). Vai trò Admin của website không thay quyền truy cập SQL Server.
+
+### Ảnh đại diện và R2 — task quản lý tài khoản
+
+Avatar dùng bucket R2 riêng tư của nhóm. Trên máy thử, `backend/.env.auth-local` phải có bốn biến `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` thuộc cùng tài khoản/token; khóa thật không để trong `.env.example`. Đã xác minh một ảnh mẫu tải/đọc/xóa được trên R2 bằng cặp khóa trong Doc nhóm. Trình duyệt vẫn bị CORS 403: người quản trị bucket cần thêm policy qua R2 → bucket → Settings → CORS Policy cho đúng các origin sử dụng. Cấu hình tối thiểu dự kiến (đối chiếu URL triển khai thực tế trước khi áp dụng):
+
+```json
+[
+  {
+    "AllowedOrigins": ["http://localhost:3000", "http://localhost:3001", "https://memorialab.vercel.app"],
+    "AllowedMethods": ["PUT", "GET"],
+    "AllowedHeaders": ["Content-Type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Bucket vẫn riêng tư; CORS chỉ cho trình duyệt dùng URL ký hợp lệ. Sau khi lưu policy, thử lại OPTIONS/PUT trên trình duyệt và lưu kết quả vào sổ kiểm thử. Tài khoản R2 ứng dụng hiện không có quyền đọc/chỉnh policy, nên chủ bucket thực hiện bước này.
+
+### Khôi phục mật khẩu và Brevo — task quản lý tài khoản
+
+Dùng dịch vụ `sendEmail({to,subject,text})` của Yến qua Brevo HTTPS, không dùng Gmail SMTP/Nodemailer. Điền riêng `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` theo mục kết nối email trong Doc nhóm; không chép khóa vào Git. Cấu hình local dùng `backend/.env.auth-local` được Git bỏ qua; môi trường triển khai do Huy cấu hình. `APP_BASE_URL` phải là origin website để tạo link đúng môi trường. Xác nhận đúng SQL riêng trước khi thử gửi.
+
+`password-reset.html` gửi yêu cầu và tiếp nhận link email. API trả chung dù email chưa tồn tại, xếp thư vào SQL và xử lý nền. Backend chạy bằng `src/server.js` khởi động worker; khi có cấu hình Brevo sẽ kiểm tra hàng đợi auth mỗi 30 giây và sau request. Chạy app qua adapter không khởi động server này cần một tiến trình worker riêng trước khi coi email đã hoạt động. Không tạo bảng từ startup/request. Lỗi gửi giữ công việc, mật khẩu đã đổi không bị rollback; xác nhận provider nhận thư không bảo đảm thư vào inbox. Kiểm tra hộp thư và spam trong lượt thử thật.
+
+Bộ kiểm thử dưới đây chỉ chạy trên SQL riêng có baseline đầy đủ, kế thừa bảng reset/outbox và FK thật. Không gửi email ra ngoài: HTTP Brevo được giả lập, tài khoản thử tự tạo và dọn.
+
+```powershell
+$env:SQL_DATABASE='MemoriaLab_AddressTest'
+$env:APP_BASE_URL='http://localhost:3001'
+$env:AUTH_NOTIFICATION_DATABASE_CONFIRM='MemoriaLab_AddressTest'
+node --env-file=backend/.env.auth-local --test backend/tests/auth-reset-sql.integration.js
+```
+
+Sau đó chạy `npm.cmd run check`, `npm.cmd test`, `npm.cmd run build`. Kết quả SQL riêng và provider giả lập ghi tại [sổ kiểm thử](../docs/kiem-thu/ket-qua.csv); không thay xác nhận Azure/Render hoặc email thật. Công cụ gửi lại thủ công `scripts/retry-auth-notifications.js` chỉ nhận `NODE_ENV=development` và xác nhận đúng tên DB; lệnh này gửi thư thật nếu có cấu hình, không dùng làm test giả lập.

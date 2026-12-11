@@ -23,6 +23,31 @@ async function submit(p) {
 }
 const registration = { display_name: 'Khách thử', email: ' Khach.A@Example.TEST ', phone: '', password: 'Aa12345!', confirm_password: 'Aa12345!' };
 
+test('quên mật khẩu dùng phản hồi chung và link reset chỉ giữ token trong bộ nhớ', async t => {
+  let command;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    command = { url, body: JSON.parse(options.body) };
+    return Response.json({ success: true, data: url.endsWith('/complete')
+      ? { passwordChanged: true, notification: 'pending' } : { requested: true } });
+  });
+  const request = await page('password-reset.html');
+  t.after(() => request.dom.window.close());
+  fill(request, { email: ' A@Example.TEST ' });
+  await submit(request);
+  assert.deepEqual(command, { url: '/api/auth/password-reset', body: { email: 'a@example.test' } });
+  assert.match(request.document.querySelector('[data-auth-success] p').textContent, /Nếu email/);
+  const token = 'a'.repeat(43);
+  const complete = await page('password-reset.html', '?token=' + token);
+  t.after(() => complete.dom.window.close());
+  assert.equal(new URL(complete.dom.window.location.href).searchParams.has('token'), false);
+  fill(complete, { password: 'NewPass!2Aa', confirm_password: 'NewPass!2Aa' });
+  await submit(complete);
+  assert.equal(command.body.token, token);
+  assert.equal(command.url, '/api/auth/password-reset/complete');
+  assert.equal(complete.form.hidden, true);
+  assert.equal(complete.form.elements.namedItem('password').value, '');
+});
+
 test('form đăng ký kiểm tra bốn nhóm mật khẩu, xác nhận và điện thoại trước gọi API', async t => {
   const p = await page('register.html');
   t.after(() => p.dom.window.close());
@@ -87,6 +112,24 @@ test('đăng nhập giữ mật khẩu gốc, hiển thị tên dưới dạng t
   assert.match(success.textContent, /<img/);
   assert.equal(success.querySelector('a').getAttribute('href'), '/index.html');
   assert.equal(p.dom.window.localStorage.length, 0);
+});
+
+test('Admin đăng nhập có đường vào khung quản trị, vẫn giữ đích nội bộ khi được yêu cầu', async t => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ success: true, data: {
+    user: { id: 3, role: 'admin', display_name: 'Quản trị viên' },
+  } }));
+  const admin = await page('login.html');
+  t.after(() => admin.dom.window.close());
+  fill(admin, { email: 'admin@example.test', password: 'Valid123!' });
+  await submit(admin);
+  assert.equal(admin.document.querySelector('[data-auth-success] a').getAttribute('href'), '/admin.html');
+  assert.match(admin.document.querySelector('[data-auth-success] a').textContent, /Vào trang quản trị/);
+
+  const returning = await page('login.html', '?next=%2Fcart.html');
+  t.after(() => returning.dom.window.close());
+  fill(returning, { email: 'admin@example.test', password: 'Valid123!' });
+  await submit(returning);
+  assert.equal(returning.document.querySelector('[data-auth-success] a').getAttribute('href'), '/cart.html');
 });
 
 test('nút hiện mật khẩu, chống gửi lặp và phản hồi sai thông tin', async t => {

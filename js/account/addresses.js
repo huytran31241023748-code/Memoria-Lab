@@ -1,6 +1,199 @@
-import { notImplemented } from "../core/not-implemented.js";
-// Quang: danh sách địa chỉ thuộc tài khoản. Chưa gắn vào giao diện đang chạy.
-// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.6; không trả thành công giả.
-export function editAccountAddresses(context) {
-  throw notImplemented("danh sách địa chỉ thuộc tài khoản");
+import { apiRequest } from '../core/api-client.js';
+
+export function editAccountAddresses(suffix = '', method = 'GET', body) {
+  return apiRequest('auth/addresses' + suffix, {
+    method,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(120000),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+export function mountAccountAddresses(document) {
+  const section = document.getElementById('addresses');
+  const profile = document.getElementById('profile');
+  if (!section || !profile) return;
+  const view = document.defaultView;
+  const find = selector => section.querySelector(selector);
+  const list = find('[data-address-list]');
+  const status = find('[data-address-status]');
+  const retry = find('[data-address-retry]');
+  const add = find('[data-address-add]');
+  const dialog = find('[data-address-dialog]');
+  const removeDialog = find('[data-address-delete-dialog]');
+  const form = find('[data-address-form]');
+  const removeForm = find('[data-address-delete-form]');
+  const province = form.elements.namedItem('province_code');
+  const replacement = removeForm.elements.namedItem('replacement_address_id');
+  let addresses = [];
+  let userId = null;
+  let editId = null;
+  let deleteId = null;
+  let generation = 0;
+  let busy = false;
+
+  function notice(message, error = false) {
+    status.textContent = message;
+    status.classList.toggle('account-profile-status--error', error);
+  }
+
+  function option(value, text) { return new view.Option(text, value); }
+
+  function addressLine(address) {
+    return [address.detail, address.ward, address.district, address.province_name || address.province_code]
+      .filter(Boolean).join(', ');
+  }
+
+  function fillDialog(address) {
+    editId = address?.address_id ?? null;
+    form.reset();
+    for (const field of ['recipient_name', 'phone', 'province_code', 'district', 'ward', 'street_address', 'detail']) {
+      form.elements.namedItem(field).value = address?.[field] ?? '';
+    }
+    if (address?.street_address) {
+      const detail = form.elements.namedItem('detail');
+      if (address.detail === address.street_address) detail.value = '';
+      else if (address.detail.startsWith(address.street_address + ', ')) {
+        detail.value = address.detail.slice(address.street_address.length + 2);
+      }
+    }
+    const defaultBox = form.elements.namedItem('is_default');
+    defaultBox.checked = Boolean(address?.is_default);
+    defaultBox.disabled = Boolean(address?.is_default);
+    find('#address-form-title').textContent = address ? 'Sửa địa chỉ' : 'Thêm địa chỉ';
+    showFormError(form, '');
+    dialog.showModal();
+  }
+
+  function confirmDelete(address) {
+    deleteId = address.address_id;
+    const others = addresses.filter(item => item.address_id !== deleteId);
+    const needsReplacement = address.is_default && others.length > 0;
+    replacement.closest('label').hidden = !needsReplacement;
+    replacement.required = needsReplacement;
+    replacement.disabled = !needsReplacement;
+    replacement.replaceChildren(option('', 'Chọn địa chỉ mặc định mới'));
+    if (needsReplacement) {
+      for (const item of others) replacement.append(option(item.address_id, item.recipient_name + ' · ' + addressLine(item)));
+    }
+    find('[data-address-delete-name]').textContent = 'Xóa địa chỉ của ' + address.recipient_name + ' tại ' + addressLine(address) + '?';
+    showFormError(removeForm, '');
+    removeDialog.showModal();
+  }
+
+  function render() {
+    list.replaceChildren();
+    for (const address of addresses) {
+      const card = find('[data-address-template]').content.cloneNode(true);
+      const part = selector => card.querySelector(selector);
+      part('[data-address-name]').textContent = address.recipient_name;
+      part('[data-address-phone]').textContent = address.phone;
+      part('[data-address-detail]').textContent = addressLine(address);
+      part('[data-address-default]').hidden = !address.is_default;
+      const markDefault = part('[data-address-set-default]');
+      markDefault.hidden = address.is_default;
+      markDefault.addEventListener('click', () => mutate(null, '/' + address.address_id, 'PATCH', { is_default: true }, 'Đã đổi địa chỉ mặc định.'));
+      part('[data-address-edit]').addEventListener('click', () => fillDialog(address));
+      part('[data-address-delete]').addEventListener('click', () => confirmDelete(address));
+      list.append(card);
+    }
+  }
+
+  async function load(message) {
+    const version = ++generation;
+    retry.hidden = true;
+    add.disabled = true;
+    notice('Đang tải sổ địa chỉ…');
+    try {
+      const result = await editAccountAddresses();
+      if (version !== generation) return;
+      addresses = result.data.addresses;
+      province.replaceChildren(option('', 'Chọn tỉnh/thành'),
+        ...result.data.provinces.map(item => option(item.province_code, item.name)));
+      render();
+      add.disabled = result.data.provinces.length === 0;
+      notice(message || (addresses.length ? '' : 'Bạn chưa có địa chỉ nào.'));
+    } catch {
+      if (version !== generation) return;
+      retry.hidden = false;
+      notice('Chưa thể tải sổ địa chỉ. Vui lòng thử lại.', true);
+    }
+  }
+
+  function showFormError(target, message) {
+    if (!target) return;
+    const error = target.querySelector('[data-address-form-error]');
+    error.textContent = message;
+    error.hidden = !message;
+  }
+
+  async function mutate(target, suffix, method, body, message) {
+    if (!userId || busy) return;
+    busy = true;
+    const version = generation;
+    const controls = (target || section).querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)');
+    for (const control of controls) control.disabled = true;
+    showFormError(target, '');
+    try {
+      await editAccountAddresses(suffix, method, body);
+      if (version !== generation) return;
+      target?.closest('dialog').close();
+      await load(message);
+    } catch (error) {
+      if (version !== generation) return;
+      const message = error.status >= 400 && error.status < 500 ? error.message : 'Chưa thể cập nhật sổ địa chỉ. Vui lòng thử lại.';
+      if (target) showFormError(target, message);
+      else notice(message, true);
+    } finally {
+      for (const control of controls) if (control !== add) control.disabled = false;
+      if (!target && version === generation) add.disabled = province.options.length <= 1;
+      busy = false;
+    }
+  }
+
+  function showSection() {
+    const active = view.location.hash === '#addresses';
+    const password = view.location.hash === '#password';
+    profile.hidden = active || password;
+    section.hidden = !active;
+    document.getElementById('password').hidden = !password;
+    for (const link of document.querySelectorAll('.account-section-link')) {
+      if (link.hash === (active ? '#addresses' : password ? '#password' : '#profile')) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    if (active && userId) load();
+  }
+
+  document.addEventListener('memoria:account-profile', event => {
+    const nextId = event.detail?.id ?? null;
+    if (userId === nextId) return;
+    userId = nextId;
+    generation++;
+    if (dialog.open) dialog.close();
+    if (removeDialog.open) removeDialog.close();
+    addresses = [];
+    list.replaceChildren();
+    showSection();
+  });
+  view.addEventListener('hashchange', showSection);
+  showSection();
+  retry.addEventListener('click', () => load());
+  add.addEventListener('click', () => fillDialog(null));
+  for (const button of section.querySelectorAll('[data-dialog-cancel]')) {
+    button.addEventListener('click', () => button.closest('dialog').close());
+  }
+  for (const modal of [dialog, removeDialog]) {
+    modal.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const { is_default: requestedDefault, ...body } = Object.fromEntries(new view.FormData(form));
+    if (requestedDefault) body.is_default = true;
+    mutate(form, editId === null ? '' : '/' + editId, editId === null ? 'POST' : 'PATCH', body, 'Đã lưu địa chỉ.');
+  });
+  removeForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const body = replacement.disabled ? {} : { replacement_address_id: replacement.value };
+    mutate(removeForm, '/' + deleteId, 'DELETE', body, 'Đã xóa địa chỉ.');
+  });
 }

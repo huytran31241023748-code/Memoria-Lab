@@ -2,7 +2,7 @@ const { test, before, after, mock } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const accounts = require('../src/models/auth/account.model');
-const attempts = require('../src/models/auth/login-attempt.model');
+const transactions = require('../src/models/auth/transaction');
 const store = require('../src/models/auth/session.model');
 const { hashPassword, verifyPassword } = require('../src/utils/auth/password');
 const { AppError } = require('../src/utils/app-error');
@@ -11,8 +11,6 @@ const { createApp } = require('../src/app');
 // Adapter dữ liệu giả để thử HTTP/service; không giả đây là kiểm thử T-SQL/Azure.
 const users = new Map();
 const rows = new Map();
-const counters = new Map();
-const queues = new Map();
 const oldEnv = {};
 const origin = 'http://localhost:3000';
 const password = 'SeedPass1!';
@@ -59,33 +57,7 @@ before(async () => {
     row.revoked_at = new Date(clock);
     return true;
   });
-  mock.method(attempts, 'withAttempt', async (key, operation) => {
-    const previous = queues.get(key) || Promise.resolve();
-    let release;
-    const current = new Promise(resolve => { release = resolve; });
-    const tail = previous.then(() => current);
-    queues.set(key, tail);
-    await previous;
-    try {
-      if (!counters.has(key)) counters.set(key, { failure_count: 0, window_started_at: new Date(clock), blocked_until: null });
-      return await operation({ transaction: {}, attempt: { ...counters.get(key), checked_at: new Date(clock) } });
-    } finally {
-      release();
-      if (queues.get(key) === tail) queues.delete(key);
-    }
-  });
-  mock.method(attempts, 'recordFailure', async key => {
-    const value = counters.get(key);
-    if ((value.blocked_until && value.blocked_until <= clock) || value.window_started_at.getTime() + 900000 <= clock) {
-      value.failure_count = 0;
-      value.window_started_at = new Date(clock);
-      value.blocked_until = null;
-    }
-    value.failure_count += 1;
-    if (value.failure_count >= 5) value.blocked_until = new Date(clock + 900000);
-    return { ...value, checked_at: new Date(clock) };
-  });
-  mock.method(attempts, 'clearFailures', async key => { counters.delete(key); });
+  mock.method(transactions, 'authTransaction', async operation => operation({}));
   server = createApp().listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;
@@ -108,13 +80,13 @@ const login = (email, value = password, extra) => post('login', { email, passwor
 const cookieOf = response => response.headers.get('set-cookie')?.split(';')[0];
 const me = cookie => fetch(base + '/api/auth/me', { headers: { Cookie: cookie } });
 
-test('bản 18h giữ reset ở khung 501 và chưa công bố route/trang khôi phục task sau', async () => {
+test('reset từ chối đầu vào sai trước khi truy vấn và có trang công khai', async () => {
   const beforeFind = findSpy.mock.callCount();
-  const reset = await post('password-reset', { email: 'a@example.test' });
-  assert.equal(reset.status, 501);
-  assert.equal((await reset.json()).error.code, 'NOT_IMPLEMENTED');
-  assert.equal((await post('password-reset/complete', { token: 'unused' })).status, 404);
-  assert.equal((await fetch(base + '/password-reset.html')).status, 404);
+  const reset = await post('password-reset', { email: 'invalid' });
+  assert.equal(reset.status, 400);
+  assert.equal((await reset.json()).error.code, 'VALIDATION_ERROR');
+  assert.equal((await post('password-reset/complete', { token: 'unused' })).status, 400);
+  assert.equal((await fetch(base + '/password-reset.html')).status, 200);
   assert.equal(findSpy.mock.callCount(), beforeFind);
 });
 
@@ -190,7 +162,7 @@ test('login lại thay mã phiên, thu hồi phiên hiện tại; logout xóa co
   assert.equal((await me(cookie)).status, 401);
 });
 
-test('sai thông tin/locked/email không tồn tại cùng lỗi; thành công xóa đếm thử sai', async () => {
+test('sai thông tin, tài khoản bị khóa và email không tồn tại trả cùng lỗi', async () => {
   const account = users.get('b@example.test');
   account.status = 'locked';
   const locked = await login(account.email);
@@ -216,27 +188,14 @@ test('login từ chối mật khẩu sai định dạng trước khi đối chi�
   assert.equal(findSpy.mock.callCount(), beforeFind);
 });
 
-test('các lượt sai đồng thời bị đếm chung; chặn 15 phút không tự gia hạn; hết chặn được đăng nhập', async () => {
-  const responses = await Promise.all(Array.from({ length: 6 }, () => login('throttle@example.test', 'Wrong123!')));
-  assert.deepEqual(responses.map(response => response.status).sort(), [401, 401, 401, 401, 429, 429]);
-  const blocked = await login('throttle@example.test', password);
-  assert.equal(blocked.status, 429);
-  assert.equal(blocked.headers.get('retry-after'), '900');
-  clock += 1000;
-  const again = await login('throttle@example.test', password);
-  assert.equal(again.headers.get('retry-after'), '899');
-  // Thêm tài khoản thử tương ứng sau khi đã chặn định danh không tồn tại.
-  users.set('throttle@example.test', { ...users.get('a@example.test'), user_id: 90, email: 'throttle@example.test' });
-  clock += 899000;
-  assert.equal((await login('throttle@example.test')).status, 200);
+test('sáu lượt sai liên tiếp vẫn cho đăng nhập ngay khi mật khẩu đúng', async () => {
+  for (let i = 0; i < 6; i++) {
+    const response = await login('a@example.test', 'Wrong123!');
+    assert.equal(response.status, 401);
+    assert.equal(response.headers.get('retry-after'), null);
+  }
+  assert.equal((await login('a@example.test')).status, 200);
 });
-
-test('cửa sổ thử sai hết hạn thì mở lượt đếm mới', async () => {
-  for (let i = 0; i < 4; i++) assert.equal((await login('window@example.test', 'Wrong123!')).status, 401);
-  clock += 900000;
-  assert.equal((await login('window@example.test', 'Wrong123!')).status, 401);
-});
-
 test('phiên hết idle tại 30 phút và absolute tại 24 giờ bị chặn', async () => {
   let response = await login('a@example.test');
   let cookie = cookieOf(response);
@@ -253,14 +212,14 @@ test('phiên hết idle tại 30 phút và absolute tại 24 giờ bị chặn',
   assert.equal((await me(cookie)).status, 401);
 });
 
-test('thiếu cấu hình secret từ chối login an toàn, không gọi storage xác thực', async () => {
-  const saved = process.env.SESSION_SECRET;
-  delete process.env.SESSION_SECRET;
+test('thiếu APP_BASE_URL từ chối login an toàn trước khi đọc tài khoản', async () => {
+  const saved = process.env.APP_BASE_URL;
+  delete process.env.APP_BASE_URL;
   const beforeFind = findSpy.mock.callCount();
   try {
     const response = await login('a@example.test');
     assert.equal(response.status, 503);
     assert.equal((await response.json()).error.code, 'AUTH_CONFIG_REQUIRED');
     assert.equal(findSpy.mock.callCount(), beforeFind);
-  } finally { process.env.SESSION_SECRET = saved; }
+  } finally { process.env.APP_BASE_URL = saved; }
 });

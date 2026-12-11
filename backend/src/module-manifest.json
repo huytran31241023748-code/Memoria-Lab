@@ -35,6 +35,13 @@
         "implementationFile": "backend/src/services/auth/password-reset.service.js"
       },
       {
+        "method": "POST",
+        "path": "/api/auth/password-reset/complete",
+        "authenticationRequired": false,
+        "operation": "completePasswordReset",
+        "implementationFile": "backend/src/services/auth/password-reset.service.js"
+      },
+      {
         "method": "GET",
         "path": "/api/auth/me",
         "authenticationRequired": true,
@@ -46,6 +53,13 @@
         "path": "/api/auth/me",
         "authenticationRequired": true,
         "operation": "updateProfile",
+        "implementationFile": "backend/src/services/auth/profile.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/password-change",
+        "authenticationRequired": true,
+        "operation": "changePassword",
         "implementationFile": "backend/src/services/auth/profile.service.js"
       },
       {
@@ -61,6 +75,41 @@
         "authenticationRequired": true,
         "operation": "createAddress",
         "implementationFile": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/auth/addresses/:addressId",
+        "authenticationRequired": true,
+        "operation": "updateAddress",
+        "implementationFile": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/addresses/:addressId",
+        "authenticationRequired": true,
+        "operation": "deleteAddress",
+        "implementationFile": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/avatar",
+        "authenticationRequired": true,
+        "operation": "readAvatar",
+        "implementationFile": "backend/src/services/auth/avatar.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/avatar/uploads",
+        "authenticationRequired": true,
+        "operation": "startAvatarUpload",
+        "implementationFile": "backend/src/services/auth/avatar.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/avatar/uploads/:fileId/complete",
+        "authenticationRequired": true,
+        "operation": "completeAvatarUpload",
+        "implementationFile": "backend/src/services/auth/avatar.service.js"
       }
     ],
     "operations": [
@@ -81,6 +130,10 @@
         "service": "backend/src/services/auth/password-reset.service.js"
       },
       {
+        "name": "completePasswordReset",
+        "service": "backend/src/services/auth/password-reset.service.js"
+      },
+      {
         "name": "getProfile",
         "service": "backend/src/services/auth/profile.service.js"
       },
@@ -89,11 +142,23 @@
         "service": "backend/src/services/auth/profile.service.js"
       },
       {
+        "name": "changePassword",
+        "service": "backend/src/services/auth/profile.service.js"
+      },
+      {
         "name": "listAddresses",
         "service": "backend/src/services/auth/addresses.service.js"
       },
       {
         "name": "createAddress",
+        "service": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "name": "updateAddress",
+        "service": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "name": "deleteAddress",
         "service": "backend/src/services/auth/addresses.service.js"
       },
       {
@@ -107,6 +172,18 @@
       {
         "name": "updateManagedUser",
         "service": "backend/src/services/auth/users-management.service.js"
+      },
+      {
+        "name": "readAvatar",
+        "service": "backend/src/services/auth/avatar.service.js"
+      },
+      {
+        "name": "startAvatarUpload",
+        "service": "backend/src/services/auth/avatar.service.js"
+      },
+      {
+        "name": "completeAvatarUpload",
+        "service": "backend/src/services/auth/avatar.service.js"
       }
     ]
   },

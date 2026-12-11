@@ -2,6 +2,8 @@ const { AppError } = require("../../utils/app-error");
 
 const SOURCE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_SOURCE_BYTES = 10_000_000;
+const OUTPUT_TYPES = new Set(["image/png"]);
+const MAX_OUTPUT_BYTES = 20_971_520;
 
 function invalid(code, message) {
   return new AppError(400, code, message);
@@ -12,14 +14,20 @@ function receiveUpload(input) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw invalid("UPLOAD_INPUT_INVALID", "Thiếu thông tin file cần tải lên.");
   }
-  if (body.purpose !== "source") {
-    throw invalid("UPLOAD_PURPOSE_INVALID", "Chỉ cho phép khách tải ảnh nguồn lên.");
+  if (!["source", "preview", "print"].includes(body.purpose)) {
+    throw invalid("UPLOAD_PURPOSE_INVALID", "Loại file tải lên không hợp lệ.");
   }
-  if (typeof body.mime_type !== "string" || !SOURCE_TYPES.has(body.mime_type)) {
-    throw invalid("UPLOAD_TYPE_UNSUPPORTED", "Chỉ nhận ảnh JPEG, PNG hoặc WebP.");
+  const allowedTypes = body.purpose === "source" ? SOURCE_TYPES : OUTPUT_TYPES;
+  if (typeof body.mime_type !== "string" || !allowedTypes.has(body.mime_type)) {
+    throw invalid("UPLOAD_TYPE_UNSUPPORTED", body.purpose === "source"
+      ? "Chỉ nhận ảnh JPEG, PNG hoặc WebP."
+      : "Ảnh xuất phải là PNG.");
   }
-  if (!Number.isSafeInteger(body.size_bytes) || body.size_bytes < 1 || body.size_bytes > MAX_SOURCE_BYTES) {
-    throw invalid("UPLOAD_SIZE_INVALID", "Ảnh nguồn phải lớn hơn 0 và không vượt quá 10 MB.");
+  const maxBytes = body.purpose === "source" ? MAX_SOURCE_BYTES : MAX_OUTPUT_BYTES;
+  if (!Number.isSafeInteger(body.size_bytes) || body.size_bytes < 1 || body.size_bytes > maxBytes) {
+    throw invalid("UPLOAD_SIZE_INVALID", body.purpose === "source"
+      ? "Ảnh nguồn phải lớn hơn 0 và không vượt quá 10 MB."
+      : "Ảnh PNG xuất phải lớn hơn 0 và không vượt quá 20 MiB.");
   }
   return {
     purpose: body.purpose,
@@ -37,4 +45,11 @@ function completeUpload(input) {
   return { fileId };
 }
 
-module.exports = { receiveUpload, completeUpload, MAX_SOURCE_BYTES, SOURCE_TYPES };
+module.exports = {
+  receiveUpload,
+  completeUpload,
+  MAX_SOURCE_BYTES,
+  MAX_OUTPUT_BYTES,
+  SOURCE_TYPES,
+  OUTPUT_TYPES,
+};

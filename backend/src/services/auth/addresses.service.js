@@ -1,9 +1,67 @@
-const { notImplemented } = require("../../utils/app-error");
-// Quang: địa chỉ thuộc tài khoản hiện tại. Đầu vào/đầu ra theo đặc tả GĐ1; chưa thực hiện nghiệp vụ.
+const addresses = require('../../models/auth/address.model');
+const { authTransaction } = require('../../models/auth/transaction');
+const { AppError } = require('../../utils/app-error');
+const { bodyFields, invalid } = require('../../validators/auth/input-rules');
+const { addressId, saveAddress } = require('../../validators/auth/addresses.validator');
+
 async function listAddresses(command) {
-  throw notImplemented("địa chỉ thuộc tài khoản hiện tại");
+  return addresses.listOwnedAddresses(command.user.id);
 }
+
+function forOwner(command, operation) {
+  const userId = command.user.id;
+  return authTransaction(async transaction => {
+    await addresses.lockAddressOwner(userId, transaction);
+    return operation(userId, transaction);
+  });
+}
+
+function saveOwnedAddress(command, id) {
+  const input = saveAddress(command.body);
+  return forOwner(command, async (userId, transaction) => {
+    if (id !== null) await addresses.readOwnedAddress(userId, id, transaction);
+    const saved = await addresses.saveOwnedAddress(userId, id, input, transaction);
+    if (input.is_default) await addresses.setDefaultAddress(userId, saved.address_id, transaction);
+    return saved;
+  });
+}
+
 async function createAddress(command) {
-  throw notImplemented("địa chỉ thuộc tài khoản hiện tại");
+  return saveOwnedAddress(command, null);
 }
-module.exports = { listAddresses, createAddress };
+
+async function updateAddress(command) {
+  const id = addressId(command.params.addressId);
+  if (command.body?.is_default === true && Object.keys(command.body).length === 1) {
+    return forOwner(command, async (userId, transaction) => {
+      await addresses.readOwnedAddress(userId, id, transaction);
+      await addresses.setDefaultAddress(userId, id, transaction);
+      return { address_id: id };
+    });
+  }
+  return saveOwnedAddress(command, id);
+}
+
+async function deleteAddress(command) {
+  const id = addressId(command.params.addressId);
+  const body = command.body ?? {};
+  bodyFields(body, ['replacement_address_id']);
+  const replacement = body.replacement_address_id == null ? null : addressId(String(body.replacement_address_id));
+  if (replacement === id) invalid('Chọn một địa chỉ khác để đặt làm mặc định.');
+  return forOwner(command, async (userId, transaction) => {
+    const current = await addresses.readOwnedAddress(userId, id, transaction);
+    if (current.is_default && current.total > 1) {
+      if (replacement === null) {
+        throw new AppError(409, 'ADDRESS_DEFAULT_REPLACEMENT_REQUIRED', 'Vui lòng chọn địa chỉ mặc định mới.');
+      }
+      await addresses.readOwnedAddress(userId, replacement, transaction);
+      await addresses.setDefaultAddress(userId, replacement, transaction);
+    } else if (replacement !== null) {
+      invalid('Địa chỉ này không cần địa chỉ mặc định thay thế.');
+    }
+    await addresses.deleteOwnedAddress(userId, id, transaction);
+    return null;
+  });
+}
+
+module.exports = { listAddresses, createAddress, updateAddress, deleteAddress };

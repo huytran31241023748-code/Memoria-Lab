@@ -140,7 +140,9 @@ test('HTTP đọc danh tính từ phiên, chặn Customer gọi Admin và không
       const data = await response.json();
       assert.equal(data.data.id, id);
       assert.doesNotMatch(JSON.stringify(data), /password_hash|tokenHash|session_token|private-test/);
-      assert.equal(Object.keys(data.data).length, 5);
+      assert.equal(data.data.birth_date, null);
+      assert.equal(data.data.gender, null);
+      assert.equal(Object.keys(data.data).length, 7);
     }
     assert.equal((await fetch(base + '/api/admin/dashboard', { headers: headers(tokenA) })).status, 403);
     assert.equal((await fetch(base + '/api/admin/dashboard', { headers: headers(tokenAdmin) })).status, 501);
