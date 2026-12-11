@@ -51,6 +51,15 @@ test("review moderation accepts only visible/hidden and positive review ids", ()
   assert.throws(() => moderationValidator.moderateReview({
     params: { reviewId: 22 }, body: { status: "deleted" },
   }), e => e.code === "REVIEW_STATUS_INVALID");
+  assert.deepEqual(moderationValidator.listAdminReviews({}), {
+    productId: null, status: null, page: 1, limit: 20, offset: 0,
+  });
+  assert.deepEqual(moderationValidator.listAdminReviews({
+    query: { product_id: "5", status: "hidden", page: "2", limit: "10" },
+  }), { productId: 5, status: "hidden", page: 2, limit: 10, offset: 10 });
+  assert.throws(() => moderationValidator.listAdminReviews({
+    query: { status: "removed" },
+  }), e => e.code === "REVIEW_STATUS_INVALID");
 });
 
 test("review model lists only visible reviews with parameterized pagination and summary", async () => {
@@ -119,6 +128,35 @@ test("review model allows submission only for matching customer's completed orde
   }
 });
 
+
+test("review model lists admin-only customer/order/status details with bound filters", async () => {
+  const original = db.createRequest;
+  let captured;
+  db.createRequest = async () => ({
+    inputs: {},
+    input(name, type, value) { this.inputs[name] = value; return this; },
+    async query(statement) {
+      captured = { statement, inputs: this.inputs };
+      return { recordsets: [
+        [{ total: 1 }],
+        [{ review_id: 12, product_name: "Thiệp", display_name: "Khách", order_item_id: 200, status: "hidden" }],
+      ] };
+    },
+  });
+  try {
+    const result = await reviewModel.findAdminReviews({
+      productId: 5, status: "hidden", offset: 0, limit: 20,
+    });
+    assert.equal(result.total, 1);
+    assert.equal(result.reviews[0].order_item_id, 200);
+    assert.match(captured.statement, /INNER JOIN dbo.users/);
+    assert.match(captured.statement, /INNER JOIN dbo.products/);
+    assert.deepEqual(captured.inputs, { productId: 5, status: "hidden", offset: 0, limit: 20 });
+  } finally {
+    db.createRequest = original;
+  }
+});
+
 test("review model updates visibility through a parameterized status update", async () => {
   const original = db.createRequest;
   let captured;
@@ -159,6 +197,11 @@ test("review services map list, duplicate submission and missing moderation targ
       user: { id: 9 }, params: { productId: 5 },
       body: { order_item_id: 120, rating: 4, comment: "Tốt" },
     }), e => e.code === "REVIEW_ALREADY_EXISTS");
+
+    reviewModel.findAdminReviews = async () => ({ total: 1, reviews: [{ review_id: 22 }] });
+    const adminList = await moderationService.listAdminReviews({ query: { status: "hidden" } });
+    assert.equal(adminList.total, 1);
+    assert.equal(adminList.reviews[0].review_id, 22);
 
     reviewModel.updateReviewStatus = async () => null;
     await assert.rejects(moderationService.moderateReview({
