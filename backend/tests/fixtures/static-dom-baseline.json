@@ -1,11 +1,20 @@
 {
   "commit": "0f562e83a19f56494fd27b4ddc534cdcf5f7fe2e",
   "pages": {
+<<<<<<< HEAD
     "index.html": "8a6f6e896bcc8b1309c53f6c82024dcb440f3274b3684f57d233c42de5679578",
     "products.html": "f53f8b5b1117d991198bc2f5be2bfb01216eb40c48e9063ff34196b23620261a",
     "product-detail.html": "eebeb3eab81df6388032b1dd437104d0ef589692d9c12b66766a6d171a75ffa6",
     "cart.html": "4695ed6abbd47cf8f6ba529ccf88e9456f4e2e98f90a2b8008ef8e4d5d153a06",
     "about.html": "76b889fb16f2005c35dae664a93008b0f0f5e46a718d30f4265f4f413be288ad",
     "contact.html": "a01cc3833f0f8ad5d0bc32f85fe4e3efeb47dc4f625e79cea00ca300d1bf553c"
+=======
+    "index.html": "f5b3cf3a94d102404f2b22d7115df7ad7cd4923635399830615bcd2e304863a6",
+    "products.html": "bf6f14be1160dd830527b6c6cc48497bb724092b01a02b42358376a0175ed062",
+    "product-detail.html": "4ecb720e6d82a82cce32173d8d15a21c787c1083198a9af8fd923e4710846ee6",
+    "cart.html": "efd7d98a14ffd0e0772059408b8aa3dc0d8375bca04a4b646d3c2e25408d8ce5",
+    "about.html": "8a33a1ca03a4b5fc119c21aee3c84d62ee531763046c99f057d0943b8f44e120",
+    "contact.html": "25a97ae652feef90e1a3054e8074cabb1feeb235d91d678117bedbdafbc77bdd"
+>>>>>>> origin/main
   }
 }

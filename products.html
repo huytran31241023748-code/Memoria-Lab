@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/style.css?v=ux-20261112">
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
-  <link rel="stylesheet" href="css/products.css?v=gallery-2">
+  <link rel="stylesheet" href="css/products.css?v=compact-filters-20261211">
         <script src="js/products.js?v=gallery-2" defer></script>
   <script src="js/cart/identity.js?v=modules-20261202" defer></script>
   <script src="js/cart/persistence.js?v=modules-20261202" defer></script>
@@ -27,9 +27,10 @@
   <script src="js/core/products-api.js?v=api-1" defer></script>
   <script src="js/render-products.js?v=cart-feedback" defer></script>
 
-  <script src="js/product-filters.js?v=3" defer></script>
+  <script src="js/product-filters.js?v=compact-filters-20261211" defer></script>
   <link rel="stylesheet" href="css/brand-footer.css?v=1">
 
+  <script src="js/shared/seasonal-effects.js?v=winter-motion-20261211" defer></script>
 </head>
 <body>
 
@@ -103,56 +104,73 @@
 
 </form>
 
-        <!-- Lọc sản phẩm theo thuộc tính -->
-<div class="product-attribute-filters"
-     role="group"
-     aria-label="Lọc sản phẩm theo thuộc tính">
+        <!-- Bộ lọc thu gọn: chỉ mở khi người dùng cần tinh chỉnh -->
+        <div class="product-discovery-toolbar">
+          <details class="product-filter-panel">
+            <summary class="product-filter-trigger">
+              <span aria-hidden="true">☷</span>
+              <span>Bộ lọc</span>
+              <span class="product-filter-count" id="product-filter-count" hidden>0</span>
+            </summary>
+            <div class="product-attribute-filters" role="group"
+                 aria-label="Lọc sản phẩm theo thuộc tính">
+              <div class="product-attribute-filters__item">
+                <label for="product-material-filter">Chất liệu</label>
+                <select id="product-material-filter" aria-controls="product-list">
+                  <option value="">Tất cả chất liệu</option>
+                  <option value="Giấy ảnh bóng">Giấy ảnh bóng</option>
+                  <option value="Giấy mỹ thuật nhám">Giấy mỹ thuật nhám</option>
+                  <option value="Giấy ảnh mờ">Giấy ảnh mờ</option>
+                  <option value="Giấy ảnh">Giấy ảnh</option>
+                  <option value="Gỗ MDF">Gỗ MDF</option>
+                  <option value="Giấy bìa mỹ thuật">Giấy bìa mỹ thuật</option>
+                </select>
+              </div>
+              <div class="product-attribute-filters__item">
+                <label for="product-size-filter">Kích thước</label>
+                <select id="product-size-filter" aria-controls="product-list">
+                  <option value="">Tất cả kích thước</option>
+                  <option value="5 × 15 cm">5 × 15 cm</option>
+                  <option value="10 × 15 cm">10 × 15 cm</option>
+                  <option value="A5">A5</option>
+                </select>
+              </div>
+              <div class="product-attribute-filters__item">
+                <label for="product-style-filter">Chủ đề</label>
+                <select id="product-style-filter" aria-controls="product-list">
+                  <option value="">Tất cả chủ đề</option>
+                  <option value="Hàn Quốc">Hàn Quốc</option>
+                  <option value="Vintage">Vintage</option>
+                  <option value="Y2K">Y2K</option>
+                </select>
+              </div>
+              <div class="product-attribute-filters__item">
+                <label for="product-price-filter">Khoảng giá</label>
+                <select id="product-price-filter" aria-controls="product-list">
+                  <option value="">Tất cả mức giá</option>
+                  <option value="under-100">Dưới 100.000đ</option>
+                  <option value="100-150">100.000đ – dưới 150.000đ</option>
+                  <option value="150-200">150.000đ – dưới 200.000đ</option>
+                  <option value="over-200">Từ 200.000đ trở lên</option>
+                </select>
+              </div>
+              <button class="product-filter-reset" id="reset-product-filters"
+                      type="button">Xóa bộ lọc</button>
+            </div>
+          </details>
+          <div class="product-sort">
+            <label for="product-sort">Sắp xếp</label>
+            <select id="product-sort" aria-controls="product-list">
+              <option value="default">Mặc định</option>
+              <option value="price-asc">Giá tăng dần</option>
+              <option value="price-desc">Giá giảm dần</option>
+            </select>
+          </div>
+        </div>
+        <div class="product-active-filters" id="product-active-filters"
+             aria-label="Bộ lọc đang áp dụng" hidden></div>
 
-  <div class="product-attribute-filters__item">
-    <label for="product-material-filter">Chất liệu</label>
-    <select id="product-material-filter" aria-controls="product-list">
-      <option value="">Tất cả chất liệu</option>
-      <option value="Giấy ảnh bóng">Giấy ảnh bóng</option>
-      <option value="Giấy mỹ thuật nhám">Giấy mỹ thuật nhám</option>
-      <option value="Giấy ảnh mờ">Giấy ảnh mờ</option>
-      <option value="Giấy ảnh">Giấy ảnh</option>
-      <option value="Gỗ MDF">Gỗ MDF</option>
-      <option value="Giấy bìa mỹ thuật">Giấy bìa mỹ thuật</option>
-    </select>
-  </div>
-
-  <div class="product-attribute-filters__item">
-    <label for="product-size-filter">Kích thước</label>
-    <select id="product-size-filter" aria-controls="product-list">
-      <option value="">Tất cả kích thước</option>
-      <option value="5 × 15 cm">5 × 15 cm</option>
-      <option value="10 × 15 cm">10 × 15 cm</option>
-      <option value="A5">A5</option>
-    </select>
-  </div>
-
-  <div class="product-attribute-filters__item">
-    <label for="product-style-filter">Chủ đề</label>
-    <select id="product-style-filter" aria-controls="product-list">
-      <option value="">Tất cả chủ đề</option>
-      <option value="Hàn Quốc">Hàn Quốc</option>
-      <option value="Vintage">Vintage</option>
-      <option value="Y2K">Y2K</option>
-    </select>
-  </div>
-
-  <div class="product-attribute-filters__item">
-    <label for="product-price-filter">Khoảng giá</label>
-    <select id="product-price-filter" aria-controls="product-list">
-      <option value="">Tất cả mức giá</option>
-      <option value="under-100">Dưới 100.000đ</option>
-      <option value="100-150">100.000đ – dưới 150.000đ</option>
-      <option value="150-200">150.000đ – dưới 200.000đ</option>
-      <option value="over-200">Từ 200.000đ trở lên</option>
-    </select>
-  </div>
-
-</div>
+        <!-- Lọc sản phẩm theo danh mục -->
 
         <!-- Lọc sản phẩm theo danh mục -->
         <div class="product-toolbar">
