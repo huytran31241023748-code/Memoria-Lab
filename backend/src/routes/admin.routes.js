@@ -23,6 +23,7 @@ router.put("/vouchers/:voucherId", requireAuthOrigin, createController(vouchers.
 router.patch("/vouchers/:voucherId/pause", requireAuthOrigin, createController(vouchers.pauseVoucher));
 router.delete("/vouchers/:voucherId", requireAuthOrigin, createController(vouchers.deleteVoucher));
 
+router.get("/reviews", createController(reviews.listAdminReviews));
 router.patch("/reviews/:reviewId/status", requireAuthOrigin, createController(reviews.moderateReview));
 
 module.exports = router;
