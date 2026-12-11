@@ -780,10 +780,10 @@
   },
   {
     "name": "reviews",
-    "owner": "Kim Anh",
+    "owner": "Quang",
     "purpose": "đánh giá sản phẩm hợp lệ",
     "plannedDelivery": "06–08/12",
-    "status": "not_implemented",
+    "status": "implemented",
     "routes": [
       {
         "method": "GET",
@@ -811,6 +811,10 @@
       },
       {
         "name": "moderateReview",
+        "service": "backend/src/services/reviews/moderation.service.js"
+      },
+      {
+        "name": "listAdminReviews",
         "service": "backend/src/services/reviews/moderation.service.js"
       }
     ]
@@ -856,6 +860,20 @@
         "authenticationRequired": true,
         "operation": "readApprovedPrint",
         "implementationFile": "backend/src/services/admin/print-access.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/reviews",
+        "authenticationRequired": true,
+        "operation": "listAdminReviews",
+        "implementationFile": "backend/src/services/reviews/moderation.service.js"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/admin/reviews/:reviewId/status",
+        "authenticationRequired": true,
+        "operation": "moderateReview",
+        "implementationFile": "backend/src/services/reviews/moderation.service.js"
       }
     ],
     "operations": [
