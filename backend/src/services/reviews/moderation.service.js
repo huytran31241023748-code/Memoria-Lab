@@ -1,6 +1,5 @@
 const { AppError } = require("../../utils/app-error");
 const validator = require("../../validators/reviews/moderation.validator");
-const reviewReadModel = require("../../models/reviews/review.model");
 const reviewModel = require("../../models/reviews/review.model");
 
 async function moderateReview(command) {
@@ -11,7 +10,7 @@ async function moderateReview(command) {
 }
 async function listAdminReviews(command) {
   const input = validator.listAdminReviews(command);
-  const result = await reviewReadModel.findAdminReviews(input);
+  const result = await reviewModel.findAdminReviews(input);
   return {
     product_id: input.productId,
     status: input.status,
