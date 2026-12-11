@@ -249,11 +249,14 @@ test("product-page photo rules enforce SP4/SP6 counts and preserve SP8 as two gr
     productId: 4, ready: true, groups: [{ photos: make(10, 1) }],
   })[0].file_ids.length, 1);
   assert.equal(collectPendingPhotoGroups({
-    productId: 6, ready: true, groups: [{ photos: make(20, 8) }],
-  })[0].file_ids.length, 8);
-  assert.throws(() => collectPendingPhotoGroups({
     productId: 6, ready: true, groups: [{ photos: make(20, 3) }],
-  }), /cần từ 4 đến 8 ảnh/);
+  })[0].file_ids.length, 3);
+  assert.throws(() => collectPendingPhotoGroups({
+    productId: 4, ready: true, groups: [{ photos: make(10, 2) }],
+  }), /cần từ 1 đến 1 ảnh/);
+  assert.throws(() => collectPendingPhotoGroups({
+    productId: 6, ready: true, groups: [{ photos: make(20, 4) }],
+  }), /cần từ 3 đến 3 ảnh/);
   const combo = collectPendingPhotoGroups({
     productId: 8, ready: true,
     groups: [{ layout: "strip-3", photos: make(30, 3) }, { layout: "single", photos: make(40, 1) }],
