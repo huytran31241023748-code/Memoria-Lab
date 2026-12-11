@@ -1,6 +1,29 @@
-const { notImplemented } = require("../../utils/app-error");
-// Kim Anh: điền quy tắc đã thống nhất trước khi gắn middleware này vào route.
-function listReviews(input) {
-  throw notImplemented("kiểm tra đầu vào danh sách và điểm tổng hợp hợp lệ");
+const { AppError } = require("../../utils/app-error");
+
+const MAX_SQL_INT = 2147483647;
+const MAX_PAGE_SIZE = 50;
+
+function positiveInt(value, code, message) {
+  const number = typeof value === "string" && /^\d+$/.test(value.trim())
+    ? Number(value.trim()) : value;
+  if (!Number.isSafeInteger(number) || number < 1 || number > MAX_SQL_INT) {
+    throw new AppError(400, code, message);
+  }
+  return number;
 }
-module.exports = { listReviews };
+
+function listReviews(input = {}) {
+  const productId = positiveInt(input.params?.productId, "REVIEW_PRODUCT_INVALID", "Mã sản phẩm không hợp lệ.");
+  const rawPage = input.query?.page;
+  const rawLimit = input.query?.limit;
+  const page = rawPage === undefined || rawPage === "" ? 1
+    : positiveInt(rawPage, "REVIEW_PAGE_INVALID", "Trang đánh giá không hợp lệ.");
+  const limit = rawLimit === undefined || rawLimit === "" ? 10
+    : positiveInt(rawLimit, "REVIEW_LIMIT_INVALID", "Số đánh giá mỗi trang không hợp lệ.");
+  if (limit > MAX_PAGE_SIZE) {
+    throw new AppError(400, "REVIEW_LIMIT_INVALID", `Mỗi trang tối đa ${MAX_PAGE_SIZE} đánh giá.`);
+  }
+  return { productId, page, limit, offset: (page - 1) * limit };
+}
+
+module.exports = { listReviews, MAX_PAGE_SIZE };
