@@ -54,7 +54,7 @@
           : missing
             ? `Còn thiếu ${missing} ảnh trong ${required.length} vị trí bắt buộc.`
             : `Đã tải và xác minh đủ ${ready} ảnh.`;
-      summary.dataset.state = failed ? "error" : missing || pending ? "info" : "success";
+      summary.dataset.state = failed ? "error" : pending ? "processing" : missing ? "incomplete" : "photos-ready";
       uploadSection.dataset.state = summary.dataset.state;
       uploadSection.dataset.requiredPhotoCount = String(required.length);
       uploadSection.dataset.readyPhotoCount = String(ready);
@@ -224,7 +224,8 @@
         savePhotosButton.textContent = "Ảnh đã lưu vào dòng giỏ";
         updateSummary();
         summary.textContent = `Đã lưu ${pending.groups.reduce((sum, group) => sum + group.file_ids.filter(Number.isSafeInteger).length, 0)} ảnh vào dòng giỏ #${pending.cart_item_id}. Ảnh được giữ trong phiên hiện tại; thiết kế chưa hoàn thiện nên dòng hàng chưa đủ điều kiện thanh toán.`;
-        summary.dataset.state = "success";
+        summary.dataset.state = "photos-saved";
+        uploadSection.dataset.state = "photos-saved";
       } catch (error) {
         summary.textContent = error.message || "Không thể lưu ảnh vào giỏ. Vui lòng thử lại.";
         summary.dataset.state = "error";
