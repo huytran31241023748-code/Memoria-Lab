@@ -23,7 +23,11 @@ function listReviews(input = {}) {
   if (limit > MAX_PAGE_SIZE) {
     throw new AppError(400, "REVIEW_LIMIT_INVALID", `Mỗi trang tối đa ${MAX_PAGE_SIZE} đánh giá.`);
   }
-  return { productId, page, limit, offset: (page - 1) * limit };
+  const offset = (page - 1) * limit;
+  if (!Number.isSafeInteger(offset) || offset > MAX_SQL_INT) {
+    throw new AppError(400, "REVIEW_PAGE_INVALID", "Trang đánh giá vượt giới hạn.");
+  }
+  return { productId, page, limit, offset };
 }
 
 module.exports = { listReviews, MAX_PAGE_SIZE };
