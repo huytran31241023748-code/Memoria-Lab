@@ -33,7 +33,7 @@
         "Bạn có thể chọn quy cách và ghi chú cá nhân hóa trước khi thêm vào giỏ.";
     });
 
-    addButton.addEventListener("click", async () => {
+    addButton.addEventListener("click", () => {
       const quantity = quantityInput.valueAsNumber;
       if (!Number.isSafeInteger(quantity) || quantity < 1) {
         quantityInput.setCustomValidity(
@@ -47,110 +47,65 @@
         options[select.dataset.optionLabel || select.id] = select.value;
       });
       let labels;
-      let optionCodes;
       try {
         const adapter = window.MemoriaCartOptions;
-        optionCodes = adapter.optionCodes(product, options);
-        labels = adapter.optionLabels(product, optionCodes);
+        labels = adapter.optionLabels(product, adapter.optionCodes(product, options));
       } catch (error) { purchaseNote.textContent = error.message; return; }
-      const personalNote = $("#personal-note").value;
-      const customization = { options: labels, personalNote };
+      const customization = {
+        options: labels,
+        personalNote: $("#personal-note").value,
+      };
 
       const editCartItemId = addButton.dataset.editCartItemId;
       if (editCartItemId) {
         addButton.disabled = true;
-        try {
-          const cartResponse = await fetch("/api/cart", { credentials: "same-origin", cache: "no-store" });
-          const cartPayload = await cartResponse.json().catch(() => null);
-          if (!cartResponse.ok || cartPayload?.success !== true) {
-            throw new Error(cartPayload?.error?.message || "Không thể kiểm tra dòng giỏ hiện tại.");
+        (async () => {
+          try {
+            const response = await fetch("/api/cart", {
+              credentials: "same-origin",
+              cache: "no-store",
+            });
+            const payload = await response.json().catch(() => null);
+            if (!response.ok || payload?.success !== true) {
+              throw new Error(payload?.error?.message || "Không thể kiểm tra dòng giỏ hiện tại.");
+            }
+            const currentLine = payload.data?.items?.find(
+              item => String(item.cart_item_id) === String(editCartItemId),
+            );
+            if (!currentLine || Number(currentLine.product_id) !== Number(product.id)) {
+              throw new Error("Dòng giỏ hiện tại không còn tồn tại hoặc không đúng sản phẩm.");
+            }
+            const currentOptions = Object.fromEntries((currentLine.options || [])
+              .map(option => [option.option_code, option.value_code]));
+            const selectedCodes = window.MemoriaCartOptions.optionCodes(product, options);
+            if (JSON.stringify(Object.entries(currentOptions).sort())
+              !== JSON.stringify(Object.entries(selectedCodes).sort())
+              || String(currentLine.personal_note || "") !== String(customization.personalNote || "").trim()) {
+              throw new Error("API giỏ hiện chưa hỗ trợ đổi lựa chọn hoặc ghi chú của dòng đã có. Hãy giữ nguyên thông tin hiện tại để tránh tạo dòng trùng.");
+            }
+            const update = await fetch(`/api/cart/items/${encodeURIComponent(editCartItemId)}`, {
+              method: "PATCH",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ quantity }),
+            });
+            const updatePayload = await update.json().catch(() => null);
+            if (!update.ok || updatePayload?.success !== true) {
+              throw new Error(updatePayload?.error?.message || "Không cập nhật được số lượng dòng giỏ.");
+            }
+            purchaseNote.textContent = "Đã cập nhật số lượng của đúng dòng giỏ. Tùy chọn và ghi chú hiện tại được giữ nguyên.";
+          } catch (error) {
+            purchaseNote.textContent = error.message || "Không cập nhật được dòng giỏ.";
+          } finally {
+            addButton.disabled = false;
           }
-          const currentLine = cartPayload.data?.items?.find(
-            item => String(item.cart_item_id) === String(editCartItemId),
-          );
-          if (!currentLine || Number(currentLine.product_id) !== Number(product.id)) {
-            throw new Error("Dòng giỏ hiện tại không còn tồn tại hoặc không đúng sản phẩm.");
-          }
-          const currentOptions = Object.fromEntries((currentLine.options || [])
-            .map(option => [option.option_code, option.value_code]));
-          if (JSON.stringify(Object.entries(currentOptions).sort())
-            !== JSON.stringify(Object.entries(optionCodes).sort())
-            || String(currentLine.personal_note || "") !== String(personalNote || "").trim()) {
-            throw new Error("API giỏ hiện chưa hỗ trợ đổi lựa chọn hoặc ghi chú của dòng đã có. Tui không tự tạo dòng mới để tránh trùng; hãy giữ nguyên thông tin hiện tại.");
-          }
-          const response = await fetch(`/api/cart/items/${encodeURIComponent(editCartItemId)}`, {
-            method: "PATCH",
-            credentials: "same-origin",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ quantity }),
-          });
-          const payload = await response.json().catch(() => null);
-          if (!response.ok || payload?.success !== true) {
-            throw new Error(payload?.error?.message || "Không cập nhật được số lượng dòng giỏ.");
-          }
-          purchaseNote.textContent = "Đã cập nhật số lượng của đúng dòng giỏ. Tùy chọn và ghi chú hiện tại được giữ nguyên.";
-          return;
-        } catch (error) {
-          purchaseNote.textContent = error.message || "Không cập nhật được dòng giỏ.";
-          return;
-        } finally {
-          addButton.disabled = false;
-        }
+        })();
+        return;
       }
 
-      addButton.disabled = true;
-      try {
-        let authResponse;
-        try {
-          authResponse = await fetch("/api/auth/me", {
-            credentials: "same-origin",
-            cache: "no-store",
-          });
-        } catch {
-          window.addToCartWithFeedback(product, quantity, addButton, customization);
-          purchaseNote.textContent = "Chưa kết nối được tài khoản; sản phẩm đã được giữ trong giỏ trên trình duyệt này.";
-          return;
-        }
-        if (authResponse.status === 401 || authResponse.status === 404 || authResponse.status >= 500) {
-          window.addToCartWithFeedback(product, quantity, addButton, customization);
-          if (authResponse.status !== 401) {
-            purchaseNote.textContent = "Dịch vụ tài khoản tạm thời chưa sẵn sàng; sản phẩm đã được giữ trong giỏ trên trình duyệt này.";
-          }
-          return;
-        }
-        const authPayload = await authResponse.json().catch(() => null);
-        if (!authResponse.ok || authPayload?.success !== true
-          || !Number.isSafeInteger(authPayload?.data?.id)) {
-          throw new Error(authPayload?.error?.message || "Không xác minh được phiên đăng nhập.");
-        }
-        const response = await fetch("/api/cart/items", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            product_id: Number(product.id),
-            quantity,
-            options: optionCodes,
-            personal_note: personalNote,
-          }),
-        });
-        const payload = await response.json().catch(() => null);
-        if (!response.ok || payload?.success !== true) {
-          throw new Error(payload?.error?.message || "Không thể thêm sản phẩm vào giỏ.");
-        }
-        const total = payload?.data?.cart?.total_quantity;
-        const badge = document.getElementById("header-cart-count");
-        if (badge && Number.isSafeInteger(total)) {
-          badge.textContent = String(total);
-          badge.hidden = total === 0;
-        }
-        purchaseNote.textContent = "Đã thêm vào giỏ tài khoản. Dòng chưa có ảnh sẽ được giữ lại và chưa thể thanh toán cho tới khi hoàn thiện thiết kế.";
-        addButton.textContent = "Đã thêm vào giỏ";
-      } catch (error) {
-        purchaseNote.textContent = error.message || "Không thể thêm sản phẩm vào giỏ. Vui lòng thử lại.";
-      } finally {
-        addButton.disabled = false;
-      }
+      // Giữ thao tác thêm giỏ đồng bộ và hoạt động cả khi khách chưa đăng nhập.
+      // Giỏ trình duyệt được chuyển sang giỏ tài khoản qua POST /api/cart/merge khi đăng nhập.
+      window.addToCartWithFeedback(product, quantity, addButton, customization);
     });
   }
   api.initPurchaseControls = initPurchaseControls;
