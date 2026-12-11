@@ -32,6 +32,7 @@
         <div class="admin-nav-group">
           <h2>Tổng quan</h2>
           <a href="#dashboard" data-admin-link="dashboard">Dashboard</a>
+          <a href="#contacts" data-admin-link="contacts">Liên hệ</a>
         </div>
         <div class="admin-nav-group">
           <h2>Bán hàng</h2>
@@ -59,6 +60,22 @@
       <section class="admin-panel" data-admin-panel="dashboard" aria-labelledby="admin-dashboard-heading" hidden>
         <h1 id="admin-dashboard-heading" tabindex="-1">Dashboard</h1>
         <div id="admin-dashboard-content"><p>Màn hình đang được thiết lập.</p></div>
+      </section>
+
+      <section class="admin-panel" data-admin-panel="contacts" aria-labelledby="admin-contacts-heading" hidden>
+        <h1 id="admin-contacts-heading" tabindex="-1">Yêu cầu liên hệ</h1>
+        <div id="admin-contacts-content">
+          <div class="admin-contact-toolbar">
+            <label>Trạng thái
+              <select data-contact-status><option value="">Tất cả</option><option value="new">Chưa xử lý</option><option value="resolved">Đã xử lý</option></select>
+            </label>
+            <button class="btn btn--secondary" type="button" data-contact-refresh>Làm mới</button>
+            <a href="./login.html" class="btn btn--secondary" data-contact-login hidden>Đăng nhập</a>
+          </div>
+          <p role="status" aria-atomic="true" data-contact-notice></p>
+          <div class="admin-contact-list" data-contact-list></div>
+          <button class="btn btn--secondary" type="button" data-contact-more hidden>Xem thêm yêu cầu</button>
+        </div>
       </section>
 
       <section class="admin-panel" data-admin-panel="orders" aria-labelledby="admin-orders-heading" hidden>
@@ -115,5 +132,6 @@
 
   <script type="module" src="./js/admin/shell.js"></script>
   <script type="module" src="./js/admin/vouchers.js"></script>
+  <script type="module" src="./js/admin/contacts.js"></script>
 </body>
 </html>
