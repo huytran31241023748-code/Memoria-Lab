@@ -18,12 +18,24 @@ export const STUDIO_PRODUCTS = Object.freeze({ 1: PRODUCT_1, 2: PRODUCT_2, 3: PR
 export const STUDIO_PRODUCT_IDS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
 export const CREATIVE_PRODUCT_IDS = Object.freeze([1, 2, 3, 5]);
 
+export function normalizeStudioProductId(productId) {
+  const value = String(productId ?? "").trim();
+  const match = value.match(/^sp?(\d+)$/i);
+  return match ? Number(match[1]) : Number(productId);
+}
+
 export function isSupportedStudioProduct(productId) {
-  return Number.isSafeInteger(Number(productId)) && Object.hasOwn(STUDIO_PRODUCTS, Number(productId));
+  const normalizedProductId = normalizeStudioProductId(productId);
+  return Number.isSafeInteger(normalizedProductId) && Object.hasOwn(STUDIO_PRODUCTS, normalizedProductId);
 }
 
 export function isCreativeMenuProduct(productId) {
   return CREATIVE_PRODUCT_IDS.includes(Number(productId));
+}
+
+export function isStudioUploadSource(source) {
+  const normalized = String(source ?? "").trim().toLowerCase().replaceAll("_", "").replaceAll("-", "");
+  return ["upload", "productdetail", "productdetailupload"].includes(normalized);
 }
 
 export function createFixedLayoutSlots(width, height, count, { margin = 48, gap = 28 } = {}) {
@@ -42,7 +54,7 @@ export function createFixedLayoutSlots(width, height, count, { margin = 48, gap 
 }
 
 export function createCanvasConfig(productId, { background = "#F7EEE8", slotCount } = {}) {
-  const normalizedProductId = Number(productId);
+  const normalizedProductId = normalizeStudioProductId(productId);
   const product = isSupportedStudioProduct(normalizedProductId) ? STUDIO_PRODUCTS[normalizedProductId] : null;
   if (!product) throw new RangeError("Sản phẩm Studio chưa nằm trong phạm vi hỗ trợ (SP1, SP2, SP3, SP4, SP5, SP6, SP7, SP8).");
   const width = product.width;
@@ -112,7 +124,7 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
 }
 
 export function createStudioState(context = {}) {
-  const productId = Number(context.productId ?? STUDIO_PRODUCT_IDS[0]);
+  const productId = normalizeStudioProductId(context.productId ?? STUDIO_PRODUCT_IDS[0]);
   const config = createCanvasConfig(productId, { slotCount: context.slotCount });
   return { productId, slotCount: config.source_images.length, designId: null, versionId: null, versionNo: null, comboGroupId: context.comboGroupId ?? null, dirty: false, selectedId: null, selectedSlot: 1, templateCode: STUDIO_PRODUCTS[productId]?.templateCode || null, fixedLayout: Boolean(STUDIO_PRODUCTS[productId]?.fixedLayout), config };
 }

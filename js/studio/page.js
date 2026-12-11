@@ -14,7 +14,9 @@ import {
 import { captureStudioExportFiles, exportStudioPng } from "./export.js";
 import {
   createStudioState,
+  isStudioUploadSource,
   isSupportedStudioProduct,
+  normalizeStudioProductId,
   STUDIO_PRODUCTS,
   STUDIO_PRODUCT_IDS,
 } from "./state.js";
@@ -54,7 +56,7 @@ function readStudioPreviewState() {
 function readStudioUploadHandoff() {
   try {
     const value = JSON.parse(sessionStorage.getItem("memoria:product-studio-handoff") || "null");
-    return value && value.source === "upload" && Array.isArray(value.file_ids) ? value : null;
+    return value && isStudioUploadSource(value.source) && Array.isArray(value.file_ids) ? value : null;
   } catch {
     return null;
   }
@@ -318,12 +320,12 @@ async function startStudio() {
   });
 
   const params = new URLSearchParams(location.search);
-  const isPhotoboothFlow = params.get("flow") === "photobooth";
-  const isUploadFlow = params.get("source") === "upload";
+  const isUploadFlow = isStudioUploadSource(params.get("source")) || params.get("handoff") === "product";
+  const isPhotoboothFlow = params.get("flow") === "photobooth" && !isUploadFlow;
   const requestedDesignId = params.get("designId");
   const requestedProductParam = params.get("product_id") ?? params.get("productId");
-  const requestedProductId = requestedProductParam === null ? null : Number(requestedProductParam);
-  const uploadHandoff = params.get("source") === "upload" ? readStudioUploadHandoff() : null;
+  const requestedProductId = requestedProductParam === null ? null : normalizeStudioProductId(requestedProductParam);
+  const uploadHandoff = isUploadFlow ? readStudioUploadHandoff() : null;
   const previewState = params.get("fromPreview") === "1" ? readStudioPreviewState() : null;
   const initialProductId = isSupportedStudioProduct(requestedProductId)
     ? requestedProductId
@@ -378,7 +380,7 @@ async function startStudio() {
   };
 
   if (backLink) {
-    backLink.href = params.get("source") === "upload"
+    backLink.href = isUploadFlow
       ? productDetailHref()
       : isPhotoboothFlow
       ? `photobooth.html?productId=${initialProductId}&flow=photobooth`
@@ -391,8 +393,8 @@ async function startStudio() {
   if (uploadRow) uploadRow.hidden = isPhotoboothFlow;
   const replacePhotoButton = $("#replace-photo-button");
   if (replacePhotoButton) {
-    replacePhotoButton.hidden = !isPhotoboothFlow && params.get("source") !== "upload";
-    replacePhotoButton.href = params.get("source") === "upload"
+    replacePhotoButton.hidden = !isPhotoboothFlow && !isUploadFlow;
+    replacePhotoButton.href = isUploadFlow
       ? productDetailHref()
       : `photobooth.html?productId=${initialProductId}&flow=photobooth`;
   }
@@ -752,7 +754,7 @@ async function startStudio() {
       try {
         savePreviewState({
           version: 2,
-          source: isUploadFlow ? "upload" : "studio",
+          source: isUploadFlow ? (params.get("source") || "product-detail") : "studio",
           fixedLayout,
           productId: state.productId,
           product: STUDIO_PRODUCTS[state.productId],
@@ -884,7 +886,7 @@ async function startStudio() {
       const configSnapshot = canvas.getConfig();
       savePreviewState({
         version: 2,
-        source: params.get("source") || (isPhotoboothFlow ? "photobooth" : "studio"),
+      source: isUploadFlow ? (params.get("source") || "product-detail") : params.get("source") || (isPhotoboothFlow ? "photobooth" : "studio"),
         fixedLayout,
         productId: state.productId,
         product: STUDIO_PRODUCTS[state.productId],

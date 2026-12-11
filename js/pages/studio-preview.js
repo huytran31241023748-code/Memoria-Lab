@@ -1,3 +1,5 @@
+import { isStudioUploadSource } from "../studio/state.js";
+
 const PREVIEW_KEY = "memoria_studio_preview_state";
 
 const $ = (selector) => document.querySelector(selector);
@@ -206,7 +208,7 @@ function init() {
   const localSlots = new Set((data.localImageSlots || []).map((slot) => Number(slot)));
   const available = (data.config.source_images || []).filter((source) => Number.isSafeInteger(source.file_id) || localSlots.has(Number(source.slot_index))).length;
   const fixedLayout = isFixedLayout(data);
-  const uploadSource = data.source === "upload";
+  const uploadSource = isStudioUploadSource(data.source);
   const lockedAppearance = fixedLayout || uploadSource;
   const hasAppearance = lockedAppearance || Boolean(data.frameId || data.backgroundColor);
   const complete = slots > 0 && available >= slots && hasAppearance;
