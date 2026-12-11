@@ -76,6 +76,14 @@
     removeButton.textContent = "Gỡ ảnh";
     removeButton.hidden = true;
 
+    const loginLink = document.createElement("a");
+    loginLink.className = "photostrip-upload-slot__login";
+    loginLink.href = "login.html";
+    loginLink.target = "_blank";
+    loginLink.rel = "noopener";
+    loginLink.textContent = "Đăng nhập ở tab mới rồi thử lại";
+    loginLink.hidden = true;
+
     const retryButton = document.createElement("button");
     retryButton.type = "button";
     retryButton.className = "photostrip-upload-slot__retry";
@@ -104,7 +112,8 @@
       slot.dataset.uploadState = state;
       stateLabel.textContent = message;
       stateLabel.dataset.state = isError ? "error" : state;
-      retryButton.hidden = state !== "failed";
+      retryButton.hidden = !["failed", "needs-login"].includes(state);
+      loginLink.hidden = state !== "needs-login";
       publish();
     }
     function clearSlot() {
@@ -118,6 +127,7 @@
       prompt.hidden = false;
       removeButton.hidden = true;
       retryButton.hidden = true;
+      loginLink.hidden = true;
       slot.classList.remove("has-image");
       setState("empty", "Chưa chọn ảnh");
       status.textContent = `Đã gỡ ảnh ở vị trí ${slotNumber}.`;
@@ -175,7 +185,7 @@
     });
     removeButton.addEventListener("click", clearSlot);
     picker.append(preview, prompt, input);
-    slot.append(picker, caption, stateLabel, retryButton, removeButton);
+    slot.append(picker, caption, stateLabel, loginLink, retryButton, removeButton);
     grid.append(slot);
     publish();
     return { slot, getState: () => slot.dataset.uploadState, getFileId: () => fileId, getFile: () => selectedFile, clear: clearSlot };
