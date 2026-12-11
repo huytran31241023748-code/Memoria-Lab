@@ -17,11 +17,11 @@ PR #45 được điều chỉnh theo phân công mới: Kim Anh phụ trách dan
 
 ### Kiểm tra tự động
 
-GitHub Actions: https://github.com/huytran31241023748-code/Memoria-Lab/actions/runs/48781303352
+GitHub Actions: https://github.com/huytran31241023748-code/Memoria-Lab/actions/runs/48782241484
 
 - `npm ci`: thành công.
 - `npm run check`: thành công.
-- `npm test`: 398 test; 393 passed, 0 failed, 3 skipped, 2 todo.
+- `npm test`: 399 test; 394 passed, 0 failed, 3 skipped, 2 todo.
 - Có test adapter upload source hai pha: tạo lượt upload pending, PUT signed URL, complete; từ chối file sai định dạng/quá 10 MB; không chấp nhận metadata chưa ở trạng thái ready.
 
 ### Phân loại kết quả
@@ -38,12 +38,12 @@ GitHub Actions: https://github.com/huytran31241023748-code/Memoria-Lab/actions/r
 | SP7 | Có upload, QR placeholder cố định và lưu dòng chờ | Không tạo trang kỷ niệm trước checkout; QR thật theo luồng đơn hàng; chưa có công cụ bố cục/căn-cắt |
 | SP8 | Hai nhóm ảnh được lưu cùng một combo cart line | Không tách sản phẩm; chưa có hai thiết kế thành phần và công cụ bố cục/xuất |
 | Giỏ khách/đăng nhập | Có code và kiểm thử | Hiện trạng thiếu ảnh; merge vào tài khoản; dòng bị từ chối vẫn giữ ở trình duyệt; khôi phục ảnh đã lưu trong cùng phiên |
-| Review API | Đã triển khai và có unit tests | GET review visible + tổng điểm; POST chỉ khách sở hữu order item của đơn completed; unique user/order item; Admin ẩn/hiện |
+| Review API | Đã triển khai và có unit tests | GET review visible + tổng điểm; POST chỉ khách sở hữu order item của đơn completed; unique user/order item; Admin lọc danh sách và ẩn/hiện |
 | Wishlist/Review UI | Có mount point | Chờ Quang gắn giao diện và kết nối module |
 | R2 thật | Chưa xác nhận | CI dùng mock; cần Yến cấp môi trường/credentials để kiểm tra thật |
 ### Kiểm tra giao diện thủ công
 
-Chưa có phiên kiểm tra trực quan bằng trình duyệt ở 390 px, 768 px và 1366 px trong môi trường hiện tại. CSS có breakpoint cho mobile/tablet/desktop, nhưng không thay thế kiểm thử trực quan. Cần nghiệm thu trên bản tích hợp theo Figma trước khi ghi “Đạt”.
+Chưa có phiên kiểm tra trực quan bằng trình duyệt ở 390 px, 768 px và 1366 px trong môi trường hiện tại. Vercel đã chạm giới hạn deployment miễn phí trong ngày nên commit mới nhất chưa có preview riêng. CSS có breakpoint cho mobile/tablet/desktop, nhưng không thay thế kiểm thử trực quan. Cần nghiệm thu trên bản tích hợp theo Figma trước khi ghi “Đạt”.
 
 ### Điểm cần nhóm xác nhận
 
