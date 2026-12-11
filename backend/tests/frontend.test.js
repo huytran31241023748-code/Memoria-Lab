@@ -156,6 +156,16 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
       );
     }
 
+    // Ảnh giới thiệu đã được thay theo yêu cầu; vẫn giữ baseline cho phần còn lại.
+    if (file === "about.html") {
+      const heroImage = document.querySelector(".about-hero__image img");
+      assert.ok(heroImage, "about.html: ảnh giới thiệu");
+      assert.equal(heroImage.getAttribute("src"), "images/banner-about-us-updated.png");
+      assert.equal(heroImage.getAttribute("alt"), "Ảnh ghép lưu giữ những khoảnh khắc của nhóm Memoria Lab");
+      heroImage.setAttribute("src", "images/5.png");
+      heroImage.setAttribute("alt", "Bộ sưu tập photostrip, scrapbook và thiệp kỷ niệm Memoria Lab");
+    }
+
     // Loại script khỏi baseline vì dependency được kiểm tra riêng.
     document.querySelectorAll("script").forEach((node) => node.remove());
 
