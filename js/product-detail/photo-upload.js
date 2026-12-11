@@ -129,10 +129,10 @@
       comboNote.textContent = "Combo gồm hai nhóm ảnh riêng. Hai nhóm được giữ cùng một sản phẩm combo, không tách thành hai sản phẩm trong giỏ.";
       groupsContainer.append(comboNote);
     }
-    if ([4, 6].includes(Number(product.id))) {
+    if ([4, 6, 7, 8].includes(Number(product.id))) {
       const layoutNote = document.createElement("p");
       layoutNote.className = "photostrip-customizer__help";
-      layoutNote.textContent = "Công cụ chọn bố cục và căn/cắt ảnh đang chờ Vanh cung cấp. Hiện chỉ hiển thị số vị trí ảnh theo cấu hình sản phẩm, không giả lập công cụ chưa được bàn giao.";
+      layoutNote.textContent = "Công cụ chọn bố cục, căn/cắt và xuất thiết kế đang chờ Vanh bàn giao. Ảnh đã xác minh có thể lưu vào một dòng giỏ ở trạng thái chờ hoàn thiện; chưa được xem là thiết kế hoàn chỉnh hoặc đủ điều kiện thanh toán.";
       groupsContainer.append(layoutNote);
     }
     uploadSection.append(heading, help, groupsContainer, summary);
