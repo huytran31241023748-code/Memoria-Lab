@@ -6,35 +6,8 @@
   const MAX_BYTES = 10_000_000;
 
   async function uploadSourceFile(file) {
-    const { apiRequest } = await import("../core/api-client.js");
-    const initialized = await apiRequest("uploads", {
-      method: "POST",
-      body: JSON.stringify({ purpose: "source", mime_type: file.type, size_bytes: file.size }),
-    });
-    const upload = initialized?.data;
-    if (!Number.isSafeInteger(upload?.file_id) || typeof upload.upload_url !== "string"
-      || upload.upload_method !== "PUT" || upload.status !== "pending"
-      || upload.purpose !== "source") {
-      throw new Error("Dịch vụ upload không trả về lượt tải ảnh hợp lệ.");
-    }
-    const response = await fetch(upload.upload_url, {
-      method: "PUT",
-      headers: upload.upload_headers,
-      body: file,
-      credentials: "omit",
-    });
-    if (!response.ok) throw new Error(`Không tải được ảnh lên kho lưu trữ (HTTP ${response.status}).`);
-    const completed = await apiRequest(`uploads/${upload.file_id}/complete`, {
-      method: "POST",
-      body: "{}",
-    });
-    const ready = completed?.data;
-    if (ready?.file_id !== upload.file_id || ready.status !== "ready"
-      || ready.purpose !== "source" || ready.mime_type !== file.type
-      || ready.size_bytes !== file.size) {
-      throw new Error("Ảnh chưa được dịch vụ xác minh hoàn tất.");
-    }
-    return ready;
+    const { uploadProductSourceFile } = await import("./upload-service.js");
+    return uploadProductSourceFile(file);
   }
 
   function appendPhotoSlot({ group, groupState, grid, temporaryUrls, status, onChange = () => {} }) {
