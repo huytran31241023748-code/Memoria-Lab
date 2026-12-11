@@ -11,7 +11,7 @@
 
   function getDestination(productId, currentUrl = window.location.href) {
     const id = Number(productId);
-    if (!Number.isSafeInteger(id) || id < 1 || id > 8) {
+    if (!Number.isSafeInteger(id) || (!STUDIO_PRODUCTS.has(id) && !PHOTO_UPLOAD_PRODUCTS.has(id))) {
       throw new Error("Không xác định được luồng tùy chỉnh của sản phẩm.");
     }
 
