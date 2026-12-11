@@ -3,7 +3,32 @@ import { apiRequest } from "../core/api-client.js";
 export async function restoreProductCartContext({ product, documentRef = document, locationRef = window.location, request = apiRequest } = {}) {
   const params = new URLSearchParams(locationRef.search);
   const rawId = params.get("cart_item_id");
-  if (rawId === null) return null;
+  const guestId = params.get("guest_cart_item_id");
+  if (rawId === null && guestId === null) return null;
+
+  if (rawId === null && guestId !== null) {
+    const guestItems = typeof window.getCart === "function" ? window.getCart() : [];
+    const guestLine = guestItems.find(item => String(item.cartItemId) === guestId);
+    if (!guestLine || String(guestLine.productId) !== String(product.id)) {
+      throw new Error("Không tìm thấy dòng giỏ khách hiện tại. Vui lòng quay lại giỏ hàng.");
+    }
+    const quantity = documentRef.querySelector("#quantity");
+    const note = documentRef.querySelector("#personal-note");
+    if (quantity) quantity.value = String(guestLine.quantity);
+    if (note) note.value = String(guestLine.personalNote || "");
+    for (const select of documentRef.querySelectorAll("#detail-choices select")) {
+      const selectedValue = guestLine.options?.[select.dataset.optionLabel || select.id];
+      if (selectedValue === undefined) continue;
+      const matching = Array.from(select.options).find(candidate => candidate.value === selectedValue);
+      if (!matching) throw new Error("Lựa chọn trong giỏ khách không còn khả dụng.");
+      select.value = matching.value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    documentRef.querySelector("#purchase-note")?.replaceChildren(
+      documentRef.createTextNode("Đang tiếp tục dòng giỏ khách. Sau khi đăng nhập, dòng này sẽ được chuyển vào giỏ tài khoản và cập nhật thiết kế."),
+    );
+    return guestLine;
+  }
   if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(Number(rawId)) || Number(rawId) < 1) {
     throw new Error("Mã dòng giỏ hàng không hợp lệ.");
   }
