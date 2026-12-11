@@ -6,4 +6,5 @@ module.exports = {
   ...require("./payments/cod.controller"),
   ...require("./payments/signature.controller"),
   ...require("./payments/idempotency.controller"),
+  ...require("./payments/admin-payment.controller"),
 };

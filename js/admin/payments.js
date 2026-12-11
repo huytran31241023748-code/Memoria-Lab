@@ -1,6 +1,334 @@
-import { notImplemented } from "../core/not-implemented.js";
-// Vũ Huy: Vũ Huy cung cấp màn hình giao dịch/thu COD. Chưa gắn vào giao diện đang chạy.
-// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.10; không trả thành công giả.
-export function loadAdminPayments(context) {
-  throw notImplemented("Vũ Huy cung cấp màn hình giao dịch/thu COD");
+import { apiRequest } from "../core/api-client.js";
+// Vũ Huy: màn Admin Thanh toán (VNPay Sandbox), gắn vào khung Admin của Cường tại #admin-payments-content.
+// CHỈ ĐỌC: danh sách, lọc, tìm kiếm, chi tiết và lịch sử lần thử. Không có nút đặt "đã thanh toán";
+// chỉ IPN hợp lệ mới ghi nhận thanh toán. API: GET /api/payments/admin, GET /api/payments/admin/:orderId.
+
+const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
+const dateTime = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
+
+export const PAYMENT_STATUS_LABELS = {
+  unpaid: "Chưa thanh toán",
+  paid: "Đã thanh toán",
+  needs_review: "Cần đối soát",
+  refund_requested: "Yêu cầu hoàn tiền",
+  refunded: "Đã hoàn tiền",
+};
+export const ATTEMPT_STATUS_LABELS = {
+  pending: "Đang chờ kết quả",
+  succeeded: "Thành công",
+  failed: "Thất bại",
+  cancelled: "Khách hủy",
+  expired: "Hết hạn",
+  needs_review: "Cần đối soát",
+};
+const EVENT_SOURCE_LABELS = { ipn: "IPN", return: "Return", manual_query: "Tra cứu thủ công" };
+const EVENT_RESULT_LABELS = { applied: "Đã áp dụng", duplicate: "Trùng lặp", rejected: "Từ chối" };
+
+const label = (map, key) => (key ? map[key] || key : "—");
+const money = (value) => (value === null || value === undefined ? "—" : currency.format(Number(value)));
+const when = (value) => (value ? dateTime.format(new Date(value)) : "—");
+
+function cell(row, text, className) {
+  const td = row.ownerDocument.createElement("td");
+  td.textContent = text;
+  if (className) td.className = className;
+  row.append(td);
+  return td;
 }
+
+function badge(doc, text, tone) {
+  const span = doc.createElement("span");
+  span.className = `admin-ps-badge admin-ps-badge--${tone}`;
+  span.textContent = text;
+  return span;
+}
+
+function paymentTone(status) {
+  return { paid: "success", needs_review: "warning", unpaid: "neutral" }[status] || "neutral";
+}
+
+function attemptTone(status) {
+  return { succeeded: "success", needs_review: "warning", failed: "error", pending: "pending" }[status] || "neutral";
+}
+
+export function loadAdminPayments(root, { request = apiRequest } = {}) {
+  if (!root || root.dataset.mounted === "true") return null;
+  root.dataset.mounted = "true";
+  const doc = root.ownerDocument;
+
+  root.innerHTML = `
+    <p class="admin-ps-note">Màn này chỉ để theo dõi. Thanh toán chỉ được ghi nhận khi hệ thống nhận IPN hợp lệ từ VNPay Sandbox; Admin không đặt trạng thái "Đã thanh toán".</p>
+    <form class="admin-ps-filters" data-pay-filters role="search" aria-label="Lọc thanh toán">
+      <label>Trạng thái thanh toán
+        <select name="payment_status">
+          <option value="">Tất cả</option>
+          ${Object.entries(PAYMENT_STATUS_LABELS).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}
+        </select>
+      </label>
+      <label>Lần thử gần nhất
+        <select name="attempt_status">
+          <option value="">Tất cả</option>
+          ${Object.entries(ATTEMPT_STATUS_LABELS).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}
+        </select>
+      </label>
+      <label>Tìm mã đơn, mã giao dịch hoặc số điện thoại
+        <input name="search" maxlength="64" pattern="[A-Za-z0-9\\-]*" autocomplete="off">
+      </label>
+      <button type="submit" class="btn btn--primary">Lọc</button>
+    </form>
+    <p class="admin-ps-message" data-pay-message role="status"></p>
+    <div class="admin-ps-table-scroll">
+      <table class="admin-ps-table" data-pay-table hidden>
+        <caption>Đơn thanh toán VNPay</caption>
+        <thead>
+          <tr>
+            <th scope="col">Mã đơn</th>
+            <th scope="col">Người nhận</th>
+            <th scope="col">Tổng tiền</th>
+            <th scope="col">Thanh toán</th>
+            <th scope="col">Lần thử gần nhất</th>
+            <th scope="col">Số lần thử</th>
+            <th scope="col">Tạo lúc</th>
+            <th scope="col">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <nav class="admin-ps-pager" data-pay-pager aria-label="Phân trang thanh toán" hidden>
+      <button type="button" class="btn btn--secondary" data-page="prev">Trang trước</button>
+      <span data-page-info></span>
+      <button type="button" class="btn btn--secondary" data-page="next">Trang sau</button>
+    </nav>
+    <dialog class="admin-ps-dialog" aria-labelledby="admin-pay-detail-title">
+      <div class="admin-ps-dialog-head">
+        <h2 id="admin-pay-detail-title">Chi tiết thanh toán</h2>
+        <button type="button" class="btn btn--secondary" data-pay-close>Đóng</button>
+      </div>
+      <div data-pay-detail></div>
+    </dialog>
+  `;
+
+  const form = root.querySelector("[data-pay-filters]");
+  const message = root.querySelector("[data-pay-message]");
+  const table = root.querySelector("[data-pay-table]");
+  const tbody = table.querySelector("tbody");
+  const pager = root.querySelector("[data-pay-pager]");
+  const pageInfo = pager.querySelector("[data-page-info]");
+  const dialog = root.querySelector("dialog");
+  const detail = dialog.querySelector("[data-pay-detail]");
+  const submit = form.querySelector("[type='submit']");
+  let page = 1;
+  let totalPages = 1;
+  let busy = false;
+
+  function report(text, isError = false) {
+    message.setAttribute("role", isError ? "alert" : "status");
+    message.textContent = text;
+  }
+
+  function errorText(error) {
+    if (error.status === 401) return "Vui lòng đăng nhập bằng tài khoản Admin.";
+    if (error.status === 403) return "Tài khoản này không có quyền xem thanh toán.";
+    return error.message || "Không tải được dữ liệu thanh toán.";
+  }
+
+  function setBusy(value) {
+    busy = value;
+    root.setAttribute("aria-busy", value ? "true" : "false");
+    submit.disabled = value;
+    for (const button of pager.querySelectorAll("button")) button.disabled = value;
+    if (!value) {
+      pager.querySelector("[data-page='prev']").disabled = page <= 1;
+      pager.querySelector("[data-page='next']").disabled = page >= totalPages;
+    }
+  }
+
+  function renderRows(items) {
+    tbody.replaceChildren();
+    for (const item of items) {
+      const row = doc.createElement("tr");
+      cell(row, item.order_code);
+      cell(row, item.recipient_name || "—");
+      cell(row, money(item.grand_total));
+      cell(row, "").append(badge(doc, label(PAYMENT_STATUS_LABELS, item.payment_status), paymentTone(item.payment_status)));
+      const latest = cell(row, "");
+      if (item.latest_attempt_status) {
+        latest.append(badge(doc, label(ATTEMPT_STATUS_LABELS, item.latest_attempt_status), attemptTone(item.latest_attempt_status)));
+        const ref = doc.createElement("small");
+        ref.textContent = ` ${item.latest_txn_ref}`;
+        latest.append(ref);
+      } else latest.textContent = "Chưa có";
+      cell(row, String(item.attempt_count ?? 0));
+      cell(row, when(item.created_at));
+      const actions = cell(row, "");
+      const view = doc.createElement("button");
+      view.type = "button";
+      view.className = "btn btn--secondary";
+      view.textContent = "Xem chi tiết";
+      view.setAttribute("aria-label", `Xem chi tiết thanh toán đơn ${item.order_code}`);
+      view.addEventListener("click", () => openDetail(item.order_id, view));
+      actions.append(view);
+      tbody.append(row);
+    }
+  }
+
+  async function load() {
+    if (busy) return;
+    setBusy(true);
+    report("Đang tải danh sách thanh toán…");
+    const params = new URLSearchParams();
+    for (const name of ["payment_status", "attempt_status", "search"]) {
+      const value = form.elements.namedItem(name).value.trim();
+      if (value) params.set(name, value);
+    }
+    params.set("page", String(page));
+    try {
+      const { data } = await request(`payments/admin?${params}`);
+      totalPages = data.total_pages || 1;
+      renderRows(data.items || []);
+      table.hidden = false;
+      pager.hidden = data.total <= data.page_size;
+      pageInfo.textContent = `Trang ${data.page}/${totalPages} · ${data.total} đơn`;
+      report(data.total ? "" : "Không có đơn phù hợp bộ lọc.");
+    } catch (error) {
+      table.hidden = true;
+      pager.hidden = true;
+      report(errorText(error), true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function section(title) {
+    const wrap = doc.createElement("section");
+    wrap.className = "admin-ps-section";
+    const h = doc.createElement("h3");
+    h.textContent = title;
+    wrap.append(h);
+    return wrap;
+  }
+
+  function list(rows) {
+    const dl = doc.createElement("dl");
+    dl.className = "admin-ps-dl";
+    for (const [term, value] of rows) {
+      const dt = doc.createElement("dt");
+      dt.textContent = term;
+      const dd = doc.createElement("dd");
+      if (value instanceof doc.defaultView.Node) dd.append(value);
+      else dd.textContent = value;
+      dl.append(dt, dd);
+    }
+    return dl;
+  }
+
+  function renderDetail({ order, attempts, events }) {
+    detail.replaceChildren();
+    const info = section(`Đơn ${order.order_code}`);
+    info.append(list([
+      ["Người nhận", order.recipient_name || "—"],
+      ["Tiền hàng", money(order.subtotal)],
+      ["Giảm giá", money(order.discount_total)],
+      ["Phí giao", money(order.shipping_fee)],
+      ["Tổng thanh toán", money(order.grand_total)],
+      ["Trạng thái thanh toán", badge(doc, label(PAYMENT_STATUS_LABELS, order.payment_status), paymentTone(order.payment_status))],
+      ["Cập nhật thanh toán", when(order.payment_status_updated_at)],
+      ["Hạn thanh toán", when(order.payment_due_at)],
+    ]));
+
+    const history = section("Các lần thử thanh toán");
+    if (!attempts.length) {
+      const p = doc.createElement("p");
+      p.textContent = "Đơn chưa có lần thử thanh toán.";
+      history.append(p);
+    } else {
+      const scroll = doc.createElement("div");
+      scroll.className = "admin-ps-table-scroll";
+      const t = doc.createElement("table");
+      t.className = "admin-ps-table";
+      t.innerHTML = `<caption>Lịch sử lần thử</caption><thead><tr>
+        <th scope="col">Lần</th><th scope="col">Mã giao dịch</th><th scope="col">Số tiền</th><th scope="col">Trạng thái</th>
+        <th scope="col">Mã phản hồi</th><th scope="col">Chữ ký / Số tiền</th><th scope="col">Tạo lúc</th><th scope="col">Phản hồi lúc</th>
+        <th scope="col">Đối soát</th></tr></thead><tbody></tbody>`;
+      for (const a of attempts) {
+        const row = doc.createElement("tr");
+        cell(row, String(a.attempt_no));
+        cell(row, a.txn_ref);
+        cell(row, money(a.amount));
+        cell(row, "").append(badge(doc, label(ATTEMPT_STATUS_LABELS, a.status), attemptTone(a.status)));
+        cell(row, a.response_code || "—");
+        const check = (v) => (v === true ? "khớp" : v === false ? "lệch" : "—");
+        cell(row, `${check(a.signature_valid)} / ${check(a.amount_matched)}`);
+        cell(row, when(a.created_at));
+        cell(row, when(a.responded_at));
+        cell(row, a.reconciliation_note ? `${a.reconciliation_status}: ${a.reconciliation_note}` : a.reconciliation_status || "—");
+        t.tBodies[0].append(row);
+      }
+      scroll.append(t);
+      history.append(scroll);
+    }
+
+    const log = section("Nhật ký nhận kết quả");
+    if (!events.length) {
+      const p = doc.createElement("p");
+      p.textContent = "Chưa nhận kết quả nào từ VNPay.";
+      log.append(p);
+    } else {
+      const ul = doc.createElement("ul");
+      ul.className = "admin-ps-events";
+      for (const e of events) {
+        const li = doc.createElement("li");
+        li.textContent = `${when(e.received_at)} · ${label(EVENT_SOURCE_LABELS, e.source)} · ${e.txn_ref} · ${label(EVENT_RESULT_LABELS, e.processing_result)}${e.note ? ` · ${e.note}` : ""}`;
+        ul.append(li);
+      }
+      log.append(ul);
+    }
+    detail.append(info, history, log);
+  }
+
+  let opener = null;
+  async function openDetail(orderId, button) {
+    if (busy) return;
+    opener = button;
+    button.disabled = true;
+    try {
+      const { data } = await request(`payments/admin/${encodeURIComponent(orderId)}`);
+      renderDetail(data);
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+      dialog.querySelector("[data-pay-close]").focus();
+    } catch (error) {
+      report(errorText(error), true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function closeDetail() {
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  }
+  dialog.querySelector("[data-pay-close]").addEventListener("click", closeDetail);
+  dialog.addEventListener("close", () => opener?.focus());
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!form.checkValidity()) {
+      report("Từ khóa chỉ gồm chữ, số và dấu gạch ngang.", true);
+      return;
+    }
+    page = 1;
+    load();
+  });
+  pager.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-page]");
+    if (!target || busy) return;
+    page = Math.min(totalPages, Math.max(1, page + (target.dataset.page === "next" ? 1 : -1)));
+    load();
+  });
+
+  return load();
+}
+
+if (typeof document !== "undefined") loadAdminPayments(document.querySelector("#admin-payments-content"));

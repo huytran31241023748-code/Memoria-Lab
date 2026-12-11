@@ -1,0 +1,127 @@
+/* Vũ Huy: màn Admin Thanh toán và Vận chuyển (js/admin/payments.js, js/admin/shipping.js).
+   Tiền tố .admin-ps- để không đụng css/admin.css của Cường. */
+.admin-ps-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 4px solid #8a6d1d;
+  background: #fdf7e6;
+  border-radius: 6px;
+}
+.admin-ps-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.admin-ps-filters label,
+.admin-ps-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+.admin-ps-filters input,
+.admin-ps-filters select,
+.admin-ps-form input,
+.admin-ps-form select {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #c9c2b8;
+  border-radius: 8px;
+  font: inherit;
+}
+.admin-ps-filters input:focus-visible,
+.admin-ps-filters select:focus-visible,
+.admin-ps-form input:focus-visible,
+.admin-ps-form select:focus-visible,
+.admin-ps-table .btn:focus-visible {
+  outline: 3px solid #6b5b4b;
+  outline-offset: 2px;
+}
+.admin-ps-message:empty { display: none; }
+.admin-ps-message[role="alert"] { color: #b3261e; }
+.admin-ps-table-scroll { overflow-x: auto; }
+.admin-ps-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+}
+.admin-ps-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.admin-ps-table th,
+.admin-ps-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e5e0d8;
+  text-align: left;
+  vertical-align: top;
+}
+.admin-ps-table small { color: #55606e; }
+.admin-ps-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  background: #f2f4f7;
+  color: #33404f;
+}
+.admin-ps-badge--success { background: #e3f4e9; color: #1f6b40; }
+.admin-ps-badge--warning { background: #fff0d9; color: #8a4b00; }
+.admin-ps-badge--error { background: #fde4e2; color: #9b1f17; }
+.admin-ps-badge--pending { background: #fdf3d6; color: #6e560f; }
+.admin-ps-pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.admin-ps-dialog {
+  width: min(920px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  border: none;
+  border-radius: 12px;
+  padding: 20px;
+}
+.admin-ps-dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+.admin-ps-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.admin-ps-section { margin-top: 16px; }
+.admin-ps-section h3 { margin: 0 0 8px; font-size: 1rem; }
+.admin-ps-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+.admin-ps-dl dt { color: #55606e; }
+.admin-ps-dl dd { margin: 0; }
+.admin-ps-events { margin: 0; padding-left: 18px; }
+.admin-ps-form { display: grid; gap: 12px; }
+.admin-ps-form fieldset { display: grid; gap: 10px; border: 1px solid #e5e0d8; border-radius: 8px; }
+.admin-ps-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.admin-ps-form .btn[disabled],
+.admin-ps-filters .btn[disabled],
+.admin-ps-table .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+[aria-busy="true"] .admin-ps-table { opacity: 0.7; }
+
+@media (max-width: 768px) {
+  .admin-ps-filters { flex-direction: column; align-items: stretch; }
+  .admin-ps-dl { grid-template-columns: 1fr; }
+  .admin-ps-dl dd { margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-ps-table, .admin-ps-dialog { transition: none; animation: none; }
+}
+
+/* Thuộc tính hidden phải thắng display của các khối có lớp riêng (pager, fieldset giao thất bại, bảng). */
+.admin-ps-pager[hidden],
+.admin-ps-table[hidden],
+.admin-ps-form fieldset[hidden] { display: none; }

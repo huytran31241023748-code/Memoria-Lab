@@ -1,10 +1,12 @@
 const { AppError } = require("../../utils/app-error");
 // Vũ Huy: đọc cấu hình VNPay Sandbox từ biến môi trường. Không ghi giá trị secret vào log/lỗi.
-// Tên biến theo backend/.env.example: VNPAY_TMN_CODE, VNPAY_HASH_SECRET, VNPAY_RETURN_URL, VNPAY_IPN_URL.
-// VNPAY_PAYMENT_URL là tên đề xuất trong đặc tả GĐ1, CHỜ Yến xác nhận và Huy thêm vào .env.example.
-// IPN URL được đăng ký trên cổng merchant VNPay, không gửi trong yêu cầu thanh toán.
+// Tên biến theo backend/.env.example: VNPAY_TMN_CODE, VNPAY_HASH_SECRET, VNPAY_PAYMENT_URL,
+// VNPAY_RETURN_URL, VNPAY_IPN_URL. IPN URL được đăng ký trên cổng merchant VNPay, không gửi trong yêu cầu thanh toán.
 
-const SANDBOX_HOST = "sandbox.vnpayment.vn";
+// Chỉ hai máy chủ Sandbox của VNPay. So khớp chính xác hostname (không endsWith/chuỗi con)
+// để chặn tên giả như sandbox.vnpaytest.vn.example.com và mọi cổng thật.
+// sandbox.vnpaytest.vn là địa chỉ VNPay cấp cho merchant thử của nhóm.
+const SANDBOX_HOSTS = new Set(["sandbox.vnpayment.vn", "sandbox.vnpaytest.vn"]);
 const PAYMENT_URL_TTL_MINUTES = 15; // hợp đồng nhóm: URL thanh toán hết hạn sau 15 phút
 const ORDER_PAYMENT_WINDOW_HOURS = 24; // hợp đồng nhóm: đơn chờ thanh toán tối đa 24 giờ
 
@@ -39,10 +41,10 @@ function readVnpayConfig(env = process.env, needs = ["hashSecret"]) {
     const url = httpsUrl(config.paymentUrl);
     if (!url) throw notReady("VNPay chưa được cấu hình (địa chỉ cổng thanh toán).");
     // Đồ án chỉ dùng Sandbox: từ chối mọi địa chỉ cổng không phải Sandbox để tránh giao dịch thật.
-    if (url.hostname !== SANDBOX_HOST) throw notReady("Chỉ cho phép VNPay Sandbox trong dự án này.");
+    if (!SANDBOX_HOSTS.has(url.hostname) || url.port !== "" || url.username || url.password) throw notReady("Chỉ cho phép VNPay Sandbox trong dự án này.");
   }
   if (needs.includes("returnUrl") && !webUrl(config.returnUrl)) throw notReady("VNPay chưa được cấu hình (Return URL).");
   return config;
 }
 
-module.exports = { readVnpayConfig, PAYMENT_URL_TTL_MINUTES, ORDER_PAYMENT_WINDOW_HOURS };
+module.exports = { readVnpayConfig, SANDBOX_HOSTS, PAYMENT_URL_TTL_MINUTES, ORDER_PAYMENT_WINDOW_HOURS };
