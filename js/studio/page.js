@@ -164,11 +164,33 @@ async function startStudio() {
   const params = new URLSearchParams(location.search);
   const requestedDesignId = params.get("designId");
   const requestedProductParam = params.get("product_id") ?? params.get("productId");
+  const requestedCartItemParam = params.get("cart_item_id");
+  const requestedCartItemId = requestedCartItemParam && /^\\d+$/.test(requestedCartItemParam)
+    ? Number(requestedCartItemParam) : null;
+  let productHandoff = null;
+  if (params.get("handoff") === "product") {
+    try {
+      const raw = sessionStorage.getItem("memoria:product-studio-handoff");
+      const parsed = raw ? JSON.parse(raw) : null;
+      const expectedSlots = STUDIO_PRODUCTS[Number(requestedProductParam)]?.slots;
+      if (parsed && parsed.source === "product-detail"
+        && parsed.product_id === Number(requestedProductParam)
+        && parsed.cart_item_id === requestedCartItemId
+        && Array.isArray(parsed.file_ids)
+        && parsed.file_ids.length === expectedSlots
+        && parsed.file_ids.every(id => Number.isSafeInteger(id) && id > 0)) {
+        productHandoff = parsed;
+      }
+    } catch {
+      productHandoff = null;
+    }
+  }
   const requestedProductId = requestedProductParam === null ? null : Number(requestedProductParam);
   const initialProductId = isSupportedStudioProduct(requestedProductId)
     ? requestedProductId
     : STUDIO_PRODUCT_IDS[0];
   const state = createStudioState({ productId: initialProductId });
+  state.cartItemId = requestedCartItemId;
   let product = STUDIO_PRODUCTS[initialProductId];
   let unsupportedProductId = requestedProductParam !== null && !isSupportedStudioProduct(requestedProductId)
     ? requestedProductParam
@@ -373,6 +395,22 @@ async function startStudio() {
       const renderResult = await renderedFiles;
       if (!renderResult || renderResult.error) throw renderResult?.error || new Error("Không tạo được file xuất.");
       const completed = await finalizeStudioExport(state, design.version_id, renderResult.files);
+      if (Number.isSafeInteger(state.cartItemId)) {
+        const updated = await apiRequest(`cart/items/${state.cartItemId}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            design_id: state.designId,
+            version_id: completed.version_id,
+          }),
+        });
+        const updatedLine = updated?.data?.cart?.items?.find(
+          item => item.cart_item_id === state.cartItemId,
+        );
+        if (!updatedLine || updatedLine.design_id !== state.designId
+          || updatedLine.version_id !== completed.version_id) {
+          throw new Error("Giỏ hàng chưa xác nhận cập nhật đúng dòng sản phẩm; vui lòng mở giỏ để kiểm tra trước khi thanh toán.");
+        }
+      }
       state.cartReady = true;
       const status = state.dirty
         ? `Bản v${completed.version_no} sẵn sàng cho giỏ hàng; thay đổi mới vẫn chưa lưu.`
@@ -722,7 +760,7 @@ async function startStudio() {
   const designLoad = authCheck.then(async (authenticated) => {
     if (unsupportedProductId !== null) setUnsupportedSelection(unsupportedProductId);
     if (!authenticated) {
-      if (requestedDesignId) throw new Error("Đăng nhập để mở thiết kế đã lưu.");
+      if (requestedDesignId || productHandoff) throw new Error("Đăng nhập để mở thiết kế và đồng bộ ảnh đã tải lên.");
       return;
     }
     const savedDesigns = $("#saved-designs");
@@ -745,6 +783,24 @@ async function startStudio() {
     }
     if (requestedDesignId && unsupportedProductId === null) {
       await openDesign(requestedDesignId, { initial: true });
+    }
+    if (productHandoff) {
+      if (productHandoff.product_id !== state.productId || productHandoff.cart_item_id !== state.cartItemId) {
+        throw new Error("Thông tin bàn giao ảnh không khớp sản phẩm hoặc dòng giỏ hiện tại.");
+      }
+      for (let index = 0; index < productHandoff.file_ids.length; index += 1) {
+        await canvas.setImage(index + 1, productHandoff.file_ids[index]);
+      }
+      state.config = canvas.getConfig();
+      state.dirty = true;
+      historyStack.push(captureSnapshot());
+      drawSlots(state, canvas);
+      drawLayerList(canvas, state);
+      sessionStorage.removeItem("memoria:product-studio-handoff");
+      const nextUrl = new URL(location.href);
+      nextUrl.searchParams.delete("handoff");
+      history.replaceState(null, "", nextUrl);
+      showToast("Đã nhận ảnh đã xác minh từ trang sản phẩm theo đúng thứ tự. Hoàn thiện thiết kế rồi cập nhật vào dòng giỏ hiện tại.", "success");
     }
   }).catch((error) => {
     showToast(`Không mở được thiết kế: ${error.message}. Mẫu mặc định vẫn sẵn sàng.`, "error");
