@@ -93,6 +93,7 @@ async function createOrder(command) {
     // Bước 8: dòng đơn khóa đúng cặp thiết kế/phiên bản; combo ghi 2 thành phần.
     const designStatus = null; // đã bỏ duyệt thiết kế: cột design_status giữ NULL, không dùng nữa
     for (const line of prepared.lines) {
+      const memoryId = await qr.issueForLine(transaction, { line, userId: input.userId });
       const item = await orderItemModel.insertOrderItem({
         orderId,
         productId: line.productId,
@@ -106,7 +107,7 @@ async function createOrder(command) {
         designId: line.designId,
         versionId: line.versionId,
         comboGroupId: line.comboGroupId,
-        memoryId: line.memoryId,
+        memoryId,
         personalNote: line.personalNote,
         designStatus: line.components.length ? null : designStatus,
       }, transaction);
@@ -132,10 +133,6 @@ async function createOrder(command) {
     await historyModel.insertOrderStateEvent({
       orderId, fromStatus: null, toStatus: orderStatus, actorType: "customer", actorUserId: input.userId, reason: "Tạo đơn",
     }, transaction);
-
-    // Điểm nối QR SP7 (Huy): QR cấp khi tạo đơn thành công, gắn đúng dòng SP7 (QUY TẮC 13.1).
-    // API của Huy chưa có (memories còn 501) nên chỉ gọi khi Huy đã bàn giao hàm issueOrderItemQr.
-    await qr.issueForOrder(transaction, { orderId, userId: input.userId });
 
     // Bước 12: chỉ xóa các dòng giỏ vừa đặt; dòng không chọn vẫn ở giỏ. Ghi thư xác nhận chờ gửi.
     await cartItemModel.deleteCartLines({ userId: input.userId, cartItemIds: prepared.lines.map((line) => line.cartItemId) }, transaction);

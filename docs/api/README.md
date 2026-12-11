@@ -49,10 +49,11 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | GET | `/api/orders/:orderId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | POST | `/api/orders/:orderId/cancel` | Quyên | Chưa triển khai; cần xác thực |
 | POST | `/api/orders/:orderId/revisions` | Quyên | Chưa triển khai; cần xác thực |
-| POST | `/api/memories` | Huy | Chưa triển khai; cần xác thực |
-| GET | `/api/memories/shared/:shareCode` | Huy | Chưa triển khai; công khai/callback |
-| PATCH | `/api/memories/:memoryId` | Huy | Chưa triển khai; cần xác thực |
-| POST | `/api/memories/:memoryId/disable` | Huy | Chưa triển khai; cần xác thực |
+| GET | `/api/memories/editor/:orderItemId` | Huy | Đọc trang của chủ đơn SP7 đã thanh toán. [API ảnh và SVG](memory-order-handoff.md) |
+| POST | `/api/memories` | Huy | Lưu nội dung vào trang của dòng SP7 đã cấp |
+| GET | `/api/memories/shared/:shareCode` | Huy | Đọc nội dung công khai khi link còn hiệu lực |
+| PATCH | `/api/memories/:memoryId` | Huy | Chủ đơn sửa hoặc bật chia sẻ |
+| POST | `/api/memories/:memoryId/disable` | Huy | Chủ đơn tắt chia sẻ |
 | POST | `/api/payments/vnpay/create` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL/Sandbox; cần xác thực |
 | GET | `/api/payments/vnpay/return` | Vũ Huy | Đã code, test đơn vị bằng mock; chỉ đọc; công khai/callback |
 | GET | `/api/payments/vnpay/ipn` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa kiểm chứng callback công khai; công khai/callback |
@@ -167,11 +168,11 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 | 5 | Tính phí giao theo `province_code` và tiền hàng sau giảm (đủ ngưỡng miễn phí thì `shipping_fee = 0`). Tính `grand_total = subtotal − discount_total + shipping_fee` | Vũ Huy; Quyên chốt tổng |
 | 6 | So `grand_total` với `expected_total`. Khác nhau thì rollback, trả `409 PRICE_CHANGED` kèm số mới để khách xác nhận lại | Quyên |
 | 7 | Tạo `order_code` và ghi `orders`: bản chụp địa chỉ, giá, voucher (`voucher_id`, `voucher_code`, `voucher_type_snapshot`, `voucher_value_snapshot`), `shipping_zone`, `rate_version`, `shipping_fee`, `grand_total`. `payment_status = unpaid`, `order_status = awaiting_payment`, `payment_due_at` = lúc tạo + 24 giờ | Quyên |
-| 8 | Ghi `order_items` (kèm `personal_note`, khóa đúng cặp thiết kế/phiên bản); SP8 ghi thêm `order_item_components`. `design_status` để `NULL` cho tới khi đơn đã thanh toán | Quyên |
+| 8 | Cấp `memory_id` riêng cho mỗi dòng SP7 rồi ghi `order_items` (kèm `personal_note`, khóa đúng cặp thiết kế/phiên bản). SP8 ghi thêm `order_item_components`. `design_status` để `NULL` | Quyên, Huy |
 | 9 | Ghi `voucher_redemptions`: `reserved` (đơn VNPay) | Cường |
 | 10 | Mọi đơn: tạo `shipments` trạng thái `not_ready`. Nhóm đã bỏ COD nên không tạo `cod_collections` | Vũ Huy |
 | 11 | Ghi dòng đầu tiên của `order_status_history` (`actor_type = customer`, `actor_user_id` = khách) | Quyên |
-| 12 | Chỉ xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`), các dòng không chọn giữ nguyên; ghi `email_outbox` (`kind = order_confirmation`, `status = pending`). **GĐ3:** trước bước này gọi điểm nối cấp QR SP7 của Huy (`issueOrderItemQr`, xem mục 10) | Quyên |
+| 12 | Chỉ xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`), các dòng không chọn giữ nguyên; ghi `email_outbox` (`kind = order_confirmation`, `status = pending`) | Quyên |
 | 13 | Commit | Quyên |
 
 Sau khi commit:
@@ -379,7 +380,7 @@ Giới hạn: backend không đếm ảnh trong canvas; SP1–SP7 "thiếu ảnh
 
 Nhãn trạng thái xử lý đơn: `awaiting_payment` Chờ thanh toán · `approved` Chờ sản xuất · `in_production` Đang sản xuất · `handed_over` Đang giao hàng · `completed` Hoàn thành · `cancelled` Đã hủy. Trạng thái thanh toán (`payment_status`, Vũ Huy) hiển thị riêng.
 
-*g) Điểm nối QR SP7 (Huy).* Khi tạo đơn, `backend/src/services/orders/qr-link.service.js` gọi `issueOrderItemQr(transaction, { orderId, orderItemId, userId, designId, versionId })` trong `backend/src/services/memories/qr-code.service.js` cho từng dòng SP7, nếu Huy đã bàn giao hàm này. Chưa có thì đơn vẫn tạo được; không tự tạo QR thay Huy.
+*g) Điểm nối QR SP7 (Huy).* `backend/src/services/orders/qr-link.service.js` gọi `issueOrderItemQr(transaction, { userId, designId, versionId })` trước khi ghi dòng SP7. Checkout ghi `memory_id` trả về trong cùng transaction. Xem [bàn giao API kỷ niệm](memory-order-handoff.md) để nối nút sau thanh toán, ảnh và mã QR in.
 
 *h) Bỏ gửi bản sửa.* Giao diện không còn nút "Gửi bản sửa", "Chờ Admin duyệt", "Gửi lại để duyệt" (QUY TẮC 12.2). Route khung `POST /api/orders/:orderId/revisions` (501) chưa gỡ khỏi bản đồ file chung; không dùng.
 
