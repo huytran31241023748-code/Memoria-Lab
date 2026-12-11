@@ -25,17 +25,6 @@ export function collectStudioFileIds(photoState) {
   return ids;
 }
 
-async function readResponse(response) {
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || payload?.success !== true) {
-    const error = new Error(payload?.error?.message || "Không thể kết nối với dịch vụ. Vui lòng thử lại.");
-    error.status = response.status;
-    error.code = payload?.error?.code || "HTTP_ERROR";
-    throw error;
-  }
-  return payload.data;
-}
-
 export async function beginProductStudioHandoff({
   product,
   photoState,
