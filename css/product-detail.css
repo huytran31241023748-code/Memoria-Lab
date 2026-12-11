@@ -729,3 +729,14 @@ body.lightbox-open { overflow: hidden; }
   .photostrip-upload-grid[data-layout="strip-4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .photostrip-upload-grid[data-layout="strip-4"] .photostrip-upload-slot__picker { aspect-ratio: 4 / 3; }
 }
+
+
+/* Trạng thái upload ảnh sản phẩm: pending/ready/error được hiển thị rõ, không tính preview cục bộ là file hợp lệ. */
+.photostrip-customizer__summary{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#f6f0ec;color:var(--text);font-size:13px;line-height:1.5}
+.photostrip-customizer__summary[data-state="success"]{background:#edf7ef;color:#24633a}
+.photostrip-customizer__summary[data-state="error"]{background:#fff0ed;color:#9c3025}
+.photostrip-upload-slot__state{display:block;min-height:30px;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.35}
+.photostrip-upload-slot__state[data-state="ready"]{color:#24633a}
+.photostrip-upload-slot__state[data-state="error"]{color:#9c3025}
+.photostrip-upload-slot__retry,.photostrip-upload-slot__login{display:inline-block;margin:4px 3px;padding:5px 8px;border:1px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font:inherit;font-size:11px;text-decoration:none;cursor:pointer}
+.photostrip-upload-slot__retry[hidden],.photostrip-upload-slot__login[hidden]{display:none}
