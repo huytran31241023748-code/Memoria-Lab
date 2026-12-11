@@ -1,6 +1,6 @@
 import { apiRequest } from "../core/api-client.js";
 
-export async function restoreProductCartContext({ product, documentRef = document, locationRef = window.location, request = apiRequest, guestCartApi = window } = {}) {
+export async function restoreProductCartContext({ product, documentRef = document, locationRef = window.location, request = apiRequest, guestCartApi = typeof window !== "undefined" ? window : {} } = {}) {
   const params = new URLSearchParams(locationRef.search);
   const rawId = params.get("cart_item_id");
   const guestId = params.get("guest_cart_item_id");
