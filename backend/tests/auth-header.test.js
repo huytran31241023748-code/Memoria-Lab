@@ -45,6 +45,31 @@ test('header có phiên chỉ hiện icon dẫn account trước tìm kiếm/gi�
   assert.ok(calls.every(call => call.url === '/api/auth/me' && call.options.credentials === 'same-origin' && call.options.cache === 'no-store'));
 });
 
+test('header Admin luôn hiện link account với tên hồ sơ và phát profile cho avatar', async t => {
+  const admin = { ...user, role: 'admin' };
+  t.mock.method(globalThis, 'fetch', async () => current(admin));
+  const dom = new JSDOM(fs.readFileSync(path.join(root, 'admin.html'), 'utf8'), {
+    url: 'https://memoria.test/admin.html',
+  });
+  t.after(() => dom.window.close());
+  const profiles = [];
+  dom.window.document.addEventListener('memoria:account-profile', event => profiles.push(event.detail));
+  const { mountAccountHeader } = await import(moduleUrl);
+  const mounted = mountAccountHeader(dom.window.document);
+  await mounted.ready;
+  const entry = dom.window.document.querySelector('[data-account-entry]');
+
+  assert.equal(entry.hidden, false);
+  assert.equal(entry.getAttribute('href'), 'account.html');
+  assert.equal(entry.querySelector('[data-account-name]').textContent, admin.display_name);
+  assert.equal(entry.querySelector('[data-account-role]').textContent, 'Admin');
+  assert.equal(entry.querySelector('[data-account-role]').hidden, false);
+  assert.equal(entry.getAttribute('aria-label'), `Tài khoản: ${admin.display_name}`);
+  assert.equal(dom.window.document.querySelector('[data-account-guest]').hidden, true);
+  assert.deepEqual(profiles, [admin]);
+  assert.equal(entry.querySelector('[data-account-name] img'), null);
+});
+
 test('phiên Admin đưa icon tài khoản và nút tiếp tục đến khung quản trị', async t => {
   t.mock.method(globalThis, 'fetch', async () => current({ ...user, role: 'admin' }));
   const p = await page(t, 'login.html');

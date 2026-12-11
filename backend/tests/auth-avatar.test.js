@@ -77,3 +77,39 @@ test('avatar: đổi tài khoản trong khi upload không hoàn tất ảnh dư�
   assert.equal(completed,0);
   assert.equal(document.querySelector('[data-avatar-image]').hidden,true);
 });
+
+test('avatar chỉ hiển thị tải theo profile một lần và trở về fallback khi hết phiên', async t => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ url, options });
+    return Response.json({ success: true, data: { url: 'https://private.example.test/avatar' } });
+  });
+  const dom = new JSDOM(
+    '<a data-account-entry><span><img data-avatar-image alt="" hidden><svg></svg></span></a>',
+    { url: 'https://memoria.test/admin.html' }
+  );
+  t.after(() => dom.window.close());
+  const { mountAccountAvatarDisplay } = await import(
+    pathToFileURL(path.join(__dirname, '../../js/account/avatar.js')).href
+  );
+  mountAccountAvatarDisplay(dom.window.document);
+  mountAccountAvatarDisplay(dom.window.document);
+  const profile = id => dom.window.document.dispatchEvent(
+    new dom.window.CustomEvent('memoria:account-profile', { detail: id ? { id } : null })
+  );
+  profile(7);
+  profile(7);
+  for (let i = 0; i < 4; i++) await tick();
+
+  const image = dom.window.document.querySelector('[data-avatar-image]');
+  const fallback = dom.window.document.querySelector('svg');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, '/api/auth/avatar');
+  assert.equal(image.src, 'https://private.example.test/avatar');
+  assert.equal(image.hidden, false);
+  assert.equal(fallback.hidden, true);
+
+  profile(null);
+  assert.equal(image.hidden, true);
+  assert.equal(fallback.hidden, false);
+});
