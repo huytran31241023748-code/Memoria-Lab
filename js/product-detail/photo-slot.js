@@ -152,6 +152,34 @@
       }
     }
 
+    async function restoreVerifiedFile(savedFileId) {
+      if (!Number.isSafeInteger(savedFileId) || savedFileId < 1) {
+        throw new Error("Mã ảnh đã lưu không hợp lệ.");
+      }
+      const response = await fetch(`/api/uploads/${savedFileId}`, {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || payload?.success !== true
+        || payload?.data?.file_id !== savedFileId
+        || typeof payload?.data?.url !== "string") {
+        throw new Error(payload?.error?.message || "Không khôi phục được ảnh đã tải. Vui lòng tải lại ảnh.");
+      }
+      requestSequence += 1;
+      releasePreview();
+      selectedFile = null;
+      fileId = savedFileId;
+      input.value = "";
+      preview.src = payload.data.url;
+      preview.hidden = false;
+      prompt.hidden = true;
+      removeButton.hidden = false;
+      slot.classList.add("has-image");
+      setState("ready", "Đã tải và xác minh");
+      return true;
+    }
+
     input.addEventListener("change", () => {
       const file = input.files?.[0];
       if (file) void validateAndUpload(file);
@@ -164,7 +192,7 @@
     slot.append(picker, caption, stateLabel, loginLink, retryButton, removeButton);
     grid.append(slot);
     publish();
-    return { slot, getState: () => slot.dataset.uploadState, getFileId: () => fileId, getFile: () => selectedFile, clear: clearSlot };
+    return { slot, getState: () => slot.dataset.uploadState, getFileId: () => fileId, getFile: () => selectedFile, restoreVerifiedFile, clear: clearSlot };
   }
   api.appendPhotoSlot = appendPhotoSlot;
   api.uploadProductSourceFile = uploadSourceFile;
