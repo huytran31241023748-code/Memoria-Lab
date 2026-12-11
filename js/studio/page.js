@@ -166,7 +166,7 @@ async function startStudio() {
   const requestedDesignId = params.get("designId");
   const requestedProductParam = params.get("product_id") ?? params.get("productId");
   const requestedCartItemParam = params.get("cart_item_id");
-  const requestedCartItemId = requestedCartItemParam && /^\\d+$/.test(requestedCartItemParam)
+  const requestedCartItemId = requestedCartItemParam && /^\d+$/.test(requestedCartItemParam)
     ? Number(requestedCartItemParam) : null;
   if (requestedCartItemParam !== null
     && (!Number.isSafeInteger(requestedCartItemId) || requestedCartItemId < 1)) {
