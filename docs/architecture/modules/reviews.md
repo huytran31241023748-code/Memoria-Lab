@@ -20,7 +20,8 @@
 | [backend/src/validators/reviews.validator.js](../../../backend/src/validators/reviews.validator.js) | Kim Anh | Điểm nối các phần validators | `adapter` |
 | [backend/src/models/reviews/review.model.js](../../../backend/src/models/reviews/review.model.js) | Kim Anh | Truy vấn review | `implemented` |
 | [backend/src/models/reviews.model.js](../../../backend/src/models/reviews.model.js) | Kim Anh | Điểm nối truy vấn | `adapter` |
-| [backend/src/routes/reviews.routes.js](../../../backend/src/routes/reviews.routes.js) | Kim Anh | Định tuyến theo thao tác và chốt quyền | `adapter` |
+| [backend/src/routes/reviews.routes.js](../../../backend/src/routes/reviews.routes.js) | Kim Anh | Định tuyến GET/POST review công khai/Customer | `adapter` |
+| [backend/src/routes/admin.routes.js](../../../backend/src/routes/admin.routes.js) | Kim Anh + Quang | Admin lọc review và ẩn/hiện | `implemented` |
 
 ## Cách làm đúng phạm vi
 
