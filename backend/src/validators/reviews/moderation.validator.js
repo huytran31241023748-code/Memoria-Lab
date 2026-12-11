@@ -18,7 +18,7 @@ function moderateReview(input = {}) {
 function listAdminReviews(input = {}) {
   const rawProductId = input.query?.product_id;
   const productId = rawProductId === undefined || rawProductId === ""
-    ? null : (typeof rawProductId === "string" && /^\\d+$/.test(rawProductId.trim())
+    ? null : (typeof rawProductId === "string" && /^\d+$/.test(rawProductId.trim())
       ? Number(rawProductId.trim()) : rawProductId);
   if (productId !== null && (!Number.isSafeInteger(productId) || productId < 1 || productId > 2147483647)) {
     throw new AppError(400, "REVIEW_PRODUCT_INVALID", "Mã sản phẩm không hợp lệ.");
@@ -30,9 +30,9 @@ function listAdminReviews(input = {}) {
   const rawPage = input.query?.page;
   const rawLimit = input.query?.limit;
   const page = rawPage === undefined || rawPage === "" ? 1
-    : (typeof rawPage === "string" && /^\\d+$/.test(rawPage.trim()) ? Number(rawPage.trim()) : rawPage);
+    : (typeof rawPage === "string" && /^\d+$/.test(rawPage.trim()) ? Number(rawPage.trim()) : rawPage);
   const limit = rawLimit === undefined || rawLimit === "" ? 20
-    : (typeof rawLimit === "string" && /^\\d+$/.test(rawLimit.trim()) ? Number(rawLimit.trim()) : rawLimit);
+    : (typeof rawLimit === "string" && /^\d+$/.test(rawLimit.trim()) ? Number(rawLimit.trim()) : rawLimit);
   if (!Number.isSafeInteger(page) || page < 1 || page > 2147483647
     || !Number.isSafeInteger(limit) || limit < 1 || limit > 50) {
     throw new AppError(400, "REVIEW_PAGINATION_INVALID", "Thông tin phân trang đánh giá không hợp lệ.");
