@@ -103,6 +103,31 @@
         return;
       }
 
+      const guestCartItemId = addButton.dataset.guestCartItemId;
+      if (guestCartItemId) {
+        const guestLine = (typeof window.getCart === "function" ? window.getCart() : [])
+          .find(item => String(item.cartItemId) === guestCartItemId);
+        if (!guestLine || String(guestLine.productId) !== String(product.id)) {
+          purchaseNote.textContent = "Không tìm thấy dòng giỏ khách đang chỉnh sửa. Vui lòng quay lại giỏ hàng.";
+          return;
+        }
+        const adapter = window.MemoriaCartOptions;
+        const currentCodes = adapter.optionCodes(product, guestLine.options || {});
+        const selectedCodes = adapter.optionCodes(product, options);
+        if (JSON.stringify(Object.entries(currentCodes).sort())
+          !== JSON.stringify(Object.entries(selectedCodes).sort())
+          || String(guestLine.personalNote || "").trim() !== String(customization.personalNote || "").trim()) {
+          purchaseNote.textContent = "Giỏ khách chưa hỗ trợ đổi lựa chọn hoặc ghi chú tại bước này. Hãy giữ nguyên thông tin để tiếp tục đúng dòng.";
+          return;
+        }
+        if (!window.updateCartItemQuantity?.(guestLine.cartItemId, quantity)) {
+          purchaseNote.textContent = "Không cập nhật được số lượng của dòng giỏ khách.";
+          return;
+        }
+        purchaseNote.textContent = "Đã cập nhật số lượng của đúng dòng giỏ khách.";
+        return;
+      }
+
       // Giữ thao tác thêm giỏ đồng bộ và hoạt động cả khi khách chưa đăng nhập.
       // Giỏ trình duyệt được chuyển sang giỏ tài khoản qua POST /api/cart/merge khi đăng nhập.
       window.addToCartWithFeedback(product, quantity, addButton, customization);
