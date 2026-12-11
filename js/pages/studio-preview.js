@@ -46,7 +46,7 @@ function savePendingCartState(data, payload) {
   sessionStorage.setItem("memoria_studio_cart_pending", JSON.stringify({ data, payload, returnUrl: location.href }));
 }
 
-function localCartFallback(product, quantity, customization) {
+function localCartFallback(product, quantity, customization, thumbnailDataUrl = "") {
   try {
     if (typeof window.addToCart === "function" && window.addToCart(product.id, quantity, customization) === true) return true;
     const key = "memoria_cart";
@@ -55,7 +55,7 @@ function localCartFallback(product, quantity, customization) {
     const cartItemId = JSON.stringify([String(product.id), options, customization.personalNote || ""]);
     const existing = cart.find((item) => item.cartItemId === cartItemId);
     if (existing) existing.quantity = Number(existing.quantity || 0) + quantity;
-    else cart.push({ cartItemId, productId: product.id, name: product.name, price: Number(product.price), image: product.image, quantity, options, personalNote: customization.personalNote || "" });
+    else cart.push({ cartItemId, productId: product.id, name: product.name, price: Number(product.price), image: thumbnailDataUrl || product.image, quantity, options, personalNote: customization.personalNote || "" });
     localStorage.setItem(key, JSON.stringify(cart));
     window.dispatchEvent(new CustomEvent("cartUpdated", { detail: { cart } }));
     return true;
@@ -89,7 +89,10 @@ function saveCartSafely(key, cart) {
     return true;
   } catch (error) {
     if (error?.name !== "QuotaExceededError") return false;
-    const compactCart = cart.map((item) => ({ ...item, image: "", options: { ...(item.options || {}), designPreview: "", previewDataUrl: "" } }));
+    const compactCart = cart.map((item) => ({
+      ...item,
+      image: typeof item.image === "string" && item.image.startsWith("data:image/") ? "" : item.image,
+    }));
     try {
       localStorage.setItem(key, JSON.stringify(compactCart));
       return true;
@@ -99,18 +102,32 @@ function saveCartSafely(key, cart) {
   }
 }
 
-async function localCartFallbackSafe(product, quantity, customization) {
+function applyCartThumbnail(product, customization, thumbnailDataUrl) {
+  if (!thumbnailDataUrl || typeof window.getCart !== "function" || typeof window.saveCart !== "function") return;
+  const cart = window.getCart();
+  const item = [...cart].reverse().find((entry) =>
+    String(entry.productId) === String(product.id)
+    && JSON.stringify(entry.options || {}) === JSON.stringify(customization.options || {})
+    && String(entry.personalNote || "") === String(customization.personalNote || ""),
+  );
+  if (!item) return;
+  item.image = thumbnailDataUrl;
+  if (window.saveCart(cart)) window.dispatchEvent(new CustomEvent("cartUpdated", { detail: { cart } }));
+}
+
+async function localCartFallbackSafe(product, quantity, customization, thumbnailDataUrl) {
   try {
-    const thumbnail = await createCartThumbnail(customization.options?.designPreview || customization.options?.previewDataUrl || "");
-    const compactCustomization = { ...customization, options: { ...(customization.options || {}), designPreview: thumbnail, previewThumbnail: thumbnail } };
-    if (typeof window.addToCart === "function" && window.addToCart(product.id, quantity, compactCustomization) === true) return true;
+    if (typeof window.addToCart === "function" && window.addToCart(product.id, quantity, customization) === true) {
+      applyCartThumbnail(product, customization, thumbnailDataUrl);
+      return true;
+    }
     const key = "memoria_cart";
     const cart = JSON.parse(localStorage.getItem(key) || "[]");
-    const options = compactCustomization.options || {};
-    const cartItemId = JSON.stringify([String(product.id), options, compactCustomization.personalNote || ""]);
+    const options = customization.options || {};
+    const cartItemId = JSON.stringify([String(product.id), options, customization.personalNote || ""]);
     const existing = cart.find((item) => item.cartItemId === cartItemId);
     if (existing) existing.quantity = Number(existing.quantity || 0) + quantity;
-    else cart.push({ cartItemId, productId: product.id, name: product.name, price: Number(product.price), image: thumbnail || product.image || "", quantity, options, personalNote: compactCustomization.personalNote || "" });
+    else cart.push({ cartItemId, productId: product.id, name: product.name, price: Number(product.price), image: thumbnailDataUrl || product.image || "", quantity, options, personalNote: customization.personalNote || "" });
     if (!saveCartSafely(key, cart)) return false;
     window.dispatchEvent(new CustomEvent("cartUpdated", { detail: { cart } }));
     return true;
@@ -171,8 +188,11 @@ function init() {
   const product = productFromState(data);
   const productName = product.name;
   const size = product.filterAttributes?.sizes?.[0] || data.product?.physicalSize || "—";
+  const displaySize = Number(data.productId) === 3 || data.product?.orientation === "landscape"
+    ? `${size} (Nằm ngang)`
+    : size;
   const slots = Array.isArray(data.config.source_images) ? data.config.source_images.length : Number(data.product?.slots || 0);
-  const localSlots = new Set((data.localImages || []).map(([slot]) => Number(slot)));
+  const localSlots = new Set((data.localImageSlots || []).map((slot) => Number(slot)));
   const available = (data.config.source_images || []).filter((source) => Number.isSafeInteger(source.file_id) || localSlots.has(Number(source.slot_index))).length;
   const hasAppearance = Boolean(data.frameId || data.backgroundColor);
   const complete = slots > 0 && available >= slots && hasAppearance;
@@ -180,18 +200,14 @@ function init() {
   $("#preview-product-name").textContent = productName;
   $("#summary-product").textContent = productName;
   $("#summary-style").textContent = frameLabel(data.frameId, data.backgroundColor);
-  $("#summary-size").textContent = size;
+  $("#summary-size").textContent = displaySize;
   $("#preview-price").textContent = money(product.price);
   const layout = product.photoUploadGroups?.[0]?.layout || product.layout || "single";
-  $("#preview-size-badge").textContent = `TỶ LỆ ${layout === "strip-4" ? "1:4" : layout === "strip-3" ? "1:3" : layout === "grid-2" ? "2:2" : "A5"} · ${size}`;
+  $("#preview-size-badge").textContent = `TỶ LỆ ${layout === "strip-4" ? "1:4" : layout === "strip-3" ? "1:3" : ["grid", "grid-2"].includes(layout) ? "2:2" : "A5"} · ${displaySize}`;
   if (data.previewDataUrl || data.renderedImage) {
     $("#preview-rendered-image").src = data.previewDataUrl || data.renderedImage;
     $("#preview-rendered-image").hidden = false;
   } else $("#preview-empty").hidden = false;
-  if (data.memoryNote) {
-    $("#preview-memory-note-text").textContent = data.memoryNote;
-    $("#preview-memory-note").hidden = false;
-  }
   if (!complete) {
     $("#preview-validation").hidden = false;
     $("#preview-validation").textContent = !hasAppearance
@@ -229,18 +245,18 @@ function init() {
   addButton.addEventListener("click", async () => {
     if (addButton.disabled) return;
     const customization = {
-      options: {
-        frameId: data.frameId || "",
-        backgroundColor: data.backgroundColor || "",
-        designPreview: data.previewDataUrl || data.renderedImage || "",
-        memoryNote: data.memoryNote || "",
-      },
-      personalNote: data.memoryNote || "",
+      options: data.frameId
+        ? { "Mẫu khung": frameLabel(data.frameId, "") }
+        : data.backgroundColor
+          ? { "Màu nền": data.backgroundColor }
+          : {},
+      personalNote: "",
     };
+    const thumbnailDataUrl = await createCartThumbnail(data.previewDataUrl || data.renderedImage || "");
     const appearanceMode = data.backgroundColor ? "color" : "frame";
     const templateCode = data.frameId ? `TPL-${String(data.frameId).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toUpperCase()}` : "TPL-BASIC";
     const payload = {
-      customization: { ...customization, options: { ...customization.options, appearanceMode, note300: data.memoryNote || "" } },
+      customization,
       design: {
         product_id: product.id,
         template_id: Number(data.templateId) || undefined,
@@ -249,7 +265,6 @@ function init() {
         appearance_mode: appearanceMode,
         frame_id: data.frameId || null,
         background_color: data.backgroundColor || null,
-        note300: data.memoryNote || "",
         preview_data_url: data.previewDataUrl || data.renderedImage || "",
       },
     };
@@ -262,10 +277,10 @@ function init() {
         location.assign(`login.html?next=${encodeURIComponent(location.href)}`);
         return;
       }
-      success = remote.success || (remote.fallback && await localCartFallbackSafe(product, quantity, payload.customization));
+      success = remote.success || (remote.fallback && await localCartFallbackSafe(product, quantity, payload.customization, thumbnailDataUrl));
     } catch (error) {
       console.error("[studio-preview] add-to-cart failed:", error);
-      success = await localCartFallbackSafe(product, quantity, payload.customization);
+      success = await localCartFallbackSafe(product, quantity, payload.customization, thumbnailDataUrl);
     }
     if (!success) {
       $("#preview-validation").hidden = false;

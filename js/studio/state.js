@@ -1,8 +1,8 @@
 export const STUDIO_PRODUCTS = Object.freeze({
   1: { name: "Photostrip 1×3 – Hàn Quốc", width: 591, height: 1772, physicalSize: "5x15", slots: 3, templateCode: "TPL-PS-01", layout: "strip" },
   2: { name: "Photostrip 1×4 – Vintage", width: 591, height: 1772, physicalSize: "5x15", slots: 4, templateCode: "TPL-PS-02", layout: "strip" },
-  3: { name: "Postcard 2×2 – Y2K", width: 1181, height: 1772, physicalSize: "10x15", slots: 4, templateCode: "TPL-PC-01", layout: "grid" },
-  5: { name: "Thiệp kỷ niệm cá nhân hóa", width: 1748, height: 2480, physicalSize: "A5", slots: 1, templateCode: "TPL-CD-01", layout: "single" },
+  3: { name: "Postcard 2×2 – Y2K", width: 1772, height: 1181, physicalSize: "10x15", orientation: "landscape", slots: 4, templateCode: "TPL-PC-01", layout: "grid" },
+  5: { name: "Thiệp kỷ niệm cá nhân hóa", width: 1748, height: 2480, physicalSize: "A5", orientation: "portrait", slots: 1, templateCode: "TPL-CD-01", layout: "single" },
 });
 
 export const STUDIO_PRODUCT_IDS = Object.freeze(Object.keys(STUDIO_PRODUCTS).map(Number));
@@ -36,6 +36,8 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
       width: innerWidth,
       height: slotHeight,
     }));
+  } else if (normalizedProductId === 5) {
+    boxes = [{ x: (width - 1400) / 2, y: 280, width: 1400, height: 780 }];
   } else if (count === 1) {
     boxes = [{ x: margin, y: margin, width: innerWidth, height: height - margin * 2 }];
   } else {

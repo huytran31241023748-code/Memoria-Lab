@@ -19,13 +19,15 @@
 <body class="studio-page">
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt="" aria-hidden="true">
         <span class="brand__name">Memoria Lab</span>
       </a>
       <nav class="site-nav" aria-label="Điều hướng chính">
         <a class="nav-link" href="index.html">Trang chủ</a>
         <a class="nav-link" href="products.html">Sản phẩm</a>
         <a class="nav-link nav-link--active" href="studio-select.html" aria-current="page">Sáng tạo</a>
+        <a class="nav-link" href="about.html">Về chúng tôi</a>
+        <a class="nav-link" href="contact.html">Liên hệ</a>
       </nav>
       <div class="header-actions" aria-label="Tiện ích">
         <div class="account-guest" data-account-guest>
@@ -35,7 +37,7 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg>
         </a>
         <a class="icon-button" href="products.html#product-search" aria-label="Tìm kiếm sản phẩm">⌕</a>
-        <a class="icon-button" href="cart.html" aria-label="Giỏ hàng">🛒</a>
+        <button class="icon-button" type="button" aria-label="Giỏ hàng">🛒</button>
       </div>
     </div>
   </header>
@@ -94,7 +96,6 @@
             <h2 id="canvas-title">Photostrip 1×3 – Hàn Quốc · 5 × 15 cm</h2>
             <p class="canvas-size" id="canvas-size"></p>
           </div>
-          <button class="studio-button studio-button--outline canvas-preview-button" id="preview-button-canvas" type="button">Xem trước →</button>
         </div>
         <div class="canvas-viewport">
           <div id="studio-canvas" aria-label="Canvas thiết kế tương tác"></div>
@@ -106,10 +107,6 @@
           </div>
           <span class="canvas-toolbar__meta"><strong id="canvas-dimensions-toolbar">591 × 1772 px</strong><span>Zoom <b id="canvas-zoom">100%</b></span></span>
         </div>
-        <div class="canvas-caption">
-          <span>100%</span>
-          <span id="canvas-dimensions"></span>
-        </div>
       </div>
 
       <aside class="studio-tools" aria-label="Công cụ thiết kế">
@@ -120,7 +117,7 @@
             <select id="product-select" class="studio-control" aria-label="Chọn sản phẩm Studio">
               <option value="1">SP1 · Photostrip 1×3 – Hàn Quốc · 5 × 15 cm</option>
               <option value="2">SP2 · Photostrip 1×4 – Vintage · 5 × 15 cm</option>
-              <option value="3">SP3 · Postcard 2×2 – Y2K · 10 × 15 cm</option>
+              <option value="3">SP3 · Postcard 2×2 – Y2K · 10 × 15 cm (Nằm ngang)</option>
               <option value="5">SP5 · Thiệp kỷ niệm cá nhân hóa · A5</option>
             </select>
           </div>
@@ -206,7 +203,7 @@
             <input id="caption-text" class="studio-control" maxlength="60" placeholder="Một lời nhắn ngắn…">
             <button id="add-caption-button" class="studio-button studio-button--outline" type="button">Thêm</button>
           </div>
-          <label class="tool-label" for="free-text">Chữ mới / nội dung lớp đang chọn <span id="free-text-count">0/300</span></label>
+          <label class="tool-label" for="free-text">Chữ tự do trên ảnh <span id="free-text-count">0/60</span></label>
           <input id="free-text" class="studio-control" maxlength="60" placeholder="Thêm chữ ngắn trên ảnh…">
           <div class="text-options">
             <select id="font-select" class="studio-control" aria-label="Phông chữ">
@@ -225,8 +222,6 @@
             <input id="text-color" class="studio-control" type="color" value="#8C4A60" aria-label="Màu chữ">
           </div>
           <button id="add-text-button" class="studio-button studio-button--outline studio-full-width" type="button">＋ Thêm chữ tự do</button>
-          <label class="tool-label" for="memory-note">Lời nhắn kỷ niệm / ghi chú <span id="memory-note-count">0/300</span></label>
-          <textarea id="memory-note" class="studio-control" rows="3" maxlength="300" placeholder="Ghi chú này sẽ hiện ở trang xem trước, không nằm trên ảnh…"></textarea>
         </section>
 
         <section class="tool-card">
@@ -240,7 +235,8 @@
         </section>
         <section class="studio-cta" aria-label="Hoàn tất thiết kế">
           <p>Thiết kế đã sẵn sàng để lưu và xem trước.</p>
-          <div><button class="studio-button studio-button--outline" id="save-draft-button" type="button">Lưu bản nháp</button><button class="studio-button studio-button--primary" id="preview-button" type="button">Xem trước →</button></div>
+          <div><button class="studio-button studio-button--outline" id="save-draft-button" type="button">Lưu bản nháp</button><button class="studio-button studio-button--primary" id="preview-button" type="button">Xem trước</button></div>
+          <div class="studio-cta-status" id="studio-cta-status" role="status" aria-live="polite" hidden></div>
         </section>
       </aside>
     </section>

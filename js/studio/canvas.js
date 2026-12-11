@@ -85,7 +85,7 @@ async function mountStudioCanvasInternal({
   const width = product.width;
   const height = product.height;
   const availableWidth = Math.max(220, host.clientWidth || 420);
-  const availableHeight = (globalThis.window?.innerWidth || 1024) <= 600 ? 520 : 650;
+  const availableHeight = (globalThis.window?.innerWidth || 1024) <= 600 ? 520 : 420;
   const displayScale = getStudioDisplayScale(width, height, availableWidth, availableHeight);
   const baseSlotBounds = new Map(config.image_transforms.map((item) => [item.slot_index, {
     x: item.x,

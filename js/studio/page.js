@@ -22,11 +22,15 @@ import { addStudioSticker } from "./stickers.js";
 import { STUDIO_STICKERS } from "./sticker-catalog.js";
 
 const $ = (selector) => document.querySelector(selector);
+const on = (selector, eventName, handler) => $(selector)?.addEventListener(eventName, handler);
 const MAX_SOURCE_BYTES = 10_000_000;
 const PHOTOBOOTH_STORAGE_KEY = "memoria_photobooth_captures";
-const STUDIO_NOTE_STORAGE_KEY = "memoria_studio_memory_note";
 const STUDIO_PREVIEW_STORAGE_KEY = "memoria_studio_preview_state";
+const MAX_PREVIEW_STATE_BYTES = 480 * 1024;
+const MAX_PREVIEW_IMAGE_BYTES = 360 * 1024;
 const UNSUPPORTED_MESSAGE = "Sản phẩm này chưa nằm trong phạm vi Studio hiện tại (SP1, SP2, SP3, SP5).";
+
+let ctaActionStatusOnly = false;
 
 function readPhotoboothCaptures() {
   try {
@@ -57,14 +61,44 @@ async function createCleanPreviewDataUrl(canvas, product) {
     image.onerror = reject;
   });
   const offscreen = document.createElement("canvas");
-  offscreen.width = product.width;
-  offscreen.height = product.height;
+  const previewScale = Math.min(1, 1200 / Math.max(product.width, product.height));
+  offscreen.width = Math.max(1, Math.round(product.width * previewScale));
+  offscreen.height = Math.max(1, Math.round(product.height * previewScale));
   const context = offscreen.getContext("2d", { alpha: true });
   if (!context) throw new Error("Không thể tạo vùng render bản xem trước.");
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, offscreen.width, offscreen.height);
   context.drawImage(image, 0, 0, offscreen.width, offscreen.height);
-  return offscreen.toDataURL("image/png");
+  let quality = 0.85;
+  let dataUrl = offscreen.toDataURL("image/jpeg", quality);
+  while (dataUrl.length * 0.75 > MAX_PREVIEW_IMAGE_BYTES && quality > 0.5) {
+    quality = Math.max(0.5, quality - 0.1);
+    dataUrl = offscreen.toDataURL("image/jpeg", quality);
+  }
+  return dataUrl;
+}
+
+function savePreviewState(state) {
+  const serialized = JSON.stringify(state);
+  if (new Blob([serialized]).size > MAX_PREVIEW_STATE_BYTES) {
+    throw new Error("Bản xem trước vượt quá giới hạn lưu tạm. Vui lòng giảm số lớp ảnh hoặc thử lại.");
+  }
+  try {
+    sessionStorage.setItem(STUDIO_PREVIEW_STORAGE_KEY, serialized);
+  } catch (error) {
+    if (error?.name !== "QuotaExceededError") throw error;
+    sessionStorage.removeItem(STUDIO_PREVIEW_STORAGE_KEY);
+    try {
+      sessionStorage.removeItem(PHOTOBOOTH_STORAGE_KEY);
+      sessionStorage.removeItem("memoria_studio_preview_quantity");
+      sessionStorage.setItem(STUDIO_PREVIEW_STORAGE_KEY, serialized);
+    } catch (retryError) {
+      if (retryError?.name === "QuotaExceededError") {
+        throw new Error("Không thể lưu bản xem trước trong phiên hiện tại. Vui lòng tải lại trang và thử lại.");
+      }
+      throw retryError;
+    }
+  }
 }
 
 function normalizePhotoboothFilter(filter) {
@@ -77,20 +111,36 @@ function normalizePhotoboothFilter(filter) {
 }
 
 function showToast(message, kind = "info") {
+  if (ctaActionStatusOnly) {
+    showCtaStatus(message, kind);
+    return;
+  }
   const toast = $("#studio-toast");
+  if (!toast) return;
   toast.textContent = message;
   toast.dataset.kind = kind;
   toast.hidden = false;
   if (kind === "success") setTimeout(() => { toast.hidden = true; }, 7000);
 }
 
+function showCtaStatus(message, kind = "info", content = null) {
+  const status = $("#studio-cta-status");
+  if (!status) return;
+  status.replaceChildren();
+  if (Array.isArray(content)) status.append(...content);
+  else if (content) status.append(content);
+  else status.textContent = message;
+  status.dataset.kind = kind;
+  status.hidden = false;
+}
+
 function setBusy(isBusy) {
   document.body.classList.toggle("studio-is-busy", isBusy);
-  $(".studio-workspace").setAttribute("aria-busy", String(isBusy));
+  $(".studio-workspace")?.setAttribute("aria-busy", String(isBusy));
   for (const selector of [
     "#undo-button", "#redo-button", "#save-draft-button", "#save-design-bottom-button", "#download-png-button",
     "#change-product-button", "#preview-button", "#save-before-product-change", "#discard-before-product-change", "#cancel-product-change",
-    "#photo-upload", "#image-filter", "#caption-text", "#free-text", "#memory-note",
+    "#photo-upload", "#image-filter", "#caption-text", "#free-text",
     "#font-select", "#font-size", "#text-color", "#add-caption-button", "#add-text-button",
     "#layer-forward-button", "#layer-back-button", "#delete-layer-button", "#frame-style", "#product-select",
   ]) {
@@ -123,11 +173,17 @@ function updateQuery({ designId = null, productId }) {
 function updateProductChrome(productId) {
   const product = STUDIO_PRODUCTS[productId];
   if (!product) return;
-  const sizeLabel = product.physicalSize === "A5" ? "A5" : `${product.physicalSize.replace("x", " × ")} cm`;
-  $("#canvas-title").textContent = `${product.name} · ${sizeLabel}`;
-  $("#canvas-size").textContent = `${product.slots} khung ảnh · ${sizeLabel}`;
-  $("#canvas-dimensions").textContent = `${product.width} × ${product.height} px`;
-  $("#canvas-dimensions-toolbar").textContent = `${product.width} Ã— ${product.height} px`;
+  const sizeLabel = product.physicalSize === "A5"
+    ? "A5"
+    : `${product.physicalSize.replace("x", " × ")} cm${product.orientation === "landscape" ? " (Nằm ngang)" : ""}`;
+  const canvasTitle = $("#canvas-title");
+  const canvasSize = $("#canvas-size");
+  const canvasDimensions = $("#canvas-dimensions");
+  const canvasDimensionsToolbar = $("#canvas-dimensions-toolbar");
+  if (canvasTitle) canvasTitle.textContent = `${product.name} · ${sizeLabel}`;
+  if (canvasSize) canvasSize.textContent = `${product.slots} khung ảnh · ${sizeLabel}`;
+  if (canvasDimensions) canvasDimensions.textContent = `${product.width} × ${product.height} px`;
+  if (canvasDimensionsToolbar) canvasDimensionsToolbar.textContent = `${product.width} × ${product.height} px`;
   $("#studio-product-name")?.replaceChildren(document.createTextNode(product.name));
 }
 
@@ -140,13 +196,17 @@ function unsupportedProductMessage(productId) {
 }
 
 function updateTextCounts() {
-  $("#caption-count").textContent = `${Array.from($("#caption-text").value).length}/60`;
-  $("#free-text-count").textContent = `${Array.from($("#free-text").value).length}/60`;
-  $("#memory-note-count").textContent = `${Array.from($("#memory-note").value).length}/300`;
+  const captionText = $("#caption-text");
+  const captionCount = $("#caption-count");
+  const freeText = $("#free-text");
+  const freeTextCount = $("#free-text-count");
+  if (captionText && captionCount) captionCount.textContent = `${Array.from(captionText.value).length}/60`;
+  if (freeText && freeTextCount) freeTextCount.textContent = `${Array.from(freeText.value).length}/60`;
 }
 
 function drawLayerList(canvas, state) {
   const list = $("#layer-list");
+  if (!list) return;
   list.replaceChildren();
   const layers = editStudioLayers({ canvas });
   if (layers.length === 0) {
@@ -170,6 +230,7 @@ function drawLayerList(canvas, state) {
 
 function drawSlots(state, canvas) {
   const list = $("#slot-list");
+  if (!list) return;
   list.replaceChildren();
   for (const source of state.config.source_images) {
     const button = document.createElement("button");
@@ -182,23 +243,28 @@ function drawSlots(state, canvas) {
       state.selectedSlot = source.slot_index;
       drawSlots(state, canvas);
       canvas.select(`image-slot-${source.slot_index}`);
-      $("#photo-upload").click();
+      $("#photo-upload")?.click();
     });
     list.append(button);
   }
 }
 
 function updateHistoryButtons(historyStack) {
+  if (!historyStack) return;
   const busy = document.body.classList.contains("studio-is-busy");
-  $("#undo-button").disabled = busy || !historyStack.canUndo;
-  $("#redo-button").disabled = busy || !historyStack.canRedo;
+  const undoButton = $("#undo-button");
+  const redoButton = $("#redo-button");
+  if (undoButton) undoButton.disabled = busy || !historyStack.canUndo;
+  if (redoButton) redoButton.disabled = busy || !historyStack.canRedo;
 }
 
 function setStatusFromError(error) {
   if (error.status === 401 || error.code === "AUTH_REQUIRED") {
     showToast("Bạn cần đăng nhập để lưu thiết kế hoặc tải ảnh riêng tư lên.", "error");
-    $("#session-message").textContent = "Mẫu thiết kế vẫn thao tác được. Đăng nhập để lưu hoặc đồng bộ ảnh.";
-    $("#studio-login-link").hidden = false;
+    const sessionMessage = $("#session-message");
+    const loginLink = $("#studio-login-link");
+    if (sessionMessage) sessionMessage.textContent = "Mẫu thiết kế vẫn thao tác được. Đăng nhập để lưu hoặc đồng bộ ảnh.";
+    if (loginLink) loginLink.hidden = false;
     return;
   }
   if (error.status === 413 || error.code === "FILE_TOO_LARGE") {
@@ -229,7 +295,6 @@ async function startStudio() {
     state.selectedFrameId = previewState.frameId ?? null;
     state.selectedBgColor = previewState.backgroundColor ?? null;
   }
-  $("#memory-note").value = sessionStorage.getItem(`${STUDIO_NOTE_STORAGE_KEY}:${initialProductId}`) || "";
   let product = STUDIO_PRODUCTS[initialProductId];
   let unsupportedProductId = requestedProductParam !== null && !isSupportedStudioProduct(requestedProductId)
     ? requestedProductParam
@@ -288,10 +353,10 @@ async function startStudio() {
   };
   syncSelectionUI();
 
-  productSelect.value = String(initialProductId);
-  if (unsupportedProductId !== null) {
+  if (productSelect) productSelect.value = String(initialProductId);
+  if (unsupportedProductId !== null && productSelect) {
     productSelect.add(new Option(unsupportedProductMessage(unsupportedProductId), String(unsupportedProductId)));
-    productSelect.value = String(unsupportedProductId);
+      productSelect.value = String(unsupportedProductId);
   }
 
   function captureSnapshot() {
@@ -317,17 +382,22 @@ async function startStudio() {
 
   function syncTextEditor() {
     const selected = canvas.getSelectedText();
+    const freeText = $("#free-text");
+    const fontSelect = $("#font-select");
+    const fontSize = $("#font-size");
+    const textColor = $("#text-color");
+    if (!freeText) return;
     if (!selected) {
-      $("#free-text").value = "";
-      $("#free-text").maxLength = 60;
+      freeText.value = "";
+      freeText.maxLength = 60;
       updateTextCounts();
       return;
     }
-    $("#free-text").value = selected.content;
-    $("#free-text").maxLength = 60;
-    $("#font-select").value = selected.font_family;
-    $("#font-size").value = String(Math.round(selected.font_size));
-    $("#text-color").value = selected.color;
+    freeText.value = selected.content;
+    freeText.maxLength = 60;
+    if (fontSelect) fontSelect.value = selected.font_family;
+    if (fontSize) fontSize.value = String(Math.round(selected.font_size));
+    if (textColor) textColor.value = selected.color;
     updateTextCounts();
   }
 
@@ -335,10 +405,13 @@ async function startStudio() {
     unsupportedProductId = productId;
     const message = unsupportedProductMessage(productId);
     for (const selector of ["#save-draft-button", "#save-design-bottom-button", "#download-png-button"]) {
-      $(selector).dataset.productUnsupported = "true";
+      const control = $(selector);
+      if (control) control.dataset.productUnsupported = "true";
     }
-    $("#canvas-size").textContent = message;
-    $("#session-message").textContent = message;
+    const canvasSize = $("#canvas-size");
+    const sessionMessage = $("#session-message");
+    if (canvasSize) canvasSize.textContent = message;
+    if (sessionMessage) sessionMessage.textContent = message;
     showToast(message, "error");
     setBusy(false);
   }
@@ -346,7 +419,8 @@ async function startStudio() {
   function clearUnsupportedSelection() {
     unsupportedProductId = null;
     for (const selector of ["#save-draft-button", "#save-design-bottom-button", "#download-png-button"]) {
-      $(selector).dataset.productUnsupported = "false";
+      const control = $(selector);
+      if (control) control.dataset.productUnsupported = "false";
     }
   }
 
@@ -433,23 +507,29 @@ async function startStudio() {
       cartReady: false,
       dirty: false,
     });
-    $("#saved-designs").value = "";
-    $("#frame-style").value = "classic";
+    const savedDesigns = $("#saved-designs");
+    const frameStyle = $("#frame-style");
+    if (savedDesigns) savedDesigns.value = "";
+    if (frameStyle) frameStyle.value = "classic";
     selectedFrameId = "classic-cream";
     selectedBgColor = null;
     syncSelectionUI();
     clearUnsupportedSelection();
     await mountCanvasForProduct(productId, freshState.config);
-    $("#session-message").textContent = `${product.name} đã sẵn sàng. Chọn ô ảnh, thêm chữ hoặc sticker để bắt đầu.`;
+    const sessionMessage = $("#session-message");
+    if (sessionMessage) sessionMessage.textContent = `${product.name} đã sẵn sàng. Chọn ô ảnh, thêm chữ hoặc sticker để bắt đầu.`;
     if (backLink && isPhotoboothFlow) backLink.href = `photobooth.html?productId=${productId}&flow=photobooth`;
     if (replacePhotoButton && isPhotoboothFlow) replacePhotoButton.href = `photobooth.html?productId=${productId}&flow=photobooth`;
     updateQuery({ productId });
   }
 
   updateProductChrome(initialProductId);
-  $("#canvas-size").textContent = "Mẫu thiết kế sẵn sàng chỉnh sửa.";
-  $("#session-message").textContent = "Đang mở mẫu thiết kế…";
+  const canvasSizeMessage = $("#canvas-size");
+  const sessionMessage = $("#session-message");
+  if (canvasSizeMessage) canvasSizeMessage.textContent = "Mẫu thiết kế sẵn sàng chỉnh sửa.";
+  if (sessionMessage) sessionMessage.textContent = "Đang mở mẫu thiết kế…";
   const stickerPicker = $("#sticker-picker");
+  if (!stickerPicker) throw new Error("Không tìm thấy khu vực sticker của Studio.");
   stickerPicker.replaceChildren();
   for (const sticker of STUDIO_STICKERS) {
     const button = document.createElement("button");
@@ -481,10 +561,59 @@ async function startStudio() {
   const photoboothSessionMessage = hydratedPhotoCount > 0
     ? `${product.name} đã sẵn sàng với ${hydratedPhotoCount}/${product.slots} ảnh từ Photobooth. Bạn có thể tiếp tục chỉnh sửa.`
     : null;
-  $("#session-message").textContent = isPhotoboothFlow && hydratedPhotoCount > 0
+  const readyMessage = isPhotoboothFlow && hydratedPhotoCount > 0
     ? photoboothSessionMessage
     : `${product.name} đã sẵn sàng. Chọn ô ảnh, thêm chữ hoặc sticker để bắt đầu.`;
+  if (sessionMessage) sessionMessage.textContent = readyMessage;
   if (unsupportedProductId !== null) setUnsupportedSelection(unsupportedProductId);
+
+  function saveCurrentDesignForLogin() {
+    const returnUrl = new URL("studio.html", location.href);
+    for (const key of ["productId", "product_id", "flow", "designId"]) {
+      const value = params.get(key);
+      if (value !== null) returnUrl.searchParams.set(key, value);
+    }
+    returnUrl.searchParams.set("productId", String(state.productId));
+    returnUrl.searchParams.set("fromPreview", "1");
+    savePreviewState({
+      version: 2,
+      productId: state.productId,
+      product: STUDIO_PRODUCTS[state.productId],
+      frameId: state.selectedFrameId ?? null,
+      backgroundColor: state.selectedBgColor ?? null,
+      config: canvas.getConfig(),
+      localImages: [...localOnlySlots]
+        .map((slot) => [slot, canvas.getLocalImage(slot)])
+        .filter(([, url]) => typeof url === "string" && url),
+      localImageSlots: [...localOnlySlots],
+      query: Object.fromEntries(params.entries()),
+      designId: state.designId,
+      versionId: state.versionId,
+      dirty: state.dirty,
+      savedAt: new Date().toISOString(),
+    });
+    sessionStorage.setItem("memoria_studio_auth_return", returnUrl.pathname + returnUrl.search);
+    return returnUrl.pathname + returnUrl.search;
+  }
+
+  function showLoginCtaStatus() {
+    const link = document.createElement("a");
+    link.href = "login.html";
+    link.className = "studio-cta-status__login";
+    link.textContent = "Đăng nhập ngay";
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      try {
+        const next = saveCurrentDesignForLogin();
+        const loginUrl = new URL("login.html", location.href);
+        loginUrl.searchParams.set("next", next);
+        location.assign(loginUrl.pathname + loginUrl.search);
+      } catch (error) {
+        showCtaStatus(error.message || "Không thể lưu thiết kế hiện tại. Vui lòng thử lại.", "error");
+      }
+    });
+    showCtaStatus("Đăng nhập để lưu bản nháp.", "error", [document.createTextNode("Đăng nhập để lưu bản nháp. "), link]);
+  }
 
   function handleError(error) {
     setStatusFromError(error);
@@ -536,7 +665,7 @@ async function startStudio() {
         `Đã lưu bản nháp v${design.version_no}; chưa xác nhận được trạng thái sẵn sàng cho giỏ hàng: ${error.message}`,
         "error",
       );
-      $("#session-message").textContent = "Bản nháp đã lưu. Có thể thử hoàn tất lại sau khi khắc phục lỗi xuất hoặc tải file.";
+      if (sessionMessage) sessionMessage.textContent = "Bản nháp đã lưu. Có thể thử hoàn tất lại sau khi khắc phục lỗi xuất hoặc tải file.";
     }
   }
 
@@ -562,11 +691,16 @@ async function startStudio() {
         .then((files) => ({ files }), (error) => ({ error }))
       : null;
     setBusy(true);
+    ctaActionStatusOnly = true;
     showToast(mode === "draft" ? "Đang lưu bản nháp…" : "Đang lưu và chuẩn bị file cho giỏ hàng…");
+    ctaActionStatusOnly = true;
     let succeeded = false;
     try { await persist(mode, configSnapshot, saveState, missingSlots, renderedFiles); succeeded = true; }
-    catch (error) { handleError(error); }
-    finally { setBusy(false); updateHistoryButtons(historyStack); }
+    catch (error) {
+      if (error.status === 401 || error.code === "AUTH_REQUIRED") showLoginCtaStatus();
+      else showCtaStatus(error.message || "KhÃ´ng thá»ƒ lÆ°u báº£n nhÃ¡p. Vui lÃ²ng thá»­ láº¡i.", "error");
+    }
+    finally { ctaActionStatusOnly = false; setBusy(false); updateHistoryButtons(historyStack); }
     return succeeded;
   }
 
@@ -594,7 +728,7 @@ async function startStudio() {
     finally { setBusy(false); updateHistoryButtons(historyStack); }
   }
 
-  productSelect.addEventListener("change", async (event) => {
+  on("#product-select", "change", async (event) => {
     const productId = Number(event.target.value);
     if (!isSupportedStudioProduct(productId)) {
       setUnsupportedSelection(event.target.value);
@@ -603,13 +737,13 @@ async function startStudio() {
     if (productId === state.productId) {
       clearUnsupportedSelection();
       updateProductChrome(productId);
-      $("#session-message").textContent = `${product.name} đã sẵn sàng.`;
+      if (sessionMessage) sessionMessage.textContent = `${product.name} đã sẵn sàng.`;
       updateQuery({ designId: state.designId, productId });
       setBusy(false);
       return;
     }
     if (!confirmDiscardChanges("chuyển sang sản phẩm khác")) {
-      productSelect.value = String(state.productId);
+      if (productSelect) productSelect.value = String(state.productId);
       return;
     }
     setBusy(true);
@@ -618,45 +752,31 @@ async function startStudio() {
     finally { setBusy(false); updateHistoryButtons(historyStack); }
   });
 
-  $("#change-product-button").addEventListener("click", () => {
+  on("#change-product-button", "click", () => {
     if (!state.dirty && localOnlySlots.size === 0) {
       location.href = `studio-select.html?productId=${state.productId}`;
       return;
     }
     $("#product-change-dialog").showModal();
   });
-  $("#cancel-product-change").addEventListener("click", () => $("#product-change-dialog").close());
-  $("#discard-before-product-change").addEventListener("click", () => {
-    $("#product-change-dialog").close();
+  on("#cancel-product-change", "click", () => $("#product-change-dialog")?.close());
+  on("#discard-before-product-change", "click", () => {
+    $("#product-change-dialog")?.close();
     location.href = `studio-select.html?productId=${state.productId}`;
   });
-  $("#save-before-product-change").addEventListener("click", async () => {
+  on("#save-before-product-change", "click", async () => {
     const saved = await saveDesign("draft");
     if (!saved) return;
-    $("#product-change-dialog").close();
+    $("#product-change-dialog")?.close();
     location.href = `studio-select.html?productId=${state.productId}`;
   });
 
-  $("#save-draft-button").addEventListener("click", () => saveDesign("draft"));
-  $("#save-design-bottom-button").addEventListener("click", () => saveDesign("cart-ready"));
-  $("#preview-button").addEventListener("click", async () => {
-    if (!$("#studio-preview-dialog")) return;
+  on("#save-draft-button", "click", () => saveDesign("draft"));
+  on("#save-design-bottom-button", "click", () => saveDesign("cart-ready"));
+  on("#preview-button", "click", async () => {
     if (document.body.classList.contains("studio-is-busy")) return;
     setBusy(true);
-    showToast("Đang tạo bản xem trước…");
-    try {
-      const previewImage = $("#studio-preview-image");
-      previewImage.src = await canvas.exportDataUrl(1);
-      const previewNote = $("#studio-preview-note");
-      previewNote.textContent = $("#memory-note").value.trim() ? `Lời nhắn kỷ niệm: ${$("#memory-note").value.trim()}` : "";
-      previewNote.hidden = !previewNote.textContent;
-      $("#studio-preview-dialog").showModal();
-    } catch (error) { handleError(error); }
-    finally { setBusy(false); updateHistoryButtons(historyStack); }
-  });
-  $("#preview-button").addEventListener("click", async () => {
-    if (document.body.classList.contains("studio-is-busy")) return;
-    setBusy(true);
+    showCtaStatus("Äang táº¡o báº£n xem trÆ°á»›câ€¦");
     try {
       const previewUrl = new URL("studio-preview.html", location.href);
       for (const key of ["productId", "product_id", "flow", "cartItemId", "draftId", "designId"]) {
@@ -666,41 +786,28 @@ async function startStudio() {
       previewUrl.searchParams.set("productId", String(state.productId));
       const previewDataUrl = await createCleanPreviewDataUrl(canvas, product);
       const configSnapshot = canvas.getConfig();
-      const textLayers = Array.isArray(configSnapshot.text_layers) ? configSnapshot.text_layers : [];
-      sessionStorage.setItem(STUDIO_PREVIEW_STORAGE_KEY, JSON.stringify({
-        version: 1,
+      savePreviewState({
+        version: 2,
         productId: state.productId,
         product: STUDIO_PRODUCTS[state.productId],
         frameId: state.selectedFrameId ?? null,
         backgroundColor: state.selectedBgColor ?? null,
         config: configSnapshot,
-        photos: configSnapshot.source_images || [],
-        filters: (configSnapshot.source_images || []).map((item) => item.filter || "Gốc"),
-        stickers: textLayers.filter((item) => item.content?.startsWith("studio-sticker:")),
-        texts: textLayers.filter((item) => !item.content?.startsWith("studio-sticker:")),
-        caption: textLayers.find((item) => item.zone === "caption")?.content || "",
-        note300: $("#memory-note").value.trim().slice(0, 300),
         quantity: Number(sessionStorage.getItem("memoria_studio_preview_quantity") || 1),
-        selectedOptions: {},
-        localImages: [...localOnlySlots]
-          .map((slot) => [slot, canvas.getLocalImage(slot)])
-          .filter(([, source]) => typeof source === "string" && source.startsWith("data:image/")),
-        memoryNote: $("#memory-note").value.trim().slice(0, 300),
+        localImageSlots: [...localOnlySlots],
         previewDataUrl,
-        renderedImage: previewDataUrl,
         query: Object.fromEntries(params.entries()),
         designId: state.designId,
         versionId: state.versionId,
         dirty: state.dirty,
         savedAt: new Date().toISOString(),
-      }));
+      });
       location.assign(previewUrl.href);
-    } catch (error) { handleError(error); }
+    } catch (error) { showCtaStatus(error.message || "KhÃ´ng thá»ƒ táº¡o báº£n xem trÆ°á»›c.", "error"); }
     finally { setBusy(false); }
   });
-  $("#preview-button-canvas")?.addEventListener("click", () => $("#preview-button").click());
 
-  $("#photo-upload").addEventListener("change", async (event) => {
+  on("#photo-upload", "change", async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -755,7 +862,7 @@ async function startStudio() {
     $("#photo-upload")?.remove();
   }
 
-  $("#image-filter").addEventListener("change", (event) => {
+  on("#image-filter", "change", (event) => {
     const match = state.selectedId?.match(/^image-slot-(\d+)$/);
     if (!match || !canvas.setFilter(Number(match[1]), event.target.value)) {
       showToast("Chọn một ô ảnh trước khi áp dụng bộ lọc.", "error");
@@ -771,7 +878,7 @@ async function startStudio() {
     });
   }
 
-  $("#frame-style").addEventListener("change", async (event) => {
+  on("#frame-style", "change", async (event) => {
     const style = event.target.value;
     selectedFrameId = ({ classic: "classic-cream", "luxe-christmas": "christmas-red", "midnight-snow": "pine-snow", "pastel-y2k": "y2k-korea" }[style] || style);
     selectedBgColor = null;
@@ -783,7 +890,8 @@ async function startStudio() {
     card.addEventListener("click", async () => {
       const style = card.dataset.frameStyle;
       const compatibilityStyle = ({ "classic-cream": "classic", "christmas-red": "luxe-christmas", "pine-snow": "midnight-snow", "y2k-korea": "pastel-y2k" }[style] || style);
-      $("#frame-style").value = compatibilityStyle;
+      const frameStyle = $("#frame-style");
+      if (frameStyle) frameStyle.value = compatibilityStyle;
       selectedFrameId = style;
       selectedBgColor = null;
       syncSelectionUI();
@@ -799,56 +907,53 @@ async function startStudio() {
     });
   });
 
-  $("#caption-text").addEventListener("input", updateTextCounts);
-  $("#free-text").addEventListener("input", (event) => {
+  on("#caption-text", "input", updateTextCounts);
+  on("#free-text", "input", (event) => {
     updateTextCounts();
     if (!canvas.getSelectedText()) return;
     try { canvas.updateSelectedText({ content: event.target.value }); }
     catch (error) { showToast(error.message, "error"); }
   });
-  $("#memory-note").addEventListener("input", (event) => {
-    sessionStorage.setItem(`${STUDIO_NOTE_STORAGE_KEY}:${state.productId}`, event.target.value.slice(0, 300));
-    updateTextCounts();
-  });
   const updateSelectedTextStyle = () => {
     if (!canvas.getSelectedText()) return;
     try {
       canvas.updateSelectedText({
-        font_family: $("#font-select").value,
-        font_size: Number($("#font-size").value),
-        color: $("#text-color").value,
+        font_family: $("#font-select")?.value || "Arial",
+        font_size: Number($("#font-size")?.value || 32),
+        color: $("#text-color")?.value || "#2B2523",
       });
     } catch (error) { showToast(error.message, "error"); }
   };
-  $("#font-select").addEventListener("change", updateSelectedTextStyle);
-  $("#font-size").addEventListener("input", updateSelectedTextStyle);
-  $("#text-color").addEventListener("input", updateSelectedTextStyle);
+  on("#font-select", "change", updateSelectedTextStyle);
+  on("#font-size", "input", updateSelectedTextStyle);
+  on("#text-color", "input", updateSelectedTextStyle);
 
-  $("#add-caption-button").addEventListener("click", () => {
+  on("#add-caption-button", "click", () => {
     try {
       editStudioText({
-        canvas, content: $("#caption-text").value, zone: "caption",
-        options: { fontFamily: $("#font-select").value, fontSize: Number($("#font-size").value), color: $("#text-color").value },
+        canvas, content: $("#caption-text")?.value || "", zone: "caption",
+        options: { fontFamily: $("#font-select")?.value || "Arial", fontSize: Number($("#font-size")?.value || 32), color: $("#text-color")?.value || "#2B2523" },
       });
-      $("#caption-text").value = "";
+      const captionText = $("#caption-text");
+      if (captionText) captionText.value = "";
       updateTextCounts();
     } catch (error) { showToast(error.message, "error"); }
   });
-  $("#add-text-button").addEventListener("click", () => {
+  on("#add-text-button", "click", () => {
     try {
       editStudioText({
-        canvas, content: $("#free-text").value, zone: "free",
-        options: { fontFamily: $("#font-select").value, fontSize: Number($("#font-size").value), color: $("#text-color").value },
+        canvas, content: $("#free-text")?.value || "", zone: "free",
+        options: { fontFamily: $("#font-select")?.value || "Arial", fontSize: Number($("#font-size")?.value || 32), color: $("#text-color")?.value || "#2B2523" },
       });
     } catch (error) { showToast(error.message, "error"); }
   });
 
-  $("#delete-layer-button").addEventListener("click", () => {
+  on("#delete-layer-button", "click", () => {
     if (!canvas.deleteSelected()) showToast("Chọn một lớp có thể chỉnh sửa trước.", "error");
   });
-  $("#layer-forward-button").addEventListener("click", () => canvas.moveSelected("front"));
-  $("#layer-back-button").addEventListener("click", () => canvas.moveSelected("back"));
-  $("#undo-button").addEventListener("click", async () => {
+  on("#layer-forward-button", "click", () => canvas.moveSelected("front"));
+  on("#layer-back-button", "click", () => canvas.moveSelected("back"));
+  on("#undo-button", "click", async () => {
     const snapshot = historyStack.undo();
     if (!snapshot) return;
     restoringHistory = true;
@@ -867,7 +972,7 @@ async function startStudio() {
       drawLayerList(canvas, state);
     }
   });
-  $("#redo-button").addEventListener("click", async () => {
+  on("#redo-button", "click", async () => {
     const snapshot = historyStack.redo();
     if (!snapshot) return;
     restoringHistory = true;
@@ -893,18 +998,23 @@ async function startStudio() {
       const user = response?.data;
       if (!response?.success || !Number.isSafeInteger(user?.id)) throw new Error("Phiên đăng nhập không hợp lệ.");
       isAuthenticated = true;
-      $("#studio-login-link").hidden = true;
-      $("#session-message").textContent = photoboothSessionMessage
+      const loginLink = $("#studio-login-link");
+      if (loginLink) loginLink.hidden = true;
+      if (sessionMessage) sessionMessage.textContent = photoboothSessionMessage
         || `Đang thiết kế với tài khoản ${user.display_name || user.email}.`;
       return true;
     })
     .catch((error) => {
       isAuthenticated = false;
-      $("#studio-login-link").hidden = false;
-      $("#saved-designs").disabled = true;
-      $("#saved-designs").dataset.available = "false";
-      $("#saved-designs").replaceChildren(new Option("Đăng nhập để xem thiết kế", ""));
-      $("#session-message").textContent = photoboothSessionMessage
+      const loginLink = $("#studio-login-link");
+      const savedDesigns = $("#saved-designs");
+      if (loginLink) loginLink.hidden = false;
+      if (savedDesigns) {
+        savedDesigns.disabled = true;
+        savedDesigns.dataset.available = "false";
+        savedDesigns.replaceChildren(new Option("Đăng nhập để xem thiết kế", ""));
+      }
+      if (sessionMessage) sessionMessage.textContent = photoboothSessionMessage
         || (error.status === 401
         ? "Mẫu vẫn thao tác được. Đăng nhập để tải ảnh riêng tư và lưu thiết kế."
         : `Mẫu vẫn thao tác được; không xác minh được phiên: ${error.message}`);
@@ -932,7 +1042,7 @@ async function startStudio() {
       selectedId: null,
       selectedSlot: 1,
     });
-    productSelect.value = String(design.product_id);
+    if (productSelect) productSelect.value = String(design.product_id);
     clearUnsupportedSelection();
     if (productChanged) {
       await mountCanvasForProduct(design.product_id, state.config);
@@ -959,12 +1069,14 @@ async function startStudio() {
       : (restoredFrameId ? null : background.color);
     selectedFrameId = restoredFrameId;
     selectedBgColor = restoredFrameId ? null : restoredBgColor;
-    $("#frame-style").value = ({ "classic-cream": "classic", "christmas-red": "luxe-christmas", "pine-snow": "midnight-snow", "y2k-korea": "pastel-y2k" }[restoredFrameId] || "classic");
+    const restoredFrameStyle = $("#frame-style");
+    if (restoredFrameStyle) restoredFrameStyle.value = ({ "classic-cream": "classic", "christmas-red": "luxe-christmas", "pine-snow": "midnight-snow", "y2k-korea": "pastel-y2k" }[restoredFrameId] || "classic");
     syncSelectionUI();
     state.dirty = false;
     updateHistoryButtons(historyStack);
     updateQuery({ designId: design.design_id, productId: design.product_id });
-    $("#saved-designs").value = String(design.design_id);
+    const savedDesigns = $("#saved-designs");
+    if (savedDesigns) savedDesigns.value = String(design.design_id);
     showToast(`Đã mở thiết kế ${design.design_id}, phiên bản v${design.version_no}.`, "success");
   }
 
@@ -976,14 +1088,15 @@ async function startStudio() {
       );
     }
     if (!initial && !confirmDiscardChanges("mở thiết kế đã lưu")) {
-      $("#saved-designs").value = state.designId ? String(state.designId) : "";
+      const savedDesigns = $("#saved-designs");
+      if (savedDesigns) savedDesigns.value = state.designId ? String(state.designId) : "";
       return false;
     }
     await restoreDesign(design);
     return true;
   }
 
-  $("#saved-designs").addEventListener("change", async (event) => {
+  on("#saved-designs", "change", async (event) => {
     const designId = event.target.value;
     if (!designId) return;
     if (document.body.classList.contains("studio-is-busy")) return;
@@ -1041,7 +1154,8 @@ async function startStudio() {
 
 export function mountStudioPage() {
   return startStudio().catch((error) => {
-    $("#session-message").textContent = `Không thể khởi chạy Studio: ${error.message}`;
+    const sessionMessage = $("#session-message");
+    if (sessionMessage) sessionMessage.textContent = `Không thể khởi chạy Studio: ${error.message}`;
     showToast(error.message, "error");
   });
 }

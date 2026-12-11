@@ -30,7 +30,7 @@ test("canvas config supports only the agreed products and uses each catalog size
   const expected = {
     1: { name: "Photostrip 1×3 – Hàn Quốc", size: "5x15", pixels: [591, 1772], slots: 3, template: "TPL-PS-01" },
     2: { name: "Photostrip 1×4 – Vintage", size: "5x15", pixels: [591, 1772], slots: 4, template: "TPL-PS-02" },
-    3: { name: "Postcard 2×2 – Y2K", size: "10x15", pixels: [1181, 1772], slots: 4, template: "TPL-PC-01" },
+    3: { name: "Postcard 2×2 – Y2K", size: "10x15", pixels: [1772, 1181], slots: 4, template: "TPL-PC-01" },
     5: { name: "Thiệp kỷ niệm cá nhân hóa", size: "A5", pixels: [1748, 2480], slots: 1, template: "TPL-CD-01" },
   };
   assert.deepEqual(Object.keys(STUDIO_PRODUCTS).map(Number), [1, 2, 3, 5]);
@@ -48,6 +48,11 @@ test("canvas config supports only the agreed products and uses each catalog size
     assert.ok(config.source_images.every((image) => image.file_id === null));
     assert.equal(config.qr_zone, null);
   }
+  const postcard = createCanvasConfig(3);
+  assert.ok(postcard.image_transforms.every((slot) => slot.width > slot.height));
+  const card = createCanvasConfig(5);
+  assert.ok(card.image_transforms[0].width > card.image_transforms[0].height);
+  assert.ok(card.image_transforms[0].y < 2480 / 2);
   const standard = createCanvasConfig(1);
   assert.deepEqual(Object.keys(standard).sort(), [
     "background", "image_transforms", "locked_zones", "qr_zone", "source_images", "sticker_layers", "text_layers",
@@ -516,6 +521,35 @@ test("Studio page keeps the shared header/footer and uses local Konva assets", (
   } finally {
     dom.window.close();
   }
+});
+
+test("Studio preview stays compact and keeps only the main preview action", () => {
+  const html = fs.readFileSync(path.join(root, "studio.html"), "utf8");
+  const previewHtml = fs.readFileSync(path.join(root, "studio-preview.html"), "utf8");
+  const page = fs.readFileSync(path.join(root, "js/studio/page.js"), "utf8");
+  const previewPage = fs.readFileSync(path.join(root, "js/pages/studio-preview.js"), "utf8");
+  const canvas = fs.readFileSync(path.join(root, "js/studio/canvas.js"), "utf8");
+  const css = fs.readFileSync(path.join(root, "css/studio.css"), "utf8");
+  assert.equal((html.match(/id="preview-button"/g) || []).length, 1);
+  assert.equal((html.match(/id="preview-button-canvas"/g) || []).length, 0);
+  assert.doesNotMatch(html, /memory-note|memory-note-count/);
+  assert.doesNotMatch(previewHtml, /preview-memory-note/);
+  assert.doesNotMatch(page, /memory-note|note300|memoryNote/);
+  assert.doesNotMatch(previewPage, /preview-memory-note|note300|memoryNote/);
+  assert.match(page, /image\/jpeg/);
+  assert.match(page, /localImageSlots/);
+  assert.doesNotMatch(page, /photos:\s*configSnapshot/);
+  assert.match(canvas, /availableHeight = .*420/);
+  assert.match(css, /\.studio-canvas-card\s*\{[^}]*position:\s*sticky;[^}]*top:\s*20px/s);
+  assert.match(css, /\.canvas-viewport\s*\{[^}]*height:\s*420px/s);
+});
+
+test("Studio page guards DOM updates for controls removed from the HTML shell", () => {
+  const page = fs.readFileSync(path.join(root, "js/studio/page.js"), "utf8");
+  assert.doesNotMatch(page, /\$\("#canvas-dimensions"\)\.textContent/);
+  assert.doesNotMatch(page, /\$\("#memory-note/);
+  assert.doesNotMatch(page, /\$\("#preview-button-canvas/);
+  assert.match(page, /if \(canvasDimensions\) canvasDimensions\.textContent/);
 });
 
 test("canvas export and rendering protect slot bounds, filtered image sharpness and PNG origin", () => {

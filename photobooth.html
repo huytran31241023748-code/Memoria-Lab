@@ -18,17 +18,25 @@
 <body class="photobooth-page">
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><span class="brand__name">Memoria Lab</span></a>
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt="" aria-hidden="true">
+        <span class="brand__name">Memoria Lab</span>
+      </a>
       <nav class="site-nav" aria-label="Điều hướng chính">
         <a class="nav-link" href="index.html">Trang chủ</a>
         <a class="nav-link" href="products.html">Sản phẩm</a>
         <a class="nav-link nav-link--active" href="studio-select.html" aria-current="page">Sáng tạo</a>
+        <a class="nav-link" href="about.html">Về chúng tôi</a>
+        <a class="nav-link" href="contact.html">Liên hệ</a>
       </nav>
       <div class="header-actions" aria-label="Tiện ích">
-        <div class="account-guest" data-account-guest><a href="login.html">Đăng nhập</a><span aria-hidden="true">|</span><a href="register.html">Đăng ký</a></div>
-        <a class="icon-button account-entry" href="account.html" aria-label="Tài khoản" data-account-entry hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg></a>
+        <div class="account-guest" data-account-guest>
+          <a href="login.html">Đăng nhập</a><span aria-hidden="true">|</span><a href="register.html">Đăng ký</a>
+        </div>
+        <a class="icon-button account-entry" href="account.html" aria-label="Tài khoản" data-account-entry hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg>
+        </a>
         <a class="icon-button" href="products.html#product-search" aria-label="Tìm kiếm sản phẩm">⌕</a>
-        <a class="icon-button" href="cart.html" aria-label="Giỏ hàng">🛒</a>
+        <button class="icon-button" type="button" aria-label="Giỏ hàng">🛒</button>
       </div>
     </div>
   </header>
@@ -140,7 +148,7 @@
           <div class="photobooth-navigation">
             <a id="back-to-selection" class="photobooth-back-link" href="studio-select.html">← Quay lại</a>
             <a id="available-photo-button-main" class="photobooth-available-link" href="product-detail.html?id=1">Dùng ảnh có sẵn</a>
-            <button id="continue-studio-button" class="photobooth-primary-button" type="button" disabled>Tiếp tục chỉnh sửa →</button>
+            <button id="continue-studio-button" class="photobooth-primary-button" type="button" disabled>Tiếp tục chỉnh sửa</button>
           </div>
         </aside>
       </section>
