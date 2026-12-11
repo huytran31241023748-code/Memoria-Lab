@@ -1,13 +1,13 @@
 import { apiRequest } from "../core/api-client.js";
 
-export async function restoreProductCartContext({ product, documentRef = document, locationRef = window.location } = {}) {
+export async function restoreProductCartContext({ product, documentRef = document, locationRef = window.location, request = apiRequest } = {}) {
   const params = new URLSearchParams(locationRef.search);
   const rawId = params.get("cart_item_id");
   if (rawId === null) return null;
   if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(Number(rawId)) || Number(rawId) < 1) {
     throw new Error("Mã dòng giỏ hàng không hợp lệ.");
   }
-  const response = await apiRequest("cart", { cache: "no-store" });
+  const response = await request("cart", { cache: "no-store" });
   const line = response?.data?.items?.find(item => String(item.cart_item_id) === rawId);
   if (!line || Number(line.product_id) !== Number(product.id)) {
     throw new Error("Không tìm thấy đúng dòng sản phẩm trong giỏ. Vui lòng mở lại từ giỏ hàng.");
