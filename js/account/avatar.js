@@ -26,7 +26,7 @@ export function mountAccountAvatar(document) {
     blobUrl = null; chosen = null; input.value = '';
     preview.removeAttribute('src'); preview.hidden = true; save.disabled = true; say('');
   };
-  const clearImage = () => { image.removeAttribute('src'); image.hidden = true; fallback.hidden = false; };
+  const clearImage = () => { image.removeAttribute('src'); image.hidden = true; fallback.removeAttribute('hidden'); };
   image.addEventListener('error', clearImage);
   async function refresh(version) {
     const response = await apiRequest('auth/avatar', { cache: 'no-store', signal: AbortSignal.timeout(120000) });
@@ -34,7 +34,7 @@ export function mountAccountAvatar(document) {
     if (!response?.data?.url) { clearImage(); return; }
     const url = new URL(response.data.url);
     if (url.protocol !== 'https:') throw new Error('INVALID_AVATAR_URL');
-    image.src = url.href; image.hidden = false; fallback.hidden = true;
+    image.src = url.href; image.hidden = false; fallback.setAttribute('hidden', '');
   }
   document.addEventListener('memoria:account-profile', event => {
     const id = event.detail?.id ?? null;
@@ -98,6 +98,7 @@ export function mountAccountAvatar(document) {
       });
       if (version !== generation) return;
       if (completed?.data?.avatarChanged !== true) throw new Error('INVALID_UPLOAD_RESPONSE');
+      document.dispatchEvent(new view.CustomEvent('memoria:avatar-changed'));
       await refresh(version);
       dialog.close();
     } catch (error) {

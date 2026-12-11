@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-12",
+  "version": "Working tree feature/account-designs, base 5796999",
+  "module": "Customer account order list/detail",
+  "automated": {
+    "command": "npm test",
+    "exitCode": 0,
+    "tests": 389,
+    "pass": 383,
+    "fail": 0,
+    "skipped": 4,
+    "todo": 2,
+    "targetedCommand": "node --test backend/tests/account-orders.test.js",
+    "targetedPass": 4,
+    "checks": [
+      "shipping does not complete an order",
+      "cancelled/completed order status takes priority",
+      "list navigates to correct order detail",
+      "payment and per-item review labels are separate",
+      "untrusted product names are text",
+      "shipping failure retains order detail",
+      "late responses from old sessions are discarded",
+      "empty/error list and retry feedback"
+    ]
+  },
+  "browser": {
+    "environment": "Microsoft Edge headless, localhost, fixture API",
+    "viewports": [1366, 768, 390],
+    "listHorizontalOverflow": false,
+    "detailHorizontalOverflow": false,
+    "detailProductRows": 2,
+    "desktopScreenshotInspected": true
+  },
+  "sqlLocal": {
+    "database": "MemoriaLab_AddressTest",
+    "actor": "Customer QA fixture",
+    "listHttp": 200,
+    "orderCount": 0,
+    "unknownOrderHttp": 404,
+    "writes": "test session login/logout only"
+  },
+  "limitations": [
+    "Local QA account has no real orders; populated order states tested with fixture API",
+    "Order detail API still needs own per-item has_review or review_id",
+    "Completed transition from delivered needs order/shipping owner integration",
+    "Filters cover loaded batches; aggregate server paging/filtering not provided yet",
+    "No Azure/Vercel/R2 production-flow acceptance in this task",
+    "No change to Cường admin shell files"
+  ]
+}

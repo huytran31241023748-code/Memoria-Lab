@@ -55,7 +55,7 @@ test('avatar: file picker/drag drop kiểm tra ảnh và chỉ lưu sau upload +
   assert.deepEqual(JSON.parse(started.options.body),{mime_type:'image/png',size_bytes:5});
   account(null);
   assert.equal(document.querySelector('[data-avatar-image]').hidden,true);
-  assert.equal(document.querySelector('.account-avatar svg').hidden,false);
+  assert.equal(document.querySelector('.account-avatar svg').hasAttribute('hidden'), false);
 });
 
 test('avatar: đổi tài khoản trong khi upload không hoàn tất ảnh dưới phiên mới',async t=>{

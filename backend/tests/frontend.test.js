@@ -96,7 +96,7 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
     // Loại đúng phần giao diện tài khoản và CSS riêng khỏi baseline.
     document
       .querySelectorAll(
-        '[data-account-entry], [data-account-guest], link[href="css/account-entry.css"]',
+        '[data-account-entry], [data-account-guest], link[href="css/account-entry.css"], link[href="css/product-rating.css"], link[href="css/wishlist.css"]',
       )
       .forEach((node) => node.remove());
 
@@ -188,7 +188,7 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 test("header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phiên và tìm kiếm/giỏ hàng đúng thứ tự", () => {
   const storefrontPages = fs
     .readdirSync(root)
-    .filter((file) => file.endsWith(".html") && file !== "admin.html");
+    .filter((file) => file.endsWith(".html") && !["admin.html", "admin-account.html", "review.html"].includes(file));
 
   for (const file of storefrontPages) {
     const dom = new JSDOM(

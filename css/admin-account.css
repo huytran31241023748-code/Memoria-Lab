@@ -1,0 +1,33 @@
+.admin-account-main { padding-block: 24px 42px; }
+.admin-account-main .account-identity { overflow-wrap: anywhere; }
+.admin-account-main .account-layout:has(#admin-account-sidebar[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.admin-account-actions {
+  margin-top: 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border, #ead7d5);
+}
+.admin-account-action {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.admin-account-action:hover {
+  border-inline-start-color: var(--accent);
+  background: #fceef2;
+  color: var(--accent);
+}
+.admin-account-action:disabled { opacity: .65; cursor: wait; }
+.admin-logout-status:empty { display: none; }

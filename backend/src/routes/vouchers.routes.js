@@ -1,6 +1,6 @@
 const { Router } = require("express");
 const controller = require("../controllers/vouchers.controller");
-const { requireAuth } = require("../middlewares/auth.middleware");
+const { requireCustomer } = require("../middlewares/auth.middleware");
 const router = Router();
-router.post("/quote", requireAuth, controller.evaluateVoucher);
+router.post("/quote", requireCustomer, controller.evaluateVoucher);
 module.exports = router;

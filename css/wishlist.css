@@ -1,0 +1,19 @@
+.product-card { position: relative; }
+.wishlist-heart { position: absolute; z-index: 2; top: .65rem; right: .65rem; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #edd0d8; border-radius: 50%; background: #fff; color: #ad375b; box-shadow: 0 2px 8px #4b1f2c20; cursor: pointer; }
+.wishlist-heart svg { width: 21px; height: 21px; fill: transparent; stroke: currentColor; stroke-width: 1.8; }
+.wishlist-heart[aria-pressed="true"] svg { fill: currentColor; }
+.wishlist-heart:disabled { opacity: .5; cursor: wait; }
+.wishlist-heart:focus-visible { outline: 3px solid #9e78c6; outline-offset: 3px; }
+.wishlist-heart--detail { position: static; display: inline-grid; margin: .7rem 0; }
+.wishlist-search { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 20px 0; }
+.wishlist-search label { display: grid; gap: 5px; flex: 1 1 135px; font-size: .8rem; font-weight: 600; }
+.wishlist-search :is(input,select) { min-width: 0; width: 100%; min-height: 44px; border: 1px solid #ead4d8; border-radius: 8px; padding: 8px; background: white; font: inherit; }
+.wishlist-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.wishlist-confirm { width: min(420px,calc(100vw - 32px)); border: 1px solid #ead4d8; border-radius: 12px; padding: 24px; }
+.wishlist-confirm::backdrop { background: #33252c88; }
+.wishlist-confirm__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.wishlist-confirm__actions button { min-height: 44px; }
+.wishlist-notice { position: fixed; bottom: 1rem; left: 1rem; z-index: 100; background: #fff; border: 1px solid #c57e91; border-radius: 8px; padding: 12px; max-width: min(26rem,calc(100vw - 2rem)); }
+.wishlist-notice[hidden] { display:none; }
+@media (max-width: 900px) { .wishlist-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 520px) { .wishlist-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } .wishlist-search label { flex-basis: 46%; } .wishlist-heart { width: 44px; height: 44px; top: .4rem; right: .4rem; } [data-active-section="wishlist"] .account-mobile-menu { display: inline-flex; } [data-active-section="wishlist"] .account-mobile-menu[aria-expanded="false"] + #account-sidebar-content { display:none; } }

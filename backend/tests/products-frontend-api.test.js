@@ -117,7 +117,7 @@ test("product listing page loads from API and sends category, search and price f
   const calls = [];
 
   const page = await openPage("products.html", async (url) => {
-    calls.push(String(url));
+    if (String(url).startsWith('/api/products')) calls.push(String(url));
 
     return response([
       {

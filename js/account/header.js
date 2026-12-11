@@ -1,6 +1,8 @@
 import { apiRequest } from '../core/api-client.js';
 import { postAuth, authErrorMessage } from './request.js';
-import { safeReturnPath } from './navigation.js';
+import { loginDestination, safeReturnPath } from './navigation.js';
+import { mountAccountMenu } from './header-menu.js';
+import { confirmLogout } from './confirm-logout.js';
 
 export function mountAccountHeader(document, location = document.defaultView.location) {
   const entry = document.querySelector('[data-account-entry]');
@@ -9,7 +11,7 @@ export function mountAccountHeader(document, location = document.defaultView.loc
   entry.dataset.sessionMounted = 'true';
   const view = document.defaultView;
   const url = new URL(location.href);
-  const returnPath = safeReturnPath(url.pathname + url.search, location.href);
+  const returnPath = safeReturnPath(url.pathname + url.search + url.hash, location.href);
   for (const link of guestLinks.querySelectorAll('a')) {
     if (returnPath) {
       const destination = new URL(link.getAttribute('href'), location.href);
@@ -26,8 +28,52 @@ export function mountAccountHeader(document, location = document.defaultView.loc
   const initialDescription = description?.textContent;
   let state = { kind: 'loading' };
   let user = null;
+  let announcedSession = null;
   let generation = 0;
   let loggedOut = false;
+  const avatar = document.createElement('span');
+  avatar.className = 'account-entry-avatar';
+  avatar.setAttribute('aria-hidden', 'true');
+  const avatarFallback = entry.querySelector('svg');
+  avatar.append(avatarFallback);
+  const avatarImage = document.createElement('img');
+  avatarImage.alt = '';
+  avatarImage.hidden = true;
+  avatar.append(avatarImage);
+  const accountName = document.createElement('span');
+  accountName.className = 'account-entry-name';
+  const chevron = document.createElement('span');
+  chevron.className = 'account-entry-chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+  entry.replaceChildren(avatar, accountName, chevron);
+  const menu = mountAccountMenu(entry);
+  let avatarUserId = null;
+  let avatarGeneration = 0;
+
+  function clearAvatar() {
+    avatarImage.removeAttribute('src');
+    avatarImage.hidden = true;
+    avatarFallback.removeAttribute('hidden');
+  }
+
+  async function loadAvatar(id) {
+    avatarUserId = id;
+    const version = ++avatarGeneration;
+    clearAvatar();
+    if (!id) return;
+    try {
+      const result = await apiRequest('auth/avatar', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+      if (version !== avatarGeneration || !result?.data?.url) return;
+      const photo = new URL(result.data.url);
+      if (photo.protocol !== 'https:') return;
+      avatarImage.src = photo.href;
+      avatarImage.hidden = false;
+      avatarFallback.setAttribute('hidden', '');
+    } catch {
+      if (version === avatarGeneration) clearAvatar();
+    }
+  }
+  avatarImage.addEventListener('error', clearAvatar);
   if (loginForm) {
     const logout = document.createElement('button');
     logout.className = 'account-logout';
@@ -38,21 +84,42 @@ export function mountAccountHeader(document, location = document.defaultView.loc
   }
 
   function render() {
+    if (state.kind === 'user' || state.kind === 'guest') {
+      const signature = state.kind === 'user' ? `${user.id}:${user.role}` : 'guest';
+      if (signature !== announcedSession) {
+        announcedSession = signature;
+        document.dispatchEvent(new view.CustomEvent('memoria:session-changed'));
+      }
+    }
     entry.hidden = !user;
     guestLinks.hidden = Boolean(user);
     entry.dataset.accountState = state.kind;
     const admin = user?.role === 'admin';
+    menu.setEnabled(user?.role === 'customer');
+    chevron.hidden = admin;
+    accountName.textContent = user?.display_name ?? '';
+    if ((user?.id ?? null) !== avatarUserId) {
+      menu.close();
+      loadAvatar(user?.id ?? null);
+    }
     entry.setAttribute('href', admin ? 'admin.html' : 'account.html');
-    entry.setAttribute('aria-label', admin ? 'Quản trị' : 'Tài khoản');
+    entry.setAttribute('aria-label', admin ? 'Quản trị' : user ? `Tài khoản ${user.display_name}` : 'Tài khoản');
     entry.toggleAttribute('aria-busy', state.kind === 'loading');
-    entry.title = state.kind === 'error' ? 'Chưa thể kiểm tra phiên đăng nhập. Vui lòng thử lại.' : admin ? 'Quản trị' : 'Tài khoản';
+    entry.title = state.kind === 'error' ? 'Chưa thể kiểm tra phiên đăng nhập. Vui lòng thử lại.' : accountName.textContent;
+    if (admin && state.kind === 'user' && !loginForm) {
+      location.assign('/admin.html');
+      return;
+    }
     if (accountShell) {
       accountShell.querySelector('[data-account-placeholder]').hidden = !user || state.kind === 'loading';
       const status = accountShell.querySelector('[data-account-status]');
       status.textContent = state.kind === 'error' ? 'Chưa thể kiểm tra tài khoản. Vui lòng tải lại trang để thử lại.'
         : state.kind === 'loading' ? 'Đang kiểm tra tài khoản…' : '';
       status.hidden = state.kind === 'user';
-      if (state.kind === 'guest') location.assign('/login.html?next=%2Faccount.html');
+      if (state.kind === 'guest') {
+        const next = safeReturnPath('/account.html' + view.location.hash, location.href) || '/account.html';
+        location.assign(`/login.html?next=${encodeURIComponent(next)}`);
+      }
       if (state.kind !== 'loading') {
         document.dispatchEvent(new view.CustomEvent('memoria:account-profile', {
           detail: state.kind === 'user' ? user : null,
@@ -69,11 +136,11 @@ export function mountAccountHeader(document, location = document.defaultView.loc
     description.textContent = user ? 'Tiếp tục khám phá những món quà dành cho bạn.' : initialDescription;
     if (user && state.kind === 'user') {
       success.querySelector('p').textContent = `Chào ${user.display_name}! Bạn đang đăng nhập với email ${user.email}.`;
-      const next = safeReturnPath(url.searchParams.get('next'), location.href)
-        || (admin ? '/admin.html' : '/index.html');
+      const next = loginDestination(user.role, url.searchParams.get('next'), location.href);
       success.querySelector('a').setAttribute('href', next);
-      success.querySelector('a').textContent = next === '/admin.html' ? 'Vào trang quản trị →' : 'Tiếp tục khám phá →';
+      success.querySelector('a').textContent = admin ? 'Vào trang quản trị →' : 'Tiếp tục khám phá →';
       formStatus.hidden = true;
+      if (admin) location.assign(next);
     } else if (state.kind === 'loading' || state.kind === 'error' || loggedOut) {
       success.querySelector('p').textContent = '';
       formStatus.textContent = state.kind === 'loading' ? 'Đang kiểm tra phiên đăng nhập…'
@@ -108,6 +175,9 @@ export function mountAccountHeader(document, location = document.defaultView.loc
   }
   for (const logout of document.querySelectorAll('[data-account-logout]')) {
     logout.addEventListener('click', async () => {
+      if (!await confirmLogout(document)) return;
+      const menuStatus = logout.parentElement.querySelector('[data-account-menu-status]');
+      if (menuStatus) menuStatus.textContent = '';
       logout.disabled = true;
       try {
         try { await postAuth('logout', {}); } catch (error) { if (error.status !== 401) throw error; }
@@ -118,12 +188,24 @@ export function mountAccountHeader(document, location = document.defaultView.loc
         loginForm?.reset();
         render();
       } catch (error) {
-        const status = document.querySelector('[data-form-status], [data-account-status]');
+        if (menuStatus) {
+          menuStatus.parentElement.hidden = false;
+          entry.setAttribute('aria-expanded', 'true');
+        }
+        const status = menuStatus || document.querySelector('[data-form-status], [data-account-status]');
         if (status) { status.hidden = false; status.textContent = authErrorMessage(error); }
       } finally { logout.disabled = false; }
     });
   }
   document.addEventListener('memoria:auth-changed', () => { loggedOut = false; refresh(); });
+  document.addEventListener('memoria:avatar-changed', () => { if (user) loadAvatar(user.id); });
+  document.addEventListener('memoria:profile-name-changed', event => {
+    if (user?.id !== event.detail.id) return;
+    user = { ...user, display_name: event.detail.display_name };
+    accountName.textContent = user.display_name;
+    if (user.role !== 'admin') entry.setAttribute('aria-label', `Tài khoản ${user.display_name}`);
+    entry.title = user.display_name;
+  });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
   view.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   const ready = refresh();

@@ -34,11 +34,18 @@ test("review submission validator requires authenticated owner, completed order 
     user: { id: 9 }, params: { productId: 5 }, body: { order_item_id: 1, rating: 6, comment: "ok" },
   }), e => e.code === "REVIEW_RATING_INVALID");
   assert.throws(() => submitValidator.submitReview({
-    user: { id: 9 }, params: { productId: 5 }, body: { order_item_id: 1, rating: 5, comment: "   " },
+    user: { id: 9 }, params: { productId: 5 }, body: { order_item_id: 1, rating: 5, comment: "a".repeat(2001) },
   }), e => e.code === "REVIEW_COMMENT_INVALID");
   assert.throws(() => submitValidator.submitReview({
     params: { productId: 5 }, body: { order_item_id: 1, rating: 5, comment: "ok" },
   }), e => e.code === "AUTH_REQUIRED");
+});
+
+test('review có thể chỉ gửi sao, nhận xét để trống hoặc không gửi', () => {
+  const base={user:{id:9},params:{productId:5},body:{order_item_id:1,rating:5}};
+  assert.equal(submitValidator.submitReview(base).comment,'');
+  assert.equal(submitValidator.submitReview({...base,body:{...base.body,comment:'  '}}).comment,'');
+  assert.throws(()=>submitValidator.submitReview({...base,body:{...base.body,comment:12}}), e=>e.code==='REVIEW_COMMENT_INVALID');
 });
 
 test("review moderation accepts only visible/hidden and positive review ids", () => {
