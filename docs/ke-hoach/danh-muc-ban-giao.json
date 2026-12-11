@@ -816,9 +816,9 @@
   {
     "stage": 3,
     "owner": "Kim Anh",
-    "work": "1. Hoàn thiện Photobooth: camera, khung, bộ lọc, đếm ngược, xem lại/chụp lại, tải ảnh thay thế và phản hồi tương ứng. 2. Hoàn thiện lọc, quản lý sản phẩm; bàn API đánh giá và mua kèm. 3. Tinh chỉnh index.html/css/home.css; products.html/css/products.css; cả tám trang product-detail*.html/css/product-detail.css và module JS tương ứng. Trang chủ ưu tiên hover CTA, thẻ/ảnh, mở menu, chuyển banner nếu có nhiều banner, xuất hiện section theo cuộn và phản hồi tải dữ liệu; không thêm slider rỗng chỉ để đủ hiệu ứng. Danh sách có phản hồi lọc/sắp xếp, tải/rỗng/lỗi; chi tiết có đổi ảnh, lightbox, lựa chọn active, hover và thông báo thao tác. 4. Duy trì thành phần dùng chung; nhận trang giới thiệu từ Quang, liên hệ/hướng dẫn từ Vũ Huy để đối chiếu và viết Word, không sửa thay code các trang đó. Lối vào Tạo quà/Photobooth tại photobooth.html, css/photobooth.css; nối js/pages/photobooth.js và js/photobooth/. Kim Anh tạo HTML/CSS còn thiếu khi triển khai, không tạo trang rỗng để báo hoàn thành.",
-    "technicalHandoff": "Photobooth và dữ liệu ảnh cho Vanh ngày 06; sản phẩm-đánh giá cho Cường, mua kèm cho Quyên ngày 07; cửa hàng cho Huy, Quang ngày 08. Các trang sản phẩm và hợp đồng ảnh Photobooth bàn theo mốc chức năng; trang chủ cùng hiệu ứng/responsive hoàn thiện ngày 08 cho Huy, Quang. HTML Photobooth/Tạo quà chưa có thì Kim Anh tạo theo sitemap, nối js/pages/photobooth.js và js/photobooth/, ghi tên file trong PR trước khi tạo.",
-    "deadlineByDeliverable": "Photobooth: 06/12. Bộ lọc, quản lý sản phẩm, API đánh giá và mua kèm: 07/12. Giao diện hoàn thiện và Word: 08/12. Tinh chỉnh trang chủ, danh sách, tám trang chi tiết và Photobooth: 08/12. Đầu ra trang thông tin nhận ngày 07 để viết Word ngày 08.",
+    "work": "Hoàn thiện danh sách/chi tiết 8 sản phẩm và upload ảnh theo hợp đồng Yến; SP1/2/3/5 chuyển ảnh upload sang chế độ chỉnh sửa Studio của Vanh; SP4/6/7/8 hoàn thiện trong trang sản phẩm với công cụ được Vanh bàn giao; phối hợp Quang về Wishlist/Review và Quyên về trạng thái dòng giỏ. Photobooth thuộc Vanh theo phân công mới.",
+    "technicalHandoff": "Bàn giao danh sách, chi tiết và file_id/trạng thái upload cho Huy, Quang, Yến, Vanh, Quyên; không bàn giao Photobooth từ Kim Anh.",
+    "deadlineByDeliverable": "Danh sách/chi tiết/upload và kiểm tra 8 sản phẩm theo mốc tích hợp; các luồng phụ thuộc chỉ xác nhận sau khi chủ module bàn giao hợp đồng/công cụ.",
     "github": {
       "classification": "GitHub",
       "locations": [
