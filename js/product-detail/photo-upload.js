@@ -55,6 +55,7 @@
             ? `Còn thiếu ${missing} ảnh trong ${required.length} vị trí bắt buộc.`
             : `Đã tải và xác minh đủ ${ready} ảnh.`;
       summary.dataset.state = failed ? "error" : missing || pending ? "info" : "success";
+      uploadSection.dataset.state = summary.dataset.state;
       uploadSection.dataset.requiredPhotoCount = String(required.length);
       uploadSection.dataset.readyPhotoCount = String(ready);
       uploadSection.dataset.photosReady = String(ready === required.length && required.length > 0);
@@ -190,6 +191,8 @@
           }
         }
         pendingSaved = true;
+        savePhotosButton.removeAttribute("aria-busy");
+        savePhotosButton.dataset.state = "success";
         savePhotosButton.textContent = "Ảnh đã lưu vào dòng giỏ";
         updateSummary();
         summary.textContent = "Đã khôi phục ảnh đã tải cho dòng giỏ này. Bạn có thể tiếp tục bổ sung hoặc thay ảnh và hoàn thiện thiết kế.";
@@ -203,6 +206,8 @@
     async function savePhotos() {
       if (savePhotosButton.disabled) return;
       savePhotosButton.disabled = true;
+      savePhotosButton.setAttribute("aria-busy", "true");
+      savePhotosButton.dataset.state = "loading";
       savePhotosButton.textContent = "Đang lưu ảnh vào giỏ…";
       try {
         const { saveProductPhotosToCart } = await import("./studio-handoff.js");
@@ -223,6 +228,9 @@
       } catch (error) {
         summary.textContent = error.message || "Không thể lưu ảnh vào giỏ. Vui lòng thử lại.";
         summary.dataset.state = "error";
+        uploadSection.dataset.state = "error";
+        savePhotosButton.removeAttribute("aria-busy");
+        savePhotosButton.dataset.state = "error";
         savePhotosButton.disabled = false;
         savePhotosButton.textContent = "Thử lưu ảnh vào giỏ lại";
       }
@@ -232,6 +240,8 @@
     continueButton.addEventListener("click", async () => {
       if (continueButton.disabled) return;
       continueButton.disabled = true;
+      continueButton.setAttribute("aria-busy", "true");
+      continueButton.dataset.state = "loading";
       continueButton.textContent = "Đang chuyển ảnh sang Studio…";
       try {
         const { beginProductStudioHandoff } = await import("./studio-handoff.js");
@@ -243,6 +253,9 @@
       } catch (error) {
         summary.textContent = error.message || "Không thể chuyển ảnh sang Studio. Vui lòng thử lại.";
         summary.dataset.state = "error";
+        uploadSection.dataset.state = "error";
+        continueButton.removeAttribute("aria-busy");
+        continueButton.dataset.state = "error";
         continueButton.disabled = false;
         continueButton.textContent = "Thử chuyển sang Studio lại";
         if (error.status === 401) {
