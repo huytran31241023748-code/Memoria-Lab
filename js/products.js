@@ -176,8 +176,7 @@ window.products = [
         label: "Ảnh cho khung để bàn",
         count: 1,
         layout: "single",
-        allowMore: true,
-        maxCount: 4
+        maxCount: 1
       }
     ],
 
@@ -291,10 +290,9 @@ window.products = [
     photoUploadGroups: [
       {
         label: "Ảnh cho Scrapbook A5",
-        count: 4,
+        count: 3,
         layout: "grid-2",
-        allowMore: true,
-        maxCount: 8
+        maxCount: 3
       }
     ],
 
