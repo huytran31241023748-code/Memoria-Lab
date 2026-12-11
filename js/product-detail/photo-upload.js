@@ -112,7 +112,16 @@
       const qrNote = document.createElement("p");
       qrNote.className = "photostrip-customizer__help";
       qrNote.textContent = "Vùng QR là thành phần cố định của sản phẩm. Không cần tạo trang kỷ niệm số ở bước này; QR được xử lý theo luồng đơn hàng.";
-      groupsContainer.append(qrNote);
+      const qrArea = document.createElement("div");
+      qrArea.className = "photostrip-customizer__qr-area";
+      qrArea.setAttribute("role", "img");
+      qrArea.setAttribute("aria-label", "Vùng QR cố định; mã QR được tạo theo luồng đơn hàng sau checkout");
+      const qrTitle = document.createElement("strong");
+      qrTitle.textContent = "VÙNG QR CỐ ĐỊNH";
+      const qrDescription = document.createElement("span");
+      qrDescription.textContent = "QR sẽ được cấp sau checkout";
+      qrArea.append(qrTitle, qrDescription);
+      groupsContainer.append(qrNote, qrArea);
     }
     if (Number(product.id) === 8) {
       const comboNote = document.createElement("p");
