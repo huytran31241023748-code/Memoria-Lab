@@ -159,6 +159,10 @@ export async function beginProductStudioHandoff({
 
 
 const PRODUCT_PAGE_PHOTO_RULES = Object.freeze({
+  1: [{ min: 3, max: 3 }],
+  2: [{ min: 4, max: 4 }],
+  3: [{ min: 4, max: 4 }],
+  5: [{ min: 1, max: 1 }],
   4: [{ min: 1, max: 4 }],
   6: [{ min: 4, max: 8 }],
   7: [{ min: 3, max: 3 }],
@@ -168,11 +172,12 @@ const PRODUCT_PAGE_PHOTO_RULES = Object.freeze({
 export function collectPendingPhotoGroups(photoState) {
   const productId = Number(photoState?.productId);
   const rules = PRODUCT_PAGE_PHOTO_RULES[productId];
-  if (!rules || photoState.ready !== true || !Array.isArray(photoState.groups)
+  if (!rules || !Array.isArray(photoState.groups)
     || photoState.groups.length !== rules.length) {
     throw new Error("Ảnh chưa đủ hoặc cấu hình nhóm ảnh không đúng sản phẩm.");
   }
-  return photoState.groups.map((group, groupIndex) => {
+  let verifiedCount = 0;
+  const groups = photoState.groups.map((group, groupIndex) => {
     const photos = Array.isArray(group.photos) ? [...group.photos] : [];
     const rule = rules[groupIndex];
     if (photos.length < rule.min || photos.length > rule.max) {
@@ -180,10 +185,15 @@ export function collectPendingPhotoGroups(photoState) {
     }
     photos.sort((a, b) => Number(a.slotIndex) - Number(b.slotIndex));
     const fileIds = photos.map((photo, index) => {
-      if (photo.slotIndex !== index + 1 || photo.state !== "ready"
+      if (photo.slotIndex !== index + 1) {
+        throw new Error("Thứ tự vị trí ảnh không hợp lệ.");
+      }
+      if (photo.state === "empty" && photo.fileId == null) return null;
+      if (photo.state !== "ready"
         || !Number.isSafeInteger(photo.fileId) || photo.fileId < 1) {
         throw new Error(`Ảnh ${index + 1} của nhóm ${groupIndex + 1} chưa được tải và xác minh.`);
       }
+      verifiedCount += 1;
       return photo.fileId;
     });
     return {
@@ -192,6 +202,8 @@ export function collectPendingPhotoGroups(photoState) {
       file_ids: fileIds,
     };
   });
+  if (!verifiedCount) throw new Error("Chưa có ảnh đã tải và xác minh để lưu vào giỏ.");
+  return groups;
 }
 
 async function mergeBrowserCart({ request, guestCartApi, targetIndex = -1, quantity }) {
@@ -279,7 +291,7 @@ export async function saveProductPhotosToCart({
   let cartItemId = null;
 
   if (serverCartItemId) {
-    if (!/^\\d+$/.test(serverCartItemId) || Number(serverCartItemId) < 1) {
+    if (!/^\d+$/.test(serverCartItemId) || Number(serverCartItemId) < 1) {
       throw new Error("Mã dòng giỏ hàng không hợp lệ.");
     }
     const cart = await request("cart", { cache: "no-store" });

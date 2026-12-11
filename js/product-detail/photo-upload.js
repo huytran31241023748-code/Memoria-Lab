@@ -37,7 +37,7 @@
     savePhotosButton.type = "button";
     savePhotosButton.className = "btn btn--primary photostrip-customizer__continue";
     savePhotosButton.textContent = "Lưu ảnh vào dòng giỏ (chờ hoàn thiện)";
-    savePhotosButton.hidden = !productPageOnly;
+    savePhotosButton.hidden = !studioSupported && !productPageOnly;
     savePhotosButton.disabled = true;
 
     function updateSummary() {
@@ -59,7 +59,7 @@
       uploadSection.dataset.readyPhotoCount = String(ready);
       uploadSection.dataset.photosReady = String(ready === required.length && required.length > 0);
       continueButton.disabled = !studioSupported || ready !== required.length || pending > 0 || failed > 0 || required.length === 0;
-      savePhotosButton.disabled = !productPageOnly || ready !== required.length || pending > 0 || failed > 0 || required.length === 0 || pendingSaved;
+      savePhotosButton.disabled = (!productPageOnly && !studioSupported) || ready === 0 || pending > 0 || failed > 0 || pendingSaved;
     }
 
     groups.forEach((group, groupIndex) => {
@@ -137,7 +137,7 @@
     }
     uploadSection.append(heading, help, groupsContainer, summary);
     if (studioSupported) uploadSection.append(continueButton);
-    if (productPageOnly) uploadSection.append(savePhotosButton);
+    if (studioSupported || productPageOnly) uploadSection.append(savePhotosButton);
     $(".product-detail").after(uploadSection);
     updateSummary();
 
@@ -158,7 +158,7 @@
 
     async function restorePendingUploads() {
       const cartItemId = new URLSearchParams(window.location.search).get("cart_item_id");
-      if (!cartItemId || !productPageOnly) return;
+      if (!cartItemId || (!productPageOnly && !studioSupported)) return;
       const key = `memoria:product-pending-uploads:${cartItemId}`;
       try {
         const raw = sessionStorage.getItem(key);
@@ -185,13 +185,14 @@
             }
           }
           for (let index = 0; index < savedGroup.file_ids.length; index += 1) {
-            await handle.slots[index].restoreVerifiedFile(savedGroup.file_ids[index]);
+            const fileId = savedGroup.file_ids[index];
+            if (fileId !== null) await handle.slots[index].restoreVerifiedFile(fileId);
           }
         }
         pendingSaved = true;
         savePhotosButton.textContent = "Ảnh đã lưu vào dòng giỏ";
         updateSummary();
-        summary.textContent = "Đã khôi phục ảnh đã tải cho dòng giỏ này. Bạn có thể tiếp tục bổ sung hoặc thay ảnh; thiết kế vẫn đang chờ công cụ bố cục/căn cắt.";
+        summary.textContent = "Đã khôi phục ảnh đã tải cho dòng giỏ này. Bạn có thể tiếp tục bổ sung hoặc thay ảnh và hoàn thiện thiết kế.";
       } catch (error) {
         summary.textContent = error.message || "Không thể khôi phục ảnh đã lưu. Vui lòng thử tải lại.";
         summary.dataset.state = "error";
@@ -199,7 +200,7 @@
     }
     void restorePendingUploads();
 
-    savePhotosButton.addEventListener("click", async () => {
+    async function savePhotos() {
       if (savePhotosButton.disabled) return;
       savePhotosButton.disabled = true;
       savePhotosButton.textContent = "Đang lưu ảnh vào giỏ…";
@@ -210,10 +211,14 @@
           photoState: uploadSection.getUploadedPhotoState(),
           documentRef: document,
         });
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set("cart_item_id", String(pending.cart_item_id));
+        nextUrl.searchParams.delete("guest_cart_item_id");
+        window.history.replaceState(null, "", nextUrl);
         pendingSaved = true;
         savePhotosButton.textContent = "Ảnh đã lưu vào dòng giỏ";
         updateSummary();
-        summary.textContent = `Đã lưu ${pending.groups.reduce((sum, group) => sum + group.file_ids.length, 0)} ảnh vào dòng giỏ #${pending.cart_item_id}. Ảnh được giữ trong phiên hiện tại; thiết kế chưa hoàn thiện nên dòng hàng chưa đủ điều kiện thanh toán.`;
+        summary.textContent = `Đã lưu ${pending.groups.reduce((sum, group) => sum + group.file_ids.filter(Number.isSafeInteger).length, 0)} ảnh vào dòng giỏ #${pending.cart_item_id}. Ảnh được giữ trong phiên hiện tại; thiết kế chưa hoàn thiện nên dòng hàng chưa đủ điều kiện thanh toán.`;
         summary.dataset.state = "success";
       } catch (error) {
         summary.textContent = error.message || "Không thể lưu ảnh vào giỏ. Vui lòng thử lại.";
@@ -221,7 +226,8 @@
         savePhotosButton.disabled = false;
         savePhotosButton.textContent = "Thử lưu ảnh vào giỏ lại";
       }
-    });
+    }
+    savePhotosButton.addEventListener("click", savePhotos);
 
     continueButton.addEventListener("click", async () => {
       if (continueButton.disabled) return;
@@ -257,6 +263,10 @@
       if (selected.some(photo => photo.state !== "ready")) {
         summary.textContent = "Bạn đã chọn ảnh nhưng vẫn còn ảnh chưa tải và xác minh thành công. Hãy đăng nhập hoặc thử tải lại từng ảnh trước khi tiếp tục.";
         summary.dataset.state = "error";
+        return;
+      }
+      if (!state.ready) {
+        void savePhotos();
         return;
       }
       if (studioSupported) {
