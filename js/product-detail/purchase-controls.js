@@ -60,6 +60,24 @@
       if (editCartItemId) {
         addButton.disabled = true;
         try {
+          const cartResponse = await fetch("/api/cart", { credentials: "same-origin", cache: "no-store" });
+          const cartPayload = await cartResponse.json().catch(() => null);
+          if (!cartResponse.ok || cartPayload?.success !== true) {
+            throw new Error(cartPayload?.error?.message || "Không thể kiểm tra dòng giỏ hiện tại.");
+          }
+          const currentLine = cartPayload.data?.items?.find(
+            item => String(item.cart_item_id) === String(editCartItemId),
+          );
+          if (!currentLine || Number(currentLine.product_id) !== Number(product.id)) {
+            throw new Error("Dòng giỏ hiện tại không còn tồn tại hoặc không đúng sản phẩm.");
+          }
+          const currentOptions = Object.fromEntries((currentLine.options || [])
+            .map(option => [option.option_code, option.value_code]));
+          if (JSON.stringify(Object.entries(currentOptions).sort())
+            !== JSON.stringify(Object.entries(optionCodes).sort())
+            || String(currentLine.personal_note || "") !== String(personalNote || "").trim()) {
+            throw new Error("API giỏ hiện chưa hỗ trợ đổi lựa chọn hoặc ghi chú của dòng đã có. Tui không tự tạo dòng mới để tránh trùng; hãy giữ nguyên thông tin hiện tại.");
+          }
           const response = await fetch(`/api/cart/items/${encodeURIComponent(editCartItemId)}`, {
             method: "PATCH",
             credentials: "same-origin",
