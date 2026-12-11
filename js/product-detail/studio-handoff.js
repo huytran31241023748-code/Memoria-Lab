@@ -64,6 +64,7 @@ export async function beginProductStudioHandoff({
   const personalNote = String(documentRef.querySelector("#personal-note")?.value || "").trim().slice(0, 500);
   const params = new URLSearchParams(locationRef.search);
   const requestedCartItemId = params.get("cart_item_id");
+  const guestCartItemId = params.get("guest_cart_item_id");
   let cartItemId;
   let existingDesignId = null;
 
@@ -88,6 +89,48 @@ export async function beginProductStudioHandoff({
     }
     cartItemId = Number(line.cart_item_id);
     existingDesignId = Number.isSafeInteger(line.design_id) ? line.design_id : null;
+  } else if (guestCartItemId) {
+    const guestItems = typeof window.getCart === "function" ? window.getCart() : [];
+    const targetIndex = guestItems.findIndex(item => String(item.cartItemId) === guestCartItemId);
+    if (targetIndex < 0) throw new Error("Không tìm thấy dòng giỏ khách cần tiếp tục.");
+    const guestLine = guestItems[targetIndex];
+    if (String(guestLine.productId) !== String(productId)) {
+      throw new Error("Dòng giỏ khách không thuộc sản phẩm đang mở.");
+    }
+    const expectedLabels = optionAdapter.optionLabels(product, options);
+    if (JSON.stringify(Object.entries(guestLine.options || {}).sort())
+      !== JSON.stringify(Object.entries(expectedLabels).sort())) {
+      throw new Error("Lựa chọn hiện tại khác dòng giỏ khách. Vui lòng giữ nguyên lựa chọn để tiếp tục đúng dòng.");
+    }
+    if (Number(guestLine.quantity) !== quantity
+      && typeof window.updateCartItemQuantity === "function") {
+      if (!window.updateCartItemQuantity(guestLine.cartItemId, quantity)) {
+        throw new Error("Không cập nhật được số lượng của dòng giỏ khách.");
+      }
+    }
+    const currentGuestItems = window.getCart();
+    const merged = await request("cart/merge", {
+      method: "POST",
+      body: JSON.stringify({
+        items: currentGuestItems.map(item => ({
+          product_id: Number(item.productId),
+          quantity: Number(item.quantity),
+          options: item.options || {},
+          personal_note: item.personalNote || "",
+        })),
+      }),
+    });
+    const transferred = new Map((merged?.data?.merged || []).map(item => [item.index, item]));
+    for (const [index, item] of (merged?.data?.merged || []).map(item => [item.index, item])) {
+      const local = currentGuestItems[index];
+      if (local && typeof window.removeCartItem === "function") window.removeCartItem(local.cartItemId);
+    }
+    const target = transferred.get(targetIndex);
+    if (!target?.cart_item_id) {
+      const skipped = (merged?.data?.skipped || []).find(item => item.index === targetIndex);
+      throw new Error(skipped?.message || "Không thể chuyển dòng giỏ khách vào tài khoản; dòng gốc vẫn được giữ.");
+    }
+    cartItemId = Number(target.cart_item_id);
   } else {
     const created = await request("cart/items", {
       method: "POST",
