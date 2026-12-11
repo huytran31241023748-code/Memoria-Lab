@@ -68,6 +68,7 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | GET | `/api/assets` | Cường | Chưa triển khai; công khai/callback |
 | GET | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
 | POST | `/api/reviews/products/:productId` | Kim Anh | Đã có code; cần xác thực Customer và đơn hoàn thành |
+| GET | `/api/admin/reviews` | Kim Anh + Quang | Đã có code; Admin lọc theo sản phẩm/trạng thái |
 | PATCH | `/api/admin/reviews/:reviewId/status` | Kim Anh + Quang | Đã có code; Admin ẩn/hiện review |
 | GET | `/api/admin/dashboard` | Cường | Chưa triển khai; cần xác thực |
 | GET | `/api/admin/orders` | Cường | Chưa triển khai; cần xác thực |
@@ -169,7 +170,6 @@ Response:
       {
         "review_id": 21,
         "product_id": 5,
-        "order_item_id": 120,
         "rating": 5,
         "comment": "Sản phẩm đẹp.",
         "created_at": "2026-12-11T10:00:00Z",
@@ -185,6 +185,10 @@ Response:
 Quyền: Customer đã đăng nhập; xác thực Origin. Body: `{ "order_item_id": 120, "rating": 5, "comment": "Sản phẩm đẹp." }`. Backend chỉ chấp nhận khi dòng đơn thuộc đúng Customer, đúng sản phẩm và đơn có `order_status = completed`. Mỗi cặp `(user_id, order_item_id)` chỉ được đánh giá một lần theo unique constraint. Review mới có `status = visible`.
 
 Lỗi: `AUTH_REQUIRED` 401, `FORBIDDEN` 403, `REVIEW_PRODUCT_INVALID`/`REVIEW_ORDER_ITEM_INVALID`/`REVIEW_RATING_INVALID`/`REVIEW_COMMENT_INVALID` 400, `REVIEW_PURCHASE_REQUIRED` 403, `REVIEW_ALREADY_EXISTS` 409.
+
+### GET `/api/admin/reviews`
+
+Quyền: Admin. Query tùy chọn: `product_id`, `status=visible|hidden`, `page` (mặc định 1), `limit` (mặc định 20, tối đa 50). Trả danh sách gồm sản phẩm, khách hàng, email, dòng đơn, nội dung, điểm và trạng thái để Admin kiểm duyệt.
 
 ### PATCH `/api/admin/reviews/:reviewId/status`
 
