@@ -1,0 +1,143 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+test("Studio handoff accepts the exact ordered photo count for SP1, SP2, SP3 and SP5", async () => {
+  const { collectStudioFileIds } = await import("../../js/product-detail/studio-handoff.js");
+  const cases = [
+    [1, [301, 302, 303]],
+    [2, [401, 402, 403, 404]],
+    [3, [501, 502, 503, 504]],
+    [5, [601]],
+  ];
+  for (const [productId, ids] of cases) {
+    const photos = ids.map((fileId, index) => ({
+      slotIndex: index + 1, fileId, state: "ready",
+    })).reverse();
+    assert.deepEqual(
+      collectStudioFileIds({ productId, ready: true, groups: [{ photos }] }),
+      ids,
+    );
+  }
+});
+
+test("Studio handoff rejects unsupported products, missing slots and unverified files", async () => {
+  const { collectStudioFileIds } = await import("../../js/product-detail/studio-handoff.js");
+  assert.throws(() => collectStudioFileIds({
+    productId: 7, ready: true, groups: [{ photos: [] }],
+  }), /không chuyển sang Studio/);
+  assert.throws(() => collectStudioFileIds({
+    productId: 1, ready: false,
+    groups: [{ photos: [1, 2, 3].map((fileId, index) => ({
+      slotIndex: index + 1, fileId, state: "ready",
+    })) }],
+  }), /chưa đủ hoặc chưa được xác minh/);
+  assert.throws(() => collectStudioFileIds({
+    productId: 1, ready: true,
+    groups: [{ photos: [
+      { slotIndex: 1, fileId: 1, state: "ready" },
+      { slotIndex: 2, fileId: null, state: "failed" },
+      { slotIndex: 3, fileId: 3, state: "ready" },
+    ] }],
+  }), /vị trí 2 chưa được tải và xác minh/);
+});
+
+test("Studio handoff creates one incomplete cart line and preserves ordered file ids in same-tab storage", async () => {
+  const { beginProductStudioHandoff } = await import("../../js/product-detail/studio-handoff.js");
+  const stored = new Map();
+  const calls = [];
+  let destination = "";
+  const storage = {
+    setItem(key, value) { stored.set(key, String(value)); },
+    getItem(key) { return stored.get(key) ?? null; },
+    removeItem(key) { stored.delete(key); },
+  };
+  const select = { dataset: { optionLabel: "Chất liệu" }, value: "Giấy ảnh bóng" };
+  const doc = {
+    querySelectorAll() { return [select]; },
+    querySelector(selector) {
+      if (selector === "#quantity") return { value: "2" };
+      if (selector === "#personal-note") return { value: "Lời nhắn" };
+      return null;
+    },
+  };
+  const location = {
+    href: "https://memoria.test/product-detail.html?id=1",
+    search: "?id=1",
+    assign(url) { destination = url; },
+  };
+  const request = async (path, options = {}) => {
+    calls.push([path, options]);
+    if (path === "auth/me") return { data: { id: 8 } };
+    if (path === "cart/items") return { data: { cart_item_id: 72 } };
+    throw new Error("Unexpected API route: " + path);
+  };
+  const result = await beginProductStudioHandoff({
+    product: { id: 1, options: [] },
+    photoState: {
+      productId: 1, ready: true,
+      groups: [{ photos: [31, 32, 33].map((fileId, index) => ({
+        slotIndex: index + 1, fileId, state: "ready",
+      })) }],
+    },
+    documentRef: doc,
+    locationRef: location,
+    storage,
+    request,
+    optionAdapter: { optionCodes: () => ({ material: "MATERIAL_GLOSSY" }) },
+  });
+  assert.equal(result.cart_item_id, 72);
+  assert.deepEqual(result.file_ids, [31, 32, 33]);
+  assert.equal(calls[1][0], "cart/items");
+  assert.deepEqual(JSON.parse(calls[1][1].body), {
+    product_id: 1,
+    quantity: 2,
+    options: { material: "MATERIAL_GLOSSY" },
+    personal_note: "Lời nhắn",
+  });
+  const saved = JSON.parse(storage.getItem("memoria:product-studio-handoff"));
+  assert.deepEqual(saved.file_ids, [31, 32, 33]);
+  assert.equal(saved.cart_item_id, 72);
+  const url = new URL(destination);
+  assert.equal(url.pathname, "/studio.html");
+  assert.equal(url.searchParams.get("product_id"), "1");
+  assert.equal(url.searchParams.get("cart_item_id"), "72");
+  assert.equal(url.searchParams.get("handoff"), "product");
+});
+
+test("product cart context restores quantity, note and the existing option selection", async () => {
+  const { restoreProductCartContext } = await import("../../js/product-detail/cart-context.js");
+  let changed = false;
+  const select = {
+    dataset: { optionLabel: "Chất liệu" },
+    value: "Giấy ảnh bóng",
+    options: [{ value: "Giấy ảnh bóng" }, { value: "Giấy mỹ thuật nhám" }],
+    dispatchEvent() { changed = true; },
+  };
+  const values = {
+    "#quantity": { value: "1" },
+    "#personal-note": { value: "" },
+    "#purchase-note": { replaceChildren(node) { this.textContent = node.textContent; } },
+    "#detail-add-to-cart": { setAttribute(key, value) { this[key] = value; } },
+  };
+  const doc = {
+    querySelector(selector) { return values[selector] || null; },
+    querySelectorAll() { return [select]; },
+    createTextNode(text) { return { textContent: text }; },
+  };
+  const line = {
+    cart_item_id: 72, product_id: 1, quantity: 3, personal_note: "Giữ nguyên",
+    options: [{ option_label: "Chất liệu", value_label: "Giấy mỹ thuật nhám" }],
+  };
+  const result = await restoreProductCartContext({
+    product: { id: 1 },
+    documentRef: doc,
+    locationRef: { search: "?id=1&cart_item_id=72" },
+    request: async () => ({ data: { items: [line] } }),
+  });
+  assert.equal(result.cart_item_id, 72);
+  assert.equal(values["#quantity"].value, "3");
+  assert.equal(values["#personal-note"].value, "Giữ nguyên");
+  assert.equal(select.value, "Giấy mỹ thuật nhám");
+  assert.equal(changed, true);
+  assert.match(values["#purchase-note"].textContent, /dòng giỏ #72/);
+});
