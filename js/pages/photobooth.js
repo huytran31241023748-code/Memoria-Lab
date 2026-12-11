@@ -1,10 +1,12 @@
+export * from "../photobooth/index.js";
+
 import {
   manageCamera, CAPTURE_FRAMES, selectCaptureFrame, CAPTURE_FILTERS,
   applyCaptureFilter, runCaptureCountdown, capturePhoto,
   reviewCapturedPhotos, transferPhotosToStudio
 } from "../photobooth/index.js";
 
-document.addEventListener("DOMContentLoaded", () => {
+if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", () => {
   const $ = selector => document.querySelector(selector);
   const video = $("#photobooth-camera");
   const fileInput = $("#photobooth-upload");
