@@ -28,7 +28,22 @@
     decreaseButton.addEventListener("click", () => changeQuantity(-1));
     increaseButton.addEventListener("click", () => changeQuantity(1));
     $("#detail-customize").addEventListener("click", () => {
+      const uploadSection = $(".photostrip-customizer");
+      if (uploadSection) {
+        const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        uploadSection.scrollIntoView({
+          behavior: reducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+        const firstPicker = $('input[type="file"]', uploadSection);
+        firstPicker?.focus({ preventScroll: true });
+        purchaseNote.dataset.state = "info";
+        purchaseNote.textContent =
+          "Chọn ảnh ở từng vị trí bên dưới. Ảnh chỉ được chuyển tiếp khi đã tải lên và xác minh thành công.";
+        return;
+      }
       $("#personal-note").focus();
+      purchaseNote.dataset.state = "info";
       purchaseNote.textContent =
         "Bạn có thể chọn quy cách và ghi chú cá nhân hóa trước khi thêm vào giỏ.";
     });
