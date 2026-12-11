@@ -107,6 +107,20 @@
     const note = item.personal_note
       ? `<p class="cart-item__note"><strong>Ghi chú:</strong> ${escape(item.personal_note)}</p>` : "";
     const warn = item.available ? "" : `<p class="cart-item__unavailable">${escape(item.unavailable_reason)}</p>`;
+    let pendingPhotos = "";
+    try {
+      const rawPending = window.sessionStorage.getItem(`memoria:product-pending-uploads:${id}`);
+      const pending = rawPending ? JSON.parse(rawPending) : null;
+      if (pending && pending.cart_item_id === id
+        && pending.product_id === Number(item.product_id)
+        && Array.isArray(pending.groups)) {
+        const count = pending.groups.reduce((sum, group) =>
+          sum + (Array.isArray(group.file_ids) ? group.file_ids.length : 0), 0);
+        pendingPhotos = `<p class="cart-item__note">Đã tải ${count} ảnh trong phiên này; thiết kế vẫn chờ hoàn thiện bố cục nên chưa thể thanh toán.</p>`;
+      }
+    } catch {
+      pendingPhotos = "";
+    }
     const image = item.image_path
       ? `<img class="cart-item__thumb" src="${escape(item.image_path)}" alt="${name}" width="76" height="95" loading="lazy" decoding="async">`
       : "";
@@ -117,7 +131,7 @@
           <a class="cart-item__thumb-link" href="product-detail.html?id=${Number(item.product_id)}" aria-label="Xem chi tiết ${name}">${image}</a>
           <div class="cart-item__meta">
             <h3 class="cart-item__name"><a href="product-detail.html?id=${Number(item.product_id)}">${name}</a></h3>
-            <div class="cart-item__customization"><ul>${options}${combo}</ul>${note}</div>
+            <div class="cart-item__customization"><ul>${options}${combo}</ul>${note}${pendingPhotos}</div>
             ${warn}
             <p class="cart-item__status">${escape(item.status_label || '')}</p>
             ${item.status === 'processing' ? '' : `<button type="button" class="text-link" data-server-action="edit" data-server-item-id="${id}">${escape(item.status === 'unavailable' ? 'Đổi lựa chọn' : item.action || 'Thêm ảnh')}</button>`}
