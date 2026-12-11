@@ -767,60 +767,23 @@ body.lightbox-open { overflow: hidden; }
 }
 
 
-/* GĐ3 — phản hồi thao tác, ưu tiên cảm ứng và bàn phím. */
-.photostrip-customizer { scroll-margin-top: 1rem; }
+/* GĐ3 — phản hồi thao tác tại trang chi tiết; không chứa giao diện upload. */
 .gallery-thumbs label,
 .option-label span,
 .detail-quantity button,
-.purchase-actions .btn,
-.photostrip-upload-slot__picker,
-.photostrip-upload-group__add,
-.photostrip-upload-slot__remove,
-.photostrip-upload-slot__retry,
-.photostrip-upload-slot__login,
-.photostrip-customizer__continue {
+.purchase-actions .btn {
   transition: border-color .16s ease, background-color .16s ease,
     box-shadow .16s ease, opacity .16s ease;
 }
 .gallery-thumbs label:focus-within,
 .option-label:focus-within span,
 .detail-quantity button:focus-visible,
-.purchase-actions .btn:focus-visible,
-.photostrip-upload-slot__picker:focus-within,
-.photostrip-upload-group__add:focus-visible,
-.photostrip-upload-slot__remove:focus-visible,
-.photostrip-upload-slot__retry:focus-visible,
-.photostrip-upload-slot__login:focus-visible,
-.photostrip-customizer__continue:focus-visible {
+.purchase-actions .btn:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--accent) 55%, white);
   outline-offset: 3px;
 }
-.photostrip-upload-slot[data-upload-state="checking"] .photostrip-upload-slot__picker,
-.photostrip-upload-slot[data-upload-state="uploading"] .photostrip-upload-slot__picker {
-  border-style: dashed;
-  background: #f7f0e9;
-}
-.photostrip-upload-slot[data-upload-state="ready"] .photostrip-upload-slot__picker {
-  border-color: #6da77d;
-}
-.photostrip-upload-slot[data-upload-state="failed"] .photostrip-upload-slot__picker,
-.photostrip-upload-slot[data-upload-state="needs-login"] .photostrip-upload-slot__picker {
-  border-color: #c65d50;
-}
-.photostrip-customizer[data-state="error"] { border-color: #c65d50; }
-.photostrip-customizer[data-state="photos-ready"],
-.photostrip-customizer[data-state="photos-saved"] {
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-}
-.photostrip-customizer__continue[aria-busy="true"] {
-  cursor: progress;
-  opacity: .72;
-}
 .purchase-actions .btn:disabled,
-.detail-quantity button:disabled,
-.photostrip-upload-group__add:disabled,
-.photostrip-upload-slot__retry:disabled,
-.photostrip-customizer__continue:disabled {
+.detail-quantity button:disabled {
   cursor: not-allowed;
   opacity: .55;
 }
@@ -830,12 +793,7 @@ body.lightbox-open { overflow: hidden; }
   .gallery-thumbs label:hover,
   .option-label:hover span,
   .detail-quantity button:not(:disabled):hover,
-  .purchase-actions .btn:not(:disabled):hover,
-  .photostrip-upload-group__add:not(:disabled):hover,
-  .photostrip-upload-slot__picker:hover,
-  .photostrip-upload-slot__retry:not(:disabled):hover,
-  .photostrip-upload-slot__login:hover,
-  .photostrip-customizer__continue:not(:disabled):hover {
+  .purchase-actions .btn:not(:disabled):hover {
     border-color: var(--accent);
     box-shadow: 0 5px 14px rgba(80, 48, 62, .1);
   }
@@ -845,13 +803,7 @@ body.lightbox-open { overflow: hidden; }
   .gallery-thumbs label,
   .option-label span,
   .detail-quantity button,
-  .purchase-actions .btn,
-  .photostrip-upload-slot__picker,
-  .photostrip-upload-group__add,
-  .photostrip-upload-slot__remove,
-  .photostrip-upload-slot__retry,
-  .photostrip-upload-slot__login,
-  .photostrip-customizer__continue {
+  .purchase-actions .btn {
     transition: none;
   }
 }
