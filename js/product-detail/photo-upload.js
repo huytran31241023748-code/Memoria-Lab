@@ -54,14 +54,12 @@
           : missing
             ? `Còn thiếu ${missing} ảnh trong ${required.length} vị trí bắt buộc.`
             : `Đã tải và xác minh đủ ${ready} ảnh.`;
-      summary.dataset.state = failed ? "error" : pending ? "processing" : missing ? "incomplete" : "photos-ready";
-      uploadSection.dataset.state = summary.dataset.state;
+      summary.dataset.state = failed ? "error" : missing || pending ? "info" : "success";
       uploadSection.dataset.requiredPhotoCount = String(required.length);
       uploadSection.dataset.readyPhotoCount = String(ready);
       uploadSection.dataset.photosReady = String(ready === required.length && required.length > 0);
       continueButton.disabled = !studioSupported || ready !== required.length || pending > 0 || failed > 0 || required.length === 0;
-      savePhotosButton.hidden = !productPageOnly && (!studioSupported || ready === required.length);
-      savePhotosButton.disabled = (!productPageOnly && !studioSupported) || ready === 0 || pending > 0 || failed > 0 || pendingSaved || (studioSupported && ready === required.length);
+      savePhotosButton.disabled = (!productPageOnly && !studioSupported) || ready === 0 || pending > 0 || failed > 0 || pendingSaved;
     }
 
     groups.forEach((group, groupIndex) => {
@@ -192,17 +190,12 @@
           }
         }
         pendingSaved = true;
-        savePhotosButton.removeAttribute("aria-busy");
-        savePhotosButton.dataset.state = "success";
         savePhotosButton.textContent = "Ảnh đã lưu vào dòng giỏ";
         updateSummary();
-        summary.textContent = "Đã khôi phục ảnh đã tải cho dòng giỏ này. Bạn có thể tiếp tục bổ sung hoặc hoàn thiện thiết kế.";
-        summary.dataset.state = "photos-saved";
-        uploadSection.dataset.state = "photos-saved";
+        summary.textContent = "Đã khôi phục ảnh đã tải cho dòng giỏ này. Bạn có thể tiếp tục bổ sung hoặc thay ảnh và hoàn thiện thiết kế.";
       } catch (error) {
         summary.textContent = error.message || "Không thể khôi phục ảnh đã lưu. Vui lòng thử tải lại.";
         summary.dataset.state = "error";
-        uploadSection.dataset.state = "error";
       }
     }
     void restorePendingUploads();
@@ -210,8 +203,6 @@
     async function savePhotos() {
       if (savePhotosButton.disabled) return;
       savePhotosButton.disabled = true;
-      savePhotosButton.setAttribute("aria-busy", "true");
-      savePhotosButton.dataset.state = "loading";
       savePhotosButton.textContent = "Đang lưu ảnh vào giỏ…";
       try {
         const { saveProductPhotosToCart } = await import("./studio-handoff.js");
@@ -228,14 +219,10 @@
         savePhotosButton.textContent = "Ảnh đã lưu vào dòng giỏ";
         updateSummary();
         summary.textContent = `Đã lưu ${pending.groups.reduce((sum, group) => sum + group.file_ids.filter(Number.isSafeInteger).length, 0)} ảnh vào dòng giỏ #${pending.cart_item_id}. Ảnh được giữ trong phiên hiện tại; thiết kế chưa hoàn thiện nên dòng hàng chưa đủ điều kiện thanh toán.`;
-        summary.dataset.state = "photos-saved";
-        uploadSection.dataset.state = "photos-saved";
+        summary.dataset.state = "success";
       } catch (error) {
         summary.textContent = error.message || "Không thể lưu ảnh vào giỏ. Vui lòng thử lại.";
         summary.dataset.state = "error";
-        uploadSection.dataset.state = "error";
-        savePhotosButton.removeAttribute("aria-busy");
-        savePhotosButton.dataset.state = "error";
         savePhotosButton.disabled = false;
         savePhotosButton.textContent = "Thử lưu ảnh vào giỏ lại";
       }
@@ -245,8 +232,6 @@
     continueButton.addEventListener("click", async () => {
       if (continueButton.disabled) return;
       continueButton.disabled = true;
-      continueButton.setAttribute("aria-busy", "true");
-      continueButton.dataset.state = "loading";
       continueButton.textContent = "Đang chuyển ảnh sang Studio…";
       try {
         const { beginProductStudioHandoff } = await import("./studio-handoff.js");
@@ -258,9 +243,6 @@
       } catch (error) {
         summary.textContent = error.message || "Không thể chuyển ảnh sang Studio. Vui lòng thử lại.";
         summary.dataset.state = "error";
-        uploadSection.dataset.state = "error";
-        continueButton.removeAttribute("aria-busy");
-        continueButton.dataset.state = "error";
         continueButton.disabled = false;
         continueButton.textContent = "Thử chuyển sang Studio lại";
         if (error.status === 401) {
@@ -281,7 +263,6 @@
       if (selected.some(photo => photo.state !== "ready")) {
         summary.textContent = "Bạn đã chọn ảnh nhưng vẫn còn ảnh chưa tải và xác minh thành công. Hãy đăng nhập hoặc thử tải lại từng ảnh trước khi tiếp tục.";
         summary.dataset.state = "error";
-        uploadSection.dataset.state = "error";
         return;
       }
       if (!state.ready) {
@@ -295,8 +276,7 @@
           ? "Ảnh đã được lưu vào đúng dòng giỏ. Không bấm thêm lần nữa để tránh tạo dòng trùng."
           : "Ảnh đã được xác minh. Bấm “Lưu ảnh vào dòng giỏ” để giữ ảnh trong phiên hiện tại; thiết kế vẫn chờ công cụ bố cục/căn cắt của Vanh.";
       }
-      summary.dataset.state = "photos-ready";
-      uploadSection.dataset.state = "photos-ready";
+      summary.dataset.state = "info";
     }, true);
     window.addEventListener("beforeunload", () => {
       temporaryUrls.forEach(url => URL.revokeObjectURL(url));
