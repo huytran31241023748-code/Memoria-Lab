@@ -913,3 +913,25 @@ body.lightbox-open { overflow: hidden; }
     transition: none;
   }
 }
+
+
+/* Nút tiếp tục/lưu ảnh cũng cần phản hồi như các CTA chính. */
+.photostrip-customizer__continue {
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease,
+    background-color .18s ease, border-color .18s ease;
+}
+.photostrip-customizer__continue:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(80, 48, 62, .14);
+}
+.photostrip-customizer__continue:not(:disabled):active {
+  transform: translateY(0) scale(.985);
+}
+.photostrip-customizer__continue:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+@media (prefers-reduced-motion: reduce) {
+  .photostrip-customizer__continue { transition: none; }
+}
