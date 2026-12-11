@@ -115,7 +115,7 @@
         && pending.product_id === Number(item.product_id)
         && Array.isArray(pending.groups)) {
         const count = pending.groups.reduce((sum, group) =>
-          sum + (Array.isArray(group.file_ids) ? group.file_ids.length : 0), 0);
+          sum + (Array.isArray(group.file_ids) ? group.file_ids.filter(Number.isSafeInteger).length : 0), 0);
         pendingPhotos = `<p class="cart-item__note">Đã tải ${count} ảnh trong phiên này; thiết kế vẫn chờ hoàn thiện bố cục nên chưa thể thanh toán.</p>`;
       }
     } catch {
