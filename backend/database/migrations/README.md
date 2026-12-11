@@ -3,6 +3,12 @@ Từ điều chỉnh 07/12, Huy quản lý cấu trúc CSDL, quan hệ và thứ
 Ghi điều kiện chạy, thay đổi bảng/cột, ảnh hưởng dữ liệu/API, cách xác minh và hướng khôi phục.
 Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không có migration nghiệp vụ trong PR dựng khung.
 
+## 012 · Số ảnh upload SP4 và SP6 — Kim Anh
+
+Chạy [012-product-photo-counts.sql](012-product-photo-counts.sql) sau baseline có `dbo.product_components` và dữ liệu seed sản phẩm. Script cập nhật có kiểm soát SP4 từ 1–4 thành đúng 1 ảnh và SP6 từ 4–8 thành đúng 3 ảnh; giữ nguyên layout hiện tại (`single` cho SP4, `grid-2` cho SP6). Script chỉ chấp nhận trạng thái cũ đã đối chiếu hoặc trạng thái đích, chạy trong transaction, có kiểm tra sau cập nhật và rollback khi dữ liệu khác dự kiến.
+
+**Trạng thái:** đã chuẩn bị trong nhánh tính năng; chưa chạy SQL local/Azure. Huy cần xác nhận số thứ tự migration và môi trường trước khi áp dụng. Không chạy lại `seed.sql` trên database đã có dữ liệu.
+
 ## 011 · Chỉ mục màn Admin Thanh toán/Vận chuyển — Vũ Huy
 
 Ba tệp, chạy theo thứ tự sau baseline `create-tables.sql` → `verify-schema.sql` → `seed.sql` (baseline đã gồm 001–004; không chạy 005 COD):
