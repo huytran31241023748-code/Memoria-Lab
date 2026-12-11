@@ -601,3 +601,69 @@
     gap: 12px;
   }
 }
+
+
+/* Memoria Lab — chuyển động trang sản phẩm, giữ nguyên bố cục và luồng chức năng. */
+.memoria-snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  opacity: .78;
+}
+.ml-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1);
+  transition-delay: var(--ml-reveal-delay, 0ms);
+}
+.ml-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+.product-card {
+  will-change: transform;
+  transform: translateZ(0);
+}
+.product-card__img-box {
+  position: relative;
+}
+.product-card__img-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(255,255,255,.42) 48%, transparent 68%);
+  transform: translateX(-110%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover .product-card__img-box::after {
+    opacity: 1;
+    transform: translateX(110%);
+    transition: transform .8s ease, opacity .2s ease;
+  }
+  .product-card:hover {
+    box-shadow: 0 16px 34px rgba(80, 48, 62, .13);
+  }
+  .product-search:focus-within {
+    box-shadow: 0 0 0 4px rgba(224, 122, 155, .12);
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memoria-snowfall { display: none; }
+  .ml-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .product-card,
+  .product-card__image,
+  .product-card__img-box::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
