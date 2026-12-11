@@ -75,6 +75,6 @@ Thử danh sách tám sản phẩm, tìm ky niem, lọc kết hợp và sắp x�
 
 ## Tài liệu và AI hỗ trợ
 
-[Phân công](../../PROJECT_PLAN.md), [yêu cầu](../../REQUIREMENTS.md), [nhật ký tích hợp](../../INTEGRATION_LOG.md), [nhật ký AI](../../AI_USAGE_LOG.md) và [README lịch sử](../previous-project-readme.md).
+[Phân công](../../PROJECT_PLAN.md), [yêu cầu](../../REQUIREMENTS.md), [nhật ký tích hợp](../../INTEGRATION_LOG.md), [nhật ký AI](../ai-usage/) và [README lịch sử](../previous-project-readme.md).
 
 AI hỗ trợ đối chiếu, tích hợp, tạo ảnh minh họa, kiểm thử và tài liệu. Thành viên chịu trách nhiệm rà soát phần bàn giao.

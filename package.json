@@ -21,6 +21,7 @@
     "db:check:auth-local": "npm --workspace backend run db:check:auth-local"
   },
   "dependencies": {
-    "express": "5.3.0"
+    "express": "5.3.0",
+    "konva": "10.13.0"
   }
 }

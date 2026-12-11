@@ -237,13 +237,20 @@
     "owner": "Vanh",
     "purpose": "thiết kế, phiên bản và xuất in",
     "plannedDelivery": "04–08/12",
-    "status": "not_implemented",
+    "status": "partially_implemented",
     "routes": [
       {
         "method": "POST",
         "path": "/api/designs",
         "authenticationRequired": true,
         "operation": "createDesign",
+        "implementationFile": "backend/src/services/designs/persistence.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/designs/:designId/assets/:versionId/:kind",
+        "authenticationRequired": true,
+        "operation": "getDesignAsset",
         "implementationFile": "backend/src/services/designs/persistence.service.js"
       },
       {
@@ -282,6 +289,10 @@
       },
       {
         "name": "getDesign",
+        "service": "backend/src/services/designs/persistence.service.js"
+      },
+      {
+        "name": "getDesignAsset",
         "service": "backend/src/services/designs/persistence.service.js"
       },
       {

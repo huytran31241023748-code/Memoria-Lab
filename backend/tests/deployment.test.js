@@ -19,6 +19,7 @@ test('build lấy cả trang mới, giữ đường dẫn và loại file nội 
     write('index.html', '<h1>Memoria</h1>');
     write('checkout.html', '<h1>Checkout mới</h1>');
     write('js/pages/checkout.js', 'export const ready = true;');
+    write('js/vendor/KONVA-LICENSE.txt', 'MIT license fixture');
     write('css/checkout.css', 'body { color: black; }');
     write('assets/studio/config.json', '{"id":"template-test"}');
     write('assets/studio/font.woff2', 'font-fixture');
@@ -34,7 +35,7 @@ test('build lấy cả trang mới, giữ đường dẫn và loại file nội 
     write('public/obsolete.js', 'old-build');
 
     buildPublic(fixture);
-    for (const file of ['index.html', 'checkout.html', 'js/pages/checkout.js', 'css/checkout.css', 'assets/studio/config.json', 'assets/studio/font.woff2']) {
+    for (const file of ['index.html', 'checkout.html', 'js/pages/checkout.js', 'js/vendor/KONVA-LICENSE.txt', 'css/checkout.css', 'assets/studio/config.json', 'assets/studio/font.woff2']) {
       assert.deepEqual(fs.readFileSync(path.join(fixture, 'public', file)), fs.readFileSync(path.join(fixture, file)), file);
     }
     for (const file of ['.env', 'backend', 'docs', 'images/README.md', 'images/seed.sql', 'images/.env', 'js/package.json', 'obsolete.js']) {
@@ -88,7 +89,7 @@ test('bản build frontend cùng điểm vào Vercel giữ trang, API và chốt
       assert.equal(await response.text(), fs.readFileSync(path.join(root, file), 'utf8'), file);
     }
     assert.equal((await fetch(base + '/')).status, 200);
-    for (const file of ['css/style.css', 'js/products.js', 'images/products/gallery/combo-overview.webp', 'favicon.ico']) {
+    for (const file of ['css/style.css', 'css/studio.css', 'js/products.js', 'js/vendor/konva.min.js', 'js/vendor/KONVA-LICENSE.txt', 'images/products/gallery/combo-overview.webp', 'favicon.ico']) {
       const response = await fetch(`${base}/${file}`);
       assert.equal(response.status, 200, file);
       assert.deepEqual(Buffer.from(await response.arrayBuffer()), fs.readFileSync(path.join(root, file)), file);

@@ -15,6 +15,6 @@ Giai đoạn này người dùng đã giao quyền tạo nhánh, mở PR và t�
 Quyền đó không thay cho nghiệm thu các chức năng được phát triển về sau.
 
 Không tạo hàng loạt nhánh rỗng để thay cho nhiệm vụ; tạo nhánh khi thực sự làm chức năng đó.
-Nhánh lịch sử giữ nguyên. Ghi hỗ trợ AI trong `AI_USAGE_LOG.md`; không thay tác giả bằng tên thành viên không thực hiện.
+Nhánh lịch sử giữ nguyên. Ghi hỗ trợ AI theo `docs/ai-usage/<ten-thanh-vien>/<ten-phan-viec>.md`; không thay tác giả bằng tên thành viên không thực hiện.
 
 [Quy trình thao tác chi tiết](docs/branch-workflow.md) · [Cách bàn giao](docs/ban-giao/README.md)

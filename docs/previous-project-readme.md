@@ -280,7 +280,7 @@ Task, người phụ trách, trạng thái và rủi ro được theo dõi trong
 | [docs/competitor-analysis.md](../docs/competitor-analysis.md) | Phân tích ít nhất ba website, bảng so sánh và đề xuất áp dụng. |
 | [docs/business-workflow.md](../docs/business-workflow.md) | Quy trình chính BW-01, sơ đồ, dữ liệu, ngoại lệ và truy vết yêu cầu. |
 | [AGENTS.md](../AGENTS.md) | Nguyên tắc AI hỗ trợ trong phạm vi, quy trình, bảo mật và giao tiếp. |
-| [AI_USAGE_LOG.md](../AI_USAGE_LOG.md) | Ghi nhận công cụ, mục đích, prompt, phản biện và quyết định của nhóm. |
+| [Nhật ký AI](ai-usage/) | Ghi nhận công cụ, mục đích, phản biện, quyết định và kết quả theo thành viên/đầu việc. |
 
 ### 7.2. Repository và sản phẩm
 

@@ -1,9 +1,146 @@
-const { notImplemented } = require("../../utils/app-error");
-// Vanh: truy vấn tham số hóa, dùng cấu trúc SQL Yến bàn; không nhận req/res.
-async function insertVersion(data, transaction) {
-  throw notImplemented("truy vấn designs/version");
+const database = require("../../config/database");
+const { AppError } = require("../../utils/app-error");
+
+async function queryVersion(bind, text, transaction) {
+  try {
+    const request = transaction
+      ? new database.sql.Request(transaction)
+      : (await database.getPool()).request();
+    bind(request);
+    return await request.query(text);
+  } catch {
+    throw new AppError(
+      503,
+      "DESIGN_STORAGE_UNAVAILABLE",
+      "Dữ liệu phiên bản thiết kế chưa sẵn sàng. Vui lòng thử lại.",
+    );
+  }
 }
-async function findVersion(data, transaction) {
-  throw notImplemented("truy vấn designs/version");
+
+async function insertVersion({
+  designId,
+  versionNo,
+  templateId,
+  physicalSize,
+  canvasConfigJson,
+  previewFileId,
+  printFileId,
+}, transaction) {
+  const result = await queryVersion((request) => {
+    request.input("design_id", database.sql.Int, designId);
+    request.input("version_no", database.sql.Int, versionNo);
+    request.input("template_id", database.sql.Int, templateId);
+    request.input("physical_size", database.sql.VarChar(20), physicalSize);
+    request.input("canvas_config_json", database.sql.NVarChar(database.sql.MAX), canvasConfigJson);
+    request.input("preview_file_id", database.sql.Int, previewFileId);
+    request.input("print_file_id", database.sql.Int, printFileId);
+  }, `
+    INSERT INTO dbo.design_versions (
+      design_id, version_no, template_id, physical_size,
+      canvas_config_json, preview_file_id, print_file_id
+    )
+    OUTPUT INSERTED.version_id, INSERTED.created_at
+    VALUES (
+      @design_id, @version_no, @template_id, @physical_size,
+      @canvas_config_json, @preview_file_id, @print_file_id
+    );
+  `, transaction);
+  return result.recordset[0];
 }
-module.exports = { insertVersion, findVersion };
+
+async function findLatestVersion({ designId }, transaction) {
+  const result = await queryVersion((request) => {
+    request.input("design_id", database.sql.Int, designId);
+  }, `
+    SELECT TOP (1) version_id, version_no, template_id, physical_size,
+      canvas_config_json, preview_file_id, print_file_id
+    FROM dbo.design_versions WITH (UPDLOCK, HOLDLOCK)
+    WHERE design_id = @design_id
+    ORDER BY version_no DESC;
+  `, transaction);
+  return result.recordset[0] || null;
+}
+
+async function findVersionByPair({ designId, versionId }, transaction) {
+  const result = await queryVersion((request) => {
+    request.input("design_id", database.sql.Int, designId);
+    request.input("version_id", database.sql.Int, versionId);
+  }, `
+    SELECT TOP (1) version_id, version_no, template_id, physical_size,
+      canvas_config_json, preview_file_id, print_file_id
+    FROM dbo.design_versions WITH (UPDLOCK, HOLDLOCK)
+    WHERE design_id = @design_id AND version_id = @version_id;
+  `, transaction);
+  return result.recordset[0] || null;
+}
+
+async function findOrderReferences({ designId, versionId }, transaction) {
+  const result = await queryVersion((request) => {
+    request.input("design_id", database.sql.Int, designId);
+    request.input("version_id", database.sql.Int, versionId);
+  }, `
+    SELECT TOP (1) refs.order_item_id
+    FROM (
+      SELECT oi.order_item_id
+      FROM dbo.order_items AS oi WITH (UPDLOCK, HOLDLOCK)
+      WHERE oi.design_id = @design_id AND oi.version_id = @version_id
+      UNION ALL
+      SELECT component.order_item_id
+      FROM dbo.order_item_components AS component WITH (UPDLOCK, HOLDLOCK)
+      WHERE component.design_id = @design_id AND component.version_id = @version_id
+      UNION ALL
+      SELECT history.order_item_id
+      FROM dbo.order_item_version_history AS history WITH (UPDLOCK, HOLDLOCK)
+      JOIN dbo.order_items AS oi ON oi.order_item_id = history.order_item_id
+      WHERE oi.design_id = @design_id
+        AND (history.old_version_id = @version_id OR history.new_version_id = @version_id)
+    ) AS refs;
+  `, transaction);
+  return result.recordset.length > 0;
+}
+
+async function attachExportFiles({
+  designId,
+  versionId,
+  previewFileId,
+  printFileId,
+}, transaction) {
+  const result = await queryVersion((request) => {
+    request.input("design_id", database.sql.Int, designId);
+    request.input("version_id", database.sql.Int, versionId);
+    request.input("preview_file_id", database.sql.Int, previewFileId);
+    request.input("print_file_id", database.sql.Int, printFileId);
+  }, `
+    UPDATE dbo.design_versions
+    SET preview_file_id = @preview_file_id, print_file_id = @print_file_id
+    OUTPUT INSERTED.version_id, INSERTED.version_no, INSERTED.template_id,
+      INSERTED.physical_size, INSERTED.canvas_config_json,
+      INSERTED.preview_file_id, INSERTED.print_file_id
+    WHERE design_id = @design_id AND version_id = @version_id
+      AND preview_file_id IS NULL AND print_file_id IS NULL;
+  `, transaction);
+  return result.recordset[0] || null;
+}
+
+async function findPaidOrderReference({ designId, versionId, userId }) {
+  const result = await queryVersion(request => {
+    request.input('design_id', database.sql.Int, designId);
+    request.input('version_id', database.sql.Int, versionId);
+    request.input('user_id', database.sql.Int, userId);
+  }, `SELECT TOP (1) oi.order_item_id FROM dbo.order_items oi
+      JOIN dbo.orders o ON o.order_id=oi.order_id
+      WHERE o.user_id=@user_id AND o.payment_status='paid' AND (
+        (oi.design_id=@design_id AND oi.version_id=@version_id)
+        OR EXISTS (SELECT 1 FROM dbo.order_item_components c WHERE c.order_item_id=oi.order_item_id
+          AND c.design_id=@design_id AND c.version_id=@version_id));`);
+  return result.recordset.length > 0;
+}
+
+module.exports = {
+  findPaidOrderReference,
+  insertVersion,
+  findLatestVersion,
+  findVersionByPair,
+  findOrderReferences,
+  attachExportFiles,
+};
