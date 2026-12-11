@@ -51,6 +51,17 @@
       };
       detail.renderContent(context);
       detail.renderOptions(context);
+      if (params.has("cart_item_id")) {
+        try {
+          const { restoreProductCartContext } = await import("./product-detail/cart-context.js");
+          await restoreProductCartContext({ product, $, locationRef: window.location });
+        } catch (cartError) {
+          const purchaseNote = $("#purchase-note");
+          if (purchaseNote) purchaseNote.textContent = cartError.message || "Không thể khôi phục dòng giỏ hiện tại.";
+          $("#detail-add-to-cart").disabled = true;
+          console.error("Memoria product cart context:", cartError);
+        }
+      }
       detail.buildPhotoUploader(context);
       detail.renderGallery(context);
       detail.renderRelated(context);
