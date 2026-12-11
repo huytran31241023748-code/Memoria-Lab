@@ -208,9 +208,20 @@
       const item = state.cart?.items.find((entry) => entry.cart_item_id === id);
       if (!item) return;
       const action = button.dataset.serverAction;
-      if (action === 'edit') {
-        if (item.status === 'unavailable') window.location.assign(`product-detail.html?id=${item.product_id}`);
-        else window.location.assign(`product-detail.html?id=${item.product_id}`);
+      if (action === "edit") {
+        const productId = Number(item.product_id);
+        const cartContext = `cart_item_id=${encodeURIComponent(id)}`;
+        if ([1, 2, 3, 5].includes(productId) && Number.isSafeInteger(item.design_id)
+          && Number.isSafeInteger(item.version_id)) {
+          const params = new URLSearchParams({
+            product_id: String(productId),
+            designId: String(item.design_id),
+            cart_item_id: String(id),
+          });
+          window.location.assign(`studio.html?${params.toString()}`);
+        } else {
+          window.location.assign(`product-detail.html?id=${productId}&${cartContext}`);
+        }
       }
       else if (action === "increase") updateQuantity(id, item.quantity + 1);
       else if (action === "decrease" && item.quantity > 1) updateQuantity(id, item.quantity - 1);
