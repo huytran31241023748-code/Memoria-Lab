@@ -97,9 +97,9 @@ export async function beginProductStudioHandoff({
     if (String(guestLine.productId) !== String(productId)) {
       throw new Error("Dòng giỏ khách không thuộc sản phẩm đang mở.");
     }
-    const expectedLabels = optionAdapter.optionLabels(product, options);
-    if (JSON.stringify(Object.entries(guestLine.options || {}).sort())
-      !== JSON.stringify(Object.entries(expectedLabels).sort())) {
+    const guestOptionCodes = optionAdapter.optionCodes(product, guestLine.options || {});
+    if (JSON.stringify(Object.entries(guestOptionCodes).sort())
+      !== JSON.stringify(Object.entries(options).sort())) {
       throw new Error("Lựa chọn hiện tại khác dòng giỏ khách. Vui lòng giữ nguyên lựa chọn để tiếp tục đúng dòng.");
     }
     if (Number(guestLine.quantity) !== quantity
