@@ -353,7 +353,7 @@
   {
     "path": "js/photobooth/camera.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "xin quyền, mở/dừng camera và tải ảnh dự phòng",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -365,7 +365,7 @@
   {
     "path": "js/photobooth/frames.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "chọn bố cục khung và số ô ảnh",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -377,7 +377,7 @@
   {
     "path": "js/photobooth/filters.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "hiệu ứng trên ảnh kết quả",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -389,7 +389,7 @@
   {
     "path": "js/photobooth/countdown.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "đếm ngược và trạng thái chụp",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -401,7 +401,7 @@
   {
     "path": "js/photobooth/capture.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "chụp ảnh từ nguồn camera đã cho phép",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -413,7 +413,7 @@
   {
     "path": "js/photobooth/review.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "xem lại và chụp lại",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -425,7 +425,7 @@
   {
     "path": "js/photobooth/transfer.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "thứ tự ảnh, dữ liệu và chuyển sang Studio",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -437,10 +437,10 @@
   {
     "path": "js/photobooth/index.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "Điểm nối các phần photobooth",
     "status": "adapter_not_mounted",
-    "stage": "GĐ2–3",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
       "js/photobooth/camera.js",
@@ -955,10 +955,10 @@
   {
     "path": "js/pages/photobooth.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "Điểm vào trang photobooth",
     "status": "adapter_not_mounted",
-    "stage": "GĐ2–3",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
       "js/photobooth/index.js"
