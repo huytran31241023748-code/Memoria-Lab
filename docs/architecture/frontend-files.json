@@ -355,7 +355,7 @@
     "module": "photobooth",
     "owner": "Kim Anh",
     "responsibility": "xin quyền, mở/dừng camera và tải ảnh dự phòng",
-    "status": "implemented_refactored",
+    "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
@@ -367,7 +367,7 @@
     "module": "photobooth",
     "owner": "Kim Anh",
     "responsibility": "chọn bố cục khung và số ô ảnh",
-    "status": "implemented_refactored",
+    "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
@@ -379,7 +379,7 @@
     "module": "photobooth",
     "owner": "Kim Anh",
     "responsibility": "hiệu ứng trên ảnh kết quả",
-    "status": "implemented_refactored",
+    "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
@@ -391,7 +391,7 @@
     "module": "photobooth",
     "owner": "Kim Anh",
     "responsibility": "đếm ngược và trạng thái chụp",
-    "status": "implemented_refactored",
+    "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
@@ -403,7 +403,7 @@
     "module": "photobooth",
     "owner": "Kim Anh",
     "responsibility": "chụp ảnh từ nguồn camera đã cho phép",
-    "status": "implemented_refactored",
+    "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
@@ -415,7 +415,7 @@
     "module": "photobooth",
     "owner": "Kim Anh",
     "responsibility": "xem lại và chụp lại",
-    "status": "implemented_refactored",
+    "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
@@ -427,7 +427,7 @@
     "module": "photobooth",
     "owner": "Kim Anh",
     "responsibility": "thứ tự ảnh, dữ liệu và chuyển sang Studio",
-    "status": "implemented_refactored",
+    "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
@@ -439,7 +439,7 @@
     "module": "photobooth",
     "owner": "Kim Anh",
     "responsibility": "Điểm nối các phần photobooth",
-    "status": "implemented_refactored",
+    "status": "adapter_not_mounted",
     "stage": "GĐ2–3",
     "reportSections": "3.7.1",
     "dependsOn": [
@@ -957,7 +957,7 @@
     "module": "photobooth",
     "owner": "Kim Anh",
     "responsibility": "Điểm vào trang photobooth",
-    "status": "adapter_mounted",
+    "status": "adapter_not_mounted",
     "stage": "GĐ2–3",
     "reportSections": "3.7.1",
     "dependsOn": [
@@ -1196,27 +1196,6 @@
     "responsibility": "Avatar dialog and upload",
     "stage": "GD2",
     "status": "implemented_local",
-    "dependsOn": []
-  },
-  {
-    "path": "photobooth.html",
-    "module": "photobooth",
-    "owner": "Kim Anh",
-    "responsibility": "Giao diện chụp ảnh, tải ảnh, chọn khung/bộ lọc và xem lại",
-    "status": "implemented_refactored",
-    "stage": "GĐ3",
-    "dependsOn": [
-      "css/photobooth.css",
-      "js/pages/photobooth.js"
-    ]
-  },
-  {
-    "path": "css/photobooth.css",
-    "module": "photobooth",
-    "owner": "Kim Anh",
-    "responsibility": "Bố cục Photobooth responsive và trạng thái thao tác",
-    "status": "implemented_refactored",
-    "stage": "GĐ3",
     "dependsOn": []
   }
 ]
