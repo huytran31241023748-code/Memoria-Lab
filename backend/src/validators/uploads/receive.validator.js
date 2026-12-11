@@ -9,24 +9,26 @@ function invalid(code, message) {
   return new AppError(400, code, message);
 }
 
-function receiveUpload(input) {
+function receiveUpload(input, { allowShareCopy = false } = {}) {
   const body = input?.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw invalid("UPLOAD_INPUT_INVALID", "Thiếu thông tin file cần tải lên.");
   }
-  if (!["source", "preview", "print"].includes(body.purpose)) {
+  const purposes = allowShareCopy ? ["share_copy"] : ["source", "preview", "print"];
+  if (!purposes.includes(body.purpose)) {
     throw invalid("UPLOAD_PURPOSE_INVALID", "Loại file tải lên không hợp lệ.");
   }
-  const allowedTypes = body.purpose === "source" ? SOURCE_TYPES : OUTPUT_TYPES;
+  const isPhoto = ["source", "share_copy"].includes(body.purpose);
+  const allowedTypes = isPhoto ? SOURCE_TYPES : OUTPUT_TYPES;
   if (typeof body.mime_type !== "string" || !allowedTypes.has(body.mime_type)) {
-    throw invalid("UPLOAD_TYPE_UNSUPPORTED", body.purpose === "source"
+    throw invalid("UPLOAD_TYPE_UNSUPPORTED", isPhoto
       ? "Chỉ nhận ảnh JPEG, PNG hoặc WebP."
       : "Ảnh xuất phải là PNG.");
   }
-  const maxBytes = body.purpose === "source" ? MAX_SOURCE_BYTES : MAX_OUTPUT_BYTES;
+  const maxBytes = isPhoto ? MAX_SOURCE_BYTES : MAX_OUTPUT_BYTES;
   if (!Number.isSafeInteger(body.size_bytes) || body.size_bytes < 1 || body.size_bytes > maxBytes) {
-    throw invalid("UPLOAD_SIZE_INVALID", body.purpose === "source"
-      ? "Ảnh nguồn phải lớn hơn 0 và không vượt quá 10 MB."
+    throw invalid("UPLOAD_SIZE_INVALID", isPhoto
+      ? "Ảnh phải lớn hơn 0 và không vượt quá 10 MB."
       : "Ảnh PNG xuất phải lớn hơn 0 và không vượt quá 20 MiB.");
   }
   return {

@@ -1,5 +1,8 @@
 # API nền tảng và hợp đồng cần hoàn thiện
 
+> Cập nhật 11/12/2026: tài liệu hợp đồng tích hợp các PR nền #28/#32/#34/#43. Trạng thái code trên từng nhánh có thể khác bảng tổng hợp; chưa xác nhận đã triển khai hoặc nghiệm thu toàn luồng. GĐ3 tiếp tục nối camera/upload, Studio và giỏ. Giữ tên trường theo baseline; chỉ VNPay, bỏ duyệt thiết kế. File in chỉ tải khi đúng chủ, phiên bản đã thanh toán và file sẵn sàng.
+
+
 Đọc [điểm nối và trách nhiệm](../quyet-dinh-ky-thuat.md). Danh mục bên dưới mô tả route hiện có; không tự thêm endpoint chỉ vì một ví dụ trong đặc tả thành viên khác dùng tên khác. Chủ module chốt hợp đồng API với người sử dụng; Huy kiểm soát tên bảng/cột/quan hệ, Yến chuẩn bị mã lớp kết nối mssql, Huy cấu hình kết nối thực tế. Chủ module tự cập nhật đúng phần của mình trong tài liệu này; Huy điều phối merge khi nhiều PR đụng cùng đoạn, không ghi đè hợp đồng của nhau. Các kết quả/endpoint đã chạy phải được giữ nguyên khi cập nhật tài liệu.
 
 Thành công `{success:true,data:...}`; lỗi `{success:false,error:{code,message},requestId}`.
@@ -11,20 +14,27 @@ Tiền VND là số nguyên, không nhận tổng tiền client làm giá chuẩ
 Upload đã có code tạo lượt tải, hoàn tất và đọc file riêng tư; chưa nghiệm thu kho R2 và luồng đăng nhập/upload thật trên môi trường triển khai.
 Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt buộc** xác minh chữ ký/số tiền/mã đơn và chống lặp.
 
-**Auth GĐ2 mốc 18h:** đăng ký/login/logout, phiên, đọc danh tính và quyền; xem [module auth](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2). Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc task 08:30, các khung main giữ chưa triển khai. Kết quả SQL riêng không xác nhận Azure/Render. Đặc tả GĐ1 giữ tại [tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
+**Auth GĐ2 mốc 18h:** đăng ký/login/logout, phiên, đọc danh tính và quyền; xem [module auth](../architecture/modules/auth.md#chuẩn-bị-triển-khai-gđ2). Hồ sơ/địa chỉ/đổi hoặc khôi phục mật khẩu và email thuộc task 08:30, được bổ sung trong lượt quản lý tài khoản. Kết quả SQL riêng không xác nhận Azure/Render. Đặc tả GĐ1 giữ tại [tài khoản và quyền](../giai-doan-1/quang-tai-khoan-phan-quyen.md).
 
 | Phương thức | Đường dẫn | Chủ module | Trạng thái |
 | --- | --- | --- | --- |
 | POST | `/api/auth/register` | Quang | Đã viết và thử SQL riêng; cần Origin/Referer tin cậy; Azure chưa nghiệm thu |
 | POST | `/api/auth/login` | Quang | Đã viết và thử SQL riêng; cần Origin/Referer, cấu hình auth và SQL; Azure chưa nghiệm thu |
 | POST | `/api/auth/logout` | Quang | Đã thử thu hồi phiên/cookie trên SQL riêng; cần xác thực và Origin/Referer tin cậy; Azure chưa nghiệm thu |
-| POST | `/api/auth/password-reset` | Quang | Khung main chưa triển khai; task 08:30, ngoài bàn giao 18h |
+| POST | `/api/auth/password-reset` | Quang | Ghi yêu cầu gửi liên kết, phản hồi chung; SQL riêng đã thử, gửi email thật chưa nghiệm thu |
+| POST | `/api/auth/password-reset/complete` | Quang | Token một lần, đổi mật khẩu, thu hồi phiên và xếp thông báo email |
 | GET | `/api/auth/me` | Quang | Đã thử đọc phiên/danh tính trên SQL riêng; cần xác thực; Azure chưa nghiệm thu |
-| PATCH | `/api/auth/me` | Quang | Chưa triển khai; cần xác thực |
-| GET | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
-| POST | `/api/auth/addresses` | Quang | Chưa triển khai; cần xác thực |
-| GET | `/api/products` | Kim Anh | Chưa triển khai; công khai/callback |
-| GET | `/api/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
+| PATCH | `/api/auth/me` | Quang | Sửa hồ sơ chính chủ, cần phiên và Origin/Referer tin cậy |
+| POST | `/api/auth/password-change` | Quang | Đổi mật khẩu chính chủ và thu hồi các phiên |
+| GET | `/api/auth/avatar` | Quang | URL ảnh đại diện có hạn của chủ phiên; chưa có ảnh trả URL null |
+| POST | `/api/auth/avatar/uploads` | Quang | Xin lượt tải avatar riêng; cần phiên và Origin/Referer tin cậy |
+| POST | `/api/auth/avatar/uploads/:fileId/complete` | Quang | Kiểm tra nội dung ảnh và gắn avatar chính chủ |
+| GET | `/api/auth/addresses` | Quang | Đọc sổ chính chủ và danh mục tỉnh/thành |
+| POST | `/api/auth/addresses` | Quang | Thêm địa chỉ của chủ phiên |
+| PATCH | `/api/auth/addresses/:addressId` | Quang | Sửa địa chỉ hoặc đặt làm mặc định |
+| DELETE | `/api/auth/addresses/:addressId` | Quang | Xóa địa chỉ chính chủ; chọn địa chỉ thay thế nếu cần |
+| GET | `/api/products` | Kim Anh | Đã code; test unit mock; chưa xác minh SQL Server thật; công khai |
+| GET | `/api/products/:productId` | Kim Anh | Đã code; test unit mock; chưa xác minh SQL Server thật; công khai |
 | POST | `/api/designs` | Vanh | Chưa triển khai; cần xác thực |
 | GET | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
 | PUT | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
@@ -39,10 +49,11 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | GET | `/api/orders/:orderId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | POST | `/api/orders/:orderId/cancel` | Quyên | Chưa triển khai; cần xác thực |
 | POST | `/api/orders/:orderId/revisions` | Quyên | Chưa triển khai; cần xác thực |
-| POST | `/api/memories` | Huy | Chưa triển khai; cần xác thực |
-| GET | `/api/memories/shared/:shareCode` | Huy | Chưa triển khai; công khai/callback |
-| PATCH | `/api/memories/:memoryId` | Huy | Chưa triển khai; cần xác thực |
-| POST | `/api/memories/:memoryId/disable` | Huy | Chưa triển khai; cần xác thực |
+| GET | `/api/memories/editor/:orderItemId` | Huy | Đọc trang của chủ đơn SP7 đã thanh toán. [API ảnh và SVG](memory-order-handoff.md) |
+| POST | `/api/memories` | Huy | Lưu nội dung vào trang của dòng SP7 đã cấp |
+| GET | `/api/memories/shared/:shareCode` | Huy | Đọc nội dung công khai khi link còn hiệu lực |
+| PATCH | `/api/memories/:memoryId` | Huy | Chủ đơn sửa hoặc bật chia sẻ |
+| POST | `/api/memories/:memoryId/disable` | Huy | Chủ đơn tắt chia sẻ |
 | POST | `/api/payments/vnpay/create` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa tích hợp CSDL/Sandbox; cần xác thực |
 | GET | `/api/payments/vnpay/return` | Vũ Huy | Đã code, test đơn vị bằng mock; chỉ đọc; công khai/callback |
 | GET | `/api/payments/vnpay/ipn` | Vũ Huy | Đã code, test đơn vị bằng mock; chưa kiểm chứng callback công khai; công khai/callback |
@@ -67,6 +78,41 @@ Trước khi bật một endpoint, chủ phần việc bổ sung bảng: yêu c�
 quyền sở hữu, điều kiện trạng thái, lỗi và ví dụ. Admin gọi service nghiệp vụ của chủ module;
 không viết công thức tiền/trạng thái đơn thứ hai trong `admin.service.js`.
 
+
+## Danh mục sản phẩm (Kim Anh)
+
+Hai endpoint đọc catalog dùng envelope chung `{ success: true, data }`; lỗi theo middleware chung.
+
+### GET `/api/products`
+
+Query tùy chọn:
+
+- `search`: tìm theo tên, mô tả và thông tin trong `specs_json`.
+- `category`: `photostrip`, `cards`, `frames`, `combo`.
+- `material`, `physical_size`, `theme`: lọc thuộc tính sản phẩm.
+- `min_price`, `max_price`: khoảng giá VND, số nguyên không âm.
+- `sort`: `price_asc`, `price_desc`, `name_asc`, `name_desc`; mặc định `name_asc`.
+
+Ví dụ: `GET /api/products?category=photostrip&material=Gi%E1%BA%A5y%20%E1%BA%A3nh%20b%C3%B3ng&sort=price_asc`.
+
+Mỗi sản phẩm trả về `id`, `name`, `price` (giá gốc VND), `category`, `description`, `image`, `gallery`, `filterAttributes`, `specs`, và `options` (mã/nhãn nhóm lựa chọn, giá trị và phụ thu đang hoạt động). Kết quả chỉ gồm sản phẩm đang hoạt động.
+
+### GET `/api/products/:productId`
+
+- ID phải là số nguyên dương an toàn; sai định dạng trả `400 INVALID_PRODUCT_ID`.
+- Không tìm thấy hoặc sản phẩm ngừng hoạt động trả `404 PRODUCT_NOT_FOUND`.
+- Ngoài các trường catalog, chi tiết có `detailDescription`, `previewOptions`, `options` (mã lựa chọn, nhóm, nhãn, phụ thu), và `photoUploadGroups` lấy từ `product_components`.
+
+Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như dữ liệu tham khảo theo lựa chọn. Không dùng giá hay tổng tiền do trình duyệt gửi làm giá chuẩn của đơn hàng; checkout phải đọc lại sản phẩm/biến thể và tính tiền trong transaction phía server. Checkout hiện chưa triển khai nên chưa được xem là luồng đặt hàng đã sẵn sàng.
+
+### Kiểm thử và giới hạn
+
+- Unit tests kiểm tra validator, mapping service và binding tham số SQL bằng mock; các test này không thực thi truy vấn trên SQL Server.
+- Test JSDOM kiểm tra trang danh sách gọi API và truyền bộ lọc, trang chi tiết hiển thị phụ thu, thêm vào giỏ và khôi phục giá sau khi tải lại. Đây là kiểm thử giao diện với API giả lập, không thay thế kiểm thử trên trình duyệt thật.
+- Có test tích hợp tùy chọn tại `backend/tests/products-sql.integration.test.js`. Chỉ chạy khi đặt `RUN_SQL_INTEGRATION=true` và cấu hình SQL Server; test bao gồm từng bộ lọc, lọc kết hợp, tìm kiếm, sắp xếp, chi tiết, 404 và phụ thu của sản phẩm 5/8. Nếu không bật biến môi trường, test được skip.
+- Chưa có bằng chứng lần chạy tích hợp SQL Server thật trong PR này. Cần người phụ trách hạ tầng xác nhận baseline/seed tương thích và kết nối SQL Server dùng chung trước khi chạy test tích hợp.
+- Checkout/pricing service chưa triển khai tính lại giá và phụ thu trong transaction; giá từ trình duyệt chỉ phục vụ hiển thị, không được dùng làm giá chuẩn cho đơn hàng.
+
 ## Upload file (Yến)
 
 **Phạm vi:** khách đã xác thực tải ảnh nguồn trực tiếp lên Cloudflare R2 riêng. Không gửi binary qua Vercel Function. Cấu hình R2 thiếu thì API trả `503 FILE_STORAGE_NOT_CONFIGURED`; endpoint cần middleware xác thực server của Quang hoạt động.
@@ -78,7 +124,11 @@ Quyền: customer đã đăng nhập. Tạo dòng `files.status = pending`, `pur
 Request JSON:
 
 ```json
-{ "purpose": "source", "mime_type": "image/jpeg", "size_bytes": 1250000 }
+{
+  "purpose": "source",
+  "mime_type": "image/jpeg",
+  "size_bytes": 1250000
+}
 ```
 
 Chỉ nhận `image/jpeg`, `image/png`, `image/webp`; kích thước 1–10.000.000 byte. `mime_type` và `size_bytes` chỉ là khai báo ban đầu, backend kiểm tra lại nội dung thực ở bước complete. Response chứa `file_id`, `status`, `upload_url`, `upload_method = PUT`, `upload_headers` gồm `Content-Type`, và `expires_at`. Client PUT binary trực tiếp vào URL với đúng header, không gửi credentials khác.
@@ -118,11 +168,11 @@ Trạng thái: bản quy định GĐ2, 08/12. Chưa chạy thử vì chưa có C
 | 5 | Tính phí giao theo `province_code` và tiền hàng sau giảm (đủ ngưỡng miễn phí thì `shipping_fee = 0`). Tính `grand_total = subtotal − discount_total + shipping_fee` | Vũ Huy; Quyên chốt tổng |
 | 6 | So `grand_total` với `expected_total`. Khác nhau thì rollback, trả `409 PRICE_CHANGED` kèm số mới để khách xác nhận lại | Quyên |
 | 7 | Tạo `order_code` và ghi `orders`: bản chụp địa chỉ, giá, voucher (`voucher_id`, `voucher_code`, `voucher_type_snapshot`, `voucher_value_snapshot`), `shipping_zone`, `rate_version`, `shipping_fee`, `grand_total`. `payment_status = unpaid`, `order_status = awaiting_payment`, `payment_due_at` = lúc tạo + 24 giờ | Quyên |
-| 8 | Ghi `order_items` (kèm `personal_note`, khóa đúng cặp thiết kế/phiên bản); SP8 ghi thêm `order_item_components`. `design_status` để `NULL` cho tới khi đơn đã thanh toán | Quyên |
+| 8 | Cấp `memory_id` riêng cho mỗi dòng SP7 rồi ghi `order_items` (kèm `personal_note`, khóa đúng cặp thiết kế/phiên bản). SP8 ghi thêm `order_item_components`. `design_status` để `NULL` | Quyên, Huy |
 | 9 | Ghi `voucher_redemptions`: `reserved` (đơn VNPay) | Cường |
 | 10 | Mọi đơn: tạo `shipments` trạng thái `not_ready`. Nhóm đã bỏ COD nên không tạo `cod_collections` | Vũ Huy |
 | 11 | Ghi dòng đầu tiên của `order_status_history` (`actor_type = customer`, `actor_user_id` = khách) | Quyên |
-| 12 | Chỉ xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`), các dòng không chọn giữ nguyên; ghi `email_outbox` (`kind = order_confirmation`, `status = pending`). **GĐ3:** trước bước này gọi điểm nối cấp QR SP7 của Huy (`issueOrderItemQr`, xem mục 10) | Quyên |
+| 12 | Chỉ xóa các dòng `cart_items` vừa đặt (kèm `cart_item_components`), các dòng không chọn giữ nguyên; ghi `email_outbox` (`kind = order_confirmation`, `status = pending`) | Quyên |
 | 13 | Commit | Quyên |
 
 Sau khi commit:
@@ -187,11 +237,38 @@ Phạm vi: đăng ký/login/logout, phiên, quyền Customer/Admin và đọc da
 | Route | Đầu vào / xác thực | Thành công | Lỗi |
 | --- | --- | --- | --- |
 | POST /api/auth/register | email/password/display_name; phone/confirm_password tùy chọn; Origin/Referer tin cậy | 201 data.user={id,email,role,display_name,phone}; customer/active, chưa đặt cookie | 400 VALIDATION_ERROR; 409 EMAIL_IN_USE; 403 CSRF_REJECTED; 503 cấu hình/storage |
-| POST /api/auth/login | email/password; Origin/Referer tin cậy | 200 data.user; cookie phiên mới, thu hồi cookie hiện tại | 401 INVALID_CREDENTIALS chung; 429 LOGIN_THROTTLED và Retry-After; 400/403/503 phù hợp |
+| POST /api/auth/login | email/password; Origin/Referer tin cậy | 200 data.user; cookie phiên mới, thu hồi cookie hiện tại | 401 INVALID_CREDENTIALS chung; 400/403/503 phù hợp |
 | POST /api/auth/logout | Cookie phiên; JSON {}; Origin/Referer tin cậy | 200 data=null; thu hồi phiên, xóa cookie | 401 AUTH_REQUIRED; 400/403/503 phù hợp |
-| GET /api/auth/me | Cookie phiên; không chọn user bằng body/query/header | 200 data={id,email,role,display_name,phone} của chủ phiên; no-store | 401 AUTH_REQUIRED; 503 cấu hình/storage |
+| GET /api/auth/me | Cookie phiên; không chọn user bằng body/query/header | 200 data={id,email,role,display_name,phone,birth_date,gender} của chủ phiên; no-store | 401 AUTH_REQUIRED; 503 cấu hình/storage |
 
-Login báo lỗi định dạng trước truy vấn; dữ liệu đúng định dạng nhưng email chưa đăng ký, mật khẩu sai hoặc tài khoản locked cùng trả “Email hoặc mật khẩu không đúng.”. Cấu hình thiếu/lỗi không tạo phiên giả. Hồ sơ/địa chỉ/reset/email thuộc task 08:30; khung main giữ 501 và không tính là chức năng đã bàn giao. Không thêm route xác nhận reset trong PR 18h.
+Login báo lỗi định dạng trước truy vấn; dữ liệu đúng định dạng nhưng email chưa đăng ký, mật khẩu sai hoặc tài khoản locked cùng trả “Email hoặc mật khẩu không đúng.”. Cấu hình thiếu/lỗi không tạo phiên giả. Hồ sơ/địa chỉ/reset/email thuộc task 08:30; không tính vào bàn giao 18h.
+
+### Ảnh đại diện — task quản lý tài khoản GĐ2
+
+Ảnh đại diện: chạy [migration avatar](https://github.com/huytran31241023748-code/Memoria-Lab/blob/cf4ef0cef12e3684b604e39f98584b22a0b03d1a/backend/database/migrations/auth-avatar.draft.sql) sau baseline `users`/`files` trước code avatar. `POST /api/auth/avatar/uploads` nhận `{mime_type,size_bytes}`, chỉ JPEG/PNG/WebP tối đa 10.000.000 byte. Server tự chọn `purpose=avatar`; không nhận `user_id` hoặc URL do trình duyệt tự khai. Trả hợp đồng PUT có chữ ký như upload chung. Sau PUT thành công, gọi `POST /api/auth/avatar/uploads/:fileId/complete` với `{}`; backend đọc và xác minh nội dung thật rồi trả `{file_id,avatarChanged:true}`. Sai chủ hoặc nhầm file source trả 404. `GET /api/auth/avatar` chỉ trả URL đọc ngắn hạn của ảnh ready thuộc chủ phiên, không trả storage_key. Không có ảnh trả `{file_id:null,url:null,expires_at:null}`. Không mở quyền đọc avatar cho tài khoản khác hoặc QR. API `/api/uploads` vẫn chỉ nhận source như trước. Chưa cấu hình R2 thì không báo tải thành công.
+
+Popup hỗ trợ chọn một ảnh và kéo thả trên desktop. Mobile dùng trình chọn ảnh/tệp của hệ điều hành; Google Drive phụ thuộc ứng dụng và trình duyệt thiết bị, không tích hợp OAuth Drive riêng. Avatar cũ được giữ trong kho, không tự xóa file hoặc quyết định thời hạn dọn file ngoài chính sách nhóm. Đã thử SQL riêng, kho giả lập và tải/đọc/xóa một ảnh mẫu trên R2 thật. CORS bucket vẫn trả 403 cho localhost và Vercel; trình duyệt và thiết bị thật chưa nghiệm thu.
+
+### Khôi phục mật khẩu — task quản lý tài khoản GĐ2
+
+Hai POST dưới đây yêu cầu Origin/Referer tin cậy, không yêu cầu đang đăng nhập:
+
+| Route | JSON gửi | Kết quả |
+| --- | --- | --- |
+| `/api/auth/password-reset` | `{email}` đã kiểm tra và chuẩn hóa | `202 data={requested:true}` giống nhau với email có/không có hoặc tài khoản bị khóa; email hợp lệ của tài khoản active được ghi vào hàng đợi SQL |
+| `/api/auth/password-reset/complete` | `{token,password,confirm_password}` | `200 data={passwordChanged:true,notification:'pending'}`; đổi hash và thu hồi toàn bộ phiên trong cùng giao dịch, xóa cookie hiện tại |
+
+Thiếu/sai trường trả `400 VALIDATION_ERROR`. Token sai, hết hạn hoặc đã dùng trả `400 RESET_LINK_INVALID`. Link dùng một lần, hạn 30 phút, chỉ lưu hash token trong `password_reset_requests`; link mới vô hiệu hóa link cũ. Trang `password-reset.html` xóa token khỏi thanh địa chỉ sau khi đọc và không lưu token vào localStorage.
+
+Email đi qua `email.service.sendEmail({to,subject,text})` dùng Brevo HTTPS của dịch vụ chung. Cấu hình riêng `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`; không ghi khóa vào tài liệu hoặc repository. API xác nhận đã tiếp nhận yêu cầu, không xác nhận thư đã vào inbox. Worker trong tiến trình backend xử lý `email_outbox` khi có yêu cầu và mỗi 30 giây, khóa từng `event_key` bằng SQL application lock; chỉ xử lý sự kiện `auth:` và không đụng thư đơn hàng. Lỗi gửi giữ sự kiện để thử lại, không hoàn tác mật khẩu đã đổi. Trạng thái `sending` do tiến trình dừng được xử lý lại. Nếu nhà cung cấp đã nhận thư nhưng tiến trình dừng trước khi ghi `sent`, có thể gửi trùng ở lượt thử lại; không cam kết gửi đúng một lần.
+
+Đã thử SQL Server riêng và giả lập HTTP Brevo. Một thư thử thật qua dịch vụ chung được Brevo tiếp nhận ngày 10/12/2026; chưa xác nhận thư vào hộp thư và chưa nghiệm thu luồng reset thật trên Azure/Render. Cách chạy tại [hướng dẫn backend](../../backend/README.md).
+
+Ở task 08:30, `PATCH /api/auth/me` nhận ít nhất một trường trong `display_name` (1–100 ký tự), `phone` (10 chữ số bắt đầu bằng 0), `birth_date` (ngày hợp lệ dạng YYYY-MM-DD, không ở tương lai) và `gender` (`male`, `female`, `other`). Gửi `null` để xóa điện thoại, ngày sinh hoặc giới tính. Trường không gửi giữ giá trị hiện tại. Backend lấy chủ hồ sơ từ phiên. Phản hồi 200 dùng cùng cấu trúc với GET. Đầu vào sai hoặc có trường ngoài danh sách trả 400, thiếu phiên trả 401 và sai nguồn trả 403.
+
+POST /api/auth/password-change yêu cầu phiên và Origin/Referer tin cậy. Nhận current_password, password và confirm_password. Mật khẩu mới theo quy tắc 8–16 ký tự đã chốt. Thành công trả 200 với data={passwordChanged:true}, xóa cookie và thu hồi mọi phiên chính chủ trong cùng giao dịch cập nhật hash. Sai mật khẩu hiện tại trả 400 CURRENT_PASSWORD_INVALID, xác nhận sai trả 400 VALIDATION_ERROR, thiếu phiên trả 401, sai nguồn trả 403, thay đổi đồng thời hoặc phiên đã thay đổi trả 409 PASSWORD_CHANGE_CONFLICT. Giao diện về login.html?password_changed=1 và yêu cầu đăng nhập lại.
+
+Sổ địa chỉ lấy chủ từ phiên. GET trả {addresses, provinces}. POST/PATCH yêu cầu recipient_name, phone, province_code, district, ward và street_address (số nhà/tên đường, tối đa 255 ký tự). detail đầu vào là thông tin bổ sung tùy chọn tối đa 253 ký tự. SQL và GET lưu/trả detail đã ghép số nhà/tên đường cùng phần bổ sung để checkout nhận đủ địa chỉ. PATCH {is_default:true} đổi mặc định. Xóa mặc định khi còn địa chỉ khác cần replacement_address_id của cùng chủ. Thiếu địa chỉ thay thế trả 409. Sai chủ hoặc không tồn tại trả 404. Mọi thao tác ghi kiểm tra Origin/Referer. Đơn đã đặt giữ bản chụp địa chỉ.
 
 ### Các module dùng chung xác thực mốc 18:00
 
@@ -303,7 +380,7 @@ Giới hạn: backend không đếm ảnh trong canvas; SP1–SP7 "thiếu ảnh
 
 Nhãn trạng thái xử lý đơn: `awaiting_payment` Chờ thanh toán · `approved` Chờ sản xuất · `in_production` Đang sản xuất · `handed_over` Đang giao hàng · `completed` Hoàn thành · `cancelled` Đã hủy. Trạng thái thanh toán (`payment_status`, Vũ Huy) hiển thị riêng.
 
-*g) Điểm nối QR SP7 (Huy).* Khi tạo đơn, `backend/src/services/orders/qr-link.service.js` gọi `issueOrderItemQr(transaction, { orderId, orderItemId, userId, designId, versionId })` trong `backend/src/services/memories/qr-code.service.js` cho từng dòng SP7, nếu Huy đã bàn giao hàm này. Chưa có thì đơn vẫn tạo được; không tự tạo QR thay Huy.
+*g) Điểm nối QR SP7 (Huy).* `backend/src/services/orders/qr-link.service.js` gọi `issueOrderItemQr(transaction, { userId, designId, versionId })` trước khi ghi dòng SP7. Checkout ghi `memory_id` trả về trong cùng transaction. Xem [bàn giao API kỷ niệm](memory-order-handoff.md) để nối nút sau thanh toán, ảnh và mã QR in.
 
 *h) Bỏ gửi bản sửa.* Giao diện không còn nút "Gửi bản sửa", "Chờ Admin duyệt", "Gửi lại để duyệt" (QUY TẮC 12.2). Route khung `POST /api/orders/:orderId/revisions` (501) chưa gỡ khỏi bản đồ file chung; không dùng.
 

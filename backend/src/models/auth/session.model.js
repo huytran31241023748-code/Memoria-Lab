@@ -29,6 +29,7 @@ async function resolveAndRenewSession(tokenHash) {
       WHEN DATEADD(MINUTE, 30, @now) < s.absolute_expires_at THEN DATEADD(MINUTE, 30, @now)
       ELSE s.absolute_expires_at END
     OUTPUT u.user_id, u.role, u.status, u.email, u.display_name, u.phone,
+      CONVERT(CHAR(10), u.birth_date, 23) AS birth_date, u.gender,
       INSERTED.created_at, INSERTED.expires_at, INSERTED.absolute_expires_at, INSERTED.revoked_at,
       @now AS checked_at
     FROM dbo.auth_sessions AS s

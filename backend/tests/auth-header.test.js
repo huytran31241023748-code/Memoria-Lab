@@ -15,6 +15,12 @@ async function page(t, file = 'products.html', query = '') {
   const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'), { url: `https://memoria.test/${file}${query}` });
   t.after(() => dom.window.close());
   const location = { href: dom.window.location.href, assign: value => { location.redirect = value; } };
+  if (file === 'account.html') {
+    const profileUrl = pathToFileURL(path.join(root, 'js/account/profile.js')).href;
+    const { mountAccountProfile, mountPasswordChange } = await import(profileUrl);
+    mountAccountProfile(dom.window.document);
+    mountPasswordChange(dom.window.document, location);
+  }
   const { mountAccountHeader } = await import(moduleUrl);
   const mounted = mountAccountHeader(dom.window.document, location);
   await mounted.ready;
@@ -37,6 +43,15 @@ test('header có phiên chỉ hiện icon dẫn account trước tìm kiếm/gi�
     assert.equal(p.dom.window.localStorage.length, 0);
   }
   assert.ok(calls.every(call => call.url === '/api/auth/me' && call.options.credentials === 'same-origin' && call.options.cache === 'no-store'));
+});
+
+test('phiên Admin đưa icon tài khoản và nút tiếp tục đến khung quản trị', async t => {
+  t.mock.method(globalThis, 'fetch', async () => current({ ...user, role: 'admin' }));
+  const p = await page(t, 'login.html');
+  assert.equal(p.entry.getAttribute('href'), 'admin.html');
+  assert.equal(p.entry.getAttribute('aria-label'), 'Quản trị');
+  assert.equal(p.document.querySelector('[data-auth-success] a').getAttribute('href'), '/admin.html');
+  assert.equal(p.document.querySelector('[data-account-guest]').hidden, true);
 });
 
 test('khách và phiên hết hạn hiện Đăng nhập/Đăng ký trước tìm kiếm/giỏ và giữ next', async t => {
@@ -136,10 +151,63 @@ test('login sau đăng ký vẫn giữ thông báo yêu cầu đăng nhập khi 
   assert.match(p.document.querySelector('[data-form-status]').textContent, /Đăng ký thành công/);
 });
 
-test('khung account yêu cầu khách login, chưa triển khai biểu mẫu hồ sơ', async t => {
+test('trang account yêu cầu khách login và ẩn biểu mẫu hồ sơ', async t => {
   t.mock.method(globalThis, 'fetch', async () => guest());
   const p=await page(t,'account.html');
   assert.equal(p.location.redirect,'/login.html?next=%2Faccount.html');
   assert.equal(p.document.querySelector('[data-account-placeholder]').hidden,true);
-  assert.equal(p.document.querySelector('form'),null);
+  assert.equal(p.document.querySelector('[data-profile-form]').hidden, true);
+});
+
+test('hồ sơ hiển thị thông tin từ phiên và cập nhật giao diện sau khi lưu', async t => {
+  let patch;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, '/api/auth/me');
+    if (options.method !== 'PATCH') return current(user);
+    patch = JSON.parse(options.body);
+    return current({ ...user, ...patch });
+  });
+  const { document, dom } = await page(t, 'account.html');
+  assert.equal(document.querySelector('[data-profile-name]').textContent, user.display_name);
+  assert.equal(document.querySelector('[data-profile-name] img'), null);
+  assert.equal(document.querySelector('[data-profile-birth-date]').textContent, '');
+  assert.equal(document.querySelector('[data-profile-gender]').textContent, '');
+  document.querySelector('[data-profile-edit]').click();
+  const form = document.querySelector('[data-profile-form]');
+  assert.equal(form.hidden, false);
+  form.elements.namedItem('display_name').value = 'Tên mới';
+  form.elements.namedItem('phone').value = '0912345678';
+  form.elements.namedItem('birth_date').value = '2000-02-29';
+  form.elements.namedItem('gender').value = 'female';
+  form.dispatchEvent(new dom.window.Event('submit', { cancelable: true }));
+  await tick();
+  assert.deepEqual(patch, { display_name: 'Tên mới', phone: '0912345678', birth_date: '2000-02-29', gender: 'female' });
+  assert.equal(form.hidden, true);
+  assert.equal(document.querySelector('[data-profile-name]').textContent, 'Tên mới');
+  assert.equal(document.querySelector('[data-profile-birth-date]').textContent, '29/02/2000');
+  assert.equal(document.querySelector('[data-profile-gender]').textContent, 'Nữ');
+  assert.equal(document.querySelector('[data-profile-status]').textContent, 'Đã lưu thông tin tài khoản.');
+});
+
+test('đổi mật khẩu kiểm tra xác nhận trước API và chuyển về login sau thành công', async t => {
+  let command;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url === '/api/auth/me') return current(user);
+    assert.equal(url, '/api/auth/password-change');
+    command = JSON.parse(options.body);
+    return current({ passwordChanged: true });
+  });
+  const { document, dom, location } = await page(t, 'account.html');
+  const form = document.querySelector('[data-password-change-form]');
+  form.elements.namedItem('current_password').value = 'Original!2Aa';
+  form.elements.namedItem('password').value = 'NextPass!3Aa';
+  form.elements.namedItem('confirm_password').value = 'Mismatch!3Aa';
+  form.dispatchEvent(new dom.window.Event('submit', { cancelable: true }));
+  assert.equal(command, undefined);
+  form.elements.namedItem('confirm_password').value = 'NextPass!3Aa';
+  form.dispatchEvent(new dom.window.Event('submit', { cancelable: true }));
+  await tick();
+  assert.equal(command.current_password, 'Original!2Aa');
+  assert.equal(location.redirect, '/login.html?password_changed=1');
+  assert.equal(form.elements.namedItem('current_password').value, '');
 });

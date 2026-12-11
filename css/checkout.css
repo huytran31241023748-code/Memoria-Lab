@@ -1,0 +1,343 @@
+/* Memoria Lab – Quyên GĐ2: trang thanh toán và kết quả đặt hàng.
+ * Dùng chung biến màu, nút, header/footer, khung tổng kết từ css/cart.css; file này chỉ thêm phần riêng. */
+
+.checkout-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.checkout-steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkout-steps li::before {
+  content: counter(step);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.checkout-steps .is-done::before {
+  content: "✓";
+  background: #f2d9df;
+  border-color: #f2d9df;
+  color: var(--accent);
+}
+
+.checkout-steps .is-current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.checkout-steps .is-current::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.checkout-steps a {
+  color: inherit;
+}
+
+.checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.checkout-card {
+  margin: 0;
+  padding: 22px 24px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 16px rgba(57, 47, 50, 0.04);
+  min-width: 0;
+}
+
+.checkout-card__title {
+  float: left;
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.checkout-card__title + * {
+  clear: both;
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.checkout-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.checkout-field > span:first-child {
+  font-weight: 500;
+}
+
+.checkout-field--wide {
+  grid-column: 1 / -1;
+}
+
+.checkout-field input,
+.checkout-field select,
+.checkout-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.checkout-field textarea {
+  resize: vertical;
+}
+
+.checkout-field input:hover,
+.checkout-field select:hover,
+.checkout-field textarea:hover {
+  border-color: var(--primary);
+}
+
+.checkout-field input:focus-visible,
+.checkout-field select:focus-visible,
+.checkout-field textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(168, 72, 104, 0.18);
+}
+
+.checkout-field__error,
+.checkout-field__hint--error {
+  min-height: 1em;
+  color: #8a2f2f;
+  font-size: 13px;
+}
+
+.checkout-field__hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.checkout-field__hint--ok {
+  color: #2f6b3f;
+}
+
+.checkout-payment {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checkout-radio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.checkout-radio:hover {
+  border-color: var(--primary);
+}
+
+.checkout-radio:has(input:checked) {
+  border-color: var(--accent);
+  background: #fbf3f5;
+}
+
+.checkout-radio input {
+  accent-color: var(--accent);
+}
+
+.checkout-radio.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.checkout-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkout-lines {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checkout-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.checkout-line__name {
+  margin: 0;
+  font-weight: 500;
+}
+
+.checkout-line__name span,
+.checkout-line__meta {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.checkout-line__meta {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.checkout-line__total {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.checkout-voucher__row {
+  display: flex;
+  gap: 8px;
+}
+
+.checkout-voucher__row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.checkout-voucher__row .btn {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.checkout-summary .cart-summary__checkout:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.checkout-message {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #e3a3a3;
+  background: #fdf0f0;
+  color: #8a2f2f;
+}
+
+.checkout-message[hidden] {
+  display: none;
+}
+
+.order-result {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.order-result__head {
+  text-align: center;
+}
+
+.order-result__icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: #f2d9df;
+  color: var(--accent);
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-result__title {
+  margin: 0 0 6px;
+  font-size: 28px;
+}
+
+.order-result__code,
+.order-result__status,
+.order-result__address,
+.order-result__next {
+  margin: 0;
+}
+
+.order-result__status,
+.order-result__next {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.order-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* Đơn chờ thanh toán VNPay */
+.order-result__icon--wait {
+  background: #fbefd9;
+  color: #9a6a12;
+}
+
+@media (max-width: 767px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-card {
+    padding: 18px 16px 20px;
+  }
+}
+
+/* Thông báo bắt buộc gần nút đặt hàng (QUY TẮC THIẾT KẾ 9.2) */
+.checkout-lock-note {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-left: 3px solid #a44365;
+  background: #fbf3f6;
+  color: #332b2e;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}

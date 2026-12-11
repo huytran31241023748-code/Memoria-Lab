@@ -1,6 +1,6 @@
 // Chỉ giữ đích đã tồn tại trong website. Đích không cấp quyền đọc dữ liệu.
 const destinations = new Set([
-  '/index.html', '/products.html', '/cart.html', '/about.html', '/contact.html', '/account.html',
+  '/index.html', '/products.html', '/cart.html', '/about.html', '/contact.html', '/account.html', '/memory-edit.html', '/memory.html',
   '/product-detail.html', '/studio.html', ...Array.from({ length: 7 }, (_, i) => `/product-detail-0${i + 2}.html`),
 ]);
 

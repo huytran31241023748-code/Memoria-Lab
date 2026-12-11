@@ -14,12 +14,12 @@
 | [backend/src/services/auth/session.service.js](../../../backend/src/services/auth/session.service.js) | Quang | login có đếm thử sai SQL và logout | `implemented_unverified_sql` |
 | [backend/src/controllers/auth/session.controller.js](../../../backend/src/controllers/auth/session.controller.js) | Quang | HTTP login đặt cookie và logout xóa cookie | `implemented_unverified_sql` |
 | [backend/src/validators/auth/session.validator.js](../../../backend/src/validators/auth/session.validator.js) | Quang | Đầu vào cho đăng nhập/đăng xuất và danh tính đã xác thực | `implemented_local` |
-| [backend/src/services/auth/password-reset.service.js](../../../backend/src/services/auth/password-reset.service.js) | Quang | yêu cầu/hoàn tất khôi phục bằng token | `not_implemented` |
-| [backend/src/controllers/auth/password-reset.controller.js](../../../backend/src/controllers/auth/password-reset.controller.js) | Quang | HTTP cho yêu cầu/hoàn tất khôi phục bằng token | `not_implemented` |
-| [backend/src/validators/auth/password-reset.validator.js](../../../backend/src/validators/auth/password-reset.validator.js) | Quang | Đầu vào cho yêu cầu/hoàn tất khôi phục bằng token | `not_implemented` |
-| [backend/src/services/auth/profile.service.js](../../../backend/src/services/auth/profile.service.js) | Quang | đọc danh tính từ phiên; sửa hồ sơ còn chưa triển khai | `partially_implemented` |
-| [backend/src/controllers/auth/profile.controller.js](../../../backend/src/controllers/auth/profile.controller.js) | Quang | HTTP danh tính hiện tại; sửa hồ sơ còn chưa triển khai | `partially_implemented` |
-| [backend/src/validators/auth/profile.validator.js](../../../backend/src/validators/auth/profile.validator.js) | Quang | Đầu vào cho hồ sơ tài khoản hiện tại | `not_implemented` |
+| [backend/src/services/auth/password-reset.service.js](../../../backend/src/services/auth/password-reset.service.js) | Quang | yêu cầu/hoàn tất khôi phục bằng token | `implemented_local` |
+| [backend/src/controllers/auth/password-reset.controller.js](../../../backend/src/controllers/auth/password-reset.controller.js) | Quang | HTTP cho yêu cầu/hoàn tất khôi phục bằng token | `implemented_local` |
+| [backend/src/validators/auth/password-reset.validator.js](../../../backend/src/validators/auth/password-reset.validator.js) | Quang | Đầu vào cho yêu cầu/hoàn tất khôi phục bằng token | `implemented_local` |
+| [backend/src/services/auth/profile.service.js](../../../backend/src/services/auth/profile.service.js) | Quang | đọc danh tính từ phiên và cập nhật tên/số điện thoại chính chủ | `implemented_local` |
+| [backend/src/controllers/auth/profile.controller.js](../../../backend/src/controllers/auth/profile.controller.js) | Quang | HTTP đọc và cập nhật hồ sơ của chủ phiên | `implemented_local` |
+| [backend/src/validators/auth/profile.validator.js](../../../backend/src/validators/auth/profile.validator.js) | Quang | kiểm tra trường được phép cập nhật | `implemented_local` |
 | [backend/src/services/auth/addresses.service.js](../../../backend/src/services/auth/addresses.service.js) | Quang | địa chỉ thuộc tài khoản hiện tại | `not_implemented` |
 | [backend/src/controllers/auth/addresses.controller.js](../../../backend/src/controllers/auth/addresses.controller.js) | Quang | HTTP cho địa chỉ thuộc tài khoản hiện tại | `not_implemented` |
 | [backend/src/validators/auth/addresses.validator.js](../../../backend/src/validators/auth/addresses.validator.js) | Quang | Đầu vào cho địa chỉ thuộc tài khoản hiện tại | `not_implemented` |
@@ -31,7 +31,7 @@
 | [backend/src/validators/auth.validator.js](../../../backend/src/validators/auth.validator.js) | Quang | Điểm nối các phần validators | `adapter` |
 | [backend/src/models/auth/account.model.js](../../../backend/src/models/auth/account.model.js) | Quang | Truy vấn account | `implemented_unverified_sql` |
 | [backend/src/models/auth/address.model.js](../../../backend/src/models/auth/address.model.js) | Quang | Truy vấn address | `not_implemented` |
-| [backend/src/models/auth/reset-token.model.js](../../../backend/src/models/auth/reset-token.model.js) | Quang | Truy vấn reset-token | `not_implemented` |
+| [backend/src/models/auth/reset-token.model.js](../../../backend/src/models/auth/reset-token.model.js) | Quang | Truy vấn reset-token | `implemented_local` |
 | [backend/src/models/auth.model.js](../../../backend/src/models/auth.model.js) | Quang | Điểm nối truy vấn | `adapter` |
 | [backend/src/routes/auth.routes.js](../../../backend/src/routes/auth.routes.js) | Quang | Định tuyến theo thao tác và chốt quyền | `adapter` |
 | [backend/src/models/auth/session.model.js](../../../backend/src/models/auth/session.model.js) | Quang | truy vấn tham số hóa, cấp/gia hạn/thu hồi phiên SQL | `implemented_unverified_sql` |
@@ -91,20 +91,11 @@ OWASP lưu ý local-part có thể phân biệt hoa/thường theo SMTP; việc 
 `GET /api/auth/me` chỉ trả {id,email,role,display_name,phone} cho chủ phiên. Bản 18h không triển khai sửa hồ sơ hoặc địa chỉ. Hash mật khẩu, mã/hash phiên và khóa giới hạn đăng nhập không đưa vào response hoặc log công khai.
 
 
-### 2. Giới hạn đăng nhập sai
+### 2. Xử lý đăng nhập sai
 
-Quy tắc đã xác nhận: **5 lần sai trong cửa sổ 15 phút, tạm chặn 15 phút kể từ lần sai thứ 5**. Đây là cấu hình bản đầu của module, chưa phải ngưỡng đã được đo trên môi trường triển khai. OWASP yêu cầu cân nhắc số lần, cửa sổ và thời gian chặn, đồng thời lưu ý nguy cơ kẻ xấu cố tình làm người khác bị chặn. [Nguồn về login throttling](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#login-throttling).
+Quy tắc cập nhật bỏ chặn 15 phút theo email. Mỗi lần nhập sai, email không tồn tại hoặc tài khoản bị quản trị viên khóa trả cùng lỗi `401 INVALID_CREDENTIALS`. Đăng nhập đúng có thể thành công ngay khi tài khoản đang hoạt động. Backend tiếp tục dùng hash giả cho email không tồn tại và giữ giới hạn số phép băm đồng thời.
 
-| Tình huống | Xử lý đã triển khai |
-| --- | --- |
-| Khóa đếm | HMAC-SHA-256 của namespace `memoria:login-attempt:v1` và email chuẩn hóa, xuất hex 64 ký tự, lưu `attempt_key CHAR(64)` PK. Code dùng biến có sẵn `SESSION_SECRET` (ít nhất 32 byte ngẫu nhiên, giống nhau giữa các instance). Không đưa email rõ vào khóa/log; biến đề xuất cũ `AUTH_ATTEMPT_KEY_SECRET` không được dùng. |
-| Sai mật khẩu/email không tồn tại | Đếm cùng quy tắc; lần đầu bắt đầu cửa sổ, tăng bộ đếm trong SQL bằng thao tác nguyên tử/transaction. Không chỉ đếm trong RAM của một instance. Trả cùng lỗi `401 INVALID_CREDENTIALS`, thông báo chung; dùng phép so sánh hash giả phù hợp để hạn chế lệch thời gian khi email không tồn tại. |
-| Chạm ngưỡng | Ghi `blocked_until=now+15 phút`; lần thứ 5 và yêu cầu trong thời gian chặn trả `429 LOGIN_THROTTLED`, `Retry-After` theo thời gian còn lại. Không kéo dài chặn chỉ vì tiếp tục có request. |
-| Hết cửa sổ/hết chặn | Nếu chưa bị chặn và `now >= window_started_at+15 phút`, lượt sai mới mở cửa sổ với bộ đếm 1. Khi `now >= blocked_until`, xóa trạng thái chặn/bộ đếm cũ trước khi xử lý lượt mới. Thời gian lấy từ server theo UTC. |
-| Đăng nhập thành công | Chỉ cho phép khi không đang bị chặn và `users.status=active`; xóa bộ đếm của định danh đó, cấp mã phiên mới. |
-| Admin khóa tài khoản | `users.status=locked` là khóa quản trị, khác thời gian chặn thử sai. Hết 15 phút không tự mở khóa quản trị; kiểm tra trạng thái ở mọi request cần xác thực. |
-
-Huy duyệt kiểu/ràng buộc và thứ tự SQL; chủ auth viết truy vấn và thử request đồng thời. Cơ chế theo định danh vẫn có rủi ro cố tình chặn người khác và tạo nhiều khóa cho email giả; cần phối hợp giới hạn lưu lượng tại môi trường triển khai và dọn bản ghi hết hạn. Ngưỡng lưu lượng/thời hạn dọn chưa được chốt, không coi bảng này là toàn bộ biện pháp chống lạm dụng.
+Bảng `login_attempts` giữ cho cấu trúc và dữ liệu lịch sử. Luồng đăng nhập hiện tại bỏ qua bản ghi chặn cũ. Việc bỏ chặn theo tài khoản làm giảm khả năng hạn chế dò mật khẩu nhiều lần. Nếu áp dụng giới hạn lưu lượng tại môi trường triển khai, dùng cơ chế chung của nhóm và ghi rõ cấu hình đã kiểm thử.
 
 ### 3. Băm mật khẩu và phiên
 

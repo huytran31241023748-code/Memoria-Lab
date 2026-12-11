@@ -1,5 +1,9 @@
-const service = require("../../services/memories/qr-code.service");
-const { createController } = require("../../utils/create-controller");
+const { renderQr } = require("../../services/memories/qr-code.service");
+const { getOwnerQrCode } = require("../../services/memories/content.service");
+
 module.exports = {
-  createMemoryQr: createController(service.createMemoryQr),
+  async createMemoryQr(req, res) {
+    const publicCode = await getOwnerQrCode({ user: req.user, params: req.params });
+    res.type("image/svg+xml").send(renderQr(publicCode));
+  },
 };

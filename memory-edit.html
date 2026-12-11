@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Tạo trang kỷ niệm | Memoria Lab</title>
+  <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=2" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/account-entry.css">
+  <link rel="stylesheet" href="css/brand-footer.css">
+  <link rel="stylesheet" href="css/memory.css">
+</head>
+<body class="memory-editor">
+  <div class="memory-snow" id="memory-snow" aria-hidden="true"></div>
+  <header class="site-header memory-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt=""><span class="brand__name">Memoria Lab</span></a>
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a class="nav-link" href="index.html">Trang chủ</a>
+        <a class="nav-link" href="products.html">Sản phẩm</a>
+        <a class="nav-link" href="about.html">Về chúng tôi</a>
+        <a class="nav-link" href="contact.html">Liên hệ</a>
+      </nav>
+      <div class="header-actions" aria-label="Tiện ích">
+        <div class="account-guest" data-account-guest>
+          <a href="login.html">Đăng nhập</a><span aria-hidden="true">|</span><a href="register.html">Đăng ký</a>
+        </div>
+        <a class="icon-button account-entry" href="account.html" aria-label="Tài khoản" data-account-entry hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg>
+        </a>
+        <a class="icon-button" href="products.html#product-search" aria-label="Tìm kiếm sản phẩm">⌕</a>
+        <a class="icon-button" href="cart.html" aria-label="Giỏ hàng">🛒</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="memory-shell memory-main">
+    <a class="memory-back" href="account.html">Đơn hàng của tôi</a>
+    <div class="memory-hero-stage">
+    <section class="memory-hero" aria-labelledby="memory-heading">
+      <div class="memory-garland" aria-hidden="true"></div>
+      <div class="memory-workspace__ornaments" aria-hidden="true">
+        <span class="memory-workspace__bauble memory-public__pendant memory-public__ornament" data-memory-ornament data-memory-idle>
+          <img src="images/qr-christmas/cranberry-bauble.webp" width="314" height="471" alt="" decoding="async">
+        </span>
+        <span class="memory-workspace__bells memory-public__bell-pair memory-public__pendant memory-public__ornament" data-memory-ornament>
+          <img src="images/qr-christmas/double-noel-bells.webp" width="420" height="420" alt="" decoding="async">
+        </span>
+      </div>
+      <button class="memory-motion" id="memory-motion" type="button" aria-label="Tạm dừng hiệu ứng" aria-pressed="false" hidden>
+        <span aria-hidden="true" class="memory-motion__icon"></span>
+      </button>
+      <h1 id="memory-heading">Tạo trang kỷ niệm</h1>
+      <p id="memory-hero-subtitle">Lưu giữ những khoảnh khắc đáng nhớ theo cách của bạn.</p>
+      <ul class="memory-hero__facts">
+        <li><strong>Quét QR để xem kỷ niệm</strong><span>Mở bằng mã trên dải ảnh</span></li>
+        <li><strong>Ảnh và lời nhắn</strong><span>Chọn nội dung bạn muốn gửi</span></li>
+        <li><strong>Riêng tư theo ý bạn</strong><span>Bật hoặc tắt chia sẻ</span></li>
+      </ul>
+    </section>
+      <div class="memory-runway" aria-hidden="true">
+        <canvas id="memory-train" data-art="images/end-section-style-2.png"></canvas>
+      </div>
+    </div>
+
+    <section class="memory-card memory-gate" id="memory-gate" aria-live="polite">
+      <div class="memory-skeleton" aria-hidden="true"></div>
+      <h2 id="memory-gate-title">Đang mở trang kỷ niệm</h2>
+      <p id="memory-gate-text">Đang kiểm tra thông tin đơn hàng…</p>
+      <button class="memory-button" type="button" id="memory-retry" hidden>Thử lại</button>
+      <a class="memory-button" id="memory-login" href="login.html" hidden>Đăng nhập</a>
+    </section>
+
+    <form id="memory-form" class="memory-grid" hidden>
+        <section class="memory-card memory-meta" id="memory-order" aria-label="Đơn hàng" hidden>
+          <div><span>Mã đơn hàng</span><strong id="memory-order-code"></strong></div>
+          <div><span>Trạng thái</span><strong id="memory-payment-label">Đã thanh toán</strong></div>
+        </section>
+        <section class="memory-card memory-story" aria-label="Nội dung kỷ niệm">
+          <label for="memory-title">Tiêu đề trang kỷ niệm</label>
+          <p class="memory-hint" id="memory-title-hint">Tên này sẽ hiện ở đầu trang khi người nhận quét mã QR.</p>
+          <input id="memory-title" name="title" type="text" maxlength="120" required aria-describedby="memory-title-hint" placeholder="Ví dụ: Những ngày mình có nhau">
+          <div class="memory-label-row"><label for="memory-message">Lời nhắn của bạn</label><span id="memory-count">0 / 500</span></div>
+          <textarea id="memory-message" name="message" rows="5" maxlength="500" aria-describedby="memory-count" placeholder="Viết những điều bạn muốn gửi gắm đến người xem trang kỷ niệm…"></textarea>
+        </section>
+        <section class="memory-card memory-main-photo" aria-labelledby="memory-photo-heading">
+          <span class="memory-workspace__accent memory-workspace__corner-bells memory-public__pendant memory-public__bell-pair memory-public__ornament" data-memory-ornament aria-hidden="true">
+            <img src="images/qr-christmas/double-noel-bells.webp" width="420" height="420" alt="" decoding="async">
+          </span>
+          <h2 id="memory-photo-heading">Ảnh chính</h2>
+          <p class="memory-hint">Ảnh xuất hiện đầu tiên khi mở trang kỷ niệm.</p>
+          <div class="memory-cover" id="memory-cover">
+            <span class="memory-public__photo-surface"><img id="memory-cover-image" alt="Ảnh chính của trang kỷ niệm" hidden></span>
+            <button class="memory-cover__empty" id="memory-cover-empty" type="button"><span aria-hidden="true">＋</span><strong>Thêm ảnh chính</strong><small>JPG, PNG hoặc WebP · tối đa 10 MB</small></button>
+          </div>
+        </section>
+        <section class="memory-card memory-album" aria-labelledby="memory-album-heading">
+          <span class="memory-workspace__accent memory-workspace__corner-sprig memory-public__pendant memory-public__ornament" data-memory-ornament aria-hidden="true">
+            <img src="images/qr-christmas/winter-sprig.webp" width="540" height="270" alt="" decoding="async">
+          </span>
+          <div class="memory-label-row memory-album-heading">
+            <h2 id="memory-album-heading">Album ảnh chia sẻ</h2><span id="memory-photo-count">0 / 10 ảnh</span>
+          </div>
+          <p class="memory-hint">Thêm ảnh riêng cho album và sắp xếp theo thứ tự bạn muốn.</p>
+          <ol class="memory-photos" id="memory-photos"></ol>
+          <input id="memory-files" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <div class="memory-album__tray">
+            <button class="memory-button memory-button--outline memory-add" type="button" id="memory-add">＋ Thêm ảnh</button>
+            <div class="memory-empty-album" id="memory-empty-album" aria-hidden="true"><span>Ảnh 1</span><span>Ảnh 2</span><span>Ảnh 3</span></div>
+          </div>
+          <p class="memory-hint">JPG, PNG hoặc WebP · tối đa 10 MB mỗi ảnh.</p>
+          <p class="memory-inline-status" id="memory-file-status" role="status"></p>
+        </section>
+        <div class="memory-sidebar">
+          <aside class="memory-note"><strong>Thông tin về trang kỷ niệm QR</strong><p>Mã QR trên bản in giữ nguyên khi bạn sửa nội dung. Ảnh chia sẻ tách riêng với ba ảnh trên bản in.</p></aside>
+          <section class="memory-card memory-share" aria-labelledby="memory-share-heading">
+            <div class="memory-card__heading"><h2 id="memory-share-heading">Trạng thái chia sẻ</h2><span class="memory-badge" id="memory-share-state"></span></div>
+            <p id="memory-share-description" class="memory-hint"></p>
+            <div class="memory-share__links">
+              <button class="memory-button memory-button--outline" type="button" id="memory-qr">Xem mã QR</button>
+              <button class="memory-button memory-button--outline" type="button" id="memory-copy">Sao chép liên kết</button>
+            </div>
+            <button class="memory-button memory-button--outline memory-share__toggle" type="button" id="memory-toggle">Bật chia sẻ</button>
+          </section>
+          <div class="memory-actions" id="memory-actions">
+            <p id="memory-save-status" role="status">Chưa có thay đổi</p>
+            <div class="memory-actions__buttons">
+              <button class="memory-button memory-button--outline" type="button" id="memory-preview">Xem trước</button>
+              <a class="memory-button memory-button--outline" id="memory-open-view" href="memory.html" hidden>Xem trang kỷ niệm</a>
+              <button class="memory-button" type="submit" id="memory-save">Lưu nội dung</button>
+            </div>
+          </div>
+        </div>
+    </form>
+  </main>
+
+  <footer class="site-footer memory-site-footer">
+    <div class="container">
+      <div class="site-footer__inner">
+        <div class="site-footer__brand">
+          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__mark" src="images/memoria-brand-mark-light.svg" width="40" height="40" alt="" aria-hidden="true">
+            Memoria Lab
+          </a>
+          <p class="site-footer__tagline">
+            Capture Moments · Design Memories · Print Your Story
+          </p>
+          <p class="site-footer__desc">
+            Nền tảng thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp
+            Web Photobooth, Custom Studio, trang kỷ niệm QR và dịch vụ đặt in.
+          </p>
+        </div>
+
+        <div class="site-footer__nav">
+          <h3 class="site-footer__title">Liên kết nhanh</h3>
+          <nav class="footer-links" aria-label="Liên kết chân trang">
+            <a class="footer-link" href="index.html">Trang chủ</a>
+            <a class="footer-link" href="products.html">Sản phẩm</a>
+            <a class="footer-link" href="about.html">Về chúng tôi</a>
+            <a class="footer-link" href="contact.html">Liên hệ</a>
+          </nav>
+        </div>
+
+        <div class="site-footer__contact">
+          <h3 class="site-footer__title">Kết nối</h3>
+          <ul class="footer-contact">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+              <span><span class="footer-contact__label">Email </span>memorialab.contact@gmail.com</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 2a13 13 0 0 1-6-6l2-2-2-5Z"/></svg>
+              <span><span class="footer-contact__label">Điện thoại </span>0349 800 003</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M13 21v-9h3m-6 0h3V9a2 2 0 0 1 2-2h1"/></svg>
+              <span>Facebook · @memorialab.vn</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="site-footer__bottom">
+        <p class="site-footer__copyright">
+          © 2026 Memoria Lab. Lưu giữ khoảnh khắc, tự tay thiết kế kỷ niệm.
+        </p>
+
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="memory-dialog" id="memory-dialog" aria-labelledby="memory-dialog-title">
+    <div class="memory-dialog__heading">
+      <h2 id="memory-dialog-title"></h2>
+      <form method="dialog"><button type="submit" class="memory-icon-button" aria-label="Đóng">×</button></form>
+    </div>
+    <div id="memory-dialog-body"></div>
+  </dialog>
+  <div class="memory-toast" role="status" aria-live="polite" id="memory-toast" hidden></div>
+  <script type="module" src="js/account/header.js"></script>
+  <script type="module" src="js/pages/memory.js"></script>
+</body>
+</html>

@@ -15,15 +15,17 @@ test("endpoint chưa xác thực giữ chốt quyền và auth chưa cấu hình
       for (const route of module.routes) {
         const target = route.path.replace(/:[a-zA-Z]+/g, "1");
         const res = await fetch(base + target, { method: route.method });
-        // Register/login và callback VNPay thiếu cấu hình trả 503; khôi phục còn khung 501.
-        const unauthenticatedStatus = (["/api/auth/register", "/api/auth/login"].includes(target) || target.startsWith("/api/payments/vnpay/")) ? 503 : 501;
-        assert.equal(
-          res.status,
-          route.authenticationRequired ? 401 : unauthenticatedStatus,
-          `${route.method} ${target}`,
-        );
+        // Kiểm tra chốt quyền, dùng được cả nhánh nền còn stub (501) và module đã code nhưng thiếu cấu hình (503).
+        // Test nghiệp vụ riêng của từng module kiểm tra handler cụ thể; ca này không chứng minh chức năng đã hoàn tất.
+        if (route.authenticationRequired) assert.equal(res.status, 401, `${route.method} ${target}`);
+        else if (['/api/auth/register','/api/auth/login'].includes(target) || target.startsWith('/api/payments/vnpay/')) {
+          assert.equal(res.status,503,`${route.method} ${target}`);
+        } else if (target.startsWith('/api/memories/shared/')) {
+          assert.equal(res.status, 404, `${route.method} ${target}`);
+        } else assert.ok([501,503].includes(res.status), `${route.method} ${target}: ${res.status}`);
         const payload = await res.json();
         assert.equal(payload.success, false);
+        if (target.startsWith('/api/memories/shared/')) assert.equal(payload.error.code, 'MEMORY_NOT_AVAILABLE');
       }
     }
   } finally {

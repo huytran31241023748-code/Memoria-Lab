@@ -35,6 +35,13 @@
         "implementationFile": "backend/src/services/auth/password-reset.service.js"
       },
       {
+        "method": "POST",
+        "path": "/api/auth/password-reset/complete",
+        "authenticationRequired": false,
+        "operation": "completePasswordReset",
+        "implementationFile": "backend/src/services/auth/password-reset.service.js"
+      },
+      {
         "method": "GET",
         "path": "/api/auth/me",
         "authenticationRequired": true,
@@ -46,6 +53,13 @@
         "path": "/api/auth/me",
         "authenticationRequired": true,
         "operation": "updateProfile",
+        "implementationFile": "backend/src/services/auth/profile.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/password-change",
+        "authenticationRequired": true,
+        "operation": "changePassword",
         "implementationFile": "backend/src/services/auth/profile.service.js"
       },
       {
@@ -61,6 +75,41 @@
         "authenticationRequired": true,
         "operation": "createAddress",
         "implementationFile": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/auth/addresses/:addressId",
+        "authenticationRequired": true,
+        "operation": "updateAddress",
+        "implementationFile": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/addresses/:addressId",
+        "authenticationRequired": true,
+        "operation": "deleteAddress",
+        "implementationFile": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/avatar",
+        "authenticationRequired": true,
+        "operation": "readAvatar",
+        "implementationFile": "backend/src/services/auth/avatar.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/avatar/uploads",
+        "authenticationRequired": true,
+        "operation": "startAvatarUpload",
+        "implementationFile": "backend/src/services/auth/avatar.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/avatar/uploads/:fileId/complete",
+        "authenticationRequired": true,
+        "operation": "completeAvatarUpload",
+        "implementationFile": "backend/src/services/auth/avatar.service.js"
       }
     ],
     "operations": [
@@ -81,6 +130,10 @@
         "service": "backend/src/services/auth/password-reset.service.js"
       },
       {
+        "name": "completePasswordReset",
+        "service": "backend/src/services/auth/password-reset.service.js"
+      },
+      {
         "name": "getProfile",
         "service": "backend/src/services/auth/profile.service.js"
       },
@@ -89,11 +142,23 @@
         "service": "backend/src/services/auth/profile.service.js"
       },
       {
+        "name": "changePassword",
+        "service": "backend/src/services/auth/profile.service.js"
+      },
+      {
         "name": "listAddresses",
         "service": "backend/src/services/auth/addresses.service.js"
       },
       {
         "name": "createAddress",
+        "service": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "name": "updateAddress",
+        "service": "backend/src/services/auth/addresses.service.js"
+      },
+      {
+        "name": "deleteAddress",
         "service": "backend/src/services/auth/addresses.service.js"
       },
       {
@@ -107,6 +172,18 @@
       {
         "name": "updateManagedUser",
         "service": "backend/src/services/auth/users-management.service.js"
+      },
+      {
+        "name": "readAvatar",
+        "service": "backend/src/services/auth/avatar.service.js"
+      },
+      {
+        "name": "startAvatarUpload",
+        "service": "backend/src/services/auth/avatar.service.js"
+      },
+      {
+        "name": "completeAvatarUpload",
+        "service": "backend/src/services/auth/avatar.service.js"
       }
     ]
   },
@@ -270,6 +347,13 @@
         "authenticationRequired": true,
         "operation": "removeCartItem",
         "implementationFile": "backend/src/services/cart/items.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/cart/merge",
+        "authenticationRequired": true,
+        "operation": "mergeGuestCart",
+        "implementationFile": "backend/src/services/cart/items.service.js"
       }
     ],
     "operations": [
@@ -287,6 +371,10 @@
       },
       {
         "name": "removeCartItem",
+        "service": "backend/src/services/cart/items.service.js"
+      },
+      {
+        "name": "mergeGuestCart",
         "service": "backend/src/services/cart/items.service.js"
       }
     ]
@@ -378,7 +466,7 @@
     "owner": "Huy",
     "purpose": "QR và nội dung kỷ niệm được chia sẻ",
     "plannedDelivery": "05–08/12",
-    "status": "not_implemented",
+    "status": "implemented_local",
     "routes": [
       {
         "method": "POST",
@@ -393,6 +481,48 @@
         "authenticationRequired": false,
         "operation": "getSharedMemory",
         "implementationFile": "backend/src/services/memories/sharing.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memories/shared/:shareCode/photos/:fileId",
+        "authenticationRequired": false,
+        "operation": "streamSharedPhoto",
+        "implementationFile": "backend/src/services/memories/sharing.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memories/editor/:orderItemId",
+        "authenticationRequired": true,
+        "operation": "getEditorMemory",
+        "implementationFile": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memories/editor/:orderItemId/qr",
+        "authenticationRequired": true,
+        "operation": "createMemoryQr",
+        "implementationFile": "backend/src/services/memories/qr-code.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/memories/editor/:orderItemId/photos/:fileId",
+        "authenticationRequired": true,
+        "operation": "streamOwnerPhoto",
+        "implementationFile": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memories/editor/:orderItemId/photos",
+        "authenticationRequired": true,
+        "operation": "receiveMemoryPhoto",
+        "implementationFile": "backend/src/services/memories/content.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/memories/editor/:orderItemId/photos/:fileId/complete",
+        "authenticationRequired": true,
+        "operation": "completeMemoryPhoto",
+        "implementationFile": "backend/src/services/memories/content.service.js"
       },
       {
         "method": "PATCH",
@@ -427,7 +557,7 @@
         "service": "backend/src/services/memories/content.service.js"
       },
       {
-        "name": "createMemoryQr",
+        "name": "issueOrderItemQr",
         "service": "backend/src/services/memories/qr-code.service.js"
       }
     ]

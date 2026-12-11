@@ -100,12 +100,12 @@ async function alterSession(cookie, sql) {
   await pool.request().input('hash', database.sql.Binary(32), tokenHashOf(cookie)).query(sql);
 }
 
-test('SQL-01: 19 cột schema auth 18h tồn tại; app chỉ đọc ghi, không có quyền tạo bảng', async () => {
+test('SQL-01: 21 cột schema auth và hồ sơ tồn tại; app chỉ đọc ghi, không có quyền tạo bảng', async () => {
   const row = (await pool.request().query(`SELECT
     (SELECT COUNT(*) FROM sys.columns WHERE object_id IN (OBJECT_ID('dbo.users'),OBJECT_ID('dbo.login_attempts'),OBJECT_ID('dbo.auth_sessions'))) AS columns,
     HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','CREATE TABLE') AS ddl,
     HAS_PERMS_BY_NAME('dbo','SCHEMA','ALTER') AS alter_schema;`)).recordset[0];
-  assert.equal(row.columns, 19);
+  assert.equal(row.columns, 21);
   assert.equal(row.ddl, 0);
   assert.equal(row.alter_schema, 0);
 });
@@ -153,6 +153,40 @@ test('SQL-04: đăng ký lưu SQL/hash và email chuẩn hóa, chưa tạo phiê
   assert.ok(row.password_hash !== fixtures[0].password);
   const logged = await login({ email: emails.registered, password: fixtures[0].password });
   assert.equal(logged.status, 200);
+});
+
+test('hồ sơ SQL lưu ngày sinh và giới tính tùy chọn, kiểm tra dữ liệu và xóa được', async () => {
+  const signedIn = await login({ email: emails.registered, password: fixtures[0].password });
+  assert.equal(signedIn.status, 200);
+  const cookie = cookieOf(signedIn);
+  const patchProfile = fields => fetch(base + '/api/auth/me', {
+    method: 'PATCH',
+    headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify(fields),
+  });
+  const readProfile = async () => {
+    const response = await me(cookie);
+    assert.equal(response.status, 200);
+    return (await response.json()).data;
+  };
+  const initial = await readProfile();
+  assert.equal(initial.birth_date, null);
+  assert.equal(initial.gender, null);
+
+  for (const fields of [{ birth_date: '2001-02-29' }, { birth_date: '9999-01-01' }, { gender: 'unknown' }]) {
+    assert.equal((await patchProfile(fields)).status, 400);
+  }
+  const saved = await patchProfile({ birth_date: '2000-02-29', gender: 'female' });
+  assert.equal(saved.status, 200);
+  assert.deepEqual((await saved.json()).data, { ...initial, birth_date: '2000-02-29', gender: 'female' });
+  const stored = await readProfile();
+  assert.equal(stored.birth_date, '2000-02-29');
+  assert.equal(stored.gender, 'female');
+
+  assert.equal((await patchProfile({ birth_date: null })).status, 200);
+  assert.equal((await readProfile()).gender, 'female');
+  assert.equal((await patchProfile({ gender: null })).status, 200);
+  assert.deepEqual(await readProfile(), initial);
 });
 
 test('SQL-05: email trùng chuẩn hóa 409; hai đăng ký đồng thời chỉ tạo một dòng SQL', async () => {
@@ -248,35 +282,19 @@ test('SQL-12: gia hạn không vượt absolute; không làm sống lại phiên
   assert.equal((await me(cookie)).status, 401);
 });
 
-test('SQL-13: sai 5 lần chặn 15 phút trong SQL; request bị chặn không kéo dài; hết chặn login được', async () => {
+test('SQL-13: mật khẩu đúng đăng nhập ngay sau sáu lượt sai và bỏ qua bản ghi chặn cũ', async () => {
   await clearAttempts();
   const fixture = fixtures[1];
-  const statuses = [];
-  for (let i = 0; i < 5; i += 1) statuses.push((await login(fixture, 'Incorrect1!')).status);
-  assert.deepEqual(statuses, [401, 401, 401, 401, 429]);
-  const readCounter = async () => (await pool.request().input('key', database.sql.Char(64), loginAttemptKey(fixture.email))
-    .query('SELECT failure_count,blocked_until,DATEDIFF(SECOND,SYSUTCDATETIME(),blocked_until) AS remaining FROM dbo.login_attempts WHERE attempt_key=@key;')).recordset[0];
-  const beforeBlock = await readCounter();
-  assert.equal(beforeBlock.failure_count, 5);
-  assert.ok(beforeBlock.remaining > 890 && beforeBlock.remaining <= 900);
-  const blocked = await login(fixture);
-  assert.equal(blocked.status, 429);
-  assert.ok(Number(blocked.headers.get('retry-after')) > 0);
-  assert.equal((await readCounter()).blocked_until.getTime(), beforeBlock.blocked_until.getTime());
-  await pool.request().input('key', database.sql.Char(64), loginAttemptKey(fixture.email)).query(`
-    UPDATE dbo.login_attempts SET window_started_at=DATEADD(MINUTE,-20,SYSUTCDATETIME()),
-    blocked_until=DATEADD(SECOND,-1,SYSUTCDATETIME()) WHERE attempt_key=@key;`);
+  const key = loginAttemptKey(fixture.email);
+  await pool.request().input('key', database.sql.Char(64), key).query(`
+    INSERT INTO dbo.login_attempts (attempt_key, failure_count, window_started_at, blocked_until)
+    VALUES (@key, 5, SYSUTCDATETIME(), DATEADD(MINUTE, 15, SYSUTCDATETIME()));`);
+  for (let i = 0; i < 6; i++) {
+    const response = await login(fixture, 'Incorrect1!');
+    assert.equal(response.status, 401);
+    assert.equal(response.headers.get('retry-after'), null);
+  }
   assert.equal((await login(fixture)).status, 200);
-  assert.equal(await readCounter(), undefined);
-});
-
-test('SQL-14: sáu login sai đồng thời không mất bộ đếm hoặc vượt ngưỡng', async () => {
-  await clearAttempts();
-  const results = await Promise.all(Array.from({ length: 6 }, () => login(fixtures[1], 'Incorrect1!')));
-  assert.deepEqual(results.map(response => response.status).sort(), [401, 401, 401, 401, 429, 429]);
-  const row = (await pool.request().input('key', database.sql.Char(64), loginAttemptKey(fixtures[1].email))
-    .query('SELECT failure_count FROM dbo.login_attempts WHERE attempt_key=@key;')).recordset[0];
-  assert.equal(row.failure_count, 5);
 });
 
 test('SQL-15: seed chạy lặp phải rollback, giữ nguyên ba tài khoản và mật khẩu/role', async () => {
@@ -287,4 +305,34 @@ test('SQL-15: seed chạy lặp phải rollback, giữ nguyên ba tài khoản v
     assert.equal(row.role, fixture.role);
     assert.ok(await verifyPassword(fixture.password, row.password_hash));
   }
+});
+
+test('đổi mật khẩu xác minh mật khẩu cũ và thu hồi mọi phiên chính chủ', async () => {
+  const account = { email: emails.race, password: fixtures[0].password };
+  const first = cookieOf(await login(account));
+  const second = cookieOf(await login(account));
+  const other = cookieOf(await login(fixtures[1]));
+  const changedPassword = 'NextPass!4Aa';
+  const command = {
+    current_password: account.password, password: changedPassword, confirm_password: changedPassword,
+  };
+  assert.equal((await post('password-change', command)).status, 401);
+  assert.equal((await post('password-change', command, first, 'https://outside.invalid')).status, 403);
+  assert.equal((await post('password-change', { ...command, current_password: 'Wrong!1Aa' }, first)).status, 400);
+  assert.equal((await post('password-change', { ...command, confirm_password: 'Mismatch!2Aa' }, first)).status, 400);
+  assert.equal((await me(first)).status, 200);
+  const results = await Promise.all([
+    post('password-change', command, first),
+    post('password-change', command, second),
+  ]);
+  assert.equal(results.filter(result => result.status === 200).length, 1);
+  assert.ok(results.every(result => [200, 401, 409].includes(result.status)));
+  const success = results.find(result => result.status === 200);
+  assert.match(success.headers.get('set-cookie'), /^memoria_session_dev=;/);
+  assert.match(success.headers.get('set-cookie'), /Expires=Thu, 01 Jan 1970/);
+  assert.equal((await me(first)).status, 401);
+  assert.equal((await me(second)).status, 401);
+  assert.equal((await me(other)).status, 200);
+  assert.equal((await login(account)).status, 401);
+  assert.equal((await login(account, changedPassword)).status, 200);
 });

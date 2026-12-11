@@ -1,6 +1,39 @@
-import { notImplemented } from "../core/not-implemented.js";
-// Quyên: dòng giỏ, lựa chọn và phiên bản thiết kế. Chưa gắn vào giao diện đang chạy.
-// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.8; không trả thành công giả.
-export function renderCheckoutSummary(context) {
-  throw notImplemented("dòng giỏ, lựa chọn và phiên bản thiết kế");
+// Quyên: khung tóm tắt đơn ở trang thanh toán – dòng giỏ, tiền hàng, giảm giá, phí giao, tổng.
+// Mọi số đều lấy từ server (giỏ, phí giao, voucher); trình duyệt chỉ cộng trừ để hiển thị trước khi đặt.
+const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
+export const formatVnd = (value) => money.format(Number(value) || 0);
+export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => (
+  { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+
+// totals: { subtotal, discountTotal, shippingFee (null = chưa chọn tỉnh), grandTotal (null nếu chưa đủ) }
+export function computeTotals(cart, voucher, shippingFee) {
+  const subtotal = Number(cart?.subtotal) || 0;
+  const discountTotal = voucher ? Math.min(voucher.discountTotal, subtotal) : 0;
+  const grandTotal = shippingFee === null || shippingFee === undefined ? null : subtotal - discountTotal + shippingFee;
+  return { subtotal, discountTotal, shippingFee: shippingFee ?? null, grandTotal };
+}
+
+export function renderCheckoutSummary(cart, totals) {
+  const items = (cart?.items || []).map((item) => {
+    const options = (item.options || []).map((o) => `${escapeHtml(o.option_label)}: ${escapeHtml(o.value_label)}`).join(" · ");
+    return `
+      <li class="checkout-line">
+        <div>
+          <p class="checkout-line__name">${escapeHtml(item.product_name)} <span>× ${Number(item.quantity)}</span></p>
+          ${options ? `<p class="checkout-line__meta">${options}</p>` : ""}
+          ${item.components?.length ? '<p class="checkout-line__meta">Combo 2 thiết kế</p>' : ""}
+        </div>
+        <span class="checkout-line__total">${formatVnd(item.line_total)}</span>
+      </li>`;
+  }).join("");
+  const fee = totals.shippingFee === null ? "Chọn tỉnh/thành" : totals.shippingFee === 0 ? "Miễn phí" : formatVnd(totals.shippingFee);
+  return `
+    <ul class="checkout-lines">${items}</ul>
+    <dl class="cart-summary__list">
+      <div class="cart-summary__row"><dt>Tiền hàng</dt><dd>${formatVnd(totals.subtotal)}</dd></div>
+      ${totals.discountTotal ? `<div class="cart-summary__row"><dt>Giảm giá</dt><dd>−${formatVnd(totals.discountTotal)}</dd></div>` : ""}
+      <div class="cart-summary__row"><dt>Phí giao hàng</dt><dd>${fee}</dd></div>
+      <div class="cart-summary__row cart-summary__row--total"><dt>Tổng thanh toán</dt>
+        <dd>${totals.grandTotal === null ? "—" : formatVnd(totals.grandTotal)}</dd></div>
+    </dl>`;
 }

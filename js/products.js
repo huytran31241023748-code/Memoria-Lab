@@ -2,7 +2,7 @@
 /* Memoria Lab: dữ liệu sản phẩm thống nhất.
  * Quy cách, lựa chọn và giá sản phẩm được quản lý tại đây.
  * Phụ thu demo đã chốt: phong bì kraft 5.000đ, hộp quà kraft 20.000đ mỗi sản phẩm.
- * Backend tính lại giá khi đặt hàng; dữ liệu trình duyệt chỉ dùng hiển thị.
+ * Giá/phụ thu ở trình duyệt chỉ để hiển thị; checkout server phải tính lại trước khi mở đặt hàng thực tế.
  * filterAttributes: thuộc tính dùng riêng cho bộ lọc sản phẩm.
  */
 
@@ -36,6 +36,25 @@ window.products = [
     previewOptions: {
       "Chất liệu": ["Giấy ảnh bóng", "Giấy mỹ thuật nhám"]
     },
+
+    options: [
+      {
+        code: "MATERIAL_GLOSSY",
+        group: "material",
+        optionLabel: "Chất liệu",
+        label: "Giấy ảnh bóng",
+        surcharge: 0,
+        surchargeStatus: "documented"
+      },
+      {
+        code: "MATERIAL_MATTE",
+        group: "material",
+        optionLabel: "Chất liệu",
+        label: "Giấy mỹ thuật nhám",
+        surcharge: 0,
+        surchargeStatus: "documented"
+      }
+    ],
 
     description:
       "Dải ảnh cá nhân hóa 3 khung, phong cách Hàn Quốc; phù hợp lưu giữ khoảnh khắc cùng bạn bè hoặc người thương.",
@@ -223,6 +242,7 @@ window.products = [
       {
         code: "CARD_ENVELOPE_NONE",
         group: "envelope",
+        optionLabel: "Phong bì",
         label: "Không thêm phong bì",
         surcharge: 0,
         surchargeStatus: "documented"
@@ -230,6 +250,7 @@ window.products = [
       {
         code: "CARD_ENVELOPE_KRAFT",
         group: "envelope",
+        optionLabel: "Phong bì",
         label: "Thêm phong bì giấy kraft",
         accessoryCode: "KRAFT_ENVELOPE",
         surcharge: 5000,
@@ -386,6 +407,7 @@ window.products = [
       {
         code: "COMBO_GIFTBOX_NONE",
         group: "gift_box",
+        optionLabel: "Hộp quà",
         label: "Không thêm hộp quà",
         surcharge: 0,
         surchargeStatus: "documented"
@@ -393,6 +415,7 @@ window.products = [
       {
         code: "COMBO_GIFTBOX_KRAFT",
         group: "gift_box",
+        optionLabel: "Hộp quà",
         label: "Thêm hộp giấy kraft",
         accessoryCode: "KRAFT_GIFT_BOX",
         surcharge: 20000,

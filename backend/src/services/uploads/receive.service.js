@@ -4,21 +4,31 @@ const { AppError } = require("../../utils/app-error");
 const validator = require("../../validators/uploads/receive.validator");
 const storage = require("./r2-storage.service");
 const contentValidator = require("./validation.service");
+const { MAX_SOURCE_BYTES, MAX_PRINT_BYTES, memoryPhotoPrefix } = require("./upload-policy");
 
-async function receiveUpload(command) {
-  const input = validator.receiveUpload(command);
+function checkPurpose(purpose, memoryId) {
+  if (purpose === undefined || ["source", "avatar"].includes(purpose)) return;
+  if (purpose === "share_copy" && Number.isInteger(memoryId) && memoryId > 0) return;
+  throw new AppError(400, "UPLOAD_PURPOSE_INVALID", "Loại file không hợp lệ.");
+}
+
+async function receiveUpload(command, { purpose, memoryId } = {}) {
+  checkPurpose(purpose, memoryId);
+  const input = validator.receiveUpload(command, { allowShareCopy: purpose === "share_copy" });
   const userId = command?.user?.id;
   if (!Number.isSafeInteger(userId) || userId < 1) {
     throw new AppError(401, "AUTH_REQUIRED", "Vui lòng đăng nhập để tiếp tục.");
   }
-  const storageKey = `${input.purpose}/staging/${randomUUID()}`;
+  const selectedPurpose = purpose || input.purpose;
+  const prefix = selectedPurpose === "share_copy" ? memoryPhotoPrefix(memoryId, true) : `${selectedPurpose}/staging/`;
+  const storageKey = `${prefix}${randomUUID()}`;
   const upload = await storage.createUploadUrl({
     storageKey,
     contentType: input.mimeType,
   });
   const file = await fileModel.insertFileMetadata({
     userId,
-    purpose: input.purpose,
+    purpose: selectedPurpose,
     storageKey,
     mimeType: input.mimeType,
     sizeBytes: input.sizeBytes,
@@ -34,7 +44,8 @@ async function receiveUpload(command) {
   };
 }
 
-async function completeUpload(command) {
+async function completeUpload(command, { purpose, memoryId } = {}) {
+  checkPurpose(purpose, memoryId);
   const input = validator.completeUpload(command);
   const userId = command?.user?.id;
   if (!Number.isSafeInteger(userId) || userId < 1) {
@@ -43,16 +54,20 @@ async function completeUpload(command) {
   const file = await fileModel.findOwnedFile({
     fileId: input.fileId,
     userId,
-    purposes: ["source", "preview", "print"],
+    purposes: purpose ? [purpose] : ["source", "preview", "print"],
   });
   if (!file || file.status === "deleted" || file.status === "failed") {
+    throw new AppError(404, "FILE_NOT_FOUND", "Không tìm thấy file.");
+  }
+  if (purpose === "share_copy" && !file.storage_key.startsWith(memoryPhotoPrefix(memoryId, file.status !== "ready"))) {
     throw new AppError(404, "FILE_NOT_FOUND", "Không tìm thấy file.");
   }
   if (file.status === "ready") {
     return responseFile(file);
   }
-  const maxBytes = file.purpose === "source" ? 10_000_000 : 20_971_520;
-  const finalStorageKey = `${file.purpose}/${randomUUID()}`;
+  const maxBytes = ["source", "avatar", "share_copy"].includes(file.purpose) ? MAX_SOURCE_BYTES : MAX_PRINT_BYTES;
+  const finalPrefix = purpose === "share_copy" ? memoryPhotoPrefix(memoryId) : `${file.purpose}/`;
+  const finalStorageKey = `${finalPrefix}${randomUUID()}`;
   try {
     await storage.promoteObject({
       sourceKey: file.storage_key,

@@ -2652,5 +2652,67 @@
       "backend/src/config/database.js",
       "backend/scripts/seed-auth.js"
     ]
+  },
+  {
+    "path": "backend/src/models/auth/email-notification.model.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Xếp việc và xử lý phần auth trong email_outbox dùng chung bằng event_key",
+    "stage": "GĐ2",
+    "status": "implemented_unverified_sql",
+    "dependsOn": [
+      "backend/src/models/auth/query.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/auth/recovery-email.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Nội dung email khôi phục và đổi mật khẩu qua dịch vụ email chung",
+    "stage": "GĐ2",
+    "status": "implemented_unverified_email",
+    "dependsOn": [
+      "backend/src/services/email.service.js",
+      "backend/src/models/auth/email-notification.model.js",
+      "backend/src/models/auth/reset-token.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/auth/email-dispatch.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "X? l? h?ng ??i email kh?i ph?c ?? l?u trong SQL",
+    "stage": "G?2?3",
+    "status": "implemented_local",
+    "dependsOn": [
+      "backend/src/models/auth/email-notification.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/auth/avatar.model.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Avatar ownership and profile link",
+    "stage": "GD2",
+    "status": "implemented_local",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/auth/avatar.service.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Private avatar upload orchestration",
+    "stage": "GD2",
+    "status": "implemented_local",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/auth/avatar.controller.js",
+    "module": "auth",
+    "owner": "Quang",
+    "responsibility": "Avatar HTTP handlers",
+    "stage": "GD2",
+    "status": "implemented_local",
+    "dependsOn": []
   }
 ]

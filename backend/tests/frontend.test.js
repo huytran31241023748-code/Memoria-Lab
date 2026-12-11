@@ -134,6 +134,39 @@ async function openPage(file, query = "", storedCart) {
     virtualConsole,
   });
   const { window } = dom;
+  // Mock the product API so the legacy UI tests exercise the same async
+  // loading path as the real page without depending on a running backend.
+  window.fetch = async (input) => {
+    const url = new URL(String(input), window.location.href);
+    const match = url.pathname.match(/^\/api\/products\/(\d+)$/);
+    const toApiProduct = (product) => ({
+      ...product,
+      options: (product.options || []).map((option) => ({
+        ...option,
+        optionLabel:
+          option.optionLabel ||
+          Object.entries(product.previewOptions || {}).find(([, values]) =>
+            values.includes(option.label),
+          )?.[0] ||
+          option.group,
+      })),
+    });
+    const products = Array.isArray(window.products) ? window.products : [];
+    const product = match
+      ? products.find((item) => String(item.id) === match[1])
+      : null;
+    const data = match
+      ? product ? toApiProduct(product) : null
+      : products.map(toApiProduct);
+    return {
+      ok: match ? Boolean(data) : true,
+      status: match && !data ? 404 : 200,
+      json: async () =>
+        data
+          ? { success: true, data }
+          : { success: false, error: { message: "Không tìm thấy sản phẩm." } },
+    };
+  };
   let blobIndex = 0;
   const revoked = [];
   window.URL.createObjectURL = () => `blob:memoria-${++blobIndex}`;
@@ -159,6 +192,12 @@ async function openPage(file, query = "", storedCart) {
     );
   }
   await ready;
+  if (file === "product-detail.html" && /^\?id=\d+$/.test(query)) {
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      if (!window.document.querySelector(".product-detail")?.hidden) break;
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+  }
   return {
     window,
     document: window.document,

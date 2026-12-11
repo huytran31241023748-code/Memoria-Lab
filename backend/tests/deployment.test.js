@@ -98,7 +98,7 @@ test('bản build frontend cùng điểm vào Vercel giữ trang, API và chốt
     assert.equal(health.status, 200);
     assert.equal((await health.json()).data.database, 'not_checked');
     assert.equal((await fetch(base + '/api/cart')).status, 401);
-    assert.equal((await fetch(base + '/api/products')).status, 501);
+assert.equal((await fetch(base + '/api/products')).status, 503);
     const unknown = await fetch(base + '/api/missing');
     assert.equal(unknown.status, 404);
     assert.equal((await unknown.json()).error.code, 'API_NOT_FOUND');

@@ -1,6 +1,92 @@
-const { notImplemented } = require("../../utils/app-error");
-// Kim Anh: chi tiết, lựa chọn và giá của sản phẩm. Đầu vào/đầu ra theo đặc tả GĐ1; chưa thực hiện nghiệp vụ.
-async function getProduct(command) {
-  throw notImplemented("chi tiết, lựa chọn và giá của sản phẩm");
+const { AppError } = require("../../utils/app-error");
+const { getProduct: validateGetProduct } = require("../../validators/products/detail.validator");
+const productModel = require("../../models/products/product.model");
+const variantModel = require("../../models/products/variant.model");
+
+// Kim Anh: chi tiết sản phẩm, nhóm tải ảnh, lựa chọn và phụ thu.
+
+function parseJson(value, fallback) {
+  if (!value) return fallback;
+
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
 }
+
+function mapProduct(row, variants) {
+  const specs = parseJson(row.specs_json, {});
+  const detailDescription = parseJson(row.detail_description_json, []);
+  const images = parseJson(row.images_json, []);
+  const components = parseJson(row.components_json, []);
+
+  const mainImage = images.find((image) => image.role === "main");
+
+  const gallery = images
+    .filter((image) => image.role === "gallery")
+    .sort((a, b) => a.sort_no - b.sort_no)
+    .map((image) => image.image_path);
+
+  const previewOptions = {};
+  const options = variants.map((variant) => {
+    if (!previewOptions[variant.option_label]) {
+      previewOptions[variant.option_label] = [];
+    }
+
+    previewOptions[variant.option_label].push(variant.value_label);
+
+    return {
+      code: variant.value_code,
+      group: variant.option_code,
+      optionLabel: variant.option_label,
+      label: variant.value_label,
+      surcharge: Number(variant.surcharge),
+    };
+  });
+
+  const photoUploadGroups = components.map((component) => ({
+    label: component.name,
+    count: component.min_photos,
+    layout: component.layout,
+    allowMore: component.max_photos > component.min_photos,
+    maxCount: component.max_photos,
+    hasQr: Boolean(component.has_qr),
+  }));
+
+  return {
+    id: row.product_id,
+    name: row.name,
+    price: Number(row.base_price),
+    category: row.category_code,
+    description: row.description,
+    image: mainImage?.image_path || "",
+    gallery,
+    filterAttributes: specs.filterAttributes || {
+      materials: [],
+      sizes: [],
+      styles: [],
+    },
+    previewOptions,
+    options,
+    photoUploadGroups,
+    specs,
+    detailDescription,
+  };
+}
+
+async function getProduct(command) {
+  const { productId } = validateGetProduct(command);
+
+  const row = await productModel.findProductById({ productId });
+
+  if (!row) {
+    throw new AppError(404, "PRODUCT_NOT_FOUND", "Không tìm thấy sản phẩm.");
+  }
+
+  const variants = await variantModel.findProductVariants({ productId });
+
+  return mapProduct(row, variants);
+}
+
 module.exports = { getProduct };

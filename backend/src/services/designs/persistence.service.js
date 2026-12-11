@@ -261,6 +261,12 @@ function createPersistenceService({
     if (!design || !design.version_id) {
       throw new AppError(404, "DESIGN_VERSION_NOT_FOUND", "Không tìm thấy phiên bản thiết kế.");
     }
+    if (input.kind === 'print' && !await versions.findPaidOrderReference({ designId: input.designId, versionId: input.versionId, userId })) {
+      throw new AppError(403, 'DESIGN_DOWNLOAD_NOT_PAID', 'Chỉ tải ảnh thành phẩm của phiên bản đã thanh toán.');
+    }
+    if (input.kind === 'print' && design.product_id === 7) {
+      throw new AppError(409, 'DESIGN_QR_PRINT_NOT_READY', 'Bản in có QR chưa được xác nhận sẵn sàng.');
+    }
     const fileId = input.kind === "preview" ? design.preview_file_id : design.print_file_id;
     if (!fileId) throw new AppError(404, "DESIGN_FILE_NOT_FOUND", "Không tìm thấy file thiết kế.");
     const file = await files.findOwnedFile({

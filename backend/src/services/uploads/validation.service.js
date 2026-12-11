@@ -56,16 +56,17 @@ function readPrintResolution(buffer) {
 
 async function validateFileContent(command) {
   const input = require("../../validators/uploads/validation.validator").validateFileContent(command);
-  const maxBytes = input.purpose === "source" ? MAX_SOURCE_BYTES : MAX_PRINT_BYTES;
-  const purposeTypes = input.purpose === "source" ? SOURCE_TYPES : OUTPUT_TYPES;
+  const isPhoto = ["source", "avatar", "share_copy"].includes(input.purpose);
+  const maxBytes = isPhoto ? MAX_SOURCE_BYTES : MAX_PRINT_BYTES;
+  const purposeTypes = isPhoto ? SOURCE_TYPES : OUTPUT_TYPES;
   if (input.buffer.length < 1 || input.buffer.length > maxBytes) {
-    throw new AppError(413, "UPLOAD_SIZE_INVALID", input.purpose === "source"
+    throw new AppError(413, "UPLOAD_SIZE_INVALID", isPhoto
       ? "Ảnh nguồn phải lớn hơn 0 và không vượt quá 10 MB."
       : "Ảnh PNG xuất phải lớn hơn 0 và không vượt quá 20 MiB.");
   }
   const detected = await fileTypeFromBuffer(input.buffer);
   if (!detected || !purposeTypes.has(detected.mime)) {
-    throw new AppError(415, "UPLOAD_TYPE_UNSUPPORTED", input.purpose === "source"
+    throw new AppError(415, "UPLOAD_TYPE_UNSUPPORTED", isPhoto
       ? "Nội dung file không phải ảnh JPEG, PNG hoặc WebP hợp lệ."
       : "Ảnh xuất phải là PNG hợp lệ.");
   }
