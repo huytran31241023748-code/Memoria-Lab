@@ -60,7 +60,8 @@
       uploadSection.dataset.readyPhotoCount = String(ready);
       uploadSection.dataset.photosReady = String(ready === required.length && required.length > 0);
       continueButton.disabled = !studioSupported || ready !== required.length || pending > 0 || failed > 0 || required.length === 0;
-      savePhotosButton.disabled = (!productPageOnly && !studioSupported) || ready === 0 || pending > 0 || failed > 0 || pendingSaved;
+      savePhotosButton.hidden = !productPageOnly && (!studioSupported || ready === required.length);
+      savePhotosButton.disabled = (!productPageOnly && !studioSupported) || ready === 0 || pending > 0 || failed > 0 || pendingSaved || (studioSupported && ready === required.length);
     }
 
     groups.forEach((group, groupIndex) => {
@@ -195,10 +196,13 @@
         savePhotosButton.dataset.state = "success";
         savePhotosButton.textContent = "Ảnh đã lưu vào dòng giỏ";
         updateSummary();
-        summary.textContent = "Đã khôi phục ảnh đã tải cho dòng giỏ này. Bạn có thể tiếp tục bổ sung hoặc thay ảnh và hoàn thiện thiết kế.";
+        summary.textContent = "Đã khôi phục ảnh đã tải cho dòng giỏ này. Bạn có thể tiếp tục bổ sung hoặc hoàn thiện thiết kế.";
+        summary.dataset.state = "photos-saved";
+        uploadSection.dataset.state = "photos-saved";
       } catch (error) {
         summary.textContent = error.message || "Không thể khôi phục ảnh đã lưu. Vui lòng thử tải lại.";
         summary.dataset.state = "error";
+        uploadSection.dataset.state = "error";
       }
     }
     void restorePendingUploads();
@@ -277,6 +281,7 @@
       if (selected.some(photo => photo.state !== "ready")) {
         summary.textContent = "Bạn đã chọn ảnh nhưng vẫn còn ảnh chưa tải và xác minh thành công. Hãy đăng nhập hoặc thử tải lại từng ảnh trước khi tiếp tục.";
         summary.dataset.state = "error";
+        uploadSection.dataset.state = "error";
         return;
       }
       if (!state.ready) {
@@ -290,7 +295,8 @@
           ? "Ảnh đã được lưu vào đúng dòng giỏ. Không bấm thêm lần nữa để tránh tạo dòng trùng."
           : "Ảnh đã được xác minh. Bấm “Lưu ảnh vào dòng giỏ” để giữ ảnh trong phiên hiện tại; thiết kế vẫn chờ công cụ bố cục/căn cắt của Vanh.";
       }
-      summary.dataset.state = "info";
+      summary.dataset.state = "photos-ready";
+      uploadSection.dataset.state = "photos-ready";
     }, true);
     window.addEventListener("beforeunload", () => {
       temporaryUrls.forEach(url => URL.revokeObjectURL(url));
