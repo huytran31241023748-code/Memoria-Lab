@@ -67,7 +67,8 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | GET | `/api/uploads/:fileId` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
 | GET | `/api/assets` | Cường | Chưa triển khai; công khai/callback |
 | GET | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
-| POST | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; cần xác thực |
+| POST | `/api/reviews/products/:productId` | Kim Anh | Đã có code; cần xác thực Customer và đơn hoàn thành |
+| PATCH | `/api/admin/reviews/:reviewId/status` | Kim Anh + Quang | Đã có code; Admin ẩn/hiện review |
 | GET | `/api/admin/dashboard` | Cường | Chưa triển khai; cần xác thực |
 | GET | `/api/admin/orders` | Cường | Chưa triển khai; cần xác thực |
 | POST | `/api/admin/orders/:orderId/approve` | Cường | Chưa triển khai; cần xác thực |
@@ -146,6 +147,50 @@ Response: `file_id`, `purpose`, `mime_type`, `size_bytes`, `width`, `height`, `s
 Quyền: đúng chủ, file `ready`, purpose `source` hoặc `preview`. Trả presigned GET URL tối đa 5 phút và metadata cơ bản. Sai chủ, không tồn tại, `print`, `share_copy`, `music`, hoặc chưa `ready` đều trả chung `404 FILE_NOT_FOUND`. Response `Cache-Control: private, no-store`.
 
 Endpoint này **không** cấp quyền Admin để lấy PNG in và **không** cấp quyền người xem QR. Admin phải dùng route in kiểm tra phiên bản được duyệt; QR phải đi qua Q06–Q07 và chỉ cung cấp bản sao chia sẻ được phép.
+
+## Đánh giá sản phẩm (Kim Anh)
+
+### GET `/api/reviews/products/:productId`
+
+Công khai. Query tùy chọn: `page` (mặc định 1), `limit` (mặc định 10, tối đa 50). Chỉ lấy review có `status = visible`; điểm trung bình và số lượng chỉ tính review đang hiển thị. Sắp xếp mới nhất trước.
+
+Response:
+```json
+{
+  "success": true,
+  "data": {
+    "product_id": 5,
+    "average_rating": 4.5,
+    "review_count": 2,
+    "page": 1,
+    "limit": 10,
+    "total": 2,
+    "reviews": [
+      {
+        "review_id": 21,
+        "product_id": 5,
+        "order_item_id": 120,
+        "rating": 5,
+        "comment": "Sản phẩm đẹp.",
+        "created_at": "2026-12-11T10:00:00Z",
+        "display_name": "Khách hàng"
+      }
+    ]
+  }
+}
+```
+
+### POST `/api/reviews/products/:productId`
+
+Quyền: Customer đã đăng nhập; xác thực Origin. Body: `{ "order_item_id": 120, "rating": 5, "comment": "Sản phẩm đẹp." }`. Backend chỉ chấp nhận khi dòng đơn thuộc đúng Customer, đúng sản phẩm và đơn có `order_status = completed`. Mỗi cặp `(user_id, order_item_id)` chỉ được đánh giá một lần theo unique constraint. Review mới có `status = visible`.
+
+Lỗi: `AUTH_REQUIRED` 401, `FORBIDDEN` 403, `REVIEW_PRODUCT_INVALID`/`REVIEW_ORDER_ITEM_INVALID`/`REVIEW_RATING_INVALID`/`REVIEW_COMMENT_INVALID` 400, `REVIEW_PURCHASE_REQUIRED` 403, `REVIEW_ALREADY_EXISTS` 409.
+
+### PATCH `/api/admin/reviews/:reviewId/status`
+
+Quyền: Admin, xác thực Origin. Body chỉ nhận `{ "status": "visible" }` hoặc `{ "status": "hidden" }`. Review hidden không xuất hiện trong danh sách công khai và không được tính vào điểm trung bình.
+
+Lỗi: `AUTH_REQUIRED` 401, `FORBIDDEN` 403, `REVIEW_ID_INVALID`/`REVIEW_STATUS_INVALID` 400, `REVIEW_NOT_FOUND` 404.
 
 ## Giỏ hàng và đơn hàng (Quyên)
 
