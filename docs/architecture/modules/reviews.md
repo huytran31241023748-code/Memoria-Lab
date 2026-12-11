@@ -1,6 +1,6 @@
 # reviews — Tìm đúng file để làm và sửa lỗi
 
-**Trạng thái:** `implemented_refactored` là mã bản nền đã được tách; `adapter` là điểm nối; `implemented` là phần phải lập trình theo phân công, chưa phải chức năng hoàn thành. Các adapter frontend chưa gắn vào HTML vẫn chưa hoạt động; UI review trên trang sản phẩm do phần giao diện được phân công riêng kết nối vào mount point.
+**Trạng thái:** `implemented_refactored` là mã bản nền đã được tách; `adapter` là điểm nối; `implemented` là phần đã có code; `not_implemented` là phần phải lập trình theo phân công, chưa phải chức năng hoàn thành. Các adapter frontend chưa gắn vào HTML vẫn chưa hoạt động; UI review trên trang sản phẩm do phần giao diện được phân công riêng kết nối vào mount point.
 
 **Báo cáo liên quan:** 3.5; 4.3.2. Mã/tệp là phần GitHub; phần giải thích và bằng chứng viết đúng người trong [bảng báo cáo](../../bao-cao/phan-cong-muc-luc.csv). Người làm màn hình con có thể chỉ cung cấp đầu vào cho người viết chính.
 
