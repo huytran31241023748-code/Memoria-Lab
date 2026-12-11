@@ -373,13 +373,13 @@ test("Studio exposes the four supported products, frames and saved-design select
     const { document } = dom.window;
     assert.match(document.querySelector("#canvas-title")?.textContent || "", /Photostrip 1×3/);
     assert.ok(document.querySelector("#sticker-picker"));
-    assert.equal(document.querySelectorAll("#frame-style option").length, 1);
+    assert.equal(document.querySelectorAll("#frame-style option").length, 8);
     assert.ok(document.querySelector("#saved-designs"));
     assert.ok(document.querySelector("#studio-login-link"));
     const products = [...document.querySelector("#product-select").options].map((option) => Number(option.value));
     assert.deepEqual(products, [1, 2, 3, 5]);
     assert.equal(document.querySelector("#preview-order-button"), null);
-    assert.equal(document.querySelector("#download-png-button")?.disabled, true);
+    assert.equal(document.querySelector("#download-png-button")?.type, "hidden");
     assert.doesNotMatch(html, /Đang tải thiết kế/);
     assert.equal(document.querySelector("#background-pattern"), null);
     assert.doesNotMatch(html, /Hoa văn nền|Chấm bi|Ô cờ|Kẻ sọc/);
@@ -509,7 +509,7 @@ test("Studio page keeps the shared header/footer and uses local Konva assets", (
     const { document } = dom.window;
     assert.equal(document.querySelector("#studio-canvas")?.getAttribute("aria-label"), "Canvas thiết kế tương tác");
     assert.match(document.querySelector("header")?.textContent || "", /Sáng tạo/);
-    assert.match(document.querySelector("footer")?.textContent || "", /In lại những điều muốn nhớ\./);
+    assert.match(document.querySelector("footer")?.textContent || "", /Capture Moments · Design Memories · Print Your Story/);
     assert.match(document.querySelector("footer")?.textContent || "", /© 2026 Memoria Lab/);
     assert.match(html, /js\/vendor\/konva\.min\.js/);
     assert.doesNotMatch(html, /https?:\/\/.*konva/i);

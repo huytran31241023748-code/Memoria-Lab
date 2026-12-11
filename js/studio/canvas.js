@@ -5,15 +5,29 @@ function konva() {
   return globalThis.Konva;
 }
 
+const FRAME_STYLE_ALIASES = Object.freeze({
+  "classic-cream": "classic",
+  "christmas-red": "luxe-christmas",
+  "pine-snow": "midnight-snow",
+  "y2k-korea": "pastel-y2k",
+  "pastel-floral": "pastel-flower",
+});
+
+function normalizeFrameStyle(style) {
+  return FRAME_STYLE_ALIASES[style] || style || null;
+}
+
 function parseBackground(background) {
   try {
     const value = JSON.parse(background?.value);
-    if (typeof value?.color === "string") return {
+    if (value && (typeof value.color === "string" || value.color === null)) return {
       color: value.color,
-      frameStyle: value.frame_style || "classic",
+      backgroundColor: value.background_color ?? (value.frame_id ? null : value.color),
+      frameId: value.frame_id ?? value.frame_style ?? null,
+      frameStyle: normalizeFrameStyle(value.frame_id ?? value.frame_style),
     };
   } catch {}
-  return { color: background?.value || "#F7EEE8", frameStyle: "classic" };
+  return { color: background?.value || "#F7EEE8", backgroundColor: background?.value || "#F7EEE8", frameId: null, frameStyle: null };
 }
 
 export function clampCoverPosition(position, parentPosition, slotWidth, slotHeight, imageWidth, imageHeight) {
@@ -71,14 +85,15 @@ async function mountStudioCanvasInternal({
   const width = product.width;
   const height = product.height;
   const availableWidth = Math.max(220, host.clientWidth || 420);
-  const availableHeight = 520;
+  const availableHeight = (globalThis.window?.innerWidth || 1024) <= 600 ? 520 : 420;
   const displayScale = getStudioDisplayScale(width, height, availableWidth, availableHeight);
-  const initialSlotBounds = new Map(config.image_transforms.map((item) => [item.slot_index, {
+  const baseSlotBounds = new Map(config.image_transforms.map((item) => [item.slot_index, {
     x: item.x,
     y: item.y,
     width: item.width,
     height: item.height,
   }]));
+  const initialSlotBounds = new Map(baseSlotBounds);
   const stage = new K.Stage({
     container: host,
     width: Math.round(width * displayScale),
@@ -116,6 +131,25 @@ async function mountStudioCanvasInternal({
   let frameStyle = parseBackground(currentConfig.background).frameStyle;
   let destroyed = false;
   const localImageSources = new Map();
+
+  function updateSlotBoundsForFrame(style) {
+    for (const [slot, bounds] of baseSlotBounds) {
+      if (style === "classic" || style === "classic-cream") {
+        initialSlotBounds.set(slot, { ...bounds });
+        continue;
+      }
+      const horizontalInset = Math.min(28, bounds.width * 0.045);
+      const verticalInset = Math.min(18, bounds.height * 0.035);
+      const bottomInset = Math.min(72, bounds.height * 0.12);
+      initialSlotBounds.set(slot, {
+        x: bounds.x + horizontalInset,
+        y: bounds.y + verticalInset,
+        width: bounds.width - horizontalInset * 2,
+        height: bounds.height - verticalInset - bottomInset,
+      });
+    }
+  }
+  updateSlotBoundsForFrame(frameStyle);
 
   function scaledRect(x, y, w, h) {
     return { x: x * displayScale, y: y * displayScale, width: w * displayScale, height: h * displayScale };
@@ -413,7 +447,7 @@ async function mountStudioCanvasInternal({
       y: 0,
       width: stage.width(),
       height: stage.height(),
-      fill: background.color,
+      fill: background.color || "#F7EEE8",
     });
     backgroundLayer.add(bgRect);
     backgroundLayer.batchDraw();
@@ -422,6 +456,40 @@ async function mountStudioCanvasInternal({
   function drawFrameDecorations() {
     frameLayer.destroyChildren();
     const { frameStyle } = parseBackground(currentConfig.background);
+    const theme = {
+      classic: { fill: null, border: "#d8c1be", accent: "#8a4c61", label: "" },
+      "luxe-christmas": { fill: "#a8282b", border: "#f4d27d", accent: "#fff6df", label: "Merry & Bright · Memoria Lab" },
+      "midnight-snow": { fill: "#243552", border: "#dceafa", accent: "#f5d477", label: "Winter story · Memoria Lab" },
+      "pastel-y2k": { fill: "#edd4e3", border: "#df88aa", accent: "#8a4c61", label: "My Story · Memoria Lab" },
+    }[frameStyle] || { fill: null, border: "#d8c1be", accent: "#8a4c61", label: "" };
+    const extraThemes = {
+      "retro-film": { fill: "#24242a", border: "#f3eee5", accent: "#f3eee5", label: "Frame 01 - Memoria Lab" },
+      gingerbread: { fill: "#b96545", border: "#fff0cf", accent: "#fff0cf", label: "Sweet memories - Memoria Lab" },
+      "pastel-flower": { fill: "#f5e5ef", border: "#b7749d", accent: "#7d5275", label: "Little bloom - Memoria Lab" },
+      "gold-party": { fill: "#574052", border: "#e5bd59", accent: "#fff1b8", label: "Celebrate - Memoria Lab" },
+    };
+    const selectedTheme = extraThemes[frameStyle];
+    if (selectedTheme) Object.assign(theme, selectedTheme);
+    if (theme.fill) {
+      frameLayer.add(new K.Rect({
+        x: 0,
+        y: 0,
+        width: stage.width(),
+        height: stage.height(),
+        fill: theme.fill,
+        listening: false,
+      }));
+      const footerHeight = Math.min(stage.height() * 0.12, 112 * displayScale);
+      frameLayer.add(new K.Rect({
+        x: 0,
+        y: stage.height() - footerHeight,
+        width: stage.width(),
+        height: footerHeight,
+        fill: frameStyle === "pastel-y2k" ? "#f9eef5" : theme.border,
+        opacity: .96,
+        listening: false,
+      }));
+    }
     const inset = Math.max(5, 14 * displayScale);
     const bounds = {
       x: inset,
@@ -450,9 +518,69 @@ async function mountStudioCanvasInternal({
       strokeWidth: Math.max(1, displayScale),
       listening: false,
     }));
+    const addText = (text, x, y, width, fontSize, fill, align = "center") => frameLayer.add(new K.Text({
+      x: x * displayScale,
+      y: y * displayScale,
+      width: width * displayScale,
+      text,
+      align,
+      fontFamily: "Playfair Display, Georgia",
+      fontSize: fontSize * displayScale,
+      fill,
+      listening: false,
+    }));
+    const drawSparkles = (points, color) => points.forEach(([x, y, radius = 10]) => addStar(x, y, color, radius));
+    const drawSnowflakes = (color, count = 28) => {
+      for (let index = 0; index < count; index += 1) {
+        const x = 34 + ((index * 83) % Math.max(40, width - 68));
+        const y = 26 + ((index * 137) % Math.max(40, height - 150));
+        frameLayer.add(new K.Text({ x: (x - 10) * displayScale, y: (y - 10) * displayScale, width: 20 * displayScale, text: "✦", align: "center", fontSize: (8 + (index % 3) * 3) * displayScale, fill: color, listening: false }));
+      }
+    };
+    const drawFairyLights = (color, count = 12) => {
+      const points = Array.from({ length: count }, (_, index) => [24 + (index * (width - 48)) / (count - 1), 22]);
+      frameLayer.add(new K.Line({ points: points.flatMap(([x, y]) => [x * displayScale, (y + Math.sin(x) * 3) * displayScale]), stroke: color, strokeWidth: 2 * displayScale, listening: false }));
+      points.forEach(([x, y], index) => frameLayer.add(new K.Circle({ x: x * displayScale, y: (y + 5) * displayScale, radius: (index % 2 ? 5 : 4) * displayScale, fill: index % 3 ? "#f4d27d" : "#fff6df", shadowColor: color, shadowBlur: 10 * displayScale, listening: false })));
+    };
+    const drawPineGarland = (y, color = "#2f7652") => {
+      frameLayer.add(new K.Line({ points: [20 * displayScale, y * displayScale, (width / 2) * displayScale, (y + 12) * displayScale, (width - 20) * displayScale, y * displayScale], stroke: color, strokeWidth: 8 * displayScale, lineCap: "round", listening: false }));
+      for (let x = 38; x < width - 24; x += 52) {
+        frameLayer.add(new K.Circle({ x: x * displayScale, y: (y + 9) * displayScale, radius: 6 * displayScale, fill: "#a8282b", listening: false }));
+        addStar(x + 12, y + 3, "#f4d27d", 5);
+      }
+    };
+    const drawRibbonBow = (x, y, color = "#a8282b") => {
+      frameLayer.add(new K.Ellipse({ x: (x - 12) * displayScale, y: y * displayScale, radiusX: 18 * displayScale, radiusY: 10 * displayScale, fill: color, rotation: -22, listening: false }));
+      frameLayer.add(new K.Ellipse({ x: (x + 12) * displayScale, y: y * displayScale, radiusX: 18 * displayScale, radiusY: 10 * displayScale, fill: color, rotation: 22, listening: false }));
+      frameLayer.add(new K.Circle({ x: x * displayScale, y: y * displayScale, radius: 7 * displayScale, fill: "#f4d27d", listening: false }));
+    };
+    const drawFloralVine = (color = "#d77f9d") => {
+      for (let x = 32; x < width - 20; x += 54) {
+        frameLayer.add(new K.Line({ points: [x * displayScale, (height - 106) * displayScale, (x + 18) * displayScale, (height - 92) * displayScale], stroke: "#6c9b74", strokeWidth: 3 * displayScale, listening: false }));
+        addStar(x, height - 106, color, 7);
+      }
+    };
+    const drawFilmSprockets = () => {
+      for (const x of [18, width - 18]) for (let y = 70; y < height - 80; y += 70) frameLayer.add(new K.Rect({ x: (x - 7) * displayScale, y: y * displayScale, width: 14 * displayScale, height: 28 * displayScale, cornerRadius: 3 * displayScale, fill: "#f3eee5", listening: false }));
+    };
+    const drawConfetti = (color = "#e5bd59", count = 34) => {
+      for (let index = 0; index < count; index += 1) {
+        const x = 28 + ((index * 97) % Math.max(40, width - 56));
+        const y = 28 + ((index * 151) % Math.max(40, height - 130));
+        frameLayer.add(new K.Line({ points: [x * displayScale, y * displayScale, (x + 8) * displayScale, (y + 4) * displayScale], stroke: color, strokeWidth: 3 * displayScale, lineCap: "round", rotation: index % 2 ? 10 : -10, listening: false }));
+      }
+    };
+    const drawSlotFrames = (outer, inner) => {
+      for (const bounds of initialSlotBounds.values()) {
+        const rect = scaledRect(bounds.x, bounds.y, bounds.width, bounds.height);
+        frameLayer.add(new K.Rect({ ...rect, stroke: outer, strokeWidth: 10 * displayScale, cornerRadius: 6 * displayScale, listening: false }));
+        frameLayer.add(new K.Rect({ x: rect.x + 8 * displayScale, y: rect.y + 8 * displayScale, width: rect.width - 16 * displayScale, height: rect.height - 16 * displayScale, stroke: inner, strokeWidth: 3 * displayScale, cornerRadius: 4 * displayScale, listening: false }));
+        for (const [x, y] of [[bounds.x + 14, bounds.y + 14], [bounds.x + bounds.width - 14, bounds.y + 14], [bounds.x + 14, bounds.y + bounds.height - 14], [bounds.x + bounds.width - 14, bounds.y + bounds.height - 14]]) addStar(x, y, inner, 6);
+      }
+    };
     if (frameStyle === "luxe-christmas") {
-      addBorder("#a73545", 13);
-      addBorder("#d7aa4a", 3, 10 * displayScale);
+      addBorder("#a8282b", 26);
+      addBorder("#f4d27d", 5, 13 * displayScale);
       const addPineSprig = (x, y, direction) => {
         const startX = x * displayScale;
         const startY = y * displayScale;
@@ -506,9 +634,12 @@ async function mountStudioCanvasInternal({
           listening: false,
         }));
       }
+      for (const x of [width * .2, width * .5, width * .8]) addStar(x, 30, "#fff6df", 10);
+      for (const x of [width * .15, width * .85]) addText("❄", x - 18, 76, 36, 22, "#fff6df");
+      addText(theme.label, 22, height - 82, width - 44, 22, "#8f313b");
     } else if (frameStyle === "midnight-snow") {
-      addBorder("#26385f", 15);
-      addBorder("#d8e6f4", 2, 12 * displayScale);
+      addBorder("#243552", 28);
+      addBorder("#dceafa", 5, 13 * displayScale);
       for (const [x, y] of [[52, 52], [width - 52, 52], [52, height - 52], [width - 52, height - 52]]) {
         addStar(x, y, "#f5d477", 17);
       }
@@ -524,9 +655,24 @@ async function mountStudioCanvasInternal({
           listening: false,
         }));
       }
+      for (const x of [width * .18, width * .5, width * .82]) addText("✦", x - 18, 68, 36, 22, "#f5d477");
+      for (const x of [width * .28, width * .72]) {
+        frameLayer.add(new K.RegularPolygon({
+          x: x * displayScale,
+          y: (height - 56) * displayScale,
+          sides: 3,
+          radius: 28 * displayScale,
+          fill: "#3f6a5a",
+          stroke: "#dceafa",
+          strokeWidth: 2 * displayScale,
+          rotation: 180,
+          listening: false,
+        }));
+      }
+      addText(theme.label, 22, height - 82, width - 44, 22, "#243552");
     } else if (frameStyle === "pastel-y2k") {
-      addBorder("#df88aa", 13);
-      addBorder("#f6c6d6", 3, 10 * displayScale);
+      addBorder("#df88aa", 25);
+      addBorder("#f6c6d6", 5, 13 * displayScale);
       for (const [x, y] of [[50, 50], [width - 50, 50], [50, height - 50], [width - 50, height - 50]]) {
         frameLayer.add(new K.Text({
           x: (x - 13) * displayScale,
@@ -539,8 +685,76 @@ async function mountStudioCanvasInternal({
           listening: false,
         }));
       }
+      for (const x of [width * .2, width * .5, width * .8]) addText("✦", x - 16, 28, 32, 20, "#df88aa");
+      addText(theme.label, 22, height - 82, width - 44, 22, "#8a4c61");
+    } else if (selectedTheme) {
+      addBorder(theme.border, 28);
+      addBorder(theme.accent, 5, 13 * displayScale);
+      addText(theme.label, 22, height - 82, width - 44, 22, theme.accent);
+      const edgeXs = [width * .18, width * .38, width * .62, width * .82];
+      if (frameStyle === "retro-film") {
+        for (const x of [18, width - 18]) for (const y of [90, 190, 290, 390, 490, 590, 690, 790, 890, 990, 1090, 1190, 1290, 1390, 1490, 1590]) frameLayer.add(new K.Circle({ x: x * displayScale, y: y * displayScale, radius: 7 * displayScale, fill: theme.accent, listening: false }));
+      } else if (frameStyle === "gingerbread") {
+        for (const x of edgeXs) addText("•", x - 10, 28, 20, 26, theme.accent);
+      } else if (frameStyle === "pastel-flower") {
+        for (const [x, y] of [[48, 48], [width - 48, 48], [48, height - 48], [width - 48, height - 48]]) addText("✿", x - 18, y - 17, 36, 28, theme.border);
+      } else {
+        for (const [x, y] of [[48, 48], [width - 48, 48], [48, height - 48], [width - 48, height - 48]]) addStar(x, y, theme.border, 17);
+        for (const x of edgeXs) addStar(x, 30, theme.accent, 9);
+      }
+    } else if (!frameStyle) {
+      addBorder("#d8c1be", 20);
+      frameLayer.add(new K.Rect({
+        x: 20 * displayScale,
+        y: (height - 118) * displayScale,
+        width: (width - 40) * displayScale,
+        height: 76 * displayScale,
+        fill: "#ffffff55",
+        listening: false,
+      }));
+      addText("MEMORIA LAB", 22, height - 86, width - 44, 22, "#5f414a");
     } else {
-      addBorder("#d8c1be", 3);
+      addBorder("#d8c1be", 5);
+    }
+    if (frameStyle) {
+      drawSlotFrames(theme.border, theme.accent);
+    } else {
+      for (const bounds of initialSlotBounds.values()) {
+        const rect = scaledRect(bounds.x, bounds.y, bounds.width, bounds.height);
+        frameLayer.add(new K.Rect({ ...rect, stroke: "#d8c1be", strokeWidth: 10 * displayScale, listening: false }));
+        frameLayer.add(new K.Rect({ x: rect.x + 8 * displayScale, y: rect.y + 8 * displayScale, width: rect.width - 16 * displayScale, height: rect.height - 16 * displayScale, stroke: "#ffffff", strokeWidth: 3 * displayScale, listening: false }));
+      }
+    }
+    if (frameStyle === "luxe-christmas") {
+      drawPineGarland(34);
+      drawFairyLights("#f4d27d");
+      drawRibbonBow(width / 2, height - 44);
+      drawSnowflakes("#fff6df", 30);
+    } else if (frameStyle === "midnight-snow") {
+      drawSnowflakes("#dceafa", 42);
+      drawSparkles([[42, 42, 12], [width - 42, 42, 12], [42, height - 54, 12], [width - 42, height - 54, 12]], "#f5d477");
+      for (const x of [46, width - 46]) frameLayer.add(new K.RegularPolygon({ x: x * displayScale, y: (height - 50) * displayScale, sides: 3, radius: 24 * displayScale, fill: "#3f6a5a", stroke: "#dceafa", strokeWidth: 2 * displayScale, rotation: 180, listening: false }));
+    } else if (frameStyle === "pastel-y2k") {
+      drawFloralVine("#df88aa");
+      drawSparkles([[42, 42, 12], [width - 42, 42, 12], [42, height - 52, 12], [width - 42, height - 52, 12]], "#e56d9c");
+      drawConfetti("#b18bd1", 24);
+    } else if (frameStyle === "pastel-flower") {
+      drawFloralVine("#d77f9d");
+      drawRibbonBow(width / 2, 30, "#d77f9d");
+      drawSparkles([[42, 42, 8], [width - 42, 42, 8], [42, height - 54, 8], [width - 42, height - 54, 8]], "#b7749d");
+    } else if (frameStyle === "retro-film") {
+      drawFilmSprockets();
+      drawConfetti("#d58b42", 18);
+    } else if (frameStyle === "gingerbread") {
+      drawConfetti("#fff0cf", 32);
+      drawRibbonBow(width / 2, 30, "#a8282b");
+      drawSparkles([[42, 42, 9], [width - 42, 42, 9], [42, height - 54, 9], [width - 42, height - 54, 9]], "#fff0cf");
+    } else if (frameStyle === "gold-party") {
+      drawConfetti("#e5bd59", 46);
+      drawSparkles([[42, 42, 14], [width - 42, 42, 14], [42, height - 54, 14], [width - 42, height - 54, 14]], "#fff1b8");
+      drawFairyLights("#e5bd59", 16);
+    } else if (frameStyle === "classic") {
+      drawSparkles([[44, 44, 8], [width - 44, 44, 8], [44, height - 52, 8], [width - 44, height - 52, 8]], "#a97862");
     }
     frameLayer.batchDraw();
   }
@@ -706,9 +920,17 @@ async function mountStudioCanvasInternal({
     return true;
   }
 
-  function setBackground(color, nextFrameStyle = frameStyle) {
-    frameStyle = nextFrameStyle;
-    currentConfig.background = { type: "color", value: color };
+  function setBackground(color, nextFrameStyle = null, nextFrameId = nextFrameStyle) {
+    frameStyle = normalizeFrameStyle(nextFrameStyle);
+    currentConfig.background = {
+      type: "color",
+      value: JSON.stringify({
+        color: color || "#F7EEE8",
+        background_color: color || null,
+        frame_id: nextFrameId || null,
+        frame_style: frameStyle,
+      }),
+    };
     drawBackground();
     drawFrameDecorations();
     const selected = selectedId;
@@ -727,9 +949,11 @@ async function mountStudioCanvasInternal({
     emitChange();
   }
 
-  function setFrameStyle(style) {
-    const background = parseBackground(currentConfig.background);
-    setBackground(background.color, style);
+  async function setFrameStyle(style) {
+    updateSlotBoundsForFrame(style);
+    setBackground(null, style, style);
+    await render(currentConfig);
+    return getConfig();
   }
 
   function addText({ content, zone = "free", fontFamily = "Poppins", fontSize = 34, color = "#8C4A60" }) {

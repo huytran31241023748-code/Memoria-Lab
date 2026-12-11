@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xem trước &amp; Đặt in – Memoria Lab</title>
+  <link rel="icon" href="images/memoria-favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/account-entry.css">
+  <link rel="stylesheet" href="css/brand-footer.css?v=1">
+  <link rel="stylesheet" href="css/studio-select.css">
+  <link rel="stylesheet" href="css/studio-preview.css">
+  <script src="js/products.js" defer></script>
+  <script src="js/cart/identity.js" defer></script>
+  <script src="js/cart/persistence.js" defer></script>
+  <script src="js/cart/commands.js" defer></script>
+  <script src="js/cart.js" defer></script>
+  <script type="module" src="js/account/header.js"></script>
+  <script type="module" src="js/pages/studio-preview.js"></script>
+</head>
+<body class="studio-preview-page">
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt="" aria-hidden="true">
+        <span class="brand__name">Memoria Lab</span>
+      </a>
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a class="nav-link" href="index.html">Trang chủ</a>
+        <a class="nav-link" href="products.html">Sản phẩm</a>
+        <a class="nav-link nav-link--active" href="studio-select.html" aria-current="page">Sáng tạo</a>
+        <a class="nav-link" href="about.html">Về chúng tôi</a>
+        <a class="nav-link" href="contact.html">Liên hệ</a>
+      </nav>
+      <div class="header-actions" aria-label="Tiện ích">
+        <div class="account-guest" data-account-guest>
+          <a href="login.html">Đăng nhập</a><span aria-hidden="true">|</span><a href="register.html">Đăng ký</a>
+        </div>
+        <a class="icon-button account-entry" href="account.html" aria-label="Tài khoản" data-account-entry hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg>
+        </a>
+        <a class="icon-button" href="products.html#product-search" aria-label="Tìm kiếm sản phẩm">⌕</a>
+        <button class="icon-button" type="button" aria-label="Giỏ hàng">🛒</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="studio-preview-hero studio-select-hero studio-page-hero" aria-labelledby="preview-hero-title">
+      <div class="container studio-select-hero__inner">
+        <div class="studio-select-decor studio-select-decor--snowflake"><img src="assets/studio/stickers/stk_snowflake.svg" alt=""></div>
+        <div class="studio-select-decor studio-select-decor--tree"><img src="assets/studio/stickers/stk_christmas_tree.svg" alt=""></div>
+        <div class="studio-page-hero__copy">
+          <p class="studio-select-eyebrow">BƯỚC 04 · XEM TRƯỚC &amp; ĐẶT IN</p>
+          <h1 id="preview-hero-title">Bản xem trước khi in</h1>
+          <p>Kiểm tra kỹ bản in và lời nhắn lần cuối trước khi thêm vào giỏ hàng.</p>
+        </div>
+      </div>
+      <div class="studio-select-train" aria-hidden="true">
+        <div class="studio-select-train__track">
+          <img src="images/end-section-style-4.png" alt="">
+          <img src="images/end-section-style-4.png" alt="">
+          <img src="images/end-section-style-4.png" alt="">
+          <img src="images/end-section-style-4.png" alt="">
+          <img src="images/end-section-style-4.png" alt="">
+          <img src="images/end-section-style-4.png" alt="">
+        </div>
+      </div>
+    </section>
+
+    <section class="container studio-preview-intro">
+      <nav class="studio-stepper studio-preview-stepper" aria-label="Các bước tạo sản phẩm">
+        <span class="studio-stepper__item is-complete"><b>1</b> Chọn mẫu khung</span><span class="studio-stepper__line" aria-hidden="true"></span>
+        <span class="studio-stepper__item is-complete"><b>2</b> Chụp ảnh</span><span class="studio-stepper__line" aria-hidden="true"></span>
+        <span class="studio-stepper__item is-complete"><b>3</b> Studio thiết kế</span><span class="studio-stepper__line" aria-hidden="true"></span>
+        <span class="studio-stepper__item is-active" aria-current="step"><b>4</b> Xem trước &amp; Đặt in</span>
+      </nav>
+    </section>
+
+    <section class="container studio-preview-layout" aria-label="Kiểm tra bản in">
+      <article class="preview-print-card">
+        <div class="preview-card-heading"><div><p class="eyebrow">BẢN IN CỦA BẠN</p><h2 id="preview-product-name">Đang tải bản thiết kế…</h2></div><span class="preview-size-badge" id="preview-size-badge">TỶ LỆ —</span></div>
+        <div class="preview-artboard"><img class="preview-image" id="preview-rendered-image" alt="Bản xem trước thiết kế" hidden><div id="preview-empty" class="preview-empty" hidden>Chưa có dữ liệu bản xem trước. Hãy quay lại Studio để tiếp tục.</div></div>
+        <p class="preview-final-note">• Bản xem trước cuối cùng</p>
+      </article>
+
+      <aside class="preview-summary-card" aria-labelledby="preview-summary-title">
+        <p class="eyebrow">CHI TIẾT BẢN IN</p><h2 id="preview-summary-title">Tóm tắt đơn hàng</h2>
+        <dl class="preview-summary-list">
+          <div><dt>Sản phẩm</dt><dd id="summary-product">—</dd></div>
+          <div><dt>Mẫu khung / màu nền</dt><dd id="summary-style">—</dd></div>
+          <div><dt>Kích thước</dt><dd id="summary-size">—</dd></div>
+          <div><dt>Lựa chọn / phụ kiện</dt><dd id="summary-options">Không có</dd></div>
+        </dl>
+        <div class="preview-quantity"><span>Số lượng</span><div><button type="button" id="quantity-decrease" aria-label="Giảm số lượng">−</button><output id="quantity-value">1</output><button type="button" id="quantity-increase" aria-label="Tăng số lượng">+</button></div></div>
+        <div class="preview-price-row"><span>Thành tiền</span><strong id="preview-price">—</strong></div>
+        <p class="preview-validation" id="preview-validation" role="alert" hidden></p>
+        <label class="preview-confirm"><input id="preview-confirm-checkbox" type="checkbox"><span>Tôi đã kiểm tra kỹ ảnh và chữ trước khi in</span></label>
+        <div class="preview-actions"><button class="preview-button preview-button--primary" id="add-to-cart-button" type="button" disabled>Thêm vào giỏ</button><button class="preview-button preview-button--outline" id="save-draft-preview-button" type="button">Lưu bản nháp</button><button class="preview-button preview-button--quiet" id="back-to-studio-button" type="button">← Quay lại chỉnh sửa</button></div>
+        <p class="preview-private-note">Ảnh và thiết kế của bạn chỉ được dùng để xử lý đơn hàng, luôn riêng tư và thuộc về bạn.</p>
+        <div class="preview-success" id="preview-success" role="status" hidden><strong>Đã thêm vào giỏ hàng.</strong><span>Thiết kế của bạn đã sẵn sàng.</span><div><a class="preview-button preview-button--primary" href="cart.html">Xem giỏ hàng</a><a class="preview-button preview-button--outline" href="products.html">Tiếp tục mua sắm</a></div></div>
+        <dialog class="cart-success-modal" id="cart-success-modal" aria-labelledby="cart-success-title">
+          <div class="cart-success-modal__topper" aria-hidden="true">
+            <img src="images/after-header-style-1.png" alt="">
+          </div>
+          <button class="cart-success-modal__close" id="cart-success-close" type="button" aria-label="Đóng thông báo">×</button>
+          <div class="cart-success-modal__flakes" id="cart-success-flakes" aria-hidden="true"></div>
+          <div class="cart-success-modal__icon" aria-hidden="true">
+            <img class="cart-success-modal__santa" src="images/no-el.png" alt="Ông già Noel">
+            <span class="cart-success-modal__check">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 12.5 10 16.5 18 8.5" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+              </svg>
+            </span>
+          </div>
+          <p class="cart-success-modal__eyebrow">MỘT KHOẢNH KHẮC ĐÃ ĐƯỢC LƯU</p>
+          <h2 id="cart-success-title">Đã thêm vào giỏ hàng</h2>
+          <div class="cart-success-modal__summary">
+            <img id="cart-success-thumbnail" alt="Ảnh bản in vừa thêm">
+            <div><strong id="cart-success-product">Sản phẩm</strong><span id="cart-success-style">Mẫu khung</span><span id="cart-success-quantity">Số lượng · 1</span></div>
+          </div>
+          <div class="cart-success-modal__actions"><a class="preview-button preview-button--primary" href="cart.html">Xem giỏ hàng</a><a class="preview-button preview-button--outline" href="products.html">Tiếp tục mua sắm</a></div>
+        </dialog>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container"><div class="site-footer__inner">
+    <div class="site-footer__brand"><a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__mark" src="images/memoria-brand-mark-light.svg" width="40" height="40" alt="" aria-hidden="true"> Memoria Lab</a><p class="site-footer__tagline">Capture Moments · Design Memories · Print Your Story</p><p class="site-footer__desc">Nền tảng thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm QR và dịch vụ đặt in.</p></div>
+    <div class="site-footer__nav"><h3 class="site-footer__title">Liên kết nhanh</h3><nav class="footer-links" aria-label="Liên kết chân trang"><a class="footer-link" href="index.html">Trang chủ</a><a class="footer-link" href="products.html">Sản phẩm</a><a class="footer-link" href="studio-select.html">Sáng tạo</a><a class="footer-link" href="about.html">Về chúng tôi</a><a class="footer-link" href="contact.html">Liên hệ</a></nav></div>
+    <div class="site-footer__social"><h3 class="site-footer__title">Kết nối</h3><ul class="footer-contact-list"><li>Email · memorialab.contact@gmail.com</li><li>Điện thoại · 0349 800 003</li><li>Facebook · @memorialab.vn</li></ul></div>
+  </div><p class="site-footer__copyright">© 2026 Memoria Lab. Lưu giữ khoảnh khắc, tự tay thiết kế kỷ niệm.</p></div></footer>
+</body>
+</html>
