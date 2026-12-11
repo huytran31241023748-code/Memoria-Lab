@@ -36,6 +36,12 @@
       }
 
       try {
+        const quantity = quantityInput.valueAsNumber;
+        if (!Number.isSafeInteger(quantity) || quantity < 1) {
+          quantityInput.setCustomValidity("Vui lòng nhập số nguyên dương hợp lệ.");
+          quantityInput.reportValidity();
+          return;
+        }
         const destination = routing.getDestination(product.id);
         const options = {};
         $("#detail-choices select").forEach(select => {
@@ -45,7 +51,7 @@
         const entry = {
           product_id: Number(product.id),
           flow: destination.flow,
-          quantity: quantityInput.valueAsNumber,
+          quantity,
           options,
           personal_note: $("#personal-note").value.trim().slice(0, 500),
           cart_item_id: currentParams.get("cart_item_id"),
