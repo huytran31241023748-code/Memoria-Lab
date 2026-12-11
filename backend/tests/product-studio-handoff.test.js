@@ -141,3 +141,99 @@ test("product cart context restores quantity, note and the existing option selec
   assert.equal(changed, true);
   assert.match(values["#purchase-note"].textContent, /dòng giỏ #72/);
 });
+
+
+test("guest cart line is merged by its original index and reused instead of creating a duplicate", async () => {
+  const { beginProductStudioHandoff } = await import("../../js/product-detail/studio-handoff.js");
+  const stored = new Map();
+  const guestItems = [
+    { cartItemId: "guest-a", productId: 1, quantity: 1, options: { "Chất liệu": "Bóng" }, personalNote: "" },
+    { cartItemId: "guest-b", productId: 1, quantity: 2, options: { "Chất liệu": "Bóng" }, personalNote: "target" },
+  ];
+  const removed = [];
+  const guestCartApi = {
+    getCart: () => guestItems.filter(item => !removed.includes(item.cartItemId)),
+    updateCartItemQuantity: () => true,
+    removeCartItem: id => { removed.push(id); return true; },
+  };
+  const calls = [];
+  let destination = "";
+  const storage = {
+    setItem(key, value) { stored.set(key, String(value)); },
+    removeItem(key) { stored.delete(key); },
+    getItem(key) { return stored.get(key) ?? null; },
+  };
+  const doc = {
+    querySelectorAll: () => [{ dataset: { optionLabel: "Chất liệu" }, value: "Bóng" }],
+    querySelector: selector => selector === "#quantity" ? { value: "2" } : { value: "target" },
+  };
+  const request = async (path, options = {}) => {
+    calls.push([path, options]);
+    if (path === "auth/me") return { data: { id: 5 } };
+    if (path === "cart/merge") return { data: {
+      merged: [{ index: 0, cart_item_id: 10 }, { index: 1, cart_item_id: 11 }],
+      skipped: [],
+      cart: { items: [] },
+    } };
+    throw new Error("Unexpected route " + path);
+  };
+  const result = await beginProductStudioHandoff({
+    product: { id: 1, options: [] },
+    photoState: {
+      productId: 1, ready: true,
+      groups: [{ photos: [71, 72, 73].map((fileId, index) => ({
+        slotIndex: index + 1, fileId, state: "ready",
+      })) }],
+    },
+    documentRef: doc,
+    locationRef: {
+      href: "https://memoria.test/product-detail.html?id=1&guest_cart_item_id=guest-b",
+      search: "?id=1&guest_cart_item_id=guest-b",
+      assign: url => { destination = url; },
+    },
+    storage,
+    request,
+    optionAdapter: {
+      optionCodes: () => ({ material: "GLOSSY" }),
+    },
+    guestCartApi,
+  });
+  assert.equal(result.cart_item_id, 11);
+  assert.deepEqual(removed, ["guest-a", "guest-b"]);
+  assert.deepEqual(calls.map(([path]) => path), ["auth/me", "cart/merge"]);
+  assert.equal(JSON.parse(storage.getItem("memoria:product-studio-handoff")).cart_item_id, 11);
+  assert.equal(new URL(destination).searchParams.get("cart_item_id"), "11");
+});
+
+test("guest cart context restores the local line without calling the server cart API", async () => {
+  const { restoreProductCartContext } = await import("../../js/product-detail/cart-context.js");
+  const values = {
+    "#quantity": { value: "1" },
+    "#personal-note": { value: "" },
+    "#purchase-note": { replaceChildren(node) { this.textContent = node.textContent; } },
+  };
+  const select = {
+    dataset: { optionLabel: "Chất liệu" },
+    value: "Bóng",
+    options: [{ value: "Bóng" }, { value: "Nhám" }],
+    dispatchEvent() {},
+  };
+  const line = {
+    cartItemId: "guest-line", productId: 1, quantity: 2,
+    personalNote: "Tui gửi lời thương", options: { "Chất liệu": "Nhám" },
+  };
+  const result = await restoreProductCartContext({
+    product: { id: 1 },
+    documentRef: {
+      querySelector: selector => values[selector] || null,
+      querySelectorAll: () => [select],
+      createTextNode: text => ({ textContent: text }),
+    },
+    locationRef: { search: "?id=1&guest_cart_item_id=guest-line" },
+    request: async () => { throw new Error("Guest context must not call server."); },
+  });
+  assert.equal(result.cartItemId, "guest-line");
+  assert.equal(values["#quantity"].value, "2");
+  assert.equal(values["#personal-note"].value, "Tui gửi lời thương");
+  assert.equal(select.value, "Nhám");
+});
