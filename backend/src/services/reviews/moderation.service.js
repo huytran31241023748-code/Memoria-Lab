@@ -1,6 +1,11 @@
-const { notImplemented } = require("../../utils/app-error");
-// Kim Anh: quản lý đánh giá theo quy tắc đã chốt. Đầu vào/đầu ra theo đặc tả GĐ1; chưa thực hiện nghiệp vụ.
+const { AppError } = require("../../utils/app-error");
+const validator = require("../../validators/reviews/moderation.validator");
+const reviewModel = require("../../models/reviews/review.model");
+
 async function moderateReview(command) {
-  throw notImplemented("quản lý đánh giá theo quy tắc đã chốt");
+  const input = validator.moderateReview(command);
+  const review = await reviewModel.updateReviewStatus(input);
+  if (!review) throw new AppError(404, "REVIEW_NOT_FOUND", "Không tìm thấy đánh giá.");
+  return review;
 }
 module.exports = { moderateReview };
