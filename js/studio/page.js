@@ -213,6 +213,7 @@ async function startStudio() {
   let isAuthenticated = false;
   const productSelect = $("#product-select");
 
+  productSelect.dataset.cartLocked = String(Number.isSafeInteger(requestedCartItemId));
   if (Number.isSafeInteger(requestedCartItemId)) productSelect.disabled = true;
   productSelect.value = String(initialProductId);
   if (unsupportedProductId !== null) {
