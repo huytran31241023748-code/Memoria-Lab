@@ -27,6 +27,7 @@ export async function restoreProductCartContext({ product, documentRef = documen
     documentRef.querySelector("#purchase-note")?.replaceChildren(
       documentRef.createTextNode("Đang tiếp tục dòng giỏ khách. Sau khi đăng nhập, dòng này sẽ được chuyển vào giỏ tài khoản và cập nhật thiết kế."),
     );
+    documentRef.querySelector("#detail-add-to-cart")?.setAttribute("data-guest-cart-item-id", String(guestLine.cartItemId));
     return guestLine;
   }
   if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(Number(rawId)) || Number(rawId) < 1) {
