@@ -364,7 +364,7 @@ async function openPage(file, query = "", storedCart) {
 
   if (
     file === "product-detail.html" &&
-    /^\?id=\d+$/.test(query)
+    /^\d+$/.test(new URLSearchParams(query).get("id") || "")
   ) {
     for (let attempt = 0; attempt < 100; attempt += 1) {
       if (
@@ -520,6 +520,7 @@ test("tám sản phẩm được phân đúng hai luồng tùy chỉnh", async (
 
       assert.equal(destination.productId, id);
       assert.equal(destination.flow, "studio");
+      assert.equal(destination.ready, true);
       assert.equal(destination.page, "studio.html");
       assert.equal(url.pathname, "/studio.html");
       assert.equal(url.searchParams.get("product_id"), String(id));
@@ -540,6 +541,7 @@ test("tám sản phẩm được phân đúng hai luồng tùy chỉnh", async (
 
       assert.equal(destination.productId, id);
       assert.equal(destination.flow, "photo-upload");
+      assert.equal(destination.ready, false);
       assert.equal(
         destination.page,
         routing.photoUploadPage,
@@ -830,4 +832,22 @@ test("sáu trang chính nạp đủ dependency, không lỗi khởi tạo", asyn
       page.close();
     }
   }
+});
+
+
+test("nút tùy chỉnh upload giữ ngữ cảnh, không điều hướng tới trang chưa bàn giao", async () => {
+  const page = await openPage("product-detail.html", "?id=6&guest_cart_item_id=guest-91");
+  try {
+    const { window, document } = page;
+    const before = window.location.href;
+    document.querySelector("#detail-customize").click();
+    assert.equal(window.location.href, before);
+    const entry = JSON.parse(window.sessionStorage.getItem("memoria:customization-entry"));
+    assert.ok(entry, document.querySelector("#purchase-note").textContent);
+    assert.equal(entry.product_id, 6);
+    assert.equal(entry.flow, "photo-upload");
+    assert.equal(entry.guest_cart_item_id, "guest-91");
+    assert.match(document.querySelector("#purchase-note").textContent, /đang được hoàn thiện/);
+    assert.deepEqual(page.errors, []);
+  } finally { page.close(); }
 });

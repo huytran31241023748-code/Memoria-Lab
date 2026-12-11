@@ -7,7 +7,8 @@
 
   const STUDIO_PRODUCTS = new Set([1, 2, 3, 5]);
   const PHOTO_UPLOAD_PRODUCTS = new Set([4, 6, 7, 8]);
-  const PHOTO_UPLOAD_PAGE = "photo-upload.html"; // Điểm nối chờ Vanh tạo/bàn giao trang upload riêng.
+  const PHOTO_UPLOAD_PAGE = "photo-upload.html";
+  const PHOTO_UPLOAD_READY = false; // Bật sau khi trang upload đã được bàn giao và kiểm thử. // Điểm nối chờ Vanh tạo/bàn giao trang upload riêng.
 
   function getDestination(productId, currentUrl = window.location.href) {
     const id = Number(productId);
@@ -29,6 +30,7 @@
     }
 
     return {
+      ready: STUDIO_PRODUCTS.has(id) || PHOTO_UPLOAD_READY,
       productId: id,
       flow: STUDIO_PRODUCTS.has(id) ? "studio" : "photo-upload",
       url: destination.href,

@@ -44,7 +44,7 @@
         }
         const destination = routing.getDestination(product.id);
         const options = {};
-        $("#detail-choices select").forEach(select => {
+        $$("#detail-choices select").forEach(select => {
           options[select.dataset.optionLabel || select.id] = select.value;
         });
         const currentParams = new URLSearchParams(window.location.search);
@@ -62,8 +62,13 @@
         // Chỉ bàn giao ngữ cảnh sản phẩm; không upload/chuyển file ảnh tại trang chi tiết.
         try {
           window.sessionStorage.setItem("memoria:customization-entry", JSON.stringify(entry));
-        } catch (storageError) {
-          console.warn("Memoria customization context could not be persisted:", storageError);
+        } catch {
+          throw new Error("Không thể giữ lựa chọn hiện tại. Vui lòng cho phép lưu trữ trình duyệt rồi thử lại.");
+        }
+        if (!destination.ready) {
+          purchaseNote.dataset.state = "info";
+          purchaseNote.textContent = "Luồng tải ảnh riêng đang được hoàn thiện. Lựa chọn của bạn đã được giữ lại.";
+          return;
         }
 
         purchaseNote.dataset.state = "info";

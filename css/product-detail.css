@@ -645,6 +645,7 @@ body.lightbox-open { overflow: hidden; }
 .photostrip-upload-grid[data-layout="strip-3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .photostrip-upload-grid[data-layout="strip-4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .photostrip-upload-grid[data-layout="grid-2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; }
+.photostrip-upload-grid[data-layout="stack-3"] { grid-template-columns: minmax(0, 320px); }
 .photostrip-upload-grid[data-layout="single"] { grid-template-columns: minmax(0, 190px); }
 .photostrip-upload-slot { min-width: 0; text-align: center; }
 .photostrip-upload-slot__picker {

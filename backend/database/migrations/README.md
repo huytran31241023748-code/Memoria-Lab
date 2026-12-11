@@ -3,12 +3,6 @@ Từ điều chỉnh 07/12, Huy quản lý cấu trúc CSDL, quan hệ và thứ
 Ghi điều kiện chạy, thay đổi bảng/cột, ảnh hưởng dữ liệu/API, cách xác minh và hướng khôi phục.
 Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không có migration nghiệp vụ trong PR dựng khung.
 
-## 012 · Số ảnh upload SP4 và SP6 — Kim Anh
-
-Chạy [012-product-photo-counts.sql](012-product-photo-counts.sql) sau baseline có `dbo.product_components` và dữ liệu seed sản phẩm. Script cập nhật có kiểm soát SP4 từ 1–4 thành đúng 1 ảnh và SP6 từ 4–8 thành đúng 3 ảnh; giữ nguyên layout hiện tại (`single` cho SP4, `grid-2` cho SP6). Script chỉ chấp nhận trạng thái cũ đã đối chiếu hoặc trạng thái đích, chạy trong transaction, có kiểm tra sau cập nhật và rollback khi dữ liệu khác dự kiến.
-
-**Trạng thái:** đã chuẩn bị trong nhánh tính năng; chưa chạy SQL local/Azure. Huy cần xác nhận số thứ tự migration và môi trường trước khi áp dụng. Không chạy lại `seed.sql` trên database đã có dữ liệu.
-
 ## 011 · Chỉ mục màn Admin Thanh toán/Vận chuyển — Vũ Huy
 
 Ba tệp, chạy theo thứ tự sau baseline `create-tables.sql` → `verify-schema.sql` → `seed.sql` (baseline đã gồm 001–004; không chạy 005 COD):
@@ -179,3 +173,15 @@ Cách chạy, dữ liệu hai Customer/một Admin, môi trường và xử lý 
 ### Bản sửa tương thích avatar và Studio — 11/12
 
 Chạy 006 trước migration avatar; migration avatar phải mở rộng cả CHECK loại file baseline và 006 nếu cùng tồn tại. Upload dùng chung nhận source/preview/print; avatar chỉ qua endpoint tài khoản riêng. Bản sửa code không xác nhận các migration mới đã chạy Azure.
+
+### 012 — Scope ảnh SP4/SP6
+
+`012-product-photo-scope.sql` đổi SP4 thành đúng 1 ảnh, SP6 thành đúng 3 ảnh (`stack-3`), thêm `TPL-SB-01` v2 có 3 ô trên A5. Mẫu v1, thiết kế, phiên bản và đơn hàng cũ không bị ghi đè. Không thay đổi SP8 (3 ảnh dải + 1 ảnh khung).
+
+- **Database hiện có:** sau khi đã có baseline, seed, 007 và 008, chạy **toàn bộ 012**. Không chạy lại create-tables hoặc seed chỉ để cập nhật scope. Script dừng và rollback nếu quy cách hiện tại khác cả bản cũ lẫn bản mới hoặc mẫu v2 đã tồn tại với nội dung khác.
+- **Database mới:** giữ chuỗi tạo mới hiện hành; seed mới đã có số ảnh mới, nhưng vẫn cần chạy 007 → 008 → **012** để có mẫu SP6 v2.
+- Chạy lại 012 được. Không đổi cấu hình v1 trong 007 để tránh xung đột các database đã nạp mẫu. Các migration còn lại vẫn theo phụ thuộc riêng.
+- Phối hợp triển khai frontend/backend và 012 trong cùng đợt. API chi tiết sản phẩm lấy số ảnh từ `product_components`, backend kiểm tra số ô theo scope mới.
+- Bản nháp/ảnh chờ trong giỏ theo quy cách cũ không tự cắt/xóa ảnh. Khách cần tạo lại cấu hình SP4/SP6 đúng số ô mới; các file cũ và bản đã đặt hàng vẫn được giữ. Khôi phục ảnh chờ có số ô cũ sẽ báo không tương thích thay vì âm thầm bỏ ảnh.
+- Công cụ căn/cắt/xuất của upload riêng SP4/6/7/8 trên main vẫn chờ bàn giao; 012 và việc đổi số ảnh không xác nhận luồng đó đã nghiệm thu.
+- Đã thử SQL Server local trên hai database riêng tạo mới: seed cũ và seed mới, chạy 012 hai lượt, kiểm tra giữ nguyên mẫu v1/SP8 và từ chối dữ liệu ngoài dự kiến. **Chưa chạy Azure.**

@@ -176,6 +176,7 @@ window.products = [
         label: "Ảnh cho khung để bàn",
         count: 1,
         layout: "single",
+        allowMore: false,
         maxCount: 1
       }
     ],
@@ -291,7 +292,8 @@ window.products = [
       {
         label: "Ảnh cho Scrapbook A5",
         count: 3,
-        layout: "grid-2",
+        layout: "stack-3",
+        allowMore: false,
         maxCount: 3
       }
     ],
