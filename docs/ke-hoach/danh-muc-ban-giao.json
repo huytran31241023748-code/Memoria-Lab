@@ -1320,8 +1320,8 @@
   {
     "stage": 4,
     "owner": "Kim Anh",
-    "work": "1. Rà mã, dữ liệu cửa hàng và Photobooth. 2. Trên bản chung kiểm tra trang công khai, sản phẩm, lọc, giá, đánh giá, camera và chuyển ảnh. 3. Ghi lỗi và gửi phản hồi cho đúng phần phụ trách.",
-    "technicalHandoff": "Kết quả cửa hàng cho Huy, Quang; bằng chứng camera cho Vanh; hình đối chiếu Figma cho Yến, Quyên.",
+    "work": "Rà mã, dữ liệu cửa hàng, danh sách/chi tiết 8 sản phẩm, lựa chọn/phụ thu, trạng thái upload và các điểm tích hợp với Yến/Vanh/Quang/Quyên. Kiểm tra responsive và ghi lỗi/bằng chứng. Không nhận kiểm thử camera/Photobooth.",
+    "technicalHandoff": "Kết quả cửa hàng cho Huy, Quang; bằng chứng upload cho Yến; lỗi Studio/công cụ cho Vanh; trạng thái giỏ cho Quyên.",
     "deadlineByDeliverable": "Mô tả chức năng và rà dữ liệu: 09/12. Kiểm tra bản chung, bằng chứng và Word kiểm thử: 10/12.",
     "github": {
       "classification": "Cả hai",
@@ -1784,8 +1784,8 @@
   {
     "stage": 5,
     "owner": "Kim Anh",
-    "work": "1. Sửa lỗi cửa hàng, sản phẩm, đánh giá và Photobooth từ ngày 10. 2. Kiểm tra lại dữ liệu, tài nguyên, nội dung và chuyển ảnh. 3. Bàn kết quả camera theo trình duyệt đã thử.",
-    "technicalHandoff": "Patch cho Huy; kết quả cửa hàng cho Quang; camera cho Vanh; thay đổi liên quan cho Quyên, Yến.",
+    "work": "Sửa lỗi danh sách/chi tiết sản phẩm, upload, trạng thái file và tích hợp Studio/giỏ; kiểm tra lại dữ liệu, lựa chọn/phụ thu, thứ tự file và responsive. Không nhận Photobooth.",
+    "technicalHandoff": "Patch sản phẩm cho Huy; kết quả cửa hàng cho Quang; upload/file_id cho Yến; tích hợp Studio cho Vanh; trạng thái giỏ cho Quyên.",
     "deadlineByDeliverable": "Patch: 11/12. Kiểm tra lại, bằng chứng và Word: 12/12.",
     "github": {
       "classification": "Cả hai",
@@ -2250,8 +2250,8 @@
   {
     "stage": 6,
     "owner": "Kim Anh",
-    "work": "Kiểm tra tám sản phẩm, dữ liệu, lựa chọn, lọc, đánh giá, liên kết và Photobooth; thử từ chối camera, tải ảnh thay thế và chuyển ảnh vào Studio.",
-    "technicalHandoff": "Phiếu cửa hàng cho Quang, Huy; bằng chứng Photobooth cho Vanh; lỗi giao tiếp cho chủ module.",
+    "work": "Kiểm tra tám sản phẩm, dữ liệu, lựa chọn/phụ thu, lọc/sắp xếp, gallery, upload, trạng thái file, Wishlist/Review mount point và luồng bàn giao Studio/giỏ. Kiểm tra SP4/6/7/8 theo công cụ đã bàn giao; không thử camera/Photobooth.",
+    "technicalHandoff": "Phiếu cửa hàng cho Quang, Huy; bằng chứng upload cho Yến; lỗi tích hợp Studio cho Vanh và trạng thái giỏ cho Quyên.",
     "deadlineByDeliverable": "Phiếu, bằng chứng và nội dung kiểm tra của mình: 13/12.",
     "github": {
       "classification": "Cả hai",
