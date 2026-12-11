@@ -740,3 +740,28 @@ body.lightbox-open { overflow: hidden; }
 .photostrip-upload-slot__state[data-state="error"]{color:#9c3025}
 .photostrip-upload-slot__retry,.photostrip-upload-slot__login{display:inline-block;margin:4px 3px;padding:5px 8px;border:1px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font:inherit;font-size:11px;text-decoration:none;cursor:pointer}
 .photostrip-upload-slot__retry[hidden],.photostrip-upload-slot__login[hidden]{display:none}
+
+
+/* SP7: vùng QR chỉ là vị trí cố định; mã thật được cấp sau checkout. */
+.photostrip-customizer__qr-area {
+  display: grid;
+  place-content: center;
+  gap: 0.4rem;
+  width: 8rem;
+  min-height: 8rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 2px dashed currentColor;
+  border-radius: 0.75rem;
+  text-align: center;
+  background: transparent;
+}
+
+.photostrip-customizer__qr-area strong {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.photostrip-customizer__qr-area span {
+  font-size: 0.7rem;
+}
