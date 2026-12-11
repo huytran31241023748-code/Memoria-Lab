@@ -1,6 +1,10 @@
-import { notImplemented } from "../core/not-implemented.js";
-// Kim Anh: thứ tự ảnh, dữ liệu và chuyển sang Studio. Chưa gắn vào giao diện đang chạy.
-// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.7.1; không trả thành công giả.
-export function transferPhotosToStudio(context) {
-  throw notImplemented("thứ tự ảnh, dữ liệu và chuyển sang Studio");
+/** Persist a validated capture payload for the Studio hand-off. */
+export function transferPhotosToStudio({ photos, frameId, filterId, storage = globalThis.sessionStorage } = {}) {
+  if (!Array.isArray(photos) || photos.length === 0) throw new Error("Hãy chụp hoặc tải lên ít nhất một ảnh trước khi tiếp tục.");
+  if (photos.some(photo => typeof photo !== "string" || !photo.startsWith("data:image/"))) {
+    throw new TypeError("Danh sách ảnh có dữ liệu không hợp lệ.");
+  }
+  const payload = { version: 1, source: "photobooth", frameId: String(frameId || "strip-4"), filterId: String(filterId || "natural"), photos, createdAt: new Date().toISOString() };
+  storage.setItem("memoria.photobooth.payload", JSON.stringify(payload));
+  return payload;
 }
