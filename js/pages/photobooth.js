@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function render() {
     const photos = review.getAll();
-    count.textContent = `${photos.length}/4 ảnh`;
+    count.textContent = `${photos.length}/${frameSelect.getSelected().slots} ảnh`;
     preview.replaceChildren();
     photos.forEach((src, index) => {
       const item = document.createElement("article");
@@ -52,6 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function startCamera() {
     try {
       await camera.start();
+      $(".photobooth-viewfinder").dataset.cameraActive = "true";
       uploadedImage = null;
       announce("Camera đã sẵn sàng. Nhấn chụp để bắt đầu.");
     } catch (error) {
@@ -59,11 +60,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   $("#photobooth-start").addEventListener("click", startCamera);
-  $("#photobooth-stop").addEventListener("click", () => { camera.stop(); announce("Đã tắt camera."); });
+  $("#photobooth-stop").addEventListener("click", () => { camera.stop(); delete $(".photobooth-viewfinder").dataset.cameraActive; announce("Đã tắt camera."); });
   mirrorButton.addEventListener("click", () => {
     mirrored = !mirrored;
     video.classList.toggle("is-mirrored", mirrored);
     mirrorButton.setAttribute("aria-pressed", String(mirrored));
+    mirrorButton.textContent = `Lật gương: ${mirrored ? "bật" : "tắt"}`;
   });
   $("#photobooth-frame").addEventListener("change", event => {
     frameSelect.select(event.target.value);
@@ -102,7 +104,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const photo = capturePhoto({
         video: uploadedImage ? null : video,
         image: uploadedImage,
-        filter: filterSelect.getSelected().css
+        filter: filterSelect.getSelected().css,
+        mirror: mirrored && !uploadedImage
       });
       review.add(photo);
       announce("Đã lưu ảnh. Bạn có thể chụp tiếp hoặc xem lại.");
@@ -117,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("#photobooth-cancel-countdown").addEventListener("click", () => countdown?.cancel());
   $("#photobooth-clear").addEventListener("click", () => {
-    review.clear(); announce("Đã xóa toàn bộ ảnh. Bà có thể bắt đầu lại.");
+    review.clear(); announce("Đã xóa toàn bộ ảnh. Bạn có thể bắt đầu lại.");
   });
   continueButton.addEventListener("click", () => {
     try {
