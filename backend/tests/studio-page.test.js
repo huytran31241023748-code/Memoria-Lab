@@ -578,3 +578,15 @@ test("opens SP8 components at the cart versions and restores their original slot
   assert.deepEqual(opened.comboComponents.map(({ designId, versionId }) => [designId, versionId]), [[21, 31], [22, 32]]);
   await assert.rejects(loadStudioCombo(10, versions, request), /không khớp nhóm/);
 });
+
+test("cart edits save a separate copy only on a design version conflict", async () => {
+  const { saveCartDesignVersion } = await import("../../js/studio/persistence.js");
+  const conflict = Object.assign(new Error("Phiên bản mới hơn"), { code: "DESIGN_VERSION_CONFLICT" });
+  const save = async () => { throw conflict; };
+  let copies = 0;
+  const saveCopy = async () => { copies += 1; return { design_id: 99 }; };
+  await assert.rejects(saveCartDesignVersion(save, saveCopy, false), conflict);
+  await assert.rejects(saveCartDesignVersion(async () => { throw new Error("lỗi khác"); }, saveCopy, true), /lỗi khác/);
+  assert.deepEqual(await saveCartDesignVersion(save, saveCopy, true), { design_id: 99 });
+  assert.equal(copies, 1);
+});
