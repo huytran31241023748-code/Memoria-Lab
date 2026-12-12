@@ -507,8 +507,9 @@ test("checkout kiểm tra tên, điện thoại, địa chỉ và phường nh�
   const manual = { ...valid, ward: "Phường nhập tay", district: "Huyện nhập tay" };
   assert.deepEqual(selectCheckoutAddress(manual).errors, {});
   assert.equal(validate(manual).ward, manual.ward);
-  for (const recipient_name of ["Nguyễn Thị Ánh", "李小明", "Jean-Luc Martin"]) {
+  for (const recipient_name of ["An", "Nguyễn Thị Ánh", "李小明", "Jean-Luc Martin"]) {
     assert.deepEqual(selectCheckoutAddress({ ...valid, recipient_name }).errors, {});
+    assert.equal(validate({ ...valid, recipient_name }).recipientName, recipient_name);
   }
   for (const [field, value] of Object.entries({
     recipient_name: "An123", recipient_phone: "ÁDF", ward: "", address_detail: "ÁDFASDF",
