@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
     <link rel="stylesheet" href="css/about.css">
+    <link rel="stylesheet" href="css/about-editorial.css">
+    <script src="js/about-editorial.js" defer></script>
+    <script src="js/shared/seasonal-effects.js?v=winter-motion-20261212" defer></script>
     <script src="js/products.js?v=gallery-2" defer></script>
     <script src="js/cart/identity.js?v=modules-20261202" defer></script>
   <script src="js/cart/persistence.js?v=modules-20261202" defer></script>
@@ -29,7 +32,7 @@
   <link rel="stylesheet" href="css/brand-footer.css?v=3">
 </head>
 
-<body>
+<body data-catalog-snow data-snow-white>
 
   <!-- HEADER DÙNG CHUNG CHO 4 TRANG -->
   <header class="site-header">
@@ -62,6 +65,7 @@
   </header>
 
     <main>
+        <div class="about-garland" aria-hidden="true"><img class="about-festive-bells" src="images/product-christmas/bells.webp" alt="" width="92" height="85"></div>
 
         <!-- 1. ABOUT HERO -->
         <section class="about-hero">
@@ -309,6 +313,7 @@
             </div>
         </section>
 
+        <div class="about-train" aria-hidden="true"><div class="about-train__image"></div></div>
     </main>
 
 
