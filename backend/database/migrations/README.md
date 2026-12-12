@@ -191,4 +191,11 @@ Chạy 006 trước migration avatar; migration avatar phải mở rộng cả C
 - Phối hợp triển khai frontend/backend và 012 trong cùng đợt. API chi tiết sản phẩm lấy số ảnh từ `product_components`, backend kiểm tra số ô theo scope mới.
 - Bản nháp/ảnh chờ trong giỏ theo quy cách cũ không tự cắt/xóa ảnh. Khách cần tạo lại cấu hình SP4/SP6 đúng số ô mới; các file cũ và bản đã đặt hàng vẫn được giữ. Khôi phục ảnh chờ có số ô cũ sẽ báo không tương thích thay vì âm thầm bỏ ảnh.
 - Công cụ căn/cắt/xuất của upload riêng SP4/6/7/8 trên main vẫn chờ bàn giao; 012 và việc đổi số ảnh không xác nhận luồng đó đã nghiệm thu.
-- Đã thử SQL Server local trên hai database riêng tạo mới: seed cũ và seed mới, chạy 012 hai lượt, kiểm tra giữ nguyên mẫu v1/SP8 và từ chối dữ liệu ngoài dự kiến. **Chưa chạy Azure.**
+- Đã thử SQL Server local trên hai database riêng tạo mới: seed cũ và seed mới, chạy 012 hai lượt, kiểm tra giữ nguyên mẫu v1/SP8 và từ chối dữ liệu ngoài dự kiến. 
+
+**Trạng thái Azure `MemoriaLab_Dev` — xác nhận ngày 12/12/2026 (Huy):** 007, 008 và 012 đã được áp dụng; đối chiếu bằng hai truy vấn SELECT trên Query editor, không chạy lại migration.
+
+- `dbo.product_components`: đủ 9 dòng cho 8 sản phẩm, tất cả `layout`, `min_photos`, `max_photos` và `has_qr` khớp `seed.sql` hiện hành. SP4 `single` 1/1, SP6 `stack-3` 3/3, SP7 3/3 có QR, SP8 `strip-3` 3/3 + `single` 1/1.
+- `dbo.templates` liên kết `dbo.template_products`: đủ 10 dòng liên kết; các mẫu v1 vẫn có mặt, tất cả giá trị nền là `#F7EEE8`; `TPL-SB-01` v1 giữ 4 ô, v2 có 3 ô và liên kết SP6 thành phần 1. Cả hai phiên bản đang active theo kết quả truy vấn.
+- **Không cần chạy lại 007/008/012 hoặc seed trên Azure** để sửa quy cách ảnh. Local database của thành viên có thể còn dữ liệu cũ; áp dụng migration theo phụ thuộc trên database riêng nếu chưa có (007 → 008 → 012). Khi tạo thiết kế SP6 mới cần chọn mẫu v2; giữ nguyên mẫu v1 cho dữ liệu cũ.
+- Phạm vi xác nhận: dữ liệu quy cách và mẫu; chưa xác nhận lưu thiết kế, R2, tích hợp Studio, checkout hay xuất file in qua kiểm tra này.
