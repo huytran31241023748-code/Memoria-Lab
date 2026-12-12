@@ -437,3 +437,19 @@ test("design routes require Quang's server session", async () => {
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+
+test("SP4 requires one slot and SP6 requires three, including empty draft slots", () => {
+  const configFor = count => ({
+    ...canvasConfig,
+    source_images: Array.from({ length: count }, (_, i) => ({ slot_index: i + 1, file_id: null, filter: "none" })),
+    image_transforms: Array.from({ length: count }, (_, i) => ({ ...canvasConfig.image_transforms[0], slot_index: i + 1 })),
+    qr_zone: null,
+  });
+  for (const [productId, count] of [[4, 1], [6, 3]]) {
+    assert.doesNotThrow(() => validator.createDesign({ body: { product_id: productId, template_id: 11, canvas_config_json: configFor(count) } }));
+  }
+  for (const [productId, count] of [[4, 2], [4, 4], [6, 2], [6, 4], [6, 8]]) {
+    assert.throws(() => validator.createDesign({ body: { product_id: productId, template_id: 11, canvas_config_json: configFor(count) } }), /Số ảnh nguồn/);
+  }
+});

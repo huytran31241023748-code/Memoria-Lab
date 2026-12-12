@@ -5,115 +5,505 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quản trị | Memoria Lab</title>
   <link rel="stylesheet" href="./css/style.css">
-  <link rel="stylesheet" href="./css/admin.css">
+  <link rel="stylesheet" href="./css/admin.css?v=brand-wordmark">
+  <link rel="stylesheet" href="./css/admin-orders.css?v=brand-wordmark">
+  <link rel="stylesheet" href="./css/admin-products.css?v=catalog-handoff">
+  <link rel="stylesheet" href="./css/admin-product-detail.css?v=catalog-handoff">
+  <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any">
 </head>
 <body class="admin-page">
   <a class="admin-skip-link" href="#admin-main">Đến nội dung chính</a>
 
-  <header class="admin-header">
-    <div class="admin-header-title">
-      <a class="admin-brand" href="./index.html">Memoria Lab</a>
-      <span class="admin-header-label">Quản trị</span>
-    </div>
-    <button
-      id="admin-menu-toggle"
-      class="btn btn--secondary admin-menu-toggle"
-      type="button"
-      aria-controls="admin-sidebar"
-      aria-expanded="true"
-    >
-      Ẩn menu
-    </button>
-  </header>
-
   <div class="admin-layout">
+    <header class="admin-header">
+      <div class="admin-header-brand" role="img" aria-label="Logo Memoria Lab - ADMIN PANEL">
+
+        <span class="admin-header-brand-lockup">
+          <img class="admin-brand-wordmark" src="./images/logo-memoria-header.png" alt="">
+          <span class="admin-header-brand-label">ADMIN PANEL</span>
+        </span>
+      </div>
+      <div class="admin-header-actions">
+        <button class="ao-bell" type="button" popovertarget="ao-notices" aria-label="Thông báo đơn hàng trên trang này">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 17h14l-1.5-2V9a5.5 5.5 0 0 0-11 0v6L5 17Zm5 3q2 2 4 0M12 2v1"/>
+          </svg>
+        </button>
+        <div id="ao-notices" popover><strong>Thông báo đơn hàng</strong><div></div></div>
+        <button
+          id="admin-menu-toggle"
+          class="admin-menu-toggle"
+          type="button"
+          aria-label="Mở menu"
+          aria-controls="admin-sidebar"
+          aria-expanded="true"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <a
+          class="admin-account-entry"
+          href="account.html"
+          data-account-entry
+          data-account-always-visible
+          data-account-href="account.html"
+          aria-label="Tài khoản"
+        >
+          <span class="admin-account-avatar" aria-hidden="true">
+            <img data-avatar-image alt="" hidden>
+            <svg viewBox="0 0 48 48" fill="currentColor">
+              <circle cx="24" cy="19" r="10"/>
+              <circle cx="24" cy="51" r="20"/>
+            </svg>
+          </span>
+          <span class="admin-account-copy">
+            <span class="admin-account-name" data-account-name>Tài khoản</span>
+            <span class="admin-account-role" data-account-role hidden>Admin</span>
+          </span>
+        </a>
+        <span data-account-guest hidden></span>
+      </div>
+    </header>
+
     <aside id="admin-sidebar" class="admin-sidebar">
       <nav class="admin-nav" aria-label="Điều hướng quản trị">
         <div class="admin-nav-group">
           <h2>Tổng quan</h2>
-          <a href="#dashboard" data-admin-link="dashboard">Dashboard</a>
+          <a href="#dashboard" data-admin-link="dashboard">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
         </div>
         <div class="admin-nav-group">
           <h2>Bán hàng</h2>
-          <a href="#orders" data-admin-link="orders">Đơn hàng</a>
-          <a href="#payments" data-admin-link="payments">Thanh toán</a>
-          <a href="#shipping" data-admin-link="shipping">Vận chuyển</a>
-          <a href="#vouchers" data-admin-link="vouchers" aria-current="page">Voucher</a>
+          <a href="#orders" data-admin-link="orders">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+            <span>Đơn hàng</span>
+          </a>
+          <a href="#payments" data-admin-link="payments">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+            <span>Thanh toán</span>
+          </a>
+          <a href="#shipping" data-admin-link="shipping">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h12v12H3zM15 10h4l3 3v5h-7z"/><circle cx="7.5" cy="19" r="2"/><circle cx="18.5" cy="19" r="2"/></svg>
+            <span>Vận chuyển</span>
+          </a>
+          <a href="#vouchers" data-admin-link="vouchers" aria-current="page">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 8l-4 8"/></svg>
+            <span>Voucher</span>
+          </a>
         </div>
         <div class="admin-nav-group">
           <h2>Danh mục và khách hàng</h2>
-          <a href="#products" data-admin-link="products">Sản phẩm</a>
-          <a href="#reviews" data-admin-link="reviews">Đánh giá</a>
-          <a href="#users" data-admin-link="users">Người dùng</a>
+          <a href="#products" data-admin-link="products">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 8 9-5 9 5-9 5zM3 8v9l9 5 9-5V8M12 13v9"/></svg>
+            <span>Sản phẩm</span>
+          </a>
+          <a href="#users" data-admin-link="users">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg>
+            <span>Người dùng</span>
+          </a>
+          <a href="#reviews" data-admin-link="reviews">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>
+            <span>Đánh giá</span>
+          </a>
         </div>
         <div class="admin-nav-group">
           <h2>Thiết kế và sản xuất</h2>
-          <a href="#approval" data-admin-link="approval">Duyệt thiết kế</a>
-          <a href="#assets" data-admin-link="assets">Tài nguyên</a>
-          <a href="#print" data-admin-link="print">File in</a>
+          <a href="#assets" data-admin-link="assets">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <span>Tài nguyên</span>
+          </a>
+          <a href="#print" data-admin-link="print">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h1"/></svg>
+            <span>Thiết kế và file sản xuất</span>
+          </a>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Chăm sóc khách hàng</h2>
+          <a href="#contacts" data-admin-link="contacts">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/></svg>
+            <span>Yêu cầu liên hệ</span>
+          </a>
         </div>
       </nav>
     </aside>
 
     <main id="admin-main" class="admin-main" tabindex="-1">
-      <section class="admin-panel" data-admin-panel="dashboard" aria-labelledby="admin-dashboard-heading" hidden>
-        <h1 id="admin-dashboard-heading" tabindex="-1">Dashboard</h1>
-        <div id="admin-dashboard-content"><p>Màn hình đang được thiết lập.</p></div>
+      <section class="admin-panel admin-panel--dashboard" data-admin-panel="dashboard" aria-labelledby="admin-dashboard-heading" hidden>
+        <h1 id="admin-dashboard-heading" tabindex="-1">DASHBOARD</h1>
+        <div id="admin-dashboard-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
+      </section>
+
+      <section class="admin-panel" data-admin-panel="contacts" aria-labelledby="admin-contacts-heading" hidden>
+        <h1 id="admin-contacts-heading" tabindex="-1">Yêu cầu liên hệ</h1>
+        <div id="admin-contacts-content">
+          <div class="admin-contact-toolbar">
+            <label>Trạng thái
+              <select data-contact-status><option value="">Tất cả</option><option value="new">Chưa xử lý</option><option value="resolved">Đã xử lý</option></select>
+            </label>
+            <button class="btn btn--secondary" type="button" data-contact-refresh>Làm mới</button>
+            <a href="./login.html" class="btn btn--secondary" data-contact-login hidden>Đăng nhập</a>
+          </div>
+          <p role="status" aria-atomic="true" data-contact-notice></p>
+          <div class="admin-contact-list" data-contact-list></div>
+          <button class="btn btn--secondary" type="button" data-contact-more hidden>Xem thêm yêu cầu</button>
+        </div>
       </section>
 
       <section class="admin-panel" data-admin-panel="orders" aria-labelledby="admin-orders-heading" hidden>
         <h1 id="admin-orders-heading" tabindex="-1">Đơn hàng</h1>
-        <div id="admin-orders-content"><p>Màn hình đang được thiết lập.</p></div>
+        <div id="admin-orders-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="payments" aria-labelledby="admin-payments-heading" hidden>
         <h1 id="admin-payments-heading" tabindex="-1">Thanh toán</h1>
-        <div id="admin-payments-content"><p>Màn hình đang được thiết lập.</p></div>
+        <div id="admin-payments-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="shipping" aria-labelledby="admin-shipping-heading" hidden>
         <h1 id="admin-shipping-heading" tabindex="-1">Vận chuyển</h1>
-        <div id="admin-shipping-content"><p>Màn hình đang được thiết lập.</p></div>
+        <div id="admin-shipping-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="vouchers" aria-labelledby="admin-vouchers-heading">
         <h1 id="admin-vouchers-heading" tabindex="-1">Quản lý voucher</h1>
-        <div id="admin-vouchers-content"><p>Màn hình đang được thiết lập.</p></div>
+        <div id="admin-vouchers-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
 
-      <section class="admin-panel" data-admin-panel="products" aria-labelledby="admin-products-heading" hidden>
-        <h1 id="admin-products-heading" tabindex="-1">Sản phẩm</h1>
-        <div id="admin-products-content"><p>Màn hình đang được thiết lập.</p></div>
+      <section class="admin-panel admin-products" data-admin-panel="products" aria-labelledby="admin-products-heading" hidden>
+        <header class="admin-products-heading" data-product-list-only>
+          <p class="admin-products-crumb">Admin <span aria-hidden="true">›</span> <strong>Sản phẩm</strong></p>
+          <h1 id="admin-products-heading" tabindex="-1">Quản lý sản phẩm</h1>
+          <p class="admin-products-intro">Theo dõi danh mục, giá bán và trạng thái kinh doanh trên Memoria Lab.</p>
+        </header>
+        <div id="admin-products-content">
+          <div class="admin-products-toolbar" data-product-list-only>
+            <form class="admin-products-search" role="search" aria-label="Tìm sản phẩm">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+              <input type="search" name="search" aria-label="Mã hoặc tên sản phẩm" maxlength="200" placeholder="Tìm theo mã hoặc tên sản phẩm…">
+            </form>
+            <div class="admin-products-actions">
+              <button type="button" class="admin-products-button" data-product-filter-toggle aria-expanded="false" aria-controls="admin-products-filters">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
+                <span data-product-filter-label>Bộ lọc</span>
+              </button>
+              <select aria-label="Sắp xếp" data-product-sort>
+                <option value="product_id">Mã sản phẩm</option>
+                <option value="updated_desc">Mới cập nhật</option>
+                <option value="name_asc">Theo tên A–Z</option>
+                <option value="price_asc">Giá thấp đến cao</option>
+                <option value="price_desc">Giá cao đến thấp</option>
+              </select>
+            </div>
+            <button type="button" class="admin-products-button admin-products-primary admin-products-add" data-product-create-open>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Thêm sản phẩm
+            </button>
+            <form id="admin-products-filters" class="admin-products-filters" hidden>
+              <label>Danh mục
+                <select name="category">
+                  <option value="">Tất cả danh mục</option>
+                  <option value="photostrip">Dải ảnh</option>
+                  <option value="cards">Thiệp &amp; Postcard</option>
+                  <option value="frames">Khung tranh &amp; Scrapbook</option>
+                  <option value="combo">Combo</option>
+                </select>
+              </label>
+              <label>Trạng thái
+                <select name="status">
+                  <option value="">Tất cả trạng thái</option>
+                  <option value="active">Đang kinh doanh</option>
+                  <option value="hidden">Chưa mở bán</option>
+                  <option value="removed">Đã xóa</option>
+                </select>
+              </label>
+              <label>Mã QR
+                <select name="has_qr">
+                  <option value="">Tất cả sản phẩm</option>
+                  <option value="true">Có mã QR</option>
+                  <option value="false">Không có mã QR</option>
+                </select>
+              </label>
+              <button type="submit" class="admin-products-button admin-products-primary">Áp dụng</button>
+            </form>
+            <div class="admin-products-chips" data-product-chips hidden></div>
+          </div>
+          <div class="admin-products-results" data-product-results data-product-list-only aria-busy="false">
+            <div class="admin-products-skeleton" data-product-loading aria-hidden="true" hidden><span></span><span></span><span></span></div>
+            <div class="admin-products-message" data-product-message hidden>
+              <p role="status" data-product-notice></p>
+              <button type="button" class="admin-products-button" data-product-retry hidden>Thử lại</button>
+              <button type="button" class="admin-products-button" data-product-clear hidden>Xóa bộ lọc</button>
+              <button type="button" class="admin-products-button admin-products-primary" data-product-create-empty hidden>Thêm sản phẩm</button>
+            </div>
+            <table class="admin-products-table" aria-label="Danh sách sản phẩm" data-product-table hidden>
+              <thead><tr>
+                <th scope="col">Hình ảnh</th><th scope="col">Tên sản phẩm</th><th scope="col">Mã sản phẩm</th>
+                <th scope="col">Danh mục</th><th scope="col">Giá bán</th><th scope="col">Thành phần</th><th scope="col">Trạng thái</th>
+                <th scope="col">Cập nhật lần cuối</th><th scope="col">Thao tác</th>
+              </tr></thead>
+              <tbody data-product-rows></tbody>
+            </table>
+            <div class="admin-products-pagination" data-product-pagination hidden>
+              <p role="status" data-product-count></p>
+              <nav aria-label="Phân trang sản phẩm">
+                <button type="button" class="admin-products-button" data-product-prev>Trước</button>
+                <span class="admin-products-page" aria-current="page" data-product-page></span>
+                <button type="button" class="admin-products-button" data-product-next>Sau</button>
+              </nav>
+            </div>
+          </div>
+          <div class="admin-products-toast" data-product-toast>
+            <p role="status" aria-atomic="true" data-product-toast-text></p>
+            <button type="button" class="admin-products-icon-button" data-product-toast-close aria-label="Đóng thông báo" hidden>×</button>
+          </div>
+          <dialog class="admin-product-dialog admin-product-create" aria-labelledby="admin-product-create-title" data-product-create>
+            <form>
+              <header class="admin-product-dialog-header">
+                <h2 id="admin-product-create-title">Thêm sản phẩm</h2>
+                <button type="button" class="admin-products-icon-button" data-product-create-close aria-label="Đóng form thêm sản phẩm">×</button>
+              </header>
+              <div class="admin-product-dialog-body admin-product-create-body">
+                <p class="admin-product-create-note">Sản phẩm mới được lưu dưới dạng bản nháp.</p>
+                <label>Tên sản phẩm
+                  <input type="text" name="name" maxlength="200" required autofocus>
+                </label>
+                <div class="admin-product-create-fields">
+                  <label>Danh mục
+                    <select name="category_code" required>
+                      <option value="">Chọn danh mục</option>
+                    </select>
+                  </label>
+                  <label>Giá bán (đ)
+                    <input type="text" name="base_price" inputmode="numeric" pattern="[0-9]+" maxlength="16" required>
+                  </label>
+                </div>
+                <label>Mô tả
+                  <textarea name="description" maxlength="2000" rows="3"></textarea>
+                </label>
+                <label>Đường dẫn ảnh <span>(không bắt buộc)</span>
+                  <textarea name="images" maxlength="2564" rows="3" aria-describedby="admin-product-image-help"></textarea>
+                </label>
+                <p id="admin-product-image-help">Mỗi dòng một đường dẫn trong thư mục images hoặc URL HTTPS công khai. Tối đa 5 ảnh, dòng đầu là ảnh chính.</p>
+                <p class="admin-product-selling-warning" role="alert" data-product-create-error hidden></p>
+              </div>
+              <footer class="admin-product-dialog-footer">
+                <button type="button" class="admin-products-button" data-product-create-close>Hủy</button>
+                <button type="submit" class="admin-products-button admin-products-primary">Lưu bản nháp</button>
+              </footer>
+            </form>
+          </dialog>
+          <dialog class="admin-product-dialog admin-product-quick" aria-labelledby="admin-product-quick-title" data-product-quick>
+            <header class="admin-product-dialog-header">
+              <h2 id="admin-product-quick-title" data-product-quick-title>Xem nhanh sản phẩm</h2>
+              <button type="button" class="admin-products-icon-button" data-product-quick-close aria-label="Đóng xem nhanh" autofocus>×</button>
+            </header>
+            <div class="admin-product-dialog-body" data-product-quick-body aria-busy="false">
+              <div class="admin-product-quick-loading" data-product-quick-loading aria-hidden="true" hidden>
+                <span></span><div><span></span><span></span><span></span></div>
+              </div>
+              <div class="admin-products-message" data-product-quick-error hidden>
+                <p role="alert" data-product-quick-error-text></p>
+                <button type="button" class="admin-products-button" data-product-quick-retry>Thử lại</button>
+              </div>
+              <div class="admin-product-quick-content" data-product-quick-content hidden>
+                <div class="admin-product-gallery">
+                  <div class="admin-product-hero">
+                    <img alt="" data-product-hero hidden>
+                    <div class="admin-product-no-image" data-product-no-image hidden>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 17 5-5 3 3 2-2 6 5"/><circle cx="15" cy="9" r="1"/></svg>
+                      <span>Ảnh chưa có</span>
+                    </div>
+                  </div>
+                  <div class="admin-product-thumbs" aria-label="Ảnh sản phẩm" data-product-thumbs hidden></div>
+                </div>
+                <div class="admin-product-quick-info">
+                  <div class="admin-product-quick-meta">
+                    <span class="admin-products-category-label" data-product-quick-code></span>
+                    <span class="admin-products-status-label" data-product-quick-status></span>
+                  </div>
+                  <dl class="admin-product-quick-facts">
+                    <div><dt>Danh mục</dt><dd data-product-quick-category></dd></div>
+                    <div><dt>Giá bán</dt><dd class="admin-products-price" data-product-quick-price></dd></div>
+                  </dl>
+                  <div class="admin-product-selling-warning" data-product-selling-warning hidden>
+                    Sản phẩm đã ngừng kinh doanh. Khách hàng không thể đặt mua sản phẩm này.
+                  </div>
+                  <section class="admin-product-quick-section" data-product-quick-description hidden>
+                    <h3>Mô tả ngắn</h3>
+                    <p></p>
+                  </section>
+                  <section class="admin-product-quick-section" data-product-quick-components hidden>
+                    <h3>Thành phần</h3>
+                    <ul></ul>
+                  </section>
+                </div>
+              </div>
+            </div>
+            <footer class="admin-product-dialog-footer" aria-label="Thao tác xem nhanh">
+              <button type="button" class="admin-products-button" data-product-quick-close>Đóng</button>
+              <button type="button" class="admin-products-button admin-products-danger" data-product-quick-stop hidden>Ngừng kinh doanh</button>
+              <a class="admin-products-button" data-product-quick-edit hidden>Chỉnh sửa</a>
+              <a class="admin-products-button admin-products-primary" data-product-quick-link hidden>Xem chi tiết</a>
+            </footer>
+          </dialog>
+          <dialog class="admin-product-dialog admin-product-confirm" aria-labelledby="admin-product-confirm-title" aria-describedby="admin-product-confirm-info" data-product-confirm>
+            <form>
+              <header class="admin-product-dialog-header">
+                <h2 id="admin-product-confirm-title" data-product-confirm-title>Ngừng kinh doanh sản phẩm?</h2>
+              </header>
+              <div class="admin-product-dialog-body">
+                <p id="admin-product-confirm-info"><strong data-product-confirm-name></strong> <span data-product-confirm-copy></span></p>
+                <p class="admin-product-selling-warning" role="alert" data-product-confirm-error hidden></p>
+              </div>
+              <footer class="admin-product-dialog-footer" aria-label="Xác nhận ngừng kinh doanh">
+                <button type="button" class="admin-products-button" data-product-confirm-cancel autofocus>Hủy</button>
+                <button type="submit" class="admin-products-button admin-products-primary" data-product-confirm-submit>Xác nhận ngừng</button>
+              </footer>
+            </form>
+          </dialog>
+        </div>
+        <div class="admin-product-detail" data-product-detail hidden>
+          <p class="admin-products-crumb">Admin <span aria-hidden="true">›</span> <a href="#products">Sản phẩm</a> <span aria-hidden="true">›</span> <strong data-detail-crumb>Chi tiết sản phẩm</strong></p>
+          <a class="admin-product-back" href="#products" data-detail-back><span aria-hidden="true">‹</span> Quay lại danh sách</a>
+          <header class="admin-product-detail-heading">
+            <div class="admin-product-detail-identity">
+              <h1 id="admin-product-detail-title" tabindex="-1">Chi tiết sản phẩm</h1>
+              <span class="admin-products-category-label" data-detail-code hidden></span>
+            </div>
+            <div class="admin-product-detail-actions" data-detail-actions hidden>
+              <button type="button" class="admin-products-button admin-products-danger" data-detail-stop>Ngừng kinh doanh</button>
+              <button type="button" class="admin-products-button admin-products-danger" data-detail-remove>Xóa sản phẩm</button>
+              <button type="button" class="admin-products-button admin-products-primary" data-detail-restore hidden>Khôi phục sản phẩm</button>
+              <a class="admin-products-button admin-products-primary" data-detail-edit>Chỉnh sửa sản phẩm</a>
+            </div>
+          </header>
+
+          <p class="admin-product-detail-notice" role="status" data-detail-notice hidden></p>
+          <div class="admin-product-quick-loading admin-product-detail-grid" data-detail-loading aria-hidden="true"><span></span><div><span></span><span></span><span></span></div></div>
+          <div class="admin-products-message admin-product-detail-card" data-detail-error hidden>
+            <p role="alert" data-detail-error-text></p>
+            <button type="button" class="admin-products-button" data-detail-retry>Thử lại</button>
+          </div>
+
+          <div class="admin-product-detail-grid" data-detail-read hidden>
+            <section class="admin-product-detail-card admin-product-detail-photos" aria-label="Hình ảnh sản phẩm">
+              <div class="admin-product-hero admin-product-detail-hero">
+                <img alt="" data-detail-hero hidden>
+                <div class="admin-product-no-image" data-detail-no-image>Ảnh chưa có</div>
+              </div>
+              <div class="admin-product-thumbs" aria-label="Ảnh sản phẩm" data-detail-thumbs hidden></div>
+            </section>
+            <div class="admin-product-detail-stack">
+              <section class="admin-product-detail-card">
+                <h2>Thông tin cơ bản</h2>
+                <dl class="admin-product-detail-facts">
+                  <div><dt>Mã sản phẩm</dt><dd data-detail-fact-code></dd></div>
+                  <div><dt>Danh mục</dt><dd><span class="admin-products-category-label" data-detail-category></span></dd></div>
+                  <div class="admin-product-detail-name-fact"><dt>Tên sản phẩm</dt><dd data-detail-name></dd></div>
+                  <div><dt>Giá bán</dt><dd class="admin-products-price" data-detail-price></dd></div>
+                  <div><dt>Trạng thái</dt><dd><span class="admin-products-status-label" data-detail-status></span></dd></div>
+                  <div class="admin-product-detail-updated"><dt>Cập nhật lần cuối</dt><dd data-detail-updated></dd></div>
+                </dl>
+              </section>
+              <section class="admin-product-detail-card">
+                <header class="admin-product-detail-card-title"><h2>Thành phần sản phẩm</h2><span data-detail-component-count></span></header>
+                <ul class="admin-product-detail-components" data-detail-components></ul>
+                <p data-detail-no-components hidden>Chưa có thành phần sản phẩm.</p>
+              </section>
+              <section class="admin-product-detail-card">
+                <h2>Mô tả sản phẩm</h2>
+                <p class="admin-product-detail-description" data-detail-description></p>
+              </section>
+            </div>
+          </div>
+
+          <form data-detail-form hidden>
+            <div class="admin-product-detail-grid">
+              <section class="admin-product-detail-card">
+                <header class="admin-product-detail-card-title">
+                  <h2>Hình ảnh sản phẩm</h2>
+                  <span class="admin-products-category-label" data-detail-image-count></span>
+                </header>
+                <div class="admin-product-detail-image-list" data-detail-image-list></div>
+                <label class="admin-product-dropzone" data-detail-dropzone>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-detail-file-input>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18H6a4 4 0 0 1 0-8 6 6 0 0 1 11.8 1.3A3.5 3.5 0 0 1 18 18h-1m-5 2v-8m-3 3 3-3 3 3"/></svg>
+                  <strong>Tải lên hoặc thêm ảnh mới</strong>
+                  <span>Kéo thả hoặc chọn JPEG, PNG, WebP. Tối đa 3 MiB mỗi ảnh.</span>
+                </label>
+                <div class="admin-product-detail-link-input">
+                  <input type="text" maxlength="512" aria-label="Đường dẫn ảnh sản phẩm" placeholder="Hoặc nhập đường dẫn ảnh" data-detail-image-link>
+                  <button type="button" class="admin-products-button" data-detail-add-link>Thêm</button>
+                </div>
+                <p class="admin-product-selling-warning" role="alert" data-detail-image-error hidden></p>
+              </section>
+
+              <section class="admin-product-detail-card admin-product-detail-fields">
+                <h2>Thông tin chi tiết</h2>
+                <label>Tên sản phẩm <input name="name" required maxlength="200"></label>
+                <div class="admin-product-detail-fields-pair">
+                  <label>Danh mục <select name="category_code" required></select></label>
+                  <label>Giá bán (đ) <input name="base_price" required inputmode="numeric" pattern="[0-9]+" maxlength="16"></label>
+                </div>
+                <div>
+                  <div class="admin-product-detail-field-title">
+                    <h3>Thành phần sản phẩm</h3>
+                    <button type="button" class="admin-products-button" data-detail-add-component>+ Thêm thành phần</button>
+                  </div>
+                  <div class="admin-product-detail-edit-components" data-detail-edit-components></div>
+                  <p class="admin-product-detail-hint" data-detail-component-hint hidden>Thành phần đang nối với Studio chỉ chỉnh được tên.</p>
+                </div>
+                <label>Mô tả sản phẩm <textarea name="description" rows="4" maxlength="2000"></textarea></label>
+                <fieldset class="admin-product-detail-status">
+                  <legend>Cập nhật trạng thái</legend>
+                  <label><input type="radio" name="is_active" value="true">Đang kinh doanh</label>
+                  <label><input type="radio" name="is_active" value="false">Chưa mở bán</label>
+                </fieldset>
+                <p class="admin-product-detail-hint" data-detail-draft-hint hidden>Cần cấu hình Studio và luồng đặt hàng trước khi mở bán sản phẩm này.</p>
+              </section>
+            </div>
+            <p class="admin-product-selling-warning" role="alert" data-detail-save-error hidden></p>
+            <div class="admin-product-detail-submit">
+              <a class="admin-products-button" data-detail-cancel>Hủy</a>
+              <button type="submit" class="admin-products-button admin-products-primary">Lưu thay đổi</button>
+            </div>
+          </form>
+        </div>
       </section>
 
       <section class="admin-panel" data-admin-panel="reviews" aria-labelledby="admin-reviews-heading" hidden>
         <h1 id="admin-reviews-heading" tabindex="-1">Đánh giá</h1>
-        <div id="admin-reviews-content"><p>Màn hình đang được thiết lập.</p></div>
+        <div id="admin-reviews-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="users" aria-labelledby="admin-users-heading" hidden>
         <h1 id="admin-users-heading" tabindex="-1">Người dùng</h1>
-        <div id="admin-users-content"><p>Màn hình đang được thiết lập.</p></div>
-      </section>
-
-      <section class="admin-panel" data-admin-panel="approval" aria-labelledby="admin-approval-heading" hidden>
-        <h1 id="admin-approval-heading" tabindex="-1">Duyệt thiết kế</h1>
-        <div id="admin-approval-content"><p>Màn hình đang được thiết lập.</p></div>
+        <div id="admin-users-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="assets" aria-labelledby="admin-assets-heading" hidden>
         <h1 id="admin-assets-heading" tabindex="-1">Tài nguyên Studio</h1>
-        <div id="admin-assets-content"><p>Màn hình đang được thiết lập.</p></div>
+        <div id="admin-assets-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="print" aria-labelledby="admin-print-heading" hidden>
-        <h1 id="admin-print-heading" tabindex="-1">File in</h1>
-        <div id="admin-print-content"><p>Màn hình đang được thiết lập.</p></div>
+        <h1 id="admin-print-heading" tabindex="-1">Thiết kế và file sản xuất</h1>
+        <div id="admin-print-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
     </main>
   </div>
 
-  <script type="module" src="./js/admin/shell.js"></script>
+  <script type="module" src="./js/admin/shell.js?v=catalog-detail"></script>
   <script type="module" src="./js/admin/vouchers.js"></script>
+  <script type="module" src="./js/admin/account-header.js"></script>
+  <script type="module" src="./js/admin/contacts.js"></script>
+  <script defer src="./js/products.js"></script>
+  <script type="module" src="./js/admin/orders.js"></script>
+  <script type="module" src="./js/admin/products.js?v=catalog-handoff"></script>
 </body>
 </html>

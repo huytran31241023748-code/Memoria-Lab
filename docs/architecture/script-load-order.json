@@ -17,11 +17,10 @@
     "js/product-detail/status.js",
     "js/product-detail/content.js",
     "js/product-detail/options.js",
-    "js/product-detail/photo-slot.js",
-    "js/product-detail/photo-upload.js",
     "js/product-detail/lightbox.js",
     "js/product-detail/gallery.js",
     "js/product-detail/related-products.js",
+    "js/product-detail/customization-routing.js",
     "js/product-detail/purchase-controls.js"
   ]
 }

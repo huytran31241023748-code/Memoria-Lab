@@ -189,6 +189,16 @@ async function deleteObject({ storageKey }) {
   }));
 }
 
+async function putObject({ storageKey, contentType, buffer }) {
+  const config = getStorageConfig();
+  await getClient(config).send(new PutObjectCommand({
+    Bucket: config.bucket,
+    Key: storageKey,
+    ContentType: contentType,
+    Body: buffer,
+  }));
+}
+
 module.exports = {
   createUploadUrl,
   readObject,
@@ -198,4 +208,5 @@ module.exports = {
   writeObject,
   createReadUrl,
   deleteObject,
+  putObject,
 };

@@ -22,10 +22,18 @@ async function findReviews({ productId, offset, limit }, transaction) {
     WHERE r.product_id = @productId AND r.status = 'visible'
     ORDER BY r.created_at DESC, r.review_id DESC
     OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY;
+
+    SELECT ri.review_id, ri.file_id FROM dbo.review_images ri
+    JOIN (SELECT review_id FROM dbo.reviews WHERE product_id = @productId AND status = 'visible'
+          ORDER BY created_at DESC, review_id DESC OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY) r
+      ON r.review_id = ri.review_id
+    JOIN dbo.files f ON f.file_id = ri.file_id
+    WHERE f.status = 'ready' AND f.deleted_at IS NULL ORDER BY ri.position;
   `);
+  const images = result.recordsets?.[2] || [];
   return {
     summary: result.recordsets?.[0]?.[0] || { review_count: 0, average_rating: 0 },
-    reviews: result.recordsets?.[1] || [],
+    reviews: (result.recordsets?.[1] || []).map(review => ({...review, image_ids: images.filter(image => image.review_id === review.review_id).map(image => image.file_id)})),
   };
 }
 
@@ -52,10 +60,17 @@ async function findAdminReviews({ productId, status, offset, limit }, transactio
       AND (@status IS NULL OR r.status = @status)
     ORDER BY r.created_at DESC, r.review_id DESC
     OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY;
+    SELECT ri.review_id, ri.file_id FROM dbo.review_images ri
+    JOIN (SELECT review_id FROM dbo.reviews WHERE (@productId IS NULL OR product_id = @productId)
+          AND (@status IS NULL OR status = @status) ORDER BY created_at DESC, review_id DESC
+          OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY) r ON r.review_id = ri.review_id
+    JOIN dbo.files f ON f.file_id = ri.file_id
+    WHERE f.status = 'ready' AND f.deleted_at IS NULL ORDER BY ri.position;
   `);
+  const images = result.recordsets?.[2] || [];
   return {
     total: Number(result.recordsets?.[0]?.[0]?.total || 0),
-    reviews: result.recordsets?.[1] || [],
+    reviews: (result.recordsets?.[1] || []).map(review => ({...review, image_ids:images.filter(image => image.review_id === review.review_id).map(image => image.file_id)})),
   };
 }
 
@@ -97,6 +112,21 @@ async function saveReview(data, transaction) {
     `);
     const review = inserted.recordset?.[0];
     if (!review) throw new AppError(500, "REVIEW_SAVE_FAILED", "Không lưu được đánh giá.");
+    for (const [position, fileId] of (data.fileIds || []).entries()) {
+      const fileRequest = await db.createRequest(tx);
+      fileRequest.input('fileId', sql.Int, fileId);
+      fileRequest.input('userId', sql.Int, data.userId);
+      fileRequest.input('reviewId', sql.Int, review.review_id);
+      fileRequest.input('position', sql.TinyInt, position + 1);
+      const result = await fileRequest.query(`
+        INSERT INTO dbo.review_images (review_id, file_id, position)
+        SELECT @reviewId, file_id, @position FROM dbo.files WITH (UPDLOCK, HOLDLOCK)
+        WHERE file_id = @fileId AND user_id = @userId AND purpose = 'source'
+          AND status = 'ready' AND deleted_at IS NULL AND mime_type IN ('image/jpeg', 'image/png')
+      `);
+      if (result.rowsAffected?.[0] !== 1) throw new AppError(400, 'REVIEW_FILE_INVALID', 'Ảnh chưa sẵn sàng hoặc không thuộc tài khoản.');
+    }
+    review.image_ids = data.fileIds || [];
     return review;
   });
 }
@@ -115,4 +145,58 @@ async function updateReviewStatus({ reviewId, status }, transaction) {
   return result.recordset?.[0] || null;
 }
 
-module.exports = { findReviews, findAdminReviews, saveReview, updateReviewStatus };
+async function findOwnOrderReviews({ userId, orderId }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input('userId', sql.Int, userId);
+  request.input('orderId', sql.Int, orderId);
+  const result = await request.query(`
+    SELECT r.review_id, r.order_item_id, r.product_id, r.rating, r.comment, r.created_at
+    FROM dbo.reviews r
+    JOIN dbo.order_items i ON i.order_item_id = r.order_item_id
+    JOIN dbo.orders o ON o.order_id = i.order_id
+    WHERE o.order_id = @orderId AND o.user_id = @userId AND r.user_id = @userId
+    ;
+    SELECT ri.review_id, ri.file_id FROM dbo.review_images ri
+    JOIN dbo.reviews r ON r.review_id = ri.review_id
+    JOIN dbo.order_items i ON i.order_item_id = r.order_item_id
+    JOIN dbo.orders o ON o.order_id = i.order_id
+    JOIN dbo.files f ON f.file_id = ri.file_id AND f.user_id = r.user_id
+    WHERE o.order_id = @orderId AND o.user_id = @userId AND r.user_id = @userId
+      AND f.status = 'ready' AND f.deleted_at IS NULL ORDER BY ri.position
+  `);
+  const images = result.recordsets?.[1] || [];
+  return (result.recordsets?.[0] || result.recordset || []).map(review => ({...review, image_ids:images.filter(image => image.review_id === review.review_id).map(image => image.file_id)}));
+}
+async function findPublicReviewImage({fileId}) {
+  const request = await db.createRequest();
+  request.input('fileId', sql.Int, fileId);
+  const result = await request.query(`SELECT f.storage_key, f.mime_type FROM dbo.review_images ri
+    JOIN dbo.reviews r ON r.review_id = ri.review_id
+    JOIN dbo.files f ON f.file_id = ri.file_id AND f.user_id = r.user_id
+    WHERE f.file_id = @fileId AND r.status = 'visible' AND f.status = 'ready'
+      AND f.deleted_at IS NULL AND f.purpose = 'source' AND f.mime_type IN ('image/jpeg','image/png')`);
+  return result.recordset?.[0] || null;
+}
+async function findOwnReviewImage({fileId, userId}) {
+  const request = await db.createRequest();
+  request.input('fileId', sql.Int, fileId);
+  request.input('userId', sql.Int, userId);
+  const result = await request.query(`SELECT f.storage_key, f.mime_type FROM dbo.review_images ri
+    JOIN dbo.reviews r ON r.review_id = ri.review_id
+    JOIN dbo.order_items i ON i.order_item_id = r.order_item_id
+    JOIN dbo.orders o ON o.order_id = i.order_id
+    JOIN dbo.files f ON f.file_id = ri.file_id AND f.user_id = r.user_id
+    WHERE f.file_id = @fileId AND r.user_id = @userId AND o.user_id = @userId AND f.status = 'ready'
+      AND f.deleted_at IS NULL AND f.purpose = 'source' AND f.mime_type IN ('image/jpeg','image/png')`);
+  return result.recordset?.[0] || null;
+}
+async function findAdminReviewImage({fileId}) {
+  const request = await db.createRequest(); request.input('fileId', sql.Int, fileId);
+  const result = await request.query(`SELECT f.storage_key, f.mime_type FROM dbo.review_images ri
+    JOIN dbo.reviews r ON r.review_id = ri.review_id
+    JOIN dbo.files f ON f.file_id = ri.file_id AND f.user_id = r.user_id
+    WHERE f.file_id = @fileId AND f.status = 'ready' AND f.deleted_at IS NULL
+      AND f.purpose = 'source' AND f.mime_type IN ('image/jpeg','image/png')`);
+  return result.recordset?.[0] || null;
+}
+module.exports = { findReviews, findAdminReviews, saveReview, updateReviewStatus, findOwnOrderReviews, findPublicReviewImage, findOwnReviewImage, findAdminReviewImage };

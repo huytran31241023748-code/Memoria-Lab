@@ -11,6 +11,7 @@ async function findProducts(filters = {}, transaction) {
   request.input("material", db.sql.NVarChar(100), filters.material ?? null);
   request.input("physicalSize", db.sql.NVarChar(50), filters.physicalSize ?? null);
   request.input("theme", db.sql.NVarChar(100), filters.theme ?? null);
+  request.input("hasQr", db.sql.Bit, filters.hasQr ?? null);
   request.input("minPrice", db.sql.Decimal(19, 0), filters.minPrice ?? null);
   request.input("maxPrice", db.sql.Decimal(19, 0), filters.maxPrice ?? null);
   request.input("sort", db.sql.VarChar(20), filters.sort ?? "name_asc");
@@ -56,6 +57,9 @@ async function findProducts(filters = {}, transaction) {
     FROM dbo.products p
     WHERE p.is_active = 1
       AND (@category IS NULL OR p.category_code = @category)
+      AND (@hasQr IS NULL OR @hasQr = CASE WHEN EXISTS (
+        SELECT 1 FROM dbo.product_components c WHERE c.product_id = p.product_id AND c.has_qr = 1
+      ) THEN 1 ELSE 0 END)
       AND (@minPrice IS NULL OR p.base_price >= @minPrice)
       AND (@maxPrice IS NULL OR p.base_price <= @maxPrice)
       AND (

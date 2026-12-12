@@ -4,32 +4,51 @@ export function mountAdminShell(root = document) {
   const links = [...root.querySelectorAll("[data-admin-link]")];
   const panels = [...root.querySelectorAll("[data-admin-panel]")];
 
-  if (!sidebar || !menuToggle || panels.length === 0) {
+  if (!sidebar || !menuToggle || panels.length === 0 || sidebar.dataset.shellMounted === "true") {
     return;
   }
 
-  const mobile = window.matchMedia("(max-width: 767px)");
+  sidebar.dataset.shellMounted = "true";
+  const view = sidebar.ownerDocument.defaultView;
+  const mobile = view.matchMedia("(max-width: 767px)");
+  const tablet = view.matchMedia("(max-width: 768px)");
+  const compact = () => mobile.matches || (tablet.matches && panels.some(panel =>
+    panel.dataset.adminPanel === "orders" && !panel.hidden));
   const panelsByPage = new Map(panels.map((panel) => [panel.dataset.adminPanel, panel]));
   const defaultPage = panelsByPage.get("vouchers") ?? panels[0];
 
   function setMenuOpen(open) {
-    sidebar.hidden = !open;
-    menuToggle.setAttribute("aria-expanded", String(open));
-    menuToggle.textContent = open ? "Ẩn menu" : "Mở menu";
+    sidebar.hidden = compact() && !open;
+    menuToggle.hidden = !compact();
+    menuToggle.setAttribute("aria-expanded", String(!sidebar.hidden));
+    menuToggle.setAttribute("aria-label", sidebar.hidden ? "Mở menu" : "Đóng menu");
   }
 
   function renderPage({ focus = false } = {}) {
-    const page = window.location.hash.slice(1);
+    let page = view.location.hash.slice(1);
+
+    if (page === "contact-requests" && panelsByPage.has("contacts")) {
+      page = "contacts";
+      view.history.replaceState(view.history.state, "", "#contacts");
+    }
+
+    if (page === "approval" && panelsByPage.has("print")) {
+      page = "print";
+      view.history.replaceState(view.history.state, "", "#print");
+    }
 
     if (page === "admin-main") {
       return;
     }
 
-    const activePanel = panelsByPage.get(page) ?? defaultPage;
+    const productDetail = page.startsWith("products/") && panelsByPage.has("products");
+    const activePanel = panelsByPage.get(productDetail ? "products" : page) ?? defaultPage;
 
     for (const panel of panels) {
       panel.hidden = panel !== activePanel;
     }
+
+    if (menuToggle.hidden === compact()) setMenuOpen(false);
 
     for (const link of links) {
       if (link.dataset.adminLink === activePanel.dataset.adminPanel) {
@@ -39,13 +58,19 @@ export function mountAdminShell(root = document) {
       }
     }
 
+    activePanel.dispatchEvent(new view.CustomEvent("admin:pagechange", {
+      bubbles: true,
+      detail: { page: activePanel.dataset.adminPanel },
+    }));
     if (focus) {
-      activePanel.querySelector("h1")?.focus();
+      activePanel.querySelector(productDetail ? "#admin-product-detail-title" : "h1")?.focus();
     }
   }
 
   menuToggle.addEventListener("click", () => {
-    setMenuOpen(sidebar.hidden);
+    if (compact()) {
+      setMenuOpen(sidebar.hidden);
+    }
   });
 
   sidebar.addEventListener("click", (event) => {
@@ -54,31 +79,33 @@ export function mountAdminShell(root = document) {
       return;
     }
 
-    if (mobile.matches) {
+    if (compact()) {
       setMenuOpen(false);
     }
 
-    if (link.hash === window.location.hash) {
+    if (link.hash === view.location.hash) {
       renderPage({ focus: true });
     }
   });
 
-  sidebar.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
+  sidebar.ownerDocument.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && compact() && !sidebar.hidden) {
       setMenuOpen(false);
       menuToggle.focus();
     }
   });
 
-  window.addEventListener("hashchange", () => {
+  view.addEventListener("hashchange", () => {
     renderPage({ focus: true });
   });
 
-  mobile.addEventListener("change", () => {
-    setMenuOpen(!mobile.matches);
-  });
+  function syncMenu() {
+    setMenuOpen(!compact());
+  }
+  mobile.addEventListener("change", syncMenu);
+  tablet.addEventListener("change", syncMenu);
 
-  setMenuOpen(!mobile.matches);
+  setMenuOpen(!compact());
   renderPage();
 }
 

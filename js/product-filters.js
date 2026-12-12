@@ -1,117 +1,219 @@
-/* Memoria Lab: tìm kiếm, lọc và sắp xếp qua API backend. */
+/* Tìm, lọc và sắp xếp danh mục qua API sản phẩm. */
 document.addEventListener("DOMContentLoaded", () => {
   const api = window.MemoriaProductApi;
   const list = document.getElementById("product-list");
-  const filterGroup = document.querySelector("[data-product-filters]");
-  const buttons = Array.from(filterGroup?.querySelectorAll("[data-filter]") || []);
-  const search = document.getElementById("product-search");
-  const form = document.getElementById("product-search-form");
-  const clear = document.getElementById("clear-product-search");
-  const material = document.getElementById("product-material-filter");
-  const size = document.getElementById("product-size-filter");
-  const theme = document.getElementById("product-style-filter");
-  const price = document.getElementById("product-price-filter");
-  const sort = document.getElementById("product-sort");
-  const heading = document.getElementById("product-list-title");
-  const status = document.getElementById("product-filter-status");
   if (!api || !list) return;
 
-  let activeCategory = "all";
-  let controller;
-  let sequence = 0;
-  const params = new URLSearchParams(location.search);
-  if (search && params.has("q")) search.value = params.get("q").slice(0, 100);
-  if (filterGroup) filterGroup.hidden = false;
+  const search = document.getElementById("product-search");
+  const searchForm = document.getElementById("product-search-form");
+  const clearSearch = document.getElementById("clear-product-search");
+  const categories = [...document.querySelectorAll("[data-product-filters] [data-filter]")];
+  const sort = document.getElementById("product-sort");
+  const status = document.getElementById("product-filter-status");
+  const activeFilters = document.getElementById("product-active-filters");
+  const filterCount = document.getElementById("product-filter-count");
+  const trigger = document.getElementById("product-filter-trigger");
+  const panel = document.getElementById("product-filter-panel");
+  const filterForm = document.getElementById("product-filter-form");
+  const facets = [
+    { name: "price", label: "Giá" },
+    { name: "qr", label: "Có mã QR" },
+    { name: "size", label: "Kích thước" },
+    { name: "material", label: "Chất liệu" },
+    { name: "theme", label: "Chủ đề" },
+  ];
+  const ranges = {
+    "under-100": [undefined, 99999],
+    "100-150": [100000, 149999],
+    "150-200": [150000, 199999],
+    "over-200": [200000, undefined],
+  };
+  const sortValues = {
+    default: "name_asc", "price-asc": "price_asc", "price-desc": "price_desc",
+    name_asc: "name_asc", name_desc: "name_desc",
+  };
 
-  function filters() {
-    const result = {
-      search: search?.value.trim() || undefined,
+  const pageParams = new URLSearchParams(location.search);
+  let submittedQuery = (pageParams.get("q") || "").trim().slice(0, 100);
+  let activeCategory = "all";
+  let appliedFilters = {};
+  let controller;
+  search.value = submittedQuery;
+
+  function query() {
+    const [minPrice, maxPrice] = ranges[appliedFilters.price] || [];
+    return {
+      search: submittedQuery || undefined,
       category: activeCategory === "all" ? undefined : activeCategory,
-      material: material?.value || undefined,
-      physical_size: size?.value || undefined,
-      theme: theme?.value || undefined,
-      sort: ({default:"name_asc","price-asc":"price_asc","price-desc":"price_desc"})[sort?.value || "default"]
+      material: appliedFilters.material,
+      physical_size: appliedFilters.size,
+      theme: appliedFilters.theme,
+      min_price: minPrice,
+      max_price: maxPrice,
+      has_qr: appliedFilters.qr ? true : undefined,
+      sort: sortValues[sort.value],
     };
-    const ranges = {
-      "under-100": [undefined, 99999],
-      "100-150": [100000, 149999],
-      "150-200": [150000, 199999],
-      "over-200": [200000, undefined]
-    };
-    const range = ranges[price?.value];
-    if (range) {
-      result.min_price = range[0];
-      result.max_price = range[1];
-    }
-    return result;
   }
 
-  function setStatus(message, isError = false) {
-    if (!status) return;
-    status.hidden = !message;
-    status.textContent = message || "";
-    status.dataset.state = isError ? "error" : "info";
+  function button(text, className, handler) {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = className;
+    element.textContent = text;
+    element.addEventListener("click", handler);
+    return element;
+  }
+
+  function renderControls() {
+    categories.forEach((item) => {
+      const selected = item.dataset.filter === activeCategory;
+      item.classList.toggle("category-btn--active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+
+    const selected = facets.filter(({ name }) => appliedFilters[name]);
+    filterCount.hidden = selected.length === 0;
+    filterCount.textContent = selected.length;
+    activeFilters.hidden = selected.length === 0;
+    activeFilters.replaceChildren();
+
+    for (const { name, label } of selected) {
+      const field = filterForm.elements.namedItem(name);
+      const text = name === "qr" ? label
+        : `${label}: ${[...field.options].find(option => option.value === appliedFilters[name]).text}`;
+      const chip = button(`${text} ×`, "product-active-filter", () => {
+        delete appliedFilters[name];
+        load();
+        trigger.focus();
+      });
+      chip.setAttribute("aria-label", `Bỏ lọc ${text}`);
+      activeFilters.append(chip);
+    }
+
+    if (selected.length) {
+      activeFilters.append(button("Xóa bộ lọc", "product-clear-all", () => {
+        appliedFilters = {};
+        load();
+        trigger.focus();
+      }));
+    }
+  }
+
+  function showMessage(message, actionLabel, action) {
+    const empty = document.createElement("div");
+    empty.className = "catalog-list-message";
+    const copy = document.createElement("p");
+    copy.textContent = message;
+    empty.append(copy, button(actionLabel, "btn btn--secondary", action));
+    list.replaceChildren(empty);
+  }
+
+  function clearCriteria() {
+    activeCategory = "all";
+    appliedFilters = {};
+    search.value = "";
+    submitSearch();
+  }
+
+  function showLoading() {
+    if (list.querySelector(".product-card")) return;
+    const placeholders = Array.from({ length: 4 }, () => {
+      const element = document.createElement("div");
+      element.className = "catalog-placeholder";
+      element.setAttribute("aria-hidden", "true");
+      return element;
+    });
+    list.replaceChildren(...placeholders);
   }
 
   async function load() {
-    const current = ++sequence;
     controller?.abort();
-    controller = new AbortController();
+    const request = new AbortController();
+    controller = request;
+    renderControls();
     list.setAttribute("aria-busy", "true");
-    list.innerHTML = '<p class="product-render-message" role="status">Đang tải sản phẩm…</p>';
-    if (clear) clear.hidden = !(search?.value.trim());
+    status.textContent = "Đang tải sản phẩm…";
+    showLoading();
+
     try {
-      const products = await api.list(filters(), { signal: controller.signal });
-      if (current !== sequence) return;
-      window.products.splice(0, window.products.length, ...products);
+      const products = await api.list(query(), { signal: request.signal });
+      if (controller !== request) return;
+      // Kết quả lọc chỉ là một phần danh mục. Giỏ vẫn cần các sản phẩm ngoài bộ lọc.
+      for (const product of products) {
+        const index = window.products.findIndex(({ id }) => String(id) === String(product.id));
+        if (index === -1) window.products.push(product);
+        else window.products[index] = { ...window.products[index], ...product };
+      }
       window.MemoriaCartStorage?.restore?.();
-      if (typeof window.renderProducts === "function") {
-        window.renderProducts(products, list);
-      } else {
-        list.textContent = "Không thể hiển thị danh sách sản phẩm.";
-      }
-      buttons.forEach(button => {
-        const selected = button.dataset.filter === activeCategory;
-        button.classList.toggle("category-btn--active", selected);
-        button.setAttribute("aria-pressed", String(selected));
-      });
-      if (heading) {
-        heading.textContent = activeCategory === "all"
-          ? "Tất cả sản phẩm"
-          : buttons.find(button => button.dataset.filter === activeCategory)?.textContent.trim() || "Sản phẩm";
-      }
-      setStatus(products.length
-        ? (Object.values(filters()).some(value => value !== undefined)
-            ? `Tìm thấy ${products.length} sản phẩm phù hợp.` : "")
-        : "Không tìm thấy sản phẩm phù hợp. Bạn hãy thay đổi điều kiện tìm kiếm.");
+
+      status.textContent = `${products.length} sản phẩm`;
+      if (products.length > 0) window.renderProducts(products, list);
+      else showMessage("Không tìm thấy sản phẩm phù hợp.", "Xóa bộ lọc", clearCriteria);
     } catch (error) {
-      if (error.name === "AbortError" || current !== sequence) return;
-      list.innerHTML = "";
-      const message = document.createElement("p");
-      message.className = "product-render-message";
-      message.setAttribute("role", "alert");
-      message.textContent = "Không thể tải danh sách sản phẩm. Vui lòng thử tải lại.";
-      const retry = document.createElement("button");
-      retry.type = "button";
-      retry.className = "btn btn--secondary";
-      retry.textContent = "Thử lại";
-      retry.addEventListener("click", load);
-      list.append(message, retry);
-      setStatus(error.message || "Có lỗi khi tải dữ liệu.", true);
+      if (error.name === "AbortError" || controller !== request) return;
+      status.textContent = "Không tải được danh sách.";
+      showMessage("Kết nối bị gián đoạn. Bạn có thể tải lại danh sách.", "Thử lại", load);
     } finally {
-      if (current === sequence) list.removeAttribute("aria-busy");
+      if (controller === request) list.removeAttribute("aria-busy");
     }
   }
 
-  buttons.forEach(button => button.addEventListener("click", () => {
-    activeCategory = button.dataset.filter || "all";
+  function submitSearch() {
+    submittedQuery = search.value.trim();
+    clearSearch.hidden = !search.value;
+    const url = new URL(location.href);
+    if (submittedQuery) url.searchParams.set("q", submittedQuery);
+    else url.searchParams.delete("q");
+    history.replaceState(history.state, "", url);
+    load();
+  }
+
+  function repositionPanel() {
+    if (!panel.open) return;
+    const anchor = trigger.getBoundingClientRect();
+    const { width, height } = panel.getBoundingClientRect();
+    const left = Math.max(12, Math.min(anchor.right - width, innerWidth - width - 12));
+    const top = anchor.bottom + height + 20 <= innerHeight
+      ? anchor.bottom + 8 : Math.max(12, anchor.top - height - 8);
+    panel.style.setProperty("--catalog-panel-left", `${left}px`);
+    panel.style.setProperty("--catalog-panel-top", `${top}px`);
+  }
+
+  trigger.addEventListener("click", () => {
+    facets.forEach(({ name }) => {
+      const field = filterForm.elements.namedItem(name);
+      if (name === "qr") field.checked = Boolean(appliedFilters[name]);
+      else field.value = appliedFilters[name] || "";
+    });
+    panel.showModal();
+    trigger.setAttribute("aria-expanded", "true");
+    repositionPanel();
+  });
+  document.getElementById("close-product-filters").addEventListener("click", () => panel.close());
+  document.getElementById("reset-product-filters").addEventListener("click", () => filterForm.reset());
+  panel.addEventListener("click", event => {
+    if (event.target === panel) panel.close();
+  });
+  panel.addEventListener("close", () => {
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.focus();
+  });
+  filterForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const draft = new FormData(filterForm);
+    appliedFilters = Object.fromEntries(facets.map(({ name }) => [name, draft.get(name) || ""]));
+    panel.close();
+    load();
+  });
+  window.addEventListener("resize", repositionPanel);
+  categories.forEach(item => item.addEventListener("click", () => {
+    activeCategory = item.dataset.filter;
     load();
   }));
-  form?.addEventListener("submit", event => { event.preventDefault(); load(); });
-  search?.addEventListener("keydown", event => {
-    if (event.key === "Enter") { event.preventDefault(); load(); }
-  });
-  clear?.addEventListener("click", () => { search.value = ""; search.focus(); load(); });
-  [material, size, theme, price, sort].forEach(control => control?.addEventListener("change", load));
+  sort.addEventListener("change", load);
+  searchForm.addEventListener("submit", event => { event.preventDefault(); submitSearch(); });
+  search.addEventListener("input", () => { clearSearch.hidden = !search.value; });
+  clearSearch.addEventListener("click", () => { search.value = ""; submitSearch(); search.focus(); });
+  clearSearch.hidden = !search.value;
   load();
 });

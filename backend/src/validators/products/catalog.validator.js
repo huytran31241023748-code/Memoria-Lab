@@ -65,6 +65,8 @@ function listProducts(input = {}) {
     "physical_size",
   );
   const theme = optionalString(query.theme, "theme");
+  const hasQr = optionalString(query.has_qr, "has_qr", 5);
+  if (hasQr && hasQr !== "true" && hasQr !== "false") invalid("Bộ lọc mã QR không hợp lệ.");
 
   if (category && !ALLOWED_CATEGORIES.includes(category)) {
     invalid("Danh mục sản phẩm không hợp lệ.");
@@ -119,10 +121,11 @@ function listProducts(input = {}) {
     material,
     physicalSize,
     theme,
+    ...(hasQr ? { hasQr: hasQr === "true" } : {}),
     minPrice,
     maxPrice,
     sort: sort || "name_asc",
   };
 }
 
-module.exports = { listProducts };
+module.exports = { listProducts, ALLOWED_CATEGORIES };

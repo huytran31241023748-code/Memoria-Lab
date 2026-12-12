@@ -100,16 +100,17 @@ Chưa dùng các giá trị minh họa trong bảng dữ liệu làm giới hạ
 
 Ma trận ghi cả vai trò, chủ sở hữu và trạng thái tài nguyên. Thay ID của khách A bằng ID tài nguyên khách B là ca kiểm tra bắt buộc tại API.
 
-Ký hiệu: **Của mình** yêu cầu ID chủ sở hữu từ server trùng tài khoản trong phiên. **Đúng trạng thái** yêu cầu kiểm tra trạng thái hiện lưu, không tin giá trị client gửi. Quyền Admin chỉ áp dụng cho tác vụ vận hành được giao, vẫn kiểm tra tài nguyên và điều kiện nghiệp vụ.
+Ký hiệu: **Của mình** yêu cầu ID chủ sở hữu từ server trùng tài khoản trong phiên. **Đúng trạng thái** yêu cầu kiểm tra trạng thái hiện lưu, không tin giá trị client gửi. Phiên Admin làm việc ở `admin.html` và `admin-account.html`. Tác vụ quản trị dùng API riêng, vẫn kiểm tra tài nguyên và điều kiện nghiệp vụ.
 
 | Thao tác | Guest | Customer | Admin | Người xem QR | Điều kiện kiểm tra tại server |
 | --- | --- | --- | --- | --- | --- |
-| Xem sản phẩm công khai, thử Photobooth/Studio | Có | Có | Có | Như Guest | Camera cần người dùng cho phép; thử thiết kế không cấp quyền lưu giỏ |
+| Xem sản phẩm ở cửa hàng, thử Photobooth/Studio | Có | Có | Dùng mục sản phẩm trong khung quản trị | Như Guest | Giao diện cửa hàng chuyển phiên Admin về khung quản trị. Nội dung công khai vẫn phục vụ khách/QR. Camera cần người dùng cho phép |
 | Đăng ký/đăng nhập | Có | Đăng nhập lại theo phiên | Đăng nhập theo tài khoản đã cấp | Như Guest | Role không lấy từ biểu mẫu đăng ký |
-| Xem/sửa hồ sơ, địa chỉ | Không | Của mình | Hồ sơ của mình; quản lý người dùng qua tác vụ Admin riêng | Không | Đối chiếu chủ sở hữu cả khi thay ID đường dẫn |
-| Lưu thiết kế/giỏ, đặt hàng | Đăng nhập trước | Của mình | Không thuộc tác vụ Admin | Không | Giỏ, ảnh, thiết kế thuộc cùng tài khoản; snapshot đơn khi đặt |
+| Xem/sửa hồ sơ, đổi avatar và đổi mật khẩu | Không | Của mình trong trang tài khoản khách | Của mình trong trang Tài khoản Admin | Không | API lấy tài khoản từ phiên và xác minh quyền sở hữu file avatar. Đổi mật khẩu kiểm tra mật khẩu hiện tại |
+| Xem/thêm/sửa/xóa sổ địa chỉ | Không | Của mình | Không | Không | API yêu cầu vai trò Customer và kiểm tra quyền sở hữu |
+| Lưu thiết kế, quản lý giỏ, đặt hàng và thanh toán như khách | Đăng nhập trước với thao tác cần phiên | Của mình | Không | Không | API yêu cầu vai trò Customer. Giỏ, ảnh, thiết kế thuộc cùng tài khoản. Đơn giữ phiên bản độc lập |
 | Xem/sửa thiết kế đơn | Không | Của mình, chỉ sửa trong phạm vi yêu cầu sửa và gửi duyệt lại | Duyệt/yêu cầu sửa theo quyền vận hành | Không | Kiểm tra dòng đơn, phiên bản và trạng thái; không ghi đè bản duyệt |
-| Xem đơn, trạng thái và ảnh nguồn | Không | Của mình | Theo quyền vận hành | Không | Kiểm tra quyền trên từng đơn/file, không dựa tên file khó đoán |
+| Xem đơn, trạng thái và ảnh nguồn | Không | Của mình | Qua chức năng vận hành trong khung quản trị | Không | API khách yêu cầu Customer. API quản trị yêu cầu Admin và kiểm tra quyền trên từng đơn/file |
 | Tải PNG phục vụ in | Không | Chưa có quyền | Bản đã duyệt, đúng đơn và trạng thái | Không | Chỉ dùng phiên bản được duyệt theo FR-STU-10/FR-ADM-09 |
 | Xem trang kỷ niệm SP7 | Chỉ khi có link, trang `active`, còn hạn và đơn chưa hủy | Chủ trang xem riêng; người khác chỉ xem phần được chia sẻ | Chỉ dữ liệu vận hành được cấp quyền | Như Guest, không cần tài khoản hoặc PIN | QR không mở đơn, thanh toán, thiết kế hoặc ảnh riêng tư; chủ bật sau duyệt và khi đơn đủ điều kiện sản xuất theo Q06–Q07 |
 | Gửi đánh giá | Không | Mỗi dòng đơn đã hoàn thành của mình, tối đa một review 1–5 sao | Không thay khách | Không | Kiểm tra `user_id` và `order_item_id` ở API; quyền sửa/kiểm duyệt còn theo Q14 |
@@ -131,7 +132,8 @@ Bảng dưới đây là đầu vào thiết kế Figma tài khoản và điểm
 | Màn hình | Trường và thao tác chính | Lỗi cần hiển thị | Điểm đến khi thành công |
 | --- | --- | --- | --- |
 | Đăng ký | Email, mật khẩu, tên và các trường theo biểu mẫu được duyệt; gửi đăng ký | Thiếu/sai dữ liệu, email trùng; không giữ mật khẩu trong URL | Thông báo thành công và chuyển tiếp theo luồng tài khoản được triển khai ở GĐ2 |
-| Đăng nhập | Email, mật khẩu, nút đăng nhập và khôi phục | Sai thông tin, hết phiên, lỗi mạng | Quay về thao tác đang chờ nếu còn hợp lệ |
+| Đăng nhập | Email, mật khẩu, nút đăng nhập và khôi phục | Sai thông tin, hết phiên, lỗi mạng | Customer quay về thao tác đang chờ nếu hợp lệ. Admin vào khung quản trị hoặc trở lại trang Tài khoản Admin |
+| Tài khoản Admin | Xem/sửa hồ sơ và đổi mật khẩu, có lối trở lại khung quản trị | Hết phiên, lỗi lưu hồ sơ, mật khẩu hiện tại sai | Giữ người dùng trong khu quản trị. Logo chỉ hiển thị nhận diện |
 | Hồ sơ và địa chỉ | Xem/sửa trường được phép; danh sách, thêm/sửa địa chỉ | Địa chỉ không hợp lệ, tài nguyên không thuộc mình | Hồ sơ hoặc checkout với dữ liệu vừa lưu |
 | Đổi/khôi phục mật khẩu | Yêu cầu email, mở link khôi phục, đặt mật khẩu mới theo FR-AUTH-04 | Link sai/hết hạn/đã dùng; thông báo yêu cầu email không tiết lộ tài khoản tồn tại | Đăng nhập lại theo cơ chế phiên được chốt |
 | Phiên hết hạn | Hiển thị yêu cầu đăng nhập lại | Trạng thái lưu thiết kế/giỏ chưa hoàn tất | Quay lại hành động trước đó sau khi server kiểm tra lại quyền/dữ liệu |

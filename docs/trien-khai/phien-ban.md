@@ -27,3 +27,7 @@ Trong báo cáo viết 3.11 theo môi trường thực và bằng chứng; chưa
 | Báo cáo | Yến sử dụng bằng chứng kết nối để bổ sung 3.3.4; Huy tiếp tục 3.3.6 và phần triển khai 3.11 tại Google Docs. |
 
 Bàn giao này chỉ cập nhật hướng dẫn và trạng thái đã được Huy xác nhận trong cuộc trao đổi; không chạy migration, thay đổi quyền Azure hoặc triển khai Vercel. Các mốc kế hoạch phía trên giữ nguyên, không ghi hồi tố đã hoàn thành.
+
+## Cập nhật database dùng chung — 12/12/2026
+
+Huy đã áp dụng và xác minh trên Azure SQL `MemoriaLab_Dev`: 007/008/012 (quy cách ảnh và mẫu), 010 (tiêu đề kỷ niệm), 011 (3 chỉ mục), 013 (liên hệ), wishlist-items và review-images. Kết quả cuối: 49 bảng dbo, 3 biểu phí approved (Z1/Z2/Z3 = 20.000/30.000/40.000đ, miễn phí từ 300.000đ sau voucher), cột memories.title 240 byte, ba bảng mới tồn tại. Chi tiết và thứ tự tại [sổ migration](../../backend/database/migrations/README.md). Đây là trạng thái SQL đã kiểm tra qua Azure Query editor, chưa phải xác nhận hoàn thành kiểm thử các luồng website.
