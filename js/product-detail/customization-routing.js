@@ -3,6 +3,7 @@
   "use strict";
 
   const PRODUCT_IDS = new Set([1, 2, 3, 4, 5, 6, 7, 8]);
+  const FIXED_LAYOUT_PRODUCTS = new Set([4, 6, 7, 8]);
   const STUDIO_PAGE = "studio.html";
   const ENTRY_KEY = "memoria:customization-entry";
 
@@ -15,6 +16,7 @@
     const destination = new URL(STUDIO_PAGE, currentUrl);
     destination.searchParams.set("product_id", String(id));
     destination.searchParams.set("source", "product-detail");
+    if (FIXED_LAYOUT_PRODUCTS.has(id)) destination.searchParams.set("layout", "fixed");
 
     const current = new URL(currentUrl);
     for (const key of ["cart_item_id", "guest_cart_item_id"]) {
