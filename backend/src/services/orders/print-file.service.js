@@ -7,6 +7,9 @@ const { composeQrPrint } = require("../designs/qr-print.service");
 const { imageSize } = require("image-size");
 const { AppError } = require("../../utils/app-error");
 
+const MAX_PRINT_ATTEMPTS = 5;
+const PRINT_LEASE_MINUTES = 5;
+
 async function getOrderItemPrint(command) {
   const userId = command?.user?.id;
   const orderId = Number(command?.params?.orderId);
@@ -17,11 +20,13 @@ async function getOrderItemPrint(command) {
   const transaction = new database.sql.Transaction(pool);
   await transaction.begin();
   let claimed;
+  let claimToken;
   try {
     const request = new database.sql.Request(transaction);
     request.input("orderId", database.sql.Int, orderId).input("itemId", database.sql.Int, itemId).input("userId", database.sql.Int, userId);
     const result = await request.query(`
-      SELECT i.print_file_id, i.print_file_status, i.memory_id, o.user_id, v.canvas_config_json,
+      SELECT i.print_file_id, i.print_file_status, i.print_file_claimed_at, i.print_file_attempts,
+        i.memory_id, o.user_id, v.canvas_config_json,
         f.file_id AS source_file_id, f.storage_key AS source_key, m.public_code
       FROM dbo.order_items i WITH (UPDLOCK, HOLDLOCK)
       JOIN dbo.orders o ON o.order_id=i.order_id
@@ -32,6 +37,7 @@ async function getOrderItemPrint(command) {
         AND o.payment_status='paid' AND o.order_status<>'cancelled' AND i.product_id=7`);
     claimed = result.recordset[0];
     if (!claimed) throw new AppError(404, "ORDER_PRINT_NOT_FOUND", "Không tìm thấy file in của dòng đơn.");
+
     if (claimed.print_file_id) {
       await transaction.commit();
       const fileRequest = pool.request().input("fileId", database.sql.Int, claimed.print_file_id).input("userId", database.sql.Int, userId);
@@ -56,48 +62,98 @@ async function getOrderItemPrint(command) {
         throw new AppError(503, "FILE_UNAVAILABLE", "File thành phẩm hiện không truy cập được.");
       }
     }
-    if (claimed.print_file_status === "processing") throw new AppError(409, "ORDER_PRINT_PROCESSING", "File thành phẩm đang được xử lý.");
-    const update = new database.sql.Request(transaction).input("itemId", database.sql.Int, itemId);
-    await update.query("UPDATE dbo.order_items SET print_file_status='processing' WHERE order_item_id=@itemId");
+
+    const leaseExpired = claimed.print_file_status === "processing"
+      && (!claimed.print_file_claimed_at || Date.now() - new Date(claimed.print_file_claimed_at).getTime() > PRINT_LEASE_MINUTES * 60000);
+
+    if (claimed.print_file_status === "processing" && !leaseExpired) {
+      throw new AppError(409, "ORDER_PRINT_PROCESSING", "File thành phẩm đang được xử lý.");
+    }
+
+    if (claimed.print_file_attempts >= MAX_PRINT_ATTEMPTS) {
+      await new database.sql.Request(transaction).input("itemId", database.sql.Int, itemId)
+        .query("UPDATE dbo.order_items SET print_file_status='failed' WHERE order_item_id=@itemId");
+      await transaction.commit();
+      throw new AppError(422, "ORDER_PRINT_RETRY_EXHAUSTED", "Đã thử tạo file in quá số lần cho phép.");
+    }
+
+    claimToken = randomUUID();
+    const update = new database.sql.Request(transaction)
+      .input("itemId", database.sql.Int, itemId)
+      .input("claimToken", database.sql.UniqueIdentifier, claimToken);
+    await update.query(`
+      UPDATE dbo.order_items
+      SET print_file_status='processing', print_file_claimed_at=SYSUTCDATETIME(),
+          print_file_claim_token=@claimToken, print_file_attempts=print_file_attempts+1
+      WHERE order_item_id=@itemId`);
     await transaction.commit();
   } catch (error) {
     await transaction.rollback().catch(() => {});
     throw error;
   }
+
   let outputKey;
   let generatedFileId;
+  let stage = "read_source";
   try {
     const source = await storage.readObject({ storageKey: claimed.source_key, maxBytes: 20_971_520 });
+    stage = "compose";
     const canvas = JSON.parse(claimed.canvas_config_json);
     const output = composeQrPrint({ pngBuffer: source, publicCode: claimed.public_code, zone: canvas.qr_zone });
     const dimensions = imageSize(output);
+
+    stage = "write_output";
     outputKey = `print/order-items/${itemId}/${randomUUID()}.png`;
     await storage.writeObject({ storageKey: outputKey, body: output, contentType: "image/png" });
+
+    stage = "save_metadata";
     const save = pool.request();
     save.input("itemId", database.sql.Int, itemId).input("userId", database.sql.Int, userId)
-      .input("storageKey", database.sql.NVarChar(512), outputKey).input("size", database.sql.BigInt, output.length);
-    const saved = await save.input("width", database.sql.Int, dimensions.width).input("height", database.sql.Int, dimensions.height).query(`
+      .input("claimToken", database.sql.UniqueIdentifier, claimToken)
+      .input("storageKey", database.sql.NVarChar(512), outputKey).input("size", database.sql.BigInt, output.length)
+      .input("width", database.sql.Int, dimensions.width).input("height", database.sql.Int, dimensions.height);
+    const saved = await save.query(`
+      SET XACT_ABORT ON;
       BEGIN TRANSACTION;
       INSERT INTO dbo.files(user_id,purpose,storage_key,mime_type,size_bytes,width,height,status)
       OUTPUT INSERTED.file_id VALUES(@userId,'print',@storageKey,'image/png',@size,@width,@height,'ready');
-      UPDATE dbo.order_items SET print_file_id=SCOPE_IDENTITY(),print_file_status='ready' WHERE order_item_id=@itemId;
+      UPDATE dbo.order_items SET print_file_id=SCOPE_IDENTITY(),print_file_status='ready'
+        WHERE order_item_id=@itemId AND print_file_claim_token=@claimToken;
+      IF @@ROWCOUNT=0
+      BEGIN
+        ROLLBACK TRANSACTION;
+        THROW 55001, N'Print claim was reassigned before this attempt finished.', 1;
+      END
       COMMIT TRANSACTION;`);
     const fileId = saved.recordset[0].file_id;
     generatedFileId = fileId;
+
+    stage = "read_output";
     const stream = await storage.readObjectStream({ storageKey: outputKey, maxBytes: 20_971_520 });
     return { ...stream, mimeType: "image/png", fileId };
   } catch (error) {
-    if (!generatedFileId && claimed.source_file_id) {
-      await fileModel.transitionFile({ fileId: claimed.source_file_id, userId, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
+    const lostClaim = error?.number === 55001 || /reassigned/.test(error?.message || "");
+
+    if (lostClaim) {
+      if (outputKey) await storage.deleteObject({ storageKey: outputKey }).catch(() => {});
+      throw new AppError(409, "ORDER_PRINT_PROCESSING", "File thành phẩm đang được xử lý bởi một lượt khác.");
     }
-    if (generatedFileId) {
+
+    if (stage === "read_source") {
+      const confirmedBroken = error instanceof AppError && error.code === "UPLOAD_NOT_FOUND_AT_STORAGE";
+      if (confirmedBroken) {
+        await fileModel.transitionFile({ fileId: claimed.source_file_id, userId, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
+      }
+    } else if ((stage === "save_metadata" || stage === "read_output") && generatedFileId) {
       await fileModel.transitionFile({ fileId: generatedFileId, userId, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
     }
-    const fail = pool.request().input("itemId", database.sql.Int, itemId);
-    await fail.query("UPDATE dbo.order_items SET print_file_id=NULL,print_file_status='failed' WHERE order_item_id=@itemId").catch(() => {});
+
     if (outputKey && !generatedFileId) await storage.deleteObject({ storageKey: outputKey }).catch(() => {});
+    await pool.request().input("itemId", database.sql.Int, itemId)
+      .query("UPDATE dbo.order_items SET print_file_id=NULL,print_file_status='failed' WHERE order_item_id=@itemId").catch(() => {});
+
     if (error instanceof AppError) throw error;
-    throw new AppError(503, "ORDER_PRINT_UNAVAILABLE", "ChÆ°a thá»ƒ táº¡o file in lÃºc nÃ y. HÃ£y thá»­ láº¡i sau.");
+    throw new AppError(503, "ORDER_PRINT_UNAVAILABLE", "Chưa thể tạo file in lúc này. Hãy thử lại sau.");
   }
 }
 
@@ -112,7 +168,11 @@ function createOrderPrintDispatcher({ db = database, processItem = getOrderItemP
         SELECT TOP (10) oi.order_id, oi.order_item_id, o.user_id
         FROM dbo.order_items AS oi
         JOIN dbo.orders AS o ON o.order_id = oi.order_id
-        WHERE oi.product_id = 7 AND oi.print_file_id IS NULL AND oi.print_file_status = 'pending'
+        WHERE oi.product_id = 7 AND oi.print_file_id IS NULL AND oi.print_file_attempts < ${MAX_PRINT_ATTEMPTS}
+          AND (
+            oi.print_file_status = 'pending'
+            OR (oi.print_file_status = 'processing' AND oi.print_file_claimed_at < DATEADD(MINUTE, -${PRINT_LEASE_MINUTES}, SYSUTCDATETIME()))
+          )
           AND o.payment_status = 'paid' AND o.order_status <> 'cancelled'
         ORDER BY o.updated_at, oi.order_item_id;
       `);

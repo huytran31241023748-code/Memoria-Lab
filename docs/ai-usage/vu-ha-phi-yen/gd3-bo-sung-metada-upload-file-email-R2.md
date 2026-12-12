@@ -68,3 +68,52 @@
 - **File bổ sung:** `backend/database/migrations/015-design-version-file-ownership.sql`, `backend/database/migrations/016-email-idempotency-window.sql`, `backend/tests/email-service.test.js`, `backend/tests/orders-email.test.js`, `backend/tests/orders-print-file.test.js`; các file service/model/controller/route/test liên quan đã liệt kê ở trên cũng có phần cập nhật trong lượt này.
 - **Kiểm chứng:** Backend `npm test`: 382 test, 376 pass, 0 fail, 4 skipped, 2 todo; hai todo là kiểm thử Cart đang bị chặn tại `items.service` và được giữ nguyên ngoài phạm vi. `npm run build` pass. `npm run check` không pass do verifier bộ AI skills báo thiếu nhiều upstream files/metadata trong `ai-development-skills/superpowers`, không thuộc thay đổi backend. Chưa chạy migration, chưa kết nối SQL Server/R2/Brevo thật.
 - **Giới hạn:** Các ràng buộc SQL chỉ có hiệu lực sau khi Huy rà soát và áp dụng migration theo thứ tự trên DB được phép. Không triển khai email xác nhận thanh toán; phần đó đã được Yến loại khỏi phạm vi được giao. Quy trình Admin duyệt/yêu cầu sửa thiết kế không thuộc phần file/R2/email này.
+
+
+## 12/12/2026: Rà soát và cập nhật metadata file, R2, file in SP7 và email outbox — Claude
+
+- **Task:** Sửa PR #49 (nhánh `feature/bo-sung-quyen-upload-file-va-medata-gd3`) theo feedback của leader: sửa 3 migration SQL lỗi "Invalid column name", đổi số thứ tự migration trùng với `main`, và sửa cơ chế xử lý file in SP7 (lease/retry/phân loại lỗi).
+
+- **Yêu cầu được xử lý:**
+  - Đọc repo GitHub công khai, lấy nhánh PR #49, đối chiếu feedback với code thật.
+  - Viết hướng dẫn sửa migration 013/015/016, file `print-file.service.js`, và migration mới để thêm cột lease.
+  - Trả lời các câu hỏi làm rõ: file nào cần sửa, "worker" là gì, và lỗi đỏ trong VSCode.
+  - Viết lại nội dung đầy đủ của file `print-file.service.js` ngay trong chat.
+
+- **Phạm vi AI hỗ trợ:**
+  - Phân tích code, đề xuất thiết kế sửa, viết SQL và JavaScript mẫu.
+  - Kiểm tra cú pháp JavaScript của bản viết lại bằng `node --check` trong môi trường thử (không chạy SQL thật, không chạy test của repo).
+  - Không tự commit, không tự push, không sửa trực tiếp repo của bạn.
+
+- **Các file được AI hỗ trợ thay đổi:**
+  - Không có file nào trong repo bị AI sửa trực tiếp. Các file dưới đây chỉ là nội dung đề xuất để bạn copy vào:
+    - `backend/database/migrations/012-file-processing-statuses.sql` → đổi tên thành `014-file-processing-statuses.sql` (đề xuất).
+    - `backend/database/migrations/013-order-print-files.sql` → đổi tên và sửa thành `015-order-print-files.sql` (đề xuất).
+    - `backend/database/migrations/014-email-outbox-retry-lease.sql` → đổi tên thành `016-email-outbox-retry-lease.sql` (đề xuất).
+    - `backend/database/migrations/015-design-version-file-ownership.sql` → đổi tên và sửa thành `017-design-version-file-ownership.sql` (đề xuất).
+    - `backend/database/migrations/016-email-idempotency-window.sql` → đổi tên và sửa thành `018-email-idempotency-window.sql` (đề xuất).
+    - `backend/database/migrations/019-order-print-file-lease.sql` → file mới (đề xuất).
+    - `backend/src/services/orders/print-file.service.js` → nội dung thay thế đầy đủ (đề xuất).
+
+- **Kết quả:**
+  - Xác định nguyên nhân lỗi "Invalid column name": ADD COLUMN và DML dùng cột mới nằm cùng batch.
+  - Xác định xung đột số thứ tự migration: nhánh PR dùng trùng số 012/013 với `main`.
+  - Xác định lỗi logic trong `print-file.service.js`: trạng thái `processing` kẹt khi server dừng, catch đánh `unavailable` sai cho file gốc, chuỗi tiếng Việt bị lỗi mã.
+  - Đã đưa bản viết lại đầy đủ của `print-file.service.js` và migration 019 vào chat.
+
+- **Kiểm chứng đã thực hiện:**
+  - Clone repo và checkout nhánh PR #49 (`refs/pull/49/head`), đọc trực tiếp các file migration và service.
+  - `node --check` trên bản `print-file.service.js` đề xuất: cú pháp hợp lệ.
+  - Chưa chạy SQL trên SQL Server nào.
+
+- **Giới hạn/chưa kiểm chứng:**
+  - Chưa chạy migration thật trên SQL Server local hoặc Azure; kết quả "đã sửa lỗi Invalid column name" là suy luận từ cơ chế bind batch của SQL Server, chưa được chạy xác nhận.
+  - Chưa chạy `npm run check`, `npm run build`, `npm test`.
+  - Chưa test worker (server dừng giữa chừng, hai worker tranh job, vượt giới hạn retry).
+  - Chưa xác định được lỗi đỏ trong VSCode của người dùng (chưa có thông báo lỗi cụ thể).
+  - Chưa kiểm tra ảnh hưởng của đổi tên migration tới các tài liệu/README đang tham chiếu số cũ.
+
+- **Bàn giao:**
+  - Yến tự áp dụng các thay đổi vào nhánh của mình, chạy SQL local theo thứ tự 014 → 019 (chạy 2 lần để kiểm tra idempotent), chạy test và ghi kết quả thật vào mô tả PR.
+  - Gửi Huy xác nhận dãy số 014–019 trước khi merge, không đổi tên hoặc sửa `012-product-photo-scope.sql` và `013-contact-messages.sql` đã áp dụng.
+  - Trả lời leader về các mục còn mở: kết quả test thật, phần chưa chạy trên Azure.
