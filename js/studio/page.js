@@ -9,6 +9,7 @@ import { editStudioLayers } from "./layers.js";
 import {
   finalizeStudioExport,
   loadStudioDesign,
+  loadStudioCombo,
   loadStudioDesigns,
   saveStudioDesign,
 } from "./persistence.js";
@@ -336,6 +337,8 @@ async function startStudio() {
   const state = createStudioState({ productId: initialProductId });
   if (previewState?.config && Number(previewState.productId) === initialProductId) {
     state.config = previewState.config;
+    state.comboGroupId = previewState.comboGroupId ?? null;
+    state.comboComponents = previewState.components;
     state.designId = previewState.designId ?? null;
     state.versionId = previewState.versionId ?? null;
     state.templateId = previewState.templateId ?? null;
@@ -677,7 +680,7 @@ async function startStudio() {
   if (sessionMessage) sessionMessage.textContent = readyMessage;
   if (unsupportedProductId !== null) setUnsupportedSelection(unsupportedProductId);
 
-  function saveCurrentDesignForLogin() {
+  async function saveCurrentDesignForLogin() {
     const returnUrl = new URL("studio.html", location.href);
     for (const key of ["productId", "product_id", "source", "flow", "cart_item_id", "designId"]) {
       const value = params.get(key);
@@ -685,6 +688,15 @@ async function startStudio() {
     }
     returnUrl.searchParams.set("productId", String(state.productId));
     returnUrl.searchParams.set("fromPreview", "1");
+    const sourceKey = localOnlySlots.size ? crypto.randomUUID() : null;
+    if (sourceKey) {
+      const sources = await Promise.all([...localOnlySlots].map(async (slot) => {
+        const response = await fetch(canvas.getLocalImage(slot));
+        if (!response.ok) throw new Error("Không đọc được ảnh đã chọn.");
+        return [slot, await response.blob()];
+      }));
+      await accessPreviewFiles(sourceKey, Object.fromEntries(sources));
+    }
     savePreviewState({
       version: 2,
       productId: state.productId,
@@ -692,9 +704,10 @@ async function startStudio() {
       frameId: state.selectedFrameId ?? null,
       backgroundColor: state.selectedBgColor ?? null,
       config: canvas.getConfig(),
-      localImages: [...localOnlySlots]
-        .map((slot) => [slot, canvas.getLocalImage(slot)])
-        .filter(([, url]) => typeof url === "string" && url),
+      sourceKey,
+      templateId: state.templateId,
+      comboGroupId: state.comboGroupId,
+      components: state.comboComponents,
       localImageSlots: [...localOnlySlots],
       query: Object.fromEntries(params.entries()),
       designId: state.designId,
@@ -711,10 +724,10 @@ async function startStudio() {
     link.href = "login.html";
     link.className = "studio-cta-status__login";
     link.textContent = "Đăng nhập ngay";
-    link.addEventListener("click", (event) => {
+    link.addEventListener("click", async (event) => {
       event.preventDefault();
       try {
-        const next = saveCurrentDesignForLogin();
+        const next = await saveCurrentDesignForLogin();
         const loginUrl = new URL("login.html", location.href);
         loginUrl.searchParams.set("next", next);
         location.assign(loginUrl.pathname + loginUrl.search);
@@ -1243,7 +1256,9 @@ async function startStudio() {
     Object.assign(state, {
       productId: design.product_id,
       slotCount: STUDIO_PRODUCTS[design.product_id].slots,
-      designId: design.design_id,
+      designId: design.product_id === 8 ? null : design.design_id,
+      comboGroupId: design.combo_group_id,
+      comboComponents: design.comboComponents,
       versionId: design.version_id,
       versionNo: design.version_no,
       templateId: design.template_id,
@@ -1293,7 +1308,11 @@ async function startStudio() {
   }
 
   async function openDesign(designId, { initial = false } = {}) {
-    const design = await loadStudioDesign(designId);
+    let design = await loadStudioDesign(designId);
+    if (design.product_id === 8) {
+      const list = await loadStudioDesigns();
+      design = await loadStudioCombo(design.combo_group_id, list.filter((item) => item.combo_group_id === design.combo_group_id));
+    }
     if (initial && requestedProductParam !== null && requestedProductId !== design.product_id) {
       throw new Error(
         `product_id ${requestedProductParam} không khớp sản phẩm SP${design.product_id} của thiết kế đã lưu; không nạp canvas.`,
@@ -1328,7 +1347,7 @@ async function startStudio() {
   const designLoad = authCheck.then(async (authenticated) => {
     if (unsupportedProductId !== null) setUnsupportedSelection(unsupportedProductId);
     if (!authenticated) {
-      if (requestedDesignId || productHandoff) throw new Error("Đăng nhập để mở thiết kế và đồng bộ ảnh đã tải lên.");
+      if (requestedDesignId || requestedCartItemId || productHandoff) throw new Error("Đăng nhập để mở thiết kế và đồng bộ ảnh đã tải lên.");
       return;
     }
     const savedDesigns = $("#saved-designs");
@@ -1336,6 +1355,7 @@ async function startStudio() {
       const designs = await loadStudioDesigns();
       savedDesigns.replaceChildren(new Option("Chọn thiết kế đã lưu…", ""));
       for (const design of designs) {
+        if (product.fixedLayout && design.product_id !== state.productId) continue;
         savedDesigns.add(new Option(
           `#${design.design_id} · SP${design.product_id} · v${design.version_no} · ${design.cart_ready ? "Sẵn sàng cho giỏ" : "Bản nháp"} · ${design.physical_size || "Studio"}`,
           String(design.design_id),
@@ -1349,7 +1369,16 @@ async function startStudio() {
       savedDesigns.dataset.available = "false";
       showToast(`Không tải được thiết kế đã lưu: ${error.message}`, "error");
     }
-    if (requestedDesignId && !previewState && unsupportedProductId === null) {
+    if (requestedCartItemId && !previewState && unsupportedProductId === null) {
+      const cart = await apiRequest("cart", { cache: "no-store" });
+      const line = cart?.data?.items?.find((item) => item.cart_item_id === requestedCartItemId);
+      if (!line || line.product_id !== state.productId) throw new Error("Không tìm thấy dòng giỏ phù hợp.");
+      if (line.components?.length) {
+        await restoreDesign(await loadStudioCombo(line.combo_group_id, line.components));
+      } else if (line.design_id && line.version_id) {
+        await restoreDesign(await loadStudioDesign(line.design_id, apiRequest, line.version_id));
+      }
+    } else if (requestedDesignId && !previewState && unsupportedProductId === null) {
       await openDesign(requestedDesignId, { initial: true });
     }
     if (productHandoff) {
