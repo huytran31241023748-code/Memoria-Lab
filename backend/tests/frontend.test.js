@@ -839,7 +839,7 @@ test("nút tùy chỉnh bàn giao đúng số ảnh và ngữ cảnh khi có mà
     assert.match(document.querySelector("#purchase-note").textContent, /đang chờ tích hợp/);
     assert.equal(window.sessionStorage.getItem("memoria:product-studio-handoff"), null);
 
-    window.fetch = async () => ({ ok: true, text: async () => '<p id="fixed-layout-status"></p>' });
+    window.fetch = async () => ({ ok: true, text: async () => '<div id="slot-list"></div>' });
     button.click();
     await new Promise(resolve => setImmediate(resolve));
     const entry = JSON.parse(window.sessionStorage.getItem("memoria:product-studio-handoff"));
