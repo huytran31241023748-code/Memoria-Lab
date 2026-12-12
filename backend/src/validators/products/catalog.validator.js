@@ -128,4 +128,4 @@ function listProducts(input = {}) {
   };
 }
 
-module.exports = { listProducts };
+module.exports = { listProducts, ALLOWED_CATEGORIES };
