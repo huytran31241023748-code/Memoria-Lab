@@ -304,11 +304,7 @@ function drawSlots(state, canvas) {
       canvas.select(`image-slot-${source.slot_index}`);
       if (hasPhoto(source)) return;
       if (state.photoSource === "camera") {
-        const next = new URL("photobooth.html", location.href);
-        next.searchParams.set("productId", String(state.productId));
-        next.searchParams.set("flow", "photobooth");
-        next.searchParams.set("retakeSlot", String(source.slot_index));
-        location.assign(next.href);
+        void state.openCameraForSlot(source.slot_index);
         return;
       }
       $("#photo-upload")?.click();
@@ -390,6 +386,7 @@ async function startStudio() {
   const isPhotoboothFlow = !STUDIO_PRODUCTS[initialProductId].fixedLayout && params.get("flow") === "photobooth";
   const state = createStudioState({ productId: initialProductId });
   state.photoSource = isPhotoboothFlow ? "camera" : "upload";
+  state.openCameraForSlot = openCameraForSlot;
   if (previewState?.config && Number(previewState.productId) === initialProductId) {
     state.config = previewState.config;
     state.comboGroupId = previewState.comboGroupId ?? null;
@@ -413,7 +410,7 @@ async function startStudio() {
   const localOnlySlots = new Set();
   const localObjectUrls = new Set();
   let isAuthenticated = false;
-  let selectedFrameId = state.selectedFrameId ?? "classic-cream";
+  let selectedFrameId = previewState ? state.selectedFrameId : (state.selectedFrameId ?? "classic-cream");
   let selectedBgColor = state.selectedBgColor ?? null;
   const productSelect = $("#product-select");
   const backLink = $("#studio-back-link");
@@ -727,6 +724,17 @@ async function startStudio() {
     }
     state.config = canvas.getConfig();
   }
+  const returnedSlot = Number(params.get("retakenSlot"));
+  if (isPhotoboothFlow && previewState?.retakeSlot === returnedSlot
+    && Number(previewState.productId) === state.productId) {
+    const captures = readPhotoboothCaptures();
+    const photo = captures?.productId === state.productId ? captures.photos[returnedSlot - 1] : null;
+    if (typeof photo === "string" && photo.startsWith("data:image/")) {
+      await canvas.setLocalImage(returnedSlot, photo);
+      canvas.setFilter(returnedSlot, normalizePhotoboothFilter(captures.filters?.[returnedSlot - 1]));
+      state.dirty = true;
+    }
+  }
   const hydratedPhotoCount = previewState ? 0 : await hydratePhotoboothCaptures();
   const photoboothSessionMessage = hydratedPhotoCount > 0
     ? `${product.name} đã sẵn sàng với ${hydratedPhotoCount}/${product.slots} ảnh từ Photobooth. Bạn có thể tiếp tục chỉnh sửa.`
@@ -737,7 +745,34 @@ async function startStudio() {
   if (sessionMessage) sessionMessage.textContent = readyMessage;
   if (unsupportedProductId !== null) setUnsupportedSelection(unsupportedProductId);
 
-  async function saveCurrentDesignForLogin() {
+  async function openCameraForSlot(slot) {
+    if (document.body.classList.contains("studio-is-busy")) return;
+    setBusy(true);
+    try {
+      const returnPath = await saveCurrentDesignForNavigation(slot);
+      const next = new URL("photobooth.html", location.href);
+      next.searchParams.set("productId", String(state.productId));
+      next.searchParams.set("flow", "photobooth");
+      next.searchParams.set("retakeSlot", String(slot));
+      next.searchParams.set("studioReturn", returnPath);
+      location.assign(next.href);
+    } catch (error) {
+      showCtaStatus(error.message || "Không thể giữ thiết kế trước khi chụp lại.", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (isPhotoboothFlow) {
+    for (const link of [backLink, replacePhotoButton]) {
+      link?.addEventListener("click", (event) => {
+        event.preventDefault();
+        void openCameraForSlot(state.selectedSlot);
+      });
+    }
+  }
+
+  async function saveCurrentDesignForNavigation(retakeSlot = null) {
     const returnUrl = new URL("studio.html", location.href);
     for (const key of ["productId", "product_id", "source", "flow", "cart_item_id", "guest_cart_item_id", "designId"]) {
       const value = params.get(key);
@@ -756,6 +791,7 @@ async function startStudio() {
     }
     savePreviewState({
       version: 2,
+      retakeSlot,
       productId: state.productId,
       product: STUDIO_PRODUCTS[state.productId],
       frameId: state.selectedFrameId ?? null,
@@ -772,7 +808,7 @@ async function startStudio() {
       dirty: state.dirty,
       savedAt: new Date().toISOString(),
     });
-    sessionStorage.setItem("memoria_studio_auth_return", returnUrl.pathname + returnUrl.search);
+    if (retakeSlot === null) sessionStorage.setItem("memoria_studio_auth_return", returnUrl.pathname + returnUrl.search);
     return returnUrl.pathname + returnUrl.search;
   }
 
@@ -784,7 +820,7 @@ async function startStudio() {
     link.addEventListener("click", async (event) => {
       event.preventDefault();
       try {
-        const next = await saveCurrentDesignForLogin();
+        const next = await saveCurrentDesignForNavigation();
         const loginUrl = new URL("login.html", location.href);
         loginUrl.searchParams.set("next", next);
         location.assign(loginUrl.pathname + loginUrl.search);
