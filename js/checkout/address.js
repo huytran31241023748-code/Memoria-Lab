@@ -18,10 +18,8 @@ export function normalizePhone(value) {
 export function addressErrors(body) {
   const errors = {};
   const { recipient_name: name, address_detail: detail, province_code: code } = body;
-  if (name && (!/^\p{L}[\p{L}\p{M} .’'·\p{Pd}]*$/u.test(name)
-      || !/[\p{L}\p{M}.]$/u.test(name)
-      || (/\p{Script=Latin}/u.test(name) && !/\p{L}.*[ ’'\p{Pd}]\p{L}/u.test(name)))) {
-    errors.recipient_name = "Nhập đầy đủ họ và tên, ví dụ Nguyễn Minh Anh hoặc Anne O’Neill. Không dùng số hay ký hiệu lạ.";
+  if (name && !/^\p{L}(?:[\p{L}\p{M} .’'·\p{Pd}]*[\p{L}\p{M}.])?$/u.test(name)) {
+    errors.recipient_name = "Nhập tên người nhận bằng chữ. Có thể dùng dấu cách, dấu chấm hoặc dấu gạch nối trong tên.";
   }
   if (detail && (!/\p{L}/u.test(detail) || !/^[\p{L}\p{M}\p{N} .,#’'()\/\p{Pd}]+$/u.test(detail)
       || !/\p{L}.*[ ,].*\p{L}|\d.*\p{L}|\p{L}.*\d/u.test(detail) || detail.length < 4)) {
