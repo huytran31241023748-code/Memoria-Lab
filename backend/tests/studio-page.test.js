@@ -551,3 +551,30 @@ test("canvas export and rendering protect slot bounds, filtered image sharpness 
   assert.match(page, /loadStudioDesigns\(\)/);
   assert.match(css, /\.canvas-viewport\s*\{[^}]*overflow:\s*hidden/s);
 });
+
+test("opens SP8 components at the cart versions and restores their original slots", async () => {
+  const { loadStudioCombo } = await import("../../js/studio/persistence.js");
+  const { createCanvasConfig } = await import("../../js/studio/state.js");
+  const versions = [
+    { design_id: 21, version_id: 31, component_no: 1 },
+    { design_id: 22, version_id: 32, component_no: 2 },
+  ];
+  const calls = [];
+  const request = async (url) => {
+    calls.push(url);
+    const frame = url.includes("/22?");
+    const config = createCanvasConfig(frame ? 4 : 1);
+    config.source_images[0].file_id = frame ? 104 : 101;
+    return { data: {
+      ...(frame ? versions[1] : versions[0]),
+      product_id: 8, template_id: 11, combo_group_id: 9,
+      physical_size: frame ? "10x15" : "5x15",
+      canvas_config_json: JSON.stringify(config),
+    } };
+  };
+  const opened = await loadStudioCombo(9, versions, request);
+  assert.deepEqual(calls, ["designs/21?version_id=31", "designs/22?version_id=32"]);
+  assert.deepEqual(opened.canvas_config.source_images.map(({ file_id }) => file_id), [101, null, null, 104]);
+  assert.deepEqual(opened.comboComponents.map(({ designId, versionId }) => [designId, versionId]), [[21, 31], [22, 32]]);
+  await assert.rejects(loadStudioCombo(10, versions, request), /không khớp nhóm/);
+});
