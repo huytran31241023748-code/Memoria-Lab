@@ -468,3 +468,24 @@ test("lỗi 5xx không trả dữ liệu nội bộ ra ngoài", async () => {
   errorMiddleware(error, { requestId: "x" }, res, () => {});
   assert.deepEqual(sent.error, { code: "INTERNAL_ERROR", message: "Không thể xử lý yêu cầu. Vui lòng thử lại." });
 });
+
+test("checkout kiểm tra tên, điện thoại, địa chỉ và phường nhập tay", () => {
+  const { selectCheckoutAddress } = require("../../js/checkout/address.js");
+  const validator = require("../src/validators/orders/checkout.validator");
+  const valid = address({ recipient_name: "Anne O’Neill", recipient_phone: "+84 901 234 567", expected_total: 109000 });
+  const validate = body => validator.createOrder({ user: A, body });
+  assert.equal(validate(valid).recipientPhone, "0901234567");
+  const manual = { ...valid, ward: "Phường nhập tay", district: "Huyện nhập tay" };
+  assert.deepEqual(selectCheckoutAddress(manual).errors, {});
+  assert.equal(validate(manual).ward, manual.ward);
+  for (const recipient_name of ["Nguyễn Thị Ánh", "李小明", "Jean-Luc Martin"]) {
+    assert.deepEqual(selectCheckoutAddress({ ...valid, recipient_name }).errors, {});
+  }
+  for (const [field, value] of Object.entries({
+    recipient_name: "ÁDF", recipient_phone: "ÁDF", ward: "", address_detail: "ÁDFASDF",
+  })) {
+    const bad = { ...valid, [field]: value };
+    assert.ok(selectCheckoutAddress(bad).errors[field]);
+    assert.throws(() => validate(bad), /./);
+  }
+});

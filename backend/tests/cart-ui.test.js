@@ -83,6 +83,7 @@ test("đã đăng nhập: tăng số lượng và xóa dòng gọi API giỏ", a
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.equal(page.calls.at(-1).method, "DELETE");
     assert.equal(document.querySelector("#cart-empty").hidden, false);
+    assert.equal(page.window.sessionStorage.getItem("memoria_checkout_selection"), "[]");
   } finally {
     page.close();
   }
@@ -94,8 +95,14 @@ test("chưa đăng nhập: giữ giỏ trình duyệt, nhắc đăng nhập đ�
     const { window, document } = page;
     assert.equal(window.addToCart(1, 2, { personalNote: "A" }), true);
     assert.equal(document.querySelectorAll(".cart-item").length, 1, "giỏ trình duyệt vẫn chạy");
-    assert.match(document.querySelector("#cart-server-notice").textContent, /Đăng nhập/);
+    assert.ok(!document.querySelector("#cart-server-notice:not([hidden])"), "không còn dòng nhắc đăng nhập phía trên");
     assert.match(document.querySelector(".cart-summary__checkout").getAttribute("href"), /^login\.html\?next=/);
+    assert.ok(document.querySelector(".cart-row--guest"), "giỏ khách vẽ cùng kiểu với giỏ tài khoản");
+    assert.equal(document.querySelectorAll("input[data-select-item]:checked").length, 0);
+    assert.ok(document.querySelector("input[data-select-item]").disabled);
+    assert.ok(document.querySelector("input[data-select-all]").disabled);
+    assert.equal(document.querySelector(".cart-summary__checkout").getAttribute("aria-disabled"), "true", "khách chưa thanh toán được");
+    assert.match(document.querySelector("#cart-checkout-reason").textContent, /Đăng nhập để thêm ảnh, thanh toán và áp dụng mã giảm giá/);
     assert.deepEqual(page.errors, []);
   } finally {
     page.close();
@@ -137,6 +144,147 @@ test("trang thanh toán: chỉ có VNPay (nhóm đã bỏ COD), danh sách 34 t�
   for (const province of PROVINCES) assert.ok(seed.includes(`(N'${province.code}',N'${province.name}',`), province.name);
 });
 
+test("GĐ5: Chọn tất cả chỉ tính Photostrip đã hoàn thiện, giữ Combo thiếu ảnh trong giỏ", async () => {
+  const cart = structuredClone(SERVER_CART);
+  Object.assign(cart.items[0], { quantity: 1, line_total: 89000 });
+  cart.items.push({
+    cart_item_id: 1002, product_id: 8, product_name: "Set quà combo Photostrip + Frame", options: [], quantity: 1,
+    unit_price: 249000, surcharge_per_unit: 0, line_total: 249000, components: [{ component_no: 1 }],
+    available: true, checkout_eligible: false, status: "missing_photos", action: "Bổ sung ảnh",
+  });
+  cart.subtotal = 338000;
+  const page = await openCart(() => reply(200, { success: true, data: cart }));
+  try {
+    const { window, document } = page;
+    const all = () => document.querySelector("input[data-select-all]");
+    const checkout = () => document.querySelector(".cart-summary__checkout");
+    const checkSelection = () => {
+      const boxes = document.querySelectorAll("input[data-select-item]");
+      assert.equal(boxes.length, 2);
+      assert.ok(boxes[0].checked && !boxes[0].disabled);
+      assert.ok(!boxes[1].checked && boxes[1].disabled);
+      assert.ok(all().checked && !all().indeterminate && !all().disabled);
+      assert.equal(document.querySelector(".cart-table-head__product").textContent, "Chọn tất cả (1)");
+      assert.match(document.querySelector("#summary-total-price").textContent, /^89\.000/);
+      assert.equal(checkout().getAttribute("aria-disabled"), null);
+      assert.equal(document.querySelector("#cart-checkout-reason"), null);
+      assert.equal(window.sessionStorage.getItem("memoria_checkout_selection"), "[1001]");
+    };
+    checkSelection();
+    assert.equal(document.querySelector("#cart-count-pill"), null, "giỏ gọn: không còn nhãn số dòng");
+    assert.equal(document.querySelector(".checkout-steps"), null, "giỏ gọn: không còn thanh bước");
+    all().click();
+    assert.equal(document.querySelectorAll("input[data-select-item]:checked").length, 0);
+    assert.match(document.querySelector("#summary-total-price").textContent, /^0/);
+    assert.equal(window.sessionStorage.getItem("memoria_checkout_selection"), "[]");
+    assert.equal(checkout().getAttribute("aria-disabled"), "true");
+    const reason = document.querySelector("#cart-checkout-reason");
+    assert.equal(reason.textContent, "Chọn sản phẩm ✓ Đã hoàn thiện để tiến hành thanh toán");
+    assert.equal(reason.querySelector(".cart-row__done").textContent, "✓ Đã hoàn thiện");
+    const click = new window.MouseEvent("click", { bubbles: true, cancelable: true });
+    checkout().dispatchEvent(click);
+    assert.equal(click.defaultPrevented, true, "không chuyển sang thanh toán khi chưa chọn sản phẩm");
+    assert.equal(document.querySelector('#cart-toasts [role="alert"]').textContent,
+      "Chọn sản phẩm Đã hoàn thiện để tiến hành thanh toán");
+    all().click();
+    document.querySelector('[data-select-item="1002"]').click();
+    checkSelection();
+    const action = document.querySelector('[data-server-item-id="1002"] .cart-row__action');
+    assert.equal(action.textContent, "Bổ sung ảnh");
+    assert.match(action.getAttribute("href"), /cart_item_id=1002/);
+    assert.deepEqual(page.errors, []);
+  } finally {
+    page.close();
+  }
+});
+
+test("GĐ5: không có dòng hợp lệ thì khóa Chọn tất cả và Thanh toán", async () => {
+  const cart = structuredClone(SERVER_CART);
+  Object.assign(cart.items[0], { status: "not_finalized", checkout_eligible: false, action: "Hoàn thiện" });
+  const page = await openCart(() => reply(200, { success: true, data: cart }));
+  try {
+    const { document, window } = page;
+    const all = document.querySelector("input[data-select-all]");
+    assert.ok(all.disabled && !all.checked && !all.indeterminate);
+    assert.equal(document.querySelector(".cart-table-head__product").textContent, "Chọn tất cả (0)");
+    assert.ok(document.querySelector("input[data-select-item]").disabled);
+    all.click();
+    assert.equal(document.querySelector("input[data-select-item]").checked, false);
+    assert.equal(document.querySelector(".cart-summary__checkout").getAttribute("aria-disabled"), "true");
+    assert.match(document.querySelector("#summary-total-price").textContent, /^0/);
+    assert.equal(window.sessionStorage.getItem("memoria_checkout_selection"), "[]");
+    assert.deepEqual(page.errors, []);
+  } finally {
+    page.close();
+  }
+});
+
+test("GĐ5: giữ lựa chọn từng dòng và loại dòng không còn hợp lệ khi tải lại giỏ", async () => {
+  const cart = structuredClone(SERVER_CART);
+  cart.items.push({ ...cart.items[0], cart_item_id: 1002, quantity: 1, line_total: 89000 });
+  cart.total_quantity = 3;
+  cart.subtotal = 267000;
+  const page = await openCart(() => reply(200, { success: true, data: cart }));
+  try {
+    const { document, window } = page;
+    document.querySelector('[data-select-item="1001"]').click();
+    assert.ok(document.querySelector("input[data-select-all]").indeterminate);
+    assert.equal(window.sessionStorage.getItem("memoria_checkout_selection"), "[1002]");
+    assert.match(document.querySelector("#summary-total-price").textContent, /^89\.000/);
+    Object.assign(cart.items[1], { status: "processing", checkout_eligible: false });
+    await window.MemoriaServerCart.start();
+    assert.ok(document.querySelector('[data-select-item="1002"]').disabled);
+    assert.equal(document.querySelector('[data-select-item="1001"]').checked, false);
+    assert.equal(window.sessionStorage.getItem("memoria_checkout_selection"), "[]");
+    document.querySelector("input[data-select-all]").click();
+    assert.equal(window.sessionStorage.getItem("memoria_checkout_selection"), "[1001]");
+    assert.match(document.querySelector("#summary-total-price").textContent, /^178\.000/);
+    assert.deepEqual(page.errors, []);
+  } finally {
+    page.close();
+  }
+});
+
+test("GĐ3: sau đăng nhập chuyển giỏ trình duyệt vào tài khoản và báo dòng không chuyển được", async () => {
+  const errors = [];
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on("jsdomError", (error) => errors.push(error));
+  const dom = new JSDOM(fs.readFileSync(path.join(root, "cart.html"), "utf8"), {
+    url: "https://memoria.test/cart.html", runScripts: "outside-only", virtualConsole,
+  });
+  const { window } = dom;
+  window.localStorage.setItem("memoria_cart", JSON.stringify([
+    { productId: 1, name: "Photostrip", quantity: 2, options: { "Chất liệu": "Giấy ảnh bóng" }, personalNote: "" },
+    { productId: 2, name: "Hết hàng", quantity: 1, options: {} },
+  ]));
+  const calls = [];
+  window.fetch = (url, options = {}) => {
+    calls.push({ url, method: options.method || "GET", body: options.body });
+    if (url === "/api/cart/merge") {
+      return reply(200, { success: true, data: { cart: SERVER_CART, merged: [{ index: 0 }], skipped: [{ index: 1, message: "Sản phẩm không còn bán" }] } });
+    }
+    return reply(200, { success: true, data: { ...SERVER_CART, items: [] } });
+  };
+  const ready = new Promise((resolve) => window.document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+  for (const script of window.document.querySelectorAll("script[src]:not([type=module])")) {
+    window.eval(fs.readFileSync(path.join(root, script.getAttribute("src").split("?")[0]), "utf8"));
+  }
+  await ready;
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  try {
+    const merge = calls.find((call) => call.url === "/api/cart/merge");
+    assert.ok(merge, "có gọi API chuyển giỏ");
+    assert.equal(JSON.parse(merge.body).items.length, 2);
+    const kept = JSON.parse(window.localStorage.getItem("memoria_cart") || "[]");
+    assert.deepEqual(kept.map((item) => item.productId), [2], "dòng không chuyển được vẫn giữ trên thiết bị");
+    assert.match(window.document.querySelector("#cart-server-notice").textContent, /1 sản phẩm chưa chuyển được vào giỏ/);
+    assert.equal(window.document.querySelectorAll("li[data-server-item-id]").length, 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    window.close();
+  }
+});
+
 test('chọn thanh toán dòng hoàn thiện, giữ dòng lỗi và tổng theo ô chọn', async () => {
   const cart = structuredClone(SERVER_CART);
   cart.items[0].checkout_eligible = true; cart.items[0].status = 'ready';
@@ -144,9 +292,11 @@ test('chọn thanh toán dòng hoàn thiện, giữ dòng lỗi và tổng theo 
   cart.has_unavailable_items = true;
   const page = await openCart(() => reply(200,{success:true,data:cart}));
   try {
-    const choices = page.document.querySelectorAll('[data-cart-select]');
+    const choices = page.document.querySelectorAll('[data-select-item]');
     assert.equal(choices.length,2);
-    assert.equal(choices[0].checked,true); assert.equal(choices[1].disabled,true);
+    assert.match(page.document.querySelector('[data-server-item-id="1002"] .cart-row__status').textContent,/Không còn bán/);
+    assert.ok(choices[1].disabled && !choices[1].checked, 'dòng ngừng bán không được chọn');
+    choices[1].click();
     assert.equal(page.document.querySelector('.cart-summary__checkout').getAttribute('aria-disabled'),null);
     assert.match(page.document.querySelector('#summary-total-price').textContent,/178\.000/);
     choices[0].click();
@@ -186,7 +336,47 @@ test("đăng nhập: chuyển các dòng giỏ khách thành công, giữ nguyê
     assert.equal(mergeCalls, 1);
     assert.equal(window.getCart().length, 1, "chỉ dòng chuyển thành công mới bị xóa khỏi trình duyệt");
     assert.equal(window.getCart()[0].productId, 2);
-    assert.match(document.querySelector("#cart-server-notice").textContent, /Lựa chọn không còn áp dụng/);
+    assert.match(document.querySelector("#cart-server-notice").textContent, /1 sản phẩm chưa chuyển được vào giỏ/);
+    assert.deepEqual(page.errors, []);
+  } finally {
+    page.close();
+  }
+});
+
+test("GĐ5: mã giảm giá trong giỏ — áp dụng, báo thiếu tiền, bỏ mã; gợi ý mua kèm dẫn sang trang sản phẩm", async () => {
+  const previews = [];
+  const page = await openCart((url, options = {}) => {
+    if (url === "/api/cart/voucher-preview") {
+      const body = JSON.parse(options.body);
+      previews.push(body);
+      if (body.voucher_code === "MEMORIA20K") {
+        return reply(200, { success: true, data: { voucher_code: "MEMORIA20K", valid: false, reason_code: "VOUCHER_MIN_ORDER_NOT_MET", message: "Tiền hàng chưa đạt mức tối thiểu để dùng voucher.", missing_amount: 22000, subtotal: 228000 } });
+      }
+      return reply(200, { success: true, data: { voucher_code: "MEMORIA10", valid: true, subtotal: 228000, discount_total: 22800, total_after_discount: 205200 } });
+    }
+    return reply(200, { success: true, data: SERVER_CART });
+  });
+  try {
+    const { window, document } = page;
+    const apply = async (code) => {
+      document.querySelector("#cart-voucher-input").value = code;
+      document.querySelector("[data-voucher-form]").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    };
+    await apply("memoria20k");
+    assert.equal(previews[0].voucher_code, "MEMORIA20K");
+    const checked = [...document.querySelectorAll("input[data-select-item]:checked")].map((box) => Number(box.dataset.selectItem));
+    assert.deepEqual(previews[0].cart_item_ids, checked, "gửi đúng các dòng đang chọn");
+    assert.deepEqual(Object.keys(previews[0]).sort(), ["cart_item_ids", "voucher_code"], "không gửi số tiền từ trình duyệt");
+    assert.match(document.querySelector("#cart-voucher-error").textContent, /Mua thêm 22\.000/);
+    await apply("MEMORIA10");
+    assert.match(document.querySelector(".cart-summary__row--discount").textContent, /MEMORIA10.*22\.800/s);
+    assert.equal(window.sessionStorage.getItem("memoria_checkout_voucher"), "MEMORIA10");
+    document.querySelector("[data-voucher-remove]").click();
+    assert.equal(document.querySelector(".cart-summary__row--discount"), null);
+    assert.equal(window.sessionStorage.getItem("memoria_checkout_voucher"), null);
+    const suggest = [...document.querySelectorAll(".cart-suggest__item a")].map((a) => a.getAttribute("href"));
+    assert.ok(suggest.length > 0 && suggest.every((href) => /^product-detail\.html\?id=\d+$/.test(href)), "gợi ý chỉ dẫn sang trang sản phẩm");
     assert.deepEqual(page.errors, []);
   } finally {
     page.close();
