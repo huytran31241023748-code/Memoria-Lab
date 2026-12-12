@@ -18,6 +18,25 @@ export function manageAdminReviews({root, request = apiRequest}) {
       for(const review of reviews){
         const article=node('article');
         article.append(node('h3',review.product_name),node('p',`${review.display_name} · ${review.rating}/5 sao`),node('p',review.comment || 'Không có nhận xét'),node('p',review.status==='visible'?'Đang hiển thị':'Đã ẩn'));
+        const form = node('form');
+        const label = node('label', 'Phản hồi của cửa hàng');
+        const reply = node('textarea'); reply.name = 'reply'; reply.maxLength = 1000; reply.required = true; reply.value = review.admin_reply || '';
+        const submit = node('button', review.admin_reply ? 'Lưu phản hồi' : 'Gửi phản hồi'); submit.type = 'submit';
+        const replyFeedback = node('p'); replyFeedback.setAttribute('role', 'status');
+        label.append(reply); form.append(label, submit, replyFeedback);
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          if (!reply.value.trim()) { replyFeedback.textContent = 'Vui lòng nhập phản hồi.'; return; }
+          submit.disabled = true;
+          try {
+            const result = await request(`admin/reviews/${review.review_id}/reply`, {method:'PUT', body:JSON.stringify({reply:reply.value})});
+            if (!result?.success) throw new Error('REPLY_FAILED');
+            replyFeedback.textContent = 'Đã lưu phản hồi.';
+            submit.textContent = 'Lưu phản hồi';
+          } catch { replyFeedback.textContent = 'Không lưu được phản hồi. Vui lòng thử lại.'; }
+          finally { submit.disabled = false; }
+        });
+        article.append(form);
         for (const id of Array.isArray(review.image_ids) ? review.image_ids.slice(0,3) : []) {
           if (!Number.isSafeInteger(id) || id < 1) continue;
           const img=node('img');img.src=`/api/admin/reviews/images/${id}`;img.alt='Ảnh đánh giá';img.width=80;img.height=80;img.loading='lazy';article.append(img);

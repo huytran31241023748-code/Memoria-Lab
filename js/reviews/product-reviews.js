@@ -36,6 +36,9 @@
           article.append(node('strong', 'product-review__name', review.display_name || 'Khách hàng'),
             node('span', 'product-review__stars', `★ ${review.rating} / 5`),
             node('p', 'product-review__comment', review.comment));
+          if (typeof review.admin_reply === 'string' && review.admin_reply) {
+            article.append(node('p', 'product-review__reply', `Memoria Lab phản hồi: ${review.admin_reply}`));
+          }
           if (Array.isArray(review.image_ids)) {
             const images = node('div', 'review-images');
             for (const fileId of review.image_ids.slice(0, 3)) {

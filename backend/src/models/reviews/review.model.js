@@ -16,7 +16,7 @@ async function findReviews({ productId, offset, limit }, transaction) {
     WHERE product_id = @productId AND status = 'visible';
 
     SELECT r.review_id, r.product_id, r.rating, r.comment,
-      r.created_at, u.display_name
+      r.created_at, r.admin_reply, u.display_name
     FROM dbo.reviews r
     INNER JOIN dbo.users u ON u.user_id = r.user_id
     WHERE r.product_id = @productId AND r.status = 'visible'
@@ -52,7 +52,7 @@ async function findAdminReviews({ productId, status, offset, limit }, transactio
 
     SELECT r.review_id, r.product_id, p.name AS product_name,
       r.order_item_id, r.user_id, u.display_name, u.email,
-      r.rating, r.comment, r.status, r.created_at, r.updated_at
+      r.rating, r.comment, r.status, r.created_at, r.updated_at, r.admin_reply
     FROM dbo.reviews r
     INNER JOIN dbo.users u ON u.user_id = r.user_id
     INNER JOIN dbo.products p ON p.product_id = r.product_id
@@ -199,4 +199,11 @@ async function findAdminReviewImage({fileId}) {
       AND f.purpose = 'source' AND f.mime_type IN ('image/jpeg','image/png')`);
   return result.recordset?.[0] || null;
 }
-module.exports = { findReviews, findAdminReviews, saveReview, updateReviewStatus, findOwnOrderReviews, findPublicReviewImage, findOwnReviewImage, findAdminReviewImage };
+async function updateReviewReply({reviewId, reply}) {
+  const request = await db.createRequest();
+  request.input('reviewId', sql.Int, reviewId);
+  request.input('reply', sql.NVarChar(1000), reply);
+  const result = await request.query('UPDATE dbo.reviews SET admin_reply = @reply, updated_at = SYSUTCDATETIME() OUTPUT INSERTED.review_id, INSERTED.admin_reply WHERE review_id = @reviewId');
+  return result.recordset?.[0] || null;
+}
+module.exports = { findReviews, findAdminReviews, saveReview, updateReviewStatus, findOwnOrderReviews, findPublicReviewImage, findOwnReviewImage, findAdminReviewImage, updateReviewReply };

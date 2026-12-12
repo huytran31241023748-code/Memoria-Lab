@@ -11,7 +11,7 @@ test('hiển thị sao và nhận xét thật trong vị trí Review, không th�
   t.after(() => dom.window.close());
   dom.window.fetch = async url => {
     assert.equal(url, '/api/reviews/products/7?page=1&limit=10');
-    return {ok:true,json:async()=>({success:true,data:{review_count:1,average_rating:4.5,page:1,limit:10,total:1,reviews:[{display_name:'<img src=x>',rating:5,comment:'<script>bad</script>'}]}})};
+    return {ok:true,json:async()=>({success:true,data:{review_count:1,average_rating:4.5,page:1,limit:10,total:1,reviews:[{display_name:'<img src=x>',rating:5,comment:'<script>bad</script>',admin_reply:'<b>Cảm ơn</b>'}]}})};
   };
   dom.window.eval(script());
   dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
@@ -20,6 +20,8 @@ test('hiển thị sao và nhận xét thật trong vị trí Review, không th�
   assert.match(mount.textContent,/4,5/);
   assert.match(mount.textContent,/<script>bad<\/script>/);
   assert.match(mount.textContent,/5\s*\/\s*5/);
+  assert.match(mount.textContent,/Memoria Lab phản hồi: <b>Cảm ơn<\/b>/);
+  assert.equal(mount.querySelector('b'),null);
   assert.equal(mount.querySelector('script, img'),null);
 });
 

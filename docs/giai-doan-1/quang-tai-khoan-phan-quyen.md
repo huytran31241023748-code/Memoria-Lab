@@ -114,10 +114,14 @@ Ký hiệu: **Của mình** yêu cầu ID chủ sở hữu từ server trùng t�
 | Tải PNG phục vụ in | Không | Chưa có quyền | Bản đã duyệt, đúng đơn và trạng thái | Không | Chỉ dùng phiên bản được duyệt theo FR-STU-10/FR-ADM-09 |
 | Xem trang kỷ niệm SP7 | Chỉ khi có link, trang `active`, còn hạn và đơn chưa hủy | Chủ trang xem riêng; người khác chỉ xem phần được chia sẻ | Chỉ dữ liệu vận hành được cấp quyền | Như Guest, không cần tài khoản hoặc PIN | QR không mở đơn, thanh toán, thiết kế hoặc ảnh riêng tư; chủ bật sau duyệt và khi đơn đủ điều kiện sản xuất theo Q06–Q07 |
 | Gửi đánh giá | Không | Mỗi dòng đơn đã hoàn thành của mình, tối đa một review 1–5 sao | Không thay khách | Không | Kiểm tra `user_id` và `order_item_id` ở API; quyền sửa/kiểm duyệt còn theo Q14 |
+| Xem phản hồi của cửa hàng trên đánh giá | Có, tại sản phẩm | Có, tại sản phẩm | Xem trong quản trị | Như Guest khi xem sản phẩm | Chỉ công khai phản hồi gắn với đánh giá đang hiển thị; đánh giá bị ẩn không được trả qua API công khai |
+| Gửi/sửa phản hồi của cửa hàng | Không | Không | Có, trong quản trị | Không | API kiểm tra phiên Admin và nguồn yêu cầu; mỗi đánh giá có một phản hồi, lần lưu sau cập nhật phản hồi hiện có |
 | Xác nhận thu COD, xem dữ liệu đối soát | Không | Không; chỉ xem tình trạng thanh toán của đơn mình | Admin | Không | Kiểm tra vai trò tại API, đúng đơn COD và số phải thu từ server; chỉ xác nhận thu đủ có căn cứ mới chuyển `paid` + `collected`. Số thu lệch đưa `payment_status=needs_review`, không đổi `order_status`; giao thành công không tự ghi đã thu. Cách thu/giao lỗi chi tiết còn theo Q10–Q11 |
 | Quản lý sản phẩm, người dùng, voucher và đơn | Không | Không | Theo chức năng Admin | Không | Kiểm tra role và trạng thái tài nguyên cho từng thao tác |
 
 Phân quyền COD ở đây là đầu vào cho [quy tắc C1–C8 và trường thu COD](vu-huy-thanh-toan-van-chuyen.md#2-cod-và-đối-soát), không thay quyết định cách thu/đối soát ở Q10–Q11. Màn hình Admin chi tiết đơn đã liệt kê thao tác xác nhận thu; backend vẫn phải kiểm tra vai trò và điều kiện nghiệp vụ, không dựa vào việc nút chỉ hiện cho Admin.
+
+Hai dòng phản hồi đánh giá là cập nhật cho chức năng Admin về sau; không thay quyết định còn mở về khách sửa đánh giá trong Q14. API và phụ thuộc migration được ghi tại [quản lý đánh giá Admin](../api/admin-reviews.md).
 
 Ca thay ID của Customer A thành tài nguyên Customer B phải bị từ chối với giỏ, hồ sơ, địa chỉ, thiết kế, đơn và ảnh. Tình huống chưa xác thực trả 401; đã xác thực nhưng thiếu quyền trả 403 hoặc phản hồi che giấu tài nguyên theo hợp đồng API được thống nhất. Quyền QR của SP7 đối chiếu theo Q06/Q07 đã chốt trong đặc tả QR; Q11 còn cần chốt trước khi nghiệm thu các mốc hủy/sửa sau đặt.
 

@@ -30,3 +30,21 @@ test('module đánh giá lấy dữ liệu thật và yêu cầu API ẩn đánh
   await new Promise(resolve=>setImmediate(resolve));
   assert.deepEqual(update,{path:'admin/reviews/4/status',body:{status:'hidden'}});
 });
+
+test('Admin gửi và sửa phản hồi bằng API, không diễn giải HTML', async t => {
+  const dom = new JSDOM('<div id="reviews"></div>'); t.after(() => dom.window.close());
+  const {manageAdminReviews} = await load('reviews.js');
+  const root = dom.window.document.querySelector('#reviews'); let update;
+  const request = async (path, opts) => {
+    if (opts?.method === 'PUT') { update = {path, body: JSON.parse(opts.body)}; return {success: true}; }
+    return {success:true, data:{reviews:[{review_id:4,product_name:'Thiệp',display_name:'Khách',rating:5,comment:'Đẹp',status:'visible',admin_reply:'<b>Xin chào</b>'}],limit:20,total:1}};
+  };
+  await manageAdminReviews({root, request}).load();
+  assert.equal(root.querySelector('textarea').value, '<b>Xin chào</b>');
+  assert.equal(root.querySelector('b'), null);
+  root.querySelector('textarea').value = 'Cảm ơn bạn';
+  root.querySelector('form').dispatchEvent(new dom.window.Event('submit', {bubbles:true, cancelable:true}));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(update, {path:'admin/reviews/4/reply',body:{reply:'Cảm ơn bạn'}});
+  assert.match(root.textContent, /Đã lưu phản hồi/);
+});

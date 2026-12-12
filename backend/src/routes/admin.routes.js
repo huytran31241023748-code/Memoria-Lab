@@ -45,6 +45,7 @@ router.delete("/vouchers/:voucherId", requireAuthOrigin, createController(vouche
 
 router.get("/reviews", createController(reviews.listAdminReviews));
 router.get("/reviews/images/:fileId", adminReviewImage);
+router.put("/reviews/:reviewId/reply", requireAuthOrigin, createController(reviews.replyToReview));
 router.patch("/reviews/:reviewId/status", requireAuthOrigin, createController(reviews.moderateReview));
 
 module.exports = router;
