@@ -113,11 +113,11 @@ const envelopeProduct = {
   ],
 };
 
-test("product listing page loads from API and sends category, search and price filters", async () => {
+test("product listing sends category, search, applied price and QR filters, and one sort value", async () => {
   const calls = [];
 
   const page = await openPage("products.html", async (url) => {
-    calls.push(String(url));
+    if (String(url).startsWith('/api/products')) calls.push(String(url));
 
     return response([
       {
@@ -133,7 +133,13 @@ test("product listing page loads from API and sends category, search and price f
         options: [],
       },
     ]);
-  });
+  }, "", [{
+    productId: 5,
+    name: envelopeProduct.name,
+    price: envelopeProduct.price,
+    image: envelopeProduct.image,
+    quantity: 1,
+  }]);
 
   try {
     const { window, document } = page;
@@ -170,10 +176,16 @@ test("product listing page loads from API and sends category, search and price f
       "ảnh kỷ niệm",
     );
 
+    const panel = document.getElementById("product-filter-panel");
+    panel.showModal = () => { panel.open = true; };
+    panel.close = () => { panel.open = false; };
+    document.getElementById("product-filter-trigger").click();
+    assert.equal(panel.open, true);
     document.getElementById("product-price-filter").value = "under-100";
-
-    document.getElementById("product-price-filter").dispatchEvent(
-      new window.Event("change", { bubbles: true }),
+    document.getElementById("product-qr-filter").checked = true;
+    assert.equal(calls.length, 3);
+    document.getElementById("product-filter-form").dispatchEvent(
+      new window.Event("submit", { bubbles: true, cancelable: true }),
     );
 
     await waitFor(() => calls.length >= 4 && !list.hasAttribute("aria-busy"));
@@ -182,6 +194,17 @@ test("product listing page loads from API and sends category, search and price f
       new URL(calls[3], "https://memoria.test").searchParams.get("max_price"),
       "99999",
     );
+    assert.equal(new URL(calls[3], "https://memoria.test").searchParams.get("has_qr"), "true");
+    assert.equal(document.getElementById("product-filter-count").textContent, "2");
+    assert.equal(document.querySelectorAll("#product-sort").length, 1);
+
+    const sort = document.getElementById("product-sort");
+    sort.value = "price-desc";
+    sort.dispatchEvent(new window.Event("change"));
+    await waitFor(() => calls.length >= 5 && !list.hasAttribute("aria-busy"));
+    assert.equal(new URL(calls[4], "https://memoria.test").searchParams.get("sort"), "price_desc");
+    assert.deepEqual(Array.from(window.getCart(), ({ productId }) => productId), [5]);
+    assert.equal(JSON.parse(window.localStorage.getItem("memoria_cart"))[0].productId, 5);
 
     assert.deepEqual(page.errors, []);
   } finally {

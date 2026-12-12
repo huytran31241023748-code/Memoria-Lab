@@ -96,28 +96,26 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
     // Loại đúng phần giao diện tài khoản và CSS riêng khỏi baseline.
     document
       .querySelectorAll(
-        '[data-account-entry], [data-account-guest], link[href="css/account-entry.css"]',
+        '[data-account-entry], [data-account-guest], link[href="css/account-entry.css"], link[href="css/product-rating.css"], link[href="css/wishlist.css"]',
       )
       .forEach((node) => node.remove());
 
     // Kiểm tra biểu tượng thương hiệu trước khi loại khỏi baseline.
     const marks = document.querySelectorAll("img.brand__mark");
-
-    assert.equal(marks.length, 2, `${file}: biểu tượng header/footer`);
-
-    for (const mark of marks) {
-      const expected = mark.closest(".brand--footer")
-        ? "images/memoria-brand-mark-light.svg"
-        : "images/memoria-brand-mark.svg";
-
-      assert.equal(mark.getAttribute("src"), expected, file);
-      assert.equal(mark.getAttribute("alt"), "", file);
+    assert.equal(marks.length, 0, file);
+    const wordmarks = document.querySelectorAll("img.brand__wordmark");
+    assert.equal(wordmarks.length, 2, file);
+    for (const mark of wordmarks) {
+      assert.equal(mark.getAttribute("src"), mark.closest(".brand--footer")
+        ? "images/logo-memoria-footer-slogan.png" : "images/logo-memoria-header.png", file);
       mark.remove();
     }
+    for (const node of document.querySelectorAll(".brand__fallback")) node.replaceWith(...node.childNodes);
+    document.normalize();
 
     // Loại CSS thương hiệu/footer dùng chung khỏi phép so sánh.
     const sharedCss = document.querySelectorAll(
-      'link[href="css/brand-footer.css?v=1"]',
+      'link[href="css/brand-footer.css?v=3"]',
     );
 
     assert.equal(
@@ -134,11 +132,11 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 
       if (
         [
-          "favicon.ico?v=2",
-          "images/memoria-favicon.svg?v=2",
+          "favicon.ico?v=3",
+          "images/memoria-favicon.svg?v=3",
         ].includes(href)
       ) {
-        icon.setAttribute("href", href.replace("?v=2", ""));
+        icon.setAttribute("href", href.replace("?v=3", ""));
       }
     }
 
@@ -154,6 +152,16 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
         "href",
         "css/product-detail.css?v=gallery-layout-v3",
       );
+    }
+
+    // Ảnh giới thiệu đã được thay theo yêu cầu; vẫn giữ baseline cho phần còn lại.
+    if (file === "about.html") {
+      const heroImage = document.querySelector(".about-hero__image img");
+      assert.ok(heroImage, "about.html: ảnh giới thiệu");
+      assert.equal(heroImage.getAttribute("src"), "images/banner-about-us-updated.png");
+      assert.equal(heroImage.getAttribute("alt"), "Ảnh ghép lưu giữ những khoảnh khắc của nhóm Memoria Lab");
+      heroImage.setAttribute("src", "images/5.png");
+      heroImage.setAttribute("alt", "Bộ sưu tập photostrip, scrapbook và thiệp kỷ niệm Memoria Lab");
     }
 
     // Loại script khỏi baseline vì dependency được kiểm tra riêng.
@@ -188,7 +196,7 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 test("header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phiên và tìm kiếm/giỏ hàng đúng thứ tự", () => {
   const storefrontPages = fs
     .readdirSync(root)
-    .filter((file) => file.endsWith(".html") && file !== "admin.html");
+    .filter((file) => file.endsWith(".html") && !["admin.html", "admin-account.html", "review.html"].includes(file));
 
   for (const file of storefrontPages) {
     const dom = new JSDOM(
@@ -441,8 +449,6 @@ async function openPage(file, query = "", storedCart) {
   };
 }
 
-const STUDIO_PRODUCT_IDS = [1, 2, 3, 5];
-const PHOTO_UPLOAD_PRODUCT_IDS = [4, 6, 7, 8];
 
 for (let id = 1; id <= 8; id += 1) {
   test(`chi tiết sản phẩm ${id}: nội dung, ảnh, không hiển thị upload và thêm giỏ sau tách file`, async () => {
@@ -534,89 +540,19 @@ for (let id = 1; id <= 8; id += 1) {
   });
 }
 
-test("tám sản phẩm được phân đúng hai luồng tùy chỉnh", async () => {
-  const page = await openPage(
-    "product-detail.html",
-    "?id=1",
-  );
-
+test("tám sản phẩm mở chế độ tải ảnh trong Studio", async () => {
+  const page = await openPage("product-detail.html", "?id=1");
   try {
-    const { window } = page;
-
-    const routing = window.MemoriaCustomizationRouting;
-
-    assert.ok(
-      routing,
-      "Thiếu module MemoriaCustomizationRouting",
-    );
-
-    // Chuyển mảng từ môi trường JSDOM về mảng Node.js
-    // để tránh lỗi deepStrictEqual do khác JavaScript realm.
-    assert.deepStrictEqual(
-      Array.from(routing.studioProducts),
-      STUDIO_PRODUCT_IDS,
-      "Danh sách sản phẩm thuộc luồng Studio phải là SP1, SP2, SP3, SP5",
-    );
-
-    assert.deepStrictEqual(
-      Array.from(routing.photoUploadProducts),
-      PHOTO_UPLOAD_PRODUCT_IDS,
-      "Danh sách sản phẩm thuộc luồng tải ảnh phải là SP4, SP6, SP7, SP8",
-    );
-
-    // Kiểm tra SP1, SP2, SP3, SP5 đi đến Studio.
-    for (const id of STUDIO_PRODUCT_IDS) {
-      const destination = routing.getDestination(
-        id,
-        `https://memoria.test/product-detail.html?id=${id}`,
-      );
-
+    const routing = page.window.MemoriaCustomizationRouting;
+    for (const id of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const destination = routing.getDestination(id, "https://memoria.test/product-detail.html?id=" + id);
       const url = new URL(destination.url);
-
       assert.equal(destination.productId, id);
-      assert.equal(destination.flow, "studio");
-      assert.equal(destination.ready, true);
-      assert.equal(destination.page, "studio.html");
       assert.equal(url.pathname, "/studio.html");
       assert.equal(url.searchParams.get("product_id"), String(id));
-      assert.equal(
-        url.searchParams.get("source"),
-        "product-detail",
-      );
+      assert.equal(url.searchParams.get("source"), "product-detail");
     }
-
-    // Kiểm tra SP4, SP6, SP7, SP8 đi đến luồng tải ảnh riêng.
-    for (const id of PHOTO_UPLOAD_PRODUCT_IDS) {
-      const destination = routing.getDestination(
-        id,
-        `https://memoria.test/product-detail.html?id=${id}`,
-      );
-
-      const url = new URL(destination.url);
-
-      assert.equal(destination.productId, id);
-      assert.equal(destination.flow, "photo-upload");
-      assert.equal(destination.ready, false);
-      assert.equal(
-        destination.page,
-        routing.photoUploadPage,
-      );
-      assert.equal(
-        url.pathname,
-        "/" + routing.photoUploadPage,
-      );
-      assert.equal(url.searchParams.get("product_id"), String(id));
-      assert.equal(
-        url.searchParams.get("source"),
-        "product-detail",
-      );
-    }
-
-    assert.deepStrictEqual(
-      page.errors,
-      [],
-      "Trang chi tiết phát sinh lỗi JavaScript khi kiểm tra định tuyến",
-    );
+    assert.deepEqual(page.errors, []);
   } finally {
     page.close();
   }
@@ -890,19 +826,32 @@ test("sáu trang chính nạp đủ dependency, không lỗi khởi tạo", asyn
 });
 
 
-test("nút tùy chỉnh upload giữ ngữ cảnh, không điều hướng tới trang chưa bàn giao", async () => {
-  const page = await openPage("product-detail.html", "?id=6&guest_cart_item_id=guest-91");
+test("nút tùy chỉnh bàn giao đúng số ảnh và ngữ cảnh khi có màn Studio", async () => {
+  const page = await openPage("product-detail.html", "?id=6");
   try {
     const { window, document } = page;
-    const before = window.location.href;
-    document.querySelector("#detail-customize").click();
-    assert.equal(window.location.href, before);
-    const entry = JSON.parse(window.sessionStorage.getItem("memoria:customization-entry"));
-    assert.ok(entry, document.querySelector("#purchase-note").textContent);
+    document.querySelector("#quantity").value = "2";
+    document.querySelector("#personal-note").value = "Ảnh theo thứ tự";
+    const button = document.querySelector("#detail-customize");
+    window.fetch = async () => ({ ok: true, text: async () => "<main></main>" });
+    button.click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.match(document.querySelector("#purchase-note").textContent, /đang chờ tích hợp/);
+    assert.equal(window.sessionStorage.getItem("memoria:product-studio-handoff"), null);
+
+    window.fetch = async () => ({ ok: true, text: async () => '<p id="fixed-layout-status"></p>' });
+    button.click();
+    await new Promise(resolve => setImmediate(resolve));
+    const entry = JSON.parse(window.sessionStorage.getItem("memoria:product-studio-handoff"));
     assert.equal(entry.product_id, 6);
-    assert.equal(entry.flow, "photo-upload");
-    assert.equal(entry.guest_cart_item_id, "guest-91");
-    assert.match(document.querySelector("#purchase-note").textContent, /đang được hoàn thiện/);
-    assert.deepEqual(page.errors, []);
-  } finally { page.close(); }
+    assert.equal(entry.slot_count, 3);
+    assert.deepEqual(entry.file_ids, []);
+    assert.equal(entry.quantity, 2);
+    assert.equal(entry.personal_note, "Ảnh theo thứ tự");
+    assert.equal(document.querySelector('input[type="file"]'), null);
+    assert.equal(window.sessionStorage.getItem("memoria_studio_preview_quantity"), "2");
+    assert.deepEqual(page.errors.filter(error => !/^Not implemented: navigation\b/.test(error.message)), []);
+  } finally {
+    page.close();
+  }
 });

@@ -15,4 +15,8 @@ async function listReviews(command) {
     reviews: result.reviews,
   };
 }
-module.exports = { listReviews };
+async function listOwnOrderReviews(command) {
+  const input = validator.listOwnOrderReviews(command);
+  return { reviews: await reviewModel.findOwnOrderReviews(input) };
+}
+module.exports = { listReviews, listOwnOrderReviews };

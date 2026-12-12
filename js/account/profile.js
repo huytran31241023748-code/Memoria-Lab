@@ -186,6 +186,7 @@ export function mountAccountProfile(document) {
       if (version !== sessionVersion) return;
       current = updated;
       render(updated);
+      document.dispatchEvent(new document.defaultView.CustomEvent('memoria:profile-name-changed', { detail: updated }));
       toggleEdit(false);
       showStatus('Đã lưu thông tin tài khoản.');
       edit.focus();

@@ -19,7 +19,7 @@ HTML/CSS/JavaScript, Node.js/Express, `mssql` và Azure SQL; SSMS là công cụ
 - Tải ảnh thành phẩm chỉ sau paid và file sẵn sàng: bản hoàn chỉnh đã ghép/chỉnh; SP8 hai file, SP7 có QR.
 - SP7 ba ảnh được làm trước đặt hàng; QR cấp khi tạo đơn thành công, giữ URL ổn định và ghép vào vùng cố định khi tạo file in. Paid mới mở tạo trang kỷ niệm bằng ảnh thêm và lời nhắn; không nhạc. Chưa tạo nội dung không cản sản xuất, trang đích báo chưa chia sẻ. Sửa nội dung trang không sửa ba ảnh sản phẩm.
 - Hủy/thất bại giao dịch không tự hủy đơn. Thử lại cùng đơn sau kiểm tra trusted state. Yêu cầu hủy trước sản xuất do Admin xử lý; hủy đơn không tự đồng nghĩa đã hoàn tiền. Không tự đặt thêm thời hạn/phí hủy.
-- Wishlist, Review/Rating thuộc scope. Review theo dòng đơn hoàn thành, đúng chủ, rating 1–5 và chống gửi trùng. **Hành vi Wishlist khi Guest còn cần chốt riêng**, không suy ra từ quy tắc giỏ.
+- Wishlist, Review/Rating thuộc scope. Khách chưa đăng nhập được thêm/bỏ yêu thích và lưu trên trình duyệt. Khách đã đăng nhập dùng danh sách của tài khoản. Review theo dòng đơn hoàn thành, đúng chủ, rating 1–5 và chống gửi trùng.
 
 ## Trách nhiệm
 

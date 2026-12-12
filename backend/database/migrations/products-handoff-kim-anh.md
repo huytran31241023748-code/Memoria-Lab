@@ -72,3 +72,19 @@ Huy hoặc người thực sự chạy test cập nhật [docs/kiem-thu/ket-qua.
 **Huy:** rà schema/seed đã áp dụng, xác nhận thứ tự/phụ thuộc, chạy test tích hợp ở môi trường được chọn và phản hồi lỗi nếu có.
 
 **Kim Anh:** tiếp nhận lỗi thuộc API/catalog/dữ liệu sản phẩm và cập nhật phần mình; không tự sửa baseline hoặc chạy DDL trên Azure.
+
+## Giai đoạn 3 · Tìm kiếm và bộ lọc danh mục
+
+Trang `products.html` lấy danh sách thật từ Express qua `GET /api/products`. Bộ lọc **Có mã QR** gửi `has_qr=true` và backend kiểm tra cột hiện có `dbo.product_components.has_qr`. Phần này dùng tiếp danh mục, ảnh và lựa chọn của baseline.
+
+### Database đã có dữ liệu
+
+1. Trong SSMS, chọn database đích rồi mở và chạy [`backend/database/verify-product-discovery.sql`](../verify-product-discovery.sql). Tệp chỉ đọc. Kết quả gồm ID 1–8 và dòng `PRODUCT_DISCOVERY_READY`. Chỉ ID 7 có `has_qr = 1`.
+2. Tạo hoặc cập nhật `backend/.env` theo [cấu hình mẫu](../../.env.example) với `SQL_SERVER`, `SQL_PORT`, `SQL_DATABASE`, `SQL_USER`, `SQL_PASSWORD`, và tùy chọn mã hóa của môi trường. Tài khoản ứng dụng cần quyền đọc năm bảng catalog.
+3. Từ gốc repository chạy `npm.cmd run db:check` rồi `npm.cmd start`. Mở `http://localhost:3000/products.html` hoặc dùng cổng đã cấu hình. Kiểm tra thêm `GET /api/products?has_qr=true` trả về đúng ID 7. Lệnh chạy test tích hợp chỉ đọc nằm ở mục **Lệnh kiểm tra** phía trên.
+
+### Database mới
+
+Chuẩn bị theo [thứ tự SQL chung](README.md#chạy-trên-database-thử-mới) để có cấu trúc và seed. Với một database phát triển riêng chỉ dùng để thử danh mục, chạy [`create-tables.sql`](../create-tables.sql), [`seed.sql`](../seed.sql), rồi [`verify-product-discovery.sql`](../verify-product-discovery.sql). Các màn Studio, giỏ hàng và thanh toán có chuỗi migration riêng trong README chung.
+
+Trên Vercel, điền các biến SQL vào đúng môi trường của dự án và triển khai lại sau khi cập nhật biến. URL API và trang sản phẩm dùng cùng tên miền. Dữ liệu thử qua SQL Server local và kết quả trên Vercel/Azure được ghi riêng.

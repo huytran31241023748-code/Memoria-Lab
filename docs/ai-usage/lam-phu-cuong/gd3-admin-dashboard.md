@@ -33,3 +33,8 @@
 
 - Codex dọn liên kết ảnh trung gian, giữ kết quả thử lịch sử và bộ bốn ảnh nghiệm thu cuối; bỏ heading migration trùng; đổi guard fixture/verify sang đúng tên DB thử.
 - Chạy lại fixture hai lượt qua mssql, số dòng 46 bảng và bảy resultsets verify giữ nguyên. Có các lần kết nối timeout, ghi riêng trong bàn giao. Kiểm tra đường dẫn theo tập 26 file và cấu trúc CSV. Lượt này chỉ kiểm tra SQL/tài liệu, giữ bằng chứng UI từ lần nghiệm thu trước.
+
+### Rà bản hợp nhất main
+
+- Codex tiếp nhận merge chưa commit, đối chiếu sáu file giao nhau và giữ các phần Dashboard/main. Chỉnh hai dấu vết trình bày nhỏ, không đổi dữ liệu hoặc API.
+- Kiểm chứng cây sau hợp nhất: 603 pass, 0 fail, 4 skip, 2 TODO; check/build đạt; guest API 401 và HTML 200. Chưa có phiên Admin trong công cụ để kiểm tra lại SQL/API/UI và responsive sau hợp nhất; chi tiết trong bàn giao.
