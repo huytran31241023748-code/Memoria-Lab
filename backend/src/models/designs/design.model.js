@@ -140,7 +140,7 @@ async function listOwnedDesigns({ userId }) {
     request.input("user_id", database.sql.Int, userId);
   }, `
     SELECT
-      d.design_id, d.product_id, d.created_at,
+      d.design_id, d.product_id, d.combo_group_id, d.created_at,
       v.version_id, v.version_no, v.physical_size,
       CASE WHEN EXISTS (
         SELECT 1 FROM dbo.files AS preview_file
