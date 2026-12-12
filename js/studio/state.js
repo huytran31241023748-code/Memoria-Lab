@@ -116,3 +116,16 @@ export function createStudioState(context = {}) {
     config,
   };
 }
+
+export function mapStudioImageTransform(image, from, to) {
+  const scale = Math.max(to.width / from.width, to.height / from.height);
+  return {
+    ...to,
+    x: to.x + (image.x - from.x) * scale + (to.width - from.width * scale) / 2,
+    y: to.y + (image.y - from.y) * scale + (to.height - from.height * scale) / 2,
+    width: image.width * scale,
+    height: image.height * scale,
+    rotation: image.rotation,
+    crop: { ...image.crop },
+  };
+}
