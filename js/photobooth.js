@@ -17,7 +17,9 @@
   let store = loadStore();
   let stream = null;
   let cameraPermission = "prompt";
-  let captureTarget = null;
+  const retakeSlot = Number(params.get("retakeSlot"));
+  let captureTarget = Number.isInteger(retakeSlot) && retakeSlot >= 1 && retakeSlot <= product.slots
+    ? retakeSlot - 1 : null;
   let busy = false;
   let suppressTrackEnded = false;
 
