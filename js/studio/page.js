@@ -12,8 +12,10 @@ import {
   saveStudioDesign,
 } from "./persistence.js";
 import { captureStudioExportFiles, exportStudioPng } from "./export.js";
+import { accessPreviewFiles } from "./preview-files.js";
 import {
   createStudioState,
+  createCanvasConfig,
   isSupportedStudioProduct,
   STUDIO_PRODUCTS,
   STUDIO_PRODUCT_IDS,
@@ -333,6 +335,9 @@ async function startStudio() {
   const state = createStudioState({ productId: initialProductId });
   if (previewState?.config && Number(previewState.productId) === initialProductId) {
     state.config = previewState.config;
+    state.designId = previewState.designId ?? null;
+    state.versionId = previewState.versionId ?? null;
+    state.templateId = previewState.templateId ?? null;
     state.selectedFrameId = previewState.frameId ?? null;
     state.selectedBgColor = previewState.backgroundColor ?? null;
   }
@@ -372,7 +377,7 @@ async function startStudio() {
       : `product-detail.html?id=${initialProductId}`;
   }
 
-  if (isUploadFlow) {
+  if (isUploadFlow && product.fixedLayout) {
     for (const selector of ["#frame-picker", ".frame-picker-heading", "#frame-style", "#sticker-picker", "#caption-text", "#free-text", "#font-select", "#font-size", "#text-color", "#add-caption-button", "#add-text-button"]) {
       const control = $(selector);
       if (control) control.setAttribute("hidden", "");
@@ -645,7 +650,19 @@ async function startStudio() {
     }
     state.config = canvas.getConfig();
   }
-  const hydratedPhotoCount = await hydratePhotoboothCaptures();
+  if (previewState?.sourceKey && Number(previewState.productId) === state.productId) {
+    const sources = await accessPreviewFiles(previewState.sourceKey);
+    for (const slot of previewState.localImageSlots || []) {
+      const blob = sources?.[slot];
+      if (!blob) continue;
+      const url = URL.createObjectURL(blob);
+      localObjectUrls.add(url);
+      await canvas.setLocalImage(slot, url);
+      localOnlySlots.add(slot);
+    }
+    state.config = canvas.getConfig();
+  }
+  const hydratedPhotoCount = previewState ? 0 : await hydratePhotoboothCaptures();
   const photoboothSessionMessage = hydratedPhotoCount > 0
     ? `${product.name} đã sẵn sàng với ${hydratedPhotoCount}/${product.slots} ảnh từ Photobooth. Bạn có thể tiếp tục chỉnh sửa.`
     : null;
@@ -873,12 +890,51 @@ async function startStudio() {
     location.href = `studio-select.html?productId=${state.productId}`;
   });
 
+  async function prepareComboComponents(config, includeFiles) {
+    return Promise.all([[1, [1, 2, 3]], [4, [4]]].map(async ([productId, slots]) => {
+      const component = createCanvasConfig(productId);
+      component.source_images = slots.map((slot, index) => ({
+        ...config.source_images.find((image) => image.slot_index === slot),
+        slot_index: index + 1,
+      }));
+      component.image_transforms.forEach((transform, index) => {
+        const original = config.image_transforms.find((item) => item.slot_index === slots[index]);
+        transform.crop = original.crop;
+      });
+      const previous = previewState?.components?.find((item) => item.slots[0] === slots[0]);
+      const result = { slots, config: component, designId: previous?.designId, versionId: previous?.versionId, templateCode: STUDIO_PRODUCTS[productId].templateCode };
+      if (!includeFiles) return result;
+      const host = document.createElement("div");
+      const componentCanvas = await mountStudioCanvas({
+        container: host,
+        product: STUDIO_PRODUCTS[productId],
+        config: component,
+        request: apiRequest,
+        onImageLoadError: (error) => { throw error; },
+      });
+      try {
+        for (const [index, slot] of slots.entries()) {
+          const local = canvas.getLocalImage(slot);
+          if (local) await componentCanvas.setLocalImage(index + 1, local);
+        }
+        result.exportKey = crypto.randomUUID();
+        await accessPreviewFiles(result.exportKey, await captureStudioExportFiles({
+          canvas: componentCanvas,
+          product: STUDIO_PRODUCTS[productId],
+        }));
+        return result;
+      } finally {
+        componentCanvas.destroy();
+      }
+    }));
+  }
+
   on("#save-draft-button", "click", () => saveDesign("draft"));
   on("#save-design-bottom-button", "click", () => saveDesign("cart-ready"));
   on("#preview-button", "click", async () => {
     if (document.body.classList.contains("studio-is-busy")) return;
     setBusy(true);
-    showCtaStatus("Äang táº¡o báº£n xem trÆ°á»›câ€¦");
+    showCtaStatus("Đang tạo bản xem trước…");
     try {
       const previewUrl = new URL("studio-preview.html", location.href);
       for (const key of ["productId", "product_id", "source", "flow", "cart_item_id", "cartItemId", "draftId", "designId"]) {
@@ -888,24 +944,50 @@ async function startStudio() {
       previewUrl.searchParams.set("productId", String(state.productId));
       const previewDataUrl = await createCleanPreviewDataUrl(canvas, product);
       const configSnapshot = canvas.getConfig();
+      let exportKey = null;
+      const populatedSlots = configSnapshot.source_images.filter(
+        (slot) => slot.file_id || localOnlySlots.has(slot.slot_index),
+      ).length;
+      if (populatedSlots === product.slots && state.productId !== 8) {
+        exportKey = crypto.randomUUID();
+        await accessPreviewFiles(exportKey, await captureStudioExportFiles({ canvas, product }));
+      }
+      const components = state.productId === 8
+        ? await prepareComboComponents(configSnapshot, populatedSlots === product.slots) : undefined;
+      const previousPreview = readStudioPreviewState();
+      const sourceKey = localOnlySlots.size ? crypto.randomUUID() : null;
+      if (sourceKey) {
+        const sources = await Promise.all([...localOnlySlots].map(async (slot) => (
+          [slot, await fetch(canvas.getLocalImage(slot)).then((response) => response.blob())]
+        )));
+        await accessPreviewFiles(sourceKey, Object.fromEntries(sources));
+      }
       savePreviewState({
         version: 2,
         productId: state.productId,
         product: STUDIO_PRODUCTS[state.productId],
+        templateId: state.templateId,
+        cartItemId: state.cartItemId,
+        comboGroupId: previewState?.comboGroupId,
         frameId: state.selectedFrameId ?? null,
         backgroundColor: state.selectedBgColor ?? null,
         config: configSnapshot,
         quantity: Number(sessionStorage.getItem("memoria_studio_preview_quantity") || 1),
         localImageSlots: [...localOnlySlots],
         previewDataUrl,
+        exportKey,
+        sourceKey,
+        components,
         query: Object.fromEntries(params.entries()),
         designId: state.designId,
         versionId: state.versionId,
         dirty: state.dirty,
         savedAt: new Date().toISOString(),
       });
+      const previousKeys = [previousPreview?.exportKey, previousPreview?.sourceKey, ...(previousPreview?.components || []).map((item) => item.exportKey)];
+      await Promise.all(previousKeys.filter(Boolean).map((key) => accessPreviewFiles(key, null).catch(() => {})));
       location.assign(previewUrl.href);
-    } catch (error) { showCtaStatus(error.message || "KhÃ´ng thá»ƒ táº¡o báº£n xem trÆ°á»›c.", "error"); }
+    } catch (error) { showCtaStatus(error.message || "Không thể tạo bản xem trước.", "error"); }
     finally { setBusy(false); }
   });
 
@@ -1239,7 +1321,7 @@ async function startStudio() {
       savedDesigns.dataset.available = "false";
       showToast(`Không tải được thiết kế đã lưu: ${error.message}`, "error");
     }
-    if (requestedDesignId && unsupportedProductId === null) {
+    if (requestedDesignId && !previewState && unsupportedProductId === null) {
       await openDesign(requestedDesignId, { initial: true });
     }
     if (productHandoff) {
