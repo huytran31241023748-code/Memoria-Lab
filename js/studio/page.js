@@ -1,3 +1,4 @@
+import { persistPreview } from "./combo.js";
 import { apiRequest } from "../core/api-client.js";
 import { createStudioHistory } from "./history.js";
 import { mountStudioCanvas } from "./canvas.js";
@@ -293,7 +294,6 @@ async function startStudio() {
   });
 
   const params = new URLSearchParams(location.search);
-  const isPhotoboothFlow = params.get("flow") === "photobooth";
   const source = (params.get("source") || "").toLowerCase();
   const isUploadFlow = source === "upload" || source === "product-detail" || params.get("handoff") === "product";
   const requestedDesignId = params.get("designId");
@@ -332,6 +332,7 @@ async function startStudio() {
   const initialProductId = isSupportedStudioProduct(requestedProductId)
     ? requestedProductId
     : (isSupportedStudioProduct(previewState?.productId) ? Number(previewState.productId) : STUDIO_PRODUCT_IDS[0]);
+  const isPhotoboothFlow = !STUDIO_PRODUCTS[initialProductId].fixedLayout && params.get("flow") === "photobooth";
   const state = createStudioState({ productId: initialProductId });
   if (previewState?.config && Number(previewState.productId) === initialProductId) {
     state.config = previewState.config;
@@ -377,7 +378,11 @@ async function startStudio() {
       : `product-detail.html?id=${initialProductId}`;
   }
 
-  if (isUploadFlow && product.fixedLayout) {
+  if (product.fixedLayout) {
+    if (backLink) backLink.href = `product-detail.html?id=${initialProductId}`;
+    $("#change-product-button").hidden = true;
+    $("#change-product-button").disabled = true;
+    if (replacePhotoButton) replacePhotoButton.hidden = true;
     for (const selector of ["#frame-picker", ".frame-picker-heading", "#frame-style", "#sticker-picker", "#caption-text", "#free-text", "#font-select", "#font-size", "#text-color", "#add-caption-button", "#add-text-button"]) {
       const control = $(selector);
       if (control) control.setAttribute("hidden", "");
@@ -531,7 +536,7 @@ async function startStudio() {
   async function hydratePhotoboothCaptures() {
     if (!isPhotoboothFlow) return 0;
     const stored = readPhotoboothCaptures();
-    if (!stored) return 0;
+    if (Number(stored?.productId) !== state.productId) return 0;
     const filters = Array.isArray(stored.filters) ? stored.filters : [];
     const available = stored.photos.filter((photo) => typeof photo === "string" && /^data:image\//.test(photo));
     const count = Math.min(product.slots, stored.photos.length);
@@ -734,6 +739,25 @@ async function startStudio() {
       throw error;
     }
     await uploadLocalImages();
+    configSnapshot = canvas.getConfig();
+    if (state.productId === 8) {
+      const combo = {
+        config: configSnapshot,
+        comboGroupId: state.comboGroupId ?? previewState?.comboGroupId,
+        components: await prepareComboComponents(configSnapshot, mode === "cart-ready" && missingSlots.length === 0),
+      };
+      const saved = await persistPreview({ id: 8 }, combo, mode === "cart-ready", (data) => {
+        state.comboGroupId = data.comboGroupId;
+        state.comboComponents = data.components;
+      });
+      if (saved.unauthorized) throw Object.assign(new Error("Bạn cần đăng nhập để lưu thiết kế."), { status: 401 });
+      if (mode === "cart-ready" && state.cartItemId) {
+        await apiRequest(`cart/items/${state.cartItemId}`, { method: "PATCH", body: JSON.stringify(saved) });
+      }
+      state.dirty = false;
+      showToast("Đã lưu bản thiết kế combo.", "success");
+      return;
+    }
     const design = await saveStudioDesign(saveState, configSnapshot);
     state.designId = design.design_id;
     state.versionId = design.version_id;
@@ -805,7 +829,7 @@ async function startStudio() {
       comboGroupId: state.comboGroupId,
     };
     const missingSlots = canvas.getUnavailableSourceSlots();
-    const renderedFiles = mode === "cart-ready" && localOnlySlots.size === 0 && missingSlots.length === 0
+    const renderedFiles = mode === "cart-ready" && state.productId !== 8 && localOnlySlots.size === 0 && missingSlots.length === 0
       ? captureStudioExportFiles({ canvas, product })
         .then((files) => ({ files }), (error) => ({ error }))
       : null;
@@ -848,6 +872,7 @@ async function startStudio() {
   }
 
   on("#product-select", "change", async (event) => {
+    if (product.fixedLayout) return;
     const productId = Number(event.target.value);
     if (!isSupportedStudioProduct(productId)) {
       setUnsupportedSelection(event.target.value);
@@ -872,6 +897,7 @@ async function startStudio() {
   });
 
   on("#change-product-button", "click", () => {
+    if (product.fixedLayout) return;
     if (!state.dirty && localOnlySlots.size === 0) {
       location.href = `studio-select.html?productId=${state.productId}`;
       return;
@@ -880,10 +906,12 @@ async function startStudio() {
   });
   on("#cancel-product-change", "click", () => $("#product-change-dialog")?.close());
   on("#discard-before-product-change", "click", () => {
+    if (product.fixedLayout) return;
     $("#product-change-dialog")?.close();
     location.href = `studio-select.html?productId=${state.productId}`;
   });
   on("#save-before-product-change", "click", async () => {
+    if (product.fixedLayout) return;
     const saved = await saveDesign("draft");
     if (!saved) return;
     $("#product-change-dialog")?.close();
@@ -901,7 +929,7 @@ async function startStudio() {
         const original = config.image_transforms.find((item) => item.slot_index === slots[index]);
         transform.crop = original.crop;
       });
-      const previous = previewState?.components?.find((item) => item.slots[0] === slots[0]);
+      const previous = (state.comboComponents ?? previewState?.components)?.find((item) => item.slots[0] === slots[0]);
       const result = { slots, config: component, designId: previous?.designId, versionId: previous?.versionId, templateCode: STUDIO_PRODUCTS[productId].templateCode };
       if (!includeFiles) return result;
       const host = document.createElement("div");
@@ -968,7 +996,7 @@ async function startStudio() {
         product: STUDIO_PRODUCTS[state.productId],
         templateId: state.templateId,
         cartItemId: state.cartItemId,
-        comboGroupId: previewState?.comboGroupId,
+        comboGroupId: state.comboGroupId ?? previewState?.comboGroupId,
         frameId: state.selectedFrameId ?? null,
         backgroundColor: state.selectedBgColor ?? null,
         config: configSnapshot,
@@ -1241,7 +1269,7 @@ async function startStudio() {
     let background;
     try { background = JSON.parse(state.config.background.value); }
     catch { background = { color: state.config.background.value }; }
-    const restoredFrameId = background.frame_id || ({
+    const restoredFrameId = state.config.frame_id || background.frame_id || ({
       classic: "classic-cream",
       "luxe-christmas": "christmas-red",
       "midnight-snow": "pine-snow",

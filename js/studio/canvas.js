@@ -128,7 +128,7 @@ async function mountStudioCanvasInternal({
   transformerLayer.add(transformer);
   let currentConfig = structuredClone(config);
   let selectedId = null;
-  let frameStyleState = parseBackground(currentConfig.background).frameStyle;
+  let frameStyleState = (currentConfig.frame_style ?? parseBackground(currentConfig.background).frameStyle);
   let destroyed = false;
   const localImageSources = new Map();
 
@@ -470,7 +470,7 @@ async function mountStudioCanvasInternal({
 
   function drawFrameDecorations() {
     frameLayer.destroyChildren();
-    const frameStyle = frameStyleState || parseBackground(currentConfig.background).frameStyle;
+    const frameStyle = frameStyleState || (currentConfig.frame_style ?? parseBackground(currentConfig.background).frameStyle);
     const theme = {
       classic: { fill: null, border: "#d8c1be", accent: "#8a4c61", label: "" },
       "luxe-christmas": { fill: "#a8282b", border: "#f4d27d", accent: "#fff6df", label: "Merry & Bright · Memoria Lab" },
@@ -864,7 +864,7 @@ async function mountStudioCanvasInternal({
   async function render(nextConfig) {
     currentConfig = structuredClone(nextConfig);
     const parsedBackground = parseBackground(currentConfig.background);
-    if (parsedBackground.frameStyle) frameStyleState = parsedBackground.frameStyle;
+    frameStyleState = currentConfig.frame_style ?? parsedBackground.frameStyle;
     contentLayer.destroyChildren();
     transformer.nodes([]);
     selectedId = null;
@@ -938,6 +938,10 @@ async function mountStudioCanvasInternal({
 
   function setBackground(color, nextFrameStyle = null, nextFrameId = nextFrameStyle) {
     frameStyleState = normalizeFrameStyle(nextFrameStyle);
+    delete currentConfig.frame_id;
+    delete currentConfig.frame_style;
+    if (nextFrameId) currentConfig.frame_id = nextFrameId;
+    if (nextFrameStyle) currentConfig.frame_style = frameStyleState;
     currentConfig.background = {
       type: "color",
       value: color || "#F7EEE8",
