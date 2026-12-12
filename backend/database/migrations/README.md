@@ -11,6 +11,12 @@ Dashboard dùng cột hiện có trong baseline (`users`, `orders`, `order_items
 
 Khi kiểm thử qua API với phiên Admin thật, sau baseline chạy [migration trường hồ sơ Auth](auth-profile-fields.draft.sql) trên DB thử local trước khi đăng nhập. Kiểm tra `dbo.users.birth_date DATE NULL` và `dbo.users.gender VARCHAR(16) NULL`. Middleware phiên đọc cả hai cột khi nhận cookie hợp lệ. Thiếu cột khiến SQL Server báo lỗi 207 và `GET /api/auth/me` trả `503 AUTH_STORAGE_UNAVAILABLE` dù `GET /api/ready` báo kết nối thành công. Migration chỉ bổ sung cột và ràng buộc hồ sơ, có thể giữ chúng khi lùi phiên bản backend. Lượt kiểm thử ngày 12/12/2026 đã áp dụng script trên `MemoriaLab_CuongGD3_AdminDashboard`.
 
+## 014 · Admin Sản phẩm
+
+- Chạy [014-admin-product-catalog.sql](014-admin-product-catalog.sql) trên database của ứng dụng trước khi triển khai API mới. Script thêm mốc cập nhật, mã chống gửi trùng, mốc xóa khỏi danh mục và ràng buộc để sản phẩm đã xóa không còn mở bán. Chạy lại được và không nạp sản phẩm, đơn, ảnh hoặc tài khoản mẫu.
+- Chạy [014-admin-product-catalog-verify.sql](014-admin-product-catalog-verify.sql) để xác nhận cột, ràng buộc và chỉ mục. Kịch bản chỉ đọc. Số đếm phụ thuộc dữ liệu đang có. Khi lùi phiên bản ứng dụng, giữ cột và chỉ mục để bảo toàn lịch sử vận hành.
+- [Bàn giao Admin Sản phẩm và API cho Dashboard](../../../docs/api/admin-products-handoff.md). Đã thử trên SQL Server local. Azure SQL do Huy áp dụng theo quy trình triển khai của nhóm.
+
 ## 013 · Hộp thư Liên hệ
 
 - Chạy [013-contact-messages.sql](013-contact-messages.sql) trên database của ứng dụng trước khi triển khai API Liên hệ. Migration độc lập với seed và các bảng đơn hàng. Script tạo `dbo.contact_messages` cùng các ràng buộc và chỉ mục, không seed nội dung, chạy lại được và rollback nếu lỗi.
