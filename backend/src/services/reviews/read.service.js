@@ -1,6 +1,22 @@
-const { notImplemented } = require("../../utils/app-error");
-// Kim Anh: danh sách và điểm tổng hợp hợp lệ. Đầu vào/đầu ra theo đặc tả GĐ1; chưa thực hiện nghiệp vụ.
+const validator = require("../../validators/reviews/read.validator");
+const reviewModel = require("../../models/reviews/review.model");
+
+// Chỉ trả đánh giá visible; phân trang và tổng hợp chỉ tính các đánh giá đang hiển thị.
 async function listReviews(command) {
-  throw notImplemented("danh sách và điểm tổng hợp hợp lệ");
+  const input = validator.listReviews(command);
+  const result = await reviewModel.findReviews(input);
+  return {
+    product_id: input.productId,
+    average_rating: Number(result.summary?.average_rating || 0),
+    review_count: Number(result.summary?.review_count || 0),
+    page: input.page,
+    limit: input.limit,
+    total: Number(result.summary?.review_count || 0),
+    reviews: result.reviews,
+  };
 }
-module.exports = { listReviews };
+async function listOwnOrderReviews(command) {
+  const input = validator.listOwnOrderReviews(command);
+  return { reviews: await reviewModel.findOwnOrderReviews(input) };
+}
+module.exports = { listReviews, listOwnOrderReviews };

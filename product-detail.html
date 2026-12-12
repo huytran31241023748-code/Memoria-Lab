@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 
 <html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1.0" name="viewport"/><meta content="Chi tiết sản phẩm và quà tặng cá nhân hóa tại Memoria Lab." name="description"/><title>Chi tiết sản phẩm | Memoria Lab</title>
-  <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32">
-  <link rel="icon" href="images/memoria-favicon.svg?v=2" type="image/svg+xml" sizes="any"><link href="css/style.css?v=ux-20261112" rel="stylesheet"/>
+  <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any"><link href="css/style.css?v=ux-20261112" rel="stylesheet"/>
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
-<link href="css/product-detail.css?v=gallery-layout-v3" rel="stylesheet"/>  <script src="js/products.js?v=photo-upload-config-v2" defer></script>
+<link href="css/product-detail.css?v=customization-routing-20261211" rel="stylesheet"/>  <script src="js/products.js?v=photo-upload-config-v2" defer></script>
   <script src="js/cart/identity.js?v=modules-20261202" defer></script>
   <script src="js/cart/persistence.js?v=modules-20261202" defer></script>
   <script src="js/cart/commands.js?v=modules-20261202" defer></script>
@@ -28,13 +28,20 @@
   <script src="js/product-detail/lightbox.js?v=modules-20261202" defer></script>
   <script src="js/product-detail/gallery.js?v=modules-20261202" defer></script>
   <script src="js/product-detail/related-products.js?v=modules-20261202" defer></script>
-  <script src="js/product-detail/purchase-controls.js?v=modules-20261202" defer></script>
+  <script src="js/product-detail/customization-routing.js?v=routes-20261211" defer></script>
+  <script src="js/product-detail/purchase-controls.js?v=routes-20261211" defer></script>
   <script src="js/product-detail.js?v=modules-20261202" defer></script>
-  <link rel="stylesheet" href="css/brand-footer.css?v=1">
+  <link rel="stylesheet" href="css/product-rating.css">
+  <script src="js/reviews/product-rating.js" defer></script>
+  <script src="js/reviews/product-reviews.js" defer></script>
+  <link rel="stylesheet" href="css/wishlist.css">
+  <script type="module" src="js/wishlist/init.js"></script>
+  <link rel="stylesheet" href="css/brand-footer.css?v=3">
   <script src="js/core/cart-options.js" defer></script>
+  <script src="js/shared/seasonal-effects.js?v=winter-motion-20261211" defer></script>
 </head><body><header class="site-header">
 <div class="container site-header__inner">
-<a aria-label="Memoria Lab - Trang chủ" class="brand" href="index.html"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt="" aria-hidden="true"><span class="brand__name">Memoria Lab</span></a>
+<a aria-label="Memoria Lab - Trang chủ" class="brand" href="index.html"><img class="brand__wordmark" src="images/logo-memoria-header.png" width="1503" height="305" alt="" aria-hidden="true"><span class="brand__name">Memoria Lab</span></a>
 <nav aria-label="Điều hướng chính" class="site-nav">
 <a class="nav-link" href="index.html">Trang chủ</a><a class="nav-link nav-link--active" href="products.html">Sản phẩm</a><a class="nav-link" href="studio-select.html">Sáng tạo</a><a class="nav-link" href="about.html">Về chúng tôi</a><a class="nav-link" href="contact.html">Liên hệ</a></nav>
 <div aria-label="Tiện ích" class="header-actions">
@@ -84,11 +91,12 @@
   <button class="btn btn--primary" id="detail-customize" type="button">Tùy chỉnh thiết kế</button>
   <button class="btn btn--secondary" id="detail-add-to-cart" type="button">🛒 Thêm vào giỏ</button>
 </div>
+<div class="product-integration-slot" data-wishlist-mount aria-label="Vị trí tích hợp Wishlist của Quang"></div>
 <p class="demo-note" id="purchase-note" role="status"></p>
 <a class="back-link" href="products.html">← Quay lại danh sách sản phẩm</a></div></section>
-<section aria-label="Thông tin chi tiết" class="product-tabs" hidden=""><input aria-label="Mô tả" checked="" class="tab-input" id="tab-description" name="product-tab" type="radio"/><input aria-label="Thông tin sản phẩm" class="tab-input" id="tab-specs" name="product-tab" type="radio"/><input aria-label="Đánh giá" class="tab-input" id="tab-reviews" name="product-tab" type="radio"/><div class="tab-bar"><label for="tab-description">Mô tả</label><label for="tab-specs">Thông tin sản phẩm</label><label for="tab-reviews">Đánh giá</label></div><div class="tab-panel" id="description-panel"></div><div class="tab-panel" id="specs-panel"><h2>Thông tin sản phẩm</h2><dl class="spec-list"></dl></div><div class="tab-panel" id="reviews-panel"><h2>Đánh giá sản phẩm</h2><p>Chưa có đánh giá.</p></div></section>
+<section aria-label="Thông tin chi tiết" class="product-tabs" hidden=""><input aria-label="Mô tả" checked="" class="tab-input" id="tab-description" name="product-tab" type="radio"/><input aria-label="Thông tin sản phẩm" class="tab-input" id="tab-specs" name="product-tab" type="radio"/><input aria-label="Đánh giá" class="tab-input" id="tab-reviews" name="product-tab" type="radio"/><div class="tab-bar"><label for="tab-description">Mô tả</label><label for="tab-specs">Thông tin sản phẩm</label><label for="tab-reviews">Đánh giá</label></div><div class="tab-panel" id="description-panel"></div><div class="tab-panel" id="specs-panel"><h2>Thông tin sản phẩm</h2><dl class="spec-list"></dl></div><div class="tab-panel" id="reviews-panel"><h2>Đánh giá sản phẩm</h2><div data-review-mount aria-label="Vị trí tích hợp Review của Quang"><p>Đánh giá sẽ hiển thị tại đây khi module Review được tích hợp.</p></div></div></section>
 <section aria-labelledby="related-title" class="related-products" hidden=""><p class="eyebrow">CÙNG LƯU GIỮ KỶ NIỆM</p><h2 id="related-title">Có thể bạn cũng thích</h2><div class="related-grid"></div></section></div></main><footer class="site-footer"><div class="container"><div class="site-footer__inner">
-<div class="site-footer__brand"><a aria-label="Memoria Lab - Quay về trang chủ" class="brand brand--footer" href="index.html"><img class="brand__mark" src="images/memoria-brand-mark-light.svg" width="40" height="40" alt="" aria-hidden="true">Memoria Lab</a><p class="site-footer__tagline">Capture Moments · Design Memories · Print Your Story</p><p class="site-footer__desc">Nền tảng thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm QR và dịch vụ đặt in.</p></div>
+<div class="site-footer__brand"><a aria-label="Memoria Lab - Quay về trang chủ" class="brand brand--footer" href="index.html"><img class="brand__wordmark brand__wordmark--footer" src="images/logo-memoria-footer-slogan.png" width="1513" height="330" alt="" aria-hidden="true"><span class="brand__fallback">Memoria Lab</span></a><p class="site-footer__tagline">Capture Moments · Design Memories · Print Your Story</p><p class="site-footer__desc">Nền tảng thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm QR và dịch vụ đặt in.</p></div>
 <div class="site-footer__nav"><h3 class="site-footer__title">Liên kết nhanh</h3><nav aria-label="Liên kết chân trang" class="footer-links"><a class="footer-link" href="index.html">Trang chủ</a><a class="footer-link" href="products.html">Sản phẩm</a><a class="footer-link" href="studio-select.html">Sáng tạo</a><a class="footer-link" href="about.html">Về chúng tôi</a><a class="footer-link" href="contact.html">Liên hệ</a></nav></div>
 <div class="site-footer__contact">
   <h3 class="site-footer__title">Kết nối</h3>

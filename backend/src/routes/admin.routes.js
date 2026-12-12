@@ -5,12 +5,16 @@ const { requireRole } = require("../middlewares/role.middleware");
 const { requireAuthOrigin } = require("../middlewares/auth-origin.middleware");
 const { createController } = require("../utils/create-controller");
 const vouchers = require("../services/vouchers/management.service");
+const reviews = require("../services/reviews/moderation.service");
+const contacts = require("../controllers/contact.controller");
 
 const router = Router();
 
 router.use(requireAuth, requireRole("admin"));
 
 router.get("/dashboard", controller.calculateDashboard);
+router.get("/contacts", contacts.listContacts);
+router.patch("/contacts/:contactId/status", requireAuthOrigin, contacts.updateContactStatus);
 router.get("/orders", controller.listAdminOrders);
 router.post("/orders/:orderId/approve", controller.approveDesign);
 router.post("/orders/:orderId/request-revision", controller.requestDesignRevision);
@@ -21,5 +25,8 @@ router.post("/vouchers", requireAuthOrigin, createController(vouchers.createVouc
 router.put("/vouchers/:voucherId", requireAuthOrigin, createController(vouchers.updateVoucher));
 router.patch("/vouchers/:voucherId/pause", requireAuthOrigin, createController(vouchers.pauseVoucher));
 router.delete("/vouchers/:voucherId", requireAuthOrigin, createController(vouchers.deleteVoucher));
+
+router.get("/reviews", createController(reviews.listAdminReviews));
+router.patch("/reviews/:reviewId/status", requireAuthOrigin, createController(reviews.moderateReview));
 
 module.exports = router;

@@ -15,3 +15,6 @@ coverage/
 .DS_Store
 # Optional local Superpowers visual/session artifacts, never customer assets.
 .superpowers/
+# Bản xem thử dùng dữ liệu giả chỉ chạy trên máy, không bàn giao.
+js/reviews/preview-*-local.html
+js/reviews/preview-*-local.js

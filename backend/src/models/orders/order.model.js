@@ -61,8 +61,8 @@ async function findOwnedOrders({ userId }, transaction) {
   const request = await db.createRequest(transaction);
   request.input("userId", sql.Int, userId);
   const result = await request.query(`
-    SELECT o.order_id, o.order_code, o.order_status, o.payment_method, o.payment_status, o.grand_total,
-           o.created_at, o.updated_at, items.item_count, items.total_quantity, first_item.product_name_snapshot
+    SELECT o.order_id, o.order_code, o.order_status, o.payment_method, o.payment_status, o.payment_due_at, o.grand_total,
+           o.cancel_reason, o.created_at, o.updated_at, items.item_count, items.total_quantity, first_item.product_name_snapshot
     FROM orders o
     OUTER APPLY (SELECT COUNT(*) AS item_count, SUM(quantity) AS total_quantity FROM order_items i WHERE i.order_id = o.order_id) items
     OUTER APPLY (SELECT TOP (1) product_name_snapshot FROM order_items i WHERE i.order_id = o.order_id ORDER BY i.order_item_id) first_item
@@ -123,7 +123,49 @@ async function markConfirmationSent({ eventKey }, transaction) {
     WHERE event_key = @eventKey AND kind = 'order_confirmation' AND status IN ('pending', 'failed')`);
 }
 
+async function findOrdersForAdmin({ start, end, payment, status, cancelRequested, keyword, limit = 50, offset = 0 }, transaction) {
+  const request = await db.createRequest(transaction);
+  const where = ["1 = 1"];
+  if (status) {
+    request.input("status", sql.VarChar(32), status);
+    where.push("o.order_status = @status");
+  }
+  if (payment) {
+    request.input("payment", sql.VarChar(32), payment);
+    where.push("o.payment_status = @payment");
+  }
+  if (start) {
+    request.input("startDate", sql.DateTime2, start);
+    where.push("o.created_at >= @startDate");
+  }
+  if (end) {
+    request.input("endDate", sql.DateTime2, end);
+    where.push("o.created_at < @endDate");
+  }
+  if (cancelRequested) where.push("o.cancel_reason IS NOT NULL AND o.order_status <> 'cancelled'");
+  if (keyword) {
+    const literal = keyword.replace(/[!%_\[]/g, "!$&");
+    request.input("keyword", sql.NVarChar(202), `%${literal}%`);
+    where.push("(o.order_code LIKE @keyword ESCAPE '!' OR o.recipient_name LIKE @keyword ESCAPE '!' OR o.recipient_phone LIKE @keyword ESCAPE '!')");
+  }
+  request.input("limit", sql.Int, limit);
+  request.input("offset", sql.Int, offset);
+  const result = await request.query(`
+    SELECT o.order_id, o.order_code, o.user_id, o.order_status, o.payment_method, o.payment_status, o.grand_total,
+           o.recipient_name, o.recipient_phone, o.province, o.cancel_reason, o.created_at, o.updated_at,
+           items.item_count, items.total_quantity, first_item.product_id, first_item.product_name_snapshot,
+           COUNT(*) OVER () AS total_count
+    FROM orders o
+    OUTER APPLY (SELECT COUNT(*) AS item_count, SUM(quantity) AS total_quantity FROM order_items i WHERE i.order_id = o.order_id) items
+    OUTER APPLY (SELECT TOP (1) product_id, product_name_snapshot FROM order_items i WHERE i.order_id = o.order_id ORDER BY i.order_item_id) first_item
+    WHERE ${where.join(" AND ")}
+    ORDER BY o.created_at DESC, o.order_id DESC
+    OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY`);
+  return result.recordset;
+}
+
 module.exports = {
+  findOrdersForAdmin,
   updateOrderStatus,
   insertOrder,
   setOrderCode,

@@ -21,9 +21,14 @@
     const noteMarkup = item.personalNote
       ? `<p class="cart-item__note"><strong>Ghi chú:</strong> ${escapeHtml(item.personalNote)}</p>`
       : "";
+    const product = (window.products || []).find(value => String(value.id) === String(item.productId));
+    const requiresPhotos = Array.isArray(product?.photoUploadGroups) && product.photoUploadGroups.length > 0;
+    const photoStatusMarkup = requiresPhotos
+      ? `<p class="cart-item__status">Chưa có ảnh · ${product.photoUploadGroups.reduce((sum, group) => sum + (Number(group.count) || 0), 0)} ảnh cần bổ sung</p><a class="text-link" href="product-detail.html?id=${encodeURIComponent(item.productId)}&guest_cart_item_id=${encodeURIComponent(item.cartItemId)}">Bổ sung ảnh</a>`
+      : "";
     const customizationMarkup =
-      optionMarkup || noteMarkup
-        ? `<div class="cart-item__customization">${optionMarkup ? `<ul>${optionMarkup}</ul>` : ""}${noteMarkup}</div>`
+      optionMarkup || noteMarkup || photoStatusMarkup
+        ? `<div class="cart-item__customization">${optionMarkup ? `<ul>${optionMarkup}</ul>` : ""}${noteMarkup}${photoStatusMarkup}</div>`
         : "";
     return `
         <li class="cart-item" data-cart-item-id="${id}">

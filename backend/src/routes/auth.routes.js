@@ -1,6 +1,6 @@
 const { Router } = require("express");
 const controller = require("../controllers/auth.controller");
-const { requireAuth } = require("../middlewares/auth.middleware");
+const { requireAuth, requireCustomer } = require("../middlewares/auth.middleware");
 const { requireAuthOrigin, requirePublicAuthOrigin } = require("../middlewares/auth-origin.middleware");
 const router = Router();
 router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
@@ -15,8 +15,8 @@ router.post('/avatar/uploads', requireAuthOrigin, requireAuth, controller.startA
 router.post('/avatar/uploads/:fileId/complete', requireAuthOrigin, requireAuth, controller.completeAvatarUpload);
 router.patch("/me", requireAuthOrigin, requireAuth, controller.updateProfile);
 router.post("/password-change", requireAuthOrigin, requireAuth, controller.changePassword);
-router.get("/addresses", requireAuth, controller.listAddresses);
-router.post("/addresses", requireAuthOrigin, requireAuth, controller.createAddress);
-router.patch("/addresses/:addressId", requireAuthOrigin, requireAuth, controller.updateAddress);
-router.delete("/addresses/:addressId", requireAuthOrigin, requireAuth, controller.deleteAddress);
+router.get("/addresses", requireCustomer, controller.listAddresses);
+router.post("/addresses", requireAuthOrigin, requireCustomer, controller.createAddress);
+router.patch("/addresses/:addressId", requireAuthOrigin, requireCustomer, controller.updateAddress);
+router.delete("/addresses/:addressId", requireAuthOrigin, requireCustomer, controller.deleteAddress);
 module.exports = router;

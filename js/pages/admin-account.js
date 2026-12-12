@@ -1,0 +1,55 @@
+import { mountAccountProfile, mountPasswordChange } from '../account/profile.js';
+import { mountAccountAvatar } from '../account/avatar.js';
+import { syncAdminAccountHeader } from '../account/admin-header.js';
+import { mountAdminSession } from '../admin/session.js';
+
+export function mountAdminAccount(document, location = document.defaultView.location) {
+  mountAccountProfile(document);
+  mountPasswordChange(document, location);
+  mountAccountAvatar(document);
+  const view = document.defaultView;
+  const tabs = document.querySelectorAll('.account-section-link');
+  const sidebar = document.getElementById('admin-account-sidebar');
+  const toggle = document.getElementById('admin-account-menu-toggle');
+  const mobile = view.matchMedia?.('(max-width: 767px)');
+  function setMenuOpen(open) {
+    sidebar.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Ẩn menu' : 'Mở menu';
+  }
+  setMenuOpen(!mobile?.matches);
+  mobile?.addEventListener('change', event => setMenuOpen(!event.matches));
+  toggle.addEventListener('click', () => setMenuOpen(sidebar.hidden));
+  sidebar.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    setMenuOpen(false);
+    toggle.focus();
+  });
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      if (mobile?.matches) {
+        setMenuOpen(false);
+        toggle.focus({ preventScroll: true });
+      }
+    });
+  }
+  function showSection() {
+    const active = view.location.hash === '#password' ? 'password' : 'profile';
+    for (const tab of tabs) {
+      const selected = tab.hash === '#' + active;
+      document.querySelector(tab.hash).hidden = !selected;
+      if (selected) tab.setAttribute('aria-current', 'location');
+      else tab.removeAttribute('aria-current');
+    }
+  }
+  view.addEventListener('hashchange', showSection);
+  showSection();
+  let headerReady;
+  const sessionReady = mountAdminSession(document, { location, onProfile(user) {
+    headerReady ??= syncAdminAccountHeader(document);
+    document.dispatchEvent(new view.CustomEvent('memoria:account-profile', { detail: user }));
+  } });
+  return sessionReady.then(() => headerReady);
+}
+
+if (typeof document !== 'undefined') mountAdminAccount(document);

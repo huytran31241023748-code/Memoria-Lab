@@ -112,7 +112,7 @@
     },
     {
       "template_code": "TPL-SB-01",
-      "template_version": 1,
+      "template_version": 2,
       "physical_size": "A5",
       "canvas": {
         "width": 1748,
@@ -120,15 +120,15 @@
         "ppi": 300,
         "safe_margin_mm": 3
       },
-      "config_path": "assets/studio/templates/sb-01.json",
-      "preview_path": "assets/studio/templates/sb-01.preview.png",
+      "config_path": "assets/studio/templates/sb-01-v2.json",
+      "preview_path": "assets/studio/templates/sb-01-v2.preview.svg",
       "products": [
         {
           "product_id": 6,
           "component_no": 1
         }
       ],
-      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js"
+      "source": "https://github.com/huytran31241023748-code/Memoria-Lab/blob/066a3d302f90e978bf18cdd27d5f3954302fe7d1/backend/database/migrations/012-product-photo-scope.sql"
     },
     {
       "template_code": "TPL-QR-01",

@@ -53,4 +53,6 @@ Tệp mới trong phạm vi Vũ Huy:
 | --- | --- |
 | [backend/src/models/payments/db-session.model.js](../../../backend/src/models/payments/db-session.model.js) | Tạo request trên pool/transaction của lớp kết nối chung; chạy trong transaction được truyền vào hoặc tự mở |
 | [backend/src/models/payments/order-payment.model.js](../../../backend/src/models/payments/order-payment.model.js) | Đọc đơn; chỉ cập nhật `payment_status`, `payment_status_updated_at` |
-| [backend/src/services/payments/vnpay-config.service.js](../../../backend/src/services/payments/vnpay-config.service.js) | Đọc biến môi trường VNPay, chỉ chấp nhận cổng Sandbox, hằng 15 phút/24 giờ |
+| [backend/src/services/payments/vnpay-config.service.js](../../../backend/src/services/payments/vnpay-config.service.js) | Đọc biến môi trường VNPay, chỉ chấp nhận đúng hai máy chủ Sandbox `sandbox.vnpayment.vn`, `sandbox.vnpaytest.vn` qua HTTPS (so khớp chính xác hostname), hằng 15 phút/24 giờ |
+| [backend/src/services/payments/admin-payment.service.js](../../../backend/src/services/payments/admin-payment.service.js) | Màn Admin Thanh toán chỉ đọc: `GET /api/payments/admin`, `GET /api/payments/admin/:orderId`; không có thao tác đặt đã thanh toán |
+| [backend/src/models/payments/admin-payment.model.js](../../../backend/src/models/payments/admin-payment.model.js) | Truy vấn chỉ đọc đơn VNPay, lần thử, nhật ký (không đọc `raw_params`) |

@@ -1,0 +1,112 @@
+.account-orders { min-width: 0; }
+.account-orders h1 { margin: 0; color: #302629; font-size: clamp(1.65rem, 3vw, 2.05rem); line-height: 1.2; }
+.account-orders .account-panel-heading { padding-bottom: 20px; }
+.account-orders .account-panel-heading p { color: #725f66; line-height: 1.55; }
+.order-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 22px; }
+.order-filters button { min-height: 44px; padding: 7px 15px; border: 1px solid #ead3d8; border-radius: 999px; background: #fff8fa; color: #594a50; font: inherit; font-size: .78rem; font-weight: 500; cursor: pointer; }
+.order-filters button:hover { border-color: #a84565; color: #a84565; }
+.order-filters button[aria-pressed="true"] { background: #a34261; border-color: #a34261; color: white; font-weight: 700; }
+.order-card, .order-box { padding: 20px; border: 1px solid #ead4d8; border-radius: 12px; margin-block: 16px; }
+.order-card { background: #fff8f9; }
+.order-card-head, .order-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.order-card-head h2, .order-box h2 { color: #33282c; font: 700 1rem "Be Vietnam Pro", sans-serif; margin: 0 0 8px; }
+.order-card-head > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
+.order-card-head h2 { margin: 0; }
+.order-card-foot { border-top: 1px solid #ead4d8; padding-top: 14px; }
+.order-card-foot p { margin: 0; }
+.order-card-foot strong, .order-product-price strong { color: #b34062; font-weight: 700; font-size: 1rem; }
+.order-muted { color: #78656c; font-size: .8rem; line-height: 1.55; margin: 5px 0; overflow-wrap: anywhere; }
+.order-badge { display: inline-block; border-radius: 999px; background: #f2e4f7; color: #69467b; font-size: .75rem; font-weight: 600; padding: 5px 10px; }
+.order-badge--completed, .order-reviewed { background: #e9f3ec; color: #245b3f; }
+.order-badge--cancelled { background: #f2e8e8; color: #774242; }
+.order-badge--handed_over { color: var(--accent); background: #fce8ef; }
+.order-badge--reviewed { color: #a34261; background: #fff0f4; border: 1px solid #f1d7de; }
+.order-review-callout { margin: 15px 0 0; padding: 10px 12px; border: 1px solid #efced8; border-radius: 7px; background: #fff0f4; color: #694b56; font-size: .78rem; line-height: 1.5; }
+.order-card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.order-card-review { min-height: 44px; padding: 8px 13px; border: 1px solid #c16b86; border-radius: 6px; background: #fff; color: #a34261; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.order-card-actions .btn { margin: 0; }
+.order-products { list-style: none; padding: 0; margin: 14px 0; }
+.order-product { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 16px 0; border-top: 1px solid #ead4d8; }
+.order-product-image { width: 62px; height: 68px; border: 1px solid #f0dce1; border-radius: 9px; background: #fff0f4; overflow: hidden; }
+.order-product-image img { width: 100%; height: 100%; object-fit: contain; }
+.order-product-image:empty::before { content: '◇'; display: grid; place-items: center; height: 100%; color: var(--accent); font-size: 1.6rem; }
+.order-product-info { min-width: 0; }
+.order-product-info h3 { color: #302629; margin: 0; font: 700 .9rem "Be Vietnam Pro", sans-serif; line-height: 1.45; overflow-wrap: anywhere; }
+.order-product-price { text-align: right; white-space: nowrap; font-size: .9rem; }
+.order-link { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent); font-size: .82rem; text-decoration: underline; margin-right: 12px; }
+.order-reviewed { display: inline-block; font-size: .75rem; padding: 4px 8px; border-radius: 6px; margin-top: 6px; }
+.order-detail-heading { margin-block: 12px 24px; padding-bottom: 20px; border-bottom: 1px solid #ecd5da; }
+.order-detail-heading .order-badge { margin: 10px 0 4px; }
+.order-progress { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 0; margin: 24px 0 8px; list-style: none; }
+.order-progress li { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: .74rem; line-height: 1.4; color: #78656c; }
+.order-progress__icon { display: grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; border: 1px solid #ebd3d9; border-radius: 50%; background: #fff4f7; color: #a74865; }
+.order-progress__icon svg { width: 18px; height: 18px; }
+.order-progress li.is-done .order-progress__icon { background: #f9e7ee; color: #a34261; }
+.order-progress [aria-current] { color: var(--accent); font-weight: 700; }
+.order-progress [aria-current] .order-progress__icon { background: #a34261; color: white; border-color: #a34261; }
+.order-review-action { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid #ead4d8; margin-top: 20px; padding-top: 14px; }
+.order-review-action__button { min-height: 38px; font-size: .8rem; }
+.order-review-action__button:disabled { opacity: .48; cursor: not-allowed; }
+.order-detail-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.order-detail-columns .order-box { margin: 0; background: #fff8fa; min-width: 0; }
+.order-detail-columns .order-box h2 { padding-bottom: 12px; border-bottom: 1px solid #ead4d8; margin-bottom: 14px; }
+.order-detail-line { margin: 9px 0; }
+.order-detail-line strong { color: #33282c; font-weight: 700; }
+.order-totals { margin: 14px 0; }
+.order-totals > div { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0; font-size: .85rem; }
+.order-totals dd { margin: 0; white-space: nowrap; }
+.order-totals > div:last-child { border-top: 1px solid var(--border); padding-top: 10px; font-weight: 700; color: var(--accent); }
+.account-orders :is(a, button):focus-visible { outline: 3px solid var(--lavender); outline-offset: 2px; }
+.account-orders [hidden] { display: none; }
+@media (max-width: 720px) {
+  [data-active-section="orders"] .account-mobile-menu { display: inline-flex; }
+  [data-active-section="orders"] .account-mobile-menu[aria-expanded="false"] + #account-sidebar-content { display: none; }
+  [data-active-section="orders"] #account-sidebar-content { margin-top: 10px; }
+  .order-detail-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .order-card, .order-box { padding: 12px; }
+  .order-product { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
+  .order-product-image { width: 48px; height: 62px; }
+  .order-product-price { grid-column: 2; text-align: left; }
+  .order-progress { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .order-progress li { display: flex; gap: 10px; align-items: center; text-align: left; }
+  .order-progress li { flex-direction: row; }
+}
+.review-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem; background: #28182088; }
+.review-dialog { position: relative; width: min(100%, 31rem); max-height: 90vh; overflow: auto; padding: 1.5rem; background: #fff; border-radius: .8rem; box-shadow: 0 12px 36px #2c14283b; }
+.review-close { position: absolute; right: 1rem; top: .75rem; border: 0; background: transparent; font-size: 1.5rem; cursor: pointer; }
+.review-product { background: #fff2f5; border: 1px solid #efd1d9; border-radius: .5rem; padding: .8rem; }
+.review-stars { border: 0; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .65rem; color: #a34261; }
+.review-stars legend { color: #292026; font-weight: 600; margin-bottom: .5rem; }
+.review-stars label { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; cursor: pointer; }
+.review-stars label { position: relative; color: #dcc4cc; font-size: 2rem; line-height: 1; }
+.review-stars input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.review-stars label:has(input:checked), .review-stars label:has(~ label input:checked), .review-stars label:hover, .review-stars label:has(~ label:hover) { color: #d56c8e; }
+.review-stars label:has(input:focus-visible) { outline: 3px solid #9c65bf; outline-offset: 2px; border-radius: 4px; }
+.review-dialog :is(input, textarea, button) { font: inherit; }
+.review-dialog textarea { display: block; width: 100%; min-height: 7rem; margin-top: .5rem; border: 1px solid #e4c9d0; border-radius: .4rem; padding: .7rem; resize: vertical; }
+.review-dialog-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+.review-error { color: #b31b31; }
+.review-image-note { color: #76676b; font-size: .85rem; }
+.review-images input { display: block; width: 100%; margin-top: .5rem; }
+.review-images input[type="file"] { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; opacity: 0; }
+.review-image-note:has(input:focus-visible) .review-upload-prompt { outline: 3px solid #9c65bf; outline-offset: 2px; }
+.review-image-note { display: block; margin-top: 1rem; font-weight: 600; color: #33282c; }
+.review-upload-prompt { display: block; margin-top: .5rem; padding: 1rem; border: 1px dashed #d8aab9; border-radius: .5rem; background: #fff8fa; color: #8f3a58; text-align: center; cursor: pointer; }
+.review-images img { width: 5rem; height: 5rem; object-fit: cover; margin: .35rem; border-radius: .4rem; }
+.review-toast { position: fixed; z-index: 1100; bottom: 1rem; left: 1rem; max-width: min(25rem, calc(100vw - 2rem)); background: white; color: #292026; border: 1px solid #d9a4b4; border-radius: .6rem; box-shadow: 0 4px 20px #35202b33; padding: 1rem; }
+@media (max-width: 520px) {
+  .account-orders { min-width: 0; overflow-wrap: anywhere; }
+  .order-card-head, .order-card-foot { align-items: flex-start; }
+  .order-card-actions { justify-content: flex-end; }
+  .order-review-action { align-items: stretch; flex-direction: column; }
+  .order-review-action__button { width: 100%; min-height: 44px; }
+  .review-overlay { padding: max(.75rem, env(safe-area-inset-top)) .75rem max(.75rem, env(safe-area-inset-bottom)); }
+  .review-dialog { box-sizing: border-box; width: 100%; max-height: min(90vh, 90dvh); padding: 1.1rem; }
+  .review-close { min-width: 44px; min-height: 44px; right: .3rem; top: .3rem; }
+  .review-dialog h2 { padding-right: 2.5rem; }
+  .review-dialog textarea, .review-images input { box-sizing: border-box; max-width: 100%; font-size: 16px; }
+  .review-dialog-actions > button { flex: 1; min-height: 44px; }
+  .review-toast { bottom: max(1rem, env(safe-area-inset-bottom)); box-sizing: border-box; }
+}

@@ -1330,9 +1330,9 @@
     "path": "backend/src/services/payments/vnpay-return.service.js",
     "module": "payments",
     "owner": "Vũ Huy",
-    "responsibility": "hiển thị kết quả trở về, không tự ghi đã thu",
+    "responsibility": "đọc kết quả trở về (chữ ký, mã website, số tiền, tiền tệ), không tự ghi đã thu",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_unverified_sql",
     "dependsOn": []
   },
   {
@@ -1361,7 +1361,7 @@
     "owner": "Vũ Huy",
     "responsibility": "xử lý thông báo xác minh phía server",
     "stage": "GĐ2–3",
-    "status": "not_implemented",
+    "status": "implemented_unverified_sql",
     "dependsOn": []
   },
   {
@@ -2713,6 +2713,93 @@
     "responsibility": "Avatar HTTP handlers",
     "stage": "GD2",
     "status": "implemented_local",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/payments/vnpay-config.service.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "đọc cấu hình VNPay; chỉ cho đúng hai máy chủ Sandbox qua HTTPS",
+    "stage": "GĐ3",
+    "status": "implemented_unverified_sql",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/payments/admin-payment.service.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "dữ liệu chỉ đọc cho màn Admin Thanh toán; không có thao tác đặt đã thanh toán",
+    "stage": "GĐ3",
+    "status": "implemented_unverified_sql",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/controllers/payments/admin-payment.controller.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP cho màn Admin Thanh toán",
+    "stage": "GĐ3",
+    "status": "implemented_unverified_sql",
+    "dependsOn": [
+      "backend/src/services/payments/admin-payment.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/payments/admin-payment.validator.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Bộ lọc, tìm kiếm, phân trang màn Admin Thanh toán",
+    "stage": "GĐ3",
+    "status": "implemented_unverified_sql",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/payments/admin-payment.model.js",
+    "module": "payments",
+    "owner": "Vũ Huy",
+    "responsibility": "Truy vấn chỉ đọc đơn, lần thử, nhật ký cho Admin",
+    "stage": "GĐ3",
+    "status": "implemented_unverified_sql",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/shipping/admin-shipment.service.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "danh sách và cập nhật vận chuyển cho Admin (qua tracking.updateShipment)",
+    "stage": "GĐ3",
+    "status": "implemented_unverified_sql",
+    "dependsOn": [
+      "backend/src/services/shipping/tracking.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/controllers/shipping/admin-shipment.controller.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP cho màn Admin Vận chuyển",
+    "stage": "GĐ3",
+    "status": "implemented_unverified_sql",
+    "dependsOn": [
+      "backend/src/services/shipping/admin-shipment.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/shipping/admin-shipment.validator.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Bộ lọc, tìm kiếm, phân trang màn Admin Vận chuyển",
+    "stage": "GĐ3",
+    "status": "implemented_unverified_sql",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/models/shipping/admin-shipment.model.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "Truy vấn chỉ đọc danh sách vận chuyển cho Admin",
+    "stage": "GĐ3",
+    "status": "implemented_unverified_sql",
     "dependsOn": []
   }
 ]

@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Memoria Lab – Sản phẩm</title>
-  <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32">
-  <link rel="icon" href="images/memoria-favicon.svg?v=2" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/style.css?v=ux-20261112">
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
-  <link rel="stylesheet" href="css/products.css?v=gallery-2">
+  <link rel="stylesheet" href="css/products.css?v=catalog-snow-edge-20261212">
         <script src="js/products.js?v=gallery-2" defer></script>
   <script src="js/cart/identity.js?v=modules-20261202" defer></script>
   <script src="js/cart/persistence.js?v=modules-20261202" defer></script>
@@ -26,17 +26,23 @@
   <script src="js/cart-ui.js?v=modules-20261202" defer></script>
   <script src="js/core/products-api.js?v=api-1" defer></script>
   <script src="js/render-products.js?v=cart-feedback" defer></script>
+  <link rel="stylesheet" href="css/product-rating.css">
+  <script src="js/reviews/product-rating.js" defer></script>
+  <link rel="stylesheet" href="css/wishlist.css">
+  <script type="module" src="js/wishlist/init.js"></script>
 
-  <script src="js/product-filters.js?v=3" defer></script>
-  <link rel="stylesheet" href="css/brand-footer.css?v=1">
+  <script src="js/product-filters.js?v=catalog-cart-20261212" defer></script>
+  <script type="module" src="js/product-festive.js?v=catalog-snow-melt-20261212"></script>
+  <link rel="stylesheet" href="css/brand-footer.css?v=3">
 
+  <script src="js/shared/seasonal-effects.js?v=winter-motion-20261212" defer></script>
 </head>
-<body>
+<body data-catalog-snow>
 
   <!-- HEADER DÙNG CHUNG -->
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt="" aria-hidden="true">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__wordmark" src="images/logo-memoria-header.png" width="1503" height="305" alt="" aria-hidden="true">
         <span class="brand__name">Memoria Lab</span>
       </a>
 
@@ -65,135 +71,164 @@
 
   <main>
 
-    <!-- 1. TIÊU ĐỀ TRANG -->
-    <section class="page-title">
-      <div class="container">
-        <p class="breadcrumb">
-          <a href="index.html">Trang chủ</a> / <span>Sản phẩm</span>
-        </p>
-        <h1>Tạo nên món quà mang dấu ấn của bạn</h1>
-        <p class="page-title__text">
-          Chọn một mẫu dải ảnh, bưu thiếp, khung tranh hay thiệp, rồi thêm ảnh,
-          lời nhắn và sticker để tạo món quà của riêng bạn.
-        </p>
+    <section class="catalog-hero" aria-labelledby="catalog-title">
+      <div class="catalog-hero__garland" aria-hidden="true"></div>
+      <div class="container catalog-hero__layout">
+        <div class="catalog-hero__copy">
+          <button class="catalog-toy catalog-toy--idle catalog-hero__bells" data-catalog-toy="burst" type="button" aria-label="Chuông treo Giáng sinh">
+            <img src="images/product-christmas/bells.webp" alt="" width="92" height="85">
+          </button>
+          <h1 id="catalog-title"><span>Quà tặng từ</span> <span>ảnh của bạn</span></h1>
+          <a class="btn btn--primary catalog-hero__action" href="#danh-sach-san-pham">Xem bộ sưu tập</a>
+          <button class="catalog-toy catalog-hero__sprig" data-catalog-toy="burst" type="button" aria-label="Nhành thông trang trí">
+            <img src="images/qr-christmas/winter-sprig.webp" alt="" width="118" height="45">
+          </button>
+        </div>
+        <div class="catalog-tree">
+          <img class="catalog-tree__base" src="images/product-christmas/photo-tree.webp" width="680" height="680" alt="" fetchpriority="high">
+          <div class="catalog-tree__photos" aria-hidden="true">
+            <span><img src="images/product-christmas/sp-01.jpg" alt=""></span>
+            <span><img src="images/product-christmas/sp-02.jpg" alt=""></span>
+            <span><img src="images/product-christmas/sp-03.jpg" alt=""></span>
+            <span><img src="images/product-christmas/sp-04.jpg" alt=""></span>
+            <span><img src="images/product-christmas/sp-05.jpg" alt=""></span>
+            <span><img src="images/product-christmas/sp-06.jpg" alt=""></span>
+            <span><img src="images/product-christmas/sp-07.jpg" alt=""></span>
+            <span><img src="images/product-christmas/sp-08.jpg" alt=""></span>
+          </div>
+          <button class="catalog-toy catalog-toy--idle catalog-tree__star" data-catalog-toy="burst" type="button" aria-label="Ngôi sao Giáng sinh">
+            <img src="images/product-christmas/star.webp" alt="" width="84" height="84">
+          </button>
+          <button class="catalog-toy catalog-toy--idle catalog-tree__bauble" data-catalog-toy="burst" type="button" aria-label="Quả châu Giáng sinh">
+            <img src="images/product-christmas/bauble.webp" alt="" width="72" height="82">
+          </button>
+          <button class="catalog-toy catalog-hero__snowman" data-catalog-toy="orbit" type="button" aria-label="Người tuyết">
+            <img src="images/product-christmas/snowman.webp" alt="" width="96" height="112">
+          </button>
+          <button class="catalog-toy catalog-hero__teddy" data-catalog-toy="orbit" type="button" aria-label="Gấu bông">
+            <img src="images/product-christmas/teddy.webp" alt="" width="84" height="105">
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- 2. DANH SÁCH SẢN PHẨM -->
-    <section class="section section--products">
+    <section class="section section--products" id="danh-sach-san-pham" aria-labelledby="product-list-title">
       <div class="container">
-<form class="product-search" id="product-search-form" role="search"
-      action="products.html" method="get">
-  <label for="product-search">Tìm sản phẩm</label>
+        <div class="catalog-tools">
+          <form class="product-search" id="product-search-form" role="search" action="products.html" method="get">
+            <label class="catalog-sr-only" for="product-search">Tìm sản phẩm</label>
+            <button type="submit" class="catalog-search-submit" aria-label="Tìm kiếm">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+            </button>
+            <input type="search" id="product-search" name="q" placeholder="Tìm sản phẩm…" maxlength="100" aria-controls="product-list" autocomplete="off">
+            <button class="catalog-icon-control" id="clear-product-search" type="button" aria-label="Xóa từ khóa" hidden>×</button>
+          </form>
 
-  <div class="product-search__fields">
-    <input type="search" id="product-search" name="q"
-           placeholder="Nhập tên sản phẩm…" maxlength="100"
-           aria-controls="product-list" autocomplete="off">
+          <button class="product-filter-trigger" id="product-filter-trigger" type="button" aria-haspopup="dialog" aria-controls="product-filter-panel" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/></svg>
+            <span>Bộ lọc</span>
+            <span class="product-filter-count" id="product-filter-count" hidden></span>
+          </button>
 
-    <button class="btn btn--primary" type="submit">
-      Tìm kiếm
-    </button>
-
-    <button class="btn btn--secondary" id="clear-product-search"
-            type="button" hidden>
-      Xóa từ khóa
-    </button>
-  </div>
-
-</form>
-
-        <!-- Lọc sản phẩm theo thuộc tính -->
-<div class="product-attribute-filters"
-     role="group"
-     aria-label="Lọc sản phẩm theo thuộc tính">
-
-  <div class="product-attribute-filters__item">
-    <label for="product-material-filter">Chất liệu</label>
-    <select id="product-material-filter" aria-controls="product-list">
-      <option value="">Tất cả chất liệu</option>
-      <option value="Giấy ảnh bóng">Giấy ảnh bóng</option>
-      <option value="Giấy mỹ thuật nhám">Giấy mỹ thuật nhám</option>
-      <option value="Giấy ảnh mờ">Giấy ảnh mờ</option>
-      <option value="Giấy ảnh">Giấy ảnh</option>
-      <option value="Gỗ MDF">Gỗ MDF</option>
-      <option value="Giấy bìa mỹ thuật">Giấy bìa mỹ thuật</option>
-    </select>
-  </div>
-
-  <div class="product-attribute-filters__item">
-    <label for="product-size-filter">Kích thước</label>
-    <select id="product-size-filter" aria-controls="product-list">
-      <option value="">Tất cả kích thước</option>
-      <option value="5 × 15 cm">5 × 15 cm</option>
-      <option value="10 × 15 cm">10 × 15 cm</option>
-      <option value="A5">A5</option>
-    </select>
-  </div>
-
-  <div class="product-attribute-filters__item">
-    <label for="product-style-filter">Chủ đề</label>
-    <select id="product-style-filter" aria-controls="product-list">
-      <option value="">Tất cả chủ đề</option>
-      <option value="Hàn Quốc">Hàn Quốc</option>
-      <option value="Vintage">Vintage</option>
-      <option value="Y2K">Y2K</option>
-    </select>
-  </div>
-
-  <div class="product-attribute-filters__item">
-    <label for="product-price-filter">Khoảng giá</label>
-    <select id="product-price-filter" aria-controls="product-list">
-      <option value="">Tất cả mức giá</option>
-      <option value="under-100">Dưới 100.000đ</option>
-      <option value="100-150">100.000đ – dưới 150.000đ</option>
-      <option value="150-200">150.000đ – dưới 200.000đ</option>
-      <option value="over-200">Từ 200.000đ trở lên</option>
-    </select>
-  </div>
-
-</div>
-
-        <!-- Lọc sản phẩm theo danh mục -->
-        <div class="product-toolbar">
-
-          <h2 id="product-list-title">Tất cả sản phẩm</h2>
-          <div class="category-list" data-product-filters role="group"
-               aria-label="Lọc sản phẩm theo danh mục" hidden>
-            <button class="category-btn category-btn--active" type="button" data-filter="all" aria-pressed="true" aria-controls="product-list">Tất cả</button>
-            <button class="category-btn" type="button" data-filter="photostrip" aria-pressed="false" aria-controls="product-list">Photostrip</button>
-            <button class="category-btn" type="button" data-filter="cards" aria-pressed="false" aria-controls="product-list">Thiệp &amp; Postcard</button>
-            <button class="category-btn" type="button" data-filter="frames" aria-pressed="false" aria-controls="product-list">Khung tranh &amp; Scrapbook</button>
-            <button class="category-btn" type="button" data-filter="combo" aria-pressed="false" aria-controls="product-list">Combo</button>
-          </div>
           <div class="product-sort">
-            <label for="product-sort">Sắp xếp</label>
+            <label class="catalog-sr-only" for="product-sort">Sắp xếp</label>
             <select id="product-sort" aria-controls="product-list">
-              <option value="default">Mặc định</option>
-              <option value="price-asc">Giá tăng dần</option>
-              <option value="price-desc">Giá giảm dần</option>
+              <option value="default">Sắp xếp</option>
+              <option value="price-asc">Giá thấp đến cao</option>
+              <option value="price-desc">Giá cao đến thấp</option>
+              <option value="name_asc">Tên A–Z</option>
+              <option value="name_desc">Tên Z–A</option>
             </select>
           </div>
+          <div class="category-list" data-product-filters role="group" aria-label="Danh mục sản phẩm">
+            <button class="category-btn category-btn--active" type="button" data-filter="all" aria-pressed="true" aria-controls="product-list">Tất cả</button>
+            <button class="category-btn" type="button" data-filter="photostrip" aria-pressed="false" aria-controls="product-list">Dải ảnh</button>
+            <button class="category-btn" type="button" data-filter="cards" aria-pressed="false" aria-controls="product-list">Thiệp &amp; bưu thiếp</button>
+            <button class="category-btn" type="button" data-filter="frames" aria-pressed="false" aria-controls="product-list">Khung &amp; scrapbook</button>
+            <button class="category-btn" type="button" data-filter="combo" aria-pressed="false" aria-controls="product-list">Combo</button>
+          </div>
+          <div class="catalog-result">
+            <h2 id="product-list-title" class="catalog-sr-only">Danh sách sản phẩm</h2>
+            <p class="product-filter-status" id="product-filter-status" role="status" aria-live="polite" aria-atomic="true">Đang tải sản phẩm…</p>
+          </div>
+          <div class="product-active-filters" id="product-active-filters" aria-label="Bộ lọc đang áp dụng" hidden></div>
         </div>
-        <p class="product-filter-status" id="product-filter-status"
-           role="status" aria-live="polite" aria-atomic="true" hidden></p>
 
-        <!-- Lưới 8 sản phẩm -->
-        <div class="product-grid product-grid--list" id="product-list" aria-labelledby="product-list-title">
-          <p class="product-render-message">Đang tải sản phẩm…</p>
-        </div>
+        <dialog class="product-filter-panel" id="product-filter-panel" aria-labelledby="product-filter-title">
+          <form id="product-filter-form">
+            <div class="product-filter-panel__header">
+              <h2 id="product-filter-title">Lọc sản phẩm</h2>
+              <button class="catalog-icon-control" id="close-product-filters" type="button" aria-label="Đóng bộ lọc">×</button>
+            </div>
+            <div class="product-attribute-filters">
+              <div class="product-attribute-filters__item">
+                <label for="product-price-filter">Khoảng giá</label>
+                <select id="product-price-filter" name="price">
+                  <option value="">Tất cả mức giá</option>
+                  <option value="under-100">Dưới 100.000đ</option>
+                  <option value="100-150">100.000đ – dưới 150.000đ</option>
+                  <option value="150-200">150.000đ – dưới 200.000đ</option>
+                  <option value="over-200">Từ 200.000đ trở lên</option>
+                </select>
+              </div>
+              <label class="catalog-qr-filter"><input type="checkbox" id="product-qr-filter" name="qr"> <span>Có mã QR</span></label>
+              <div class="product-attribute-filters__item">
+                <label for="product-size-filter">Kích thước</label>
+                <select id="product-size-filter" name="size">
+                  <option value="">Tất cả kích thước</option>
+                  <option value="5 × 15 cm">5 × 15 cm</option>
+                  <option value="10 × 15 cm">10 × 15 cm</option>
+                  <option value="A5">A5</option>
+                </select>
+              </div>
+              <div class="product-attribute-filters__item">
+                <label for="product-material-filter">Chất liệu</label>
+                <select id="product-material-filter" name="material">
+                  <option value="">Tất cả chất liệu</option>
+                  <option value="Giấy ảnh bóng">Giấy ảnh bóng</option>
+                  <option value="Giấy mỹ thuật nhám">Giấy mỹ thuật nhám</option>
+                  <option value="Giấy ảnh mờ">Giấy ảnh mờ</option>
+                  <option value="Giấy ảnh">Giấy ảnh</option>
+                  <option value="Gỗ MDF">Gỗ MDF</option>
+                  <option value="Giấy bìa mỹ thuật">Giấy bìa mỹ thuật</option>
+                </select>
+              </div>
+              <div class="product-attribute-filters__item">
+                <label for="product-style-filter">Chủ đề</label>
+                <select id="product-style-filter" name="theme">
+                  <option value="">Tất cả chủ đề</option>
+                  <option value="Hàn Quốc">Hàn Quốc</option>
+                  <option value="Vintage">Vintage</option>
+                  <option value="Y2K">Y2K</option>
+                </select>
+              </div>
+            </div>
+            <div class="product-filter-panel__actions">
+              <button class="btn btn--secondary" id="reset-product-filters" type="button">Đặt lại</button>
+              <button class="btn btn--primary" type="submit">Áp dụng</button>
+            </div>
+          </form>
+        </dialog>
+
+        <div class="product-grid product-grid--list" id="product-list" aria-labelledby="product-list-title"></div>
       </div>
     </section>
 
     <!-- 3. KHỐI GỢI Ý CUỐI TRANG -->
     <section class="section section--soft">
       <div class="container">
-        <div class="product-cta">
+        <div class="product-cta catalog-help">
+          <button class="catalog-toy catalog-help__holly" data-catalog-toy="burst" type="button" aria-label="Cành lá Giáng sinh">
+            <img src="images/product-christmas/holly.webp" alt="" loading="lazy">
+          </button>
           <div>
-            <h2>Chưa có mẫu phù hợp?</h2>
-            <p>Tự tạo thiết kế của bạn: chụp ảnh, thêm chữ và sticker, xem trước rồi đặt in.</p>
+            <h2>Bạn cần chọn quà?</h2>
+            <p>Memoria Lab có thể giúp bạn chọn sản phẩm theo ảnh bạn có.</p>
           </div>
-          <a class="btn btn--primary" href="index.html#how-it-works">Xem cách hoạt động</a>
+          <a class="btn btn--primary" href="contact.html">Liên hệ tư vấn</a>
+          <button class="catalog-toy catalog-toy--idle catalog-help__bells" data-catalog-toy="burst" type="button" aria-label="Chuông Giáng sinh">
+            <img src="images/product-christmas/bells.webp" alt="" loading="lazy">
+          </button>
         </div>
       </div>
     </section>
@@ -205,8 +240,8 @@
     <div class="container">
       <div class="site-footer__inner">
         <div class="site-footer__brand">
-          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__mark" src="images/memoria-brand-mark-light.svg" width="40" height="40" alt="" aria-hidden="true">
-            Memoria Lab
+          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__wordmark brand__wordmark--footer" src="images/logo-memoria-footer-slogan.png" width="1513" height="330" alt="" aria-hidden="true">
+            <span class="brand__fallback">Memoria Lab</span>
           </a>
           <p class="site-footer__tagline">
             Capture Moments · Design Memories · Print Your Story

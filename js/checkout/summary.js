@@ -13,25 +13,38 @@ export function computeTotals(cart, voucher, shippingFee) {
   return { subtotal, discountTotal, shippingFee: shippingFee ?? null, grandTotal };
 }
 
-export function renderCheckoutSummary(cart, totals) {
+function thumbnails(item) {
+  const parts = item.components?.length ? item.components : [item];
+  const ids = parts.map(part => Number(part.preview_file_id)).filter(id => Number.isSafeInteger(id) && id > 0);
+  const src = item.image_path ? ` src="${escapeHtml(item.image_path)}"` : "";
+  const images = ids.length
+    ? ids.map(id => `<img${src} data-preview-file="${id}" alt="">`).join("")
+    : src ? `<img${src} alt="">` : "";
+  return `<div class="checkout-line__images" aria-hidden="true">${images}</div>`;
+}
+
+export function renderCheckoutSummary(cart, totals, voucherCode = "") {
   const items = (cart?.items || []).map((item) => {
     const options = (item.options || []).map((o) => `${escapeHtml(o.option_label)}: ${escapeHtml(o.value_label)}`).join(" · ");
     return `
       <li class="checkout-line">
-        <div>
-          <p class="checkout-line__name">${escapeHtml(item.product_name)} <span>× ${Number(item.quantity)}</span></p>
+        ${thumbnails(item)}
+        <div class="checkout-line__info">
+          <p class="checkout-line__name">${escapeHtml(item.product_name)}</p>
           ${options ? `<p class="checkout-line__meta">${options}</p>` : ""}
           ${item.components?.length ? '<p class="checkout-line__meta">Combo 2 thiết kế</p>' : ""}
         </div>
+        <span class="checkout-line__qty">×${Number(item.quantity)}</span>
         <span class="checkout-line__total">${formatVnd(item.line_total)}</span>
       </li>`;
   }).join("");
-  const fee = totals.shippingFee === null ? "Chọn tỉnh/thành" : totals.shippingFee === 0 ? "Miễn phí" : formatVnd(totals.shippingFee);
+  const fee = totals.shippingFee === null ? "—" : totals.shippingFee === 0 ? "Miễn phí" : formatVnd(totals.shippingFee);
   return `
     <ul class="checkout-lines">${items}</ul>
+    <div id="checkout-voucher" class="checkout-voucher"></div>
     <dl class="cart-summary__list">
-      <div class="cart-summary__row"><dt>Tiền hàng</dt><dd>${formatVnd(totals.subtotal)}</dd></div>
-      ${totals.discountTotal ? `<div class="cart-summary__row"><dt>Giảm giá</dt><dd>−${formatVnd(totals.discountTotal)}</dd></div>` : ""}
+      <div class="cart-summary__row"><dt>Tổng tiền sản phẩm</dt><dd>${formatVnd(totals.subtotal)}</dd></div>
+      ${totals.discountTotal ? `<div class="cart-summary__row cart-summary__row--discount"><dt>Giảm giá${voucherCode ? " (" + escapeHtml(voucherCode) + ")" : ""}</dt><dd>−${formatVnd(totals.discountTotal)}</dd></div>` : ""}
       <div class="cart-summary__row"><dt>Phí giao hàng</dt><dd>${fee}</dd></div>
       <div class="cart-summary__row cart-summary__row--total"><dt>Tổng thanh toán</dt>
         <dd>${totals.grandTotal === null ? "—" : formatVnd(totals.grandTotal)}</dd></div>

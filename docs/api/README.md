@@ -67,7 +67,9 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | GET | `/api/uploads/:fileId` | Yến | Đã có code; chờ xác thực, migration và cấu hình R2 |
 | GET | `/api/assets` | Cường | Chưa triển khai; công khai/callback |
 | GET | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; công khai/callback |
-| POST | `/api/reviews/products/:productId` | Kim Anh | Chưa triển khai; cần xác thực |
+| POST | `/api/reviews/products/:productId` | Kim Anh | Đã có code; cần xác thực Customer và đơn hoàn thành |
+| GET | `/api/admin/reviews` | Kim Anh + Quang | Đã có code; Admin lọc theo sản phẩm/trạng thái |
+| PATCH | `/api/admin/reviews/:reviewId/status` | Kim Anh + Quang | Đã có code; Admin ẩn/hiện review |
 | GET | `/api/admin/dashboard` | Cường | Chưa triển khai; cần xác thực |
 | GET | `/api/admin/orders` | Cường | Chưa triển khai; cần xác thực |
 | POST | `/api/admin/orders/:orderId/approve` | Cường | Chưa triển khai; cần xác thực |
@@ -90,6 +92,7 @@ Query tùy chọn:
 - `search`: tìm theo tên, mô tả và thông tin trong `specs_json`.
 - `category`: `photostrip`, `cards`, `frames`, `combo`.
 - `material`, `physical_size`, `theme`: lọc thuộc tính sản phẩm.
+- `has_qr=true` chỉ lấy sản phẩm có thành phần `product_components.has_qr = 1`; `has_qr=false` lấy sản phẩm không có thành phần QR. Bỏ tham số để xem cả hai. Trong bộ dữ liệu mẫu hiện hành chỉ sản phẩm ID 7 có QR.
 - `min_price`, `max_price`: khoảng giá VND, số nguyên không âm.
 - `sort`: `price_asc`, `price_desc`, `name_asc`, `name_desc`; mặc định `name_asc`.
 
@@ -110,6 +113,7 @@ Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như d�
 - Unit tests kiểm tra validator, mapping service và binding tham số SQL bằng mock; các test này không thực thi truy vấn trên SQL Server.
 - Test JSDOM kiểm tra trang danh sách gọi API và truyền bộ lọc, trang chi tiết hiển thị phụ thu, thêm vào giỏ và khôi phục giá sau khi tải lại. Đây là kiểm thử giao diện với API giả lập, không thay thế kiểm thử trên trình duyệt thật.
 - Có test tích hợp tùy chọn tại `backend/tests/products-sql.integration.test.js`. Chỉ chạy khi đặt `RUN_SQL_INTEGRATION=true` và cấu hình SQL Server; test bao gồm từng bộ lọc, lọc kết hợp, tìm kiếm, sắp xếp, chi tiết, 404 và phụ thu của sản phẩm 5/8. Nếu không bật biến môi trường, test được skip.
+- Dùng [SQL kiểm tra danh mục](../../backend/database/verify-product-discovery.sql) và [hướng dẫn chạy theo môi trường](../../backend/database/migrations/products-handoff-kim-anh.md#giai-đoạn-3--tìm-kiếm-và-bộ-lọc-danh-mục) trước khi kiểm thử API trên database đích. Bộ lọc QR dùng cột hiện có từ baseline.
 - Chưa có bằng chứng lần chạy tích hợp SQL Server thật trong PR này. Cần người phụ trách hạ tầng xác nhận baseline/seed tương thích và kết nối SQL Server dùng chung trước khi chạy test tích hợp.
 - Checkout/pricing service chưa triển khai tính lại giá và phụ thu trong transaction; giá từ trình duyệt chỉ phục vụ hiển thị, không được dùng làm giá chuẩn cho đơn hàng.
 
@@ -146,6 +150,53 @@ Response: `file_id`, `purpose`, `mime_type`, `size_bytes`, `width`, `height`, `s
 Quyền: đúng chủ, file `ready`, purpose `source` hoặc `preview`. Trả presigned GET URL tối đa 5 phút và metadata cơ bản. Sai chủ, không tồn tại, `print`, `share_copy`, `music`, hoặc chưa `ready` đều trả chung `404 FILE_NOT_FOUND`. Response `Cache-Control: private, no-store`.
 
 Endpoint này **không** cấp quyền Admin để lấy PNG in và **không** cấp quyền người xem QR. Admin phải dùng route in kiểm tra phiên bản được duyệt; QR phải đi qua Q06–Q07 và chỉ cung cấp bản sao chia sẻ được phép.
+
+## Đánh giá sản phẩm (Kim Anh)
+
+### GET `/api/reviews/products/:productId`
+
+Công khai. Query tùy chọn: `page` (mặc định 1), `limit` (mặc định 10, tối đa 50). Chỉ lấy review có `status = visible`; điểm trung bình và số lượng chỉ tính review đang hiển thị. Sắp xếp mới nhất trước.
+
+Response:
+```json
+{
+  "success": true,
+  "data": {
+    "product_id": 5,
+    "average_rating": 4.5,
+    "review_count": 2,
+    "page": 1,
+    "limit": 10,
+    "total": 2,
+    "reviews": [
+      {
+        "review_id": 21,
+        "product_id": 5,
+        "rating": 5,
+        "comment": "Sản phẩm đẹp.",
+        "created_at": "2026-12-11T10:00:00Z",
+        "display_name": "Khách hàng"
+      }
+    ]
+  }
+}
+```
+
+### POST `/api/reviews/products/:productId`
+
+Quyền: Customer đã đăng nhập; xác thực Origin. Body: `{ "order_item_id": 120, "rating": 5, "comment": "Sản phẩm đẹp." }`. Backend chỉ chấp nhận khi dòng đơn thuộc đúng Customer, đúng sản phẩm và đơn có `order_status = completed`. Mỗi cặp `(user_id, order_item_id)` chỉ được đánh giá một lần theo unique constraint. Review mới có `status = visible`.
+
+Lỗi: `AUTH_REQUIRED` 401, `FORBIDDEN` 403, `REVIEW_PRODUCT_INVALID`/`REVIEW_ORDER_ITEM_INVALID`/`REVIEW_RATING_INVALID`/`REVIEW_COMMENT_INVALID` 400, `REVIEW_PURCHASE_REQUIRED` 403, `REVIEW_ALREADY_EXISTS` 409.
+
+### GET `/api/admin/reviews`
+
+Quyền: Admin. Query tùy chọn: `product_id`, `status=visible|hidden`, `page` (mặc định 1), `limit` (mặc định 20, tối đa 50). Trả danh sách gồm sản phẩm, khách hàng, email, dòng đơn, nội dung, điểm và trạng thái để Admin kiểm duyệt.
+
+### PATCH `/api/admin/reviews/:reviewId/status`
+
+Quyền: Admin, xác thực Origin. Body chỉ nhận `{ "status": "visible" }` hoặc `{ "status": "hidden" }`. Review hidden không xuất hiện trong danh sách công khai và không được tính vào điểm trung bình.
+
+Lỗi: `AUTH_REQUIRED` 401, `FORBIDDEN` 403, `REVIEW_ID_INVALID`/`REVIEW_STATUS_INVALID` 400, `REVIEW_NOT_FOUND` 404.
 
 ## Giỏ hàng và đơn hàng (Quyên)
 
@@ -501,7 +552,7 @@ Chữ ký (theo tài liệu VNPay API 2.1.0, `sandbox.vnpayment.vn/apis/docs/tha
 
 ### GET `/api/payments/vnpay/return`
 
-Công khai, **chỉ đọc**: kiểm tra chữ ký rồi trả trạng thái do backend lưu (IPN ghi). Không ghi `paid`, không đổi lần thử/đơn. `display_status`: `paid_verified`, `awaiting_verification` (IPN chưa đến), `failed`, `cancelled`, `expired`, `under_review`. `gateway_reported_success` chỉ để tham khảo.
+Công khai, **chỉ đọc**: kiểm tra chữ ký rồi trả trạng thái do backend lưu (IPN ghi). Không ghi `paid`, không đổi lần thử/đơn. `display_status`: `paid_verified`, `awaiting_verification` (IPN chưa đến), `failed`, `cancelled`, `expired`, `under_review`, `refund_requested`, `refunded` (trùng giá trị `payment_status` có sẵn). Kết hợp trạng thái lần thử với `orders.payment_status` và `attempt.amount = grand_total`: đơn đã paid bởi lần thử khác → `paid_verified` + `paid_by_other_attempt: true`; đơn hoàn tiền/cần đối soát/lệch tổng → không `paid_verified`. Có thêm `order_total`, `amount_matched`. `gateway_reported_success` chỉ để tham khảo.
 
 ```json
 { "success": true, "data": { "order_id": 1203, "order_code": "ML20261208-0010", "txn_ref": "ML1203T1", "amount": 278000, "environment": "sandbox",
@@ -543,7 +594,7 @@ Lỗi: `ORDER_ID_INVALID` 400, `FORBIDDEN` 403, `ORDER_NOT_FOUND`/`SHIPMENT_NOT_
 
 ### Cập nhật vận chuyển — `updateShipment(command)` (service cho Admin, bàn giao Cường)
 
-Chưa có route riêng. `command = { user, body: { order_id, to_status?, tracking_code?, carrier?, reason?, failure_reason?, next_action?, attempted_at? } }`. Chỉ Admin. Điều kiện chuyển: `not_ready → ready_to_ship → shipping → delivered`; `shipping → delivery_failed → shipping` (giao lại). Không nhảy bước, không lặp trạng thái, không cập nhật đơn đã hủy. `delivery_failed` bắt buộc `failure_reason` và `next_action`, ghi `delivery_attempts`. Mỗi lần đổi trạng thái ghi `shipment_status_history` (người, lý do, thời điểm). `shipping` ghi `shipped_at` lần đầu; `delivered` ghi `delivered_at`; `attempt_count` tăng khi `delivered`/`delivery_failed`. Chỉ nhập `tracking_code` thực tế (không đổi trạng thái thì không ghi lịch sử); không tạo mã giả, không tự chọn hãng. `returning`/`returned` chưa dùng.
+Route Admin: `PATCH /api/shipping/admin/:orderId` (GĐ3, xem [bàn giao GĐ3](payments-shipping-gd3-handoff.md)). `command = { user, body: { order_id, to_status?, tracking_code?, carrier?, reason?, failure_reason?, next_action?, attempted_at? } }`. Chỉ Admin. Leader 11/12: đơn VNPay chỉ sang `ready_to_ship` khi `payment_status = paid` (đọc từ đơn đã khóa trong cùng transaction) và `order_status` là `in_production` hoặc `handed_over`; lỗi `409 ORDER_NOT_PAID`, `409 PAYMENT_UNDER_REVIEW`, `409 ORDER_NOT_IN_PRODUCTION`. Điều kiện chuyển: `not_ready → ready_to_ship → shipping → delivered`; `shipping → delivery_failed → shipping` (giao lại). Không nhảy bước, không lặp trạng thái, không cập nhật đơn đã hủy. `delivery_failed` bắt buộc `failure_reason` và `next_action`, ghi `delivery_attempts`. Mỗi lần đổi trạng thái ghi `shipment_status_history` (người, lý do, thời điểm). `shipping` ghi `shipped_at` lần đầu; `delivered` ghi `delivered_at`; `attempt_count` tăng khi `delivered`/`delivery_failed`. Chỉ nhập `tracking_code` thực tế (không đổi trạng thái thì không ghi lịch sử); không tạo mã giả, không tự chọn hãng. `returning`/`returned` chưa dùng.
 Lỗi: `AUTH_REQUIRED` 401, `FORBIDDEN` 403, `SHIPMENT_STATUS_INVALID`/`SHIPMENT_INPUT_INVALID`/`DELIVERY_FAILURE_DETAILS_REQUIRED` 400, `ORDER_NOT_FOUND`/`SHIPMENT_NOT_FOUND` 404, `SHIPMENT_STATUS_UNCHANGED`/`SHIPMENT_TRANSITION_INVALID`/`ORDER_CANCELLED`/`SHIPMENT_CHANGED` 409.
 
 ### Còn chờ người phụ trách

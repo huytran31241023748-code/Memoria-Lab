@@ -353,7 +353,7 @@
   {
     "path": "js/photobooth/camera.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "xin quyền, mở/dừng camera và tải ảnh dự phòng",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -365,7 +365,7 @@
   {
     "path": "js/photobooth/frames.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "chọn bố cục khung và số ô ảnh",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -377,7 +377,7 @@
   {
     "path": "js/photobooth/filters.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "hiệu ứng trên ảnh kết quả",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -389,7 +389,7 @@
   {
     "path": "js/photobooth/countdown.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "đếm ngược và trạng thái chụp",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -401,7 +401,7 @@
   {
     "path": "js/photobooth/capture.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "chụp ảnh từ nguồn camera đã cho phép",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -413,7 +413,7 @@
   {
     "path": "js/photobooth/review.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "xem lại và chụp lại",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -425,7 +425,7 @@
   {
     "path": "js/photobooth/transfer.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "thứ tự ảnh, dữ liệu và chuyển sang Studio",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
@@ -437,10 +437,10 @@
   {
     "path": "js/photobooth/index.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "Điểm nối các phần photobooth",
     "status": "adapter_not_mounted",
-    "stage": "GĐ2–3",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
       "js/photobooth/camera.js",
@@ -858,12 +858,12 @@
     "path": "js/admin/payments.js",
     "module": "admin",
     "owner": "Vũ Huy",
-    "responsibility": "Vũ Huy cung cấp màn hình giao dịch/thu COD",
-    "status": "not_implemented",
+    "responsibility": "màn Admin Thanh toán chỉ đọc: danh sách, lọc, tìm kiếm, chi tiết, lịch sử lần thử",
+    "status": "implemented_frontend_unverified_sql",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
     "dependsOn": [
-      "js/core/not-implemented.js"
+      "js/core/api-client.js"
     ],
     "integrationOwner": "Cường"
   },
@@ -871,12 +871,12 @@
     "path": "js/admin/shipping.js",
     "module": "admin",
     "owner": "Vũ Huy",
-    "responsibility": "Vũ Huy cung cấp màn hình vận chuyển",
-    "status": "not_implemented",
+    "responsibility": "màn Admin Vận chuyển: lọc, cập nhật trạng thái, nhập mã vận đơn",
+    "status": "implemented_frontend_unverified_sql",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
     "dependsOn": [
-      "js/core/not-implemented.js"
+      "js/core/api-client.js"
     ],
     "integrationOwner": "Cường"
   },
@@ -907,12 +907,13 @@
     "path": "js/payment-result/result.js",
     "module": "payment-result",
     "owner": "Vũ Huy",
-    "responsibility": "đọc kết quả đã được server đối chiếu; không tự ghi đã thu",
-    "status": "not_implemented",
+    "responsibility": "xác minh Return qua backend, hiển thị 5 trạng thái với nút theo quy định 10; thanh toán lại cùng đơn; tải thành phẩm khi sẵn sàng và trang kỷ niệm SP7 sau khi paid; gắn vào order-result.html của Quyên",
+    "status": "implemented_frontend_unverified_sql",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.9.1",
     "dependsOn": [
-      "js/core/not-implemented.js"
+      "js/core/api-client.js",
+      "js/checkout/payment.js"
     ]
   },
   {
@@ -955,10 +956,10 @@
   {
     "path": "js/pages/photobooth.js",
     "module": "photobooth",
-    "owner": "Kim Anh",
+    "owner": "Vanh",
     "responsibility": "Điểm vào trang photobooth",
     "status": "adapter_not_mounted",
-    "stage": "GĐ2–3",
+    "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.7.1",
     "dependsOn": [
       "js/photobooth/index.js"
@@ -1159,8 +1160,19 @@
     "dependsOn": [
       "js/core/api-client.js",
       "js/account/request.js",
-      "js/account/navigation.js"
+      "js/account/navigation.js",
+      "js/account/confirm-logout.js"
     ]
+  },
+  {
+    "path": "js/account/confirm-logout.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Hiển thị xác nhận Có/Không trước khi đăng xuất tài khoản khách hoặc quản trị",
+    "status": "implemented_frontend",
+    "stage": "GĐ3",
+    "reportSections": "3.6",
+    "dependsOn": []
   },
   {
     "path": "account.html",
