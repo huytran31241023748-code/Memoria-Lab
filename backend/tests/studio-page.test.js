@@ -25,7 +25,7 @@ function makePngBlob(width, height) {
   ], { type: "image/png" });
 }
 
-test("canvas config supports only the agreed products and uses each catalog size, template, and slot count", async () => {
+test("canvas config supports all Studio products and uses each catalog size, template, and slot count", async () => {
   const { createCanvasConfig, createStudioState, isSupportedStudioProduct, STUDIO_PRODUCTS } = await studio;
   const expected = {
     1: { name: "Photostrip 1×3 – Hàn Quốc", size: "5x15", pixels: [591, 1772], slots: 3, template: "TPL-PS-01" },
@@ -33,7 +33,7 @@ test("canvas config supports only the agreed products and uses each catalog size
     3: { name: "Postcard 2×2 – Y2K", size: "10x15", pixels: [1181, 1772], slots: 4, template: "TPL-PC-01" },
     5: { name: "Thiệp kỷ niệm cá nhân hóa", size: "A5", pixels: [1748, 2480], slots: 1, template: "TPL-CD-01" },
   };
-  assert.deepEqual(Object.keys(STUDIO_PRODUCTS).map(Number), [1, 2, 3, 5]);
+  assert.deepEqual(Object.keys(STUDIO_PRODUCTS).map(Number), [1, 2, 3, 4, 5, 6, 7, 8]);
   for (const [productIdText, item] of Object.entries(expected)) {
     const productId = Number(productIdText);
     const config = createCanvasConfig(productId);
@@ -48,6 +48,13 @@ test("canvas config supports only the agreed products and uses each catalog size
     assert.ok(config.source_images.every((image) => image.file_id === null));
     assert.equal(config.qr_zone, null);
   }
+  for (const productId of [4, 6, 7, 8]) {
+    const config = createCanvasConfig(productId);
+    assert.equal(isSupportedStudioProduct(productId), true);
+    assert.equal(config.source_images.length, STUDIO_PRODUCTS[productId].slots);
+    assert.equal(config.image_transforms.length, STUDIO_PRODUCTS[productId].slots);
+    assert.equal(config.source_images[0].file_id, null);
+  }
   const standard = createCanvasConfig(1);
   assert.deepEqual(Object.keys(standard).sort(), [
     "background", "image_transforms", "locked_zones", "qr_zone", "source_images", "sticker_layers", "text_layers",
@@ -55,9 +62,9 @@ test("canvas config supports only the agreed products and uses each catalog size
   assert.equal(standard.background.value, "#F7EEE8");
   assert.ok(standard.locked_zones.every((zone) => zone.x === 36 && zone.y === 36));
   assert.equal(createStudioState({ productId: 1 }).config.background.value, "#F7EEE8");
-  for (const productId of [4, 6, 7, 8, 99]) {
+  for (const productId of [99]) {
     assert.equal(isSupportedStudioProduct(productId), false);
-    assert.throws(() => createCanvasConfig(productId), /SP1, SP2, SP3, SP5/);
+    assert.throws(() => createCanvasConfig(productId), /SP1–SP8/);
   }
 });
 
@@ -170,7 +177,7 @@ test("design API uses the selected product and rejects products outside Studio s
   let called = false;
   await assert.rejects(
     saveStudioDesign(
-      { productId: 7 },
+      { productId: 99 },
       {},
       async () => { called = true; },
     ),
@@ -311,8 +318,8 @@ test("design loading validates and restores the latest API canvas JSON", async (
   assert.equal(loaded.canvas_config.source_images.length, 4);
   assert.equal(loaded.version_no, 2);
   await assert.rejects(
-    loadStudioDesign(15, async () => ({ success: true, data: { ...saved, product_id: 7 } })),
-    /SP7.*SP1, SP2, SP3, SP5/,
+    loadStudioDesign(15, async () => ({ success: true, data: { ...saved, product_id: 99 } })),
+    /SP99.*SP1–SP8/,
   );
   await assert.rejects(
     loadStudioDesign(15, async () => ({ success: true, data: { ...saved, physical_size: "10x15" } })),

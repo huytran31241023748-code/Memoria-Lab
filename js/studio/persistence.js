@@ -11,10 +11,10 @@ export async function loadStudioDesign(designId, request = apiRequest) {
     throw new Error("API không trả về phiên bản thiết kế hợp lệ.");
   }
   if (!isSupportedStudioProduct(design.product_id)) {
-    throw new Error(`Sản phẩm SP${design.product_id} chưa nằm trong phạm vi Studio hiện tại (SP1, SP2, SP3, SP5).`);
+    throw new Error(`Sản phẩm SP${design.product_id} chưa nằm trong phạm vi Studio hiện tại (SP1–SP8).`);
   }
   const product = STUDIO_PRODUCTS[design.product_id];
-  if (design.physical_size !== product.physicalSize) {
+  if (design.product_id !== 8 && design.physical_size !== product.physicalSize) {
     throw new Error(`Khổ thiết kế SP${design.product_id} không khớp khổ chuẩn ${product.physicalSize}.`);
   }
   let config;
@@ -26,7 +26,9 @@ export async function loadStudioDesign(designId, request = apiRequest) {
     || config.image_transforms.length !== product.slots
     || config.source_images.some((item, index) => item?.slot_index !== expectedSlots[index])
     || config.image_transforms.some((item, index) => item?.slot_index !== expectedSlots[index])
-    || config.qr_zone !== null) {
+    || (design.product_id === 7
+      ? !(config.qr_zone?.enabled === true && config.qr_zone?.locked === true)
+      : config.qr_zone !== null)) {
     throw new Error(`Cấu hình thiết kế không khớp bố cục ${product.name}; không thể nạp lên canvas này.`);
   }
   return { ...design, canvas_config: config };

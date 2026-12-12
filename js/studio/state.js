@@ -2,7 +2,11 @@ export const STUDIO_PRODUCTS = Object.freeze({
   1: { name: "Photostrip 1×3 – Hàn Quốc", width: 591, height: 1772, physicalSize: "5x15", slots: 3, templateCode: "TPL-PS-01", layout: "strip" },
   2: { name: "Photostrip 1×4 – Vintage", width: 591, height: 1772, physicalSize: "5x15", slots: 4, templateCode: "TPL-PS-02", layout: "strip" },
   3: { name: "Postcard 2×2 – Y2K", width: 1181, height: 1772, physicalSize: "10x15", slots: 4, templateCode: "TPL-PC-01", layout: "grid" },
+  4: { name: "Khung tranh Desktop Custom", width: 1181, height: 1772, physicalSize: "10x15", slots: 1, templateCode: "TPL-FR-01", layout: "single", fixedLayout: true },
   5: { name: "Thiệp kỷ niệm cá nhân hóa", width: 1748, height: 2480, physicalSize: "A5", slots: 1, templateCode: "TPL-CD-01", layout: "single" },
+  6: { name: "Scrapbook để bàn", width: 1748, height: 2480, physicalSize: "A5", slots: 3, templateCode: "TPL-SB-01", layout: "scrapbook", fixedLayout: true, backgroundImage: "images/sp6-scrapbook-bg.png" },
+  7: { name: "Dải ảnh + QR Digital Keepsake", width: 591, height: 1772, physicalSize: "5x15", slots: 3, templateCode: "TPL-QR-01", layout: "strip", fixedLayout: true, qr: true },
+  8: { name: "Set quà combo Photostrip + Frame", width: 2362, height: 1772, physicalSize: "combo", slots: 4, templateCode: "TPL-CB-01", layout: "combo", fixedLayout: true, combo: true },
 });
 
 export const STUDIO_PRODUCT_IDS = Object.freeze(Object.keys(STUDIO_PRODUCTS).map(Number));
@@ -14,7 +18,7 @@ export function isSupportedStudioProduct(productId) {
 export function createCanvasConfig(productId, { background = "#F7EEE8", slotCount } = {}) {
   const normalizedProductId = Number(productId);
   const product = isSupportedStudioProduct(normalizedProductId) ? STUDIO_PRODUCTS[normalizedProductId] : null;
-  if (!product) throw new RangeError("Sản phẩm Studio chưa nằm trong phạm vi hỗ trợ (SP1, SP2, SP3, SP5).");
+  if (!product) throw new RangeError("Sản phẩm Studio chưa nằm trong phạm vi hỗ trợ (SP1–SP8).");
   const width = product.width;
   const height = product.height;
   const count = Number(slotCount ?? product.slots);
@@ -23,11 +27,30 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
   if (!Number.isSafeInteger(count) || count < minSlots || count > maxSlots) {
     throw new RangeError(`Số ô ảnh phải từ ${minSlots} đến ${maxSlots}.`);
   }
-  const margin = 36;
+  const margin = product.fixedLayout ? 0 : 36;
   const gap = Math.max(18, Math.round(width * 0.035));
   const innerWidth = width - margin * 2;
   let boxes;
-  if (product.layout === "strip") {
+  if (normalizedProductId === 6) {
+    boxes = [
+      { x: 74, y: 176, width: 1010, height: 700, rotation: -2.2 },
+      { x: 746, y: 1000, width: 1010, height: 700, rotation: 2.2 },
+      { x: 72, y: 1748, width: 1010, height: 700, rotation: -1.8 },
+    ];
+  } else if (normalizedProductId === 7) {
+    boxes = [
+      { x: 36, y: 36, width: 519, height: 420 },
+      { x: 36, y: 474, width: 519, height: 420 },
+      { x: 36, y: 912, width: 519, height: 420 },
+    ];
+  } else if (normalizedProductId === 8) {
+    boxes = [
+      { x: 36, y: 36, width: 520, height: 520 },
+      { x: 36, y: 626, width: 520, height: 520 },
+      { x: 36, y: 1216, width: 520, height: 520 },
+      { x: 700, y: 180, width: 1600, height: 1412 },
+    ];
+  } else if (product.layout === "strip") {
     const availableHeight = height - margin * 2 - gap * (count - 1);
     const slotHeight = availableHeight / count;
     boxes = Array.from({ length: count }, (_, index) => ({
@@ -55,7 +78,7 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
     slot_index: index + 1,
     ...box,
     crop: { x: 0, y: 0, width: 1, height: 1 },
-    rotation: 0,
+    rotation: box.rotation || 0,
     z_index: index + 1,
   }));
   return {
@@ -72,7 +95,7 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
       height: height - margin * 2,
       locked: true,
     }],
-    qr_zone: null,
+    qr_zone: product.qr ? { enabled: true, x: 36, y: 1400, width: 519, height: 300, locked: true } : null,
   };
 }
 

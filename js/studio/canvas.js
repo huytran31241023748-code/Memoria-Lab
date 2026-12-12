@@ -128,7 +128,7 @@ async function mountStudioCanvasInternal({
   transformerLayer.add(transformer);
   let currentConfig = structuredClone(config);
   let selectedId = null;
-  let frameStyle = parseBackground(currentConfig.background).frameStyle;
+  let frameStyleState = parseBackground(currentConfig.background).frameStyle;
   let destroyed = false;
   const localImageSources = new Map();
 
@@ -149,7 +149,7 @@ async function mountStudioCanvasInternal({
       });
     }
   }
-  updateSlotBoundsForFrame(frameStyle);
+  updateSlotBoundsForFrame(frameStyleState);
 
   function scaledRect(x, y, w, h) {
     return { x: x * displayScale, y: y * displayScale, width: w * displayScale, height: h * displayScale };
@@ -357,7 +357,7 @@ async function mountStudioCanvasInternal({
       "luxe-christmas": "#a73545",
       "midnight-snow": "#26385f",
       "pastel-y2k": "#df88aa",
-    }[frameStyle] || "#d8c1be";
+    }[frameStyleState] || "#d8c1be";
     const node = new K.Image({
       ...nodeGeometry,
       image,
@@ -439,7 +439,7 @@ async function mountStudioCanvasInternal({
     registerEditable(node);
   }
 
-  function drawBackground() {
+  async function drawBackground() {
     backgroundLayer.destroyChildren();
     const background = parseBackground(currentConfig.background);
     const bgRect = new K.Rect({
@@ -450,12 +450,27 @@ async function mountStudioCanvasInternal({
       fill: background.color || "#F7EEE8",
     });
     backgroundLayer.add(bgRect);
+    if (product.backgroundImage) {
+      try {
+        const image = await loadImage(product.backgroundImage);
+        backgroundLayer.add(new K.Image({
+          x: 0,
+          y: 0,
+          width: stage.width(),
+          height: stage.height(),
+          image,
+          listening: false,
+        }));
+      } catch (error) {
+        onImageLoadError(error);
+      }
+    }
     backgroundLayer.batchDraw();
   }
 
   function drawFrameDecorations() {
     frameLayer.destroyChildren();
-    const { frameStyle } = parseBackground(currentConfig.background);
+    const frameStyle = frameStyleState || parseBackground(currentConfig.background).frameStyle;
     const theme = {
       classic: { fill: null, border: "#d8c1be", accent: "#8a4c61", label: "" },
       "luxe-christmas": { fill: "#a8282b", border: "#f4d27d", accent: "#fff6df", label: "Merry & Bright · Memoria Lab" },
@@ -848,12 +863,13 @@ async function mountStudioCanvasInternal({
 
   async function render(nextConfig) {
     currentConfig = structuredClone(nextConfig);
-    frameStyle = parseBackground(currentConfig.background).frameStyle;
+    const parsedBackground = parseBackground(currentConfig.background);
+    if (parsedBackground.frameStyle) frameStyleState = parsedBackground.frameStyle;
     contentLayer.destroyChildren();
     transformer.nodes([]);
     selectedId = null;
     onSelectionChange(null);
-    drawBackground();
+    await drawBackground();
     drawFrameDecorations();
     drawGuides();
     const transforms = new Map(currentConfig.image_transforms.map((item) => [item.slot_index, item]));
@@ -921,15 +937,10 @@ async function mountStudioCanvasInternal({
   }
 
   function setBackground(color, nextFrameStyle = null, nextFrameId = nextFrameStyle) {
-    frameStyle = normalizeFrameStyle(nextFrameStyle);
+    frameStyleState = normalizeFrameStyle(nextFrameStyle);
     currentConfig.background = {
       type: "color",
-      value: JSON.stringify({
-        color: color || "#F7EEE8",
-        background_color: color || null,
-        frame_id: nextFrameId || null,
-        frame_style: frameStyle,
-      }),
+      value: color || "#F7EEE8",
     };
     drawBackground();
     drawFrameDecorations();
@@ -941,7 +952,7 @@ async function mountStudioCanvasInternal({
           "luxe-christmas": "#a73545",
           "midnight-snow": "#26385f",
           "pastel-y2k": "#df88aa",
-        }[frameStyle] || "#d8c1be");
+        }[frameStyleState] || "#d8c1be");
       }
     });
     choose(selected ? contentLayer.findOne(`#${selected}`) : null);

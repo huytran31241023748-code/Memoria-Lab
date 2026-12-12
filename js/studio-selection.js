@@ -78,7 +78,7 @@
     render(button.dataset.filter);
   }));
   continueLink.addEventListener("click", (event) => {
-    if (!selectedId) { event.preventDefault(); error.textContent = "Vui lòng chọn một mẫu khung trước khi tiếp tục."; error.hidden = false; }
+    if (!selectedId) { event.preventDefault(); error.textContent = "Vui lòng chọn một sản phẩm trước khi tiếp tục."; error.hidden = false; }
   });
   render();
   if (products.some((product) => product.id === selectedId)) select(selectedId);

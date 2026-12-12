@@ -1,3 +1,5 @@
+import { uploadStudioImage } from "../studio/images.js";
+
 const PREVIEW_KEY = "memoria_studio_preview_state";
 
 const $ = (selector) => document.querySelector(selector);
@@ -140,25 +142,78 @@ async function localCartFallbackSafe(product, quantity, customization, thumbnail
 async function addToRemoteCart(product, quantity, data, payload) {
   const authResponse = await fetch("/api/auth/me", { credentials: "include", headers: { Accept: "application/json" } });
   if (authResponse.status === 401) return { unauthorized: true };
-  if (authResponse.status === 404 || authResponse.status === 405 || authResponse.status === 501) return { fallback: true };
   if (!authResponse.ok) throw new Error(`AUTH_${authResponse.status}`);
 
   const designResponse = await fetch("/api/designs", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload.design) });
   if (designResponse.status === 401) return { unauthorized: true };
-  if (designResponse.status === 404 || designResponse.status === 405 || designResponse.status === 501) return { fallback: true };
   if (!designResponse.ok) throw new Error(`DESIGN_${designResponse.status}`);
-  let design;
-  try { design = await designResponse.json(); } catch (error) {
-    if (error instanceof SyntaxError) return { fallback: true };
-    throw error;
+  const designEnvelope = await designResponse.json();
+  const design = designEnvelope?.success === true ? designEnvelope.data : null;
+  if (!Number.isSafeInteger(design?.design_id) || !Number.isSafeInteger(design?.version_id)) {
+    throw new Error("API không trả về design_id/version_id hợp lệ cho bản thiết kế.");
   }
-  const designId = design.designId || design.design_id || design.id;
 
-  const cartResponse = await fetch("/api/cart/items", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ product_id: product.id, design_id: designId, quantity, options: payload.customization.options, personal_note: payload.customization.personalNote }) });
+  const cartItemId = data.cartItemId || data.query?.cart_item_id || data.query?.cartItemId;
+  const cartUrl = cartItemId
+    ? `/api/cart/items/${encodeURIComponent(cartItemId)}`
+    : "/api/cart/items";
+  const cartBody = cartItemId
+    ? { design_id: design.design_id, version_id: design.version_id, quantity }
+    : { product_id: product.id, design_id: design.design_id, version_id: design.version_id, quantity, options: payload.customization.options, personal_note: payload.customization.personalNote };
+  const cartResponse = await fetch(cartUrl, { method: cartItemId ? "PATCH" : "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(cartBody) });
   if (cartResponse.status === 401) return { unauthorized: true };
-  if (cartResponse.status === 404 || cartResponse.status === 405 || cartResponse.status === 501) return { fallback: true };
   if (!cartResponse.ok) throw new Error(`CART_${cartResponse.status}`);
-  return { success: true };
+  const cartEnvelope = await cartResponse.json().catch(() => null);
+  if (cartEnvelope?.success !== true) throw new Error("API chưa xác nhận đã lưu thiết kế vào giỏ hàng.");
+  return { success: true, designId: design.design_id, versionId: design.version_id, cartItemId: cartEnvelope.data?.cart_item_id || cartItemId };
+}
+
+async function saveDraftRemote(product, data) {
+  const authResponse = await fetch("/api/auth/me", { credentials: "include", headers: { Accept: "application/json" } });
+  if (authResponse.status === 401) return { unauthorized: true };
+  if (!authResponse.ok) throw new Error("AUTH_" + authResponse.status);
+  const designId = Number(data.designId);
+  const hasDesign = Number.isSafeInteger(designId) && designId > 0;
+  const response = await fetch(hasDesign ? "/api/designs/" + designId : "/api/designs", {
+    method: hasDesign ? "PUT" : "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      product_id: product.id,
+      ...(hasDesign ? { version_id: Number(data.versionId) } : {}),
+      template_code: data.product?.templateCode || "TPL-BASIC",
+      canvas_config_json: data.config,
+      preview_file_id: null,
+      print_file_id: null,
+    }),
+  });
+  if (response.status === 401) return { unauthorized: true };
+  if (!response.ok) throw new Error("DESIGN_" + response.status);
+  const envelope = await response.json();
+  const result = envelope?.success === true ? envelope.data : null;
+  if (!Number.isSafeInteger(result?.design_id) || !Number.isSafeInteger(result?.version_id)) {
+    throw new Error("API chưa xác nhận lưu bản nháp.");
+  }
+  return result;
+}
+
+async function uploadLocalPreviewSources(data) {
+  const pending = new Set((data.localImageSlots || []).map(Number));
+  if (!pending.size) return data;
+  let captures = null;
+  try { captures = JSON.parse(sessionStorage.getItem("memoria_photobooth_captures") || "null"); } catch { captures = null; }
+  const photos = Array.isArray(captures?.photos) ? captures.photos : [];
+  for (const slot of pending) {
+    const source = photos[slot - 1];
+    if (typeof source !== "string" || !/^data:image\//.test(source)) continue;
+    const blob = await fetch(source).then((response) => response.blob());
+    const fileInfo = await uploadStudioImage(blob);
+    const target = data.config?.source_images?.find((item) => Number(item.slot_index) === slot);
+    if (target) target.file_id = fileInfo.file_id;
+    pending.delete(slot);
+  }
+  data.localImageSlots = [...pending];
+  return data;
 }
 
 function init() {
@@ -194,8 +249,8 @@ function init() {
   const slots = Array.isArray(data.config.source_images) ? data.config.source_images.length : Number(data.product?.slots || 0);
   const localSlots = new Set((data.localImageSlots || []).map((slot) => Number(slot)));
   const available = (data.config.source_images || []).filter((source) => Number.isSafeInteger(source.file_id) || localSlots.has(Number(source.slot_index))).length;
-  const hasAppearance = Boolean(data.frameId || data.backgroundColor);
-  const complete = slots > 0 && available >= slots && hasAppearance;
+  const hasAppearance = true;
+  const complete = slots > 0 && available >= slots;
 
   $("#preview-product-name").textContent = productName;
   $("#summary-product").textContent = productName;
@@ -242,6 +297,26 @@ function init() {
     $("#preview-validation").hidden = false;
     $("#preview-validation").textContent = "Bản nháp đã được giữ nguyên trong phiên. Bạn có thể tiếp tục chỉnh sửa hoặc đồng bộ tài khoản.";
   });
+  $("#save-draft-preview-button").addEventListener("click", async () => {
+    const next = "studio.html?" + queryForStudio(data).toString();
+    if (document.querySelector("[data-account-entry]")?.hidden !== false) return;
+    try {
+      await uploadLocalPreviewSources(data);
+      const result = await saveDraftRemote(product, data);
+      if (result.unauthorized) throw Object.assign(new Error("AUTH_REQUIRED"), { status: 401 });
+      data.designId = result.design_id;
+      data.versionId = result.version_id;
+      sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(data));
+      $("#preview-validation").hidden = false;
+      $("#preview-validation").textContent = "Đã lưu bản nháp thành công.";
+    } catch (error) {
+      $("#preview-validation").hidden = false;
+      $("#preview-validation").textContent = error.status === 401
+        ? "Đăng nhập để lưu bản nháp."
+        : "Không thể lưu bản nháp: " + error.message;
+    }
+  });
+
   addButton.addEventListener("click", async () => {
     if (addButton.disabled) return;
     const customization = {
@@ -252,7 +327,6 @@ function init() {
           : {},
       personalNote: "",
     };
-    const thumbnailDataUrl = await createCartThumbnail(data.previewDataUrl || data.renderedImage || "");
     const appearanceMode = data.backgroundColor ? "color" : "frame";
     const templateCode = data.frameId ? `TPL-${String(data.frameId).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toUpperCase()}` : "TPL-BASIC";
     const payload = {
@@ -262,14 +336,13 @@ function init() {
         template_id: Number(data.templateId) || undefined,
         template_code: Number(data.templateId) ? undefined : templateCode,
         canvas_config_json: data.config,
-        appearance_mode: appearanceMode,
-        frame_id: data.frameId || null,
-        background_color: data.backgroundColor || null,
-        preview_data_url: data.previewDataUrl || data.renderedImage || "",
+        preview_file_id: null,
+        print_file_id: null,
       },
     };
     let success = false;
     try {
+      await uploadLocalPreviewSources(data);
       const remote = await addToRemoteCart(product, quantity, data, payload);
       if (remote.unauthorized) {
         savePendingCartState(data, { ...payload, quantity });
@@ -277,10 +350,10 @@ function init() {
         location.assign(`login.html?next=${encodeURIComponent(location.href)}`);
         return;
       }
-      success = remote.success || (remote.fallback && await localCartFallbackSafe(product, quantity, payload.customization, thumbnailDataUrl));
+      success = remote.success === true;
     } catch (error) {
       console.error("[studio-preview] add-to-cart failed:", error);
-      success = await localCartFallbackSafe(product, quantity, payload.customization, thumbnailDataUrl);
+      success = false;
     }
     if (!success) {
       $("#preview-validation").hidden = false;
