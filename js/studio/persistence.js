@@ -1,9 +1,9 @@
 import { apiRequest } from "../core/api-client.js";
 import { uploadStudioArtifact } from "./images.js";
-import { isSupportedStudioProduct, STUDIO_PRODUCTS } from "./state.js";
+import { createCanvasConfig, isSupportedStudioProduct, STUDIO_PRODUCTS } from "./state.js";
 
-export async function loadStudioDesign(designId, request = apiRequest) {
-  const response = await request(`designs/${encodeURIComponent(designId)}`, { cache: "no-store" });
+export async function loadStudioDesign(designId, request = apiRequest, versionId = null) {
+  const response = await request(`designs/${encodeURIComponent(designId)}${versionId ? `?version_id=${encodeURIComponent(versionId)}` : ""}`, { cache: "no-store" });
   const design = response?.data;
   if (!design || !Number.isSafeInteger(design.design_id) || !Number.isSafeInteger(design.version_id)
     || !Number.isSafeInteger(design.product_id) || !Number.isSafeInteger(design.template_id)
@@ -11,22 +11,26 @@ export async function loadStudioDesign(designId, request = apiRequest) {
     throw new Error("API không trả về phiên bản thiết kế hợp lệ.");
   }
   if (!isSupportedStudioProduct(design.product_id)) {
-    throw new Error(`Sản phẩm SP${design.product_id} chưa nằm trong phạm vi Studio hiện tại (SP1, SP2, SP3, SP5).`);
+    throw new Error(`Sản phẩm SP${design.product_id} chưa nằm trong phạm vi Studio hiện tại (SP1–SP8).`);
   }
   const product = STUDIO_PRODUCTS[design.product_id];
-  if (design.physical_size !== product.physicalSize) {
+  if (design.product_id !== 8 && design.physical_size !== product.physicalSize) {
     throw new Error(`Khổ thiết kế SP${design.product_id} không khớp khổ chuẩn ${product.physicalSize}.`);
   }
   let config;
   try { config = JSON.parse(design.canvas_config_json); }
   catch { throw new Error("Cấu hình canvas đã lưu không phải JSON hợp lệ."); }
-  const expectedSlots = Array.from({ length: product.slots }, (_, index) => index + 1);
+  const slotCount = design.product_id === 8
+    ? ({ "5x15": 3, "10x15": 1 })[design.physical_size] : product.slots;
+  const expectedSlots = Array.from({ length: slotCount }, (_, index) => index + 1);
   if (!config || !Array.isArray(config.source_images) || !Array.isArray(config.image_transforms)
-    || config.source_images.length !== product.slots
-    || config.image_transforms.length !== product.slots
+    || config.source_images.length !== slotCount
+    || config.image_transforms.length !== slotCount
     || config.source_images.some((item, index) => item?.slot_index !== expectedSlots[index])
     || config.image_transforms.some((item, index) => item?.slot_index !== expectedSlots[index])
-    || config.qr_zone !== null) {
+    || (design.product_id === 7
+      ? !(config.qr_zone?.enabled === true && config.qr_zone?.locked === true)
+      : config.qr_zone !== null)) {
     throw new Error(`Cấu hình thiết kế không khớp bố cục ${product.name}; không thể nạp lên canvas này.`);
   }
   return { ...design, canvas_config: config };
@@ -44,6 +48,38 @@ export async function loadStudioDesigns(request = apiRequest) {
     && Number.isSafeInteger(design.product_id)
     && design.product_id > 0
   ));
+}
+
+export async function loadStudioCombo(groupId, entries, request = apiRequest) {
+  if (!Number.isSafeInteger(groupId) || !entries.length) throw new Error("Không tìm thấy nhóm thiết kế combo.");
+  const designs = await Promise.all(entries.map(({ design_id, version_id }) => loadStudioDesign(design_id, request, version_id)));
+  const config = createCanvasConfig(8);
+  const components = [];
+  for (const [index, design] of designs.entries()) {
+    const frame = design.physical_size === "10x15";
+    const componentNo = frame ? 2 : 1;
+    if (design.product_id !== 8 || design.combo_group_id !== groupId
+      || (entries[index].component_no && entries[index].component_no !== componentNo)
+      || components.some((item) => item.componentNo === componentNo)) {
+      throw new Error("Thành phần không khớp nhóm thiết kế combo.");
+    }
+    const slots = frame ? [4] : [1, 2, 3];
+    slots.forEach((slot, position) => {
+      config.source_images[slot - 1] = { ...design.canvas_config.source_images[position], slot_index: slot };
+      config.image_transforms[slot - 1].crop = design.canvas_config.image_transforms[position].crop;
+    });
+    components.push({ componentNo, slots, designId: design.design_id, versionId: design.version_id, config: design.canvas_config });
+  }
+  return { ...designs[0], canvas_config: config, comboComponents: components };
+}
+
+export async function saveCartDesignVersion(save, saveCopy, editingCart) {
+  try {
+    return await save();
+  } catch (error) {
+    if (!editingCart || error.code !== "DESIGN_VERSION_CONFLICT") throw error;
+    return saveCopy();
+  }
 }
 
 export async function saveStudioDesign(state, config, request = apiRequest) {

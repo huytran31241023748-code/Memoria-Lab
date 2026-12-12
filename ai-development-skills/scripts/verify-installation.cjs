@@ -11,7 +11,10 @@ const write = process.argv.includes('--sync');
 const unknown = process.argv.slice(2).filter(arg => arg !== '--sync');
 if (unknown.length) throw new Error(`Unknown arguments: ${unknown.join(', ')}`);
 const errors = [];
-const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+// Git stores the pinned snapshot with LF, while Windows checkouts may expose
+// CRLF bytes. Hash the canonical text form so verification is portable.
+const canonicalBytes = bytes => Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'), 'utf8');
+const hash = bytes => crypto.createHash('sha256').update(canonicalBytes(bytes)).digest('hex');
 
 function regularFiles(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -36,7 +39,7 @@ for (const file of sourceFiles) {
   if (!Object.hasOwn(manifest.sha256, relative)) errors.push(`Untracked upstream file: ${relative}`);
 }
 for (const name of manifest.skills) {
-  const text = fs.readFileSync(path.join(sourceRoot, 'skills', name, 'SKILL.md'), 'utf8');
+  const text = fs.readFileSync(path.join(sourceRoot, 'skills', name, 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1];
   if (!frontmatter || !frontmatter.includes(`name: ${name}\n`) || !/^description: .+/m.test(frontmatter)) {
     errors.push(`Invalid skill metadata: ${name}`);
