@@ -11,7 +11,6 @@
     isSafeLineTotal,
     normalizeCustomization,
     createCartItemId,
-    isStudioDisplayOption,
     getCart,
     saveCart,
     notifyCartUpdated,
@@ -42,7 +41,7 @@
             option.label === selectedValue,
         );
 
-        if (!config && !isStudioDisplayOption?.(optionLabel)) {
+        if (!config) {
           surchargeTotal = NaN;
           return;
         }
