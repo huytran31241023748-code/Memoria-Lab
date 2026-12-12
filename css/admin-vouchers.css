@@ -1,0 +1,128 @@
+/* Voucher workspace only; shared Admin shell and other panels retain their styles. */
+@font-face{font-family:AdminVoucherText;src:url('../assets/studio/fonts/BeVietnamPro-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:AdminVoucherDisplay;src:url('../assets/studio/fonts/PlayfairDisplay-Variable.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
+[data-admin-panel="vouchers"]{background:#fff8fb}
+[data-admin-panel="vouchers"] #admin-vouchers-content{display:block}
+.admin-vouchers{--av-accent:#a44366;--av-pink:#df789f;--av-border:#ecd0db;--av-muted:#806a75;color:#33252c;min-width:0;font-family:AdminVoucherText,Arial,sans-serif}
+.admin-vouchers *{box-sizing:border-box}
+.admin-vouchers [hidden]{display:none!important}
+.admin-vouchers .av-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.admin-vouchers button,.admin-vouchers input,.admin-vouchers select,.admin-vouchers summary{font:inherit}
+.admin-vouchers button,.admin-vouchers summary{border:1px solid var(--av-border);border-radius:7px;background:#fff;color:#46303b;cursor:pointer;min-height:38px;padding:8px 14px;font-size:12px;line-height:1.5}
+.admin-vouchers button:hover:not(:disabled),.admin-vouchers summary:hover{background:#fff1f6;border-color:#cf89a4}
+.admin-vouchers button:disabled{opacity:.55;cursor:wait}
+.admin-vouchers :focus-visible{outline:2px solid var(--av-accent);outline-offset:3px}
+.admin-vouchers button.av-primary{background:var(--av-pink);border-color:var(--av-pink);color:#fff;font-weight:600}
+.admin-vouchers button.av-primary:hover:not(:disabled){background:#c85e87;border-color:#c85e87}
+.admin-vouchers .av-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:26px}
+.admin-vouchers .av-heading h1{font:700 clamp(28px,3vw,36px)/1.3 AdminVoucherDisplay,Georgia,serif;color:#33252c;margin:0 0 7px}
+.admin-vouchers .av-heading p{font-size:12px;line-height:1.7;margin:0;color:#6d535f}
+.admin-vouchers .av-heading>button{flex:none;min-width:146px}
+.admin-vouchers .av-filters{display:flex;flex-wrap:wrap;gap:10px;padding:18px;border:1px solid var(--av-border);border-radius:10px;background:#fff;margin-bottom:20px;align-items:center}
+.admin-vouchers .av-filters label{min-width:0;flex:1 1 150px}
+.admin-vouchers .av-filters .av-search{flex:2 1 230px;display:flex;align-items:center;gap:8px;border:1px solid var(--av-border);border-radius:7px;padding:0 12px;color:var(--av-muted)}
+.admin-vouchers .av-search input{border:0;padding-inline:0;background:transparent}
+.admin-vouchers input,.admin-vouchers select{width:100%;min-width:0;max-width:100%;border:1px solid var(--av-border);border-radius:6px;background:#fff;padding:9px 11px;color:#46303b;font-size:12px;min-height:40px}
+.admin-vouchers .av-filters>button{flex:none}
+.admin-vouchers .av-count{color:var(--av-muted);font-size:11px;margin:0 0 12px}
+.admin-vouchers .av-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.admin-vouchers .av-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--av-border);border-radius:11px;padding:20px;box-shadow:0 3px 12px #80364e03}
+.admin-vouchers .av-card-top{display:flex;align-items:center;gap:10px;margin-bottom:22px;min-width:0}
+.admin-vouchers .av-ticket{display:grid;place-items:center;width:32px;height:32px;border-radius:7px;background:#ffe0eb;color:var(--av-accent);flex:none}
+.admin-vouchers svg{width:21px;height:21px}
+.admin-vouchers .av-code{flex:1;min-width:0}
+.admin-vouchers .av-code h2{font-size:14px;line-height:1.5;font-family:inherit;font-weight:600;overflow-wrap:anywhere;margin:0;color:#33252c}
+.admin-vouchers .av-code p{font-size:10px;line-height:1.6;color:var(--av-muted);margin:2px 0 0}
+.admin-vouchers button.av-switch{min-height:20px;width:36px;height:20px;padding:2px;border:0;border-radius:20px;background:#eddae3;flex:none;display:flex;align-items:center}
+.admin-vouchers button.av-switch[aria-checked="true"]{background:var(--av-pink)}
+.admin-vouchers .av-switch span{display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #73465822;transition:transform .15s}
+.admin-vouchers .av-switch[aria-checked="true"] span{transform:translateX(16px)}
+.admin-vouchers .av-offer{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px}
+.admin-vouchers .av-offer strong{font:700 clamp(18px,1.6vw,23px)/1.5 AdminVoucherDisplay,Georgia,serif;color:var(--av-accent)}
+.admin-vouchers .av-offer small{font-size:10px;color:var(--av-muted)}
+.admin-vouchers .av-minimum{font-size:11px;margin:4px 0 20px;line-height:1.7}
+.admin-vouchers .av-usage-label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:10px;line-height:1.7;margin-top:auto;margin-bottom:7px}
+.admin-vouchers .av-usage-label span{color:var(--av-muted)}
+.admin-vouchers .av-usage-label strong{font-weight:500}
+.admin-vouchers .av-progress{height:6px;background:#f5e5ec;border-radius:6px;overflow:hidden}
+.admin-vouchers .av-progress>span{display:block;height:100%;background:var(--av-pink);border-radius:inherit}
+.admin-vouchers .av-unlimited{font-size:10px;color:var(--av-muted);line-height:1.4}
+.admin-vouchers .av-card-period{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:12px;border-top:1px solid #f3e4ea;font-size:10px;line-height:1.7;color:#806a75}
+.admin-vouchers .av-badge{display:inline-block;max-width:100%;padding:3px 8px;border-radius:16px;background:#f6e5ec;color:#865568;font-size:10px;font-weight:500;line-height:1.6}
+.admin-vouchers .av-badge[data-state="active"]{background:#ffdce9;color:#9e365d}
+.admin-vouchers .av-badge[data-state="scheduled"]{background:#efe0ff;color:#7750a0}
+.admin-vouchers .av-badge[data-state="expired"],.admin-vouchers .av-badge[data-state="exhausted"]{background:#ffe0df;color:#ab3b3b}
+.admin-vouchers .av-card[data-state="paused"] .av-ticket,.admin-vouchers .av-card[data-state="expired"] .av-ticket{background:#f3e6eb;color:#8b6f7c}
+.admin-vouchers .av-card[data-state="paused"] .av-progress>span{background:#98828d}
+.admin-vouchers .av-card[data-state="exhausted"] .av-progress>span{background:#c64a55}
+.admin-vouchers .av-card>footer{display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #f3e4ea}
+.admin-vouchers .av-card>footer>button{flex:1;min-width:0;font-weight:500}
+.admin-vouchers .av-more{position:relative;flex:none}
+.admin-vouchers summary{display:grid;place-items:center;list-style:none;width:36px;padding:6px;font-size:20px;line-height:1}
+.admin-vouchers summary::-webkit-details-marker{display:none}
+.admin-vouchers .av-more>div{position:absolute;z-index:3;right:0;top:calc(100% + 6px);min-width:160px;padding:6px;display:grid;background:#fff;border:1px solid var(--av-border);border-radius:8px;box-shadow:0 6px 20px #50353f20}
+.admin-vouchers .av-more button{text-align:left;border:0}
+.admin-vouchers .av-danger-text{color:#b13c48}
+.admin-vouchers .av-notice,.admin-vouchers .av-form-message{padding:12px 16px;border:1px solid var(--av-border);background:#fff1f6;border-radius:8px;color:var(--av-accent);font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.admin-vouchers .av-notice[role="alert"],.admin-vouchers .av-form-message[role="alert"]{background:#fff1f0;color:#b13c48;border-color:#edb8b8}
+.admin-vouchers .av-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:280px;border:1px solid var(--av-border);border-radius:12px;background:#fff;padding:28px;text-align:center}
+.admin-vouchers .av-state h2{font-size:17px;font-weight:600;line-height:1.5;font-family:inherit;margin:0}
+.admin-vouchers .av-state p{max-width:400px;font-size:12px;line-height:1.8;color:var(--av-muted);margin:0}
+.admin-vouchers .av-state-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#ffe0eb;color:var(--av-accent)}
+.admin-vouchers .av-skeletons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;width:100%;margin-top:12px}
+.admin-vouchers .av-skeletons>div{padding:18px;border:1px solid #f4e4eb;border-radius:10px;display:grid;gap:15px}
+.admin-vouchers .av-skeletons i{display:block;border-radius:5px;height:12px;background:#f6e4ec;animation:av-pulse 1s ease-in-out infinite alternate}
+.admin-vouchers .av-skeletons i:nth-child(2){height:46px}
+.admin-vouchers .av-skeletons i:last-child{width:70%}
+@keyframes av-pulse{to{opacity:.4}}
+.admin-vouchers .av-dialog{width:min(680px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;margin:auto;border:1px solid var(--av-border);border-radius:12px;background:#fff;color:#33252c;box-shadow:0 16px 60px #41283326;overflow:auto;font-family:inherit;font-size:13px;line-height:1.7;letter-spacing:normal;text-align:left}
+.admin-vouchers .av-dialog::backdrop{background:#39263166}
+.admin-vouchers .av-dialog header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 22px;border-bottom:1px solid var(--av-border);background:#fff1f6}
+.admin-vouchers .av-dialog h2{font-size:17px;font-weight:600;font-family:inherit;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.admin-vouchers .av-dialog header button{font-size:22px;line-height:1;min-width:36px;padding:4px;border-color:transparent;background:transparent}
+.admin-vouchers .av-dialog-body{padding:22px}
+.admin-vouchers .av-dialog footer{display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--av-border);padding:14px 22px;background:#fff7fa}
+.admin-vouchers .av-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.admin-vouchers .av-form-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;min-width:0;position:relative}
+.admin-vouchers .av-form-grid label>span{position:absolute;right:0;top:0;color:var(--av-accent)}
+.admin-vouchers .av-form-grid small{font-size:10px;line-height:1.7;color:var(--av-muted)}
+.admin-vouchers .av-wide,.admin-vouchers .av-form-message{grid-column:1/-1}
+.admin-vouchers .av-form-message{margin:0}
+.admin-vouchers .av-form-hint{font-size:11px;color:var(--av-muted);margin:0}
+.admin-vouchers input[aria-invalid="true"]{border-color:#bc3c4e;background:#fff5f4}
+.admin-vouchers .av-detail-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.admin-vouchers .av-detail-heading h3{font-size:19px;margin:0;overflow-wrap:anywhere}
+.admin-vouchers .av-detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.admin-vouchers .av-detail-stats>div{display:grid;gap:6px;border-radius:8px;padding:14px;background:#fff1f6;overflow-wrap:anywhere}
+.admin-vouchers .av-detail-stats span{font-size:11px;color:var(--av-muted)}
+.admin-vouchers .av-detail-stats strong{color:var(--av-accent);font-size:16px}
+.admin-vouchers .av-meta{margin:0}
+.admin-vouchers .av-meta>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;padding:12px 0;border-bottom:1px solid #f1e2e9}
+.admin-vouchers .av-meta dt{color:var(--av-muted);font-size:12px}
+.admin-vouchers .av-meta dd{text-align:right;margin:0;font-size:12px;overflow-wrap:anywhere}
+.admin-vouchers .av-detail-note{font-size:11px;color:var(--av-muted);margin:16px 0 0}
+.admin-vouchers .av-confirm{max-width:460px}
+.admin-vouchers .av-confirm p{margin:0;overflow-wrap:anywhere}
+.admin-vouchers .av-confirm .av-form-message{margin-top:14px}
+@media(max-width:1100px){
+ .admin-vouchers .av-cards,.admin-vouchers .av-skeletons{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .admin-vouchers .av-filters .av-search{flex-basis:100%}
+ .admin-vouchers .av-card{padding:16px}
+}
+@media(max-width:767px){
+ .admin-vouchers .av-heading{align-items:stretch;flex-direction:column;gap:16px;margin-bottom:18px}
+ .admin-vouchers .av-heading>button{width:100%}
+ .admin-vouchers .av-cards,.admin-vouchers .av-skeletons{grid-template-columns:minmax(0,1fr)}
+ .admin-vouchers .av-filters{padding:12px;gap:8px}
+ .admin-vouchers .av-filters label{flex-basis:calc(50% - 8px)}
+ .admin-vouchers .av-filters label:last-of-type{flex:1 1 100%}
+ .admin-vouchers .av-card{padding:18px}
+ .admin-vouchers .av-card-top{margin-bottom:18px}
+ .admin-vouchers .av-offer strong{font-size:22px}
+ .admin-vouchers .av-dialog{width:calc(100% - 20px);max-height:calc(100dvh - 20px)}
+ .admin-vouchers .av-form-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .admin-vouchers .av-dialog-body{padding:18px}
+ .admin-vouchers .av-dialog header,.admin-vouchers .av-dialog footer{padding:14px 18px}
+ .admin-vouchers .av-meta>div{gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+}
+@media(prefers-reduced-motion:reduce){.admin-vouchers *{animation:none!important;transition:none!important}}

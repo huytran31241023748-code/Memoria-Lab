@@ -276,6 +276,44 @@
   font-size: clamp(1.5rem, 3vw, 2rem);
 }
 
+/* Shared page titles and breadcrumbs, including titles rendered by panel modules. */
+.admin-page .admin-main [data-admin-panel] h1,
+.admin-page .admin-main .ap-detail-title h2,
+.admin-page .admin-main #ao-title {
+  color: var(--accent);
+}
+
+.admin-page .admin-breadcrumb,
+.admin-page .admin-products-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: 0.6875rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.admin-page .admin-breadcrumb a,
+.admin-page .admin-products-crumb a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.admin-page .admin-breadcrumb a:hover,
+.admin-page .admin-products-crumb a:hover {
+  text-decoration: underline;
+}
+
+.admin-page .admin-breadcrumb [aria-current="page"],
+.admin-page .admin-products-crumb [aria-current="page"] {
+  color: var(--accent);
+  font-weight: 500;
+}
+
 .admin-panel--dashboard {
   padding: 0;
   border: 0;

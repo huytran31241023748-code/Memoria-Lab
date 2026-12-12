@@ -40,6 +40,27 @@ test("Admin mở đúng panel, mục hiện tại và giữ nội dung khi dùng
   assert.equal(document.querySelector('[data-admin-panel="orders"]').hidden, false);
 });
 
+test('Mọi panel có breadcrumb, không lặp khi mount lại và breadcrumb tồn tại sau khi nạp module', async t => {
+  const { document, mountAdminShell } = await openAdmin(t);
+  mountAdminShell(document);
+  for (const panel of document.querySelectorAll('[data-admin-panel]')) {
+    const crumbs = panel.querySelectorAll('[aria-label="Đường dẫn"]');
+    assert.equal(crumbs.length, panel.dataset.adminPanel === 'products' ? 2 : 1);
+    for (const crumb of crumbs) {
+      assert.equal(crumb.querySelector('a').getAttribute('href'), '#dashboard');
+      assert.ok(crumb.querySelector('[aria-current="page"]'));
+    }
+  }
+  const { manageAdminVouchers } = await import('../../js/admin/vouchers.js');
+  manageAdminVouchers(document.querySelector('#admin-vouchers-content'), async () => ({ data: [] }));
+  await tick();
+  assert.equal(document.querySelectorAll('[data-admin-panel="vouchers"] [aria-label="Đường dẫn"]').length, 1);
+  assert.equal(document.querySelector('[data-admin-panel="vouchers"] [aria-current="page"]').textContent, 'Khuyến mãi');
+  document.querySelector('[data-admin-panel="vouchers"] [data-admin-breadcrumb] a').click();
+  await tick(); await tick();
+  assert.equal(document.querySelector('[data-admin-panel="dashboard"]').hidden, false);
+});
+
 test("Liên kết duyệt cũ chuyển sang file sản xuất và không còn mục duyệt trong menu", async (t) => {
   const { dom, document } = await openAdmin(t, { hash: "#approval" });
   assert.equal(dom.window.location.hash, "#print");
@@ -54,14 +75,16 @@ test("Sidebar giữ đúng nhóm và panel liên hệ main; hash cũ chuyển sa
   assert.deepEqual(groups.map((group) => group.querySelector("h2").textContent), [
     "Tổng quan",
     "Bán hàng",
-    "Danh mục và khách hàng",
+    "Danh mục sản phẩm",
+    "Khách hàng",
     "Thiết kế và sản xuất",
     "Chăm sóc khách hàng",
   ]);
   assert.deepEqual(groups.map((group) => [...group.querySelectorAll("[data-admin-link]")].map((link) => link.dataset.adminLink)), [
     ["dashboard"],
     ["orders", "payments", "shipping", "vouchers"],
-    ["products", "users", "reviews"],
+    ["categories", "products", "promotions"],
+    ["users", "reviews"],
     ["assets", "print"],
     ["contacts"],
   ]);
@@ -91,6 +114,33 @@ test("Sidebar giữ đúng nhóm và panel liên hệ main; hash cũ chuyển sa
   assert.equal(document.querySelector('[data-admin-panel="contacts"]').hidden, false);
   assert.equal(document.querySelectorAll("[data-admin-panel]:not([hidden])").length, 1);
 });
+
+for (const mobile of [false, true]) {
+  test(`Sidebar mới giữ URL, mục đang chọn và điều hướng ${mobile ? 'mobile' : 'desktop'}`, async t => {
+    const { dom, document } = await openAdmin(t, { mobile });
+    const voucher = document.querySelector('[data-admin-link="vouchers"]');
+    assert.equal(voucher.getAttribute('href'), '#vouchers');
+    assert.equal(voucher.textContent.trim(), 'Khuyến mãi');
+    assert.equal(voucher.closest('.admin-nav-group').querySelector('h2').textContent, 'Bán hàng');
+    const catalog = document.querySelector('[data-admin-link="categories"]').closest('.admin-nav-group');
+    assert.equal(catalog.querySelector('h2').textContent, 'Danh mục sản phẩm');
+    assert.deepEqual([...catalog.querySelectorAll('a')].map(el => el.textContent.trim()), ['Danh mục', 'Sản phẩm', 'Sản phẩm khuyến mãi']);
+    assert.equal(document.querySelector('[data-admin-coming-soon]'), null);
+    for (const page of ['categories', 'products', 'promotions', 'users', 'reviews', 'vouchers', 'orders']) {
+      const link = document.querySelector(`[data-admin-link="${page}"]`);
+      assert.equal(link.getAttribute('href'), `#${page}`);
+      if (mobile) document.querySelector('#admin-menu-toggle').click();
+      dom.window.history.replaceState(null, '', `#${page}`);
+      link.click();
+      assert.equal(document.querySelector('[data-admin-panel]:not([hidden])').dataset.adminPanel, page);
+      assert.equal(document.querySelectorAll('[data-admin-link][aria-current="page"]').length, 1);
+      assert.equal(link.getAttribute('aria-current'), 'page');
+      assert.equal(document.querySelector('#admin-sidebar').hidden, mobile);
+      if (['categories', 'promotions'].includes(page)) assert.equal(document.querySelector(`[data-admin-panel="${page}"] [role="status"]`).textContent, 'Chức năng đang được hoàn thiện.');
+    }
+    for (const page of ['users', 'reviews']) assert.equal(document.querySelector(`[data-admin-link="${page}"]`).closest('.admin-nav-group').querySelector('h2').textContent, 'Khách hàng');
+  });
+}
 
 test("Tài khoản là một liên kết duy nhất chứa cả tên và avatar, không có dropdown", async (t) => {
   const { document } = await openAdmin(t);
