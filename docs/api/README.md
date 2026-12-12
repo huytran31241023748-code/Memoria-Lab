@@ -70,7 +70,7 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/reviews/products/:productId` | Kim Anh | Đã có code; cần xác thực Customer và đơn hoàn thành |
 | GET | `/api/admin/reviews` | Kim Anh + Quang | Đã có code; Admin lọc theo sản phẩm/trạng thái |
 | PATCH | `/api/admin/reviews/:reviewId/status` | Kim Anh + Quang | Đã có code; Admin ẩn/hiện review |
-| GET | `/api/admin/dashboard` | Cường | Chưa triển khai; cần xác thực |
+| GET | `/api/admin/dashboard` | Cường | Đã kiểm tra trên Cốc Cốc và SQL local: Customer trả 403, Admin trả 200, số liệu SQL/API/UI khớp |
 | GET | `/api/admin/orders` | Cường | Chưa triển khai; cần xác thực |
 | POST | `/api/admin/orders/:orderId/approve` | Cường | Chưa triển khai; cần xác thực |
 | POST | `/api/admin/orders/:orderId/request-revision` | Cường | Chưa triển khai; cần xác thực |
@@ -352,7 +352,126 @@ const { requireRole } = require('../middlewares/role.middleware');
 router.get('/dashboard', requireAuth, requireRole('admin'), controller.calculateDashboard);
 ~~~
 
-Không cookie/phiên hết hạn/thu hồi/tài khoản locked: 401 AUTH_REQUIRED. Phiên Customer vào route Admin: 403 FORBIDDEN. Phiên Admin qua middleware đến handler; dashboard hiện còn trả 501, không dùng kết quả vượt quyền làm bằng chứng dashboard hoàn thành. Sau requireAuth, req.user={id,role} lấy từ SQL và kiểm tra role/status hiện tại mỗi request. Chủ module lấy ID này để kiểm tra quyền sở hữu/trạng thái tài nguyên, không dùng user_id/role client tự khai. Middleware vai trò không tự thay kiểm tra tài nguyên thuộc A hay B.
+Không cookie/phiên hết hạn/thu hồi/tài khoản locked: 401 AUTH_REQUIRED. Phiên Customer vào route Admin: 403 FORBIDDEN. Sau requireAuth, req.user={id,role} lấy từ SQL và kiểm tra role/status hiện tại mỗi request. Chủ module lấy ID này để kiểm tra quyền sở hữu/trạng thái tài nguyên, không dùng user_id/role client tự khai. Middleware vai trò không tự thay kiểm tra tài nguyên thuộc A hay B.
+
+### GET `/api/admin/dashboard`
+
+Response bổ sung `productSales` chứa tất cả sản phẩm đủ điều kiện, mỗi dòng có `productId`, `productName`, `imagePath`, `quantity` và `valueVnd`. `productSalesTotalVnd` là tổng `valueVnd` của tất cả các dòng. Hai trường tiền trả chuỗi nguyên VND. `bestSellingProducts` giữ tối đa 5 dòng theo hợp đồng cũ.
+
+`valueVnd = SUM(order_items.line_total)`, với snapshot `line_total = (unit_price + surcharge_per_unit) × quantity`. Nguồn lấy đơn không hủy có VNPay Sandbox hợp lệ và lọc theo ngày thanh toán thành công đầu tiên. Giá trị sản phẩm trước voucher, gồm phụ thu dòng hàng và tách khỏi phí vận chuyển. Voucher nằm ở cấp đơn, chưa phân bổ theo sản phẩm. Tỷ trọng là `valueVnd / productSalesTotalVnd` trên tất cả sản phẩm đủ điều kiện, tổng bằng 0 cho tỷ trọng 0. UI giới hạn Top 4, xếp theo số lượng hoặc giá trị giảm dần, khi bằng nhau dùng `productId` tăng dần.
+
+Biểu đồ Sản phẩm đã bán và bảng chi tiết đọc toàn bộ `productSales[].quantity`, tổng khớp `soldProductsQuantity`. Các chuỗi theo ngày trong `daily` tiếp tục được cung cấp.
+
+Route được bảo vệ bởi `requireAuth` và `requireRole('admin')`. Yêu cầu `from` và `to` theo `YYYY-MM-DD`, tính cả hai ngày theo `Asia/Ho_Chi_Minh`; khoảng tối đa 366 ngày. `from > to`, ngày không hợp lệ hoặc tham số lạ trả `400 ADMIN_DASHBOARD_FILTER_INVALID`. Khoảng UTC gửi SQL là đầu bao gồm/cuối không bao gồm, chuyển từ nửa đêm Việt Nam (UTC+7).
+
+Ví dụ: `GET /api/admin/dashboard?from=2026-12-10&to=2026-12-11`.
+
+~~~json
+{
+  "success": true,
+  "data": {
+    "filter": {
+      "from": "2026-12-10",
+      "to": "2026-12-11",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "fromUtc": "2026-12-09T17:00:00.000Z",
+      "toUtcExclusive": "2026-12-11T17:00:00.000Z"
+    },
+    "units": {
+      "currency": "VND",
+      "productQuantity": "sản phẩm/đơn vị combo"
+    },
+    "revenue": {
+      "grossVnd": "1321000",
+      "label": "Doanh thu gộp VNPay Sandbox đã xác thực, trước hoàn tiền"
+    },
+    "paidOrderCount": 4,
+    "averageOrderValueVnd": "330250",
+    "totalOrders": 4,
+    "newCustomers": 2,
+    "soldProductsQuantity": 6,
+    "unpaidOrders": 1,
+    "daily": [
+      {
+        "date": "2026-12-10",
+        "revenueVnd": "378000",
+        "orderCount": 2,
+        "paidOrderCount": 2,
+        "averageOrderValueVnd": "189000",
+        "newCustomers": 1,
+        "soldProductsQuantity": 4,
+        "unpaidOrders": 1
+      },
+      {
+        "date": "2026-12-11",
+        "revenueVnd": "943000",
+        "orderCount": 2,
+        "paidOrderCount": 2,
+        "averageOrderValueVnd": "471500",
+        "newCustomers": 1,
+        "soldProductsQuantity": 2,
+        "unpaidOrders": 0
+      }
+    ],
+    "bestSellingProducts": [
+      {
+        "productId": 1,
+        "productName": "Photostrip 1×3 – Hàn Quốc",
+        "imagePath": "images/products/gallery/photostrip-overview.webp",
+        "quantity": 2
+      },
+      {
+        "productId": 4,
+        "productName": "Khung tranh Desktop Custom",
+        "imagePath": "images/products/gallery/frame-overview.webp",
+        "quantity": 2
+      },
+      {
+        "productId": 8,
+        "productName": "Set quà combo Photostrip + Frame",
+        "imagePath": "images/products/gallery/combo-overview.webp",
+        "quantity": 2
+      }
+    ],
+    "readyToShip": {
+      "totalQuantity": 9,
+      "label": "Số lượng hiện ở trạng thái sẵn sàng giao trong các đơn không hủy tạo trong khoảng chọn",
+      "products": [
+        { "productId": 3, "productName": "Postcard 2×2 – Dashboard fixture", "quantity": 4 },
+        { "productId": 4, "productName": "Khung tranh Desktop Custom", "quantity": 2 },
+        { "productId": 8, "productName": "Set quà combo Photostrip + Frame", "quantity": 2 },
+        { "productId": 1, "productName": "Photostrip 1×3 – Dashboard fixture", "quantity": 1 }
+      ]
+    },
+    "orderStatuses": [
+      { "status": "awaiting_payment", "label": "Chờ thanh toán", "count": 1 },
+      { "status": "in_production", "label": "Đang sản xuất", "count": 3 }
+    ],
+    "actionItems": [
+      { "key": "failedPrintFiles", "label": "File thành phẩm lỗi", "available": true, "count": 0, "href": "#print" },
+      { "key": "paidOrdersMissingReadyFiles", "label": "Đơn đã thanh toán thiếu file sẵn sàng", "available": true, "count": 4, "href": "#print" },
+      { "key": "paymentsNeedingReconciliation", "label": "Thanh toán cần đối soát", "available": true, "count": 0, "href": "#payments" },
+      { "key": "newContactRequests", "label": "Yêu cầu liên hệ mới", "available": false, "count": null, "href": "#contacts" }
+    ]
+  }
+}
+~~~
+
+Ví dụ số liệu trên lấy từ fixture tổng hợp trong database thử local, không phải doanh thu bán hàng thật. `revenue.grossVnd` và `averageOrderValueVnd` là chuỗi số nguyên VND; các bộ đếm là số nguyên. Không có thông tin cá nhân trong response. Cách tính:
+
+- Doanh thu gộp chỉ gồm order VNPay có payment attempt `VNPAY`/`sandbox`/`succeeded`, `signature_valid=1`, `amount_matched=1`, khớp VND, response và transaction status thành công, amount bằng `orders.grand_total`. Mỗi order chỉ được đưa vào một lần; dùng `responded_at`, không dùng browser Return. Đây là số Sandbox gộp trước hoàn tiền; một giao dịch thành công đã hoàn tiền/hủy vẫn nằm trong doanh thu gộp lịch sử.
+- `paidOrderCount` đếm số order có payment Sandbox hợp lệ trong kỳ, mỗi order một lần. `averageOrderValueVnd` là doanh thu gộp chia số order đó, làm tròn đến VND gần nhất; khi không có order thanh toán và doanh thu bằng 0, giá trị là `"0"`.
+- Tổng đơn đếm đơn có `order_status <> 'cancelled'` theo `orders.created_at`, gồm cả đơn chưa thanh toán.
+- Khách mới đếm `users.role='customer'` theo `users.created_at`; không đếm Admin.
+- `soldProductsQuantity` cộng `order_items.quantity` của đơn không hủy có thanh toán VNPay thành công trong kỳ. `unpaidOrders` đếm các đơn không hủy tạo trong kỳ đang có `orders.payment_status='unpaid'`.
+- Bán chạy cộng `order_items.quantity` theo `payment_attempts.responded_at`. Mỗi dòng sản phẩm được đếm một lần; không join `order_item_components`, do đó SP8 là số combo. Tên và ảnh lấy từ `products`/`product_images` hiện hành sau khi đã tổng hợp số lượng, tránh nhân số do nhiều ảnh.
+- Chờ giao cộng quantity dòng đơn không hủy có shipment **hiện tại** `ready_to_ship`, theo `orders.created_at`. Đây không phải lịch sử các lần chuyển trạng thái; SP8 là số đơn vị combo.
+- `orderStatuses` là trạng thái đơn hiện tại của các đơn không hủy được tạo trong kỳ; không trộn `payment_status` với trạng thái shipment.
+- `actionItems` là số hiện tại, độc lập với bộ lọc ngày: file `purpose='print'` lỗi; số order đã paid, không hủy còn thiếu output ready (SP8 cần hai component); số order distinct có attempt cần đối soát; yêu cầu contact trạng thái `new`. Nếu bảng/cột theo dõi chưa được áp dụng, item trả `available:false`, `count:null`, không giả số 0. `href` chỉ điều hướng đến panel, không tự thêm filter.
+- `daily` có một dòng cho mỗi ngày theo `Asia/Ho_Chi_Minh`. Doanh thu, đơn thanh toán, giá trị đơn trung bình và số lượng bán dùng ngày thanh toán hợp lệ. Đơn tạo và đơn hiện chưa thanh toán dùng ngày tạo đơn. Khách mới dùng ngày tạo tài khoản. `daily[].averageOrderValueVnd` là chuỗi số nguyên VND làm tròn theo từng ngày, hoặc `null` nếu ngày đó không có đơn đóng góp doanh thu. Giá trị cả kỳ vẫn tính từ hai tổng của cả kỳ.
+- Các nhóm được tổng hợp độc lập trước khi ghép. Một request Dashboard trả toàn bộ chuỗi ngày và ảnh chụp trạng thái hiện tại theo nhóm sản phẩm từ `readyToShip.products`. Hợp đồng giữ các trường cũ và bổ sung các trường trong `daily`. Lượt bổ sung dùng schema hiện có.
+
+Kiểm thử SQL có thể tái lập: trên database thử local riêng chạy `create-tables.sql` → `verify-schema.sql` → `seed.sql` → `admin-dashboard-fixture-local.sql`; gọi `verify-admin-dashboard-local.sql` để xem bảy result sets. Fixture từ chối Azure và database không có dấu baseline. Truy vấn local không chứng minh Node API dùng đúng thông tin đăng nhập hoặc Azure/Vercel sẵn sàng; tình trạng API thật được ghi riêng trong [bàn giao Dashboard](../ban-giao/gd3-admin-dashboard.md).
 
 Kết quả hiện có: [15 ca HTTP/T-SQL riêng](../kiem-thu/bang-chung/auth-sql-local-2026-12-09.json), [header/trình duyệt SQL local](../kiem-thu/bang-chung/auth-header-links-2026-12-09.json) và từng ca tại [sổ kết quả](../kiem-thu/ket-qua.csv). Bộ xác thực đã công bố tại commit b32b08e trên feature/auth-session; các bằng chứng SQL riêng ở trên thuộc bản auth trước lượt đồng bộ main. Huy áp dụng bộ đã thử lên Azure theo đợt rồi các chủ module tự kiểm thử tích hợp lại; không chờ hồ sơ/địa chỉ/email để nhận auth cơ bản.
 

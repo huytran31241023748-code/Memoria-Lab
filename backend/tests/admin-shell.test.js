@@ -123,7 +123,7 @@ test("Thương hiệu tĩnh có mô tả truy cập, không điều hướng và
   sidebar.hidden = true;
   assert.equal(brand.isConnected, true);
   assert.equal(document.querySelector("[data-account-entry]").isConnected, true);
-  assert.equal(document.querySelector("#admin-dashboard-heading").textContent, "DASHBOARD");
+  assert.equal(document.querySelector("#admin-dashboard-heading").textContent, "Tổng quan vận hành");
 });
 
 test("Mobile giữ logo chữ trong header một hàng", async (t) => {
