@@ -97,10 +97,16 @@ function createExportService({
       } catch {
         throw new AppError(409, "DESIGN_CONFIG_INVALID", "Cấu hình phiên bản không thể dùng để xuất.");
       }
+      const sourceFiles = await versions.listVersionSourceFiles({
+        designId: input.designId,
+        versionId: input.versionId,
+        userId,
+      }, transaction);
+      const sourcesBySlot = new Map(sourceFiles.map((source) => [source.slot_index, source]));
       if (!Array.isArray(config.source_images)
         || config.source_images.length === 0
         || config.source_images.some((image) => !image
-          || !Number.isSafeInteger(image.file_id) || image.file_id < 1)) {
+          || !Number.isSafeInteger(image.slot_index) || !sourcesBySlot.has(image.slot_index))) {
         throw new AppError(
           409,
           "DESIGN_SOURCES_INCOMPLETE",
@@ -108,7 +114,12 @@ function createExportService({
         );
       }
 
-      const sourceFileIds = [...new Set(config.source_images.map((image) => image.file_id))];
+      config.source_images = config.source_images.map((image) => {
+        const source = sourcesBySlot.get(image.slot_index);
+        return { ...image, file_id: source.file_id, filter: source.filter_name };
+      });
+      version.canvas_config_json = JSON.stringify(config);
+      const sourceFileIds = [...new Set(sourceFiles.map((source) => source.file_id))];
       for (const fileId of sourceFileIds) {
         await requireOwnedFile({ fileId, userId, purpose: "source", transaction });
       }

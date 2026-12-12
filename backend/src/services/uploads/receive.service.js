@@ -65,6 +65,10 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
   if (file.status === "ready") {
     return responseFile(file);
   }
+  if (!["pending", "unavailable"].includes(file.status)) throw new AppError(409, "UPLOAD_IN_PROGRESS", "File đang được xác minh; hãy thử lại sau.");
+  const previousStatus = file.status;
+  const claimed = await fileModel.transitionFile({ fileId: file.file_id, userId, purpose: file.purpose, from: previousStatus, to: "verifying" });
+  if (!claimed) throw new AppError(409, "UPLOAD_IN_PROGRESS", "File đang được xác minh; hãy thử lại sau.");
   const maxBytes = ["source", "avatar", "share_copy"].includes(file.purpose) ? MAX_SOURCE_BYTES : MAX_PRINT_BYTES;
   const finalPrefix = purpose === "share_copy" ? memoryPhotoPrefix(memoryId) : `${file.purpose}/`;
   const finalStorageKey = `${finalPrefix}${randomUUID()}`;
@@ -81,6 +85,7 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
       statuses: ["ready"],
     });
     if (alreadyReady) return responseFile(alreadyReady);
+    await fileModel.transitionFile({ fileId: file.file_id, userId, purpose: file.purpose, from: "verifying", to: "unavailable" }).catch(() => {});
     await deleteObjectWithLog(finalStorageKey, "UPLOAD_ORPHAN_OBJECT_DELETE_FAILED");
     throw error;
   }
@@ -95,6 +100,8 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
     if (error.status === 413 || error.status === 422) {
       await fileModel.markFileFailed({ fileId: file.file_id, userId, purpose: file.purpose });
       await deleteObjectWithLog(file.storage_key, "UPLOAD_STAGING_OBJECT_DELETE_FAILED");
+    } else {
+      await fileModel.transitionFile({ fileId: file.file_id, userId, purpose: file.purpose, from: "verifying", to: "unavailable" }).catch(() => {});
     }
     await deleteObjectWithLog(finalStorageKey, "UPLOAD_ORPHAN_OBJECT_DELETE_FAILED");
     throw error;
@@ -113,6 +120,8 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
     if (error.status >= 400 && error.status < 500) {
       await fileModel.markFileFailed({ fileId: file.file_id, userId, purpose: file.purpose });
       await deleteObjectWithLog(file.storage_key, "UPLOAD_STAGING_OBJECT_DELETE_FAILED");
+    } else {
+      await fileModel.transitionFile({ fileId: file.file_id, userId, purpose: file.purpose, from: "verifying", to: "unavailable" }).catch(() => {});
     }
     await deleteObjectWithLog(finalStorageKey, "UPLOAD_ORPHAN_OBJECT_DELETE_FAILED");
     throw error;

@@ -26,11 +26,14 @@ async function enqueueResetRequest({ email, eventKey }) {
 }
 async function claimNotification(eventKey) {
   const result = await queryAuth(request => request.input('key', sql.VarChar(128), eventKey), `
-    UPDATE n SET status='sending',attempts=attempts+1,last_error=NULL
+    UPDATE n SET status='sending',attempts=attempts+1,
+      first_attempt_at=COALESCE(first_attempt_at,SYSUTCDATETIME()),
+      last_attempt_at=SYSUTCDATETIME(),last_error=NULL
     OUTPUT INSERTED.email_id,INSERTED.event_key,INSERTED.kind,INSERTED.user_id,INSERTED.created_at,u.email
     FROM dbo.email_outbox AS n INNER JOIN dbo.users AS u ON u.user_id=n.user_id
     WHERE n.event_key=@key AND n.event_key LIKE 'auth:%' AND n.order_id IS NULL
       AND n.kind IN ('password_reset','password_changed') AND n.status IN ('pending','failed','sending')
+      AND (n.first_attempt_at IS NULL OR n.first_attempt_at>=DATEADD(minute,-14,SYSUTCDATETIME()))
       AND u.status='active';
   `);
   return result.recordset[0] || null;
@@ -51,9 +54,14 @@ async function releaseNotification(eventKey) {
 }
 async function listPendingNotifications() {
   const result = await queryAuth(() => {}, `
+    UPDATE dbo.email_outbox SET status='failed',last_error=N'EMAIL_IDEMPOTENCY_WINDOW_EXPIRED'
+    WHERE event_key LIKE 'auth:%' AND order_id IS NULL
+      AND kind IN ('password_reset','password_changed') AND status IN ('pending','failed','sending')
+      AND first_attempt_at < DATEADD(minute,-14,SYSUTCDATETIME());
     SELECT TOP (20) event_key FROM dbo.email_outbox
     WHERE event_key LIKE 'auth:%' AND order_id IS NULL
       AND kind IN ('password_reset','password_changed') AND status IN ('pending','failed','sending')
+      AND (first_attempt_at IS NULL OR first_attempt_at>=DATEADD(minute,-14,SYSUTCDATETIME()))
     ORDER BY created_at,email_id;
   `);
   return result.recordset.map(row => row.event_key);

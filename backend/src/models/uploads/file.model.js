@@ -58,7 +58,7 @@ async function markFileReady(data, transaction) {
       width = @width, height = @height, status = 'ready'
     OUTPUT INSERTED.${COLUMNS.split(", ").join(", INSERTED.")}
     WHERE file_id = @fileId AND user_id = @userId AND purpose = @purpose
-      AND status = 'pending' AND deleted_at IS NULL`);
+      AND status = 'verifying' AND deleted_at IS NULL`);
   return result.recordset[0] || null;
 }
 
@@ -70,8 +70,17 @@ async function markFileFailed({ fileId, userId, purpose }, transaction) {
   const result = await request.query(`
     UPDATE dbo.files SET status = 'failed'
     WHERE file_id = @fileId AND user_id = @userId AND purpose = @purpose
-      AND status = 'pending' AND deleted_at IS NULL`);
+      AND status = 'verifying' AND deleted_at IS NULL`);
   return result.rowsAffected[0] === 1;
 }
 
-module.exports = { insertFileMetadata, findOwnedFile, markFileReady, markFileFailed };
+async function transitionFile({ fileId, userId, purpose, from, to }, transaction) {
+  const request = transaction ? new sql.Request(transaction) : await createRequest();
+  request.input("fileId", sql.Int, fileId).input("userId", sql.Int, userId)
+    .input("purpose", sql.VarChar(20), purpose).input("from", sql.VarChar(20), from).input("to", sql.VarChar(20), to);
+  const result = await request.query(`UPDATE dbo.files SET status=@to WHERE file_id=@fileId AND user_id=@userId
+    AND purpose=@purpose AND status=@from AND deleted_at IS NULL`);
+  return result.rowsAffected[0] === 1;
+}
+
+module.exports = { insertFileMetadata, findOwnedFile, markFileReady, markFileFailed, transitionFile };
