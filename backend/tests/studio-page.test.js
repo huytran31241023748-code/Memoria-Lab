@@ -655,3 +655,22 @@ test("SP8 restores the same zoom, position and crop across repeated save and reo
     assert.deepEqual(image.crop, original[index].crop);
   });
 });
+
+test("Photobooth retake targets one slot and locks other slot actions", () => {
+  const url = new URL("https://memoria.test/photobooth.html?productId=1&retakeSlot=2");
+  url.searchParams.set("studioReturn", "/studio.html?flow=photobooth&productId=1&fromPreview=1");
+  const dom = new JSDOM(fs.readFileSync(path.join(root, "photobooth.html"), "utf8"), {
+    url, runScripts: "outside-only",
+  });
+  try {
+    dom.window.eval(fs.readFileSync(path.join(root, "js/photobooth.js"), "utf8"));
+    const { document } = dom.window;
+    const slots = [...document.querySelectorAll(".photobooth-photo-slot")];
+    assert.equal(slots.length, 3);
+    assert.deepEqual(slots.map((slot) => slot.querySelector("button").disabled), [true, false, true]);
+    assert.equal(slots[1].classList.contains("is-targeted"), true);
+    assert.equal(document.querySelector("#continue-studio-button").disabled, true);
+  } finally {
+    dom.window.close();
+  }
+});
