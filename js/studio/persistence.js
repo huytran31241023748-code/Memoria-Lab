@@ -73,6 +73,15 @@ export async function loadStudioCombo(groupId, entries, request = apiRequest) {
   return { ...designs[0], canvas_config: config, comboComponents: components };
 }
 
+export async function saveCartDesignVersion(save, saveCopy, editingCart) {
+  try {
+    return await save();
+  } catch (error) {
+    if (!editingCart || error.code !== "DESIGN_VERSION_CONFLICT") throw error;
+    return saveCopy();
+  }
+}
+
 export async function saveStudioDesign(state, config, request = apiRequest) {
   const product = isSupportedStudioProduct(state.productId) ? STUDIO_PRODUCTS[state.productId] : null;
   if (!product) {

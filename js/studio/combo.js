@@ -1,4 +1,4 @@
-import { finalizeStudioExport } from "./persistence.js";
+import { finalizeStudioExport, saveCartDesignVersion } from "./persistence.js";
 import { accessPreviewFiles } from "./preview-files.js";
 
 export function editComboDesigns(context) {
@@ -29,8 +29,10 @@ async function saveDraftRemote(product, data, comboGroupId = null) {
     }),
   });
   if (response.status === 401) return { unauthorized: true };
-  if (!response.ok) throw new Error("DESIGN_" + response.status);
-  const envelope = await response.json();
+  const envelope = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw Object.assign(new Error(envelope?.error?.message || "Không thể lưu thiết kế."), { code: envelope?.error?.code });
+  }
   const result = envelope?.success === true ? envelope.data : null;
   if (!Number.isSafeInteger(result?.design_id) || !Number.isSafeInteger(result?.version_id)) {
     throw new Error("API chưa xác nhận lưu bản nháp.");
@@ -40,7 +42,22 @@ async function saveDraftRemote(product, data, comboGroupId = null) {
   return result;
 }
 
-export async function persistPreview(product, data, finalize, onSaved = () => {}) {
+export function persistPreview(product, data, finalize, onSaved = () => {}) {
+  return saveCartDesignVersion(
+    () => persistVersions(product, data, finalize, onSaved),
+    () => {
+      delete data.comboGroupId;
+      for (const draft of data.components ?? [data]) {
+        delete draft.designId;
+        delete draft.versionId;
+      }
+      return persistVersions(product, data, finalize, onSaved);
+    },
+    Boolean(data.cartItemId || data.query?.cart_item_id || data.query?.guest_cart_item_id),
+  );
+}
+
+async function persistVersions(product, data, finalize, onSaved) {
   const combo = product.id === 8;
   const drafts = combo ? data.components : [data];
   if (!drafts?.length) throw new Error("Vui lòng tạo lại bản xem trước.");

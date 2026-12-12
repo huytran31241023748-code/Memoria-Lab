@@ -12,6 +12,7 @@ import {
   loadStudioCombo,
   loadStudioDesigns,
   saveStudioDesign,
+  saveCartDesignVersion,
 } from "./persistence.js";
 import { captureStudioExportFiles, exportStudioPng } from "./export.js";
 import { accessPreviewFiles } from "./preview-files.js";
@@ -682,7 +683,7 @@ async function startStudio() {
 
   async function saveCurrentDesignForLogin() {
     const returnUrl = new URL("studio.html", location.href);
-    for (const key of ["productId", "product_id", "source", "flow", "cart_item_id", "designId"]) {
+    for (const key of ["productId", "product_id", "source", "flow", "cart_item_id", "guest_cart_item_id", "designId"]) {
       const value = params.get(key);
       if (value !== null) returnUrl.searchParams.set(key, value);
     }
@@ -756,6 +757,8 @@ async function startStudio() {
     if (state.productId === 8) {
       const combo = {
         config: configSnapshot,
+        cartItemId: state.cartItemId,
+        query: Object.fromEntries(params.entries()),
         comboGroupId: state.comboGroupId ?? previewState?.comboGroupId,
         components: await prepareComboComponents(configSnapshot, mode === "cart-ready" && missingSlots.length === 0),
       };
@@ -771,7 +774,11 @@ async function startStudio() {
       showToast("Đã lưu bản thiết kế combo.", "success");
       return;
     }
-    const design = await saveStudioDesign(saveState, configSnapshot);
+    const design = await saveCartDesignVersion(
+      () => saveStudioDesign(saveState, configSnapshot),
+      () => saveStudioDesign({ ...saveState, designId: null, versionId: null }, configSnapshot),
+      Boolean(state.cartItemId || params.get("guest_cart_item_id")),
+    );
     state.designId = design.design_id;
     state.versionId = design.version_id;
     state.versionNo = design.version_no;
@@ -978,7 +985,7 @@ async function startStudio() {
     showCtaStatus("Đang tạo bản xem trước…");
     try {
       const previewUrl = new URL("studio-preview.html", location.href);
-      for (const key of ["productId", "product_id", "source", "flow", "cart_item_id", "cartItemId", "draftId", "designId"]) {
+      for (const key of ["productId", "product_id", "source", "flow", "cart_item_id", "guest_cart_item_id", "cartItemId", "draftId", "designId"]) {
         const value = params.get(key);
         if (value !== null) previewUrl.searchParams.set(key, value);
       }
