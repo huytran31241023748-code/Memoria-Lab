@@ -19,6 +19,7 @@ import { accessPreviewFiles } from "./preview-files.js";
 import {
   createStudioState,
   createCanvasConfig,
+  mapStudioImageTransform,
   isSupportedStudioProduct,
   STUDIO_PRODUCTS,
   STUDIO_PRODUCT_IDS,
@@ -81,6 +82,32 @@ async function createCleanPreviewDataUrl(canvas, product) {
     dataUrl = offscreen.toDataURL("image/jpeg", quality);
   }
   return dataUrl;
+}
+
+async function createComboPreviewDataUrl(components) {
+  const images = [];
+  try {
+    for (const component of components) {
+      const files = await accessPreviewFiles(component.exportKey);
+      if (!files?.print) throw new Error("Thiếu ảnh thành phẩm của combo.");
+      images.push(await createImageBitmap(files.print));
+    }
+    const output = document.createElement("canvas");
+    output.height = 640;
+    const widths = images.map((image) => Math.round(image.width * output.height / image.height));
+    output.width = widths.reduce((sum, imageWidth) => sum + imageWidth, 0) + 16;
+    const context = output.getContext("2d");
+    context.fillStyle = "#fbf8f3";
+    context.fillRect(0, 0, output.width, output.height);
+    let x = 0;
+    images.forEach((image, index) => {
+      context.drawImage(image, x, 0, widths[index], output.height);
+      x += widths[index] + 16;
+    });
+    return output.toDataURL("image/jpeg", 0.78);
+  } finally {
+    images.forEach((image) => image.close());
+  }
 }
 
 function savePreviewState(state) {
@@ -146,6 +173,7 @@ function setBusy(isBusy) {
     "#undo-button", "#redo-button", "#save-draft-button", "#save-design-bottom-button", "#download-png-button",
     "#change-product-button", "#preview-button", "#save-before-product-change", "#discard-before-product-change", "#cancel-product-change",
     "#photo-upload", "#image-filter", "#caption-text", "#free-text",
+    "#swap-target-slot", "#swap-slot-button", "#delete-photo-button", "#image-zoom",
     "#font-select", "#font-size", "#text-color", "#add-caption-button", "#add-text-button",
     "#layer-forward-button", "#layer-back-button", "#delete-layer-button", "#frame-style", "#product-select",
   ]) {
@@ -238,15 +266,31 @@ function drawSlots(state, canvas) {
   const list = $("#slot-list");
   if (!list) return;
   list.replaceChildren();
-  if (state.productId === 8) {
-    const filled = state.config.source_images.filter((source) => source.file_id || canvas.getLocalImage(source.slot_index)).length;
-    const stripFilled = state.config.source_images.slice(0, 3).filter((source) => source.file_id || canvas.getLocalImage(source.slot_index)).length;
-    const frameFilled = state.config.source_images.slice(3).filter((source) => source.file_id || canvas.getLocalImage(source.slot_index)).length;
-    const summary = document.createElement("p");
-    summary.className = "slot-list__summary";
-    summary.textContent = `Dải ảnh: ${stripFilled}/3 · Ảnh trong khung: ${frameFilled}/1 · Đã thêm ${filled}/4 ảnh`;
-    list.append(summary);
+  const hasPhoto = (source) => Boolean(source.file_id || canvas.getLocalImage(source.slot_index));
+  const sources = state.config.source_images;
+  const filled = sources.filter(hasPhoto).length;
+  const status = $("#fixed-layout-status");
+  if (status) status.textContent = state.productId === 8
+    ? `Dải ảnh ${sources.slice(0, 3).filter(hasPhoto).length}/3 · Khung tranh ${sources.slice(3).filter(hasPhoto).length}/1`
+    : `Đã thêm ${filled}/${sources.length} ảnh`;
+  const selected = sources.find((source) => source.slot_index === state.selectedSlot);
+  const selectedHasPhoto = Boolean(selected && hasPhoto(selected));
+  const swap = $("#slot-swap");
+  if (swap) swap.hidden = !selectedHasPhoto || sources.length < 2;
+  const targets = $("#swap-target-slot");
+  if (targets) {
+    const previous = targets.value;
+    targets.replaceChildren(...sources.filter((source) => source !== selected).map((source) =>
+      new Option(`Ô ${source.slot_index}`, String(source.slot_index))));
+    if ([...targets.options].some((option) => option.value === previous)) targets.value = previous;
   }
+  const remove = $("#delete-photo-button");
+  if (remove) remove.hidden = !selectedHasPhoto;
+  const zoom = canvas.selectedImageZoom();
+  const zoomControl = $("#image-zoom-control");
+  if (zoomControl) zoomControl.hidden = !zoom;
+  const slider = $("#image-zoom");
+  if (slider && zoom) slider.value = String(zoom.value);
   for (const source of state.config.source_images) {
     const button = document.createElement("button");
     button.type = "button";
@@ -258,6 +302,11 @@ function drawSlots(state, canvas) {
       state.selectedSlot = source.slot_index;
       drawSlots(state, canvas);
       canvas.select(`image-slot-${source.slot_index}`);
+      if (hasPhoto(source)) return;
+      if (state.photoSource === "camera") {
+        void state.openCameraForSlot(source.slot_index);
+        return;
+      }
       $("#photo-upload")?.click();
     });
     list.append(button);
@@ -336,6 +385,8 @@ async function startStudio() {
     : (isSupportedStudioProduct(previewState?.productId) ? Number(previewState.productId) : STUDIO_PRODUCT_IDS[0]);
   const isPhotoboothFlow = !STUDIO_PRODUCTS[initialProductId].fixedLayout && params.get("flow") === "photobooth";
   const state = createStudioState({ productId: initialProductId });
+  state.photoSource = isPhotoboothFlow ? "camera" : "upload";
+  state.openCameraForSlot = openCameraForSlot;
   if (previewState?.config && Number(previewState.productId) === initialProductId) {
     state.config = previewState.config;
     state.comboGroupId = previewState.comboGroupId ?? null;
@@ -359,7 +410,7 @@ async function startStudio() {
   const localOnlySlots = new Set();
   const localObjectUrls = new Set();
   let isAuthenticated = false;
-  let selectedFrameId = state.selectedFrameId ?? "classic-cream";
+  let selectedFrameId = previewState ? state.selectedFrameId : (state.selectedFrameId ?? "classic-cream");
   let selectedBgColor = state.selectedBgColor ?? null;
   const productSelect = $("#product-select");
   const backLink = $("#studio-back-link");
@@ -382,6 +433,7 @@ async function startStudio() {
       : `product-detail.html?id=${initialProductId}`;
   }
 
+  $("#slot-list").hidden = false;
   if (product.fixedLayout) {
     if (backLink) backLink.href = `product-detail.html?id=${initialProductId}`;
     $("#change-product-button").hidden = true;
@@ -444,8 +496,9 @@ async function startStudio() {
   }
 
   function syncCanvasState(config) {
-    for (const slot of localOnlySlots) {
-      if (!canvas.getLocalImage(slot)) localOnlySlots.delete(slot);
+    localOnlySlots.clear();
+    for (const source of config.source_images) {
+      if (canvas.getLocalImage(source.slot_index)) localOnlySlots.add(source.slot_index);
     }
     state.config = config;
     state.dirty = true;
@@ -671,6 +724,17 @@ async function startStudio() {
     }
     state.config = canvas.getConfig();
   }
+  const returnedSlot = Number(params.get("retakenSlot"));
+  if (isPhotoboothFlow && previewState?.retakeSlot === returnedSlot
+    && Number(previewState.productId) === state.productId) {
+    const captures = readPhotoboothCaptures();
+    const photo = captures?.productId === state.productId ? captures.photos[returnedSlot - 1] : null;
+    if (typeof photo === "string" && photo.startsWith("data:image/")) {
+      await canvas.setLocalImage(returnedSlot, photo);
+      canvas.setFilter(returnedSlot, normalizePhotoboothFilter(captures.filters?.[returnedSlot - 1]));
+      state.dirty = true;
+    }
+  }
   const hydratedPhotoCount = previewState ? 0 : await hydratePhotoboothCaptures();
   const photoboothSessionMessage = hydratedPhotoCount > 0
     ? `${product.name} đã sẵn sàng với ${hydratedPhotoCount}/${product.slots} ảnh từ Photobooth. Bạn có thể tiếp tục chỉnh sửa.`
@@ -681,7 +745,34 @@ async function startStudio() {
   if (sessionMessage) sessionMessage.textContent = readyMessage;
   if (unsupportedProductId !== null) setUnsupportedSelection(unsupportedProductId);
 
-  async function saveCurrentDesignForLogin() {
+  async function openCameraForSlot(slot) {
+    if (document.body.classList.contains("studio-is-busy")) return;
+    setBusy(true);
+    try {
+      const returnPath = await saveCurrentDesignForNavigation(slot);
+      const next = new URL("photobooth.html", location.href);
+      next.searchParams.set("productId", String(state.productId));
+      next.searchParams.set("flow", "photobooth");
+      next.searchParams.set("retakeSlot", String(slot));
+      next.searchParams.set("studioReturn", returnPath);
+      location.assign(next.href);
+    } catch (error) {
+      showCtaStatus(error.message || "Không thể giữ thiết kế trước khi chụp lại.", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (isPhotoboothFlow) {
+    for (const link of [backLink, replacePhotoButton]) {
+      link?.addEventListener("click", (event) => {
+        event.preventDefault();
+        void openCameraForSlot(state.selectedSlot);
+      });
+    }
+  }
+
+  async function saveCurrentDesignForNavigation(retakeSlot = null) {
     const returnUrl = new URL("studio.html", location.href);
     for (const key of ["productId", "product_id", "source", "flow", "cart_item_id", "guest_cart_item_id", "designId"]) {
       const value = params.get(key);
@@ -700,6 +791,7 @@ async function startStudio() {
     }
     savePreviewState({
       version: 2,
+      retakeSlot,
       productId: state.productId,
       product: STUDIO_PRODUCTS[state.productId],
       frameId: state.selectedFrameId ?? null,
@@ -716,7 +808,7 @@ async function startStudio() {
       dirty: state.dirty,
       savedAt: new Date().toISOString(),
     });
-    sessionStorage.setItem("memoria_studio_auth_return", returnUrl.pathname + returnUrl.search);
+    if (retakeSlot === null) sessionStorage.setItem("memoria_studio_auth_return", returnUrl.pathname + returnUrl.search);
     return returnUrl.pathname + returnUrl.search;
   }
 
@@ -728,7 +820,7 @@ async function startStudio() {
     link.addEventListener("click", async (event) => {
       event.preventDefault();
       try {
-        const next = await saveCurrentDesignForLogin();
+        const next = await saveCurrentDesignForNavigation();
         const loginUrl = new URL("login.html", location.href);
         loginUrl.searchParams.set("next", next);
         location.assign(loginUrl.pathname + loginUrl.search);
@@ -945,9 +1037,12 @@ async function startStudio() {
         ...config.source_images.find((image) => image.slot_index === slot),
         slot_index: index + 1,
       }));
-      component.image_transforms.forEach((transform, index) => {
-        const original = config.image_transforms.find((item) => item.slot_index === slots[index]);
-        transform.crop = original.crop;
+      const comboLayout = createCanvasConfig(8).image_transforms;
+      component.image_transforms = component.image_transforms.map((transform, index) => {
+        const slot = slots[index];
+        if (!component.source_images[index].file_id && !canvas.getLocalImage(slot)) return transform;
+        const original = config.image_transforms.find((item) => item.slot_index === slot);
+        return mapStudioImageTransform(original, comboLayout[slot - 1], transform);
       });
       const previous = (state.comboComponents ?? previewState?.components)?.find((item) => item.slots[0] === slots[0]);
       const result = { slots, config: component, designId: previous?.designId, versionId: previous?.versionId, templateCode: STUDIO_PRODUCTS[productId].templateCode };
@@ -965,6 +1060,7 @@ async function startStudio() {
           const local = canvas.getLocalImage(slot);
           if (local) await componentCanvas.setLocalImage(index + 1, local);
         }
+        result.config = componentCanvas.getConfig();
         result.exportKey = crypto.randomUUID();
         await accessPreviewFiles(result.exportKey, await captureStudioExportFiles({
           canvas: componentCanvas,
@@ -976,6 +1072,21 @@ async function startStudio() {
       }
     }));
   }
+
+  on("#swap-slot-button", "click", async () => {
+    if (document.body.classList.contains("studio-is-busy")) return;
+    const target = Number($("#swap-target-slot").value);
+    if (!target) return;
+    setBusy(true);
+    try { await canvas.swapSlots(state.selectedSlot, target); }
+    catch (error) { showToast(error.message, "error"); }
+    finally { setBusy(false); updateHistoryButtons(historyStack); }
+  });
+  on("#delete-photo-button", "click", () => {
+    canvas.select(`image-slot-${state.selectedSlot}`);
+    if (canvas.selectedImageZoom()) canvas.deleteSelected();
+  });
+  on("#image-zoom", "change", (event) => canvas.setSelectedImageZoom(Number(event.target.value)));
 
   on("#save-draft-button", "click", () => saveDesign("draft"));
   on("#save-design-bottom-button", "click", () => saveDesign("cart-ready"));
@@ -990,7 +1101,7 @@ async function startStudio() {
         if (value !== null) previewUrl.searchParams.set(key, value);
       }
       previewUrl.searchParams.set("productId", String(state.productId));
-      const previewDataUrl = await createCleanPreviewDataUrl(canvas, product);
+      let previewDataUrl = await createCleanPreviewDataUrl(canvas, product);
       const configSnapshot = canvas.getConfig();
       let exportKey = null;
       const populatedSlots = configSnapshot.source_images.filter(
@@ -1002,6 +1113,9 @@ async function startStudio() {
       }
       const components = state.productId === 8
         ? await prepareComboComponents(configSnapshot, populatedSlots === product.slots) : undefined;
+      if (components?.every((component) => component.exportKey)) {
+        previewDataUrl = await createComboPreviewDataUrl(components);
+      }
       const previousPreview = readStudioPreviewState();
       const sourceKey = localOnlySlots.size ? crypto.randomUUID() : null;
       if (sourceKey) {
@@ -1040,6 +1154,7 @@ async function startStudio() {
   });
 
   on("#photo-upload", "change", async (event) => {
+    if (state.photoSource === "camera") return;
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;

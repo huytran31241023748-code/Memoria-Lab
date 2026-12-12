@@ -590,3 +590,87 @@ test("cart edits save a separate copy only on a design version conflict", async 
   assert.deepEqual(await saveCartDesignVersion(save, saveCopy, true), { design_id: 99 });
   assert.equal(copies, 1);
 });
+
+test("Studio exposes image adjustment actions independently of photo upload", () => {
+  const html = fs.readFileSync(path.join(root, "studio.html"), "utf8");
+  const dom = new JSDOM(html);
+  try {
+    const document = dom.window.document;
+    assert.equal(document.querySelector("#image-zoom").type, "range");
+    assert.equal(document.querySelector("#fixed-layout-status").getAttribute("role"), "status");
+    assert.equal(document.querySelector("#swap-target-slot").tagName, "SELECT");
+    for (const id of ["swap-slot-button", "delete-photo-button"]) {
+      assert.equal(document.getElementById(id).type, "button");
+    }
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("SP8 maps zoom and crop onto a component without changing its slot metadata", async () => {
+  const { createCanvasConfig, mapStudioImageTransform } = await import("../../js/studio/state.js");
+  const from = createCanvasConfig(8).image_transforms[3];
+  const to = createCanvasConfig(4).image_transforms[0];
+  const image = { ...from, width: from.width * 2, height: from.height * 2, crop: { x: 4, y: 5, width: 600, height: 500 } };
+  const mapped = mapStudioImageTransform(image, from, to);
+  assert.equal(mapped.slot_index, 1);
+  assert.equal(mapped.z_index, to.z_index);
+  assert.ok(mapped.width >= to.width * 2);
+  assert.ok(mapped.height >= to.height * 2);
+  assert.equal(mapped.width / mapped.height, image.width / image.height);
+  assert.deepEqual(mapped.crop, image.crop);
+});
+
+test("SP8 restores the same zoom, position and crop across repeated save and reopen", async () => {
+  const { createCanvasConfig, mapStudioImageTransform } = await import("../../js/studio/state.js");
+  const { loadStudioCombo } = await import("../../js/studio/persistence.js");
+  const combo = createCanvasConfig(8);
+  const original = combo.image_transforms.map((bounds) => ({
+    ...bounds, x: bounds.x - bounds.width * 0.15, y: bounds.y - bounds.height * 0.25,
+    width: bounds.width * 1.5, height: bounds.height * 1.5,
+    crop: { x: 2, y: 3, width: 500, height: 700 },
+  }));
+  const entries = [{ design_id: 11, version_id: 21 }, { design_id: 12, version_id: 22 }];
+  let images = original;
+  for (let cycle = 0; cycle < 5; cycle += 1) {
+    const opened = await loadStudioCombo(9, entries, async (url) => {
+      const frame = url.startsWith("designs/12?");
+      const config = createCanvasConfig(frame ? 4 : 1);
+      config.source_images.forEach((source, index) => { source.file_id = 100 + (frame ? 3 : index); });
+      config.image_transforms = config.image_transforms.map((bounds, index) => {
+        const slot = frame ? 3 : index;
+        return mapStudioImageTransform(images[slot], combo.image_transforms[slot], bounds);
+      });
+      return { data: {
+        ...entries[frame ? 1 : 0], product_id: 8, template_id: 1, combo_group_id: 9,
+        physical_size: frame ? "10x15" : "5x15", canvas_config_json: JSON.stringify(config),
+      } };
+    });
+    images = opened.canvas_config.image_transforms;
+  }
+  images.forEach((image, index) => {
+    for (const key of ["width", "height", "x", "y"]) {
+      assert.ok(Math.abs(image[key] - original[index][key]) < 1e-8, `slot ${index + 1}: ${key}`);
+    }
+    assert.deepEqual(image.crop, original[index].crop);
+  });
+});
+
+test("Photobooth retake targets one slot and locks other slot actions", () => {
+  const url = new URL("https://memoria.test/photobooth.html?productId=1&retakeSlot=2");
+  url.searchParams.set("studioReturn", "/studio.html?flow=photobooth&productId=1&fromPreview=1");
+  const dom = new JSDOM(fs.readFileSync(path.join(root, "photobooth.html"), "utf8"), {
+    url, runScripts: "outside-only",
+  });
+  try {
+    dom.window.eval(fs.readFileSync(path.join(root, "js/photobooth.js"), "utf8"));
+    const { document } = dom.window;
+    const slots = [...document.querySelectorAll(".photobooth-photo-slot")];
+    assert.equal(slots.length, 3);
+    assert.deepEqual(slots.map((slot) => slot.querySelector("button").disabled), [true, false, true]);
+    assert.equal(slots[1].classList.contains("is-targeted"), true);
+    assert.equal(document.querySelector("#continue-studio-button").disabled, true);
+  } finally {
+    dom.window.close();
+  }
+});

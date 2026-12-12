@@ -101,10 +101,11 @@ async function mountStudioCanvasInternal({
   });
   const backgroundLayer = new K.Layer({ listening: false });
   const frameLayer = new K.Layer({ listening: false });
+  const trimLayer = new K.Layer({ listening: false });
   const contentLayer = new K.Layer();
   const guideLayer = new K.Layer({ listening: false });
   const transformerLayer = new K.Layer();
-  stage.add(backgroundLayer, frameLayer, contentLayer, guideLayer, transformerLayer);
+  stage.add(backgroundLayer, frameLayer, contentLayer, trimLayer, guideLayer, transformerLayer);
   const transformer = new K.Transformer({
     rotateEnabled: true,
     keepRatio: true,
@@ -396,6 +397,7 @@ async function mountStudioCanvasInternal({
       }
       updateAfterTransform(imageNode);
     };
+    node.setAttr("clampAfterScale", clampAfterScale);
     registerEditable(node, { layer: slotGroup, onTransformEnd: clampAfterScale });
     return true;
   }
@@ -470,6 +472,40 @@ async function mountStudioCanvasInternal({
 
   function drawFrameDecorations() {
     frameLayer.destroyChildren();
+    trimLayer.destroyChildren();
+    const drawWoodFrame = (bounds) => {
+      for (const [inset, stroke, weight] of [[9, "#9b5d37", 18], [21, "#d29a61", 6], [26, "#8f5735", 2]]) {
+        trimLayer.add(new K.Rect({
+          ...scaledRect(bounds.x + inset, bounds.y + inset, bounds.width - inset * 2, bounds.height - inset * 2),
+          stroke,
+          strokeWidth: weight * displayScale,
+        }));
+      }
+    };
+    if (product.templateCode === "TPL-FR-01") {
+      drawWoodFrame({ x: 0, y: 0, width, height });
+      return;
+    }
+    if (product.combo) {
+      const frame = initialSlotBounds.get(4);
+      drawWoodFrame(frame);
+      frameLayer.add(new K.Rect({
+        ...scaledRect(18, 18, 555, height - 36),
+        fill: "#f7eee8",
+        stroke: "#d8c1be",
+        strokeWidth: 5 * displayScale,
+      }));
+      return;
+    }
+    if (product.qr) {
+      frameLayer.add(new K.Rect({
+        ...scaledRect(18, 18, width - 36, height - 36),
+        fill: "#f7f3ef",
+        stroke: "#d29a61",
+        strokeWidth: 8 * displayScale,
+      }));
+      return;
+    }
     const frameStyle = frameStyleState || (currentConfig.frame_style ?? parseBackground(currentConfig.background).frameStyle);
     const theme = {
       classic: { fill: null, border: "#d8c1be", accent: "#8a4c61", label: "" },
@@ -1063,7 +1099,10 @@ async function mountStudioCanvasInternal({
       if (source) { source.file_id = null; source.filter = "Gốc"; }
       const transform = currentConfig.image_transforms.find((item) => item.slot_index === slot);
       node.destroy();
-      if (source && transform) addImagePlaceholder(source);
+      if (source && transform) {
+        Object.assign(transform, initialSlotBounds.get(slot), { crop: { x: 0, y: 0, width: 1, height: 1 }, rotation: 0 });
+        addImagePlaceholder(source);
+      }
     } else if (type === "text" || type === "sticker") {
       const index = node.getAttr("textIndex");
       currentConfig.text_layers.splice(index, 1);
@@ -1116,6 +1155,56 @@ async function mountStudioCanvasInternal({
     choose(contentLayer.findOne(`#image-slot-${slotIndex}`));
     emitChange();
     return getConfig();
+  }
+
+  async function swapSlots(firstSlot, secondSlot) {
+    if (firstSlot === secondSlot) return;
+    const config = getConfig();
+    const first = config.source_images.find((item) => item.slot_index === firstSlot);
+    const second = config.source_images.find((item) => item.slot_index === secondSlot);
+    if (!first || !second) throw new RangeError("Ô ảnh không tồn tại.");
+    [first.file_id, second.file_id] = [second.file_id, first.file_id];
+    [first.filter, second.filter] = [second.filter, first.filter];
+    const moves = [[firstSlot, secondSlot], [secondSlot, firstSlot]];
+    const transforms = new Map(config.image_transforms.map((item) => [item.slot_index, { ...item }]));
+    const local = new Map(localImageSources);
+    for (const [target, origin] of moves) {
+      const from = initialSlotBounds.get(origin);
+      const to = initialSlotBounds.get(target);
+      const previous = transforms.get(origin);
+      const scale = Math.max(to.width / from.width, to.height / from.height);
+      const incoming = config.source_images.find((item) => item.slot_index === target);
+      const targetTransform = config.image_transforms.find((item) => item.slot_index === target);
+      Object.assign(targetTransform, incoming.file_id || local.has(origin) ? {
+        crop: previous.crop, rotation: previous.rotation,
+        width: previous.width * scale, height: previous.height * scale,
+        x: to.x + (previous.x - from.x) * scale + (to.width - from.width * scale) / 2,
+        y: to.y + (previous.y - from.y) * scale + (to.height - from.height * scale) / 2,
+      } : { ...to, crop: { x: 0, y: 0, width: 1, height: 1 }, rotation: 0 });
+      if (local.has(origin)) localImageSources.set(target, local.get(origin));
+      else localImageSources.delete(target);
+    }
+    await render(config);
+    select(`image-slot-${secondSlot}`);
+    emitChange();
+  }
+
+  function selectedImageZoom() {
+    const node = selectedId && contentLayer.findOne(`#${selectedId}`);
+    if (!node || node.getAttr("studioType") !== "image") return null;
+    const slot = node.getParent();
+    const minimum = Math.max(slot.width() / node.width(), slot.height() / node.height());
+    return { node, minimum, value: node.scaleX() / minimum };
+  }
+
+  function setSelectedImageZoom(value) {
+    const image = selectedImageZoom();
+    if (!image || !Number.isFinite(value)) return;
+    const scale = Math.min(4, Math.max(1, value)) * image.minimum;
+    image.node.scale({ x: scale, y: scale });
+    image.node.getAttr("clampAfterScale")(image.node);
+    contentLayer.batchDraw();
+    transformerLayer.batchDraw();
   }
 
   function clearLocalImages() {
@@ -1171,6 +1260,9 @@ async function mountStudioCanvasInternal({
     moveSelected,
     setImage,
     setLocalImage,
+    swapSlots,
+    selectedImageZoom,
+    setSelectedImageZoom,
     clearLocalImages,
     getLocalImage,
     getUnavailableSourceSlots,

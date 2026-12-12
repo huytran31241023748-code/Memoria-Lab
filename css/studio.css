@@ -230,3 +230,11 @@ textarea.studio-control { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   .studio-button { transition: none; }
 }
+
+.studio-photo-tools:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}

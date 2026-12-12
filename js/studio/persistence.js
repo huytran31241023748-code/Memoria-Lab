@@ -1,6 +1,6 @@
 import { apiRequest } from "../core/api-client.js";
 import { uploadStudioArtifact } from "./images.js";
-import { createCanvasConfig, isSupportedStudioProduct, STUDIO_PRODUCTS } from "./state.js";
+import { createCanvasConfig, mapStudioImageTransform, isSupportedStudioProduct, STUDIO_PRODUCTS } from "./state.js";
 
 export async function loadStudioDesign(designId, request = apiRequest, versionId = null) {
   const response = await request(`designs/${encodeURIComponent(designId)}${versionId ? `?version_id=${encodeURIComponent(versionId)}` : ""}`, { cache: "no-store" });
@@ -64,9 +64,17 @@ export async function loadStudioCombo(groupId, entries, request = apiRequest) {
       throw new Error("Thành phần không khớp nhóm thiết kế combo.");
     }
     const slots = frame ? [4] : [1, 2, 3];
+    const template = createCanvasConfig(frame ? 4 : 1);
     slots.forEach((slot, position) => {
       config.source_images[slot - 1] = { ...design.canvas_config.source_images[position], slot_index: slot };
-      config.image_transforms[slot - 1].crop = design.canvas_config.image_transforms[position].crop;
+      if (config.source_images[slot - 1].file_id) {
+        config.image_transforms[slot - 1] = mapStudioImageTransform(
+          design.canvas_config.image_transforms[position],
+          template.image_transforms[position],
+          config.image_transforms[slot - 1],
+          { inverse: true },
+        );
+      }
     });
     components.push({ componentNo, slots, designId: design.design_id, versionId: design.version_id, config: design.canvas_config });
   }
