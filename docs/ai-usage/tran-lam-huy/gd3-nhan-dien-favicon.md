@@ -23,3 +23,4 @@
 - Đồng bộ HTML/CSS, tái tạo ICO và SVG favicon từ ảnh đã duyệt, tăng phiên bản URL để tránh cache; thêm favicon Admin. Không đổi API/SQL.
 - Kiểm thử tập trung frontend/Admin: 33/33 đạt. Giữ hash nội dung nền, chỉ chuẩn hóa phần nhận diện mới. Chưa nghiệm thu trực quan trên thiết bị thật.
 - Đồng bộ PR55 mới trên main: giữ Review/Wishlist, bổ sung nhận diện trang admin-account và favicon trang review. Kiểm thử tập trung sau tích hợp: 35/35 đạt.
+- Chốt tiếp 12/12: header chỉ dùng logo chữ, bỏ biểu tượng M đứng cạnh; favicon tab có nền và logo footer slogan giữ nguyên. Cập nhật CSS dùng chung, Admin desktop/mobile và bố cục Admin đơn hàng để không bị mất logo khi ẩn biểu tượng. Đồng bộ kiểm thử nhận diện, tăng phiên bản URL CSS.

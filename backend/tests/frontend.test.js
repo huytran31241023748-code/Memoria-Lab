@@ -102,9 +102,7 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 
     // Kiểm tra biểu tượng thương hiệu trước khi loại khỏi baseline.
     const marks = document.querySelectorAll("img.brand__mark");
-    assert.equal(marks.length, 1, file);
-    assert.equal(marks[0].getAttribute("src"), "images/favicon-style-1.png", file);
-    marks[0].remove();
+    assert.equal(marks.length, 0, file);
     const wordmarks = document.querySelectorAll("img.brand__wordmark");
     assert.equal(wordmarks.length, 2, file);
     for (const mark of wordmarks) {
@@ -117,7 +115,7 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 
     // Loại CSS thương hiệu/footer dùng chung khỏi phép so sánh.
     const sharedCss = document.querySelectorAll(
-      'link[href="css/brand-footer.css?v=2"]',
+      'link[href="css/brand-footer.css?v=3"]',
     );
 
     assert.equal(

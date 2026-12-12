@@ -2,25 +2,10 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-/* Biểu tượng M có khoảng trong suốt: cân theo chiều cao phần nét của wordmark. */
-.brand__mark {
-  display: block;
-  width: 53px;
-  height: 53px;
-  flex: 0 0 53px;
-  object-fit: contain;
+  gap: 0;
 }
 .brand--footer {
   display: inline-flex;
-}
-@media (max-width: 600px) {
-  .brand__mark {
-    width: 39px;
-    height: 39px;
-    flex-basis: 39px;
-  }
 }
 
 .footer-contact {

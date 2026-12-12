@@ -115,7 +115,7 @@ test("Thương hiệu tĩnh có mô tả truy cập, không điều hướng và
   assert.equal(brand.matches("a, button, input, select, textarea, [tabindex]"), false);
   assert.equal(brand.parentElement, header);
   assert.equal(brand.closest("#admin-sidebar"), null);
-  assert.equal(brand.querySelector(".admin-brand-mark").getAttribute("src"), "./images/favicon-style-2.png");
+  assert.equal(brand.querySelector(".admin-brand-mark"), null);
   assert.equal(brand.querySelector(".admin-brand-wordmark").getAttribute("src"), "./images/logo-memoria-header.png");
   assert.equal(brand.querySelector(".admin-header-brand-label").textContent, "ADMIN PANEL");
   brand.click();
@@ -126,7 +126,7 @@ test("Thương hiệu tĩnh có mô tả truy cập, không điều hướng và
   assert.equal(document.querySelector("#admin-dashboard-heading").textContent, "DASHBOARD");
 });
 
-test("Mobile chỉ giữ biểu tượng thương hiệu trong header một hàng", async (t) => {
+test("Mobile giữ logo chữ trong header một hàng", async (t) => {
   const { document } = await openAdmin(t, { mobile: true });
   const brand = document.querySelector(".admin-header-brand");
   const actions = document.querySelector(".admin-header-actions");
@@ -139,7 +139,7 @@ test("Mobile chỉ giữ biểu tượng thương hiệu trong header một hàn
   assert.equal(toggle.nextElementSibling, account);
   assert.equal(brand.isConnected, true);
   assert.equal(account.hidden, false);
-  assert.match(css, /@media \(max-width: 767px\)[\s\S]*?\.admin-header-brand-lockup\s*\{\s*display:\s*none;/);
+  assert.match(css, /@media \(max-width: 767px\)[\s\S]*?\.admin-header-brand-lockup\s*\{\s*display:\s*grid;/);
 });
 
 test("Mobile chọn lại mục hiện tại đóng menu và chuyển focus vào nội dung", async (t) => {
@@ -153,7 +153,7 @@ test("Mobile chọn lại mục hiện tại đóng menu và chuyển focus vào
   assert.equal(toggle.textContent.trim(), "");
   assert.equal(toggle.getAttribute("aria-controls"), "admin-sidebar");
   assert.equal(toggle.getAttribute("aria-expanded"), "false");
-  assert.equal(brand.querySelector(".admin-brand-mark").hidden, false);
+  assert.equal(brand.querySelector(".admin-brand-wordmark").hidden, false);
   assert.equal(account.hidden, false);
   toggle.click();
   assert.equal(sidebar.hidden, false);
