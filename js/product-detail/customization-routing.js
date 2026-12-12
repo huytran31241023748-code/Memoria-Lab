@@ -1,47 +1,36 @@
-/* Memoria Lab: điểm nối điều hướng 8 nút Tùy chỉnh thiết kế.
- * Kim Anh chỉ phân luồng. Trang upload riêng và công cụ Sáng tạo do Vanh phụ trách.
- * Khi Vanh bàn giao trang upload, chỉ cần cập nhật PHOTO_UPLOAD_PAGE bên dưới.
+/* Memoria Lab: mọi sản phẩm bắt đầu cá nhân hóa tại trang chi tiết.
+ * SP1/2/3/5 tiếp tục sang Studio sau khi ảnh đã được tải và xác minh.
+ * SP4/6/7/8 giữ nguyên trang để hoàn thiện theo công cụ được bàn giao.
  */
 (() => {
   "use strict";
 
-  const STUDIO_PRODUCTS = new Set([1, 2, 3, 5]);
-  const PHOTO_UPLOAD_PRODUCTS = new Set([4, 6, 7, 8]);
-  const PHOTO_UPLOAD_PAGE = "photo-upload.html";
-  const PHOTO_UPLOAD_READY = false; // Bật sau khi trang upload đã được bàn giao và kiểm thử. // Điểm nối chờ Vanh tạo/bàn giao trang upload riêng.
+  const STUDIO_PRODUCTS = Object.freeze([1, 2, 3, 5]);
+  const PRODUCT_PAGE_PRODUCTS = Object.freeze([4, 6, 7, 8]);
+  const PRODUCT_IDS = new Set([...STUDIO_PRODUCTS, ...PRODUCT_PAGE_PRODUCTS]);
 
   function getDestination(productId, currentUrl = window.location.href) {
     const id = Number(productId);
-    if (!Number.isSafeInteger(id) || (!STUDIO_PRODUCTS.has(id) && !PHOTO_UPLOAD_PRODUCTS.has(id))) {
+    if (!Number.isSafeInteger(id) || !PRODUCT_IDS.has(id)) {
       throw new Error("Không xác định được luồng tùy chỉnh của sản phẩm.");
     }
 
-    const destination = new URL(
-      STUDIO_PRODUCTS.has(id) ? "studio.html" : PHOTO_UPLOAD_PAGE,
-      currentUrl,
-    );
-    destination.searchParams.set("product_id", String(id));
-    destination.searchParams.set("source", "product-detail");
-
-    const current = new URL(currentUrl);
-    for (const key of ["cart_item_id", "guest_cart_item_id"]) {
-      const value = current.searchParams.get(key);
-      if (value) destination.searchParams.set(key, value);
-    }
+    const destination = new URL(currentUrl);
+    destination.hash = "photo-customizer";
 
     return {
-      ready: STUDIO_PRODUCTS.has(id) || PHOTO_UPLOAD_READY,
       productId: id,
-      flow: STUDIO_PRODUCTS.has(id) ? "studio" : "photo-upload",
+      flow: "product-page",
+      ready: true,
+      page: destination.pathname.split("/").pop(),
       url: destination.href,
-      page: STUDIO_PRODUCTS.has(id) ? "studio.html" : PHOTO_UPLOAD_PAGE,
+      nextStep: STUDIO_PRODUCTS.includes(id) ? "studio-after-upload" : "finish-on-product-page",
     };
   }
 
   window.MemoriaCustomizationRouting = Object.freeze({
     getDestination,
-    studioProducts: Object.freeze([1, 2, 3, 5]),
-    photoUploadProducts: Object.freeze([4, 6, 7, 8]),
-    photoUploadPage: PHOTO_UPLOAD_PAGE,
+    studioProducts: STUDIO_PRODUCTS,
+    productPageProducts: PRODUCT_PAGE_PRODUCTS,
   });
 })();
