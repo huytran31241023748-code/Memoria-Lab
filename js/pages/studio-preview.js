@@ -1,3 +1,8 @@
+import "../core/cart-options.js";
+import { apiRequest } from "../core/api-client.js";
+import { mergeBrowserCart } from "../product-detail/studio-handoff.js";
+import { finalizeStudioExport } from "../studio/persistence.js";
+import { accessPreviewFiles } from "../studio/preview-files.js";
 import { uploadStudioImage } from "../studio/images.js";
 
 const PREVIEW_KEY = "memoria_studio_preview_state";
@@ -48,127 +53,42 @@ function savePendingCartState(data, payload) {
   sessionStorage.setItem("memoria_studio_cart_pending", JSON.stringify({ data, payload, returnUrl: location.href }));
 }
 
-function localCartFallback(product, quantity, customization, thumbnailDataUrl = "") {
-  try {
-    if (typeof window.addToCart === "function" && window.addToCart(product.id, quantity, customization) === true) return true;
-    const key = "memoria_cart";
-    const cart = JSON.parse(localStorage.getItem(key) || "[]");
-    const options = customization.options || {};
-    const cartItemId = JSON.stringify([String(product.id), options, customization.personalNote || ""]);
-    const existing = cart.find((item) => item.cartItemId === cartItemId);
-    if (existing) existing.quantity = Number(existing.quantity || 0) + quantity;
-    else cart.push({ cartItemId, productId: product.id, name: product.name, price: Number(product.price), image: thumbnailDataUrl || product.image, quantity, options, personalNote: customization.personalNote || "" });
-    localStorage.setItem(key, JSON.stringify(cart));
-    window.dispatchEvent(new CustomEvent("cartUpdated", { detail: { cart } }));
-    return true;
-  } catch (error) {
-    console.error("Memoria Lab: không thể lưu giỏ hàng cục bộ.", error);
-    return false;
-  }
-}
-
-function createCartThumbnail(source) {
-  return new Promise((resolve) => {
-    if (!source || typeof Image === "undefined") return resolve("");
-    const image = new Image();
-    image.onload = () => {
-      const scale = Math.min(1, 480 / Math.max(image.naturalWidth || 1, image.naturalHeight || 1));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round((image.naturalWidth || 1) * scale));
-      canvas.height = Math.max(1, Math.round((image.naturalHeight || 1) * scale));
-      const context = canvas.getContext("2d");
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      try { resolve(canvas.toDataURL("image/jpeg", 0.75)); } catch { resolve(""); }
-    };
-    image.onerror = () => resolve("");
-    image.src = source;
-  });
-}
-
-function saveCartSafely(key, cart) {
-  try {
-    localStorage.setItem(key, JSON.stringify(cart));
-    return true;
-  } catch (error) {
-    if (error?.name !== "QuotaExceededError") return false;
-    const compactCart = cart.map((item) => ({
-      ...item,
-      image: typeof item.image === "string" && item.image.startsWith("data:image/") ? "" : item.image,
-    }));
-    try {
-      localStorage.setItem(key, JSON.stringify(compactCart));
-      return true;
-    } catch {
-      try { localStorage.removeItem(key); localStorage.setItem(key, JSON.stringify(compactCart.slice(-10))); return true; } catch { return false; }
-    }
-  }
-}
-
-function applyCartThumbnail(product, customization, thumbnailDataUrl) {
-  if (!thumbnailDataUrl || typeof window.getCart !== "function" || typeof window.saveCart !== "function") return;
-  const cart = window.getCart();
-  const item = [...cart].reverse().find((entry) =>
-    String(entry.productId) === String(product.id)
-    && JSON.stringify(entry.options || {}) === JSON.stringify(customization.options || {})
-    && String(entry.personalNote || "") === String(customization.personalNote || ""),
-  );
-  if (!item) return;
-  item.image = thumbnailDataUrl;
-  if (window.saveCart(cart)) window.dispatchEvent(new CustomEvent("cartUpdated", { detail: { cart } }));
-}
-
-async function localCartFallbackSafe(product, quantity, customization, thumbnailDataUrl) {
-  try {
-    if (typeof window.addToCart === "function" && window.addToCart(product.id, quantity, customization) === true) {
-      applyCartThumbnail(product, customization, thumbnailDataUrl);
-      return true;
-    }
-    const key = "memoria_cart";
-    const cart = JSON.parse(localStorage.getItem(key) || "[]");
-    const options = customization.options || {};
-    const cartItemId = JSON.stringify([String(product.id), options, customization.personalNote || ""]);
-    const existing = cart.find((item) => item.cartItemId === cartItemId);
-    if (existing) existing.quantity = Number(existing.quantity || 0) + quantity;
-    else cart.push({ cartItemId, productId: product.id, name: product.name, price: Number(product.price), image: thumbnailDataUrl || product.image || "", quantity, options, personalNote: customization.personalNote || "" });
-    if (!saveCartSafely(key, cart)) return false;
-    window.dispatchEvent(new CustomEvent("cartUpdated", { detail: { cart } }));
-    return true;
-  } catch (error) {
-    console.error("Memoria Lab: không thể lưu giỏ hàng cục bộ.", error);
-    return false;
-  }
-}
-
 async function addToRemoteCart(product, quantity, data, payload) {
   const authResponse = await fetch("/api/auth/me", { credentials: "include", headers: { Accept: "application/json" } });
   if (authResponse.status === 401) return { unauthorized: true };
   if (!authResponse.ok) throw new Error(`AUTH_${authResponse.status}`);
 
-  const designResponse = await fetch("/api/designs", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload.design) });
-  if (designResponse.status === 401) return { unauthorized: true };
-  if (!designResponse.ok) throw new Error(`DESIGN_${designResponse.status}`);
-  const designEnvelope = await designResponse.json();
-  const design = designEnvelope?.success === true ? designEnvelope.data : null;
-  if (!Number.isSafeInteger(design?.design_id) || !Number.isSafeInteger(design?.version_id)) {
-    throw new Error("API không trả về design_id/version_id hợp lệ cho bản thiết kế.");
-  }
+  await uploadLocalPreviewSources(data);
+  const saved = await persistPreview(product, data, true);
+  if (saved.unauthorized) return saved;
 
-  const cartItemId = data.cartItemId || data.query?.cart_item_id || data.query?.cartItemId;
+  let cartItemId = data.cartItemId || data.query?.cart_item_id;
+  const browserId = data.query?.guest_cart_item_id;
+  if (!cartItemId && browserId) {
+    const items = window.getCart();
+    const targetIndex = items.findIndex((item) => item.cartItemId === browserId);
+    if (targetIndex < 0 || Number(items[targetIndex].productId) !== product.id) {
+      throw new Error("Không tìm thấy dòng giỏ khách cần cập nhật.");
+    }
+    ({ cartItemId } = await mergeBrowserCart({ request: apiRequest, guestCartApi: window, targetIndex, quantity }));
+    data.cartItemId = cartItemId;
+    sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(data));
+  }
   const cartUrl = cartItemId
     ? `/api/cart/items/${encodeURIComponent(cartItemId)}`
     : "/api/cart/items";
   const cartBody = cartItemId
-    ? { design_id: design.design_id, version_id: design.version_id, quantity }
-    : { product_id: product.id, design_id: design.design_id, version_id: design.version_id, quantity, options: payload.customization.options, personal_note: payload.customization.personalNote };
+    ? { ...saved, quantity }
+    : { product_id: product.id, ...saved, quantity, options: payload.customization.options, personal_note: payload.customization.personalNote };
   const cartResponse = await fetch(cartUrl, { method: cartItemId ? "PATCH" : "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(cartBody) });
   if (cartResponse.status === 401) return { unauthorized: true };
   if (!cartResponse.ok) throw new Error(`CART_${cartResponse.status}`);
   const cartEnvelope = await cartResponse.json().catch(() => null);
   if (cartEnvelope?.success !== true) throw new Error("API chưa xác nhận đã lưu thiết kế vào giỏ hàng.");
-  return { success: true, designId: design.design_id, versionId: design.version_id, cartItemId: cartEnvelope.data?.cart_item_id || cartItemId };
+  return { success: true, cartItemId: cartEnvelope.data?.cart_item_id || cartItemId };
 }
 
-async function saveDraftRemote(product, data) {
+async function saveDraftRemote(product, data, comboGroupId = null) {
   const authResponse = await fetch("/api/auth/me", { credentials: "include", headers: { Accept: "application/json" } });
   if (authResponse.status === 401) return { unauthorized: true };
   if (!authResponse.ok) throw new Error("AUTH_" + authResponse.status);
@@ -179,9 +99,8 @@ async function saveDraftRemote(product, data) {
     credentials: "include",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
-      product_id: product.id,
-      ...(hasDesign ? { version_id: Number(data.versionId) } : {}),
-      template_code: data.product?.templateCode || "TPL-BASIC",
+      ...(hasDesign ? { version_id: Number(data.versionId) } : { product_id: product.id, ...(comboGroupId ? { combo_group_id: comboGroupId } : {}) }),
+      ...(Number.isSafeInteger(data.templateId) ? { template_id: data.templateId } : { template_code: data.templateCode || data.product?.templateCode }),
       canvas_config_json: data.config,
       preview_file_id: null,
       print_file_id: null,
@@ -194,19 +113,53 @@ async function saveDraftRemote(product, data) {
   if (!Number.isSafeInteger(result?.design_id) || !Number.isSafeInteger(result?.version_id)) {
     throw new Error("API chưa xác nhận lưu bản nháp.");
   }
+  data.designId = result.design_id;
+  data.versionId = result.version_id;
   return result;
+}
+
+async function persistPreview(product, data, finalize) {
+  const combo = product.id === 8;
+  const drafts = combo ? data.components : [data];
+  if (!drafts?.length) throw new Error("Vui lòng tạo lại bản xem trước.");
+  let comboGroupId = data.comboGroupId;
+  const components = [];
+  for (const [index, draft] of drafts.entries()) {
+    if (combo) {
+      draft.config.source_images.forEach((image, slot) => {
+        image.file_id = data.config.source_images.find((source) => source.slot_index === draft.slots[slot]).file_id;
+      });
+      if (!draft.config.source_images.some((image) => image.file_id)) continue;
+    }
+    const design = await saveDraftRemote(product, draft, comboGroupId);
+    if (design.unauthorized) return design;
+    comboGroupId = design.combo_group_id ?? comboGroupId;
+    if (combo) data.comboGroupId = comboGroupId;
+    sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(data));
+    if (finalize && draft.config.source_images.every((slot) => Number.isSafeInteger(slot.file_id))) {
+      const files = draft.exportKey && await accessPreviewFiles(draft.exportKey);
+      if (!files && (!combo || data.config.source_images.every((slot) => slot.file_id))) {
+        throw new Error("Thiếu file thành phẩm. Vui lòng quay lại Studio và tạo lại bản xem trước.");
+      }
+      if (files) await finalizeStudioExport({ designId: design.design_id }, design.version_id, files);
+    }
+    components.push({ component_no: index + 1, design_id: design.design_id, version_id: design.version_id });
+  }
+  if (combo && !components.length) throw new Error("Hãy thêm ảnh trước khi lưu combo.");
+  if (combo) return { combo_group_id: comboGroupId, components };
+  const [{ design_id, version_id }] = components;
+  return { design_id, version_id };
 }
 
 async function uploadLocalPreviewSources(data) {
   const pending = new Set((data.localImageSlots || []).map(Number));
   if (!pending.size) return data;
-  let captures = null;
-  try { captures = JSON.parse(sessionStorage.getItem("memoria_photobooth_captures") || "null"); } catch { captures = null; }
-  const photos = Array.isArray(captures?.photos) ? captures.photos : [];
+  const sources = data.sourceKey && await accessPreviewFiles(data.sourceKey);
   for (const slot of pending) {
-    const source = photos[slot - 1];
-    if (typeof source !== "string" || !/^data:image\//.test(source)) continue;
-    const blob = await fetch(source).then((response) => response.blob());
+    const blob = sources?.[slot];
+    if (!blob || !blob.type.startsWith("image/")) {
+      throw new Error("Thiếu ảnh nguồn trong phiên. Vui lòng quay lại Studio để bổ sung.");
+    }
     const fileInfo = await uploadStudioImage(blob);
     const target = data.config?.source_images?.find((item) => Number(item.slot_index) === slot);
     if (target) target.file_id = fileInfo.file_id;
@@ -280,36 +233,24 @@ function init() {
 
   const confirmed = $("#preview-confirm-checkbox");
   const addButton = $("#add-to-cart-button");
-  const updateActionState = () => { addButton.disabled = !complete || !confirmed.checked; };
+  const updateActionState = () => { addButton.disabled = available === 0 || !confirmed.checked; };
   confirmed.addEventListener("change", updateActionState);
 
   $("#back-to-studio-button").addEventListener("click", () => {
     location.assign(`studio.html?${queryForStudio(data).toString()}`);
   });
-  $("#save-draft-preview-button").addEventListener("click", () => {
-    const next = `studio.html?${queryForStudio(data).toString()}`;
-    const accountVisible = document.querySelector("[data-account-entry]")?.hidden === false;
-    if (!accountVisible) {
-      sessionStorage.setItem("memoria_studio_auth_return", next);
-      location.assign(`login.html?next=${encodeURIComponent(next)}`);
-      return;
-    }
-    $("#preview-validation").hidden = false;
-    $("#preview-validation").textContent = "Bản nháp đã được giữ nguyên trong phiên. Bạn có thể tiếp tục chỉnh sửa hoặc đồng bộ tài khoản.";
-  });
   $("#save-draft-preview-button").addEventListener("click", async () => {
-    const next = "studio.html?" + queryForStudio(data).toString();
-    if (document.querySelector("[data-account-entry]")?.hidden !== false) return;
+    const next = location.href;
+    const login = () => location.assign(`login.html?next=${encodeURIComponent(next)}`);
+    if (document.querySelector("[data-account-entry]")?.hidden !== false) return login();
     try {
       await uploadLocalPreviewSources(data);
-      const result = await saveDraftRemote(product, data);
-      if (result.unauthorized) throw Object.assign(new Error("AUTH_REQUIRED"), { status: 401 });
-      data.designId = result.design_id;
-      data.versionId = result.version_id;
-      sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(data));
+      const result = await persistPreview(product, data, false);
+      if (result.unauthorized) return login();
       $("#preview-validation").hidden = false;
       $("#preview-validation").textContent = "Đã lưu bản nháp thành công.";
     } catch (error) {
+      if (error.status === 401) return login();
       $("#preview-validation").hidden = false;
       $("#preview-validation").textContent = error.status === 401
         ? "Đăng nhập để lưu bản nháp."
@@ -319,30 +260,21 @@ function init() {
 
   addButton.addEventListener("click", async () => {
     if (addButton.disabled) return;
-    const customization = {
-      options: data.frameId
-        ? { "Mẫu khung": frameLabel(data.frameId, "") }
-        : data.backgroundColor
-          ? { "Màu nền": data.backgroundColor }
-          : {},
-      personalNote: "",
-    };
-    const appearanceMode = data.backgroundColor ? "color" : "frame";
-    const templateCode = data.frameId ? `TPL-${String(data.frameId).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toUpperCase()}` : "TPL-BASIC";
-    const payload = {
-      customization,
-      design: {
-        product_id: product.id,
-        template_id: Number(data.templateId) || undefined,
-        template_code: Number(data.templateId) ? undefined : templateCode,
-        canvas_config_json: data.config,
-        preview_file_id: null,
-        print_file_id: null,
-      },
-    };
+    let entry;
+    try { entry = JSON.parse(sessionStorage.getItem("memoria:customization-entry") || "null"); }
+    catch { entry = null; }
+    const query = data.query || {};
+    const matchesEntry = entry?.product_id === product.id
+      && entry.cart_item_id === (query.cart_item_id || null)
+      && entry.guest_cart_item_id === (query.guest_cart_item_id || null)
+      && ["upload", "product-detail"].includes(query.source);
+    addButton.disabled = true;
     let success = false;
     try {
-      await uploadLocalPreviewSources(data);
+      const payload = { customization: {
+        options: matchesEntry ? window.MemoriaCartOptions.optionCodes(product, entry.options) : {},
+        personalNote: matchesEntry ? entry.personal_note : "",
+      } };
       const remote = await addToRemoteCart(product, quantity, data, payload);
       if (remote.unauthorized) {
         savePendingCartState(data, { ...payload, quantity });
@@ -352,12 +284,13 @@ function init() {
       }
       success = remote.success === true;
     } catch (error) {
-      console.error("[studio-preview] add-to-cart failed:", error);
+      $("#preview-validation").textContent = "Không thể thêm vào giỏ. Vui lòng kiểm tra thiết kế hoặc thử lại.";
       success = false;
     }
     if (!success) {
+      updateActionState();
       $("#preview-validation").hidden = false;
-      $("#preview-validation").textContent = "Không thể thêm vào giỏ lúc này. Vui lòng thử lại.";
+      $("#preview-validation").textContent ||= "Không thể thêm vào giỏ lúc này. Vui lòng thử lại.";
       return;
     }
     const previewImage = data.previewDataUrl || data.renderedImage || "";
@@ -368,6 +301,8 @@ function init() {
     if (successModal?.showModal) successModal.showModal();
     addButton.disabled = true;
     sessionStorage.removeItem(PREVIEW_KEY);
+    const keys = [data.exportKey, data.sourceKey, ...(data.components || []).map((item) => item.exportKey)];
+    await Promise.all(keys.filter(Boolean).map((key) => accessPreviewFiles(key, null).catch(() => {})));
   });
 }
 
