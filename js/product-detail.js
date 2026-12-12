@@ -51,6 +51,10 @@
       };
       detail.renderContent(context);
       detail.renderOptions(context);
+      if (typeof detail.buildPhotoUploader !== "function") {
+        throw new Error("Chưa khởi tạo được bộ tải ảnh sản phẩm.");
+      }
+      detail.buildPhotoUploader(context);
       if (params.has("cart_item_id") || params.has("guest_cart_item_id")) {
         try {
           const { restoreProductCartContext } = await import("./product-detail/cart-context.js");
