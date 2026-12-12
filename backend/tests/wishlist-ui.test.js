@@ -16,26 +16,48 @@ test('lưu và bỏ yêu thích chỉ thay đổi giao diện sau API thành cô
   assert.deepEqual(calls.filter(x=>x[0]==='wishlist/7').map(x=>x[1]),['PUT','DELETE']);
 });
 
-test('khách chưa đăng nhập lưu yêu cầu, đăng nhập xong tự lưu sản phẩm',async t=>{
+test('khách thêm và bỏ yêu thích, giữ danh sách khi tải lại mà không đăng nhập', async t => {
   const {createWishlistStore}=await import(moduleUrl);
   const dom=new JSDOM('',{url:'https://memoria.test/products.html'});t.after(()=>dom.window.close());
-  let role='guest', redirect='';
-  const request=async(path,options)=>{if(path==='auth/me'){if(role==='guest')throw Object.assign(new Error(),{status:401});return {success:true,data:{id:2,role:'customer'}};}if(path==='wishlist')return {success:true,data:{product_ids:[]}};return {success:true,data:{product_id:7,saved:true}};};
-  const store=createWishlistStore(dom.window,{request,redirect:url=>{redirect=url;}});await store.load();
-  await store.toggle(7);assert.match(redirect,/login\.html/);
-  role='customer';await store.load();assert.equal(store.has(7),true);
+  const request = async path => {
+    assert.equal(path, 'auth/me');
+    throw Object.assign(new Error('Chưa đăng nhập'), {status: 401});
+  };
+  const store = createWishlistStore(dom.window, {request});
+  await store.load();
+  await store.toggle(7);
+  assert.equal(store.has(7), true);
+  assert.equal(dom.window.location.pathname, '/products.html');
+
+  const restored = createWishlistStore(dom.window, {request});
+  await restored.load();
+  assert.deepEqual(restored.ids(), [7]);
+  await restored.toggle(7);
+  await store.load();
+  assert.deepEqual(store.ids(), []);
 });
 
-test('sau đăng nhập không báo đã lưu khi API trả phản hồi không hợp lệ',async t=>{
+test('Wishlist khách và tài khoản dùng dữ liệu riêng khi đổi phiên', async t => {
   const {createWishlistStore}=await import(moduleUrl);
   const dom=new JSDOM('',{url:'https://memoria.test/products.html'});t.after(()=>dom.window.close());
-  dom.window.sessionStorage.setItem('memoria_wishlist_pending',JSON.stringify({id:7,at:Date.now()}));
-  const request=async path=>path==='auth/me'?{success:true,data:{id:2,role:'customer'}}:path==='wishlist'?{success:true,data:{product_ids:[]}}:{success:false};
-  const store=createWishlistStore(dom.window,{request});
-  await assert.rejects(store.load());
-  assert.equal(store.has(7),false);
-  assert.equal(store.state(),'error');
-  assert.ok(dom.window.sessionStorage.getItem('memoria_wishlist_pending'));
+  let signedIn = false;
+  const request = async path => {
+    if (path === 'auth/me') {
+      if (!signedIn) throw Object.assign(new Error('Chưa đăng nhập'), {status: 401});
+      return {success: true, data: {id: 2, role: 'customer'}};
+    }
+    assert.equal(path, 'wishlist');
+    return {success: true, data: {product_ids: [8]}};
+  };
+  const store = createWishlistStore(dom.window, {request});
+  await store.load();
+  await store.toggle(7);
+  signedIn = true;
+  await store.load();
+  assert.deepEqual(store.ids(), [8]);
+  signedIn = false;
+  await store.load();
+  assert.deepEqual(store.ids(), [7]);
 });
 
 test('hỏi trước khi bỏ sản phẩm khỏi Wishlist; chỉ đồng ý mới xác nhận xóa',async t=>{
