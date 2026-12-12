@@ -4,11 +4,12 @@
   align-items: center;
   gap: 8px;
 }
+/* Biểu tượng M có khoảng trong suốt: cân theo chiều cao phần nét của wordmark. */
 .brand__mark {
   display: block;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 53px;
+  height: 53px;
+  flex: 0 0 53px;
   object-fit: contain;
 }
 .brand--footer {
@@ -16,9 +17,9 @@
 }
 @media (max-width: 600px) {
   .brand__mark {
-    width: 32px;
-    height: 32px;
-    flex-basis: 32px;
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
   }
 }
 
