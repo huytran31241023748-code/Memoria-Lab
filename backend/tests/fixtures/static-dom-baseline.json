@@ -1,15 +1,15 @@
 {
   "commit": "0f562e83a19f56494fd27b4ddc534cdcf5f7fe2e",
   "pages": {
-    "index.html": "69b9780d857bb7ab168ef1ba3a7dab7959f26d9d33738511c62fd05f78fbcd8f",
-    "products.html": "106c7900f2fed665ec417a1e1d5379c46612fea9650b220581465be0aaf1f68d",
-    "product-detail.html": "fc9c1b3873bda549b119d2870ec9d01765c2fc8730bc8f077f76b2fe22feb952",
-    "cart.html": "c8178e9860db26352d4d774cf68fcf7c9a1d80144eeb3131fe579bb78ee07a72",
-    "about.html": "c2b6b87eb2fc658b6f05c918727a65404dbf1f48f0ebd6b82b0a2e0906c3a755",
-    "contact.html": "4d323120fa66411e13b7662817ff3c0d74ba799abb506ff30c34c054fe721112",
-    "studio-select.html": "6452f480046ea41f367728365b478c9dbcde119869d4dfee89f5395b37e499bf",
-    "photobooth.html": "1b027d21d8a29dfc7a25b7d1b19579ebd5cfb01d73453a29f822ba0a7b6e77d6",
-    "studio.html": "63fa24b51019b2dbca174e8a07cfb8f372df349d1b55d943f74fa83656dece21",
-    "studio-preview.html": "c2fd81a9d65587716f8adbcf40c89068abda40ef6c27dff146249c8d0aadf2a5"
+    "index.html": "8a6f6e896bcc8b1309c53f6c82024dcb440f3274b3684f57d233c42de5679578",
+    "products.html": "c5a2ba2b987f091bd90f2b6b4aba0cdf6c04d2651a429ea5849c7be2b1d299c1",
+    "product-detail.html": "8a7024fcf78e2e49f6a5e302412837de02e3a5402197b0d47eb4df026287b8f6",
+    "cart.html": "325fdfd5b77c09a39a700a9099b9b1741c0f7044b5859a2a01025369a7a72576",
+    "about.html": "76b889fb16f2005c35dae664a93008b0f0f5e46a718d30f4265f4f413be288ad",
+    "contact.html": "28b8a37fc6d3eafb29cc058f5635dcf2cff64efb48b3b8f6e91634e68768c8eb",
+    "studio-select.html": "c775d5230b24687df9b4e55ec56283eb9786010c0c3fc3bc7584ea1ce2c0f851",
+    "photobooth.html": "773116b7ba5fce20061af637a54659c3f7480c287e5495957f14c2880aaa14d3",
+    "studio.html": "a59a1c7b955984e644389580f19d7f2833f0ac3385f4136df554a8ed5fc4fc99",
+    "studio-preview.html": "066acbe21936fe950222c369729892b32db437b21b9a156bc6b5c7d237a97d46"
   }
 }
