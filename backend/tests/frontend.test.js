@@ -9,6 +9,8 @@ const root = path.resolve(__dirname, "../..");
 const { createHash } = require("node:crypto");
 const staticBaseline = require("./fixtures/static-dom-baseline.json");
 const { pathToFileURL } = require("node:url");
+const STUDIO_PRODUCT_IDS = [1, 2, 3, 5];
+const PHOTO_UPLOAD_PRODUCT_IDS = [4, 6, 7, 8];
 
 test("Liên hệ chỉ hiện phong thư khi API xác nhận đã lưu và trả mã hợp lệ", async (t) => {
   const dom = new JSDOM(fs.readFileSync(path.join(root, "contact.html"), "utf8"));
@@ -503,7 +505,8 @@ for (let id = 1; id <= 8; id += 1) {
         `SP${id}: số ô chọn ảnh không khớp cấu hình`,
       );
       assert.equal(
-        Boolean(document.querySelector('button.photostrip-customizer__continue')),
+        Array.from(document.querySelectorAll("button.photostrip-customizer__continue"))
+          .some(button => !button.hidden && button.textContent.trim() === "Tiếp tục thiết kế tại Studio"),
         STUDIO_PRODUCT_IDS.includes(id),
         `SP${id}: nút tiếp tục Studio không đúng nhóm sản phẩm`,
       );
@@ -833,31 +836,32 @@ test("sáu trang chính nạp đủ dependency, không lỗi khởi tạo", asyn
 });
 
 
-test("nút tùy chỉnh bàn giao đúng số ảnh và ngữ cảnh khi có màn Studio", async () => {
+test("nút tùy chỉnh đưa SP6 đến khu vực tải ảnh trên trang chi tiết", async () => {
   const page = await openPage("product-detail.html", "?id=6");
   try {
-    const { window, document } = page;
+    const { document } = page;
     document.querySelector("#quantity").value = "2";
     document.querySelector("#personal-note").value = "Ảnh theo thứ tự";
-    const button = document.querySelector("#detail-customize");
-    window.fetch = async () => ({ ok: true, text: async () => "<main></main>" });
-    button.click();
-    await new Promise(resolve => setImmediate(resolve));
-    assert.match(document.querySelector("#purchase-note").textContent, /đang chờ tích hợp/);
-    assert.equal(window.sessionStorage.getItem("memoria:product-studio-handoff"), null);
 
-    window.fetch = async () => ({ ok: true, text: async () => '<p id="fixed-layout-status"></p>' });
-    button.click();
-    await new Promise(resolve => setImmediate(resolve));
-    const entry = JSON.parse(window.sessionStorage.getItem("memoria:product-studio-handoff"));
-    assert.equal(entry.product_id, 6);
-    assert.equal(entry.slot_count, 3);
-    assert.deepEqual(entry.file_ids, []);
-    assert.equal(entry.quantity, 2);
-    assert.equal(entry.personal_note, "Ảnh theo thứ tự");
-    assert.equal(document.querySelector('input[type="file"]'), null);
-    assert.equal(window.sessionStorage.getItem("memoria_studio_preview_quantity"), "2");
-    assert.deepEqual(page.errors.filter(error => !/^Not implemented: navigation\b/.test(error.message)), []);
+    document.querySelector("#detail-customize").click();
+
+    const uploader = document.querySelector("#photo-customizer");
+    assert.ok(uploader);
+    assert.match(document.querySelector("#purchase-note").textContent, /ngay trên trang này/);
+    assert.equal(uploader.dataset.requiredPhotoCount, "3");
+    assert.equal(uploader.querySelectorAll('input[type="file"]').length, 3);
+    assert.equal(
+      Array.from(uploader.querySelectorAll("button.photostrip-customizer__continue"))
+        .some(button => !button.hidden && button.textContent.trim() === "Tiếp tục thiết kế tại Studio"),
+      false,
+    );
+    assert.equal(
+      Array.from(uploader.querySelectorAll("button.photostrip-customizer__continue"))
+        .some(button => !button.hidden && button.textContent.includes("Lưu ảnh vào dòng giỏ")),
+      true,
+    );
+    assert.equal(page.window.sessionStorage.getItem("memoria:product-studio-handoff"), null);
+    assert.deepEqual(page.errors, []);
   } finally {
     page.close();
   }
