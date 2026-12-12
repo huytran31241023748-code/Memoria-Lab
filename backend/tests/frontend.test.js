@@ -102,22 +102,22 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 
     // Kiểm tra biểu tượng thương hiệu trước khi loại khỏi baseline.
     const marks = document.querySelectorAll("img.brand__mark");
-
-    assert.equal(marks.length, 2, `${file}: biểu tượng header/footer`);
-
-    for (const mark of marks) {
-      const expected = mark.closest(".brand--footer")
-        ? "images/memoria-brand-mark-light.svg"
-        : "images/memoria-brand-mark.svg";
-
-      assert.equal(mark.getAttribute("src"), expected, file);
-      assert.equal(mark.getAttribute("alt"), "", file);
+    assert.equal(marks.length, 1, file);
+    assert.equal(marks[0].getAttribute("src"), "images/favicon-style-1.png", file);
+    marks[0].remove();
+    const wordmarks = document.querySelectorAll("img.brand__wordmark");
+    assert.equal(wordmarks.length, 2, file);
+    for (const mark of wordmarks) {
+      assert.equal(mark.getAttribute("src"), mark.closest(".brand--footer")
+        ? "images/logo-memoria-footer-slogan.png" : "images/logo-memoria-header.png", file);
       mark.remove();
     }
+    for (const node of document.querySelectorAll(".brand__fallback")) node.replaceWith(...node.childNodes);
+    document.normalize();
 
     // Loại CSS thương hiệu/footer dùng chung khỏi phép so sánh.
     const sharedCss = document.querySelectorAll(
-      'link[href="css/brand-footer.css?v=1"]',
+      'link[href="css/brand-footer.css?v=2"]',
     );
 
     assert.equal(
@@ -134,11 +134,11 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 
       if (
         [
-          "favicon.ico?v=2",
-          "images/memoria-favicon.svg?v=2",
+          "favicon.ico?v=3",
+          "images/memoria-favicon.svg?v=3",
         ].includes(href)
       ) {
-        icon.setAttribute("href", href.replace("?v=2", ""));
+        icon.setAttribute("href", href.replace("?v=3", ""));
       }
     }
 

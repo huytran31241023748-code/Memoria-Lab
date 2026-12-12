@@ -60,3 +60,13 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Logo chính thức: giữ tỷ lệ ảnh và tên truy cập cho trình đọc màn hình. */
+.brand__wordmark { display: block; width: 205px; max-width: 100%; height: auto; object-fit: contain; }
+.brand__wordmark--footer { width: 245px; }
+.brand:has(.brand__wordmark) .brand__name,
+.brand__fallback { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 600px) {
+  .brand__wordmark { width: 150px; }
+  .brand__wordmark--footer { width: 220px; }
+}
