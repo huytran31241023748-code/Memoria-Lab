@@ -420,30 +420,31 @@ for (let id = 1; id <= 8; id += 1) {
         3,
       );
 
-      // Trang chi tiết chỉ hiển thị thông tin sản phẩm và gallery.
-      // Giao diện tải ảnh thuộc luồng riêng, không đặt tại đây.
-      assert.equal(
-        document.querySelectorAll(".photostrip-customizer").length,
-        0,
-        `SP${id}: không được hiển thị bộ tùy chỉnh ảnh trên trang chi tiết`,
-      );
-
+      // Bộ tải ảnh phải được mount trực tiếp trên trang chi tiết cho cả 8 sản phẩm.
+      const uploader = document.querySelector("#photo-customizer");
+      assert.ok(uploader, `SP${id}: thiếu bộ tải ảnh trên trang chi tiết`);
       assert.equal(
         document.querySelectorAll(".photostrip-upload-group").length,
-        0,
-        `SP${id}: không được hiển thị nhóm upload trên trang chi tiết`,
+        product.photoUploadGroups.length,
+        `SP${id}: số nhóm ảnh không khớp dữ liệu sản phẩm`,
       );
-
+      const expectedSlots = product.photoUploadGroups.reduce(
+        (total, group) => total + Number(group.count || 0), 0,
+      );
       assert.equal(
         document.querySelectorAll(".photostrip-upload-slot").length,
-        0,
-        `SP${id}: không được hiển thị ô upload trên trang chi tiết`,
+        expectedSlots,
+        `SP${id}: số vị trí ảnh không khớp cấu hình`,
       );
-
       assert.equal(
         document.querySelectorAll('input[type="file"]').length,
-        0,
-        `SP${id}: không được có input tải ảnh trên trang chi tiết`,
+        expectedSlots,
+        `SP${id}: số ô chọn ảnh không khớp cấu hình`,
+      );
+      assert.equal(
+        Boolean(document.querySelector('button.photostrip-customizer__continue')),
+        STUDIO_PRODUCT_IDS.includes(id),
+        `SP${id}: nút tiếp tục Studio không đúng nhóm sản phẩm`,
       );
 
       assert.equal(
@@ -479,89 +480,33 @@ for (let id = 1; id <= 8; id += 1) {
   });
 }
 
-test("tám sản phẩm được phân đúng hai luồng tùy chỉnh", async () => {
-  const page = await openPage(
-    "product-detail.html",
-    "?id=1",
-  );
-
+test("tám sản phẩm bắt đầu tùy chỉnh tại trang chi tiết và phân đúng bước tiếp theo", async () => {
+  const page = await openPage("product-detail.html", "?id=1");
   try {
-    const { window } = page;
+    const routing = page.window.MemoriaCustomizationRouting;
+    assert.ok(routing);
+    assert.deepStrictEqual(Array.from(routing.studioProducts), STUDIO_PRODUCT_IDS);
+    assert.deepStrictEqual(Array.from(routing.productPageProducts), PHOTO_UPLOAD_PRODUCT_IDS);
 
-    const routing = window.MemoriaCustomizationRouting;
-
-    assert.ok(
-      routing,
-      "Thiếu module MemoriaCustomizationRouting",
-    );
-
-    // Chuyển mảng từ môi trường JSDOM về mảng Node.js
-    // để tránh lỗi deepStrictEqual do khác JavaScript realm.
-    assert.deepStrictEqual(
-      Array.from(routing.studioProducts),
-      STUDIO_PRODUCT_IDS,
-      "Danh sách sản phẩm thuộc luồng Studio phải là SP1, SP2, SP3, SP5",
-    );
-
-    assert.deepStrictEqual(
-      Array.from(routing.photoUploadProducts),
-      PHOTO_UPLOAD_PRODUCT_IDS,
-      "Danh sách sản phẩm thuộc luồng tải ảnh phải là SP4, SP6, SP7, SP8",
-    );
-
-    // Kiểm tra SP1, SP2, SP3, SP5 đi đến Studio.
-    for (const id of STUDIO_PRODUCT_IDS) {
+    for (const id of [...STUDIO_PRODUCT_IDS, ...PHOTO_UPLOAD_PRODUCT_IDS]) {
       const destination = routing.getDestination(
         id,
-        `https://memoria.test/product-detail.html?id=${id}`,
+        `https://memoria.test/product-detail.html?id=${id}&cart_item_id=72`,
       );
-
       const url = new URL(destination.url);
-
       assert.equal(destination.productId, id);
-      assert.equal(destination.flow, "studio");
+      assert.equal(destination.flow, "product-page");
       assert.equal(destination.ready, true);
-      assert.equal(destination.page, "studio.html");
-      assert.equal(url.pathname, "/studio.html");
-      assert.equal(url.searchParams.get("product_id"), String(id));
+      assert.equal(url.pathname, "/product-detail.html");
+      assert.equal(url.searchParams.get("id"), String(id));
+      assert.equal(url.searchParams.get("cart_item_id"), "72");
+      assert.equal(url.hash, "#photo-customizer");
       assert.equal(
-        url.searchParams.get("source"),
-        "product-detail",
+        destination.nextStep,
+        STUDIO_PRODUCT_IDS.includes(id) ? "studio-after-upload" : "finish-on-product-page",
       );
     }
-
-    // Kiểm tra SP4, SP6, SP7, SP8 đi đến luồng tải ảnh riêng.
-    for (const id of PHOTO_UPLOAD_PRODUCT_IDS) {
-      const destination = routing.getDestination(
-        id,
-        `https://memoria.test/product-detail.html?id=${id}`,
-      );
-
-      const url = new URL(destination.url);
-
-      assert.equal(destination.productId, id);
-      assert.equal(destination.flow, "photo-upload");
-      assert.equal(destination.ready, false);
-      assert.equal(
-        destination.page,
-        routing.photoUploadPage,
-      );
-      assert.equal(
-        url.pathname,
-        "/" + routing.photoUploadPage,
-      );
-      assert.equal(url.searchParams.get("product_id"), String(id));
-      assert.equal(
-        url.searchParams.get("source"),
-        "product-detail",
-      );
-    }
-
-    assert.deepStrictEqual(
-      page.errors,
-      [],
-      "Trang chi tiết phát sinh lỗi JavaScript khi kiểm tra định tuyến",
-    );
+    assert.deepStrictEqual(page.errors, []);
   } finally {
     page.close();
   }
@@ -585,19 +530,11 @@ test("luồng tùy chỉnh giữ lại mã dòng giỏ hàng khi chuyển trang"
 
     const url = new URL(destination.url);
 
-    assert.equal(url.searchParams.get("product_id"), "4");
-    assert.equal(
-      url.searchParams.get("source"),
-      "product-detail",
-    );
-    assert.equal(
-      url.searchParams.get("cart_item_id"),
-      "cart-123",
-    );
-    assert.equal(
-      url.searchParams.get("guest_cart_item_id"),
-      "guest-456",
-    );
+    assert.equal(url.pathname, "/product-detail.html");
+    assert.equal(url.searchParams.get("id"), "4");
+    assert.equal(url.searchParams.get("cart_item_id"), "cart-123");
+    assert.equal(url.searchParams.get("guest_cart_item_id"), "guest-456");
+    assert.equal(url.hash, "#photo-customizer");
 
     assert.deepEqual(page.errors, []);
   } finally {
