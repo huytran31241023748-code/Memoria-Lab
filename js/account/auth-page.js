@@ -3,7 +3,7 @@ import { submitLogin } from './login.js';
 import { submitPasswordReset, completePasswordReset } from './password-reset.js';
 import { validateAuthForm } from './validation.js';
 import { authErrorMessage } from './request.js';
-import { mountAuthNavigation, safeReturnPath } from './navigation.js';
+import { loginDestination, mountAuthNavigation } from './navigation.js';
 
 export function mountAuthPage(document, location = document.defaultView.location) {
   const form = document.querySelector('[data-auth-form]');
@@ -109,10 +109,14 @@ export function mountAuthPage(document, location = document.defaultView.location
       success.querySelector('p').textContent = message;
       if (mode === 'login') {
         const link = success.querySelector('a');
-        const destination = safeReturnPath(params.get('next'), location.href)
-          || (data.user.role === 'admin' ? '/admin.html' : '/index.html');
+        const destination = loginDestination(data.user.role, params.get('next'), location.href);
         link.href = destination;
-        link.textContent = destination === '/admin.html' ? 'Vào trang quản trị →' : 'Tiếp tục khám phá →';
+        link.textContent = data.user.role === 'admin' ? 'Vào trang quản trị →' : 'Tiếp tục khám phá →';
+        if (data.user.role === 'admin') {
+          form.reset();
+          location.assign(destination);
+          return;
+        }
       }
       success.focus();
       resetToken = null;

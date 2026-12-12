@@ -22,3 +22,4 @@
 - Đổi tên bản footer có slogan thành `images/logo-memoria-footer-slogan.png`, bỏ bản `images/logo-memoria-footer.png` không slogan đã xác nhận dư. Giữ mẫu gốc header và hai favicon PNG.
 - Đồng bộ HTML/CSS, tái tạo ICO và SVG favicon từ ảnh đã duyệt, tăng phiên bản URL để tránh cache; thêm favicon Admin. Không đổi API/SQL.
 - Kiểm thử tập trung frontend/Admin: 33/33 đạt. Giữ hash nội dung nền, chỉ chuẩn hóa phần nhận diện mới. Chưa nghiệm thu trực quan trên thiết bị thật.
+- Đồng bộ PR55 mới trên main: giữ Review/Wishlist, bổ sung nhận diện trang admin-account và favicon trang review. Kiểm thử tập trung sau tích hợp: 35/35 đạt.

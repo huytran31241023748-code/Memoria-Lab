@@ -1,4 +1,5 @@
 const { AppError } = require('../utils/app-error');
+const { requireRole } = require('./role.middleware');
 const sessions = require('../services/auth/session-manager');
 const { readSessionCookieConfig, readSessionCookie, clearSessionCookie } = require('../utils/auth/session-cookie');
 
@@ -27,4 +28,12 @@ function requireAuth(req, res, next) {
     return next();
   }).catch(next);
 }
-module.exports = { requireAuth };
+const customerRole = requireRole('customer');
+function requireCustomer(req, res, next) {
+  return requireAuth(req, res, error => {
+    if (error) return next(error);
+    customerRole(req, res, next);
+  });
+}
+
+module.exports = { requireAuth, requireCustomer };

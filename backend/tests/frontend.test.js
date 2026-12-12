@@ -96,7 +96,7 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
     // Loại đúng phần giao diện tài khoản và CSS riêng khỏi baseline.
     document
       .querySelectorAll(
-        '[data-account-entry], [data-account-guest], link[href="css/account-entry.css"]',
+        '[data-account-entry], [data-account-guest], link[href="css/account-entry.css"], link[href="css/product-rating.css"], link[href="css/wishlist.css"]',
       )
       .forEach((node) => node.remove());
 
@@ -156,6 +156,16 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
       );
     }
 
+    // Ảnh giới thiệu đã được thay theo yêu cầu; vẫn giữ baseline cho phần còn lại.
+    if (file === "about.html") {
+      const heroImage = document.querySelector(".about-hero__image img");
+      assert.ok(heroImage, "about.html: ảnh giới thiệu");
+      assert.equal(heroImage.getAttribute("src"), "images/banner-about-us-updated.png");
+      assert.equal(heroImage.getAttribute("alt"), "Ảnh ghép lưu giữ những khoảnh khắc của nhóm Memoria Lab");
+      heroImage.setAttribute("src", "images/5.png");
+      heroImage.setAttribute("alt", "Bộ sưu tập photostrip, scrapbook và thiệp kỷ niệm Memoria Lab");
+    }
+
     // Loại script khỏi baseline vì dependency được kiểm tra riêng.
     document.querySelectorAll("script").forEach((node) => node.remove());
 
@@ -188,7 +198,7 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 test("header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phiên và tìm kiếm/giỏ hàng đúng thứ tự", () => {
   const storefrontPages = fs
     .readdirSync(root)
-    .filter((file) => file.endsWith(".html") && file !== "admin.html");
+    .filter((file) => file.endsWith(".html") && !["admin.html", "admin-account.html", "review.html"].includes(file));
 
   for (const file of storefrontPages) {
     const dom = new JSDOM(

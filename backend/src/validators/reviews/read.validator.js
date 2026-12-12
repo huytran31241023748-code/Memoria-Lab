@@ -30,4 +30,11 @@ function listReviews(input = {}) {
   return { productId, page, limit, offset };
 }
 
-module.exports = { listReviews, MAX_PAGE_SIZE };
+function listOwnOrderReviews(input = {}) {
+  const userId = input.user?.id;
+  if (!Number.isSafeInteger(userId) || userId < 1) throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');
+  const orderId = positiveInt(input.params?.orderId, 'REVIEW_ORDER_INVALID', 'Mã đơn không hợp lệ.');
+  return { userId, orderId };
+}
+
+module.exports = { listReviews, listOwnOrderReviews, MAX_PAGE_SIZE };

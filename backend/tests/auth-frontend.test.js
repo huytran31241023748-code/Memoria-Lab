@@ -114,7 +114,7 @@ test('đăng nhập giữ mật khẩu gốc, hiển thị tên dưới dạng t
   assert.equal(p.dom.window.localStorage.length, 0);
 });
 
-test('Admin đăng nhập có đường vào khung quản trị, vẫn giữ đích nội bộ khi được yêu cầu', async t => {
+test('Admin đăng nhập luôn vào khu quản trị và giữ đích trong khu vực đó', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ success: true, data: {
     user: { id: 3, role: 'admin', display_name: 'Quản trị viên' },
   } }));
@@ -124,12 +124,25 @@ test('Admin đăng nhập có đường vào khung quản trị, vẫn giữ đ�
   await submit(admin);
   assert.equal(admin.document.querySelector('[data-auth-success] a').getAttribute('href'), '/admin.html');
   assert.match(admin.document.querySelector('[data-auth-success] a').textContent, /Vào trang quản trị/);
+  assert.equal(admin.location.redirect, '/admin.html');
+
+  const fromAccount = await page('login.html', '?next=%2Faccount.html%23designs');
+  t.after(() => fromAccount.dom.window.close());
+  fill(fromAccount, { email: 'admin@example.test', password: 'Valid123!' });
+  await submit(fromAccount);
+  assert.equal(fromAccount.location.redirect, '/admin.html');
 
   const returning = await page('login.html', '?next=%2Fcart.html');
   t.after(() => returning.dom.window.close());
   fill(returning, { email: 'admin@example.test', password: 'Valid123!' });
   await submit(returning);
-  assert.equal(returning.document.querySelector('[data-auth-success] a').getAttribute('href'), '/cart.html');
+  assert.equal(returning.location.redirect, '/admin.html');
+
+  const adminAccount = await page('login.html', '?next=%2Fadmin-account.html%23password');
+  t.after(() => adminAccount.dom.window.close());
+  fill(adminAccount, { email: 'admin@example.test', password: 'Valid123!' });
+  await submit(adminAccount);
+  assert.equal(adminAccount.location.redirect, '/admin-account.html#password');
 });
 
 test('nút hiện mật khẩu, chống gửi lặp và phản hồi sai thông tin', async t => {
