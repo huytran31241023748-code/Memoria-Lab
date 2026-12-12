@@ -4,5 +4,5 @@
 - Chạy lại được khi bảng và các ràng buộc tên script tạo còn nguyên; dừng nếu thiếu cột/khóa để người phụ trách rà. Không gọi script từ start/build/API.
 - Chủ module cần thử script hai lần trên SQL Server riêng, thử hai Customer lưu/bỏ cùng một sản phẩm, thêm lặp không trùng, sản phẩm không tồn tại hoặc ngừng bán, sai vai trò và đổi phiên. Chưa chạy script trên SQL Server; kết quả hiện có chỉ là test mô phỏng.
 - Huy kiểm tra tương thích schema/thứ tự và áp dụng trên Azure theo quy trình, sau đó công bố version trước khi tích hợp thật. Không tự tạo bảng bằng tài khoản app Azure.
-- API `GET /api/wishlist` trả mã sản phẩm của chủ phiên; `PUT` và `DELETE /api/wishlist/:productId` yêu cầu Customer và kiểm tra Origin. Không nhận user_id từ trình duyệt. SQL phải sẵn sàng trước khi dùng giao diện.
+- API `GET /api/wishlist` trả mã sản phẩm của chủ phiên; `PUT` và `DELETE /api/wishlist/:productId` yêu cầu Customer và kiểm tra Origin. Không nhận user_id từ trình duyệt. SQL phải sẵn sàng cho danh sách theo tài khoản. Khách chưa đăng nhập lưu yêu thích trên trình duyệt, không gọi các API này.
 - Hợp đồng trang sản phẩm của Kim Anh giữ nguyên: dùng `createProductCard` để dựng thẻ, gắn tim trên ảnh; cần đối chiếu lại khi tích hợp PR của Kim Anh.
