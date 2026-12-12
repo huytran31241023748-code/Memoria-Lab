@@ -28,14 +28,21 @@ function submitReview(input = {}) {
   if (!Number.isSafeInteger(rating) || rating < 1 || rating > 5) {
     throw new AppError(400, "REVIEW_RATING_INVALID", "Điểm đánh giá phải từ 1 đến 5 sao.");
   }
-  if (typeof body.comment !== "string") {
+  if (body.comment !== undefined && typeof body.comment !== "string") {
     throw new AppError(400, "REVIEW_COMMENT_INVALID", "Nội dung đánh giá không hợp lệ.");
   }
-  const comment = body.comment.normalize("NFC").trim();
-  if (!comment || [...comment].length > MAX_COMMENT_LENGTH) {
-    throw new AppError(400, "REVIEW_COMMENT_INVALID", `Nội dung đánh giá phải có 1–${MAX_COMMENT_LENGTH} ký tự.`);
+  const comment = (body.comment ?? '').normalize("NFC").trim();
+  if ([...comment].length > MAX_COMMENT_LENGTH) {
+    throw new AppError(400, "REVIEW_COMMENT_INVALID", `Nội dung đánh giá không vượt quá ${MAX_COMMENT_LENGTH} ký tự.`);
   }
-  return { userId, productId, orderItemId, rating, comment };
+  const result = { userId, productId, orderItemId, rating, comment };
+  if (body.file_ids !== undefined) {
+    if (!Array.isArray(body.file_ids) || body.file_ids.length > 3) throw new AppError(400, 'REVIEW_FILES_INVALID', 'Tối đa 3 ảnh đánh giá.');
+    const fileIds = body.file_ids.map(value => positiveInt(value, 'REVIEW_FILES_INVALID', 'Mã ảnh không hợp lệ.'));
+    if (new Set(fileIds).size !== fileIds.length) throw new AppError(400, 'REVIEW_FILES_INVALID', 'Không chọn ảnh trùng lặp.');
+    result.fileIds = fileIds;
+  }
+  return result;
 }
 
 module.exports = { submitReview, MAX_COMMENT_LENGTH };

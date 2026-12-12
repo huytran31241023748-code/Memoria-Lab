@@ -117,7 +117,7 @@ test("product listing sends category, search, applied price and QR filters, and 
   const calls = [];
 
   const page = await openPage("products.html", async (url) => {
-    calls.push(String(url));
+    if (String(url).startsWith('/api/products')) calls.push(String(url));
 
     return response([
       {

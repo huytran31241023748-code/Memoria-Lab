@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đánh giá | Memoria Lab</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module">
+    const id = new URLSearchParams(location.search).get('order');
+    if (/^[1-9]\d*$/.test(id || '')) document.querySelector('a').href = 'account.html#orders/' + id;
+  </script>
+</head>
+<body>
+  <main class="container">
+    <a href="account.html#orders">← Quay lại đơn hàng</a>
+    <div id="review-content"></div>
+  </main>
+</body>
+</html>

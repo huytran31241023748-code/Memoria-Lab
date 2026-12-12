@@ -152,13 +152,24 @@ export function mountAccountAddresses(document) {
   }
 
   function showSection() {
-    const active = view.location.hash === '#addresses';
-    const password = view.location.hash === '#password';
-    profile.hidden = active || password;
+    const hash = view.location.hash;
+    const current = hash === '#orders' || hash.startsWith('#orders/') ? '#orders'
+      : ['#addresses', '#password', '#designs', '#wishlist'].includes(hash) ? hash : '#profile';
+    const active = current === '#addresses';
+    profile.hidden = current !== '#profile';
     section.hidden = !active;
-    document.getElementById('password').hidden = !password;
+    document.getElementById('password').hidden = current !== '#password';
+    const designs = document.getElementById('designs');
+    if (designs) {
+      designs.hidden = current !== '#designs';
+      designs.closest('.account-layout').dataset.activeSection = current.slice(1);
+    }
+    const orders = document.getElementById('orders');
+    if (orders) orders.hidden = current !== '#orders';
+    const wishlist = document.getElementById('wishlist');
+    if (wishlist) wishlist.hidden = current !== '#wishlist';
     for (const link of document.querySelectorAll('.account-section-link')) {
-      if (link.hash === (active ? '#addresses' : password ? '#password' : '#profile')) link.setAttribute('aria-current', 'location');
+      if (link.hash === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
     if (active && userId) load();
