@@ -7,6 +7,9 @@ export function mountAccountHeader(document, location = document.defaultView.loc
   const guestLinks = document.querySelector('[data-account-guest]');
   if (!entry || !guestLinks || entry.dataset.sessionMounted) return;
   entry.dataset.sessionMounted = 'true';
+  const alwaysVisible = entry.hasAttribute('data-account-always-visible');
+  const accountName = entry.querySelector('[data-account-name]');
+  const accountRole = entry.querySelector('[data-account-role]');
   const view = document.defaultView;
   const url = new URL(location.href);
   const returnPath = safeReturnPath(url.pathname + url.search, location.href);
@@ -38,14 +41,20 @@ export function mountAccountHeader(document, location = document.defaultView.loc
   }
 
   function render() {
-    entry.hidden = !user;
-    guestLinks.hidden = Boolean(user);
+    entry.hidden = !user && !alwaysVisible;
+    guestLinks.hidden = Boolean(user) || alwaysVisible;
     entry.dataset.accountState = state.kind;
     const admin = user?.role === 'admin';
-    entry.setAttribute('href', admin ? 'admin.html' : 'account.html');
-    entry.setAttribute('aria-label', admin ? 'Quản trị' : 'Tài khoản');
+    const displayName = user?.display_name || entry.dataset.accountFallback || 'Tài khoản';
+    entry.setAttribute('href', alwaysVisible ? entry.dataset.accountHref || 'account.html' : admin ? 'admin.html' : 'account.html');
+    entry.setAttribute('aria-label', alwaysVisible ? `Tài khoản: ${displayName}` : admin ? 'Quản trị' : 'Tài khoản');
     entry.toggleAttribute('aria-busy', state.kind === 'loading');
     entry.title = state.kind === 'error' ? 'Chưa thể kiểm tra phiên đăng nhập. Vui lòng thử lại.' : admin ? 'Quản trị' : 'Tài khoản';
+    if (accountName) accountName.textContent = displayName;
+    if (accountRole) {
+      accountRole.hidden = !admin;
+      accountRole.textContent = admin ? 'Admin' : '';
+    }
     if (accountShell) {
       accountShell.querySelector('[data-account-placeholder]').hidden = !user || state.kind === 'loading';
       const status = accountShell.querySelector('[data-account-status]');
@@ -53,11 +62,11 @@ export function mountAccountHeader(document, location = document.defaultView.loc
         : state.kind === 'loading' ? 'Đang kiểm tra tài khoản…' : '';
       status.hidden = state.kind === 'user';
       if (state.kind === 'guest') location.assign('/login.html?next=%2Faccount.html');
-      if (state.kind !== 'loading') {
-        document.dispatchEvent(new view.CustomEvent('memoria:account-profile', {
-          detail: state.kind === 'user' ? user : null,
-        }));
-      }
+    }
+    if (state.kind !== 'loading') {
+      document.dispatchEvent(new view.CustomEvent('memoria:account-profile', {
+        detail: state.kind === 'user' ? user : null,
+      }));
     }
     if (!loginForm) return;
     const success = document.querySelector('[data-auth-success]');
