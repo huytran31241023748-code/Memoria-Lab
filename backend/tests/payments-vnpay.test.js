@@ -539,3 +539,37 @@ test("Tạo yêu cầu: lần thử pending còn hạn nhưng số tiền khác 
   assert.equal(second.reused, false);
   assert.equal(second.amount, 300000);
 });
+
+// ---- Hợp đồng thanh toán lại cho lịch sử đơn/trang kết quả (Quyên gọi POST /api/payments/vnpay/create) ----
+
+test("Thanh toán lại sau thất bại: dùng đúng order_id hiện có, lần thử mới, không tạo đơn mới, số tiền do backend đọc", async () => {
+  const ordersBefore = store.state.orders.length;
+  const first = await create();
+  await ipn(callback(attemptOf(first.txn_ref), { vnp_ResponseCode: "51", vnp_TransactionStatus: "02" }));
+  // Trình duyệt gửi kèm số tiền: backend bỏ qua, chỉ đọc orders.grand_total.
+  const retry = await create(1203, CUSTOMER, { amount: 1000, grand_total: 1000 });
+  assert.equal(retry.order_id, 1203);
+  assert.equal(retry.attempt_no, 2);
+  assert.equal(retry.txn_ref, "ML1203T2");
+  assert.equal(retry.amount, 278000);
+  assert.equal(new URL(retry.payment_url).searchParams.get("vnp_Amount"), "27800000");
+  assert.equal(retry.reused, false);
+  assert.equal(store.state.orders.length, ordersBefore, "không tạo đơn hàng mới");
+});
+
+test("Thanh toán lại lặp (tải lại trang, bấm nhiều lần) khi URL còn hạn: chỉ một lần thử, cùng txn_ref", async () => {
+  const results = [];
+  for (let i = 0; i < 3; i += 1) results.push(await create());
+  assert.deepEqual(new Set(results.map((r) => r.txn_ref)).size, 1);
+  assert.deepEqual(results.map((r) => r.reused), [false, true, true]);
+  assert.equal(store.state.attempts.filter((a) => a.order_id === 1203).length, 1);
+});
+
+test("Thanh toán lại bị chặn khi đơn đang đối soát hoặc không còn chờ thanh toán; không tạo lần thử", async () => {
+  order(1203).payment_status = "needs_review";
+  await assert.rejects(create(), { status: 409, code: "PAYMENT_UNDER_REVIEW" });
+  order(1203).payment_status = "unpaid";
+  order(1203).order_status = "cancelled";
+  await assert.rejects(create(), { status: 409, code: "ORDER_NOT_PAYABLE" });
+  assert.equal(store.state.attempts.length, 0);
+});
