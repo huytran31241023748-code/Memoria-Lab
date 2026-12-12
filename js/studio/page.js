@@ -302,7 +302,16 @@ function drawSlots(state, canvas) {
       state.selectedSlot = source.slot_index;
       drawSlots(state, canvas);
       canvas.select(`image-slot-${source.slot_index}`);
-      if (!hasPhoto(source)) $("#photo-upload")?.click();
+      if (hasPhoto(source)) return;
+      if (state.photoSource === "camera") {
+        const next = new URL("photobooth.html", location.href);
+        next.searchParams.set("productId", String(state.productId));
+        next.searchParams.set("flow", "photobooth");
+        next.searchParams.set("retakeSlot", String(source.slot_index));
+        location.assign(next.href);
+        return;
+      }
+      $("#photo-upload")?.click();
     });
     list.append(button);
   }
@@ -380,6 +389,7 @@ async function startStudio() {
     : (isSupportedStudioProduct(previewState?.productId) ? Number(previewState.productId) : STUDIO_PRODUCT_IDS[0]);
   const isPhotoboothFlow = !STUDIO_PRODUCTS[initialProductId].fixedLayout && params.get("flow") === "photobooth";
   const state = createStudioState({ productId: initialProductId });
+  state.photoSource = isPhotoboothFlow ? "camera" : "upload";
   if (previewState?.config && Number(previewState.productId) === initialProductId) {
     state.config = previewState.config;
     state.comboGroupId = previewState.comboGroupId ?? null;
@@ -1108,6 +1118,7 @@ async function startStudio() {
   });
 
   on("#photo-upload", "change", async (event) => {
+    if (state.photoSource === "camera") return;
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;

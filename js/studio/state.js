@@ -117,8 +117,10 @@ export function createStudioState(context = {}) {
   };
 }
 
-export function mapStudioImageTransform(image, from, to) {
-  const scale = Math.max(to.width / from.width, to.height / from.height);
+export function mapStudioImageTransform(image, from, to, { inverse = false } = {}) {
+  const scale = inverse
+    ? 1 / Math.max(from.width / to.width, from.height / to.height)
+    : Math.max(to.width / from.width, to.height / from.height);
   return {
     ...to,
     x: to.x + (image.x - from.x) * scale + (to.width - from.width * scale) / 2,

@@ -72,6 +72,7 @@ export async function loadStudioCombo(groupId, entries, request = apiRequest) {
           design.canvas_config.image_transforms[position],
           template.image_transforms[position],
           config.image_transforms[slot - 1],
+          { inverse: true },
         );
       }
     });
