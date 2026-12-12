@@ -222,7 +222,9 @@ function init() {
       }
       success = remote.success === true;
     } catch (error) {
-      $("#preview-validation").textContent = "Không thể thêm vào giỏ. Vui lòng kiểm tra thiết kế hoặc thử lại.";
+      $("#preview-validation").textContent = error.code === "DESIGN_VERSION_CONFLICT"
+        ? "Thiết kế đã có bản nháp mới hơn. Thay đổi hiện tại vẫn ở bản xem trước."
+        : "Không thể thêm vào giỏ. Vui lòng kiểm tra thiết kế hoặc thử lại.";
       success = false;
     }
     if (!success) {
