@@ -30,7 +30,7 @@
     if (!response.ok) return false;
     // Cho phép triển khai trang chi tiết trong khi màn tải ảnh của Studio còn nằm trên PR riêng.
     const studio = new DOMParser().parseFromString(await response.text(), "text/html");
-    return Boolean(studio.querySelector("#fixed-layout-status"));
+    return Boolean(studio.querySelector("#slot-list"));
   }
 
   function restoreEntry(productId, currentUrl = window.location.href) {
