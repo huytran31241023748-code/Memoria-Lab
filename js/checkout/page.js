@@ -1,3 +1,4 @@
+import { editAccountAddresses } from "../account/addresses.js";
 import { apiRequest } from "../core/api-client.js";
 import { PROVINCES } from "./provinces.js";
 import { selectCheckoutAddress } from "./address.js";
@@ -5,7 +6,7 @@ import { quoteCheckoutShipping, shippingFeeFor } from "./shipping.js";
 import { applyCheckoutVoucher } from "./voucher.js";
 import { PAYMENT_METHODS, selectCheckoutPayment, requestVnpayUrl } from "./payment.js";
 import { submitCheckout } from "./submit.js";
-import { computeTotals, renderCheckoutSummary, escapeHtml } from "./summary.js";
+import { formatVnd, computeTotals, renderCheckoutSummary, escapeHtml } from "./summary.js";
 import { selectCheckoutLines } from "./selection.js";
 // Quyên: trang checkout.html – đọc giỏ theo tài khoản, form người nhận, phí giao, mã giảm giá, đặt đơn rồi chuyển sang VNPay.
 // Chưa đăng nhập thì quay về giỏ để đăng nhập; giỏ trống thì mời tiếp tục mua sắm.
@@ -19,17 +20,64 @@ export async function mountCheckout(document) {
   const summary = root.querySelector("#checkout-summary");
   const message = root.querySelector("#checkout-message");
   const submitButton = root.querySelector("#checkout-submit");
-  const voucherInput = root.querySelector("#voucher-code");
-  const voucherButton = root.querySelector("#voucher-apply");
-  const voucherNote = root.querySelector("#voucher-note");
+  const VOUCHER_KEY = "memoria_checkout_voucher";
   // serverTotals: bảng tiền server trả kèm PRICE_CHANGED; khách xem và bấm đặt lại thì gửi đúng tổng này.
-  const state = { cart: null, quote: null, voucher: null, serverTotals: null };
-
+  const state = { cart: null, quote: null, voucher: null, serverTotals: null, voucherCode: "", voucherError: "" };
   const say = (text, tone = "error") => {
     message.textContent = text || "";
     message.className = `checkout-message checkout-message--${tone}`;
     message.hidden = !text;
   };
+
+  let totalReady = false;
+  let submitting = false;
+  const touched = new Set();
+  const slots = [...form.querySelectorAll("[data-error-for]")];
+  for (const slot of slots) {
+    const key = slot.dataset.errorFor;
+    slot.id = "checkout-error-" + key;
+    slot.setAttribute("aria-live", "polite");
+    form.elements[key].setAttribute("aria-describedby", slot.id);
+  }
+
+  function updateSubmitButton() {
+    const values = Object.fromEntries(new document.defaultView.FormData(form));
+    const { errors } = selectCheckoutAddress(values);
+    for (const slot of slots) {
+      const key = slot.dataset.errorFor;
+      const error = touched.has(key) && errors[key] || "";
+      if (slot.textContent !== error) slot.textContent = error;
+      form.elements[key].setAttribute("aria-invalid", String(Boolean(error)));
+    }
+    submitButton.disabled = submitting || Object.keys(errors).length > 0 || !totalReady || !state.cart?.items.length;
+  }
+
+  function validateField(event) {
+    if (event.isComposing) return;
+    touched.add(event.target.name);
+    updateSubmitButton();
+  }
+  for (const type of ["input", "change", "focusout"]) form.addEventListener(type, validateField);
+
+  const previews = new Map();
+  function loadPreviews() {
+    for (const img of summary.querySelectorAll("[data-preview-file]")) {
+      const id = img.dataset.previewFile;
+      if (!previews.has(id)) {
+        previews.set(id, apiRequest("uploads/" + id).then(result => result.data?.url));
+      }
+      previews.get(id).then(url => {
+        if (!url || !img.isConnected) return;
+        const fallback = img.getAttribute("src");
+        img.addEventListener("error", () => {
+          previews.delete(id);
+          if (fallback) img.src = fallback;
+          else img.remove();
+        }, { once: true });
+        img.src = url;
+      }).catch(() => previews.delete(id));
+    }
+  }
 
   function refresh() {
     const after = (state.cart?.subtotal || 0) - (state.voucher?.discountTotal || 0);
@@ -37,8 +85,13 @@ export async function mountCheckout(document) {
     const totals = server
       ? { subtotal: server.subtotal, discountTotal: server.discount_total, shippingFee: server.shipping_fee, grandTotal: server.grand_total }
       : computeTotals(state.cart, state.voucher, shippingFeeFor(state.quote, after));
-    summary.innerHTML = renderCheckoutSummary(state.cart, totals);
-    submitButton.disabled = totals.grandTotal === null || !state.cart?.items.length;
+    summary.innerHTML = renderCheckoutSummary(state.cart, totals, state.voucher?.code);
+    loadPreviews();
+    submitButton.dataset.label = totals.grandTotal == null ? "Đặt hàng và thanh toán" : "Đặt hàng · " + formatVnd(totals.grandTotal);
+    if (!submitting) submitButton.textContent = submitButton.dataset.label;
+    renderVoucher(totals.discountTotal);
+    totalReady = totals.grandTotal != null;
+    updateSubmitButton();
     return totals;
   }
 
@@ -70,43 +123,122 @@ export async function mountCheckout(document) {
   root.querySelector("#payment-options").innerHTML = PAYMENT_METHODS.map((m, index) => `
     <label class="checkout-radio${m.enabled ? "" : " is-disabled"}">
       <input type="radio" name="payment_method" value="${m.value}" ${index === 0 ? "checked" : ""} ${m.enabled ? "" : "disabled"}>
-      <span>${escapeHtml(m.label)}</span>
+      <span><strong>${escapeHtml(m.label)}</strong><small>Thẻ ATM hoặc quét mã QR. Đơn được giữ 24 giờ chờ thanh toán.</small></span>
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <rect x="12" y="15" width="20" height="14" rx="2"/><path d="M12 20h20"/>
+      </svg>
     </label>`).join("");
 
+  const saved = form.querySelector("#saved-address");
+  editAccountAddresses().then(({ data }) => {
+    if (!data.addresses.length) return;
+    for (const address of data.addresses) {
+      const option = document.createElement("option");
+      option.value = address.address_id;
+      option.textContent = [address.recipient_name, address.phone, address.street_address, address.ward, address.province_name].filter(Boolean).join(" · ");
+      saved.append(option);
+    }
+    saved.hidden = false;
+    saved.nextElementSibling.hidden = true;
+    saved.addEventListener("change", () => {
+      const address = data.addresses[saved.selectedIndex - 1];
+      if (!address) return;
+      for (const key of ["recipient_name", "province_code", "district", "ward"]) {
+        form.elements[key].value = address[key] || "";
+      }
+      form.elements.recipient_phone.value = address.phone;
+      form.elements.address_detail.value = [address.street_address, address.detail].filter(Boolean).join(", ");
+      for (const field of form.querySelectorAll("[required], [name=district]")) touched.add(field.name);
+      saved.value = "";
+      select.dispatchEvent(new document.defaultView.Event("change", { bubbles: true }));
+    });
+  }).catch(() => { saved.nextElementSibling.textContent = "Xem sổ địa chỉ"; });
+
+  apiRequest("auth/me", { cache: "no-store" }).then(({ data }) => {
+    if (!data?.email) return;
+    const email = form.querySelector("#checkout-email");
+    email.querySelector("input").value = data.email;
+    email.hidden = false;
+  }).catch(() => { /* Email chỉ dùng để hiển thị. */ });
+
+  let voucherVersion = 0;
+  let restoreVoucher = false;
+  let quoteVersion = 0;
   select.addEventListener("change", async () => {
+    const version = ++quoteVersion;
     state.quote = null;
     state.serverTotals = null;
     refresh();
     if (!select.value) return;
     try {
-      state.quote = await quoteCheckoutShipping(select.value);
+      const quote = await quoteCheckoutShipping(select.value);
+      if (version !== quoteVersion) return;
+      state.quote = quote;
       say("");
+      if (restoreVoucher && state.voucherCode && !state.voucher) await applyVoucher(state.voucherCode);
     } catch (error) {
+      if (version !== quoteVersion) return;
       say(error.message);
     }
     refresh();
   });
 
-  voucherButton.addEventListener("click", async () => {
-    voucherNote.textContent = "";
-    state.serverTotals = null;
-    voucherButton.disabled = true;
-    try {
-      state.voucher = await applyCheckoutVoucher(voucherInput.value, select.value, state.cart.cart_item_ids);
-      voucherNote.textContent = state.voucher ? `Đã áp dụng ${state.voucher.code}.` : "";
-      voucherNote.className = "checkout-field__hint checkout-field__hint--ok";
-    } catch (error) {
-      state.voucher = null;
-      voucherNote.textContent = error.message;
-      voucherNote.className = "checkout-field__hint checkout-field__hint--error";
-    } finally {
-      voucherButton.disabled = false;
-      refresh();
-    }
-  });
+  function renderVoucher(discount) {
+    summary.querySelector("#checkout-voucher").innerHTML = document.defaultView.MemoriaVoucherView({
+      id: "voucher-code", code: state.voucher?.code || state.voucherCode,
+      discount: state.voucher ? discount : null, error: state.voucherError,
+      escapeHtml, formatMoney: formatVnd,
+    });
+  }
 
+  async function applyVoucher(code) {
+    restoreVoucher = false;
+    const version = ++voucherVersion;
+    state.serverTotals = null;
+    state.voucherError = "";
+    try {
+      const result = await applyCheckoutVoucher(code, select.value, state.cart.cart_item_ids);
+      if (version !== voucherVersion) return;
+      state.voucher = result;
+      try { if (state.voucher) sessionStorage.setItem(VOUCHER_KEY, state.voucher.code); } catch { /* bỏ qua */ }
+    } catch (error) {
+      if (version !== voucherVersion) return;
+      state.voucher = null;
+      state.voucherError = error.message;
+    }
+    refresh();
+  }
+
+  summary.addEventListener("input", (event) => {
+    if (event.target.id !== "voucher-code") return;
+    voucherVersion++;
+    restoreVoucher = false;
+    state.voucherCode = event.target.value;
+    try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* bỏ qua */ }
+    if (!state.voucher && !state.voucherError) return;
+    state.voucher = null;
+    state.voucherError = "";
+    state.serverTotals = null;
+    document.defaultView.MemoriaVoucherView.refreshWhileEditing(event.target, refresh);
+  });
+  summary.addEventListener("submit", (event) => {
+    if (!event.target.closest("[data-voucher-form]")) return;
+    event.preventDefault();
+    applyVoucher(state.voucherCode);
+  });
+  summary.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-voucher-remove]")) return;
+    state.voucher = null;
+    state.voucherCode = "";
+    state.voucherError = "";
+    state.serverTotals = null;
+    try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* bỏ qua */ }
+    refresh();
+  });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    updateSubmitButton();
+    if (submitButton.disabled) return;
     form.querySelectorAll("[data-error-for]").forEach((node) => { node.textContent = ""; });
     const values = Object.fromEntries(new FormData(form).entries());
     const { body, errors } = selectCheckoutAddress(values);
@@ -130,7 +262,8 @@ export async function mountCheckout(document) {
     body.cart_item_ids = state.cart.cart_item_ids;
     body.expected_total = totals.grandTotal;
 
-    submitButton.disabled = true;
+    submitting = true;
+    updateSubmitButton();
     submitButton.textContent = "Đang đặt hàng…";
     say("");
     try {
@@ -152,12 +285,15 @@ export async function mountCheckout(document) {
         state.serverTotals = error.code === "PRICE_CHANGED" && error.details ? error.details : null;
         refresh();
       }
-      say(state.serverTotals ? `${error.message} Bấm "Đặt hàng và thanh toán" để xác nhận tổng mới.` : error.message);
-      submitButton.disabled = false;
+      say(state.serverTotals ? `${error.message} Bấm nút đặt hàng để xác nhận tổng mới.` : error.message);
+      submitting = false;
+      updateSubmitButton();
     } finally {
-      submitButton.textContent = "Đặt hàng và thanh toán";
+      submitButton.textContent = submitButton.dataset.label;
     }
   });
 
+  try { state.voucherCode = sessionStorage.getItem(VOUCHER_KEY) || ""; } catch { state.voucherCode = ""; }
+  restoreVoucher = Boolean(state.voucherCode);
   if (await loadCart()) refresh();
 }
