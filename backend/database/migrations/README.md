@@ -3,6 +3,14 @@ Từ điều chỉnh 07/12, Huy quản lý cấu trúc CSDL, quan hệ và thứ
 Ghi điều kiện chạy, thay đổi bảng/cột, ảnh hưởng dữ liệu/API, cách xác minh và hướng khôi phục.
 Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không có migration nghiệp vụ trong PR dựng khung.
 
+## Admin Dashboard — truy vấn chỉ đọc
+
+Dashboard dùng cột hiện có trong baseline (`users`, `orders`, `order_items`, `order_item_components`, `payment_attempts`, `shipments`, `products`, `product_images`, `design_versions`, `files`); không thêm schema, seed production hoặc migration. Truy vấn tham số hóa tại [admin-dashboard.sql](../queries/admin-dashboard.sql) chỉ đọc dữ liệu nghiệp vụ; status aggregation độc lập trước khi ghép. Tên/ảnh bán chạy lấy từ catalog. Các action kiểm tra khả năng tồn tại của bảng/cột; riêng `contact_messages` chưa được áp dụng thì trả `available = 0`, `item_count = NULL`, không giả số 0. Công thức và contract API nằm trong [docs/api/README.md](../../../docs/api/README.md).
+
+Để kiểm tra độc lập trên SQL Server local, chuẩn bị database thử riêng tên `MemoriaLab_CuongGD3_AdminDashboard`, sau đó chạy theo thứ tự: `create-tables.sql` → `verify-schema.sql` → `seed.sql` → `admin-dashboard-fixture-local.sql` → `verify-admin-dashboard-local.sql`. Verify trả bảy resultsets: summary, daily series, best sellers, waiting summary, waiting products, order statuses và action items. Fixture chỉ thêm dữ liệu có mã `DASH-GD3-*`, `dashboard.cuong.*@example.test` và tài nguyên `TPL-DASHBOARD-LOCAL-*`; fixture và verify so sánh đúng tên DB và chặn Azure, fixture kiểm tra dấu baseline và các sản phẩm phụ thuộc trước transaction. Chạy lại là idempotent. Không chạy fixture trên Azure hoặc DB đang có dữ liệu thật.
+
+Khi kiểm thử qua API với phiên Admin thật, sau baseline chạy [migration trường hồ sơ Auth](auth-profile-fields.draft.sql) trên DB thử local trước khi đăng nhập. Kiểm tra `dbo.users.birth_date DATE NULL` và `dbo.users.gender VARCHAR(16) NULL`. Middleware phiên đọc cả hai cột khi nhận cookie hợp lệ. Thiếu cột khiến SQL Server báo lỗi 207 và `GET /api/auth/me` trả `503 AUTH_STORAGE_UNAVAILABLE` dù `GET /api/ready` báo kết nối thành công. Migration chỉ bổ sung cột và ràng buộc hồ sơ, có thể giữ chúng khi lùi phiên bản backend. Lượt kiểm thử ngày 12/12/2026 đã áp dụng script trên `MemoriaLab_CuongGD3_AdminDashboard`.
+
 ## 013 · Hộp thư Liên hệ
 
 - Chạy [013-contact-messages.sql](013-contact-messages.sql) trên database của ứng dụng trước khi triển khai API Liên hệ. Migration độc lập với seed và các bảng đơn hàng. Script tạo `dbo.contact_messages` cùng các ràng buộc và chỉ mục, không seed nội dung, chạy lại được và rollback nếu lỗi.

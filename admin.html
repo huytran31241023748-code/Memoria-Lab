@@ -130,8 +130,9 @@
 
     <main id="admin-main" class="admin-main" tabindex="-1">
       <section class="admin-panel admin-panel--dashboard" data-admin-panel="dashboard" aria-labelledby="admin-dashboard-heading" hidden>
-        <h1 id="admin-dashboard-heading" tabindex="-1">DASHBOARD</h1>
-        <div id="admin-dashboard-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
+        <div class="admin-dashboard-heading"><h1 id="admin-dashboard-heading" tabindex="-1">Tổng quan vận hành</h1><span class="admin-dashboard-badge">VNPay Sandbox</span></div>
+        <p class="admin-dashboard-intro">Theo dõi đơn hàng, thanh toán và thành phẩm.</p>
+        <div id="admin-dashboard-content"><p class="admin-state" data-admin-state="pending" role="status">Đang tải công cụ Dashboard…</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="contacts" aria-labelledby="admin-contacts-heading" hidden>
@@ -202,6 +203,7 @@
   <script type="module" src="./js/admin/account-header.js"></script>
   <script type="module" src="./js/admin/contacts.js"></script>
   <script defer src="./js/products.js"></script>
+  <script type="module" src="./js/admin/dashboard.js"></script>
   <script type="module" src="./js/admin/orders.js"></script>
 </body>
 </html>

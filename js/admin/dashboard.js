@@ -1,6 +1,646 @@
-import { notImplemented } from "../core/not-implemented.js";
-// Cường: chỉ số với nguồn và khoảng thời gian rõ. Chưa gắn vào giao diện đang chạy.
-// Hoàn thiện theo đặc tả/Figma và phần báo cáo 3.10; không trả thành công giả.
-export function loadAdminDashboard(context) {
-  throw notImplemented("chỉ số với nguồn và khoảng thời gian rõ");
+const formatter = new Intl.NumberFormat("vi-VN");
+const moneyFormatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
+
+const ORDER_STATUS_LABELS = Object.freeze({
+  awaiting_payment: "Chờ thanh toán",
+  pending_review: "Chờ duyệt",
+  needs_revision: "Cần chỉnh sửa",
+  approved: "Đã duyệt",
+  in_production: "Đang sản xuất",
+  handed_over: "Đã bàn giao",
+  completed: "Hoàn thành",
+});
+
+const ACTION_PRESENTATION = Object.freeze({
+  failedPrintFiles: { label: "File thành phẩm lỗi", href: "#print" },
+  paidOrdersMissingReadyFiles: { label: "Đơn đã thanh toán thiếu file sẵn sàng", href: "#print" },
+  paymentsNeedingReconciliation: { label: "Thanh toán cần đối soát", href: "#payments" },
+  newContactRequests: { label: "Yêu cầu liên hệ mới", href: "#contacts" },
+});
+
+const KPI_ICONS = Object.freeze({
+  revenue: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10m3-7.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2"/>',
+  orders: '<path d="M4 5h16M4 12h16M4 19h16"/><circle cx="2.5" cy="5" r=".5"/><circle cx="2.5" cy="12" r=".5"/><circle cx="2.5" cy="19" r=".5"/>',
+  paid: '<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/>',
+  average: '<path d="M5 18V9m7 9V5m7 13v-6"/><path d="M3 19h18"/>',
+  customers: '<circle cx="9" cy="8" r="3"/><path d="M3 19v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5"/>',
+  sold: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.7 7.5 4.2 7.5-4.2M12 12v9"/>',
+  waiting: '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/>',
+  unpaid: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/>',
+});
+
+function h(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
 }
+
+function todayInVietnam(date = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(date);
+}
+
+function shiftDate(date, days) {
+  const timestamp = Date.parse(`${date}T00:00:00.000Z`) + days * 24 * 60 * 60 * 1000;
+  return new Date(timestamp).toISOString().slice(0, 10);
+}
+
+function money(value) {
+  return `${moneyFormatter.format(BigInt(value))} ₫`;
+}
+
+
+const KPIS = Object.freeze({
+  revenue: {
+    label: "Doanh thu VNPay Sandbox",
+    field: "revenueVnd",
+    total: data => data.revenue.grossVnd,
+    currency: true,
+    unit: "VND",
+    description: "Doanh thu gộp trước hoàn tiền, theo ngày thanh toán VNPay Sandbox đã xác thực.",
+  },
+  orders: {
+    label: "Đơn đã tạo",
+    field: "orderCount",
+    total: data => data.totalOrders,
+    unit: "đơn",
+    description: "Đơn không hủy, tính theo ngày tạo đơn.",
+  },
+  paid: {
+    label: "Đơn đã thanh toán",
+    field: "paidOrderCount",
+    total: data => data.paidOrderCount,
+    unit: "đơn",
+    description: "Số đơn đóng góp doanh thu, tính theo ngày thanh toán VNPay Sandbox đã xác thực.",
+  },
+  average: {
+    label: "Giá trị đơn TB",
+    field: "averageOrderValueVnd",
+    total: data => data.averageOrderValueVnd,
+    currency: true,
+    unit: "VND/đơn",
+    description: "Doanh thu từng ngày chia số đơn đóng góp doanh thu cùng ngày. Thẻ KPI dùng tổng cả kỳ.",
+  },
+  customers: {
+    label: "Khách hàng mới",
+    field: "newCustomers",
+    total: data => data.newCustomers,
+    unit: "khách hàng",
+    description: "Tài khoản Customer mới, tính theo ngày tạo tài khoản.",
+  },
+  sold: {
+    label: "Sản phẩm đã bán",
+    product: true,
+    total: data => data.soldProductsQuantity,
+    unit: "sản phẩm/đơn vị combo",
+    description: "Số lượng theo sản phẩm, từ đơn không hủy có thanh toán hợp lệ trong khoảng chọn. SP8 tính theo combo.",
+  },
+  waiting: {
+    label: "Sản phẩm chờ giao",
+    total: data => data.readyToShip.totalQuantity,
+    unit: "sản phẩm/đơn vị combo",
+    description: "Số lượng hiện sẵn sàng giao, theo sản phẩm trong các đơn không hủy tạo trong khoảng chọn.",
+  },
+  unpaid: {
+    label: "Đơn chưa thanh toán",
+    field: "unpaidOrders",
+    total: data => data.unpaidOrders,
+    unit: "đơn",
+    description: "Đơn không hủy hiện chưa thanh toán, nhóm theo ngày tạo. Số liệu phản ánh trạng thái hiện tại của nhóm đơn.",
+  },
+});
+
+function metricValue(metric, value) {
+  if (value === null) return "Không phát sinh đơn";
+  return metric.currency ? money(value) : formatter.format(value);
+}
+
+function renderDailyChart(points, metric, width, height) {
+  if (!points.length) return '<p class="admin-dashboard-empty">Chưa có sản phẩm bán trong khoảng ngày này.</p>';
+  if (points.every(point => point.value === null)) {
+    return '<p class="admin-dashboard-empty">Không phát sinh đơn đóng góp doanh thu trong khoảng ngày này.</p>';
+  }
+
+  const left = 86;
+  const right = 22;
+  const top = 16;
+  const bottom = 30;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const values = points.map(point => BigInt(point.value ?? 0));
+  const highest = values.reduce((maximum, value) => value > maximum ? value : maximum, 0n);
+  const rawStep = (highest + 3n) / 4n || 1n;
+  const magnitude = 10n ** BigInt(rawStep.toString().length - 1);
+  const interval = [10n, 20n, 25n, 50n, 100n]
+    .map(step => step * magnitude / 10n).find(step => step >= rawStep);
+  const tickCount = Math.max(1, Number((highest + interval - 1n) / interval));
+  const maxValue = interval * BigInt(tickCount);
+  const step = plotWidth / points.length;
+  const barWidth = Math.min(metric === KPIS.paid ? 24 : 104, step * 0.65);
+  const ticks = Array.from({ length: tickCount + 1 }, (_, index) => {
+    const y = top + index * plotHeight / tickCount;
+    const value = interval * BigInt(tickCount - index);
+    const label = value >= 1000000n
+      ? formatter.format(Number(value) / 1000000) + " triệu"
+      : value >= 1000n ? formatter.format(Number(value) / 1000) + " nghìn" : formatter.format(value);
+    return `<line class="admin-dashboard-chart-grid" x1="${left}" y1="${y}" x2="${width - right}" y2="${y}"/>
+      <text class="admin-dashboard-chart-axis-label" x="${left - 8}" y="${y + 4}" text-anchor="end">${h(label)}</text>`;
+  }).join("");
+  const lineMode = [KPIS.revenue, KPIS.average, KPIS.customers].includes(metric);
+  const coordinates = points.map((point, index) => ({
+    x: left + index * step + step / 2,
+    y: top + plotHeight - Number(values[index] * 10000n / maxValue) / 10000 * plotHeight,
+    point,
+  }));
+  let path = "";
+  let previous = null;
+  for (const entry of coordinates) {
+    if (entry.point.value === null) { previous = null; continue; }
+    path += previous
+      ? metric === KPIS.customers ? ` H${entry.x} V${entry.y}` : ` L${entry.x} ${entry.y}`
+      : ` M${entry.x} ${entry.y}`;
+    previous = entry;
+  }
+  const line = lineMode ? `<path class="admin-dashboard-line" d="${path}"/>
+    ${metric === KPIS.revenue ? `<path class="admin-dashboard-area" d="${path} L${coordinates.at(-1).x} ${top + plotHeight} L${coordinates[0].x} ${top + plotHeight} Z"/>` : ""}` : "";
+  const bars = points.map((point, index) => {
+    if (point.value === null) return "";
+    const value = values[index];
+    const barHeight = value > 0n ? Math.max(2, Number(value * 10000n / maxValue) / 10000 * plotHeight) : 0;
+    const x = left + index * step + (step - barWidth) / 2;
+    const tooltip = `${point.label} · ${metricValue(metric, point.value)}`;
+    if (lineMode) return `<circle tabindex="0" role="img" aria-label="${h(tooltip)}"
+      data-chart-tooltip="${h(tooltip)}" cx="${coordinates[index].x}" cy="${coordinates[index].y}" r="4"><title>${h(tooltip)}</title></circle>`;
+    return `<rect tabindex="0" role="img" aria-label="${h(point.label)} · ${h(metricValue(metric, point.value))}" data-chart-tooltip="${h(point.label)} · ${h(metricValue(metric, point.value))}" x="${x}" y="${top + plotHeight - barHeight}" width="${barWidth}" height="${barHeight}" rx="${Math.min(4, barWidth / 2)}">
+      <title>${h(point.label)} · ${h(metricValue(metric, point.value))}</title>
+    </rect>`;
+  }).join("");
+  const gap = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor(plotWidth / 55))));
+  const last = points.length - 1;
+  const labels = points.map((point, index) => index === last || (index % gap === 0 && last - index >= gap)
+    ? `<text x="${left + index * step + step / 2}" y="${height - 8}" text-anchor="middle">${metric.product ? "SP" + point.productId : point.label.slice(8) + "/" + point.label.slice(5, 7)}</text>`
+    : "").join("");
+
+  return `<svg class="admin-dashboard-chart" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="admin-dashboard-chart-title">
+    <g>${ticks}</g>
+    <g class="admin-dashboard-chart-bars" data-series="${Object.keys(KPIS).find(key => KPIS[key] === metric)}">${line}${bars}</g>
+    <g class="admin-dashboard-chart-labels">${labels}</g>
+  </svg>`;
+}
+
+function renderProductChart(points) {
+  if (!points.length) return '<p class="admin-dashboard-empty">Chưa có sản phẩm chờ giao trong khoảng ngày này.</p>';
+  const maximum = Math.max(1, ...points.map(point => point.value));
+  return `<ul class="admin-dashboard-product-chart" aria-label="Số lượng hiện chờ giao theo sản phẩm">
+    ${points.map(point => `<li>
+      <span>${h(point.label)} <small>SP${formatter.format(point.productId)}</small></span>
+      <progress tabindex="0" data-chart-tooltip="${h(point.label)} · ${formatter.format(point.value)}" max="${maximum}" value="${point.value}" aria-label="${h(point.label)}, ${formatter.format(point.value)}, SP${point.productId}"></progress>
+      <strong>${formatter.format(point.value)}</strong>
+    </li>`).join("")}
+  </ul>`;
+}
+
+function renderKpis(data, mode) {
+  return `<div class="admin-dashboard-kpis" role="group" aria-label="Chỉ số biểu đồ">
+    ${Object.entries(KPIS).map(([key, metric]) => `<button type="button" class="admin-dashboard-card${key === "revenue" ? " admin-dashboard-card--revenue" : ""}"
+      data-dashboard-kpi="${key}" aria-pressed="${key === mode}" aria-controls="admin-dashboard-chart-panel">
+      <span class="admin-dashboard-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${KPI_ICONS[key]}</svg></span>
+      <span class="admin-dashboard-card-label">${h(metric.label)}</span>
+      <strong>${h(metricValue(metric, metric.total(data)))}</strong>
+    </button>`).join("")}
+  </div>`;
+}
+
+function chartPoints(data, metric) {
+  if (metric === KPIS.sold) return data.productSales.map(product => ({
+    label: product.productName, value: product.quantity, productId: product.productId,
+  }));
+  return metric.field
+    ? data.daily.map(day => ({ label: day.date, value: day[metric.field] }))
+    : data.readyToShip.products.map(product => ({
+      label: product.productName, value: product.quantity, productId: product.productId,
+    }));
+}
+
+function renderMetricTable(points, metric) {
+  if (!points.length) return '<p class="admin-dashboard-empty">Chưa có sản phẩm chờ giao trong khoảng ngày này.</p>';
+  return `<table class="admin-dashboard-table">
+    <thead><tr><th scope="col">${metric.field ? "Ngày (Hồ Chí Minh)" : "Sản phẩm"}</th>
+      <th scope="col">Giá trị (${h(metric.unit)})</th></tr></thead>
+    <tbody>${points.map(point => `<tr><th scope="row">${h(point.label)}${metric.field ? "" : ` (SP${point.productId})`}</th>
+      <td>${h(metricValue(metric, point.value))}</td></tr>`).join("")}</tbody>
+  </table>`;
+}
+
+function renderOrderStatuses(statuses) {
+  if (!statuses.length) return '<p class="admin-dashboard-empty">Chưa có đơn trong khoảng ngày này.</p>';
+  const maximum = Math.max(1, statuses.reduce((sum, item) => sum + item.count, 0));
+  return `<ul class="admin-dashboard-status-list">${statuses.map(item => `<li class="admin-dashboard-order-status" data-status="${h(item.status)}">
+    <span>${h(item.label)}</span>
+    <progress max="${maximum}" value="${item.count}" aria-label="${h(item.label)}: ${formatter.format(item.count)} đơn"></progress>
+    <strong>${formatter.format(item.count)} đơn · ${formatter.format(Math.round(item.count / maximum * 1000) / 10)}%</strong>
+  </li>`).join("")}</ul>`;
+}
+
+
+function sortedSales(data, sort) {
+  return [...data.productSales].sort((a, b) => {
+    const primaryA = sort === "value" ? BigInt(a.valueVnd) : BigInt(a.quantity);
+    const primaryB = sort === "value" ? BigInt(b.valueVnd) : BigInt(b.quantity);
+    return primaryA === primaryB ? a.productId - b.productId : primaryA > primaryB ? -1 : 1;
+  });
+}
+
+function renderSales(data, sort) {
+  const total = BigInt(data.productSalesTotalVnd);
+  const items = sortedSales(data, sort).slice(0, 4);
+  if (!items.length) return '<p class="admin-dashboard-empty">Chưa có sản phẩm bán trong khoảng ngày này.</p>';
+  return `<ol class="admin-dashboard-sales">${items.map((item, index) => {
+    const share = total > 0n ? Number(BigInt(item.valueVnd) * 10000n / total) / 100 : 0;
+    return `<li tabindex="0">
+      <span class="admin-dashboard-rank">${String(index + 1).padStart(2, "0")}</span>
+      ${item.imagePath ? `<img class="admin-dashboard-product-image" src="/${h(item.imagePath)}" alt="" width="44" height="44">`
+        : '<span class="admin-dashboard-product-placeholder" aria-hidden="true"></span>'}
+      <span class="admin-dashboard-sale-name"><strong>${h(item.productName)}</strong>
+        <small>SP${item.productId} · Đã bán: ${formatter.format(item.quantity)} ${item.productId === 8 ? "combo" : "sản phẩm"}</small></span>
+      <span class="admin-dashboard-sale-value"><strong>${money(item.valueVnd)}</strong>
+        <small>${formatter.format(share)}% tổng giá trị sản phẩm</small></span>
+    </li>`;
+  }).join("")}</ol>`;
+}
+
+function renderActions(actions) {
+  return `<ul class="admin-dashboard-action-list">${actions.map(action => {
+    const presentation = ACTION_PRESENTATION[action.key];
+    const count = action.available ? formatter.format(action.count) : "Chưa kết nối dữ liệu";
+    return `<li><a class="admin-dashboard-action" data-action-key="${h(action.key)}" href="${presentation.href}">
+      <span class="admin-dashboard-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${KPI_ICONS[({failedPrintFiles:"sold",paidOrdersMissingReadyFiles:"orders",paymentsNeedingReconciliation:"paid",newContactRequests:"customers"})[action.key]]}</svg></span>
+      <span class="admin-dashboard-action-copy"><strong>${h(presentation.label)}</strong></span>
+      <span class="admin-dashboard-action-count${!action.available ? " is-unavailable" : action.count === 0 ? " is-zero" : ""}">${h(count)}</span>
+      <span class="admin-dashboard-action-arrow" aria-hidden="true">›</span>
+    </a></li>`;
+  }).join("")}</ul>`;
+}
+
+
+function renderResults(data, mode, salesSort) {
+  const formatDate = date => date.split("-").reverse().join("/");
+  return `${renderKpis(data, mode)}
+  <section class="admin-dashboard-section" id="admin-dashboard-chart-panel" aria-labelledby="admin-dashboard-chart-title">
+    <div class="admin-dashboard-section-heading">
+      <div>
+        <h2 id="admin-dashboard-chart-title" class="admin-dashboard-chart-title"></h2>
+        <p data-dashboard-description class="admin-visually-hidden"></p>
+        <p><span data-dashboard-range>${formatDate(data.filter.from)} – ${formatDate(data.filter.to)} · Giờ Việt Nam</span><span data-dashboard-unit></span></p>
+      </div>
+      <button type="button" class="btn btn--secondary admin-dashboard-table-button" aria-haspopup="dialog" data-dashboard-open-table>Xem bảng số liệu</button>
+    </div>
+    <div class="admin-dashboard-chart-frame" data-dashboard-chart></div>
+  </section>
+  <div class="admin-dashboard-lists">
+    <section class="admin-dashboard-section admin-dashboard-best" aria-labelledby="admin-dashboard-best-heading">
+      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-best-heading">Sản phẩm bán chạy</h2>
+        <p>Tổng sản phẩm đã bán của đơn không hủy. SP8 tính theo combo.</p></div></div>
+      <label class="admin-dashboard-sort">Xếp theo <select data-sales-sort>
+        <option value="quantity" ${salesSort === "quantity" ? "selected" : ""}>Số lượng</option>
+        <option value="value" ${salesSort === "value" ? "selected" : ""}>Giá trị bán</option>
+      </select></label>
+      <p class="admin-dashboard-sale-note">Giá trị sản phẩm trước voucher · tỷ trọng trên tất cả sản phẩm đủ điều kiện</p>
+      <div data-sales-list>${renderSales(data, salesSort)}</div>
+    </section>
+    <div class="admin-dashboard-side">
+    <section aria-labelledby="admin-dashboard-status-heading" class="admin-dashboard-section admin-dashboard-status">
+      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-status-heading">Trạng thái đơn hàng</h2>
+        <p>Trạng thái hiện tại của đơn không hủy tạo trong khoảng chọn.</p></div></div>
+      ${renderOrderStatuses(data.orderStatuses)}
+    </section>
+    <section class="admin-dashboard-section admin-dashboard-actions" aria-labelledby="admin-dashboard-actions-heading">
+      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-actions-heading">Cần xử lý</h2>
+        <p>Hiện tại · Không phụ thuộc bộ lọc ngày</p></div></div>
+      ${renderActions(data.actionItems)}
+    </section>
+    </div>
+  </div>`;
+}
+
+function validResponse(data, from, to) {
+  const count = value => Number.isSafeInteger(value) && value >= 0;
+  const moneyValue = value => typeof value === "string" && /^\d+$/.test(value);
+  const imagePath = value => value === null
+    || (typeof value === "string" && /^images\/products\/[A-Za-z0-9._/-]+$/.test(value)
+      && !value.split("/").includes(".."));
+  const productRows = (rows, withImage = false) => Array.isArray(rows) && rows.every(item =>
+    item && count(item.productId) && typeof item.productName === "string" && item.productName.length > 0
+      && count(item.quantity) && (!withImage || imagePath(item.imagePath)));
+  const expectedActions = Object.keys(ACTION_PRESENTATION);
+  const validActions = Array.isArray(data?.actionItems) && data.actionItems.length === expectedActions.length
+    && data.actionItems.every(item => {
+      if (!item || typeof item.key !== "string" || typeof item.available !== "boolean") return false;
+      const presentation = ACTION_PRESENTATION[item.key];
+      return presentation && item.label === presentation.label && item.href === presentation.href
+        && (item.available
+          ? count(item.count)
+          : item.count === null);
+    })
+    && new Set(data.actionItems.map(item => item.key)).size === expectedActions.length;
+  const expectedDays = Math.floor((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`))
+    / (24 * 60 * 60 * 1000)) + 1;
+  if (!data || !data.filter || data.filter.from !== from || data.filter.to !== to
+    || data.filter.timeZone !== "Asia/Ho_Chi_Minh"
+    || data.units?.currency !== "VND" || typeof data.units.productQuantity !== "string"
+    || !data.revenue || !moneyValue(data.revenue.grossVnd) || typeof data.revenue.label !== "string"
+    || !count(data.totalOrders) || !count(data.paidOrderCount) || !moneyValue(data.averageOrderValueVnd)
+    || !count(data.newCustomers) || !count(data.soldProductsQuantity) || !count(data.unpaidOrders)
+    || !Array.isArray(data.daily) || data.daily.length !== expectedDays
+    || data.daily.some((day, index) => !day || day.date !== shiftDate(from, index)
+      || !moneyValue(day.revenueVnd) || !count(day.orderCount) || !count(day.paidOrderCount)
+      || !count(day.newCustomers) || !count(day.soldProductsQuantity) || !count(day.unpaidOrders)
+      || (day.paidOrderCount === 0
+        ? day.averageOrderValueVnd !== null
+        : !moneyValue(day.averageOrderValueVnd)))
+    || !Array.isArray(data.orderStatuses)
+    || data.orderStatuses.some(item => !item || !ORDER_STATUS_LABELS[item.status]
+      || item.label !== ORDER_STATUS_LABELS[item.status] || !count(item.count))
+    || new Set(data.orderStatuses.map(item => item.status)).size !== data.orderStatuses.length
+    || !productRows(data.bestSellingProducts, true)
+    || !productRows(data.productSales, true) || !moneyValue(data.productSalesTotalVnd)
+    || data.productSales.some(row => !moneyValue(row.valueVnd))
+    || data.productSales.reduce((sum, row) => sum + BigInt(row.valueVnd), 0n).toString() !== data.productSalesTotalVnd
+    || !data.readyToShip || !count(data.readyToShip.totalQuantity)
+    || typeof data.readyToShip.label !== "string" || !productRows(data.readyToShip.products)
+    || !validActions) {
+    return false;
+  }
+  return true;
+}
+
+export function loadAdminDashboard(root = document) {
+  const panel = root.matches?.('[data-admin-panel="dashboard"]')
+    ? root : root.querySelector('[data-admin-panel="dashboard"]');
+  const content = panel?.querySelector("#admin-dashboard-content");
+  if (!panel || !content || content.dataset.mounted === "true") return;
+  content.dataset.mounted = "true";
+  content.innerHTML = `<form class="admin-dashboard-filter" novalidate>
+    <label>Từ ngày<input type="date" name="from" required></label>
+    <label>Đến ngày<input type="date" name="to" required></label>
+    <button class="btn btn--primary" type="submit">Áp dụng</button>
+  </form>
+  <p class="admin-dashboard-state" data-dashboard-state role="status" aria-live="polite"></p>
+  <div class="admin-dashboard-results" data-dashboard-results hidden></div>
+  <dialog class="admin-dashboard-dialog" aria-labelledby="admin-dashboard-table-title"
+    aria-describedby="admin-dashboard-table-range admin-dashboard-table-description">
+    <div class="admin-dashboard-dialog-inner">
+      <div class="admin-dashboard-section-heading">
+        <div><h2 id="admin-dashboard-table-title"></h2>
+          <p id="admin-dashboard-table-range" data-dashboard-table-range></p>
+          <p id="admin-dashboard-table-description" data-dashboard-table-description></p></div>
+        <form method="dialog"><button type="submit" class="btn btn--secondary" autofocus>Đóng</button></form>
+      </div>
+      <div class="admin-dashboard-table-wrap admin-dashboard-dialog-table" data-dashboard-table
+        tabindex="0" role="region" aria-label="Bảng số liệu"></div>
+    </div>
+  </dialog>`;
+
+  const form = content.querySelector(".admin-dashboard-filter");
+  const state = content.querySelector("[data-dashboard-state]");
+  const results = content.querySelector("[data-dashboard-results]");
+  const button = form.querySelector('button[type="submit"]');
+  const today = todayInVietnam();
+  form.elements.from.value = shiftDate(today, -6);
+  form.elements.to.value = today;
+  let latestRequest = 0;
+  let activeRequest;
+  let initialLoadStarted = false;
+  let latestData = null;
+  let chartMode = "revenue";
+  let salesSort = "quantity";
+
+  let points = [];
+  const dialog = content.querySelector("dialog");
+  let tableOpener;
+  const chartFrame = () => results.querySelector("[data-dashboard-chart]");
+  const ResizeObserver = content.ownerDocument.defaultView.ResizeObserver;
+  const chartResize = ResizeObserver ? new ResizeObserver(drawChart) : null;
+
+  const tooltip = content.ownerDocument.createElement("div");
+  tooltip.className = "admin-dashboard-tooltip";
+  tooltip.id = "admin-dashboard-tooltip";
+  tooltip.role = "tooltip";
+  tooltip.hidden = true;
+  content.append(tooltip);
+  let tooltipTarget;
+  function hideTooltip() {
+    tooltip.hidden = true;
+    tooltipTarget?.removeAttribute("aria-describedby");
+    tooltipTarget = null;
+  }
+  function showTooltip(event) {
+    const target = event.target.closest?.("[data-chart-tooltip]");
+    if (!target) return;
+    hideTooltip();
+    tooltipTarget = target;
+    tooltip.textContent = target.dataset.chartTooltip;
+    target.setAttribute("aria-describedby", tooltip.id);
+    tooltip.hidden = false;
+    const rect = target.getBoundingClientRect();
+    const view = content.ownerDocument.defaultView;
+    const box = tooltip.getBoundingClientRect();
+    tooltip.style.left = Math.max(8, Math.min(rect.left + rect.width / 2 - box.width / 2, view.innerWidth - box.width - 8)) + "px";
+    tooltip.style.top = Math.max(8, Math.min(rect.top - box.height - 8, view.innerHeight - box.height - 8)) + "px";
+  }
+  content.addEventListener("pointerover", showTooltip);
+  content.addEventListener("focusin", showTooltip);
+  content.addEventListener("click", showTooltip);
+  content.addEventListener("pointerout", event => {
+    if (event.target.closest?.("[data-chart-tooltip]") && event.pointerType !== "touch") hideTooltip();
+  });
+  content.addEventListener("focusout", hideTooltip);
+  content.addEventListener("keydown", event => { if (event.key === "Escape") hideTooltip(); });
+  panel.addEventListener("admin:pagechange", hideTooltip);
+  content.ownerDocument.defaultView.addEventListener("scroll", hideTooltip, { passive: true });
+
+  function drawChart() {
+    const frame = chartFrame();
+    if (!frame || results.hidden) return;
+    const metric = KPIS[chartMode];
+    frame.innerHTML = metric.field || metric.product
+      ? renderDailyChart(points, metric, Math.max(220, frame.clientWidth || 800), frame.clientHeight || 260)
+      : renderProductChart(points);
+  }
+
+  function renderDialog() {
+    const metric = KPIS[chartMode];
+    dialog.querySelector("h2").textContent = metric.label;
+    dialog.querySelector("[data-dashboard-table-range]").textContent =
+      `${results.querySelector("[data-dashboard-range]").textContent} · ${metric.unit}`;
+    dialog.querySelector("[data-dashboard-table-description]").textContent = metric.description;
+    dialog.querySelector("[data-dashboard-table]").innerHTML = renderMetricTable(points, metric);
+  }
+
+  function updateMetric() {
+    hideTooltip();
+    const metric = KPIS[chartMode];
+    points = chartPoints(latestData, metric);
+    results.querySelector(".admin-dashboard-chart-title").textContent =
+      `${chartMode === "revenue" ? "Doanh thu" : metric.label} ${metric.field ? "theo ngày" : "theo sản phẩm"}`;
+    results.querySelector("[data-dashboard-unit]").textContent = ` · Đơn vị ${metric.unit}`;
+    results.querySelector("[data-dashboard-description]").textContent = metric.description;
+    results.querySelector("[data-dashboard-description]").classList.toggle(
+      "admin-visually-hidden", !["waiting", "unpaid"].includes(chartMode),
+    );
+    for (const card of results.querySelectorAll("[data-dashboard-kpi]")) {
+      card.setAttribute("aria-pressed", String(card.dataset.dashboardKpi === chartMode));
+    }
+    drawChart();
+    if (!content.ownerDocument.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      chartFrame().animate?.([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200 });
+    }
+    if (dialog.open) renderDialog();
+  }
+
+
+  function showState(kind, message, action = "") {
+    state.hidden = !message;
+    state.dataset.state = kind;
+    state.setAttribute("role", kind === "error" ? "alert" : "status");
+    state.innerHTML = `<span>${h(message)}</span>${action}`;
+  }
+
+  async function load() {
+    hideTooltip();
+    const requestId = ++latestRequest;
+    activeRequest?.abort();
+    button.disabled = false;
+    content.removeAttribute("aria-busy");
+    if (dialog.open) dialog.close();
+    if (!form.elements.from.value || !form.elements.to.value) {
+      showState("error", "Hãy chọn đủ ngày bắt đầu và ngày kết thúc.");
+      results.hidden = true;
+      form.elements.from.focus();
+      return;
+    }
+
+    const from = form.elements.from.value;
+    const to = form.elements.to.value;
+    if (from > to) {
+      showState("error", "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
+      results.hidden = true;
+      form.elements.from.focus();
+      return;
+    }
+    if ((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / (24 * 60 * 60 * 1000) >= 366) {
+      showState("error", "Khoảng ngày không được vượt quá 366 ngày.");
+      results.hidden = true;
+      form.elements.from.focus();
+      return;
+    }
+
+    activeRequest = new AbortController();
+    button.disabled = true;
+    results.hidden = true;
+    content.setAttribute("aria-busy", "true");
+    showState("loading", "Đang tải số liệu Dashboard…");
+
+    try {
+      const response = await fetch(
+        `/api/admin/dashboard?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+        { credentials: "same-origin", cache: "no-store", signal: activeRequest.signal },
+      );
+      let payload;
+      try {
+        payload = await response.json();
+      } catch {
+        throw Object.assign(new Error("Phản hồi Dashboard không hợp lệ."), { status: response.status });
+      }
+
+      if (requestId !== latestRequest) return;
+      if (response.status === 401) {
+        showState("error", "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.",
+          '<a class="btn btn--secondary" href="login.html?next=%2Fadmin.html%23dashboard">Đăng nhập</a>');
+        return;
+      }
+      if (response.status === 403) {
+        showState("error", "Tài khoản hiện tại không có quyền xem Dashboard.");
+        return;
+      }
+      if (!response.ok || payload?.success !== true || !validResponse(payload.data, from, to)) {
+        showState("error", payload?.error?.message || "Không tải được Dashboard. Vui lòng thử lại.",
+          '<button class="btn btn--secondary" type="button" data-dashboard-retry>Thử lại</button>');
+        return;
+      }
+
+      latestData = payload.data;
+      chartResize?.disconnect();
+      results.innerHTML = renderResults(latestData, chartMode, salesSort);
+      results.hidden = false;
+      updateMetric();
+      chartResize?.observe(chartFrame());
+      const hasData = latestData.totalOrders > 0 || latestData.paidOrderCount > 0
+        || latestData.newCustomers > 0 || latestData.soldProductsQuantity > 0
+        || BigInt(latestData.revenue.grossVnd) > 0n || latestData.bestSellingProducts.length > 0
+        || latestData.readyToShip.totalQuantity > 0;
+      showState("success", hasData
+        ? ""
+        : "Không có dữ liệu trong khoảng ngày này; các số 0 là kết quả hợp lệ.");
+    } catch (error) {
+      if (requestId !== latestRequest || error.name === "AbortError") return;
+      showState("error", "Không kết nối được để tải Dashboard. Vui lòng thử lại.",
+        '<button class="btn btn--secondary" type="button" data-dashboard-retry>Thử lại</button>');
+    } finally {
+      if (requestId === latestRequest) {
+        button.disabled = false;
+        content.removeAttribute("aria-busy");
+      }
+    }
+  }
+
+  content.addEventListener("change", event => {
+    if (!event.target.matches("[data-sales-sort]") || !latestData) return;
+    salesSort = event.target.value;
+    results.querySelector("[data-sales-list]").innerHTML = renderSales(latestData, salesSort);
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    load();
+  });
+  content.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-dashboard-kpi]");
+    if (card && !results.hidden) {
+      chartMode = card.dataset.dashboardKpi;
+      updateMetric();
+      return;
+    }
+    const open = event.target.closest("[data-dashboard-open-table]");
+    if (open && !results.hidden) {
+      tableOpener = open;
+      renderDialog();
+      dialog.showModal();
+      dialog.querySelector("[autofocus]").focus({ preventScroll: true });
+      return;
+    }
+    if (event.target.closest("[data-dashboard-retry]")) load();
+  });
+  dialog.addEventListener("close", () => {
+    if (!dialog.open && !results.hidden && tableOpener?.isConnected) {
+      tableOpener.focus({ preventScroll: true });
+    }
+  });
+  dialog.addEventListener("keydown", event => {
+    if (event.key === "Escape" && dialog.open) {
+      event.preventDefault();
+      dialog.close();
+    }
+  });
+  panel.addEventListener("admin:pagechange", (event) => {
+    if (event.detail?.page === "dashboard" && !initialLoadStarted) {
+      initialLoadStarted = true;
+      load();
+    }
+  });
+
+  if (!panel.hidden && panel.ownerDocument.defaultView.location.hash === "#dashboard") {
+    initialLoadStarted = true;
+    load();
+  }
+}
+
+if (typeof document !== "undefined") loadAdminDashboard(document);
