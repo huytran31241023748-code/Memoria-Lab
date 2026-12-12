@@ -1,6 +1,37 @@
 import { apiRequest } from '../core/api-client.js';
 import { authErrorMessage } from './request.js';
 
+export function mountAccountAvatarDisplay(document) {
+  const image = document.querySelector('[data-avatar-image]');
+  const fallback = image?.parentElement?.querySelector('svg');
+  if (!image || !fallback || image.dataset.avatarDisplayMounted === 'true') return;
+  image.dataset.avatarDisplayMounted = 'true';
+  let userId = null;
+  let generation = 0;
+  const clearImage = () => { image.removeAttribute('src'); image.hidden = true; fallback.hidden = false; };
+  image.addEventListener('error', clearImage);
+
+  async function refresh(version) {
+    const response = await apiRequest('auth/avatar', { cache: 'no-store', signal: AbortSignal.timeout(120000) });
+    if (version !== generation || !userId) return;
+    if (!response?.data?.url) { clearImage(); return; }
+    const url = new URL(response.data.url);
+    if (url.protocol !== 'https:') throw new Error('INVALID_AVATAR_URL');
+    image.src = url.href;
+    image.hidden = false;
+    fallback.hidden = true;
+  }
+
+  document.addEventListener('memoria:account-profile', event => {
+    const id = event.detail?.id ?? null;
+    if (id === userId) return;
+    userId = id;
+    const version = ++generation;
+    clearImage();
+    if (id) refresh(version).catch(() => { if (version === generation) clearImage(); });
+  });
+}
+
 export function mountAccountAvatar(document) {
   const dialog = document.querySelector('[data-avatar-dialog]');
   if (!dialog) return;

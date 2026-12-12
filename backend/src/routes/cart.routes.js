@@ -8,4 +8,6 @@ router.patch("/items/:itemId", requireCustomer, controller.updateCartItem);
 router.delete("/items/:itemId", requireCustomer, controller.removeCartItem);
 // Sau khi đăng nhập: chuyển giỏ trên trình duyệt (memoria_cart) vào giỏ tài khoản (QUY TẮC 8.3).
 router.post("/merge", requireCustomer, controller.mergeGuestCart);
+// Xem trước mã giảm giá cho các dòng đang chọn trong giỏ (QUY TẮC 8.5).
+router.post("/voucher-preview", requireCustomer, controller.previewCartVoucher);
 module.exports = router;

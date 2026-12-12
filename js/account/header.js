@@ -9,6 +9,9 @@ export function mountAccountHeader(document, location = document.defaultView.loc
   const guestLinks = document.querySelector('[data-account-guest]');
   if (!entry || !guestLinks || entry.dataset.sessionMounted) return;
   entry.dataset.sessionMounted = 'true';
+  const alwaysVisible = entry.hasAttribute('data-account-always-visible');
+  let accountName = entry.querySelector('[data-account-name]');
+  const accountRole = entry.querySelector('[data-account-role]');
   const view = document.defaultView;
   const url = new URL(location.href);
   const returnPath = safeReturnPath(url.pathname + url.search + url.hash, location.href);
@@ -19,7 +22,6 @@ export function mountAccountHeader(document, location = document.defaultView.loc
       link.setAttribute('href', destination.pathname + destination.search);
     }
   }
-  entry.setAttribute('href', 'account.html');
   const loginForm = document.querySelector('[data-auth-form="login"]');
   const accountShell = document.querySelector('[data-account-shell]');
   const title = loginForm && document.querySelector('#auth-title');
@@ -31,22 +33,27 @@ export function mountAccountHeader(document, location = document.defaultView.loc
   let announcedSession = null;
   let generation = 0;
   let loggedOut = false;
-  const avatar = document.createElement('span');
-  avatar.className = 'account-entry-avatar';
-  avatar.setAttribute('aria-hidden', 'true');
-  const avatarFallback = entry.querySelector('svg');
-  avatar.append(avatarFallback);
-  const avatarImage = document.createElement('img');
-  avatarImage.alt = '';
-  avatarImage.hidden = true;
-  avatar.append(avatarImage);
-  const accountName = document.createElement('span');
-  accountName.className = 'account-entry-name';
-  const chevron = document.createElement('span');
-  chevron.className = 'account-entry-chevron';
-  chevron.setAttribute('aria-hidden', 'true');
-  entry.replaceChildren(avatar, accountName, chevron);
-  const menu = mountAccountMenu(entry);
+  let menu;
+  let avatarImage;
+  let avatarFallback;
+  if (!alwaysVisible) {
+    const avatar = document.createElement('span');
+    avatar.className = 'account-entry-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatarFallback = entry.querySelector('svg');
+    avatar.append(avatarFallback);
+    avatarImage = document.createElement('img');
+    avatarImage.alt = '';
+    avatarImage.hidden = true;
+    avatar.append(avatarImage);
+    accountName = document.createElement('span');
+    accountName.className = 'account-entry-name';
+    const chevron = document.createElement('span');
+    chevron.className = 'account-entry-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    entry.replaceChildren(avatar, accountName, chevron);
+    menu = mountAccountMenu(entry);
+  }
   let avatarUserId = null;
   let avatarGeneration = 0;
 
@@ -73,7 +80,7 @@ export function mountAccountHeader(document, location = document.defaultView.loc
       if (version === avatarGeneration) clearAvatar();
     }
   }
-  avatarImage.addEventListener('error', clearAvatar);
+  avatarImage?.addEventListener('error', clearAvatar);
   if (loginForm) {
     const logout = document.createElement('button');
     logout.className = 'account-logout';
@@ -91,22 +98,29 @@ export function mountAccountHeader(document, location = document.defaultView.loc
         document.dispatchEvent(new view.CustomEvent('memoria:session-changed'));
       }
     }
-    entry.hidden = !user;
-    guestLinks.hidden = Boolean(user);
+    entry.hidden = !user && !alwaysVisible;
+    guestLinks.hidden = Boolean(user) || alwaysVisible;
     entry.dataset.accountState = state.kind;
     const admin = user?.role === 'admin';
-    menu.setEnabled(user?.role === 'customer');
-    chevron.hidden = admin;
-    accountName.textContent = user?.display_name ?? '';
-    if ((user?.id ?? null) !== avatarUserId) {
+    const displayName = user?.display_name || entry.dataset.accountFallback || 'Tài khoản';
+    if (accountName) accountName.textContent = displayName;
+    if (accountRole) {
+      accountRole.hidden = !admin;
+      accountRole.textContent = admin ? 'Admin' : '';
+    }
+    if (menu) {
+      menu.setEnabled(user?.role === 'customer');
+      entry.querySelector('.account-entry-chevron').hidden = admin;
+    }
+    if (menu && (user?.id ?? null) !== avatarUserId) {
       menu.close();
       loadAvatar(user?.id ?? null);
     }
-    entry.setAttribute('href', admin ? 'admin.html' : 'account.html');
-    entry.setAttribute('aria-label', admin ? 'Quản trị' : user ? `Tài khoản ${user.display_name}` : 'Tài khoản');
+    entry.setAttribute('href', alwaysVisible ? (admin ? 'admin-account.html' : 'login.html?next=%2Fadmin-account.html') : admin ? 'admin.html' : 'account.html');
+    entry.setAttribute('aria-label', alwaysVisible ? `Tài khoản: ${displayName}` : admin ? 'Quản trị' : user ? `Tài khoản ${user.display_name}` : 'Tài khoản');
     entry.toggleAttribute('aria-busy', state.kind === 'loading');
-    entry.title = state.kind === 'error' ? 'Chưa thể kiểm tra phiên đăng nhập. Vui lòng thử lại.' : accountName.textContent;
-    if (admin && state.kind === 'user' && !loginForm) {
+    entry.title = state.kind === 'error' ? 'Chưa thể kiểm tra phiên đăng nhập. Vui lòng thử lại.' : displayName;
+    if (admin && state.kind === 'user' && !loginForm && !alwaysVisible) {
       location.assign('/admin.html');
       return;
     }
@@ -120,11 +134,11 @@ export function mountAccountHeader(document, location = document.defaultView.loc
         const next = safeReturnPath('/account.html' + view.location.hash, location.href) || '/account.html';
         location.assign(`/login.html?next=${encodeURIComponent(next)}`);
       }
-      if (state.kind !== 'loading') {
-        document.dispatchEvent(new view.CustomEvent('memoria:account-profile', {
-          detail: state.kind === 'user' ? user : null,
-        }));
-      }
+    }
+    if (state.kind !== 'loading') {
+      document.dispatchEvent(new view.CustomEvent('memoria:account-profile', {
+        detail: state.kind === 'user' ? user : null,
+      }));
     }
     if (!loginForm) return;
     const success = document.querySelector('[data-auth-success]');
@@ -198,12 +212,13 @@ export function mountAccountHeader(document, location = document.defaultView.loc
     });
   }
   document.addEventListener('memoria:auth-changed', () => { loggedOut = false; refresh(); });
-  document.addEventListener('memoria:avatar-changed', () => { if (user) loadAvatar(user.id); });
+  document.addEventListener('memoria:avatar-changed', () => { if (menu && user) loadAvatar(user.id); });
   document.addEventListener('memoria:profile-name-changed', event => {
     if (user?.id !== event.detail.id) return;
     user = { ...user, display_name: event.detail.display_name };
-    accountName.textContent = user.display_name;
-    if (user.role !== 'admin') entry.setAttribute('aria-label', `Tài khoản ${user.display_name}`);
+    if (accountName) accountName.textContent = user.display_name;
+    if (alwaysVisible) entry.setAttribute('aria-label', `Tài khoản: ${user.display_name}`);
+    else if (user.role !== 'admin') entry.setAttribute('aria-label', `Tài khoản ${user.display_name}`);
     entry.title = user.display_name;
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });

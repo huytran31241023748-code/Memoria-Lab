@@ -27,7 +27,7 @@ export function manageAdminVouchers(root) {
   root.dataset.mounted = "true";
 
   root.innerHTML = `
-    <p class="admin-voucher-message" data-voucher-message role="status"></p>
+    <p class="admin-message admin-voucher-message" data-voucher-message role="status"></p>
 
     <div class="admin-voucher-toolbar" hidden>
       <button type="button" class="btn btn--primary" data-voucher-create disabled>
@@ -55,7 +55,7 @@ export function manageAdminVouchers(root) {
     <dialog class="admin-voucher-dialog" aria-labelledby="admin-voucher-dialog-title">
       <form class="admin-voucher-form">
         <h2 id="admin-voucher-dialog-title">Tạo voucher</h2>
-        <p class="admin-voucher-message" data-voucher-form-message role="status"></p>
+        <p class="admin-message admin-voucher-message" data-voucher-form-message role="status"></p>
 
         <label>Mã voucher
           <input name="code" maxlength="64" pattern="[A-Za-z0-9_\\-]{1,64}" required>
