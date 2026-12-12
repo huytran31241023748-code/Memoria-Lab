@@ -17,7 +17,7 @@ async function previewCartVoucher(command) {
   const ids = new Set(cartItemIds(body));
   return db.runInTransaction(command?.transaction, async (transaction) => {
     const cart = await buildCartView(userId, transaction);
-    const lines = cart.items.filter((item) => ids.has(item.cart_item_id) && item.available);
+    const lines = cart.items.filter((item) => ids.has(item.cart_item_id) && item.checkout_eligible);
     if (!lines.length) {
       throw new AppError(400, "ORDER_NO_ITEMS_SELECTED", "Vui lòng chọn sản phẩm để áp dụng mã giảm giá.");
     }
