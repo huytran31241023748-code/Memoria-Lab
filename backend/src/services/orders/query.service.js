@@ -3,6 +3,8 @@ const orderModel = require("../../models/orders/order.model");
 const orderItemModel = require("../../models/orders/order-item.model");
 const historyModel = require("../../models/orders/state-history.model");
 const validator = require("../../validators/orders/query.validator");
+const { ORDER_STATUS_LABELS } = require("./state.service");
+const { ORDER_PAYMENT_WINDOW_HOURS } = require("../payments/vnpay-config.service");
 // Quyên: đọc đơn và lịch sử theo quyền. Khách chỉ đọc đơn của mình; Admin đọc được mọi đơn.
 // Đơn trả về đúng bản chụp lúc đặt (giá, địa chỉ, lựa chọn, phiên bản thiết kế), không đọc lại giá hiện hành.
 
@@ -15,6 +17,37 @@ function parseJson(value, fallback) {
   } catch {
     return fallback;
   }
+}
+
+// Tên hiển thị trạng thái thanh toán (cột của Vũ Huy) — hiển thị riêng với trạng thái xử lý đơn (QUY TẮC 12.1).
+const PAYMENT_STATUS_LABELS = {
+  unpaid: "Chưa thanh toán",
+  paid: "Đã thanh toán",
+  needs_review: "Đang kiểm tra thanh toán",
+  refund_requested: "Đang hoàn tiền",
+  refunded: "Đã hoàn tiền",
+};
+const CANCELLABLE = new Set(["awaiting_payment", "approved"]);
+
+// Các cờ giao diện dùng để bật/tắt nút: tiếp tục thanh toán, gửi yêu cầu hủy, yêu cầu hủy đang chờ, cần hoàn tiền.
+function orderFlags(order) {
+  const cancelPending = Boolean(order.cancel_reason) && order.order_status !== "cancelled";
+  // Khớp hạn đơn của API VNPay. Đơn cũ có thể chỉ có thời điểm tạo.
+  const deadline = order.payment_due_at
+    ? new Date(order.payment_due_at).getTime()
+    : new Date(order.created_at).getTime() + ORDER_PAYMENT_WINDOW_HOURS * 3600_000;
+  return {
+    order_status_label: ORDER_STATUS_LABELS[order.order_status] || order.order_status,
+    payment_status_label: PAYMENT_STATUS_LABELS[order.payment_status] || order.payment_status,
+    can_pay: order.payment_method === "VNPAY" && order.order_status === "awaiting_payment"
+      && order.payment_status === "unpaid" && !cancelPending && Date.now() < deadline,
+    can_request_cancel: CANCELLABLE.has(order.order_status) && !order.cancel_reason,
+    cancel_request: order.cancel_reason
+      ? { status: order.order_status === "cancelled" ? "accepted" : "pending", reason: order.cancel_reason }
+      : null,
+    // Hủy đơn đã thanh toán không tự hoàn tiền: giao diện ghi rõ hoàn tiền thủ công (QUY TẮC 12.3).
+    refund_manual: order.order_status === "cancelled" && order.payment_status === "paid",
+  };
 }
 
 // Ghép đơn + dòng + thành phần combo + lịch sử thành dữ liệu trả về. Dùng cho chi tiết đơn và kết quả đặt hàng.
@@ -51,6 +84,7 @@ async function buildOrderView(orderId, transaction) {
     cancel_reason: order.cancel_reason,
     created_at: order.created_at,
     updated_at: order.updated_at,
+    ...orderFlags(order),
     items: items.map((item) => ({
       order_item_id: item.order_item_id,
       product_id: item.product_id,
@@ -103,7 +137,9 @@ async function listOrders(command) {
       order_status: row.order_status,
       payment_method: row.payment_method,
       payment_status: row.payment_status,
+      payment_due_at: row.payment_due_at ?? null,
       grand_total: money(row.grand_total),
+      ...orderFlags(row),
       item_count: row.item_count ?? 0,
       total_quantity: row.total_quantity ?? 0,
       first_product_name: row.product_name_snapshot ?? null,
@@ -120,4 +156,4 @@ async function getOrder(command) {
   return view;
 }
 
-module.exports = { listOrders, getOrder, buildOrderView };
+module.exports = { listOrders, getOrder, buildOrderView, orderFlags, PAYMENT_STATUS_LABELS };

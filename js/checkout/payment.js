@@ -2,7 +2,7 @@ import { apiRequest } from "../core/api-client.js";
 // Quyên: phương thức thanh toán ở trang checkout.
 // Nhóm chốt 10/12: bỏ COD, demo chỉ thanh toán VNPay Sandbox (phần cổng VNPay do Vũ Huy làm).
 export const PAYMENT_METHODS = [
-  { value: "VNPAY", label: "VNPay (thẻ ATM, QR ngân hàng)", enabled: true },
+  { value: "VNPAY", label: "Thanh toán qua VNPay", enabled: true },
 ];
 
 export function selectCheckoutPayment(value) {

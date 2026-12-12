@@ -163,8 +163,8 @@ const PRODUCT_PAGE_PHOTO_RULES = Object.freeze({
   2: [{ min: 4, max: 4 }],
   3: [{ min: 4, max: 4 }],
   5: [{ min: 1, max: 1 }],
-  4: [{ min: 1, max: 4 }],
-  6: [{ min: 4, max: 8 }],
+  4: [{ min: 1, max: 1 }],
+  6: [{ min: 3, max: 3 }],
   7: [{ min: 3, max: 3 }],
   8: [{ min: 3, max: 3 }, { min: 1, max: 1 }],
 });

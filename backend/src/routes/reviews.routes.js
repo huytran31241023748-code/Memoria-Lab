@@ -1,9 +1,12 @@
 const { Router } = require("express");
 const controller = require("../controllers/reviews.controller");
-const { requireAuth } = require("../middlewares/auth.middleware");
-const { requireRole } = require("../middlewares/role.middleware");
+const { requireCustomer } = require("../middlewares/auth.middleware");
 const { requireAuthOrigin } = require("../middlewares/auth-origin.middleware");
+const { publicReviewImage, ownReviewImage } = require('../controllers/reviews/image.controller');
 const router = Router();
 router.get("/products/:productId", controller.listReviews);
-router.post("/products/:productId", requireAuth, requireRole("customer"), requireAuthOrigin, controller.submitReview);
+router.get('/images/:fileId', publicReviewImage);
+router.get('/images/:fileId/mine', requireCustomer, ownReviewImage);
+router.get("/orders/:orderId/mine", requireCustomer, controller.listOwnOrderReviews);
+router.post("/products/:productId", requireCustomer, requireAuthOrigin, controller.submitReview);
 module.exports = router;

@@ -1,12 +1,17 @@
 const { Router } = require("express");
 const controller = require("../controllers/designs.controller");
-const { requireAuth } = require("../middlewares/auth.middleware");
+const { getAccountDesigns } = require("../services/designs/account.service");
+const { requireCustomer } = require("../middlewares/auth.middleware");
 const router = Router();
-router.post("/", requireAuth, controller.createDesign);
-router.get("/", requireAuth, controller.listDesigns);
-router.get("/:designId/assets/:versionId/:kind", requireAuth, controller.getDesignAsset);
-router.get("/:designId", requireAuth, controller.getDesign);
-router.put("/:designId", requireAuth, controller.updateDesign);
-router.post("/:designId/versions", requireAuth, controller.saveDesignVersion);
-router.post("/:designId/export", requireAuth, controller.exportDesign);
+router.post("/", requireCustomer, controller.createDesign);
+router.get("/", requireCustomer, controller.listDesigns);
+router.get("/account", requireCustomer, async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  res.json({ success: true, data: await getAccountDesigns({ user: req.user }) });
+});
+router.get("/:designId/assets/:versionId/:kind", requireCustomer, controller.getDesignAsset);
+router.get("/:designId", requireCustomer, controller.getDesign);
+router.put("/:designId", requireCustomer, controller.updateDesign);
+router.post("/:designId/versions", requireCustomer, controller.saveDesignVersion);
+router.post("/:designId/export", requireCustomer, controller.exportDesign);
 module.exports = router;

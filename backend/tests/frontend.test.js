@@ -1,3 +1,5 @@
+
+
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -7,6 +9,61 @@ const root = path.resolve(__dirname, "../..");
 const { createHash } = require("node:crypto");
 const staticBaseline = require("./fixtures/static-dom-baseline.json");
 const { pathToFileURL } = require("node:url");
+
+test("Liên hệ chỉ hiện phong thư khi API xác nhận đã lưu và trả mã hợp lệ", async (t) => {
+  const dom = new JSDOM(fs.readFileSync(path.join(root, "contact.html"), "utf8"));
+  t.after(() => dom.window.close());
+  const { mountContactForm } = await import(pathToFileURL(path.join(root, "js/pages/contact.js")).href);
+  const form = dom.window.document.querySelector("#contact-form");
+  const receipt = form.querySelector(".contact-receipt");
+  const result = form.querySelector(".contact-form__result");
+  const hint = form.querySelector(".contact-order-field__hint");
+  t.mock.method(globalThis, "FormData", function BrowserFormData(formElement) {
+    return new dom.window.FormData(formElement);
+  });
+  let respond;
+  t.mock.method(globalThis, "fetch", () => new Promise((resolve) => { respond = resolve; }));
+
+  function submit() {
+    form.dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+    assert.equal(result.dataset.state, "pending");
+    assert.equal(receipt.hidden, true);
+  }
+
+  async function finish(response) {
+    respond(response);
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+
+  mountContactForm(form);
+  assert.equal(receipt.hidden, true);
+  assert.equal(hint.hidden, true);
+  form.elements.topic.value = "order";
+  form.elements.topic.dispatchEvent(new dom.window.Event("change"));
+  assert.equal(form.dataset.topic, "order");
+  assert.equal(hint.hidden, false);
+  form.elements.full_name.value = "Khách thử";
+  form.elements.email.value = "contact@example.test";
+  form.elements.message.value = "Cho mình hỏi về đơn hàng.";
+
+  submit();
+  await finish(Response.json({ success: false }, { status: 503 }));
+  assert.equal(result.dataset.state, "error");
+  assert.equal(receipt.hidden, true);
+  assert.equal(form.elements.message.value, "Cho mình hỏi về đơn hàng.");
+
+  submit();
+  await finish(Response.json({ success: true, data: {} }, { status: 201 }));
+  assert.equal(result.dataset.state, "error");
+  assert.equal(receipt.hidden, true);
+
+  submit();
+  await finish(Response.json({ success: true, data: { contact_id: 42 } }, { status: 201 }));
+  assert.equal(result.dataset.state, "success");
+  assert.equal(receipt.hidden, false);
+  assert.match(result.querySelector('[role="status"]').textContent, /#42/);
+  assert.equal(hint.hidden, true);
+});
 
 test("các điểm vào mới import được toàn bộ file con theo chức năng", async () => {
   for (const page of [
@@ -23,6 +80,7 @@ test("các điểm vào mới import được toàn bộ file con theo chức n�
     const feature = await import(
       pathToFileURL(path.join(root, `js/pages/${page}.js`)).href
     );
+
     assert.ok(
       Object.values(feature).some((value) => typeof value === "function"),
       page,
@@ -34,170 +92,354 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
   for (const [file, expectedHash] of Object.entries(staticBaseline.pages)) {
     const dom = new JSDOM(fs.readFileSync(path.join(root, file), "utf8"));
     const document = dom.window.document;
-    // Bổ sung có chủ đích: chỉ loại đúng icon tài khoản và CSS riêng khỏi so sánh baseline.
-    // Nội dung/nút giỏ/điều hướng còn lại vẫn phải khớp; icon được kiểm tra riêng bên dưới.
-    document.querySelectorAll('[data-account-entry], [data-account-guest], link[href="css/account-entry.css"]').forEach(node => node.remove());
-    // Chỉ chuẩn hóa các bổ sung nhận diện đã duyệt; giữ nguyên baseline nội dung.
-    const marks = document.querySelectorAll('img.brand__mark');
-    assert.equal(marks.length, 2, `${file}: biểu tượng header/footer`);
-    for (const mark of marks) {
-      const expected = mark.closest('.brand--footer')
-        ? 'images/memoria-brand-mark-light.svg' : 'images/memoria-brand-mark.svg';
-      assert.equal(mark.getAttribute('src'), expected, file);
-      assert.equal(mark.getAttribute('alt'), '', file);
+
+    // Loại đúng phần giao diện tài khoản và CSS riêng khỏi baseline.
+    document
+      .querySelectorAll(
+        '[data-account-entry], [data-account-guest], link[href="css/account-entry.css"], link[href="css/product-rating.css"], link[href="css/wishlist.css"]',
+      )
+      .forEach((node) => node.remove());
+
+    // Kiểm tra biểu tượng thương hiệu trước khi loại khỏi baseline.
+    const marks = document.querySelectorAll("img.brand__mark");
+    assert.equal(marks.length, 0, file);
+    const wordmarks = document.querySelectorAll("img.brand__wordmark");
+    assert.equal(wordmarks.length, 2, file);
+    for (const mark of wordmarks) {
+      assert.equal(mark.getAttribute("src"), mark.closest(".brand--footer")
+        ? "images/logo-memoria-footer-slogan.png" : "images/logo-memoria-header.png", file);
       mark.remove();
     }
-    const sharedCss = document.querySelectorAll('link[href="css/brand-footer.css?v=1"]');
-    assert.equal(sharedCss.length, 1, `${file}: CSS thương hiệu và footer dùng chung`);
+    for (const node of document.querySelectorAll(".brand__fallback")) node.replaceWith(...node.childNodes);
+    document.normalize();
+
+    // Loại CSS thương hiệu/footer dùng chung khỏi phép so sánh.
+    const sharedCss = document.querySelectorAll(
+      'link[href="css/brand-footer.css?v=3"]',
+    );
+
+    assert.equal(
+      sharedCss.length,
+      1,
+      `${file}: CSS thương hiệu và footer dùng chung`,
+    );
+
     sharedCss[0].remove();
+
+    // Chuẩn hóa phiên bản favicon để tránh sai khác do cache.
     for (const icon of document.querySelectorAll('link[rel="icon"]')) {
-      const href = icon.getAttribute('href');
-      if (['favicon.ico?v=2', 'images/memoria-favicon.svg?v=2'].includes(href)) {
-        icon.setAttribute('href', href.replace('?v=2', ''));
+      const href = icon.getAttribute("href");
+
+      if (
+        [
+          "favicon.ico?v=3",
+          "images/memoria-favicon.svg?v=3",
+        ].includes(href)
+      ) {
+        icon.setAttribute("href", href.replace("?v=3", ""));
       }
     }
+
+    // Chuẩn hóa phiên bản CSS trang chi tiết sản phẩm.
+    // Việc đổi query version chỉ phục vụ cache, không phải thay đổi
+    // nội dung HTML nền cần kiểm tra bằng hash.
+    const productDetailCss = document.querySelector(
+      'link[href^="css/product-detail.css?"]',
+    );
+
+    if (productDetailCss) {
+      productDetailCss.setAttribute(
+        "href",
+        "css/product-detail.css?v=gallery-layout-v3",
+      );
+    }
+
+    // Ảnh giới thiệu đã được thay theo yêu cầu; vẫn giữ baseline cho phần còn lại.
+    if (file === "about.html") {
+      const heroImage = document.querySelector(".about-hero__image img");
+      assert.ok(heroImage, "about.html: ảnh giới thiệu");
+      assert.equal(heroImage.getAttribute("src"), "images/banner-about-us-updated.png");
+      assert.equal(heroImage.getAttribute("alt"), "Ảnh ghép lưu giữ những khoảnh khắc của nhóm Memoria Lab");
+      heroImage.setAttribute("src", "images/5.png");
+      heroImage.setAttribute("alt", "Bộ sưu tập photostrip, scrapbook và thiệp kỷ niệm Memoria Lab");
+    }
+
+    // Loại script khỏi baseline vì dependency được kiểm tra riêng.
     document.querySelectorAll("script").forEach((node) => node.remove());
+
+    // Loại các text node rỗng để tránh khác biệt định dạng không cần thiết.
     const walker = document.createTreeWalker(
       document.documentElement,
       dom.window.NodeFilter.SHOW_TEXT,
     );
+
     const emptyNodes = [];
-    while (walker.nextNode())
-      if (!walker.currentNode.textContent.trim())
+
+    while (walker.nextNode()) {
+      if (!walker.currentNode.textContent.trim()) {
         emptyNodes.push(walker.currentNode);
+      }
+    }
+
     emptyNodes.forEach((node) => node.remove());
+
     const actualHash = createHash("sha256")
       .update(document.documentElement.outerHTML)
       .digest("hex");
+
     dom.window.close();
+
     assert.equal(actualHash, expectedHash, file);
   }
 });
 
-test('header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phiên và tìm kiếm/giỏ hàng đúng thứ tự', () => {
-  const storefrontPages = fs.readdirSync(root)
-    .filter(file => file.endsWith('.html') && file !== 'admin.html');
+test("header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phiên và tìm kiếm/giỏ hàng đúng thứ tự", () => {
+  const storefrontPages = fs
+    .readdirSync(root)
+    .filter((file) => file.endsWith(".html") && !["admin.html", "admin-account.html", "review.html"].includes(file));
 
   for (const file of storefrontPages) {
-    const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'));
+    const dom = new JSDOM(
+      fs.readFileSync(path.join(root, file), "utf8"),
+    );
+
     try {
-      const links = dom.window.document.querySelectorAll('header .header-actions a[aria-label="Tài khoản"]');
-      if (dom.window.document.querySelector('meta[http-equiv="refresh"]')) {
-        const target = dom.window.document.querySelector('link[rel="canonical"]').getAttribute('href').split('?')[0];
-        assert.equal(target, 'product-detail.html', file);
+      const document = dom.window.document;
+
+      const links = document.querySelectorAll(
+        'header .header-actions a[aria-label="Tài khoản"]',
+      );
+
+      if (document.querySelector('meta[http-equiv="refresh"]')) {
+        const canonical = document.querySelector('link[rel="canonical"]');
+
+        assert.ok(canonical, `${file}: thiếu canonical`);
+
+        const target = canonical
+          .getAttribute("href")
+          .split("?")[0];
+
+        assert.equal(target, "product-detail.html", file);
         continue;
       }
+
       assert.equal(links.length, 1, file);
-      assert.equal(links[0].getAttribute('href'), 'account.html', file);
+      assert.equal(links[0].getAttribute("href"), "account.html", file);
       assert.equal(links[0].hidden, true, file);
-      const guest = dom.window.document.querySelector('[data-account-guest]');
-      assert.deepEqual([...guest.querySelectorAll('a')].map(a => a.getAttribute('href')), ['login.html', 'register.html'], file);
+
+      const guest = document.querySelector("[data-account-guest]");
+
+      assert.ok(guest, `${file}: thiếu khu vực khách`);
+
+      assert.deepEqual(
+        [...guest.querySelectorAll("a")].map((a) =>
+          a.getAttribute("href"),
+        ),
+        ["login.html", "register.html"],
+        file,
+      );
+
       const actions = links[0].parentElement;
-      assert.deepEqual([...actions.children].map(node => node.hasAttribute('data-account-guest') ? 'guest'
-        : node.hasAttribute('data-account-entry') ? 'account' : node.getAttribute('aria-label')), ['guest','account','Tìm kiếm sản phẩm','Giỏ hàng'], file);
-      assert.ok(links[0].querySelector('svg[aria-hidden="true"]'), file);
-      if (!dom.window.document.body.classList.contains('account-page')) {
-        assert.ok(dom.window.document.querySelector('link[href="css/account-entry.css"]'), file);
+
+      assert.deepEqual(
+        [...actions.children].map((node) =>
+          node.hasAttribute("data-account-guest")
+            ? "guest"
+            : node.hasAttribute("data-account-entry")
+              ? "account"
+              : node.getAttribute("aria-label"),
+        ),
+        [
+          "guest",
+          "account",
+          "Tìm kiếm sản phẩm",
+          "Giỏ hàng",
+        ],
+        file,
+      );
+
+      assert.ok(
+        links[0].querySelector('svg[aria-hidden="true"]'),
+        file,
+      );
+
+      if (!document.body.classList.contains("account-page")) {
+        assert.ok(
+          document.querySelector(
+            'link[href="css/account-entry.css"]',
+          ),
+          file,
+        );
       }
-    } finally { dom.window.close(); }
+    } finally {
+      dom.window.close();
+    }
   }
 });
 
-test('trang auth dùng cùng markup header/footer của trang chủ ngoài trạng thái trang đang chọn', () => {
+test("trang auth dùng cùng markup header/footer của trang chủ ngoài trạng thái trang đang chọn", () => {
   function normalize(node) {
-    for (const entry of node.querySelectorAll('.nav-link--active, .footer-link--active')) {
-      entry.classList.remove('nav-link--active', 'footer-link--active');
-      entry.removeAttribute('aria-current');
+    for (const entry of node.querySelectorAll(
+      ".nav-link--active, .footer-link--active",
+    )) {
+      entry.classList.remove(
+        "nav-link--active",
+        "footer-link--active",
+      );
+
+      entry.removeAttribute("aria-current");
     }
-    return node.outerHTML.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/> </g, '><').trim();
+
+    return node.outerHTML
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/\s+/g, " ")
+      .replace(/> </g, "><")
+      .trim();
   }
-  const home = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
+
+  const home = new JSDOM(
+    fs.readFileSync(path.join(root, "index.html"), "utf8"),
+  );
+
   try {
-    for (const file of ['login.html', 'register.html']) {
-      const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'));
+    for (const file of ["login.html", "register.html"]) {
+      const dom = new JSDOM(
+        fs.readFileSync(path.join(root, file), "utf8"),
+      );
+
       try {
-        for (const selector of ['header', 'footer']) {
-          assert.equal(normalize(dom.window.document.querySelector(selector)), normalize(home.window.document.querySelector(selector)), `${file}: ${selector}`);
+        for (const selector of ["header", "footer"]) {
+          assert.equal(
+            normalize(dom.window.document.querySelector(selector)),
+            normalize(home.window.document.querySelector(selector)),
+            `${file}: ${selector}`,
+          );
         }
-      } finally { dom.window.close(); }
+      } finally {
+        dom.window.close();
+      }
     }
-  } finally { home.window.close(); }
+  } finally {
+    home.window.close();
+  }
 });
 
 async function openPage(file, query = "", storedCart) {
   const errors = [];
   const virtualConsole = new VirtualConsole();
+
   virtualConsole.on("jsdomError", (error) => errors.push(error));
-  const dom = new JSDOM(fs.readFileSync(path.join(root, file), "utf8"), {
-    url: `https://memoria.test/${file}${query}`,
-    runScripts: "outside-only",
-    virtualConsole,
-  });
+
+  const dom = new JSDOM(
+    fs.readFileSync(path.join(root, file), "utf8"),
+    {
+      url: `https://memoria.test/${file}${query}`,
+      runScripts: "outside-only",
+      virtualConsole,
+    },
+  );
+
   const { window } = dom;
-  // Mock the product API so the legacy UI tests exercise the same async
-  // loading path as the real page without depending on a running backend.
+
+  // Mock product API để các test frontend không cần backend thật.
   window.fetch = async (input) => {
     const url = new URL(String(input), window.location.href);
     const match = url.pathname.match(/^\/api\/products\/(\d+)$/);
+
     const toApiProduct = (product) => ({
       ...product,
       options: (product.options || []).map((option) => ({
         ...option,
         optionLabel:
           option.optionLabel ||
-          Object.entries(product.previewOptions || {}).find(([, values]) =>
-            values.includes(option.label),
+          Object.entries(product.previewOptions || {}).find(
+            ([, values]) => values.includes(option.label),
           )?.[0] ||
           option.group,
       })),
     });
-    const products = Array.isArray(window.products) ? window.products : [];
+
+    const products = Array.isArray(window.products)
+      ? window.products
+      : [];
+
     const product = match
       ? products.find((item) => String(item.id) === match[1])
       : null;
+
     const data = match
-      ? product ? toApiProduct(product) : null
+      ? product
+        ? toApiProduct(product)
+        : null
       : products.map(toApiProduct);
+
     return {
       ok: match ? Boolean(data) : true,
       status: match && !data ? 404 : 200,
       json: async () =>
         data
           ? { success: true, data }
-          : { success: false, error: { message: "Không tìm thấy sản phẩm." } },
+          : {
+              success: false,
+              error: {
+                message: "Không tìm thấy sản phẩm.",
+              },
+            },
     };
   };
+
   let blobIndex = 0;
   const revoked = [];
+
   window.URL.createObjectURL = () => `blob:memoria-${++blobIndex}`;
   window.URL.revokeObjectURL = (value) => revoked.push(value);
-  if (storedCart !== undefined)
+
+  if (storedCart !== undefined) {
     window.localStorage.setItem("memoria_cart", storedCart);
+  }
+
   const ready = new Promise((resolve) =>
-    window.document.addEventListener("DOMContentLoaded", resolve, {
-      once: true,
-    }),
+    window.document.addEventListener(
+      "DOMContentLoaded",
+      resolve,
+      { once: true },
+    ),
   );
+
   for (const script of window.document.querySelectorAll("script[src]")) {
     const source = script.getAttribute("src").split("?")[0];
+
     assert.ok(
       !source.startsWith("http"),
       "Chỉ dùng script nội bộ trong fixture",
     );
-    // jsdom không thực thi module; menu phiên có kiểm thử DOM riêng trong auth-header.test.js.
-    if (script.type === 'module') continue;
+
+    // JSDOM không thực thi module; menu phiên được kiểm tra riêng.
+    if (script.type === "module") continue;
+
     window.eval(
       fs.readFileSync(path.join(root, source), "utf8") +
         `\n//# sourceURL=${source}`,
     );
   }
+
   await ready;
-  if (file === "product-detail.html" && /^\?id=\d+$/.test(query)) {
+
+  if (
+    file === "product-detail.html" &&
+    /^\d+$/.test(new URLSearchParams(query).get("id") || "")
+  ) {
     for (let attempt = 0; attempt < 100; attempt += 1) {
-      if (!window.document.querySelector(".product-detail")?.hidden) break;
+      if (
+        !window.document.querySelector(".product-detail")?.hidden
+      ) {
+        break;
+      }
+
       await new Promise((resolve) => setTimeout(resolve, 5));
     }
   }
+
   return {
     window,
     document: window.document,
@@ -207,134 +449,349 @@ async function openPage(file, query = "", storedCart) {
   };
 }
 
+
 for (let id = 1; id <= 8; id += 1) {
-  test(`chi tiết sản phẩm ${id}: nội dung, ảnh, ô tải và thêm giỏ sau tách file`, async () => {
-    const page = await openPage("product-detail.html", `?id=${id}`);
+  test(`chi tiết sản phẩm ${id}: nội dung, ảnh, không hiển thị upload và thêm giỏ sau tách file`, async () => {
+    const page = await openPage(
+      "product-detail.html",
+      `?id=${id}`,
+    );
+
     try {
       const { window, document } = page;
-      const product = window.products.find((item) => item.id === id);
+
+      const product = window.products.find(
+        (item) => item.id === id,
+      );
+
+      assert.ok(product, `Không tìm thấy dữ liệu sản phẩm ${id}`);
+
       assert.equal(
         document.querySelector("#product-title").textContent,
         product.name,
       );
-      assert.equal(document.querySelector(".product-detail").hidden, false);
-      assert.equal(document.querySelectorAll(".related-card").length, 3);
+
+      assert.equal(
+        document.querySelector(".product-detail").hidden,
+        false,
+      );
+
+      assert.equal(
+        document.querySelectorAll(".related-card").length,
+        3,
+      );
+
+      // Trang chi tiết chỉ hiển thị thông tin sản phẩm và gallery.
+      // Giao diện tải ảnh thuộc luồng riêng, không đặt tại đây.
+      assert.equal(
+        document.querySelectorAll(".photostrip-customizer").length,
+        0,
+        `SP${id}: không được hiển thị bộ tùy chỉnh ảnh trên trang chi tiết`,
+      );
+
+      assert.equal(
+        document.querySelectorAll(".photostrip-upload-group").length,
+        0,
+        `SP${id}: không được hiển thị nhóm upload trên trang chi tiết`,
+      );
+
       assert.equal(
         document.querySelectorAll(".photostrip-upload-slot").length,
-        product.photoUploadGroups.reduce((sum, group) => sum + group.count, 0),
+        0,
+        `SP${id}: không được hiển thị ô upload trên trang chi tiết`,
       );
+
+      assert.equal(
+        document.querySelectorAll('input[type="file"]').length,
+        0,
+        `SP${id}: không được có input tải ảnh trên trang chi tiết`,
+      );
+
       assert.equal(
         document.querySelector(".gallery-stage img").getAttribute("src"),
         product.image,
       );
+
+      // Kiểm tra chức năng giỏ hàng vẫn hoạt động.
       const quantity = document.querySelector("#quantity");
+
       quantity.value = "11";
-      quantity.dispatchEvent(new window.Event("input", { bubbles: true }));
+
+      quantity.dispatchEvent(
+        new window.Event("input", { bubbles: true }),
+      );
+
       document.querySelector("#detail-add-to-cart").click();
-      assert.equal(window.getCartSummary().totalQuantity, 11);
-      assert.equal(document.querySelector(".cart-toast").hidden, false);
+
+      assert.equal(
+        window.getCartSummary().totalQuantity,
+        11,
+      );
+
+      assert.equal(
+        document.querySelector(".cart-toast").hidden,
+        false,
+      );
+
       assert.deepEqual(page.errors, []);
     } finally {
       page.close();
     }
   });
 }
+
+test("tám sản phẩm mở chế độ tải ảnh trong Studio", async () => {
+  const page = await openPage("product-detail.html", "?id=1");
+  try {
+    const routing = page.window.MemoriaCustomizationRouting;
+    for (const id of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const destination = routing.getDestination(id, "https://memoria.test/product-detail.html?id=" + id);
+      const url = new URL(destination.url);
+      assert.equal(destination.productId, id);
+      assert.equal(url.pathname, "/studio.html");
+      assert.equal(url.searchParams.get("product_id"), String(id));
+      assert.equal(url.searchParams.get("source"), "product-detail");
+    }
+    assert.deepEqual(page.errors, []);
+  } finally {
+    page.close();
+  }
+});
+
+test("luồng tùy chỉnh giữ lại mã dòng giỏ hàng khi chuyển trang", async () => {
+  const page = await openPage(
+    "product-detail.html",
+    "?id=4&cart_item_id=cart-123&guest_cart_item_id=guest-456",
+  );
+
+  try {
+    const routing = page.window.MemoriaCustomizationRouting;
+
+    assert.ok(routing);
+
+    const destination = routing.getDestination(
+      4,
+      page.window.location.href,
+    );
+
+    const url = new URL(destination.url);
+
+    assert.equal(url.searchParams.get("product_id"), "4");
+    assert.equal(
+      url.searchParams.get("source"),
+      "product-detail",
+    );
+    assert.equal(
+      url.searchParams.get("cart_item_id"),
+      "cart-123",
+    );
+    assert.equal(
+      url.searchParams.get("guest_cart_item_id"),
+      "guest-456",
+    );
+
+    assert.deepEqual(page.errors, []);
+  } finally {
+    page.close();
+  }
+});
+
+test("module định tuyến từ chối mã sản phẩm không hợp lệ", async () => {
+  const page = await openPage(
+    "product-detail.html",
+    "?id=1",
+  );
+
+  try {
+    const routing = page.window.MemoriaCustomizationRouting;
+
+    assert.ok(routing);
+
+    for (const id of [
+      0,
+      -1,
+      9,
+      1.5,
+      NaN,
+      Infinity,
+      "abc",
+      null,
+      undefined,
+    ]) {
+      assert.throws(
+        () => routing.getDestination(id),
+        {
+          message:
+            "Không xác định được luồng tùy chỉnh của sản phẩm.",
+        },
+        `Mã sản phẩm không hợp lệ: ${String(id)}`,
+      );
+    }
+
+    assert.deepEqual(page.errors, []);
+  } finally {
+    page.close();
+  }
+});
+
 test("mã sai/thiếu không khởi tạo chức năng mua hàng", async () => {
   for (const query of ["", "?id=999", "?id=abc"]) {
-    const page = await openPage("product-detail.html", query);
+    const page = await openPage(
+      "product-detail.html",
+      query,
+    );
+
     try {
       assert.equal(
-        page.document.querySelector("#product-detail-notice").hidden,
+        page.document.querySelector(
+          "#product-detail-notice",
+        ).hidden,
         false,
       );
-      assert.equal(page.document.querySelector(".product-detail").hidden, true);
-      assert.equal(page.document.querySelector(".product-lightbox"), null);
+
+      assert.equal(
+        page.document.querySelector(".product-detail").hidden,
+        true,
+      );
+
+      assert.equal(
+        page.document.querySelector(".product-lightbox"),
+        null,
+      );
+
       assert.deepEqual(page.errors, []);
     } finally {
       page.close();
     }
   }
 });
-test("một ô ảnh chọn/gỡ giải phóng URL; combo có hai nhóm riêng", async () => {
-  const page = await openPage("product-detail.html", "?id=8");
-  try {
-    const { window, document } = page;
-    assert.equal(
-      document.querySelectorAll(".photostrip-upload-group").length,
-      2,
-    );
-    const input = document.querySelector(".photostrip-upload-slot input");
-    Object.defineProperty(input, "files", {
-      configurable: true,
-      value: [new window.File(["demo"], "anh.png", { type: "image/png" })],
-    });
-    input.dispatchEvent(new window.Event("change", { bubbles: true }));
-    const slot = input.closest(".photostrip-upload-slot");
-    assert.equal(slot.querySelector("img").hidden, false);
-    slot.querySelector(".photostrip-upload-slot__remove").click();
-    assert.equal(slot.querySelector("img").hidden, true);
-    assert.deepEqual(page.revoked, ["blob:memoria-1"]);
-    assert.deepEqual(page.errors, []);
-  } finally {
-    page.close();
-  }
-});
+
 test("gallery toàn màn hình giữ điều hướng và đóng bằng Escape", async () => {
-  const page = await openPage("product-detail.html", "?id=1");
+  const page = await openPage(
+    "product-detail.html",
+    "?id=1",
+  );
+
   try {
     const { window, document } = page;
+
     document.querySelector(".gallery-stage").click();
+
     const dialog = document.querySelector(".product-lightbox");
+
     assert.equal(dialog.hidden, false);
+
     document.querySelector(".product-lightbox__next").click();
+
     assert.equal(
-      document.querySelector(".product-lightbox__counter").textContent,
+      document.querySelector(
+        ".product-lightbox__counter",
+      ).textContent,
       "2 / 3",
     );
+
     document.dispatchEvent(
-      new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      new window.KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+      }),
     );
+
     assert.equal(dialog.hidden, true);
+
     assert.deepEqual(page.errors, []);
   } finally {
     page.close();
   }
 });
+
 test("giỏ giữ dòng khác cấu hình; sự kiện tăng/xóa và tổng đồng bộ", async () => {
   const page = await openPage("cart.html");
+
   try {
     const { window, document } = page;
-    assert.equal(window.addToCart(1, 2, { personalNote: "A" }), true);
-    assert.equal(window.addToCart(1, 3, { personalNote: "B" }), true);
+
+    assert.equal(
+      window.addToCart(1, 2, { personalNote: "A" }),
+      true,
+    );
+
+    assert.equal(
+      window.addToCart(1, 3, { personalNote: "B" }),
+      true,
+    );
+
     assert.equal(window.getCart().length, 2);
-    assert.equal(document.querySelectorAll(".cart-item").length, 2);
-    assert.equal(document.querySelector("#header-cart-count").textContent, "5");
+    assert.equal(
+      document.querySelectorAll(".cart-item").length,
+      2,
+    );
+
+    assert.equal(
+      document.querySelector("#header-cart-count").textContent,
+      "5",
+    );
+
     document.querySelector(".js-qty-increase").click();
-    assert.equal(window.getCartSummary().totalQuantity, 6);
+
+    assert.equal(
+      window.getCartSummary().totalQuantity,
+      6,
+    );
+
     const input = document.querySelector(".js-qty-input");
+
     input.value = "11";
-    input.dispatchEvent(new window.Event("change", { bubbles: true }));
-    assert.equal(window.getCartSummary().totalQuantity, 14);
+
+    input.dispatchEvent(
+      new window.Event("change", { bubbles: true }),
+    );
+
+    assert.equal(
+      window.getCartSummary().totalQuantity,
+      14,
+    );
+
     document.querySelector(".js-remove-item").click();
+
     assert.equal(window.getCart().length, 1);
+
     document.querySelector("#btn-clear-cart").click();
+
     assert.equal(window.getCart().length, 0);
-    assert.equal(document.querySelector("#cart-empty").hidden, false);
+
+    assert.equal(
+      document.querySelector("#cart-empty").hidden,
+      false,
+    );
+
     assert.deepEqual(page.errors, []);
   } finally {
     page.close();
   }
 });
+
 test("giỏ hỏng vẫn khôi phục được sau khi tách persistence", async () => {
-  const page = await openPage("cart.html", "", "{broken");
+  const page = await openPage(
+    "cart.html",
+    "",
+    "{broken",
+  );
+
   try {
     assert.equal(page.window.getCart().length, 0);
-    assert.equal(page.document.querySelector("#cart-empty").hidden, false);
+
+    assert.equal(
+      page.document.querySelector("#cart-empty").hidden,
+      false,
+    );
+
     assert.deepEqual(page.errors, []);
   } finally {
     page.close();
   }
 });
+
 test("sáu trang chính nạp đủ dependency, không lỗi khởi tạo", async () => {
   for (const file of [
     "index.html",
@@ -348,12 +805,53 @@ test("sáu trang chính nạp đủ dependency, không lỗi khởi tạo", asyn
       file,
       file === "product-detail.html" ? "?id=1" : "",
     );
+
     try {
-      assert.equal(typeof page.window.addToCart, "function", file);
-      assert.ok(page.document.querySelector("#header-cart-count"), file);
+      assert.equal(
+        typeof page.window.addToCart,
+        "function",
+        file,
+      );
+
+      assert.ok(
+        page.document.querySelector("#header-cart-count"),
+        file,
+      );
+
       assert.deepEqual(page.errors, [], file);
     } finally {
       page.close();
     }
+  }
+});
+
+
+test("nút tùy chỉnh bàn giao đúng số ảnh và ngữ cảnh khi có màn Studio", async () => {
+  const page = await openPage("product-detail.html", "?id=6");
+  try {
+    const { window, document } = page;
+    document.querySelector("#quantity").value = "2";
+    document.querySelector("#personal-note").value = "Ảnh theo thứ tự";
+    const button = document.querySelector("#detail-customize");
+    window.fetch = async () => ({ ok: true, text: async () => "<main></main>" });
+    button.click();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.match(document.querySelector("#purchase-note").textContent, /đang chờ tích hợp/);
+    assert.equal(window.sessionStorage.getItem("memoria:product-studio-handoff"), null);
+
+    window.fetch = async () => ({ ok: true, text: async () => '<p id="fixed-layout-status"></p>' });
+    button.click();
+    await new Promise(resolve => setImmediate(resolve));
+    const entry = JSON.parse(window.sessionStorage.getItem("memoria:product-studio-handoff"));
+    assert.equal(entry.product_id, 6);
+    assert.equal(entry.slot_count, 3);
+    assert.deepEqual(entry.file_ids, []);
+    assert.equal(entry.quantity, 2);
+    assert.equal(entry.personal_note, "Ảnh theo thứ tự");
+    assert.equal(document.querySelector('input[type="file"]'), null);
+    assert.equal(window.sessionStorage.getItem("memoria_studio_preview_quantity"), "2");
+    assert.deepEqual(page.errors.filter(error => !/^Not implemented: navigation\b/.test(error.message)), []);
+  } finally {
+    page.close();
   }
 });

@@ -2,24 +2,10 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-.brand__mark {
-  display: block;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  object-fit: contain;
+  gap: 0;
 }
 .brand--footer {
   display: inline-flex;
-}
-@media (max-width: 600px) {
-  .brand__mark {
-    width: 32px;
-    height: 32px;
-    flex-basis: 32px;
-  }
 }
 
 .footer-contact {
@@ -59,4 +45,14 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Logo chính thức: giữ tỷ lệ ảnh và tên truy cập cho trình đọc màn hình. */
+.brand__wordmark { display: block; width: 205px; max-width: 100%; height: auto; object-fit: contain; }
+.brand__wordmark--footer { width: 245px; }
+.brand:has(.brand__wordmark) .brand__name,
+.brand__fallback { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 600px) {
+  .brand__wordmark { width: 150px; }
+  .brand__wordmark--footer { width: 220px; }
 }

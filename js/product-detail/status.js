@@ -10,7 +10,7 @@
     notice.append(paragraph);
     const link = document.createElement("a");
     link.href = "products.html";
-    link.textContent = "← Quay lại danh sách sản phẩm";
+    link.textContent = "Quay lại danh sách sản phẩm";
     notice.append(link);
     notice.hidden = false;
     document.title = "Không tìm thấy sản phẩm | Memoria Lab";

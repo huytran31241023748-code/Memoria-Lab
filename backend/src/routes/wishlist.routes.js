@@ -1,0 +1,10 @@
+const {Router}=require('express');
+const {requireCustomer}=require('../middlewares/auth.middleware');
+const {requireAuthOrigin}=require('../middlewares/auth-origin.middleware');
+const {createController}=require('../utils/create-controller');
+const service=require('../services/wishlist.service');
+const router=Router();
+router.get('/',requireCustomer,createController(service.listWishlist));
+router.put('/:productId',requireAuthOrigin,requireCustomer,createController(service.addWishlist));
+router.delete('/:productId',requireAuthOrigin,requireCustomer,createController(service.removeWishlist));
+module.exports=router;

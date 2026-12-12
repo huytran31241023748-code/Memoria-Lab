@@ -3,21 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Memoria Lab – Kết quả đặt hàng</title>
-  <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
-  <link rel="icon" href="images/memoria-favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="css/cart.css?v=server-cart-20261209">
-  <link rel="stylesheet" href="css/checkout.css?v=checkout-20261209">
+  <title>Memoria Lab – Xác nhận đơn hàng</title>
+  <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="css/cart.css?v=voucher-20261212">
+  <link rel="stylesheet" href="css/checkout.css?v=order-result-20261212">
+  <link rel="stylesheet" href="css/payment-result.css">
   <link rel="stylesheet" href="css/account-entry.css">
+  <link rel="stylesheet" href="css/brand-footer.css?v=3">
   <script type="module" src="js/account/header.js"></script>
-  <script type="module" src="js/pages/checkout.js?v=checkout-20261209"></script>
+  <script type="module" src="js/pages/checkout.js?v=order-result-20261212"></script>
 </head>
 <body>
 
   <!-- HEADER DÙNG CHUNG CHO 4 TRANG (Đưa trực tiếp từ index.html) -->
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__wordmark" src="images/logo-memoria-header.png" width="1503" height="305" alt="" aria-hidden="true">
         <span class="brand__name">Memoria Lab</span>
       </a>
 
@@ -43,17 +45,18 @@
     </div>
   </header>
 
-  <!-- Quyên GĐ2: kết quả đặt hàng, đọc đơn từ server (js/checkout/result.js). -->
-  <main class="cart-page checkout-page" data-order-result-page>
+  <main class="cart-page" data-order-result-page>
     <div class="container">
-      <ol class="checkout-steps" aria-label="Các bước đặt hàng">
-        <li class="is-done">Giỏ hàng</li>
-        <li class="is-done">Thông tin và thanh toán</li>
-        <li class="is-current" aria-current="step">Hoàn tất</li>
-      </ol>
-      <section class="checkout-card order-result" id="order-result" aria-live="polite">
-        <p class="checkout-line__meta">Đang tải kết quả đặt hàng…</p>
-      </section>
+      <div class="section-heading cart-heading">
+        <h1>Xác nhận đơn hàng</h1>
+      </div>
+      <div class="order-result-wrap">
+        <!-- Khối của Vũ Huy chỉ hiển thị khi trở về từ VNPay. -->
+        <section id="payment-result" aria-live="polite"></section>
+        <section class="checkout-card order-result" id="order-result" aria-live="polite" aria-busy="true">
+          <p class="order-result__loading">Đang tải thông tin đơn hàng…</p>
+        </section>
+      </div>
     </div>
   </main>
 
@@ -64,8 +67,8 @@
       <div class="site-footer__inner">
         <!-- Nhóm 1: Logo (về index.html), Tagline & Giới thiệu ngắn -->
         <div class="site-footer__brand">
-          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ">
-            Memoria Lab
+          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__wordmark brand__wordmark--footer" src="images/logo-memoria-footer-slogan.png" width="1513" height="330" alt="" aria-hidden="true">
+            <span class="brand__fallback">Memoria Lab</span>
           </a>
           <p class="site-footer__tagline">
             Capture Moments · Design Memories · Print Your Story

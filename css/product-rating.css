@@ -1,0 +1,23 @@
+.product-rating {
+  display: inline-block;
+  margin-left: .65rem;
+  color: #a34261;
+  font-size: .85rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.product-info .product-price--with-rating { display: inline-block; }
+.review-summary, .product-review__stars { color: #a34261; font-weight: 600; }
+.product-review { padding: 1rem 0; border-bottom: 1px solid #efd8dd; }
+.product-review__stars { margin-left: .75rem; }
+.product-review__comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+.product-review__date { color: #76676b; font-size: .85rem; }
+.product-review__pagination { display: flex; gap: .75rem; margin-top: 1rem; }
+.review-images img { width: 5rem; height: 5rem; object-fit: cover; margin: .35rem; border-radius: .4rem; }
+@media (max-width: 520px) {
+  .product-rating { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .product-review__pagination { flex-wrap: wrap; }
+  .product-review__pagination button { min-height: 44px; }
+  .review-images { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .review-images img { width: min(5rem, 28%); height: auto; aspect-ratio: 1; margin: 0; }
+}
