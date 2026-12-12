@@ -8,6 +8,8 @@
 
     const uploadSection = document.createElement("section");
     uploadSection.className = "photostrip-customizer";
+    uploadSection.id = "photo-customizer";
+    uploadSection.tabIndex = -1;
     uploadSection.setAttribute("aria-labelledby", "photo-customizer-title");
     const heading = document.createElement("h2");
     heading.id = "photo-customizer-title";
