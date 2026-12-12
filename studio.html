@@ -166,6 +166,17 @@
             <input id="photo-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden>
             <span class="tool-hint">JPEG, PNG hoặc WebP · tối đa 10 MB</span>
           </div>
+          <p id="fixed-layout-status" class="tool-hint" role="status" aria-live="polite"></p>
+          <div id="slot-swap" class="studio-photo-tools" hidden>
+            <label for="swap-target-slot">Đổi ảnh với ô</label>
+            <select id="swap-target-slot" class="studio-control"></select>
+            <button id="swap-slot-button" class="studio-button studio-button--outline" type="button">Đổi chỗ</button>
+          </div>
+          <button id="delete-photo-button" class="studio-button studio-button--outline" type="button" hidden>Xóa ảnh trong ô</button>
+          <label id="image-zoom-control" class="studio-photo-tools" hidden>
+            Độ phóng ảnh đang chọn
+            <input id="image-zoom" type="range" min="1" max="4" step="0.01" value="1">
+          </label>
           <div class="slot-list" id="slot-list" aria-label="Các ô ảnh" hidden></div>
           <div class="image-filter-control" id="image-filter-control">
             <label class="tool-label" for="image-filter">Bộ lọc ảnh đang chọn</label>
