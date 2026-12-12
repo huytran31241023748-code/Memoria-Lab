@@ -7,3 +7,5 @@
 - Khi thử SQL riêng phải ghi tên database/phiên bản và kết quả. Bản này chưa được kiểm chứng chạy SQL Server; Huy quyết định thứ tự migration chung, do các nhánh khác có thể thêm script đồng thời.
 - Ảnh dùng upload `purpose=source` của module Yến, kiểm tra chủ, MIME thực, kích thước và `ready`; chỉ chọn PNG/JPEG tối đa 10 MB/ảnh. Ghi review và liên kết trong một transaction. File upload thất bại/không gắn cần quy trình dọn file mồ côi của nhóm; rollback database không tự xóa object R2.
 - Ảnh được công khai qua API chỉ khi review `visible`; chủ đánh giá vẫn được xem ảnh của mình khi review bị ẩn. Không cung cấp storage key hoặc URL ký công khai.
+
+**Cập nhật tích hợp 12/12/2026 (Huy):** script đã chạy hai lượt thành công trên SQL Server local riêng và đã áp dụng Azure `MemoriaLab_Dev`; SELECT sys.tables xác nhận dbo.review_images tồn tại. Không cần chạy lại Azure. Chưa xác nhận kiểm thử upload ảnh Review/R2 và API thật. Xem [trạng thái migration](README.md).
