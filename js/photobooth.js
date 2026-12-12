@@ -20,6 +20,18 @@
   const retakeSlot = Number(params.get("retakeSlot"));
   let captureTarget = Number.isInteger(retakeSlot) && retakeSlot >= 1 && retakeSlot <= product.slots
     ? retakeSlot - 1 : null;
+  const studioReturn = (() => {
+    const requested = params.get("studioReturn");
+    if (!requested || captureTarget === null) return null;
+    let target;
+    try { target = new URL(requested, location.href); }
+    catch { return null; }
+    const studio = new URL("studio.html", location.href);
+    return target.origin === studio.origin && target.pathname === studio.pathname
+      && target.searchParams.get("fromPreview") === "1"
+      && Number(target.searchParams.get("productId")) === productId ? target : null;
+  })();
+  let didRetake = false;
   let busy = false;
   let suppressTrackEnded = false;
 
@@ -104,11 +116,12 @@
       const retake = document.createElement("button");
       retake.type = "button";
       retake.textContent = photo ? "Chụp lại ảnh này" : "Chụp ảnh ô này";
+      retake.disabled = Boolean(studioReturn) && index !== retakeSlot - 1;
       retake.addEventListener("click", () => { captureTarget = index; renderPhotos(); updateCameraControls(); captureButton.focus(); });
       const remove = document.createElement("button");
       remove.type = "button";
       remove.textContent = "Xóa ảnh";
-      remove.disabled = !photo;
+      remove.disabled = !photo || Boolean(studioReturn);
       remove.addEventListener("click", () => { store.photos[index] = null; store.filters[index] = null; persistStore(); captureTarget = null; renderPhotos(); updateCameraControls(); });
       actions.append(retake, remove);
       slot.append(actions);
@@ -125,12 +138,12 @@
   function updateCameraControls() {
     const ready = Boolean(stream) && !busy;
     const complete = visibleCount() >= product.slots;
-    captureButton.disabled = !ready || (complete && captureTarget === null);
+    captureButton.disabled = !ready || ((complete || studioReturn) && captureTarget === null);
     cameraToggle.checked = Boolean(stream);
     cameraToggle.disabled = busy;
     cameraSelect.disabled = !stream || busy;
     filterSelect.disabled = busy;
-    continueButton.disabled = visibleCount() !== product.slots;
+    continueButton.disabled = studioReturn ? !didRetake : visibleCount() !== product.slots;
   }
 
   function updateCameraStatus(live, label) {
@@ -283,6 +296,7 @@
       store.photos[target] = image;
       store.filters[target] = filterSelect.value;
       persistStore();
+      if (studioReturn && target === retakeSlot - 1) didRetake = true;
       captureTarget = null;
       $("#camera-flash").classList.remove("is-flashing");
       void $("#camera-flash").offsetWidth;
@@ -304,8 +318,13 @@
   $("#available-photo-button").addEventListener("click", stopCamera);
   $("#available-photo-button-main").addEventListener("click", stopCamera);
   continueButton.addEventListener("click", () => {
-    if (visibleCount() !== product.slots || !persistStore()) return;
+    if ((studioReturn ? !didRetake : visibleCount() !== product.slots) || !persistStore()) return;
     stopCamera();
+    if (studioReturn) {
+      studioReturn.searchParams.set("retakenSlot", String(retakeSlot));
+      window.location.assign(studioReturn.href);
+      return;
+    }
     window.location.href = `studio.html?productId=${productId}&flow=photobooth`;
   });
   window.addEventListener("pagehide", stopCamera);
