@@ -863,7 +863,8 @@
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
     "dependsOn": [
-      "js/core/api-client.js"
+      "js/core/api-client.js",
+      "js/admin/payment-shipping-common.js"
     ],
     "integrationOwner": "Cường"
   },
@@ -876,8 +877,20 @@
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
     "dependsOn": [
-      "js/core/api-client.js"
+      "js/core/api-client.js",
+      "js/admin/payment-shipping-common.js"
     ],
+    "integrationOwner": "Cường"
+  },
+  {
+    "path": "js/admin/payment-shipping-common.js",
+    "module": "admin",
+    "owner": "Vũ Huy",
+    "responsibility": "phần dùng chung màn Admin Thanh toán/Vận chuyển: thông báo lỗi theo mã HTTP, báo hết phiên cho khung Admin, tải lại khi mở panel",
+    "status": "implemented_frontend_unverified_sql",
+    "stage": "Nối luồng GĐ tích hợp",
+    "reportSections": "3.10",
+    "dependsOn": [],
     "integrationOwner": "Cường"
   },
   {
