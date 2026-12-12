@@ -620,3 +620,38 @@ test("SP8 maps zoom and crop onto a component without changing its slot metadata
   assert.equal(mapped.width / mapped.height, image.width / image.height);
   assert.deepEqual(mapped.crop, image.crop);
 });
+
+test("SP8 restores the same zoom, position and crop across repeated save and reopen", async () => {
+  const { createCanvasConfig, mapStudioImageTransform } = await import("../../js/studio/state.js");
+  const { loadStudioCombo } = await import("../../js/studio/persistence.js");
+  const combo = createCanvasConfig(8);
+  const original = combo.image_transforms.map((bounds) => ({
+    ...bounds, x: bounds.x - bounds.width * 0.15, y: bounds.y - bounds.height * 0.25,
+    width: bounds.width * 1.5, height: bounds.height * 1.5,
+    crop: { x: 2, y: 3, width: 500, height: 700 },
+  }));
+  const entries = [{ design_id: 11, version_id: 21 }, { design_id: 12, version_id: 22 }];
+  let images = original;
+  for (let cycle = 0; cycle < 5; cycle += 1) {
+    const opened = await loadStudioCombo(9, entries, async (url) => {
+      const frame = url.startsWith("designs/12?");
+      const config = createCanvasConfig(frame ? 4 : 1);
+      config.source_images.forEach((source, index) => { source.file_id = 100 + (frame ? 3 : index); });
+      config.image_transforms = config.image_transforms.map((bounds, index) => {
+        const slot = frame ? 3 : index;
+        return mapStudioImageTransform(images[slot], combo.image_transforms[slot], bounds);
+      });
+      return { data: {
+        ...entries[frame ? 1 : 0], product_id: 8, template_id: 1, combo_group_id: 9,
+        physical_size: frame ? "10x15" : "5x15", canvas_config_json: JSON.stringify(config),
+      } };
+    });
+    images = opened.canvas_config.image_transforms;
+  }
+  images.forEach((image, index) => {
+    for (const key of ["width", "height", "x", "y"]) {
+      assert.ok(Math.abs(image[key] - original[index][key]) < 1e-8, `slot ${index + 1}: ${key}`);
+    }
+    assert.deepEqual(image.crop, original[index].crop);
+  });
+});
