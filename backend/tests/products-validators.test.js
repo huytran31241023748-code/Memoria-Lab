@@ -61,6 +61,12 @@ test("Danh sách: từ chối danh mục không hợp lệ", () => {
   );
 });
 
+test("Danh sách: nhận bộ lọc mã QR và từ chối giá trị khác boolean", () => {
+  assert.equal(listProducts({ query: { has_qr: "true" } }).hasQr, true);
+  assert.equal(listProducts({ query: { has_qr: "false" } }).hasQr, false);
+  expectAppError(() => listProducts({ query: { has_qr: "1" } }), 400, "VALIDATION_ERROR");
+});
+
 test("Danh sách: từ chối chất liệu không hợp lệ", () => {
   expectAppError(
     () => listProducts({ query: { material: "Unknown" } }),
