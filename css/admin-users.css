@@ -1,0 +1,5 @@
+.admin-users-table { width: 100%; overflow-x: auto; }
+.admin-users-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.admin-users-table th, .admin-users-table td { padding: .75rem; border-bottom: 1px solid #ead6dc; vertical-align: top; }
+.admin-users-table th { white-space: nowrap; }
+.admin-users-table td { overflow-wrap: anywhere; }

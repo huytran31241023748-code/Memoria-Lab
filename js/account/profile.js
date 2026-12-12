@@ -120,6 +120,7 @@ export function mountAccountProfile(document) {
       email: profile?.email,
       phone: profile ? (profile.phone || 'Chưa cập nhật') : '',
       'birth-date': profile?.birth_date?.split('-').reverse().join('/'),
+      'created-at': profile?.created_at?.split('-').reverse().join('/'),
       gender: genderLabels.get(profile?.gender),
     };
     for (const [field, value] of Object.entries(fields)) {

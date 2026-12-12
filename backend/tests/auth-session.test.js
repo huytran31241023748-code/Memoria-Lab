@@ -114,7 +114,7 @@ test('HTTP đọc danh tính từ phiên, chặn Customer gọi Admin và không
   const tokenB = createSessionToken();
   const tokenAdmin = createSessionToken();
   const rows = new Map([
-    [hashSessionToken(tokenA).toString('hex'), record()],
+    [hashSessionToken(tokenA).toString('hex'), record({account_created_at:'2026-12-10'})],
     [hashSessionToken(tokenB).toString('hex'), record({ user_id: 26, email: 'khach.b@example.test' })],
     [hashSessionToken(tokenAdmin).toString('hex'), record({ user_id: 27, role: 'admin' })],
   ]);
@@ -142,7 +142,8 @@ test('HTTP đọc danh tính từ phiên, chặn Customer gọi Admin và không
       assert.doesNotMatch(JSON.stringify(data), /password_hash|tokenHash|session_token|private-test/);
       assert.equal(data.data.birth_date, null);
       assert.equal(data.data.gender, null);
-      assert.equal(Object.keys(data.data).length, 7);
+      assert.equal(data.data.created_at, token === tokenA ? '2026-12-10' : null);
+      assert.equal(Object.keys(data.data).length, 8);
     }
     assert.equal((await fetch(base + '/api/admin/dashboard', { headers: headers(tokenA) })).status, 403);
     assert.equal((await fetch(base + '/api/admin/dashboard', { headers: headers(tokenAdmin) })).status, 501);
