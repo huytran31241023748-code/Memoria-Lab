@@ -11,12 +11,15 @@ export function mountAdminShell(root = document) {
   sidebar.dataset.shellMounted = "true";
   const view = sidebar.ownerDocument.defaultView;
   const mobile = view.matchMedia("(max-width: 767px)");
+  const tablet = view.matchMedia("(max-width: 768px)");
+  const compact = () => mobile.matches || (tablet.matches && panels.some(panel =>
+    panel.dataset.adminPanel === "orders" && !panel.hidden));
   const panelsByPage = new Map(panels.map((panel) => [panel.dataset.adminPanel, panel]));
   const defaultPage = panelsByPage.get("vouchers") ?? panels[0];
 
   function setMenuOpen(open) {
-    sidebar.hidden = mobile.matches && !open;
-    menuToggle.hidden = !mobile.matches;
+    sidebar.hidden = compact() && !open;
+    menuToggle.hidden = !compact();
     menuToggle.setAttribute("aria-expanded", String(!sidebar.hidden));
     menuToggle.setAttribute("aria-label", sidebar.hidden ? "Mở menu" : "Đóng menu");
   }
@@ -44,6 +47,8 @@ export function mountAdminShell(root = document) {
       panel.hidden = panel !== activePanel;
     }
 
+    if (menuToggle.hidden === compact()) setMenuOpen(false);
+
     for (const link of links) {
       if (link.dataset.adminLink === activePanel.dataset.adminPanel) {
         link.setAttribute("aria-current", "page");
@@ -63,7 +68,7 @@ export function mountAdminShell(root = document) {
   }
 
   menuToggle.addEventListener("click", () => {
-    if (mobile.matches) {
+    if (compact()) {
       setMenuOpen(sidebar.hidden);
     }
   });
@@ -74,7 +79,7 @@ export function mountAdminShell(root = document) {
       return;
     }
 
-    if (mobile.matches) {
+    if (compact()) {
       setMenuOpen(false);
     }
 
@@ -84,7 +89,7 @@ export function mountAdminShell(root = document) {
   });
 
   sidebar.ownerDocument.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && mobile.matches && !sidebar.hidden) {
+    if (event.key === "Escape" && compact() && !sidebar.hidden) {
       setMenuOpen(false);
       menuToggle.focus();
     }
@@ -94,11 +99,13 @@ export function mountAdminShell(root = document) {
     renderPage({ focus: true });
   });
 
-  mobile.addEventListener("change", () => {
-    setMenuOpen(!mobile.matches);
-  });
+  function syncMenu() {
+    setMenuOpen(!compact());
+  }
+  mobile.addEventListener("change", syncMenu);
+  tablet.addEventListener("change", syncMenu);
 
-  setMenuOpen(!mobile.matches);
+  setMenuOpen(!compact());
   renderPage();
 }
 

@@ -6,6 +6,7 @@
   <title>Quản trị | Memoria Lab</title>
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/admin.css?v=admin-shell-20261212-4">
+  <link rel="stylesheet" href="./css/admin-orders.css">
 </head>
 <body class="admin-page">
   <a class="admin-skip-link" href="#admin-main">Đến nội dung chính</a>
@@ -20,6 +21,12 @@
         </span>
       </div>
       <div class="admin-header-actions">
+        <button class="ao-bell" type="button" popovertarget="ao-notices" aria-label="Thông báo đơn hàng trên trang này">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 17h14l-1.5-2V9a5.5 5.5 0 0 0-11 0v6L5 17Zm5 3q2 2 4 0M12 2v1"/>
+          </svg>
+        </button>
+        <div id="ao-notices" popover><strong>Thông báo đơn hàng</strong><div></div></div>
         <button
           id="admin-menu-toggle"
           class="admin-menu-toggle"
@@ -194,5 +201,7 @@
   <script type="module" src="./js/admin/vouchers.js"></script>
   <script type="module" src="./js/admin/account-header.js"></script>
   <script type="module" src="./js/admin/contacts.js"></script>
+  <script defer src="./js/products.js"></script>
+  <script type="module" src="./js/admin/orders.js"></script>
 </body>
 </html>
