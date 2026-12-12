@@ -28,67 +28,37 @@
     decreaseButton.addEventListener("click", () => changeQuantity(-1));
     increaseButton.addEventListener("click", () => changeQuantity(1));
     const customizeButton = $("#detail-customize");
-    customizeButton.addEventListener("click", async () => {
+    customizeButton.addEventListener("click", () => {
       const routing = window.MemoriaCustomizationRouting;
       if (!routing?.getDestination) {
         purchaseNote.dataset.state = "error";
-        purchaseNote.textContent = "Chưa khởi tạo được điểm nối luồng tùy chỉnh. Vui lòng tải lại trang.";
+        purchaseNote.textContent = "Chưa khởi tạo được điểm tải ảnh. Vui lòng tải lại trang.";
         return;
       }
 
       try {
         const quantity = quantityInput.valueAsNumber;
-        if (!Number.isSafeInteger(quantity) || quantity < 1) {
-          quantityInput.setCustomValidity("Vui lòng nhập số nguyên dương hợp lệ.");
+        if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) {
+          quantityInput.setCustomValidity("Vui lòng nhập số nguyên dương từ 1 đến 99.");
           quantityInput.reportValidity();
           return;
         }
-        if (quantity > 99) throw new Error("Studio hỗ trợ tối đa 99 sản phẩm mỗi dòng. Vui lòng giảm số lượng.");
-        const destination = routing.getDestination(product.id);
-        const options = {};
-        $$("#detail-choices select").forEach(select => {
-          options[select.dataset.optionLabel || select.id] = select.value;
-        });
-        const currentParams = new URLSearchParams(window.location.search);
-        const entry = {
-          product_id: Number(product.id),
-          quantity,
-          options,
-          personal_note: $("#personal-note").value.trim().slice(0, 500),
-          cart_item_id: currentParams.get("cart_item_id"),
-          guest_cart_item_id: currentParams.get("guest_cart_item_id"),
-          source: "product-detail",
-        };
 
-        // Chỉ bàn giao ngữ cảnh sản phẩm; không upload/chuyển file ảnh tại trang chi tiết.
-        try {
-          window.sessionStorage.setItem(routing.ENTRY_KEY, JSON.stringify(entry));
-        } catch {
-          throw new Error("Không thể giữ lựa chọn hiện tại. Vui lòng cho phép lưu trữ trình duyệt rồi thử lại.");
+        routing.getDestination(product.id);
+        const uploader = document.querySelector("#photo-customizer");
+        if (!uploader) {
+          throw new Error("Bộ tải ảnh chưa sẵn sàng. Vui lòng tải lại trang.");
         }
+
         purchaseNote.dataset.state = "info";
-        purchaseNote.textContent = "Đang mở bước tải ảnh…";
-        customizeButton.disabled = true;
-        if (!await routing.checkUploadEditor(destination)) {
-          purchaseNote.textContent = "Màn tải ảnh của Studio đang chờ tích hợp. Lựa chọn của bạn đã được giữ lại.";
-          return;
-        }
-        const slotCount = (product.photoUploadGroups || []).reduce((total, group) => total + Number(group.count), 0);
-        if (!Number.isSafeInteger(slotCount) || slotCount < 1) {
-          throw new Error("Chưa tải được số ô ảnh của sản phẩm.");
-        }
-        window.sessionStorage.setItem("memoria:product-studio-handoff", JSON.stringify({
-          ...entry,
-          file_ids: [],
-          slot_count: slotCount,
-        }));
-        window.sessionStorage.setItem("memoria_studio_preview_quantity", String(quantity));
-        window.location.assign(destination.url);
+        purchaseNote.textContent = [1, 2, 3, 5].includes(Number(product.id))
+          ? "Hãy tải và xác minh đủ ảnh tại đây; sau đó tiếp tục sang Studio để hoàn thiện thiết kế."
+          : "Hãy tải ảnh và hoàn thiện sản phẩm ngay trên trang này theo các công cụ được hỗ trợ.";
+        uploader.scrollIntoView?.({ behavior: "smooth", block: "start" });
+        uploader.focus({ preventScroll: true });
       } catch (error) {
         purchaseNote.dataset.state = "error";
-        purchaseNote.textContent = error.message || "Không thể mở luồng tùy chỉnh của sản phẩm.";
-      } finally {
-        customizeButton.disabled = false;
+        purchaseNote.textContent = error.message || "Không thể mở phần tùy chỉnh sản phẩm.";
       }
     });
 
