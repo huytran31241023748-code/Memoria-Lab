@@ -1,4 +1,4 @@
-import { mountCatalogFrost } from "./product-frost.js?v=melt-20261212";
+import { mountCatalogFrost } from "./product-frost.js?v=detail-20261212";
 
 const header = document.querySelector(".site-header");
 const main = document.querySelector("main");
@@ -24,9 +24,6 @@ let previousColumns = 0;
 function sizeHero() {
   document.documentElement.style.setProperty("--catalog-header-height", `${header.offsetHeight}px`);
 }
-
-new ResizeObserver(sizeHero).observe(header);
-sizeHero();
 
 function placeToy(card, slot, { image, label, motion }, idle) {
   const toy = document.createElement("button");
@@ -90,13 +87,26 @@ function decorateProductGrid(force = false) {
   }
 }
 
-const refreshFrost = mountCatalogFrost(header);
-new MutationObserver(() => {
+if (productList) {
+  new ResizeObserver(sizeHero).observe(header);
+  sizeHero();
+  const refreshFrost = mountCatalogFrost(header);
+  new MutationObserver(() => {
+    decorateProductGrid(true);
+    refreshFrost();
+  }).observe(productList, { childList: true });
+  new ResizeObserver(() => decorateProductGrid()).observe(productList);
   decorateProductGrid(true);
-  refreshFrost();
-}).observe(productList, { childList: true });
-new ResizeObserver(() => decorateProductGrid()).observe(productList);
-decorateProductGrid(true);
+} else if (document.querySelector("[data-detail-frost]")) {
+  const detail = document.querySelector(".product-detail");
+  const refreshFrost = mountCatalogFrost(header, "[data-detail-frost]");
+  const observer = new MutationObserver(() => {
+    if (detail.hidden) return;
+    refreshFrost();
+    observer.disconnect();
+  });
+  if (detail.hidden) observer.observe(detail, { attributes: true, attributeFilter: ["hidden"] });
+}
 
 function scatterStars(stars) {
   return stars.map((star, index) => {

@@ -13,7 +13,16 @@ function attach(container,id,name,detail=false) {
   const button=document.createElement('button');button.type='button';button.className=detail?'wishlist-heart wishlist-heart--detail':'wishlist-heart';button.dataset.wishlistButton=String(id);
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M20.8 4.8a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z');svg.append(path);button.append(svg);
-  const render=()=>{const active=store.has(id),state=store.state();button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',`${active?'Bỏ':'Thêm'} ${name||'sản phẩm'} ${active?'khỏi':'vào'} yêu thích`);button.disabled=busy.has(id)||['loading','idle','forbidden'].includes(state);};
+  const label=detail?document.createElement('span'):null;
+  if(label)button.append(label);
+  const render=()=>{
+    const active=store.has(id),state=store.state();
+    const title=detail?document.querySelector('#product-title')?.textContent||name:name;
+    button.setAttribute('aria-pressed',String(active));
+    button.setAttribute('aria-label',`${active?'Bỏ':'Thêm'} ${title||'sản phẩm'} ${active?'khỏi':'vào'} yêu thích`);
+    if(label&&label.textContent!==(active?'Đã lưu':'Lưu'))label.textContent=active?'Đã lưu':'Lưu';
+    button.disabled=busy.has(id)||['loading','idle','forbidden'].includes(state);
+  };
   button.updateWishlistState=render;render();
   button.addEventListener('click',async event=>{
     event.preventDefault();event.stopPropagation();
@@ -34,7 +43,10 @@ function scan(){
     if(image)attach(card,Number(card.dataset.productId),card.querySelector('.product-card__title')?.textContent);
   }
   const detail=document.querySelector('[data-wishlist-mount]');
-  if(detail)attach(detail,Number(new URLSearchParams(view.location.search).get('id')),document.querySelector('#product-title')?.textContent,true);
+  if(detail){
+    attach(detail,Number(new URLSearchParams(view.location.search).get('id')),document.querySelector('#product-title')?.textContent,true);
+    detail.querySelector('[data-wishlist-button]')?.updateWishlistState?.();
+  }
 }
 const observer=new MutationObserver(scan);observer.observe(document.body,{childList:true,subtree:true});scan();
 store.subscribe(()=>{
