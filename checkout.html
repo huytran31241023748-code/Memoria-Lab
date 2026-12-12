@@ -4,20 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Memoria Lab – Thanh toán</title>
-  <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
-  <link rel="icon" href="images/memoria-favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="css/cart.css?v=server-cart-20261209">
-  <link rel="stylesheet" href="css/checkout.css?v=checkout-20261209">
+  <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="css/cart.css?v=voucher-20261212">
+  <link rel="stylesheet" href="css/checkout.css?v=checkout-20261212">
   <link rel="stylesheet" href="css/account-entry.css">
+  <link rel="stylesheet" href="css/brand-footer.css?v=3">
   <script type="module" src="js/account/header.js"></script>
-  <script type="module" src="js/pages/checkout.js?v=checkout-20261209"></script>
+  <script src="js/shared/voucher-view.js" defer></script>
+  <script type="module" src="js/pages/checkout.js?v=checkout-20261212"></script>
 </head>
 <body>
 
   <!-- HEADER DÙNG CHUNG CHO 4 TRANG (Đưa trực tiếp từ index.html) -->
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__wordmark" src="images/logo-memoria-header.png" width="1503" height="305" alt="" aria-hidden="true">
         <span class="brand__name">Memoria Lab</span>
       </a>
 
@@ -46,76 +48,70 @@
   <!-- Quyên GĐ2: trang thanh toán. Dữ liệu giỏ, phí giao, giảm giá và tổng đều lấy từ server (js/checkout/). -->
   <main class="cart-page checkout-page" data-checkout-page>
     <div class="container">
+      <a class="text-link checkout-back" href="cart.html"> ← Quay lại giỏ hàng</a>
       <div class="section-heading cart-heading">
-        <p class="eyebrow">THANH TOÁN</p>
-        <h1 id="checkout-title">Thông tin đặt hàng</h1>
+        <h1 id="checkout-title">Thanh toán</h1>
       </div>
-      <ol class="checkout-steps" aria-label="Các bước đặt hàng">
-        <li class="is-done"><a href="cart.html">Giỏ hàng</a></li>
-        <li class="is-current" aria-current="step">Thông tin và thanh toán</li>
-        <li>Hoàn tất</li>
-      </ol>
 
       <p class="checkout-message" id="checkout-message" role="alert" hidden></p>
 
       <section class="cart-layout checkout-layout" id="checkout-layout" aria-labelledby="checkout-title">
         <form class="checkout-form" id="checkout-form" novalidate>
-          <fieldset class="checkout-card">
-            <legend class="checkout-card__title">Người nhận</legend>
-            <div class="checkout-grid">
-              <label class="checkout-field">
-                <span>Họ tên người nhận *</span>
-                <input name="recipient_name" type="text" maxlength="200" autocomplete="name" required>
-                <small class="checkout-field__error" data-error-for="recipient_name"></small>
-              </label>
-              <label class="checkout-field">
-                <span>Số điện thoại *</span>
-                <input name="recipient_phone" type="tel" maxlength="13" autocomplete="tel" inputmode="numeric" required>
-                <small class="checkout-field__error" data-error-for="recipient_phone"></small>
-              </label>
+          <fieldset class="checkout-card checkout-card--main">
+            <legend class="checkout-card__title"><span>1</span>Thông tin người nhận</legend>
+            <div class="checkout-saved">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <label for="saved-address">Dùng địa chỉ đã lưu</label>
+              <select id="saved-address" hidden><option value="">Chọn địa chỉ</option></select>
+              <a href="account.html#addresses">Sổ địa chỉ</a>
             </div>
-          </fieldset>
-
-          <fieldset class="checkout-card">
-            <legend class="checkout-card__title">Địa chỉ giao hàng</legend>
             <div class="checkout-grid">
               <label class="checkout-field">
-                <span>Tỉnh/Thành phố *</span>
+                <span>Họ và tên <b aria-hidden="true">*</b></span>
+                <input name="recipient_name" type="text" maxlength="200" autocomplete="name" required>
+                <small class="checkout-field__error sr-only" data-error-for="recipient_name"></small>
+              </label>
+              <label class="checkout-field">
+                <span>Số điện thoại <b aria-hidden="true">*</b></span>
+                <input name="recipient_phone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" required>
+                <small class="checkout-field__error sr-only" data-error-for="recipient_phone"></small>
+              </label>
+              <label class="checkout-field checkout-field--wide" id="checkout-email" hidden>
+                <span>Email tài khoản</span>
+                <input type="email" readonly>
+              </label>
+              <label class="checkout-field checkout-area">
+                <span>Tỉnh / Thành phố <b aria-hidden="true">*</b></span>
                 <select name="province_code" required>
                   <option value="">Chọn tỉnh/thành</option>
                 </select>
-                <small class="checkout-field__error" data-error-for="province_code"></small>
+                <small class="checkout-field__error sr-only" data-error-for="province_code"></small>
               </label>
-              <label class="checkout-field">
-                <span>Phường/Xã *</span>
-                <input name="ward" type="text" maxlength="200" required>
-                <small class="checkout-field__error" data-error-for="ward"></small>
-              </label>
-              <label class="checkout-field">
-                <span>Quận/Huyện (nếu có)</span>
+              <label class="checkout-field checkout-area">
+                <span>Quận / Huyện (nếu có)</span>
                 <input name="district" type="text" maxlength="200">
                 <small class="checkout-field__error" data-error-for="district"></small>
               </label>
+              <label class="checkout-field checkout-area">
+                <span>Phường / Xã <b aria-hidden="true">*</b></span>
+                <input name="ward" type="text" maxlength="200" required>
+                <small class="checkout-field__error sr-only" data-error-for="ward"></small>
+              </label>
               <label class="checkout-field checkout-field--wide">
-                <span>Số nhà, tên đường *</span>
+                <span>Địa chỉ cụ thể <b aria-hidden="true">*</b></span>
                 <input name="address_detail" type="text" maxlength="510" autocomplete="street-address" required>
-                <small class="checkout-field__error" data-error-for="address_detail"></small>
+                <small class="checkout-field__error sr-only" data-error-for="address_detail"></small>
               </label>
               <label class="checkout-field checkout-field--wide">
-                <span>Ghi chú giao hàng</span>
-                <input name="delivery_note" type="text" maxlength="255" placeholder="Ví dụ: gọi trước khi giao">
-                <small class="checkout-field__error" data-error-for="delivery_note"></small>
-              </label>
-              <label class="checkout-field checkout-field--wide">
-                <span>Ghi chú cho cửa hàng</span>
-                <textarea name="customer_note" rows="3" maxlength="500"></textarea>
+                <span>Ghi chú cho Memoria Lab</span>
+                <textarea name="customer_note" rows="3" maxlength="500" placeholder="Ví dụ: gọi trước khi giao"></textarea>
                 <small class="checkout-field__error" data-error-for="customer_note"></small>
               </label>
             </div>
           </fieldset>
 
           <fieldset class="checkout-card">
-            <legend class="checkout-card__title">Thanh toán</legend>
+            <legend class="checkout-card__title"><span>2</span>Phương thức thanh toán</legend>
             <div class="checkout-payment" id="payment-options"></div>
           </fieldset>
         </form>
@@ -123,19 +119,12 @@
         <aside class="cart-summary checkout-summary" aria-labelledby="checkout-summary-title">
           <h2 id="checkout-summary-title" class="cart-summary__title">Đơn hàng của bạn</h2>
           <div id="checkout-summary" aria-live="polite"><p class="checkout-line__meta">Đang tải giỏ hàng…</p></div>
-          <div class="checkout-voucher">
-            <label class="checkout-field">
-              <span>Mã giảm giá</span>
-              <span class="checkout-voucher__row">
-                <input id="voucher-code" type="text" maxlength="64" autocomplete="off">
-                <button class="btn btn--secondary" id="voucher-apply" type="button">Áp dụng</button>
-              </span>
-              <small class="checkout-field__hint" id="voucher-note" aria-live="polite"></small>
-            </label>
-          </div>
-          <p class="checkout-lock-note" id="checkout-lock-note">Vui lòng kiểm tra ảnh và nội dung. Thiết kế đã thanh toán thành công sẽ được khóa và không thể chỉnh sửa.</p>
+          <label class="checkout-review">
+            <input type="checkbox">
+            <span>Tôi đã kiểm tra sản phẩm, số lượng và thông tin nhận hàng.</span>
+          </label>
           <button class="btn btn--primary cart-summary__checkout" id="checkout-submit" type="submit" form="checkout-form" aria-describedby="checkout-lock-note" disabled>Đặt hàng và thanh toán</button>
-          <a class="text-link" href="cart.html">← Quay lại giỏ hàng</a>
+          <p class="checkout-lock-note" id="checkout-lock-note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>Kiểm tra kỹ ảnh và nội dung. Thiết kế sau khi thanh toán sẽ được khóa, không chỉnh sửa được.</p>
         </aside>
       </section>
 
@@ -155,9 +144,8 @@
       <div class="site-footer__inner">
         <!-- Nhóm 1: Logo (về index.html), Tagline & Giới thiệu ngắn -->
         <div class="site-footer__brand">
-          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ">
-            Memoria Lab
-          </a>
+          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__wordmark brand__wordmark--footer" src="images/logo-memoria-footer-slogan.png" width="1513" height="330" alt="" aria-hidden="true">
+            <span class="brand__fallback">Memoria Lab</span>          </a>
           <p class="site-footer__tagline">
             Capture Moments · Design Memories · Print Your Story
           </p>

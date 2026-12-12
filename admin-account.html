@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản Admin | Memoria Lab</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/account.css">
+  <link rel="stylesheet" href="./css/admin.css">
+  <link rel="stylesheet" href="./css/admin-account.css" data-admin-account-styles>
+  <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any">
+</head>
+<body class="admin-page">
+  <p class="container" data-admin-session-status role="status">Đang kiểm tra phiên quản trị…</p>
+  <div data-admin-content hidden>
+    <header class="admin-header" data-admin-account-header>
+      <div class="admin-header-title">
+        <span class="admin-brand"><img class="admin-brand-wordmark" src="./images/logo-memoria-header.png" alt="Memoria Lab"></span>
+        <span class="admin-header-label">Quản trị</span>
+      </div>
+      <button id="admin-account-menu-toggle" class="btn btn--secondary admin-menu-toggle" type="button" aria-controls="admin-account-sidebar" aria-expanded="true">Ẩn menu</button>
+    </header>
+    <p class="container admin-logout-status" data-admin-logout-status role="status"></p>
+    <main class="container account-dashboard admin-account-main">
+      <div class="account-layout">
+        <aside class="account-sidebar" id="admin-account-sidebar">
+          <div class="account-identity">
+            <span class="account-avatar" aria-hidden="true">
+              <img data-avatar-image alt="" hidden>
+              <svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="19" r="10"/><circle cx="24" cy="51" r="20"/></svg>
+            </span>
+            <button class="account-avatar-edit" type="button" data-avatar-open>
+              Thay đổi avatar <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 16-1 5 5-1L21 7l-4-4Z"/><path d="m14 6 4 4"/></svg>
+            </button>
+            <strong data-profile-name></strong>
+            <span data-profile-email></span>
+          </div>
+          <nav aria-label="Danh mục tài khoản Admin">
+            <a class="account-section-link" href="#profile" aria-current="location">Thông tin tài khoản</a>
+            <a class="account-section-link" href="#password">Đổi mật khẩu</a>
+          </nav>
+          <div class="admin-account-actions">
+            <a class="admin-account-action" href="./admin.html">Khung quản trị</a>
+            <button class="admin-account-action" type="button" data-admin-logout>Đăng xuất</button>
+          </div>
+        </aside>
+        <section id="profile" class="account-panel" aria-labelledby="profile-title">
+          <div class="account-panel-heading">
+            <div><h1 id="profile-title">Thông tin tài khoản</h1><p>Quản lý thông tin cá nhân của bạn.</p></div>
+            <button class="account-action" type="button" data-profile-edit>Chỉnh sửa thông tin</button>
+          </div>
+          <dl class="account-profile-grid" data-profile-summary>
+            <div><dt>Họ và tên</dt><dd data-profile-name></dd></div>
+            <div><dt>Giới tính</dt><dd data-profile-gender></dd></div>
+            <div><dt>Số điện thoại</dt><dd data-profile-phone></dd></div>
+            <div><dt>Ngày sinh</dt><dd data-profile-birth-date></dd></div>
+            <div class="account-profile-wide"><dt>Email</dt><dd data-profile-email></dd></div>
+          </dl>
+          <form class="account-profile-form" data-profile-form hidden>
+            <div class="account-profile-grid">
+              <label>Họ và tên <input name="display_name" autocomplete="name" required></label>
+              <label>Giới tính
+                <select name="gender">
+                  <option value="">Để trống</option>
+                  <option value="male">Nam</option>
+                  <option value="female">Nữ</option>
+                  <option value="other">Khác</option>
+                </select>
+              </label>
+              <label>Số điện thoại <input name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="0[0-9]{9}" maxlength="10"></label>
+              <label>Ngày sinh <input name="birth_date" type="date" autocomplete="bday"></label>
+            </div>
+            <div class="account-profile-actions">
+              <button class="account-action" type="button" data-profile-cancel>Hủy</button>
+              <button class="btn btn--primary" type="submit">Lưu thay đổi</button>
+            </div>
+          </form>
+          <p class="account-profile-status" data-profile-status role="status" hidden></p>
+        </section>
+        <section id="password" class="account-panel" aria-labelledby="password-title" hidden>
+          <div class="account-panel-heading">
+            <div><h1 id="password-title">Đổi mật khẩu</h1><p>Sau khi đổi mật khẩu, bạn sẽ đăng nhập lại trên các thiết bị.</p></div>
+          </div>
+          <form class="account-profile-form" data-password-change-form>
+            <div class="account-profile-grid">
+              <label class="account-profile-wide">Mật khẩu hiện tại<input name="current_password" type="password" autocomplete="current-password" required></label>
+              <label>Mật khẩu mới<input name="password" type="password" autocomplete="new-password" required aria-describedby="password-policy"></label>
+              <label>Xác nhận mật khẩu mới<input name="confirm_password" type="password" autocomplete="new-password" required></label>
+            </div>
+            <p id="password-policy">Mật khẩu gồm 8–16 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.</p>
+            <label class="account-address-checkbox"><input type="checkbox" data-password-show>Hiện mật khẩu</label>
+            <p class="account-profile-status" data-password-status role="status" hidden></p>
+            <div class="account-profile-actions">
+              <button class="btn btn--primary" type="submit">Cập nhật mật khẩu</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+    <dialog class="account-avatar-dialog" data-avatar-dialog aria-labelledby="avatar-dialog-title">
+      <h2 id="avatar-dialog-title">Thay đổi ảnh đại diện</h2>
+      <p>Chọn ảnh JPEG, PNG hoặc WebP, tối đa 10 MB.</p>
+      <div class="account-avatar-drop" data-avatar-drop>
+        <img data-avatar-preview alt="Ảnh đại diện đã chọn" hidden>
+        <p>Kéo thả ảnh vào đây hoặc chọn ảnh từ thiết bị.</p>
+        <button class="account-action" type="button" data-avatar-pick>Chọn ảnh / tệp</button>
+        <input type="file" accept="image/jpeg,image/png,image/webp" data-avatar-file hidden>
+      </div>
+      <p class="account-profile-status" data-avatar-status role="status" hidden></p>
+      <div class="account-profile-actions">
+        <button class="account-action" type="button" data-avatar-cancel>Hủy</button>
+        <button class="btn btn--primary" type="button" data-avatar-save disabled>Lưu ảnh đại diện</button>
+      </div>
+    </dialog>
+  </div>
+  <script type="module" src="./js/pages/admin-account.js"></script>
+</body>
+</html>

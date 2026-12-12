@@ -33,7 +33,7 @@
   function loadStore() {
     try {
       const value = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
-      if (!value || !Array.isArray(value.photos)) return { photos: [], filters: [] };
+      if (value?.productId !== productId || !Array.isArray(value.photos)) return { photos: [], filters: [] };
       return {
         photos: value.photos.map((photo) => typeof photo === "string" && photo.startsWith("data:image/") ? photo : null),
         filters: Array.isArray(value.filters) ? value.filters : [],

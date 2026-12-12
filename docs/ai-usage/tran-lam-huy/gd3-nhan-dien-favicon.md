@@ -16,3 +16,11 @@
 - Log CI #151: kiểm tra dự án đạt, npm test lỗi vì hash HTML nền thay đổi khi thêm biểu tượng/CSS và phiên bản favicon.
 - Chỉ chuẩn hóa các bổ sung nhận diện đã duyệt trước khi so baseline; kiểm tra đủ hai biểu tượng đúng đường dẫn/màu và CSS chung. Giữ nguyên hash baseline để tiếp tục phát hiện thay đổi ngoài phạm vi.
 - Kết quả npm test: 182 đạt, 0 lỗi, 1 bỏ qua theo điều kiện sẵn có.
+
+## Cập nhật bộ logo chính thức — 12/12
+- Huy chốt header dùng logo mới cùng biểu tượng M, footer dùng logo có slogan Capture · Keep · Cherish; favicon dùng mẫu có nền `favicon-style-2.png`.
+- Đổi tên bản footer có slogan thành `images/logo-memoria-footer-slogan.png`, bỏ bản `images/logo-memoria-footer.png` không slogan đã xác nhận dư. Giữ mẫu gốc header và hai favicon PNG.
+- Đồng bộ HTML/CSS, tái tạo ICO và SVG favicon từ ảnh đã duyệt, tăng phiên bản URL để tránh cache; thêm favicon Admin. Không đổi API/SQL.
+- Kiểm thử tập trung frontend/Admin: 33/33 đạt. Giữ hash nội dung nền, chỉ chuẩn hóa phần nhận diện mới. Chưa nghiệm thu trực quan trên thiết bị thật.
+- Đồng bộ PR55 mới trên main: giữ Review/Wishlist, bổ sung nhận diện trang admin-account và favicon trang review. Kiểm thử tập trung sau tích hợp: 35/35 đạt.
+- Chốt tiếp 12/12: header chỉ dùng logo chữ, bỏ biểu tượng M đứng cạnh; favicon tab có nền và logo footer slogan giữ nguyên. Cập nhật CSS dùng chung, Admin desktop/mobile và bố cục Admin đơn hàng để không bị mất logo khi ẩn biểu tượng. Đồng bộ kiểm thử nhận diện, tăng phiên bản URL CSS.

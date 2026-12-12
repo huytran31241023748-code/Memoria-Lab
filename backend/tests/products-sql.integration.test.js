@@ -25,6 +25,12 @@ test("SQL integration: catalog filters, search, ordering and detail pricing", {
   assert.ok(byCategory.length > 0);
   assert.ok(byCategory.every((product) => product.category === "photostrip"));
 
+  const withQr = await catalogService.listProducts({ query: { has_qr: "true" } });
+  assert.deepEqual(withQr.map(({ id }) => id), [7]);
+
+  const withoutQr = await catalogService.listProducts({ query: { has_qr: "false" } });
+  assert.deepEqual(withoutQr.map(({ id }) => id), all.filter(({ id }) => id !== 7).map(({ id }) => id));
+
   const byMaterial = await catalogService.listProducts({
     query: { material: "Giấy ảnh bóng" },
   });

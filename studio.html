@@ -4,22 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Studio thiết kế – Memoria Lab</title>
-  <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
-  <link rel="icon" href="images/memoria-favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/account-entry.css">
-  <link rel="stylesheet" href="css/brand-footer.css?v=1">
   <link rel="stylesheet" href="css/studio-select.css">
   <link rel="stylesheet" href="css/studio.css">
   <script type="module" src="js/account/header.js"></script>
   <script src="js/products.js" defer></script>
   <script src="js/vendor/konva.min.js" defer></script>
   <script type="module" src="js/pages/studio.js"></script>
+  <link rel="stylesheet" href="css/brand-footer.css?v=3">
 </head>
 <body class="studio-page">
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt="" aria-hidden="true">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__wordmark" src="images/logo-memoria-header.png" width="1503" height="305" alt="" aria-hidden="true">
         <span class="brand__name">Memoria Lab</span>
       </a>
       <nav class="site-nav" aria-label="Điều hướng chính">
@@ -105,7 +105,7 @@
             <button class="studio-button studio-button--outline" id="undo-button" type="button" disabled>Hoàn tác</button>
             <button class="studio-button studio-button--outline" id="redo-button" type="button" disabled>Làm lại</button>
           </div>
-          <span class="canvas-toolbar__meta"><strong id="canvas-dimensions-toolbar">591 × 1772 px</strong><span>Zoom <b id="canvas-zoom">100%</b></span><label id="image-zoom-control" hidden>Ảnh <input id="image-zoom" type="range" min="0.2" max="4" step="0.01" value="1" aria-label="Phóng to ảnh đang chọn"></label></span>
+          <span class="canvas-toolbar__meta"><strong id="canvas-dimensions-toolbar">591 × 1772 px</strong><span>Zoom <b id="canvas-zoom">100%</b></span></span>
         </div>
       </div>
 
@@ -167,15 +167,6 @@
             <span class="tool-hint">JPEG, PNG hoặc WebP · tối đa 10 MB</span>
           </div>
           <div class="slot-list" id="slot-list" aria-label="Các ô ảnh" hidden></div>
-          <p class="fixed-layout-status" id="fixed-layout-status" role="status" aria-live="polite" hidden>Đã thêm 0/0 ảnh cho bố cục này</p>
-          <div class="slot-swap" id="slot-swap" hidden>
-            <label class="tool-label" for="swap-target-slot">Đổi chỗ ảnh</label>
-            <div class="slot-swap__controls">
-              <select class="studio-control" id="swap-target-slot" aria-label="Chọn ô ảnh muốn đổi chỗ"></select>
-              <button class="studio-button studio-button--outline" id="swap-slot-button" type="button">Đổi chỗ với ô đang chọn</button>
-            </div>
-            <button class="studio-button studio-button--danger" id="delete-photo-button" type="button" hidden>Xóa ảnh</button>
-          </div>
           <div class="image-filter-control" id="image-filter-control">
             <label class="tool-label" for="image-filter">Bộ lọc ảnh đang chọn</label>
             <select id="image-filter" class="studio-control">
@@ -188,7 +179,7 @@
           </div>
         </section>
 
-        <section class="tool-card studio-fixed-hide">
+        <section class="tool-card">
           <div class="tool-card-heading"><span class="tool-step">02</span><h2>Màu nền</h2></div>
           <div class="color-palette" role="group" aria-label="Chọn màu nền">
             <button type="button" class="color-swatch" data-color="#F7EEE8" aria-label="Kem ấm"></button>
@@ -204,7 +195,7 @@
           </div>
         </section>
 
-        <section class="tool-card studio-fixed-hide">
+        <section class="tool-card">
           <div class="tool-card-heading"><span class="tool-step">03</span><h2>Sticker &amp; Chữ</h2></div>
           <div class="sticker-row" id="sticker-picker" aria-label="24 sticker SVG nhiều màu"></div>
           <label class="tool-label" for="caption-text">Lời nhắn dưới ảnh <span id="caption-count">0/60</span></label>
@@ -233,7 +224,7 @@
           <button id="add-text-button" class="studio-button studio-button--outline studio-full-width" type="button">＋ Thêm chữ tự do</button>
         </section>
 
-        <section class="tool-card studio-fixed-hide">
+        <section class="tool-card">
           <div class="tool-card-heading"><span class="tool-step">04</span><h2>Các lớp</h2></div>
           <ul class="layer-list" id="layer-list" aria-label="Danh sách lớp thiết kế"></ul>
           <div class="layer-actions">
@@ -272,7 +263,7 @@
   <footer class="site-footer">
     <div class="container">
       <div class="site-footer__inner">
-        <div class="site-footer__brand"><a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__mark" src="images/memoria-brand-mark-light.svg" width="40" height="40" alt="" aria-hidden="true"> Memoria Lab</a><p class="site-footer__tagline">Capture Moments · Design Memories · Print Your Story</p><p class="site-footer__desc">Nền tảng thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm QR và dịch vụ đặt in.</p></div>
+        <div class="site-footer__brand"><a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__wordmark brand__wordmark--footer" src="images/logo-memoria-footer-slogan.png" width="1513" height="330" alt="" aria-hidden="true"><span class="brand__fallback">Memoria Lab</span></a><p class="site-footer__tagline">Capture Moments · Design Memories · Print Your Story</p><p class="site-footer__desc">Nền tảng thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm QR và dịch vụ đặt in.</p></div>
         <div class="site-footer__nav"><h3 class="site-footer__title">Liên kết nhanh</h3><nav class="footer-links" aria-label="Liên kết chân trang"><a class="footer-link" href="index.html">Trang chủ</a><a class="footer-link" href="products.html">Sản phẩm</a><a class="footer-link footer-link--active" href="studio-select.html" aria-current="page">Sáng tạo</a><a class="footer-link" href="about.html">Về chúng tôi</a><a class="footer-link" href="contact.html">Liên hệ</a></nav></div>
         <div class="site-footer__contact"><h3 class="site-footer__title">Kết nối</h3><ul class="footer-contact"><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span><span class="footer-contact__label">Email </span>memorialab.contact@gmail.com</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 2a13 13 0 0 1-6-6l2-2-2-5Z"/></svg><span><span class="footer-contact__label">Điện thoại </span>0349 800 003</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M13 21v-9h3m-6 0h3V9a2 2 0 0 1 2-2h1"/></svg><span>Facebook · @memorialab.vn</span></li></ul></div>
       </div>

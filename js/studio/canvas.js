@@ -58,17 +58,6 @@ export function getStudioDisplayScale(width, height, availableWidth, availableHe
   return Math.min(availableWidth / width, availableHeight / height);
 }
 
-// Shared by fixed layouts (SP4/SP6 and the later SP7/SP8 layouts) so every
-// editor uses the same slot bounds when fitting, cropping and exporting.
-export function getFixedLayoutSlotBounds(config) {
-  return new Map((config?.image_transforms || []).map((item) => [item.slot_index, {
-    x: item.x,
-    y: item.y,
-    width: item.width,
-    height: item.height,
-  }]));
-}
-
 function filterCachePixelRatio() {
   return Math.max(2, globalThis.window?.devicePixelRatio || 2);
 }
@@ -85,7 +74,6 @@ async function mountStudioCanvasInternal({
   product,
   config,
   request,
-  allowFreeImageTransform = false,
   onChange = () => {},
   onSelectionChange = () => {},
   onImageLoadError = () => {},
@@ -99,7 +87,12 @@ async function mountStudioCanvasInternal({
   const availableWidth = Math.max(220, host.clientWidth || 420);
   const availableHeight = (globalThis.window?.innerWidth || 1024) <= 600 ? 520 : 420;
   const displayScale = getStudioDisplayScale(width, height, availableWidth, availableHeight);
-  const baseSlotBounds = getFixedLayoutSlotBounds(config);
+  const baseSlotBounds = new Map(config.image_transforms.map((item) => [item.slot_index, {
+    x: item.x,
+    y: item.y,
+    width: item.width,
+    height: item.height,
+  }]));
   const initialSlotBounds = new Map(baseSlotBounds);
   const stage = new K.Stage({
     container: host,
@@ -121,7 +114,7 @@ async function mountStudioCanvasInternal({
       const selected = transformer.nodes()[0];
       if (selected?.getAttr("studioType") === "image") {
         const slot = selected.getParent();
-        if (!allowFreeImageTransform && (newBox.width < slot.width() || newBox.height < slot.height())) return oldBox;
+        if (newBox.width < slot.width() || newBox.height < slot.height()) return oldBox;
       }
       return newBox;
     },
@@ -133,13 +126,11 @@ async function mountStudioCanvasInternal({
     enabledAnchors: ["top-left", "top-right", "bottom-left", "bottom-right"],
   });
   transformerLayer.add(transformer);
-  if (allowFreeImageTransform) transformer.hide();
   let currentConfig = structuredClone(config);
   let selectedId = null;
-  let frameStyle = parseBackground(currentConfig.background).frameStyle;
+  let frameStyleState = (currentConfig.frame_style ?? parseBackground(currentConfig.background).frameStyle);
   let destroyed = false;
   const localImageSources = new Map();
-  let fixedLayoutBackgroundImage = null;
 
   function updateSlotBoundsForFrame(style) {
     for (const [slot, bounds] of baseSlotBounds) {
@@ -158,7 +149,7 @@ async function mountStudioCanvasInternal({
       });
     }
   }
-  updateSlotBoundsForFrame(frameStyle);
+  updateSlotBoundsForFrame(frameStyleState);
 
   function scaledRect(x, y, w, h) {
     return { x: x * displayScale, y: y * displayScale, width: w * displayScale, height: h * displayScale };
@@ -177,14 +168,9 @@ async function mountStudioCanvasInternal({
       return;
     }
     selectedId = node.id();
-    if (allowFreeImageTransform && node.getAttr("studioType") === "image") {
-      transformer.nodes([]);
-      transformer.hide();
-    } else {
-      transformer.nodes([node]);
-      transformer.rotateEnabled(node.getAttr("studioType") !== "image");
-      transformer.show();
-    }
+    transformer.nodes([node]);
+    transformer.rotateEnabled(node.getAttr("studioType") !== "image");
+    transformer.show();
     onSelectionChange(selectedId);
     transformerLayer.batchDraw();
     contentLayer.batchDraw();
@@ -216,13 +202,11 @@ async function mountStudioCanvasInternal({
     layer.add(node);
   }
 
-  function createSlotGroup(source, transform = null) {
+  function createSlotGroup(source) {
     const bounds = initialSlotBounds.get(source.slot_index);
     if (!bounds) throw new Error(`Thiếu khung cắt cho ô ảnh ${source.slot_index}.`);
     const id = `image-slot-group-${source.slot_index}`;
     const existing = contentLayer.findOne(`#${id}`);
-    const slotRotation = allowFreeImageTransform && product.width === 1748 && product.height === 2480
-      ? Number(transform?.rotation || 0) : 0;
     if (existing) {
       existing.destroyChildren();
       existing.setAttrs({
@@ -236,7 +220,7 @@ async function mountStudioCanvasInternal({
       existing.setAttr("studioType", "image-slot");
       existing.setAttr("slotIndex", source.slot_index);
       existing.draggable(false);
-      existing.rotation(slotRotation);
+      existing.rotation(0);
       return existing;
     }
     const geometry = scaledRect(bounds.x, bounds.y, bounds.width, bounds.height);
@@ -256,7 +240,6 @@ async function mountStudioCanvasInternal({
       slotIndex: source.slot_index,
       draggable: false,
       listening: true,
-      rotation: slotRotation,
     });
     contentLayer.add(group);
     return group;
@@ -277,8 +260,7 @@ async function mountStudioCanvasInternal({
   }
 
   function addImagePlaceholder(source) {
-    const transform = currentConfig.image_transforms.find((item) => item.slot_index === source.slot_index);
-    const slotGroup = createSlotGroup(source, transform);
+    const slotGroup = createSlotGroup(source);
     addSlotBacking(slotGroup, source.slot_index);
     slotGroup.add(new K.Text({
       x: 0,
@@ -336,20 +318,21 @@ async function mountStudioCanvasInternal({
 
   function addImageNode(source, transform, image) {
     const bounds = initialSlotBounds.get(source.slot_index);
-    const slotGroup = createSlotGroup(source, transform);
+    const slotGroup = createSlotGroup(source);
     addSlotBacking(slotGroup, source.slot_index);
     const isInitialCover = transform.crop.width <= 1;
+    const minScale = Math.max(
+      slotGroup.width() / (transform.width * displayScale),
+      slotGroup.height() / (transform.height * displayScale),
+      1,
+    );
     const cover = isInitialCover
       ? getCoverGeometry(image, slotGroup.width(), slotGroup.height())
       : {
-        width: transform.width * displayScale,
-        height: transform.height * displayScale,
+        width: transform.width * displayScale * minScale,
+        height: transform.height * displayScale * minScale,
         crop: transform.crop,
       };
-    const coverScale = Math.max(
-      slotGroup.width() / cover.width,
-      slotGroup.height() / cover.height,
-    );
     const imageWidth = cover.width / displayScale;
     const imageHeight = cover.height / displayScale;
     const minX = bounds.x + bounds.width - imageWidth;
@@ -374,55 +357,38 @@ async function mountStudioCanvasInternal({
       "luxe-christmas": "#a73545",
       "midnight-snow": "#26385f",
       "pastel-y2k": "#df88aa",
-    }[frameStyle] || "#d8c1be";
+    }[frameStyleState] || "#d8c1be";
     const node = new K.Image({
       ...nodeGeometry,
       image,
       crop: cover.crop,
-      rotation: allowFreeImageTransform && product.width === 1748 && product.height === 2480 ? 0 : (transform.rotation || 0),
+      rotation: transform.rotation || 0,
       id: `image-slot-${source.slot_index}`,
       stroke: frame,
       strokeWidth: 1,
       filters: getImageFilter(source.filter, K),
       dragBoundFunc(position) {
+        const parentPosition = slotGroup.absolutePosition();
         const imageWidth = node.width() * node.scaleX();
         const imageHeight = node.height() * node.scaleY();
-        const parentPosition = slotGroup.absolutePosition();
-        if (!slotGroup.rotation()) return clampCoverPosition(position, parentPosition, slotGroup.width(), slotGroup.height(), imageWidth, imageHeight);
-        const parentTransform = slotGroup.getAbsoluteTransform().copy();
-        const localPosition = parentTransform.invert().point(position);
-        const localClamped = clampCoverPosition(
-          localPosition,
-          { x: 0, y: 0 },
-          slotGroup.width(),
-          slotGroup.height(),
-          imageWidth,
-          imageHeight,
-        );
-        return parentTransform.point(localClamped);
+        return clampCoverPosition(position, parentPosition, slotGroup.width(), slotGroup.height(), imageWidth, imageHeight);
       },
     });
     if (source.filter === "Ấm") node.brightness(0.12);
     if (source.filter !== "Gốc") node.cache({ pixelRatio: filterCachePixelRatio() });
     node.setAttr("studioType", "image");
     node.setAttr("slotIndex", source.slot_index);
-    node.setAttr("coverScale", coverScale);
-    node.setAttr("baseWidth", node.width());
-    node.setAttr("baseHeight", node.height());
     const clampAfterScale = (imageNode) => {
-      const minScale = allowFreeImageTransform ? imageNode.getAttr("coverScale") : Math.max(
+      const minScale = Math.max(
         slotGroup.width() / imageNode.width(),
         slotGroup.height() / imageNode.height(),
       );
-      const scale = allowFreeImageTransform
-        ? Math.min(4, Math.max(minScale, imageNode.scaleX(), imageNode.scaleY()))
-        : Math.max(minScale, imageNode.scaleX(), imageNode.scaleY());
+      const scale = Math.max(minScale, imageNode.scaleX(), imageNode.scaleY());
       imageNode.scale({ x: scale, y: scale });
       const clamped = imageNode.dragBoundFunc()(imageNode.absolutePosition());
-      const localClamped = slotGroup.getAbsoluteTransform().copy().invert().point(clamped);
       imageNode.position({
-        x: localClamped.x,
-        y: localClamped.y,
+        x: clamped.x - slotGroup.absolutePosition().x,
+        y: clamped.y - slotGroup.absolutePosition().y,
       });
       if (imageNode.filters().length > 0) {
         imageNode.clearCache();
@@ -431,7 +397,6 @@ async function mountStudioCanvasInternal({
       updateAfterTransform(imageNode);
     };
     registerEditable(node, { layer: slotGroup, onTransformEnd: clampAfterScale });
-    node.setAttr("clampAfterScale", clampAfterScale);
     return true;
   }
 
@@ -474,7 +439,7 @@ async function mountStudioCanvasInternal({
     registerEditable(node);
   }
 
-  function drawBackground() {
+  async function drawBackground() {
     backgroundLayer.destroyChildren();
     const background = parseBackground(currentConfig.background);
     const bgRect = new K.Rect({
@@ -485,101 +450,27 @@ async function mountStudioCanvasInternal({
       fill: background.color || "#F7EEE8",
     });
     backgroundLayer.add(bgRect);
+    if (product.backgroundImage) {
+      try {
+        const image = await loadImage(product.backgroundImage);
+        backgroundLayer.add(new K.Image({
+          x: 0,
+          y: 0,
+          width: stage.width(),
+          height: stage.height(),
+          image,
+          listening: false,
+        }));
+      } catch (error) {
+        onImageLoadError(error);
+      }
+    }
     backgroundLayer.batchDraw();
   }
 
   function drawFrameDecorations() {
     frameLayer.destroyChildren();
-    if (product.fixedLayout) {
-      const drawWoodFrame = ({ x = 0, y = 0, frameWidth = width, frameHeight = height }) => {
-        const wood = ["#b97845", "#d29a61", "#9b5d37", "#e2b57c"];
-        const outer = scaledRect(x, y, frameWidth, frameHeight);
-        frameLayer.add(new K.Rect({ ...outer, fill: wood[1], listening: false }));
-        frameLayer.add(new K.Rect({
-          x: (x + 12) * displayScale,
-          y: (y + 12) * displayScale,
-          width: (frameWidth - 24) * displayScale,
-          height: (frameHeight - 24) * displayScale,
-          fill: "#f7f3ef",
-          stroke: wood[0],
-          strokeWidth: 8 * displayScale,
-          listening: false,
-        }));
-        for (let index = 0; index < 7; index += 1) {
-          const lineY = (y + 28 + index * 18) * displayScale;
-          frameLayer.add(new K.Line({
-            points: [(x + 18) * displayScale, lineY, (x + frameWidth - 18) * displayScale, lineY + (index % 2 ? 2 : -2) * displayScale],
-            stroke: wood[index % wood.length],
-            opacity: .35,
-            strokeWidth: Math.max(1, displayScale),
-            listening: false,
-          }));
-        }
-        frameLayer.add(new K.Rect({
-          x: (x + 27) * displayScale,
-          y: (y + 27) * displayScale,
-          width: (frameWidth - 54) * displayScale,
-          height: (frameHeight - 54) * displayScale,
-          stroke: "#8f5735",
-          strokeWidth: 2 * displayScale,
-          listening: false,
-        }));
-      };
-      const scrapbook = product.layout === "fixed" && product.width === 1748 && product.height === 2480;
-      if (product.layout === "qr-strip") {
-        frameLayer.add(new K.Rect({ x: 0, y: 0, width: stage.width(), height: stage.height(), fill: "#f7f3ef", listening: false }));
-        frameLayer.add(new K.Rect({ x: 18 * displayScale, y: 18 * displayScale, width: stage.width() - 36 * displayScale, height: stage.height() - 36 * displayScale, stroke: "#d29a61", strokeWidth: 8 * displayScale, listening: false }));
-      } else if (product.layout === "combo") {
-        frameLayer.add(new K.Rect({ x: 0, y: 0, width: stage.width(), height: stage.height(), fill: "#fbf8f3", listening: false }));
-        frameLayer.add(new K.Rect({ x: 18 * displayScale, y: 18 * displayScale, width: 555 * displayScale, height: stage.height() - 36 * displayScale, fill: "#f7eee8", stroke: "#d8c1be", strokeWidth: 5 * displayScale, listening: false }));
-        drawWoodFrame({ x: 675, frameWidth: 1159, frameHeight: height });
-      } else if (!scrapbook) {
-        drawWoodFrame({});
-      } else {
-        if (fixedLayoutBackgroundImage) {
-          frameLayer.add(new K.Image({
-            x: 0,
-            y: 0,
-            width: stage.width(),
-            height: stage.height(),
-            image: fixedLayoutBackgroundImage,
-            listening: false,
-          }));
-        }
-      }
-      if (product.layout === "qr-strip" || product.layout === "combo") {
-        for (const bounds of initialSlotBounds.values()) {
-          const rect = scaledRect(bounds.x, bounds.y, bounds.width, bounds.height);
-          frameLayer.add(new K.Rect({ ...rect, stroke: "#d8c1be", strokeWidth: 8 * displayScale, cornerRadius: 4 * displayScale, listening: false }));
-        }
-      }
-      if (product.layout === "qr-strip" && currentConfig.qr_zone?.enabled) {
-        const zone = currentConfig.qr_zone;
-        const rect = scaledRect(zone.x, zone.y, zone.width, zone.height);
-        frameLayer.add(new K.Rect({
-          ...rect,
-          fill: "#fff",
-          stroke: "#8C4A60",
-          strokeWidth: Math.max(1, 2 * displayScale),
-          dash: [5 * displayScale, 4 * displayScale],
-          cornerRadius: 4 * displayScale,
-          listening: false,
-        }));
-        frameLayer.add(new K.Text({
-          ...rect,
-          text: "Vị trí mã QR\n(cấp sau khi đặt hàng)",
-          align: "center",
-          verticalAlign: "middle",
-          fontFamily: "Poppins, Arial",
-          fontSize: Math.max(8, 11 * displayScale),
-          fill: "#8C4A60",
-          listening: false,
-        }));
-      }
-      frameLayer.batchDraw();
-      return;
-    }
-    const { frameStyle } = parseBackground(currentConfig.background);
+    const frameStyle = frameStyleState || (currentConfig.frame_style ?? parseBackground(currentConfig.background).frameStyle);
     const theme = {
       classic: { fill: null, border: "#d8c1be", accent: "#8a4c61", label: "" },
       "luxe-christmas": { fill: "#a8282b", border: "#f4d27d", accent: "#fff6df", label: "Merry & Bright · Memoria Lab" },
@@ -893,7 +784,7 @@ async function mountStudioCanvasInternal({
         dash: [5 * displayScale, 5 * displayScale],
       }));
     }
-    if (currentConfig.qr_zone?.enabled && !product.fixedLayout) {
+    if (currentConfig.qr_zone?.enabled) {
       const zone = currentConfig.qr_zone;
       const rect = scaledRect(zone.x, zone.y, zone.width, zone.height);
       guideLayer.add(new K.Rect({
@@ -906,7 +797,7 @@ async function mountStudioCanvasInternal({
       }));
       guideLayer.add(new K.Text({
         ...rect,
-        text: "Vị trí mã QR\n(cấp sau khi đặt hàng)",
+        text: "VÙNG QR\nCỐ ĐỊNH",
         align: "center",
         verticalAlign: "middle",
         fontFamily: "Poppins, Arial",
@@ -934,9 +825,7 @@ async function mountStudioCanvasInternal({
       width: (node.width() * node.scaleX()) / displayScale,
       height: (node.height() * node.scaleY()) / displayScale,
       crop: { x: crop.x, y: crop.y, width: crop.width, height: crop.height },
-      rotation: allowFreeImageTransform && product.width === 1748 && product.height === 2480
-        ? slotGroup.rotation() + node.rotation()
-        : node.rotation(),
+      rotation: node.rotation(),
       z_index: previous.z_index,
     };
   }
@@ -974,12 +863,13 @@ async function mountStudioCanvasInternal({
 
   async function render(nextConfig) {
     currentConfig = structuredClone(nextConfig);
-    frameStyle = parseBackground(currentConfig.background).frameStyle;
+    const parsedBackground = parseBackground(currentConfig.background);
+    frameStyleState = currentConfig.frame_style ?? parsedBackground.frameStyle;
     contentLayer.destroyChildren();
     transformer.nodes([]);
     selectedId = null;
     onSelectionChange(null);
-    drawBackground();
+    await drawBackground();
     drawFrameDecorations();
     drawGuides();
     const transforms = new Map(currentConfig.image_transforms.map((item) => [item.slot_index, item]));
@@ -1047,15 +937,14 @@ async function mountStudioCanvasInternal({
   }
 
   function setBackground(color, nextFrameStyle = null, nextFrameId = nextFrameStyle) {
-    frameStyle = normalizeFrameStyle(nextFrameStyle);
+    frameStyleState = normalizeFrameStyle(nextFrameStyle);
+    delete currentConfig.frame_id;
+    delete currentConfig.frame_style;
+    if (nextFrameId) currentConfig.frame_id = nextFrameId;
+    if (nextFrameStyle) currentConfig.frame_style = frameStyleState;
     currentConfig.background = {
       type: "color",
-      value: JSON.stringify({
-        color: color || "#F7EEE8",
-        background_color: color || null,
-        frame_id: nextFrameId || null,
-        frame_style: frameStyle,
-      }),
+      value: color || "#F7EEE8",
     };
     drawBackground();
     drawFrameDecorations();
@@ -1067,7 +956,7 @@ async function mountStudioCanvasInternal({
           "luxe-christmas": "#a73545",
           "midnight-snow": "#26385f",
           "pastel-y2k": "#df88aa",
-        }[frameStyle] || "#d8c1be");
+        }[frameStyleState] || "#d8c1be");
       }
     });
     choose(selected ? contentLayer.findOne(`#${selected}`) : null);
@@ -1211,26 +1100,6 @@ async function mountStudioCanvasInternal({
     return render(currentConfig);
   }
 
-  async function swapSlots(firstSlot, secondSlot) {
-    if (firstSlot === secondSlot) return getConfig();
-    const first = currentConfig.source_images.find((item) => item.slot_index === firstSlot);
-    const second = currentConfig.source_images.find((item) => item.slot_index === secondSlot);
-    const firstTransform = currentConfig.image_transforms.find((item) => item.slot_index === firstSlot);
-    const secondTransform = currentConfig.image_transforms.find((item) => item.slot_index === secondSlot);
-    if (!first || !second || !firstTransform || !secondTransform) throw new RangeError("Ô ảnh không tồn tại.");
-    [first.file_id, second.file_id] = [second.file_id, first.file_id];
-    [first.filter, second.filter] = [second.filter, first.filter];
-    const transformKeys = ["crop", "width", "height", "x", "y", "rotation"];
-    for (const key of transformKeys) [firstTransform[key], secondTransform[key]] = [secondTransform[key], firstTransform[key]];
-    const firstLocal = localImageSources.get(firstSlot);
-    const secondLocal = localImageSources.get(secondSlot);
-    if (secondLocal) localImageSources.set(firstSlot, secondLocal); else localImageSources.delete(firstSlot);
-    if (firstLocal) localImageSources.set(secondSlot, firstLocal); else localImageSources.delete(secondSlot);
-    await render(currentConfig);
-    emitChange();
-    return getConfig();
-  }
-
   async function setLocalImage(slotIndex, sourceUrl) {
     const source = currentConfig.source_images.find((item) => item.slot_index === slotIndex);
     const transform = currentConfig.image_transforms.find((item) => item.slot_index === slotIndex);
@@ -1255,23 +1124,6 @@ async function mountStudioCanvasInternal({
 
   function getLocalImage(slotIndex) {
     return localImageSources.get(slotIndex) || null;
-  }
-
-  function getSelectedImageScale() {
-    const node = selectedId ? contentLayer.findOne(`#${selectedId}`) : null;
-    return node?.getAttr("studioType") === "image" ? node.scaleX() : null;
-  }
-
-  function setSelectedImageScale(value) {
-    const node = selectedId ? contentLayer.findOne(`#${selectedId}`) : null;
-    if (!node || node.getAttr("studioType") !== "image") return null;
-    const minScale = Number(node.getAttr("coverScale")) || 1;
-    const scale = Math.min(4, Math.max(minScale, Number(value) || minScale));
-    node.scale({ x: scale, y: scale });
-    node.getAttr("clampAfterScale")?.(node);
-    contentLayer.batchDraw();
-    transformerLayer.batchDraw();
-    return scale;
   }
 
   function getUnavailableSourceSlots() {
@@ -1306,10 +1158,6 @@ async function mountStudioCanvasInternal({
     }
   }
 
-  if (product.layout === "fixed" && product.width === 1748 && product.height === 2480) {
-    try { fixedLayoutBackgroundImage = await loadImage("images/sp6-scrapbook-bg.png"); }
-    catch (error) { onImageLoadError(error); }
-  }
   await render(config);
   return {
     getConfig,
@@ -1322,12 +1170,9 @@ async function mountStudioCanvasInternal({
     deleteSelected,
     moveSelected,
     setImage,
-    swapSlots,
     setLocalImage,
     clearLocalImages,
     getLocalImage,
-    getSelectedImageScale,
-    setSelectedImageScale,
     getUnavailableSourceSlots,
     addSticker,
     getSelectedText,

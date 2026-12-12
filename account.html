@@ -4,14 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tài khoản | Memoria Lab</title>
-  <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32">
-  <link rel="icon" href="images/memoria-favicon.svg?v=2" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/style.css?v=ux-20261112">
   <link rel="stylesheet" href="css/account-entry.css">
   <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/account-designs.css">
+  <link rel="stylesheet" href="css/account-orders.css">
+  <link rel="stylesheet" href="css/products.css">
+  <link rel="stylesheet" href="css/product-rating.css">
+  <link rel="stylesheet" href="css/wishlist.css">
   <script type="module" src="js/pages/account.js"></script>
   <script type="module" src="js/account/header.js"></script>
   <script src="js/products.js?v=gallery-2" defer></script>
+  <script src="js/core/products-api.js?v=api-1" defer></script>
+  <script src="js/render-products.js?v=cart-feedback" defer></script>
+  <script src="js/reviews/product-rating.js" defer></script>
+  <script type="module" src="js/wishlist/init.js"></script>
   <script src="js/cart/identity.js?v=modules-20261202" defer></script>
   <script src="js/cart/persistence.js?v=modules-20261202" defer></script>
   <script src="js/cart/commands.js?v=modules-20261202" defer></script>
@@ -25,12 +34,12 @@
   <script src="js/cart/events.js?v=modules-20261202" defer></script>
   <script src="js/cart/feedback.js?v=modules-20261202" defer></script>
   <script src="js/cart-ui.js?v=modules-20261202" defer></script>
-  <link rel="stylesheet" href="css/brand-footer.css?v=1">
+  <link rel="stylesheet" href="css/brand-footer.css?v=3">
 </head>
 <body>
   <header class="site-header">
     <div class="container site-header__inner">
-      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__mark" src="images/memoria-brand-mark.svg" width="40" height="40" alt="" aria-hidden="true">
+      <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__wordmark" src="images/logo-memoria-header.png" width="1503" height="305" alt="" aria-hidden="true">
         <span class="brand__name">Memoria Lab</span>
       </a>
 
@@ -61,6 +70,8 @@
       <p data-account-status role="status" aria-live="polite">Đang kiểm tra tài khoản…</p>
       <div class="account-layout" data-account-placeholder hidden>
         <aside class="account-sidebar">
+          <button class="account-mobile-menu account-action" type="button" data-account-menu aria-expanded="false" aria-controls="account-sidebar-content">Menu tài khoản</button>
+          <div id="account-sidebar-content">
           <div class="account-identity">
             <span class="account-avatar" aria-hidden="true">
               <img data-avatar-image alt="" hidden>
@@ -75,10 +86,72 @@
           <nav aria-label="Điều hướng tài khoản">
             <a class="account-section-link" href="#profile" aria-current="location">Thông tin tài khoản</a>
             <a class="account-section-link" href="#addresses">Sổ địa chỉ</a>
+            <a class="account-section-link" href="#orders">Đơn hàng của tôi</a>
+            <a class="account-section-link" href="#wishlist">Danh sách yêu thích</a>
+            <a class="account-section-link" href="#designs">Thiết kế của tôi</a>
             <a class="account-section-link" href="#password">Đổi mật khẩu</a>
           </nav>
           <button class="account-logout" type="button" data-account-logout>Đăng xuất</button>
+          </div>
         </aside>
+        <section id="orders" class="account-panel account-orders" aria-label="Đơn hàng của tôi" hidden>
+          <div data-orders-heading>
+            <div class="account-panel-heading"><div><h1>Đơn hàng của tôi</h1><p>Theo dõi đơn hàng và xem lại những món quà của bạn.</p></div></div>
+            <div class="order-filters" role="group" aria-label="Lọc đơn hàng">
+              <button type="button" data-order-filter="all" aria-pressed="true">Tất cả</button>
+              <button type="button" data-order-filter="awaiting_payment" aria-pressed="false">Chờ thanh toán</button>
+              <button type="button" data-order-filter="approved" aria-pressed="false">Chờ sản xuất</button>
+              <button type="button" data-order-filter="in_production" aria-pressed="false">Đang in và đóng gói</button>
+              <button type="button" data-order-filter="handed_over" aria-pressed="false">Đang giao</button>
+              <button type="button" data-order-filter="completed" aria-pressed="false">Hoàn thành</button>
+              <button type="button" data-order-filter="reviewed" aria-pressed="false">Đã đánh giá</button>
+              <button type="button" data-order-filter="cancelled" aria-pressed="false">Đã hủy</button>
+            </div>
+          </div>
+          <p class="order-muted" data-orders-summary></p>
+          <a class="order-link" href="#orders" data-orders-back hidden>← Quay lại danh sách đơn hàng</a>
+          <p role="status" aria-live="polite" data-orders-status hidden></p>
+          <button class="account-action" type="button" data-orders-retry hidden>Thử lại</button>
+          <div data-orders-list></div>
+          <button class="account-action" type="button" data-orders-more hidden>Tải thêm đơn hàng</button>
+          <div data-orders-detail hidden></div>
+        </section>
+        <section id="wishlist" class="account-panel account-wishlist" aria-labelledby="wishlist-title" hidden>
+          <div class="account-panel-heading"><div><h1 id="wishlist-title">Danh sách yêu thích</h1><p>Lưu lại những sản phẩm bạn muốn xem lại.</p></div></div>
+          <form class="wishlist-search" data-wishlist-filters>
+            <label>Tìm sản phẩm <input name="search" type="search" placeholder="Nhập tên sản phẩm"></label>
+            <label>Danh mục <select name="category"><option value="">Tất cả</option><option value="photostrip">Photostrip</option><option value="cards">Thiệp &amp; Postcard</option><option value="frames">Khung tranh &amp; Scrapbook</option><option value="combo">Combo</option></select></label>
+            <label>Chất liệu <select name="material"><option value="">Tất cả</option><option>Giấy ảnh bóng</option><option>Giấy mỹ thuật nhám</option><option>Giấy ảnh mờ</option><option>Giấy ảnh</option><option>Gỗ MDF</option><option>Giấy bìa mỹ thuật</option></select></label>
+            <label>Kích thước <select name="size"><option value="">Tất cả</option><option>5 × 15 cm</option><option>10 × 15 cm</option><option>A5</option></select></label>
+            <label>Chủ đề <select name="theme"><option value="">Tất cả</option><option>Hàn Quốc</option><option>Vintage</option><option>Y2K</option></select></label>
+            <label>Khoảng giá <select name="price"><option value="">Tất cả</option><option value="under-100">Dưới 100.000đ</option><option value="100-150">100.000đ – dưới 150.000đ</option><option value="150-200">150.000đ – dưới 200.000đ</option><option value="over-200">Từ 200.000đ</option></select></label>
+            <label>Sắp xếp <select name="sort"><option value="">Mặc định</option><option value="price_asc">Giá tăng dần</option><option value="price_desc">Giá giảm dần</option></select></label>
+            <button type="reset" class="account-action">Xóa bộ lọc</button>
+          </form>
+          <p role="status" data-wishlist-status></p><button type="button" class="account-action" data-wishlist-retry hidden>Thử lại</button>
+          <div class="product-grid product-grid--list wishlist-grid" data-wishlist-list></div>
+        </section>
+        <section id="designs" class="account-panel account-designs" aria-labelledby="designs-title" hidden>
+          <div class="account-panel-heading">
+            <div>
+              <h1 id="designs-title">Thiết kế của tôi</h1>
+              <p>Xem lại và tiếp tục các thiết kế đã lưu trong tài khoản của bạn.</p>
+            </div>
+            <div class="account-design-filters" role="group" aria-label="Lọc thiết kế">
+              <button type="button" data-design-filter="all" aria-pressed="true">Tất cả</button>
+              <button type="button" data-design-filter="draft" aria-pressed="false">Bản nháp</button>
+              <button type="button" data-design-filter="ordered" aria-pressed="false">Đã đặt hàng</button>
+            </div>
+          </div>
+          <div class="account-memory-callout" data-design-memory hidden>
+            <div><strong>Kích hoạt trang kỷ niệm số</strong><p data-design-memory-name></p></div>
+            <a class="btn btn--primary" data-design-memory-link>Tạo trang kỷ niệm</a>
+          </div>
+          <p class="account-profile-status" data-design-status role="status" aria-live="polite"></p>
+          <button class="account-action" type="button" data-design-retry hidden>Thử lại</button>
+          <a class="account-action" href="studio.html" data-design-start hidden>Vào Studio</a>
+          <ul class="account-design-list" data-design-list></ul>
+        </section>
         <section id="profile" class="account-panel" aria-labelledby="profile-title">
           <div class="account-panel-heading">
             <div>
@@ -221,8 +294,8 @@
       <div class="site-footer__inner">
         <!-- Nhóm 1: Logo (về index.html), Tagline & Giới thiệu ngắn -->
         <div class="site-footer__brand">
-          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__mark" src="images/memoria-brand-mark-light.svg" width="40" height="40" alt="" aria-hidden="true">
-            Memoria Lab
+          <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__wordmark brand__wordmark--footer" src="images/logo-memoria-footer-slogan.png" width="1513" height="330" alt="" aria-hidden="true">
+            <span class="brand__fallback">Memoria Lab</span>
           </a>
           <p class="site-footer__tagline">
             Capture Moments · Design Memories · Print Your Story

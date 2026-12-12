@@ -39,11 +39,11 @@
         // Chi tiết vẫn phải hiển thị nếu endpoint danh sách tạm thời lỗi.
         console.warn("Memoria product related catalog:", catalogError);
       }
-      const products = Array.isArray(catalog) ? catalog : [];
-      const existingIndex = products.findIndex(item => String(item.id) === String(product.id));
-      if (existingIndex >= 0) products[existingIndex] = product;
-      else products.unshift(product);
-      window.products.splice(0, window.products.length, ...products);
+      const products = Array.isArray(catalog) && catalog.length ? catalog : window.products;
+      const cartProducts = new Map(window.products.map(item => [String(item.id), item]));
+      products.forEach(item => cartProducts.set(String(item.id), item));
+      cartProducts.set(String(product.id), product);
+      window.products.splice(0, window.products.length, ...cartProducts.values());
       window.MemoriaCartStorage?.restore?.();
       const context = {
         $, $$, products, product, money, labels, breadcrumbCurrent,
@@ -51,26 +51,26 @@
       };
       detail.renderContent(context);
       detail.renderOptions(context);
-      if (params.has("cart_item_id")) {
+      if (params.has("cart_item_id") || params.has("guest_cart_item_id")) {
         try {
           const { restoreProductCartContext } = await import("./product-detail/cart-context.js");
-          await restoreProductCartContext({ product, $, locationRef: window.location });
+          await restoreProductCartContext({ product, locationRef: window.location });
         } catch (cartError) {
           const purchaseNote = $("#purchase-note");
           if (purchaseNote) purchaseNote.textContent = cartError.message || "Không thể khôi phục dòng giỏ hiện tại.";
           $("#detail-add-to-cart").disabled = true;
+          $("#detail-customize").disabled = true;
           console.error("Memoria product cart context:", cartError);
         }
       }
+      if (params.get("source") === "upload") window.MemoriaCustomizationRouting.restoreEntry(product.id);
+      if ($("#personal-note").value) $(".detail-note").open = true;
       detail.renderGallery(context);
       detail.renderRelated(context);
       detail.initPurchaseControls(context);
-      if (params.has("cart_item_id") || params.has("guest_cart_item_id")) {
-        const { restoreProductCartContext } = await import("./product-detail/cart-context.js");
-        await restoreProductCartContext({ product, locationRef: window.location });
-      }
-      $$("section.product-detail, section.product-tabs, section.related-products")
+      $$("section.product-detail, section.product-tabs")
         .forEach(section => { section.hidden = false; });
+      $(".related-products").hidden = !$(".related-grid").children.length;
     } catch (error) {
       detail.showMissingProduct(
         { notice, breadcrumbCurrent },

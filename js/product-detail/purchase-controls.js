@@ -27,7 +27,8 @@
     quantityInput.addEventListener("input", updateQuantityControls);
     decreaseButton.addEventListener("click", () => changeQuantity(-1));
     increaseButton.addEventListener("click", () => changeQuantity(1));
-    $("#detail-customize").addEventListener("click", () => {
+    const customizeButton = $("#detail-customize");
+    customizeButton.addEventListener("click", async () => {
       const routing = window.MemoriaCustomizationRouting;
       if (!routing?.getDestination) {
         purchaseNote.dataset.state = "error";
@@ -42,6 +43,7 @@
           quantityInput.reportValidity();
           return;
         }
+        if (quantity > 99) throw new Error("Studio hỗ trợ tối đa 99 sản phẩm mỗi dòng. Vui lòng giảm số lượng.");
         const destination = routing.getDestination(product.id);
         const options = {};
         $$("#detail-choices select").forEach(select => {
@@ -50,7 +52,6 @@
         const currentParams = new URLSearchParams(window.location.search);
         const entry = {
           product_id: Number(product.id),
-          flow: destination.flow,
           quantity,
           options,
           personal_note: $("#personal-note").value.trim().slice(0, 500),
@@ -61,24 +62,33 @@
 
         // Chỉ bàn giao ngữ cảnh sản phẩm; không upload/chuyển file ảnh tại trang chi tiết.
         try {
-          window.sessionStorage.setItem("memoria:customization-entry", JSON.stringify(entry));
+          window.sessionStorage.setItem(routing.ENTRY_KEY, JSON.stringify(entry));
         } catch {
           throw new Error("Không thể giữ lựa chọn hiện tại. Vui lòng cho phép lưu trữ trình duyệt rồi thử lại.");
         }
-        if (!destination.ready) {
-          purchaseNote.dataset.state = "info";
-          purchaseNote.textContent = "Luồng tải ảnh riêng đang được hoàn thiện. Lựa chọn của bạn đã được giữ lại.";
+        purchaseNote.dataset.state = "info";
+        purchaseNote.textContent = "Đang mở bước tải ảnh…";
+        customizeButton.disabled = true;
+        if (!await routing.checkUploadEditor(destination)) {
+          purchaseNote.textContent = "Màn tải ảnh của Studio đang chờ tích hợp. Lựa chọn của bạn đã được giữ lại.";
           return;
         }
-
-        purchaseNote.dataset.state = "info";
-        purchaseNote.textContent = destination.flow === "studio"
-          ? "Đang chuyển sang luồng Sáng tạo của sản phẩm này…"
-          : "Đang chuyển sang luồng upload ảnh riêng của sản phẩm này…";
+        const slotCount = (product.photoUploadGroups || []).reduce((total, group) => total + Number(group.count), 0);
+        if (!Number.isSafeInteger(slotCount) || slotCount < 1) {
+          throw new Error("Chưa tải được số ô ảnh của sản phẩm.");
+        }
+        window.sessionStorage.setItem("memoria:product-studio-handoff", JSON.stringify({
+          ...entry,
+          file_ids: [],
+          slot_count: slotCount,
+        }));
+        window.sessionStorage.setItem("memoria_studio_preview_quantity", String(quantity));
         window.location.assign(destination.url);
       } catch (error) {
         purchaseNote.dataset.state = "error";
         purchaseNote.textContent = error.message || "Không thể mở luồng tùy chỉnh của sản phẩm.";
+      } finally {
+        customizeButton.disabled = false;
       }
     });
 

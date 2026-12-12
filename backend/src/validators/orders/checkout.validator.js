@@ -3,7 +3,7 @@ const { requireUser } = require("../cart/items.validator");
 // Quyên: kiểm tra đầu vào POST /api/orders (docs/api/README.md, mục "Giỏ hàng và đơn hàng", bước 2).
 // Không nhận giá, tổng tiền, phí giao hay số giảm từ trình duyệt làm số chuẩn; expected_total chỉ để so sánh.
 
-const PHONE = /^0\d{9}$/;
+const { PHONE, normalizePhone, addressErrors } = require("../../../../js/checkout/address.js");
 const PROVINCE_CODE = /^[A-Za-z0-9]{1,10}$/;
 const VOUCHER_CODE = /^[A-Z0-9_-]{1,64}$/;
 // Nhóm chốt 10/12: bỏ COD, demo chỉ thanh toán VNPay Sandbox.
@@ -81,9 +81,9 @@ function cartItemIds(body) {
 function createOrder(input) {
   const userId = requireUser(input);
   const body = requireBody(input);
-  const phone = typeof body.recipient_phone === "string" ? body.recipient_phone.replace(/[\s.-]/g, "") : "";
+  const phone = typeof body.recipient_phone === "string" ? normalizePhone(body.recipient_phone) : "";
   if (!PHONE.test(phone)) {
-    throw invalid("ORDER_PHONE_INVALID", "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.");
+    throw invalid("ORDER_PHONE_INVALID", "Vui lòng nhập số di động Việt Nam hợp lệ.");
   }
   const paymentMethod = typeof body.payment_method === "string" ? body.payment_method.trim().toUpperCase() : "";
   if (!PAYMENT_METHODS.has(paymentMethod)) {
@@ -93,7 +93,7 @@ function createOrder(input) {
   if (!Number.isSafeInteger(expected) || expected < 0) {
     throw invalid("ORDER_EXPECTED_TOTAL_REQUIRED", "Thiếu tổng tiền khách đã xem để đối chiếu.");
   }
-  return {
+  const order = {
     userId,
     recipientName: text(body, "recipient_name", { required: true, max: 200, label: "họ tên người nhận" }),
     recipientPhone: phone,
@@ -108,6 +108,14 @@ function createOrder(input) {
     cartItemIds: cartItemIds(body),
     expectedTotal: expected,
   };
+  const fields = {
+    recipient_name: order.recipientName, address_detail: order.addressDetail,
+    province_code: order.provinceCode,
+  };
+  const errors = addressErrors(fields);
+  if (errors.province_code) throw invalid("SHIPPING_PROVINCE_UNKNOWN", errors.province_code);
+  if (Object.keys(errors).length) throw invalid("ORDER_ADDRESS_INVALID", Object.values(errors)[0]);
+  return order;
 }
 
 module.exports = { createOrder, provinceCode, voucherCode, cartItemIds, requireBody };

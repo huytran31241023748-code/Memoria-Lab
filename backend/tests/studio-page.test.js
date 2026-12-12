@@ -25,12 +25,12 @@ function makePngBlob(width, height) {
   ], { type: "image/png" });
 }
 
-test("canvas config supports only the agreed products and uses each catalog size, template, and slot count", async () => {
+test("canvas config supports all Studio products and uses each catalog size, template, and slot count", async () => {
   const { createCanvasConfig, createStudioState, isSupportedStudioProduct, STUDIO_PRODUCTS } = await studio;
   const expected = {
     1: { name: "Photostrip 1×3 – Hàn Quốc", size: "5x15", pixels: [591, 1772], slots: 3, template: "TPL-PS-01" },
     2: { name: "Photostrip 1×4 – Vintage", size: "5x15", pixels: [591, 1772], slots: 4, template: "TPL-PS-02" },
-    3: { name: "Postcard 2×2 – Y2K", size: "10x15", pixels: [1772, 1181], slots: 4, template: "TPL-PC-01" },
+    3: { name: "Postcard 2×2 – Y2K", size: "10x15", pixels: [1181, 1772], slots: 4, template: "TPL-PC-01" },
     5: { name: "Thiệp kỷ niệm cá nhân hóa", size: "A5", pixels: [1748, 2480], slots: 1, template: "TPL-CD-01" },
   };
   assert.deepEqual(Object.keys(STUDIO_PRODUCTS).map(Number), [1, 2, 3, 4, 5, 6, 7, 8]);
@@ -48,11 +48,13 @@ test("canvas config supports only the agreed products and uses each catalog size
     assert.ok(config.source_images.every((image) => image.file_id === null));
     assert.equal(config.qr_zone, null);
   }
-  const postcard = createCanvasConfig(3);
-  assert.ok(postcard.image_transforms.every((slot) => slot.width > slot.height));
-  const card = createCanvasConfig(5);
-  assert.ok(card.image_transforms[0].width > card.image_transforms[0].height);
-  assert.ok(card.image_transforms[0].y < 2480 / 2);
+  for (const productId of [4, 6, 7, 8]) {
+    const config = createCanvasConfig(productId);
+    assert.equal(isSupportedStudioProduct(productId), true);
+    assert.equal(config.source_images.length, STUDIO_PRODUCTS[productId].slots);
+    assert.equal(config.image_transforms.length, STUDIO_PRODUCTS[productId].slots);
+    assert.equal(config.source_images[0].file_id, null);
+  }
   const standard = createCanvasConfig(1);
   assert.deepEqual(Object.keys(standard).sort(), [
     "background", "image_transforms", "locked_zones", "qr_zone", "source_images", "sticker_layers", "text_layers",
@@ -60,10 +62,10 @@ test("canvas config supports only the agreed products and uses each catalog size
   assert.equal(standard.background.value, "#F7EEE8");
   assert.ok(standard.locked_zones.every((zone) => zone.x === 36 && zone.y === 36));
   assert.equal(createStudioState({ productId: 1 }).config.background.value, "#F7EEE8");
-  assert.equal(isSupportedStudioProduct(7), true);
-  assert.equal(isSupportedStudioProduct(8), true);
-  assert.equal(isSupportedStudioProduct(99), false);
-  assert.throws(() => createCanvasConfig(99), /SP1, SP2, SP3, SP4, SP5, SP6, SP7, SP8/);
+  for (const productId of [99]) {
+    assert.equal(isSupportedStudioProduct(productId), false);
+    assert.throws(() => createCanvasConfig(productId), /SP1–SP8/);
+  }
 });
 
 test("20-entry history drops the oldest state and discards a redo branch", async () => {
@@ -316,8 +318,8 @@ test("design loading validates and restores the latest API canvas JSON", async (
   assert.equal(loaded.canvas_config.source_images.length, 4);
   assert.equal(loaded.version_no, 2);
   await assert.rejects(
-    loadStudioDesign(15, async () => ({ success: true, data: { ...saved, product_id: 7 } })),
-    /SP7.*SP1, SP2, SP3, SP5/,
+    loadStudioDesign(15, async () => ({ success: true, data: { ...saved, product_id: 99 } })),
+    /SP99.*SP1–SP8/,
   );
   await assert.rejects(
     loadStudioDesign(15, async () => ({ success: true, data: { ...saved, physical_size: "10x15" } })),
@@ -398,78 +400,6 @@ test("Studio exposes the four supported products, frames and saved-design select
   } finally {
     dom.window.close();
   }
-});
-
-test("fixed layouts expose SP4 and SP6 without adding them to the creative menu", async () => {
-  const { STUDIO_PRODUCTS, createCanvasConfig, isSupportedStudioProduct } = await import("../../js/studio/state.js");
-  assert.equal(isSupportedStudioProduct(4), true);
-  assert.equal(isSupportedStudioProduct(6), true);
-  assert.deepEqual(
-    [STUDIO_PRODUCTS[4].width, STUDIO_PRODUCTS[4].height, STUDIO_PRODUCTS[4].minSlots, STUDIO_PRODUCTS[4].maxSlots],
-    [1181, 1772, 1, 1],
-  );
-  assert.deepEqual(
-    [STUDIO_PRODUCTS[6].width, STUDIO_PRODUCTS[6].height, STUDIO_PRODUCTS[6].minSlots, STUDIO_PRODUCTS[6].maxSlots],
-    [1748, 2480, 3, 3],
-  );
-  assert.equal(createCanvasConfig(4, { slotCount: 1 }).source_images.length, 1);
-  assert.equal(createCanvasConfig(6, { slotCount: 3 }).source_images.length, 3);
-  const scrapbook = createCanvasConfig(6);
-  assert.deepEqual(scrapbook.image_transforms.map((item) => item.rotation), [-3.7, 3, -1.7]);
-  assert.deepEqual(scrapbook.image_transforms[0], {
-    slot_index: 1, x: 110, y: 245, width: 960, height: 577,
-    crop: { x: 0, y: 0, width: 1, height: 1 }, rotation: -3.7, z_index: 1,
-  });
-  assert.throws(() => createCanvasConfig(4, { slotCount: 2 }), /1.*1/);
-  assert.throws(() => createCanvasConfig(6, { slotCount: 4 }), /3.*3/);
-});
-
-test("SP7 upload layout locks the QR zone and SP8 keeps both combo components in one canvas", async () => {
-  const { STUDIO_PRODUCTS, createCanvasConfig } = await import("../../js/studio/state.js");
-  const { createStudioQrPlacement } = await import("../../js/studio/qr.js");
-  const keepsake = createCanvasConfig(7);
-  assert.equal(STUDIO_PRODUCTS[7].fixedLayout, true);
-  assert.equal(keepsake.source_images.length, 3);
-  assert.deepEqual(keepsake.qr_zone, {
-    enabled: true, locked: true, x: 72, y: 1480, width: 447, height: 220,
-  });
-  assert.equal(createStudioQrPlacement({ productId: 7, config: keepsake }, "https://example.test/qr").qrUrl, "https://example.test/qr");
-  assert.ok(keepsake.image_transforms.every((slot) => slot.y + slot.height <= keepsake.qr_zone.y));
-
-  const combo = createCanvasConfig(8);
-  assert.equal(STUDIO_PRODUCTS[8].fixedLayout, true);
-  assert.equal(combo.source_images.length, 4);
-  assert.deepEqual(STUDIO_PRODUCTS[8].componentSlots, [
-    { label: "Dải ảnh", start: 1, count: 3 },
-    { label: "Ảnh trong khung", start: 4, count: 1 },
-  ]);
-  assert.ok(combo.image_transforms[0].x < combo.image_transforms[3].x);
-  assert.ok(combo.image_transforms[3].width > combo.image_transforms[0].width);
-});
-
-test("SP7/SP8 upload UI keeps the fixed layout controls and combo preview contract", () => {
-  const page = fs.readFileSync(path.join(root, "studio.html"), "utf8");
-  const preview = fs.readFileSync(path.join(root, "studio-preview.html"), "utf8");
-  const state = fs.readFileSync(path.join(root, "js/studio/state.js"), "utf8");
-  const canvas = fs.readFileSync(path.join(root, "js/studio/canvas.js"), "utf8");
-  const previewScript = fs.readFileSync(path.join(root, "js/pages/studio-preview.js"), "utf8");
-  assert.match(page, /id="fixed-layout-status"/);
-  assert.match(state, /enabled: true, locked: true, x: 72/);
-  assert.match(canvas, /Vị trí mã QR\\n\(cấp sau khi đặt hàng\)/);
-  assert.match(preview, /id="summary-options"/);
-  assert.match(previewScript, /\[4, 6, 7, 8\]/);
-  assert.match(previewScript, /componentSlots/);
-});
-
-test("upload Studio provides per-slot deletion and uses the fixed SP6 background asset", () => {
-  const page = fs.readFileSync(path.join(root, "studio.html"), "utf8");
-  const canvas = fs.readFileSync(path.join(root, "js/studio/canvas.js"), "utf8");
-  const state = fs.readFileSync(path.join(root, "js/studio/state.js"), "utf8");
-  assert.match(page, /id="delete-photo-button"[^>]*>Xóa ảnh/);
-  assert.match(canvas, /function deleteSelected\(\)/);
-  assert.match(canvas, /images\/sp6-scrapbook-bg\.png/);
-  assert.match(state, /x: 110, y: 245, width: 960, height: 577/);
-  assert.match(canvas, /allowFreeImageTransform/);
 });
 
 test("24 multicolor SVG stickers persist with schema-compatible markers and remain selectable", async () => {
@@ -595,35 +525,6 @@ test("Studio page keeps the shared header/footer and uses local Konva assets", (
   }
 });
 
-test("Studio preview stays compact and keeps only the main preview action", () => {
-  const html = fs.readFileSync(path.join(root, "studio.html"), "utf8");
-  const previewHtml = fs.readFileSync(path.join(root, "studio-preview.html"), "utf8");
-  const page = fs.readFileSync(path.join(root, "js/studio/page.js"), "utf8");
-  const previewPage = fs.readFileSync(path.join(root, "js/pages/studio-preview.js"), "utf8");
-  const canvas = fs.readFileSync(path.join(root, "js/studio/canvas.js"), "utf8");
-  const css = fs.readFileSync(path.join(root, "css/studio.css"), "utf8");
-  assert.equal((html.match(/id="preview-button"/g) || []).length, 1);
-  assert.equal((html.match(/id="preview-button-canvas"/g) || []).length, 0);
-  assert.doesNotMatch(html, /memory-note|memory-note-count/);
-  assert.doesNotMatch(previewHtml, /preview-memory-note/);
-  assert.doesNotMatch(page, /memory-note|note300|memoryNote/);
-  assert.doesNotMatch(previewPage, /preview-memory-note|note300|memoryNote/);
-  assert.match(page, /image\/jpeg/);
-  assert.match(page, /localImageSlots/);
-  assert.doesNotMatch(page, /photos:\s*configSnapshot/);
-  assert.match(canvas, /availableHeight = .*420/);
-  assert.match(css, /\.studio-canvas-card\s*\{[^}]*position:\s*sticky;[^}]*top:\s*20px/s);
-  assert.match(css, /\.canvas-viewport\s*\{[^}]*height:\s*420px/s);
-});
-
-test("Studio page guards DOM updates for controls removed from the HTML shell", () => {
-  const page = fs.readFileSync(path.join(root, "js/studio/page.js"), "utf8");
-  assert.doesNotMatch(page, /\$\("#canvas-dimensions"\)\.textContent/);
-  assert.doesNotMatch(page, /\$\("#memory-note/);
-  assert.doesNotMatch(page, /\$\("#preview-button-canvas/);
-  assert.match(page, /if \(canvasDimensions\) canvasDimensions\.textContent/);
-});
-
 test("canvas export and rendering protect slot bounds, filtered image sharpness and PNG origin", () => {
   const canvas = fs.readFileSync(path.join(root, "js/studio/canvas.js"), "utf8");
   const page = fs.readFileSync(path.join(root, "js/studio/page.js"), "utf8");
@@ -649,4 +550,43 @@ test("canvas export and rendering protect slot bounds, filtered image sharpness 
   assert.match(page, /link\.download = "memoria-lab-design\.png"/);
   assert.match(page, /loadStudioDesigns\(\)/);
   assert.match(css, /\.canvas-viewport\s*\{[^}]*overflow:\s*hidden/s);
+});
+
+test("opens SP8 components at the cart versions and restores their original slots", async () => {
+  const { loadStudioCombo } = await import("../../js/studio/persistence.js");
+  const { createCanvasConfig } = await import("../../js/studio/state.js");
+  const versions = [
+    { design_id: 21, version_id: 31, component_no: 1 },
+    { design_id: 22, version_id: 32, component_no: 2 },
+  ];
+  const calls = [];
+  const request = async (url) => {
+    calls.push(url);
+    const frame = url.includes("/22?");
+    const config = createCanvasConfig(frame ? 4 : 1);
+    config.source_images[0].file_id = frame ? 104 : 101;
+    return { data: {
+      ...(frame ? versions[1] : versions[0]),
+      product_id: 8, template_id: 11, combo_group_id: 9,
+      physical_size: frame ? "10x15" : "5x15",
+      canvas_config_json: JSON.stringify(config),
+    } };
+  };
+  const opened = await loadStudioCombo(9, versions, request);
+  assert.deepEqual(calls, ["designs/21?version_id=31", "designs/22?version_id=32"]);
+  assert.deepEqual(opened.canvas_config.source_images.map(({ file_id }) => file_id), [101, null, null, 104]);
+  assert.deepEqual(opened.comboComponents.map(({ designId, versionId }) => [designId, versionId]), [[21, 31], [22, 32]]);
+  await assert.rejects(loadStudioCombo(10, versions, request), /không khớp nhóm/);
+});
+
+test("cart edits save a separate copy only on a design version conflict", async () => {
+  const { saveCartDesignVersion } = await import("../../js/studio/persistence.js");
+  const conflict = Object.assign(new Error("Phiên bản mới hơn"), { code: "DESIGN_VERSION_CONFLICT" });
+  const save = async () => { throw conflict; };
+  let copies = 0;
+  const saveCopy = async () => { copies += 1; return { design_id: 99 }; };
+  await assert.rejects(saveCartDesignVersion(save, saveCopy, false), conflict);
+  await assert.rejects(saveCartDesignVersion(async () => { throw new Error("lỗi khác"); }, saveCopy, true), /lỗi khác/);
+  assert.deepEqual(await saveCartDesignVersion(save, saveCopy, true), { design_id: 99 });
+  assert.equal(copies, 1);
 });

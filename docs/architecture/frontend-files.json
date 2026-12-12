@@ -1160,8 +1160,19 @@
     "dependsOn": [
       "js/core/api-client.js",
       "js/account/request.js",
-      "js/account/navigation.js"
+      "js/account/navigation.js",
+      "js/account/confirm-logout.js"
     ]
+  },
+  {
+    "path": "js/account/confirm-logout.js",
+    "module": "account",
+    "owner": "Quang",
+    "responsibility": "Hiển thị xác nhận Có/Không trước khi đăng xuất tài khoản khách hoặc quản trị",
+    "status": "implemented_frontend",
+    "stage": "GĐ3",
+    "reportSections": "3.6",
+    "dependsOn": []
   },
   {
     "path": "account.html",

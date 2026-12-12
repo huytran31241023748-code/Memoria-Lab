@@ -1,4 +1,4 @@
-const { Router } = require("express");
+const { Router, raw } = require("express");
 const controller = require("../controllers/admin.controller");
 const { requireAuth } = require("../middlewares/auth.middleware");
 const { requireRole } = require("../middlewares/role.middleware");
@@ -7,12 +7,25 @@ const { createController } = require("../utils/create-controller");
 const vouchers = require("../services/vouchers/management.service");
 const reviews = require("../services/reviews/moderation.service");
 const contacts = require("../controllers/contact.controller");
+const products = require("../controllers/products/management.controller");
+const productMedia = require("../controllers/products/media.controller");
 
 const router = Router();
 
 router.use(requireAuth, requireRole("admin"));
 
 router.get("/dashboard", controller.calculateDashboard);
+router.get("/products", products.listAdminProducts);
+router.post("/products", requireAuthOrigin, products.createProduct);
+router.get("/products/summary", products.readSummary);
+router.get("/products/:productId/quick-view", products.readAdminProduct);
+router.get("/products/:productId", products.readAdminProduct);
+router.put("/products/:productId", requireAuthOrigin, products.updateProduct);
+router.post("/products/:productId/images", requireAuthOrigin,
+  raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: productMedia.MEDIA_LIMIT, inflate: false }),
+  productMedia.uploadProductImage);
+router.patch("/products/:productId/archive", requireAuthOrigin, products.archiveProduct);
+router.patch("/products/:productId/removal", requireAuthOrigin, products.setRemoval);
 router.get("/contacts", contacts.listContacts);
 router.patch("/contacts/:contactId/status", requireAuthOrigin, contacts.updateContactStatus);
 router.get("/orders", controller.listAdminOrders);
