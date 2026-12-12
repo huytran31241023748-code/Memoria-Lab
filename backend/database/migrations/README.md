@@ -1,4 +1,19 @@
 # Cập nhật cơ sở dữ liệu
+
+## Sửa tên template — Assets local, 12/12/2026
+
+[admin-assets-template-names.local.sql](admin-assets-template-names.local.sql) chỉ sửa `name` và `updated_at` của năm mã/phiên bản: CD/FR/PS-02/QR v1, SB v2. Script kiểm tra instance `PhuCuong\SQLEXPRESS02`, DB `MemoriaLab_CuongGD3_AdminAssets`, EngineEdition 4; dùng transaction và so sánh nhị phân với tên cũ đã đọc từ SQL. Thiếu bản ghi, trùng bản ghi hoặc tên khác dự kiến thì rollback. Tên đã đúng được bỏ qua; không đổi cấu hình, mapping, phiên bản, đường dẫn hay snapshot lịch sử. Không sửa/chạy lại 007 hoặc 012; không dùng trên Azure/DB chung.
+
+Chạy từ repo root với cấu hình Assets local đang được Git bỏ qua: `node --env-file=backend/.env.auth-local backend/scripts/repair-admin-assets-names-local.js`. Runner đọc byte file bằng UTF-8 nghiêm ngặt rồi gửi SQL Unicode qua `mssql`; không dùng `Get-Content` mặc định hoặc pipeline ANSI. File nguồn phải giữ UTF-8. Hai tên không dấu có sẵn trong 007; ba tên mojibake đã tồn tại trong SQL và API trước lần sửa này, phù hợp với lỗi giải mã UTF-8 trước khi lưu (chưa xác định được lệnh nhập cũ). Cột `templates.name` là NVARCHAR và API bind NVarChar, frontend không chuyển mã. Manifest bổ sung tên chuẩn cho năm mẫu; seed mới bind tên đó bằng NVarChar, không sửa bản ghi đã có.
+
+Lượt áp dụng local trả `repaired=5`, chạy lại `repaired=0`; một lần kết nối trước đó bị ETIMEOUT. Đối chiếu toàn bộ template/mapping/asset trước–sau xác nhận chỉ năm tên/thời điểm cập nhật đổi. Kiểm tra SQL/API/tìm kiếm thật: `node --env-file=backend/.env.auth-local --test backend/tests/admin-assets-names.integration.js`. Ca này chỉ đọc DB riêng và API 3114. Kiểm tra giao diện mới vẫn chờ người dùng.
+
+## Nháp Admin Studio Assets — chỉ DB thử riêng
+
+`admin-assets-metadata.draft.sql` thêm metadata/license/thời gian cập nhật cho `assets` và `templates`, cho phép asset tĩnh trong repo không có `file_id`, thêm `asset_products`, và bổ sung `studio_asset` vào cả hai CHECK purpose của `files` sau 006/avatar. `admin-assets-media-ready.draft.sql` giữ yêu cầu kích thước với ảnh `ready`, cho phép font Studio `ready` không có width/height và giới hạn MIME/10 MB ở DB. Cả hai script chặn sai instance, sai DB và Azure; Huy chốt thứ tự/tên chính thức trước khi áp dụng DB chung. Không sửa baseline đã triển khai.
+
+Thứ tự đã chạy trên DB thử `MemoriaLab_CuongGD3_AdminAssets` ngày 12/12/2026: baseline và seed sản phẩm đã có từ lượt trước → 006 qua `admin-assets-local-006.sql` → 007/008/012 qua `admin-assets-local-studio.sql` → `admin-assets-metadata.draft.sql` → `admin-assets-media-ready.draft.sql` → `node backend/scripts/seed-admin-assets-local.js` hai lần → `admin-assets-verify.sql` chỉ đọc. Wrapper SQLCMD kiểm tra đúng local instance/DB, chặn Azure. Hai migration Assets chạy lặp exit 0; seed lượt 1 thêm 29 asset, lượt 2 thêm 0; 8 template và 10 mapping gồm SP6 v1/v2, 7 template/9 mapping hiện hành. Không có bản ghi trùng theo mã/phiên bản/mapping. `admin-assets-media-verify.sql` thử hai metadata hợp lệ và một ảnh thiếu kích thước bị từ chối, sau rollback còn 0 dòng thử; IDENTITY có thể tăng dù rollback. `verify-schema.sql` gốc báo lệch `assets.file_id` vì Assets cố ý cho NULL; bản kiểm tra tạm chỉ đổi kỳ vọng nullable cột đó đạt 46 bảng, file gốc không sửa. Seed chỉ thêm dữ liệu thiếu, giữ metadata Admin đã sửa và dùng transaction. Chưa thử trên Azure hoặc R2.
+
 Từ điều chỉnh 07/12, Huy quản lý cấu trúc CSDL, quan hệ và thứ tự script. Yến bàn giao schema/ERD/script đã làm; giữ nguyên đóng góp và kết quả GĐ1. Sau bản schema đầu, mỗi thay đổi dùng tệp riêng theo module có thứ tự `001-<noi-dung>.sql`; Huy thống nhất số thứ tự trước khi gộp để không trùng.
 Ghi điều kiện chạy, thay đổi bảng/cột, ảnh hưởng dữ liệu/API, cách xác minh và hướng khôi phục.
 Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không có migration nghiệp vụ trong PR dựng khung.

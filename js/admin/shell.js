@@ -11,9 +11,7 @@ export function mountAdminShell(root = document) {
   sidebar.dataset.shellMounted = "true";
   const view = sidebar.ownerDocument.defaultView;
   const mobile = view.matchMedia("(max-width: 767px)");
-  const tablet = view.matchMedia("(max-width: 768px)");
-  const compact = () => mobile.matches || (tablet.matches && panels.some(panel =>
-    panel.dataset.adminPanel === "orders" && !panel.hidden));
+  const compact = () => mobile.matches;
   const panelsByPage = new Map(panels.map((panel) => [panel.dataset.adminPanel, panel]));
   const defaultPage = panelsByPage.get("vouchers") ?? panels[0];
 
@@ -103,7 +101,6 @@ export function mountAdminShell(root = document) {
     setMenuOpen(!compact());
   }
   mobile.addEventListener("change", syncMenu);
-  tablet.addEventListener("change", syncMenu);
 
   setMenuOpen(!compact());
   renderPage();

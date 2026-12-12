@@ -1,5 +1,10 @@
 const database = require("../../config/database");
 const { AppError } = require("../../utils/app-error");
+// Legacy canvas markers use hyphenated IDs; only known seed aliases are normalized.
+// Keep custom catalog codes and stored canvas JSON unchanged.
+const seededStickerAliases = new Map(require('../../../../assets/studio/manifest.json').assets
+  .filter(asset => asset.type === 'sticker' && asset.code.startsWith('stk_'))
+  .map(asset => [asset.code.slice(4).replaceAll('_', '-'), asset.code]));
 
 async function queryVersion(bind, text, transaction) {
   try {
@@ -45,7 +50,24 @@ async function insertVersion({
       @canvas_config_json, @preview_file_id, @print_file_id
     );
   `, transaction);
-  return result.recordset[0];
+  const version = result.recordset[0];
+  const config = JSON.parse(canvasConfigJson);
+  const stickerCodes = [...new Set((config.text_layers || [])
+    .map(layer => /^\[\[sticker:([A-Za-z0-9_-]{2,64})\]\]$/.exec(layer.content || '')?.[1])
+    .filter(Boolean).map(code => seededStickerAliases.get(code) || code))];
+  const stickerIds = [...new Set((config.sticker_layers || []).map(layer => layer.asset_id))];
+  if (stickerCodes.length || stickerIds.length) {
+    await queryVersion(request => {
+      request.input('version_id', database.sql.Int, version.version_id);
+      request.input('codes', database.sql.NVarChar(database.sql.MAX), JSON.stringify(stickerCodes));
+      request.input('ids', database.sql.NVarChar(database.sql.MAX), JSON.stringify(stickerIds));
+    }, `INSERT INTO dbo.design_version_assets(version_id,asset_id)
+      SELECT @version_id,a.asset_id FROM dbo.assets a WITH (UPDLOCK,HOLDLOCK)
+      WHERE a.type='sticker' AND a.is_active=1 AND a.license_status='confirmed'
+        AND (a.code IN (SELECT value FROM OPENJSON(@codes))
+          OR a.asset_id IN (SELECT TRY_CONVERT(INT,value) FROM OPENJSON(@ids)));`, transaction);
+  }
+  return version;
 }
 
 async function findLatestVersion({ designId }, transaction) {

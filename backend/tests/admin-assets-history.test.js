@@ -1,0 +1,83 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const database = require('../src/config/database');
+const db = require('../src/models/payments/db-session.model');
+const versions = require('../src/models/designs/version.model');
+const assets = require('../src/models/assets/asset.model');
+const management = require('../src/services/assets/management.service');
+
+test('version persistence binds canonical seeded sticker codes without changing stored markers or custom codes', async t => {
+  const calls = [];
+  t.mock.method(database, 'getPool', async () => ({ request() {
+    const values = {};
+    return {
+      input(key, type, value) { values[key] = value; return this; },
+      async query(text) { calls.push({ text, values }); return { recordset: [{ version_id: 42 }] }; },
+    };
+  } }));
+  const config = JSON.stringify({ text_layers: [
+    { content: '[[sticker:heart-pink]]' }, { content: '[[sticker:bow-ribbon]]' },
+    { content: '[[sticker:stk_heart_pink]]' }, { content: '[[sticker:STK_CUSTOM]]' },
+  ], sticker_layers: [{ asset_id: 93 }, { asset_id: 93 }] });
+  await versions.insertVersion({ designId: 1, versionNo: 1, templateId: 1,
+    physicalSize: '5x15', canvasConfigJson: config, previewFileId: null, printFileId: null });
+  assert.equal(calls[0].values.canvas_config_json, config);
+  assert.deepEqual(JSON.parse(calls[1].values.codes), ['stk_heart_pink', 'stk_bow_ribbon', 'STK_CUSTOM']);
+  assert.deepEqual(JSON.parse(calls[1].values.ids), [93]);
+});
+
+function fakeAssetStore(t, { history, fileId = 11 }) {
+  const stored = { asset_id: 8, code: 'STK_CUSTOM', type: 'sticker', name: 'Ảnh cũ',
+    file_id: 11, in_history: history, updated_at: '2026-12-12T10:00:00Z', products: [] };
+  const updates = [];
+  t.mock.method(db, 'runInTransaction', async (_, work) => work({}));
+  t.mock.method(db, 'createRequest', async () => {
+    const inputs = {};
+    return { input(key, type, value) { inputs[key] = value; return this; }, async query(text) {
+      if (text.includes('SELECT x.*')) return { recordsets: [[{ ...stored }], []] };
+      if (text.includes('UPDATE dbo.assets')) {
+        updates.push(inputs); return { recordset: [{ id: 8, created: false }] };
+      }
+      throw Error('Unexpected SQL');
+    } };
+  });
+  const input = { kind: 'asset', id: 8, code: stored.code, type: 'sticker', name: 'Tên mới',
+    expectedUpdatedAt: stored.updated_at, fileId, products: [], isActive: false,
+    sourceUrl: 'https://example.test', licenseSource: 'Own work', licenseStatus: 'confirmed' };
+  return { input, updates };
+}
+
+test('file replacement is refused for an asset referenced by a saved version', async t => {
+  const { input, updates } = fakeAssetStore(t, { history: true, fileId: 22 });
+  const result = await assets.write(input);
+  assert.equal(result.fileInHistory, true);
+  assert.equal(updates.length, 0);
+});
+
+for (const fileId of [null, 11]) {
+  test(`historical asset metadata remains editable with file_id=${fileId}`, async t => {
+    const { input, updates } = fakeAssetStore(t, { history: true, fileId });
+    assert.equal((await assets.write(input)).id, 8);
+    assert.equal(updates[0].name, 'Tên mới');
+    assert.equal(updates[0].file, fileId);
+  });
+}
+
+test('an unreferenced asset can still receive a replacement file', async t => {
+  const { input, updates } = fakeAssetStore(t, { history: false, fileId: 22 });
+  assert.equal((await assets.write(input)).id, 8);
+  assert.equal(updates[0].file, 22);
+});
+
+test('management reports a history conflict instead of claiming a replacement succeeded', async t => {
+  t.mock.method(assets, 'detail', async () => ({ code: 'STK_CUSTOM', type: 'sticker', file_id: 11 }));
+  t.mock.method(assets, 'write', async () => ({ fileInHistory: true }));
+  t.mock.method(db, 'createRequest', async () => ({ input() { return this; }, async query() {
+    return { recordset: [{ file_id: 22, mime_type: 'image/png' }] };
+  } }));
+  await assert.rejects(management.saveAsset({ params: { kind: 'asset', id: '8' }, user: { id: 1 }, body: {
+    code: 'STK_CUSTOM', name: 'Ảnh mới', type: 'sticker', file_id: 22,
+    request_id: 'c8af399b-25f7-40cb-b152-48480fed49c7', expected_updated_at: '2026-12-12T10:00:00Z',
+    products: [], is_active: false,
+  } }), error => error.code === 'ASSET_FILE_IN_HISTORY' && error.status === 409);
+});

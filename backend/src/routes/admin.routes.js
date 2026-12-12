@@ -9,12 +9,22 @@ const reviews = require("../services/reviews/moderation.service");
 const contacts = require("../controllers/contact.controller");
 const products = require("../controllers/products/management.controller");
 const productMedia = require("../controllers/products/media.controller");
+const assetManagement = require("../controllers/assets/management.controller");
+const assetMedia = require("../controllers/assets/media.controller");
 
 const router = Router();
 
 router.use(requireAuth, requireRole("admin"));
 
 router.get("/dashboard", controller.calculateDashboard);
+router.get('/assets',assetManagement.listAssets);
+router.get('/assets/:kind/:id',assetManagement.getAsset);
+router.post('/assets',requireAuthOrigin,assetManagement.saveAsset);
+router.put('/assets/:kind/:id',requireAuthOrigin,assetManagement.saveAsset);
+router.patch('/assets/:kind/:id/status',requireAuthOrigin,assetManagement.setStatus);
+router.post('/assets/upload',requireAuthOrigin,
+  raw({type:['image/jpeg','image/png','image/webp','font/ttf','font/otf'],limit:assetMedia.maxBytes,inflate:false}),assetMedia.upload);
+router.get('/assets/:kind/:id/media',(req,res,next)=>{req.isAdminAssetMedia=true;next();},assetMedia.media);
 router.get("/products", products.listAdminProducts);
 router.post("/products", requireAuthOrigin, products.createProduct);
 router.get("/products/summary", products.readSummary);

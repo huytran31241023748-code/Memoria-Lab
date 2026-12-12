@@ -36,6 +36,16 @@ export const STUDIO_STICKERS = Object.freeze(stickerDefinitions.map(([id, label,
 const stickerById = new Map(STUDIO_STICKERS.map((sticker) => [sticker.id, sticker]));
 const stickerByMarker = new Map(STUDIO_STICKERS.map((sticker) => [sticker.marker, sticker]));
 
+// Mẫu lưu trong thiết kế cũ vẫn ở bộ gốc; catalog SQL quyết định nút chọn cho thiết kế mới.
+export function registerStudioCatalogSticker({id,label,url}) {
+  if (!/^[A-Za-z0-9_-]{2,64}$/.test(id) || typeof label !== 'string' || !url?.startsWith('/api/assets/')) return null;
+  const existing=stickerById.get(id);
+  if(existing)return existing;
+  const sticker={id,label,color:'#9b5073',marker:`[[sticker:${id}]]`,dataUri:url};
+  stickerById.set(id,sticker);stickerByMarker.set(sticker.marker,sticker);
+  return sticker;
+}
+
 export function getStudioSticker(id) {
   return stickerById.get(id) || null;
 }

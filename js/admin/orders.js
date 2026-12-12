@@ -161,6 +161,7 @@ export function loadAdminOrders(root) {
       </div>
     </form>
     <div class="ao-info"><label><input type="checkbox" data-all disabled> Chọn nhiều</label>
+      <div id="ao-notices" popover><strong>Thông báo đơn hàng</strong><div></div></div>
       <button type="button" data-export disabled>⇩ Xuất Excel</button></div>
     <div class="ao-bulk" hidden><strong role="status"></strong><button type="button" data-export>Xuất Excel</button>
       <button type="button" data-clear>Bỏ chọn</button></div>
@@ -198,7 +199,7 @@ export function loadAdminOrders(root) {
   const reset = find("[data-reset]");
   const dialog = find("dialog");
   const listView = find("[data-order-list]");
-  const heading = root.closest("[data-admin-panel]")?.querySelector("#admin-orders-heading");
+  const heading = root.closest("[data-admin-panel]")?.querySelector(".ao-heading");
   const detail = find("[data-order-detail]");
   const detailState = find("[data-detail-state]");
   let filters = {};
@@ -211,18 +212,8 @@ export function loadAdminOrders(root) {
   const quick = find(".ao-quick");
   let quickButton;
   const selected = () => rows.filter((_, i) => table.tBodies[0].rows[i]?.querySelector("[data-select]")?.checked);
-  const bell = root.ownerDocument.querySelector(".ao-bell");
-  const avatar = root.ownerDocument.querySelector(".admin-account-avatar");
-  const name = root.ownerDocument.querySelector("[data-account-name]");
-  if (avatar && name) {
-    const updateInitials = () => {
-      const words = name.textContent.trim().split(/\s+/);
-      avatar.dataset.initials = [words[0], ...words.slice(1).slice(-1)].map(word => word[0]).join("").toUpperCase();
-    };
-    updateInitials();
-    new root.ownerDocument.defaultView.MutationObserver(updateInitials).observe(name, { childList: true, characterData: true, subtree: true });
-  }
-  const notices = root.ownerDocument.querySelector("#ao-notices div");
+  const bell = root.closest("[data-admin-panel]")?.querySelector(".ao-bell");
+  const notices = find("#ao-notices div");
   function updateNotices(message) {
     if (!bell || !notices) return;
     const alerts = rows.filter(o => o.cancel_requested || needsCheck(o) || o.payment_status === "needs_review");
@@ -371,15 +362,6 @@ export function loadAdminOrders(root) {
 
   const doc = root.ownerDocument;
   const toggle = doc.querySelector("#admin-menu-toggle");
-  const main = root.closest(".admin-main");
-  main?.addEventListener("click", event => {
-    if (event.target === main && !root.closest("[data-admin-panel]")?.hidden &&
-        toggle?.getAttribute("aria-expanded") === "true" && !toggle.hidden &&
-        doc.defaultView.matchMedia("(max-width: 768px)").matches) {
-      toggle.click();
-      toggle.focus();
-    }
-  });
   doc.addEventListener("keydown", event => {
     if (event.key === "Escape" && dialog.open && toggle && !toggle.hidden && toggle.getAttribute("aria-expanded") === "true") {
       event.stopPropagation();

@@ -19,7 +19,7 @@ import {
   STUDIO_PRODUCT_IDS,
 } from "./state.js";
 import { addStudioSticker } from "./stickers.js";
-import { STUDIO_STICKERS } from "./sticker-catalog.js";
+import { loadStudioCatalog, registerHistoricalStickers } from "./catalog.js";
 
 const $ = (selector) => document.querySelector(selector);
 const MAX_SOURCE_BYTES = 10_000_000;
@@ -346,7 +346,10 @@ async function startStudio() {
   $("#session-message").textContent = "Đang mở mẫu thiết kế…";
   const stickerPicker = $("#sticker-picker");
   stickerPicker.replaceChildren();
-  for (const sticker of STUDIO_STICKERS) {
+  let catalog;
+  try { catalog = await loadStudioCatalog(); }
+  catch { catalog = { stickers: [], fonts: [], backgrounds: [] }; showToast('Chưa tải được danh mục tài nguyên. Vui lòng tải lại trang trước khi chọn sticker mới.', 'error'); }
+  for (const sticker of catalog.stickers) {
     const button = document.createElement("button");
     const image = document.createElement("img");
     button.className = "sticker-button";
@@ -359,6 +362,16 @@ async function startStudio() {
     image.decoding = "async";
     button.append(image);
     stickerPicker.append(button);
+  }
+  if (!catalog.stickers.length) stickerPicker.textContent = 'Chưa có sticker đang cung cấp.';
+  const fontSelect = $("#font-select");
+  for (const font of catalog.fonts) {
+    if ([...fontSelect.options].some(option => option.value === font.name)) continue;
+    fontSelect.add(new Option(font.name, font.name));
+    if (window.FontFace) {
+      const face = new FontFace(font.name, `url(${font.url})`);
+      face.load().then(loaded => document.fonts.add(loaded)).catch(() => {});
+    }
   }
 
   await mountCanvasForProduct(initialProductId, state.config);
@@ -689,6 +702,7 @@ async function startStudio() {
     });
 
   async function restoreDesign(design) {
+    await registerHistoricalStickers(design.canvas_config);
     if (!isSupportedStudioProduct(design.product_id)) {
       throw new Error(unsupportedProductMessage(design.product_id));
     }
