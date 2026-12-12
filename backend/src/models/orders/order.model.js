@@ -61,8 +61,8 @@ async function findOwnedOrders({ userId }, transaction) {
   const request = await db.createRequest(transaction);
   request.input("userId", sql.Int, userId);
   const result = await request.query(`
-    SELECT o.order_id, o.order_code, o.order_status, o.payment_method, o.payment_status, o.grand_total,
-           o.created_at, o.updated_at, items.item_count, items.total_quantity, first_item.product_name_snapshot
+    SELECT o.order_id, o.order_code, o.order_status, o.payment_method, o.payment_status, o.payment_due_at, o.grand_total,
+           o.cancel_reason, o.created_at, o.updated_at, items.item_count, items.total_quantity, first_item.product_name_snapshot
     FROM orders o
     OUTER APPLY (SELECT COUNT(*) AS item_count, SUM(quantity) AS total_quantity FROM order_items i WHERE i.order_id = o.order_id) items
     OUTER APPLY (SELECT TOP (1) product_name_snapshot FROM order_items i WHERE i.order_id = o.order_id ORDER BY i.order_item_id) first_item

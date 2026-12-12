@@ -14,6 +14,7 @@ const memoryModel = require("../src/models/memories/memory.model");
 const voucherEligibility = require("../src/services/vouchers/eligibility.service");
 const voucherUsage = require("../src/services/vouchers/usage.service");
 const shippingTracking = require("../src/services/shipping/tracking.service");
+const { previewCartVoucher } = require("../src/services/cart/voucher-preview.service");
 const { createOrder, buildOrderCode } = require("../src/services/orders/checkout.service");
 const { calculateOrderTotal } = require("../src/services/orders/pricing.service");
 const { listOrders, getOrder } = require("../src/services/orders/query.service");
@@ -467,4 +468,54 @@ test("lỗi 5xx không trả dữ liệu nội bộ ra ngoài", async () => {
   const error = Object.assign(new Error("chi tiết nội bộ"), { status: 500, publicDetails: { secret: 1 }, details: { sql: "SELECT" } });
   errorMiddleware(error, { requestId: "x" }, res, () => {});
   assert.deepEqual(sent.error, { code: "INTERNAL_ERROR", message: "Không thể xử lý yêu cầu. Vui lòng thử lại." });
+});
+
+test("xem trước voucher chỉ tính dòng được chọn và đủ điều kiện thanh toán", async () => {
+  const readyFiles = {
+    preview_file_id: 1, preview_purpose: "preview", preview_status: "ready", preview_owner: A.id,
+    print_file_id: 2, print_purpose: "print", print_status: "ready", print_owner: A.id,
+  };
+  db.cart.push(
+    cartLine(1, A.id, 1, readyFiles),
+    cartLine(2, A.id, 8, { design_id: null, version_id: null, combo_group_id: 301 }),
+    cartLine(3, A.id, 5, readyFiles),
+  );
+  db.components.push({ cart_item_id: 2, component_no: 1, design_id: 202, version_id: 602 });
+  const evaluate = mock.method(voucherEligibility, "evaluateVoucher", async (tx, input) => {
+    assert.equal(tx, TX);
+    assert.equal(input.subtotal, 89000);
+    assert.deepEqual(input.items, [{ productId: 1, quantity: 1, lineTotal: 89000 }]);
+    return { voucherCode: input.voucherCode, discountTotal: 8900 };
+  });
+  const preview = (ids) => previewCartVoucher({
+    user: A, body: { voucher_code: "TEST10", cart_item_ids: ids }, transaction: TX,
+  });
+
+  assert.deepEqual(await preview([1, 2]), {
+    voucher_code: "TEST10", valid: true, subtotal: 89000, discount_total: 8900, total_after_discount: 80100,
+  });
+  await rejectsWith(preview([2]), 400, "ORDER_NO_ITEMS_SELECTED");
+  assert.equal(evaluate.mock.callCount(), 1);
+});
+
+test("checkout kiểm tra tên, điện thoại, địa chỉ và phường nhập tay", () => {
+  const { selectCheckoutAddress } = require("../../js/checkout/address.js");
+  const validator = require("../src/validators/orders/checkout.validator");
+  const valid = address({ recipient_name: "Anne O’Neill", recipient_phone: "+84 901 234 567", expected_total: 109000 });
+  const validate = body => validator.createOrder({ user: A, body });
+  assert.equal(validate(valid).recipientPhone, "0901234567");
+  const manual = { ...valid, ward: "Phường nhập tay", district: "Huyện nhập tay" };
+  assert.deepEqual(selectCheckoutAddress(manual).errors, {});
+  assert.equal(validate(manual).ward, manual.ward);
+  for (const recipient_name of ["An", "Nguyễn Thị Ánh", "李小明", "Jean-Luc Martin"]) {
+    assert.deepEqual(selectCheckoutAddress({ ...valid, recipient_name }).errors, {});
+    assert.equal(validate({ ...valid, recipient_name }).recipientName, recipient_name);
+  }
+  for (const [field, value] of Object.entries({
+    recipient_name: "An123", recipient_phone: "ÁDF", ward: "", address_detail: "ÁDFASDF",
+  })) {
+    const bad = { ...valid, [field]: value };
+    assert.ok(selectCheckoutAddress(bad).errors[field]);
+    assert.throws(() => validate(bad), /./);
+  }
 });
