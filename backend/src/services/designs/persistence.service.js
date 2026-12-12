@@ -242,6 +242,7 @@ function createPersistenceService({
     return designsList.map((design) => ({
       design_id: design.design_id,
       product_id: design.product_id,
+      ...(design.combo_group_id ? { combo_group_id: design.combo_group_id } : {}),
       created_at: design.created_at,
       version_id: design.version_id,
       version_no: design.version_no,

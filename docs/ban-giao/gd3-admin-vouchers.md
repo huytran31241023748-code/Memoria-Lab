@@ -41,3 +41,16 @@ Tên commit được giao: feat(admin): refresh voucher UI and reorganize naviga
 Kiểm tra trước commit:59/59 ca Voucher/shell/header/print/Assets/Orders/Sản phẩm đạt, check564JS/1048liên kết đạt, build357file, git diff --check đạt. Rà11đường dẫn không thấy giá trị secret cấu hình local trong nội dung đề xuất. Kết quả đồng bộ main được ghi tiếp sau khi hoàn tất.
 
 Giữ ngoài commit và không xóa: backend/.env.auth-local; backend/database/migrations/admin-assets-local-login.sql; ba script Assets local capture/inspect/probe; ảnh docs/kiem-thu/bang-chung/admin-assets/; docs/kiem-thu/bang-chung/admin-print/local-api-results.json; docs/superpowers/plans/2026-12-12-admin-assets.md; đầu ra build, ảnh/profile browser trong TEMP và dữ liệu thử hiện có. Không chạy SQL/migration, không ghi DB/R2 trong lượt commit/tích hợp này.
+
+## Đồng bộ main sau commit Voucher
+
+Commit Voucher:6edc14d6c7a3f9e565eb90f23e87a99a6be28259, đúng11đường dẫn đã rà; cached check đạt. Sau đó fetch origin/main tại ccaac2cf1e16a166409047e5d310d88aa3dc7ff9 và merge vào nhánh hiện tại, giữ lịch sử hai commit Tài nguyên/#print. Git tự hợp nhất, không có file unmerged. Hai file từng báo nguy cơ đã được rà riêng:
+
+- backend/src/models/designs/design.model.js giữ combo_group_id của main ở listOwnedDesigns và điều kiện license_status=confirmed của Tài nguyên.
+- js/studio/page.js giữ luồng Photobooth/preview/chỉnh sửa SP8 của main; diff so main chỉ còn phần loadStudioCatalog/font/sticker và registerHistoricalStickers của Tài nguyên.
+
+Kiểm tra tích hợp phát hiện js/admin/index.js vẫn re-export downloadApprovedPrint placeholder đã bị thay ở commit #print. Đối chiếu toàn bộ tham chiếu không có nơi khác gọi hàm cũ; sửa đúng dòng export sang mountAdminPrint. Ca import frontend từ thất bại thành đạt, không thay hành vi tải PNG.
+
+Sau sửa:230ca gồm228đạt/0lỗi/2TODO sẵn có ở studio-workflow (ca giỏ hàng cần môi trường/phụ thuộc SQL, không nạp cấu hình thật để chạy). Phạm vi: Admin Voucher/shell/header/Orders/products/assets/print; Studio page/workflow/scope/prototype/assets; designs persistence/export; product handoff/account designs/frontend. Check568JS/1048liên kết đạt; build367file; diff/cached whitespace check đạt.14file local/cấu hình đã so SHA-256 trước và sau merge, không đổi. Chưa chạy toàn suite hoặc SQL/Azure/R2/thiết bị thật.
+
+PR49 được kiểm tra lại qua GitHub API công khai sau fetch:open, merged=false, head07879035cc6b1e924d56c09e85bd1e2b7f185eaa. origin/main và nhánh local chưa có route print-files; tải PNG sản xuất vẫn chờ PR49. Không lấy preview hay đọc object R2 thay cho nghiệm thu tải file. SP7 vẫn chờ PNG có QR; chưa API bắt đầu sản xuất/retry. Không push/mở PR trong lượt này.

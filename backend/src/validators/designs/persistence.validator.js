@@ -110,7 +110,11 @@ function validateCanvasConfig(value, productId) {
     "background",
     "locked_zones",
     "qr_zone",
+    ...["frame_id", "frame_style"].filter((key) => Object.hasOwn(config, key)),
   ], "canvas_config_json");
+  for (const key of ["frame_id", "frame_style"]) {
+    if (Object.hasOwn(config, key)) string(config[key], key, 64);
+  }
 
   for (const key of ["source_images", "image_transforms", "text_layers", "sticker_layers", "locked_zones"]) {
     if (!Array.isArray(config[key])) throw invalid(`${key} phải là mảng.`);

@@ -25,6 +25,7 @@ Người dùng giao commit riêng Voucher/điều hướng rồi fetch và đồ
 
 - [x] Xác nhận nhánh và hai commit tổ tiên; đối chiếu11đường dẫn trong bàn giao.
 - [x] Test59ca và build357file đạt trước commit.
-- [ ] Check, rà secret/phạm vi, stage từng đường dẫn, cached check rồi commit đúng tên được giao.
-- [ ] Fetch main; merge trên nhánh hiện tại, rà design.model.js và js/studio/page.js nếu xung đột; giữ Tài nguyên và Studio main.
-- [ ] Kiểm tra lại phần ảnh hưởng, ghi bằng chứng và dừng trước push/PR.
+- [x] Check564JS/1048links, rà secret/phạm vi11đường dẫn, cached check đạt; commit6edc14d đúng tên được giao.
+- [x] Fetch mainccaac2c; merge tự hợp nhất, không xung đột; rà design.model.js và js/studio/page.js giữ Tài nguyên và Studio main.
+- [x] Chạy lại230ca:228đạt/0lỗi/2TODO giỏ hàng thiếu môi trường SQL; build367file. Lỗi import admin index đã sửa re-export sang mountAdminPrint;14file local/cấu hình không đổi hash. PR49 vẫn open/chưa merged.
+- [x] Check cuối568JS/1048links đạt; bước cuối tạo merge commit sau cached check, báo trạng thái và dừng trước push/PR.

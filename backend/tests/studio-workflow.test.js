@@ -340,7 +340,7 @@ test("v1 reopen, export, and immutable v2 workflow round-trip every supported St
   }
 });
 
-test("Studio opening rejects cross-product canvas payloads and products outside SP1/SP2/SP3/SP5", async () => {
+test("Studio opening rejects cross-product canvas payloads and unknown products", async () => {
   const { loadStudioDesign, createCanvasConfig } = await studioModules;
   const response = (design) => async () => ({ success: true, data: design });
   const sp2Mismatch = {
@@ -356,13 +356,13 @@ test("Studio opening rejects cross-product canvas payloads and products outside 
     loadStudioDesign(1, response(sp2Mismatch)),
     /không khớp bố cục/,
   );
-  for (const productId of [4, 6, 7, 8]) {
+  for (const productId of [99]) {
     await assert.rejects(
       loadStudioDesign(1, response({
         ...sp2Mismatch,
         product_id: productId,
       })),
-      new RegExp(`SP${productId}.*SP1, SP2, SP3, SP5`),
+      new RegExp(`SP${productId}.*SP1–SP8`),
     );
   }
   for (const productId of [1, 2, 3, 5]) {
