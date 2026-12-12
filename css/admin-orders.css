@@ -277,7 +277,6 @@
     grid-template-rows: auto auto minmax(0, 1fr);
   }
   .admin-main:has([data-admin-panel="orders"]:not([hidden])) { grid-area: 3 / 1; }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-header-brand-lockup { display: none; }
   .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-header {
     grid-template-columns: 40px 1fr 40px auto;
     gap: 6px;
@@ -293,14 +292,6 @@
     border: none;
     padding: 0;
     height: auto;
-  }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-brand-mark {
-    display: none;
-  }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-header-brand::after {
-    content: "Memoria Lab";
-    font: 700 17px/1.2 "Playfair Display", Georgia, serif;
-    color: var(--accent);
   }
   .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-sidebar {
     position: fixed;
