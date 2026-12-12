@@ -12,7 +12,7 @@
   const canvas = document.createElement("canvas");
   canvas.className = "memoria-snowfall";
   canvas.setAttribute("aria-hidden", "true");
-  document.body.appendChild(canvas);
+  const useCrystalSnow = document.body.hasAttribute("data-catalog-snow");
 
   // Chỉ khởi tạo Canvas khi trình duyệt thực sự hỗ trợ Canvas 2D.
   // JSDOM không có CanvasRenderingContext2D nên bỏ qua hiệu ứng tuyết.
@@ -31,6 +31,37 @@
   let flakes = [];
   let frame = 0;
   let running = false;
+
+  function makeSnowCrystal() {
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = 48;
+    const brush = sprite.getContext("2d");
+    brush.translate(24, 24);
+    brush.lineCap = "round";
+    brush.beginPath();
+
+    for (let arm = 0; arm < 6; arm++) {
+      brush.moveTo(0, 0);
+      brush.lineTo(0, -20);
+      brush.moveTo(-6, -15);
+      brush.lineTo(0, -9);
+      brush.lineTo(6, -15);
+      brush.moveTo(-4, -19);
+      brush.lineTo(0, -15);
+      brush.lineTo(4, -19);
+      brush.rotate(Math.PI / 3);
+    }
+
+    brush.lineWidth = 4.2;
+    brush.strokeStyle = "#aa9aaf";
+    brush.stroke();
+    brush.lineWidth = 2.65;
+    brush.strokeStyle = "#fffdf9";
+    brush.stroke();
+    return sprite;
+  }
+
+  const crystal = context && useCrystalSnow ? makeSnowCrystal() : null;
 
   function resize() {
     if (!context) return;
@@ -56,7 +87,7 @@
     flakes = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      radius: 1 + Math.random() * 2.2,
+      radius: crystal ? 4.5 + Math.random() * 5 : 1 + Math.random() * 2.2,
       speed: 0.35 + Math.random() * 0.9,
       drift: -0.35 + Math.random() * 0.7,
       sway: Math.random() * Math.PI * 2,
@@ -77,17 +108,29 @@
       flake.x += flake.drift + Math.sin(flake.sway) * 0.35;
       flake.y += flake.speed;
 
-      if (flake.y > height + 5) {
-        flake.y = -8;
+      const edge = 10;
+      if (flake.y > height + edge) {
+        flake.y = -edge;
         flake.x = Math.random() * width;
       }
 
-      if (flake.x < -8) {
-        flake.x = width + 5;
+      if (flake.x < -edge) {
+        flake.x = width + edge;
       }
 
-      if (flake.x > width + 8) {
-        flake.x = -5;
+      if (flake.x > width + edge) {
+        flake.x = -edge;
+      }
+
+      if (crystal) {
+        const size = flake.radius * 2;
+        context.save();
+        context.globalAlpha = flake.opacity;
+        context.translate(flake.x, flake.y);
+        context.rotate(flake.sway);
+        context.drawImage(crystal, -flake.radius, -flake.radius, size, size);
+        context.restore();
+        continue;
       }
 
       context.beginPath();
@@ -141,6 +184,7 @@
 
   // Khởi tạo hiệu ứng tuyết.
   if (context) {
+    document.body.appendChild(canvas);
     resize();
 
     if (reduceMotion) {
@@ -160,9 +204,6 @@
         }
       });
     }
-  } else {
-    // Không có Canvas: bỏ qua tuyết nhưng vẫn giữ các hiệu ứng khác.
-    canvas.hidden = true;
   }
 
   // Hiệu ứng xuất hiện khi cuộn trang.

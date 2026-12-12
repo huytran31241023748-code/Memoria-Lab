@@ -92,6 +92,7 @@ Query tùy chọn:
 - `search`: tìm theo tên, mô tả và thông tin trong `specs_json`.
 - `category`: `photostrip`, `cards`, `frames`, `combo`.
 - `material`, `physical_size`, `theme`: lọc thuộc tính sản phẩm.
+- `has_qr=true` chỉ lấy sản phẩm có thành phần `product_components.has_qr = 1`; `has_qr=false` lấy sản phẩm không có thành phần QR. Bỏ tham số để xem cả hai. Trong bộ dữ liệu mẫu hiện hành chỉ sản phẩm ID 7 có QR.
 - `min_price`, `max_price`: khoảng giá VND, số nguyên không âm.
 - `sort`: `price_asc`, `price_desc`, `name_asc`, `name_desc`; mặc định `name_asc`.
 
@@ -112,6 +113,7 @@ Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như d�
 - Unit tests kiểm tra validator, mapping service và binding tham số SQL bằng mock; các test này không thực thi truy vấn trên SQL Server.
 - Test JSDOM kiểm tra trang danh sách gọi API và truyền bộ lọc, trang chi tiết hiển thị phụ thu, thêm vào giỏ và khôi phục giá sau khi tải lại. Đây là kiểm thử giao diện với API giả lập, không thay thế kiểm thử trên trình duyệt thật.
 - Có test tích hợp tùy chọn tại `backend/tests/products-sql.integration.test.js`. Chỉ chạy khi đặt `RUN_SQL_INTEGRATION=true` và cấu hình SQL Server; test bao gồm từng bộ lọc, lọc kết hợp, tìm kiếm, sắp xếp, chi tiết, 404 và phụ thu của sản phẩm 5/8. Nếu không bật biến môi trường, test được skip.
+- Dùng [SQL kiểm tra danh mục](../../backend/database/verify-product-discovery.sql) và [hướng dẫn chạy theo môi trường](../../backend/database/migrations/products-handoff-kim-anh.md#giai-đoạn-3--tìm-kiếm-và-bộ-lọc-danh-mục) trước khi kiểm thử API trên database đích. Bộ lọc QR dùng cột hiện có từ baseline.
 - Chưa có bằng chứng lần chạy tích hợp SQL Server thật trong PR này. Cần người phụ trách hạ tầng xác nhận baseline/seed tương thích và kết nối SQL Server dùng chung trước khi chạy test tích hợp.
 - Checkout/pricing service chưa triển khai tính lại giá và phụ thu trong transaction; giá từ trình duyệt chỉ phục vụ hiển thị, không được dùng làm giá chuẩn cho đơn hàng.
 
