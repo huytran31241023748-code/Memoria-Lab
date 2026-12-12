@@ -8,7 +8,7 @@ const frostSelector = [
 const clampProgress = value => Math.max(0, Math.min(1, value));
 const meltLevels = [1, .78, .54, .3, 0];
 
-export function mountCatalogFrost(header) {
+export function mountCatalogFrost(header, selector = frostSelector) {
   const hero = document.querySelector(".catalog-hero");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const controls = new WeakMap();
@@ -19,10 +19,15 @@ export function mountCatalogFrost(header) {
     frame = 0;
     const motion = !reducedMotion.matches;
     const height = window.innerHeight;
-    const heroBounds = hero.getBoundingClientRect();
     const viewportEntry = height * .95;
     const settlingDistance = Math.min(260, Math.max(98, height * .28));
-    const heroProgress = clampProgress((header.offsetHeight - heroBounds.top) / heroBounds.height);
+    if (hero) {
+      const bounds = hero.getBoundingClientRect();
+      const progress = clampProgress((header.offsetHeight - bounds.top) / bounds.height);
+      const swing = Math.sin(progress * Math.PI * 3.8) * (1 - progress) * 9;
+      hero.style.setProperty("--catalog-scroll-progress", motion ? progress.toFixed(3) : "0");
+      hero.style.setProperty("--catalog-scroll-swing", motion ? `${swing.toFixed(2)}deg` : "0deg");
+    }
     const layers = targets.map(({ element, control, delay }) => {
       const cap = getComputedStyle(element, "::before");
       const attachedToCard = control.host === element;
@@ -40,9 +45,6 @@ export function mountCatalogFrost(header) {
       };
     });
 
-    hero.style.setProperty("--catalog-scroll-progress", motion ? heroProgress.toFixed(3) : "0");
-    const swing = Math.sin(heroProgress * Math.PI * 3.8) * (1 - heroProgress) * 9;
-    hero.style.setProperty("--catalog-scroll-swing", motion ? `${swing.toFixed(2)}deg` : "0deg");
     targets.forEach(({ element, control: { button, taps } }, index) => {
       const layer = layers[index];
       element.style.setProperty("--frost-progress", layer.stage.toFixed(3));
@@ -108,7 +110,7 @@ export function mountCatalogFrost(header) {
   }
 
   function refresh() {
-    targets = [...document.querySelectorAll(frostSelector)].map((element, index) => {
+    targets = [...document.querySelectorAll(selector)].filter(element => element.getClientRects().length).map((element, index) => {
       if (!element.querySelector(":scope > .catalog-frost-flakes")) {
         const flakes = document.createElement("span");
         flakes.className = "catalog-frost-flakes";

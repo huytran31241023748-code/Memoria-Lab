@@ -191,4 +191,29 @@ Chạy 006 trước migration avatar; migration avatar phải mở rộng cả C
 - Phối hợp triển khai frontend/backend và 012 trong cùng đợt. API chi tiết sản phẩm lấy số ảnh từ `product_components`, backend kiểm tra số ô theo scope mới.
 - Bản nháp/ảnh chờ trong giỏ theo quy cách cũ không tự cắt/xóa ảnh. Khách cần tạo lại cấu hình SP4/SP6 đúng số ô mới; các file cũ và bản đã đặt hàng vẫn được giữ. Khôi phục ảnh chờ có số ô cũ sẽ báo không tương thích thay vì âm thầm bỏ ảnh.
 - Công cụ căn/cắt/xuất của upload riêng SP4/6/7/8 trên main vẫn chờ bàn giao; 012 và việc đổi số ảnh không xác nhận luồng đó đã nghiệm thu.
-- Đã thử SQL Server local trên hai database riêng tạo mới: seed cũ và seed mới, chạy 012 hai lượt, kiểm tra giữ nguyên mẫu v1/SP8 và từ chối dữ liệu ngoài dự kiến. **Chưa chạy Azure.**
+- Đã thử SQL Server local trên hai database riêng tạo mới: seed cũ và seed mới, chạy 012 hai lượt, kiểm tra giữ nguyên mẫu v1/SP8 và từ chối dữ liệu ngoài dự kiến. 
+
+**Trạng thái Azure `MemoriaLab_Dev` — xác nhận ngày 12/12/2026 (Huy):** 007, 008 và 012 đã được áp dụng; đối chiếu bằng hai truy vấn SELECT trên Query editor, không chạy lại migration.
+
+- `dbo.product_components`: đủ 9 dòng cho 8 sản phẩm, tất cả `layout`, `min_photos`, `max_photos` và `has_qr` khớp `seed.sql` hiện hành. SP4 `single` 1/1, SP6 `stack-3` 3/3, SP7 3/3 có QR, SP8 `strip-3` 3/3 + `single` 1/1.
+- `dbo.templates` liên kết `dbo.template_products`: đủ 10 dòng liên kết; các mẫu v1 vẫn có mặt, tất cả giá trị nền là `#F7EEE8`; `TPL-SB-01` v1 giữ 4 ô, v2 có 3 ô và liên kết SP6 thành phần 1. Cả hai phiên bản đang active theo kết quả truy vấn.
+- **Không cần chạy lại 007/008/012 hoặc seed trên Azure** để sửa quy cách ảnh. Local database của thành viên có thể còn dữ liệu cũ; áp dụng migration theo phụ thuộc trên database riêng nếu chưa có (007 → 008 → 012). Khi tạo thiết kế SP6 mới cần chọn mẫu v2; giữ nguyên mẫu v1 cho dữ liệu cũ.
+- Phạm vi xác nhận: dữ liệu quy cách và mẫu; chưa xác nhận lưu thiết kế, R2, tích hợp Studio, checkout hay xuất file in qua kiểm tra này.
+
+## Trạng thái Azure — xác nhận ngày 12/12/2026 (Huy)
+
+Database `MemoriaLab_Dev`, main mốc `3087e4a` (sau PR #62). Huy chạy lần lượt năm migration còn thiếu qua Azure Query editor; đối chiếu kết quả bằng SELECT sau từng file. Cả năm file đã được thử trên SQL Server local riêng trước đó, cả lần đầu và lần chạy lại đều đạt.
+
+| Script | Kết quả trên Azure |
+| --- | --- |
+| 010-memories-title.sql | Đã chạy; memories.title NVARCHAR(120) (240 byte), có IX_order_items_memory_id |
+| 011-payment-shipping-admin.sql | Đã chạy; đủ 3 chỉ mục IX_orders_payment_admin, IX_shipments_status_updated, IX_shipments_tracking_code |
+| 013-contact-messages.sql | Đã chạy; bảng dbo.contact_messages tồn tại |
+| wishlist-items.sql | Đã chạy; bảng dbo.wishlist_items tồn tại |
+| review-images.sql | Đã chạy; bảng dbo.review_images tồn tại |
+
+**Phê duyệt biểu phí:** Huy xác nhận mức phí Z1 20.000đ, Z2 30.000đ, Z3 40.000đ; miễn phí từ 300.000đ tiền hàng sau voucher, không phụ phí. Tài khoản demo `admin@memorialab.test` đã được cấp role admin; user_id 8 trên database này, không giả định ID trên database khác. Huy chạy SQL có kiểm tra đúng database, tài khoản active và ba dòng demo-v1, kiểm tra không có biểu phí approved khác còn/sắp hiệu lực, cập nhật trong transaction. Kết quả thật: cả 3 approved, approved_by=8, approved_at và effective_from=2026-12-12T07:24:35.911 UTC (14:24:35 giờ Việt Nam). Script duyệt đã thử local hai lượt, lần hai không đổi thời điểm duyệt. Không chạy lại seed/004 để ghi đè trạng thái.
+
+**Kiểm tra tổng thể sau cập nhật:** đủ 49 bảng dbo, 3 biểu phí approved còn hiệu lực, memories.title 240 byte, cả ba bảng mới tồn tại (OBJECT_ID khác NULL). Quy cách 9 component và 10 liên kết mẫu đã xác nhận ở mục 012 bên trên. Asset Studio hiện 0 metadata; main đang dùng sticker/tài nguyên tĩnh, không nạp file R2 giả. Chỉ bổ sung SQL asset nếu chức năng thực tế cần dữ liệu động.
+
+Không chạy 005 COD, 011 seed-local hoặc thiết kế/tài khoản seed thử trên Azure chỉ để bổ sung dữ liệu. PR #49 chưa merge; chưa áp dụng các migration file in/email mới của Yến, cần sửa lỗi và thống nhất số thứ tự trước. Bằng chứng ngày này xác nhận cấu trúc và biểu phí, không thay thế kiểm thử tích hợp R2, Studio, Review, Wishlist, Liên hệ, checkout, VNPay và vận chuyển.

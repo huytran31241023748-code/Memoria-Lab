@@ -1,113 +1,74 @@
-
-/* Memoria Lab: Lựa chọn thay đổi và thông số cố định. */
+/* Memoria Lab: Lựa chọn sản phẩm và giá hiển thị. */
 (() => {
   "use strict";
-
   const api = (window.MemoriaProductDetail ||= {});
 
-  function findOptionConfig(product, optionLabel, selectedValue) {
-    return (Array.isArray(product.options) ? product.options : []).find(
-      (option) =>
-        option &&
-        option.optionLabel === optionLabel &&
-        option.label === selectedValue,
-    );
-  }
-
   function renderOptions({ $, product, money }) {
-    const quickSpecs = $(".product-quick-specs");
     const choiceGrid = $("#detail-choices");
     const priceElement = $(".product-price");
+    const productOptions = Array.isArray(product.options) ? product.options : [];
+    const surcharge = (label, value) => {
+      const config = productOptions.find(option => option?.optionLabel === label && option.label === value);
+      const amount = Number(config?.surcharge);
+      return Number.isSafeInteger(amount) && amount > 0 ? amount : 0;
+    };
+    const groups = Object.entries(product.previewOptions || {}).filter(([, choices]) =>
+      Array.isArray(choices) && choices.length > 1);
 
-    const quickSpecLabels = [
-      "Kích thước / quy cách",
-      "Bố cục / thành phần",
-      "Chất liệu",
-      "Màu khung",
-      "Phong bì",
-      "Hộp quà",
-      "Kỷ niệm số",
-    ];
-
-    quickSpecLabels.forEach((label, index) => {
-      const choices = product.previewOptions?.[label] || [];
-      const value = choices[0] || product.specs?.[label];
-
-      if (!value) return;
-
-      const item = document.createElement("div");
-
-      if (choices.length > 1) {
-        const title = document.createElement("label");
-        const select = document.createElement("select");
-
-        select.id = `detail-choice-${index}`;
-        select.dataset.optionLabel = label;
-        select.setAttribute("aria-describedby", "customization-note");
-
-        title.className = "field-title";
-        title.htmlFor = select.id;
-        title.textContent = label;
-
-        choices.forEach((choice) => {
-          const option = new Option(choice, choice);
-          const config = findOptionConfig(product, label, choice);
-          const surcharge = Number(config?.surcharge);
-
-          if (Number.isSafeInteger(surcharge) && surcharge > 0) {
-            option.textContent =
-              `${choice} (+${surcharge.toLocaleString("vi-VN")}đ)`;
-          }
-
-          select.add(option);
+    groups.forEach(([label, choices], index) => {
+      const item = document.createElement("fieldset");
+      const title = document.createElement("legend");
+      const choiceList = document.createElement("div");
+      const select = document.createElement("select");
+      select.id = "detail-choice-" + index;
+      select.dataset.optionLabel = label;
+      select.hidden = true;
+      title.className = "field-title";
+      title.textContent = label;
+      choiceList.className = "detail-option-list";
+      const orderedChoices = [...choices].sort((first, second) => surcharge(label, first) - surcharge(label, second));
+      const inputs = orderedChoices.map((choice, choiceIndex) => {
+        const amount = surcharge(label, choice);
+        const option = document.createElement("label");
+        const input = document.createElement("input");
+        const text = document.createElement("span");
+        input.type = "radio";
+        input.name = select.id;
+        input.value = choice;
+        input.checked = choiceIndex === 0;
+        text.className = "detail-option__name";
+        text.textContent = choice;
+        option.className = "detail-option";
+        option.append(input, text);
+        if (amount) {
+          const price = document.createElement("span");
+          price.className = "detail-option__price";
+          price.textContent = "+" + money.format(amount);
+          option.append(price);
+        }
+        input.addEventListener("change", () => {
+          if (!input.checked) return;
+          select.value = choice;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
         });
-
-        item.append(title, select);
-        choiceGrid.append(item);
-      } else {
-        const term = document.createElement("dt");
-        const description = document.createElement("dd");
-
-        term.className = "field-title";
-        term.textContent = label;
-        description.textContent = value;
-
-        item.append(term, description);
-        quickSpecs.append(item);
-      }
+        choiceList.append(option);
+        select.add(new Option(choice, choice));
+        return input;
+      });
+      select.addEventListener("change", () => {
+        inputs.forEach(input => { input.checked = input.value === select.value; });
+      });
+      item.append(title, choiceList, select);
+      choiceGrid.append(item);
     });
-
-    choiceGrid.hidden = choiceGrid.childElementCount === 0;
+    choiceGrid.hidden = !choiceGrid.childElementCount;
 
     function updateDisplayedPrice() {
-      if (
-        !priceElement ||
-        !money ||
-        typeof money.format !== "function"
-      ) {
-        return;
+      const amount = [...choiceGrid.querySelectorAll("select")].reduce((total, select) =>
+        total + surcharge(select.dataset.optionLabel, select.value), Number(product.price));
+      if (priceElement && Number.isSafeInteger(amount) && amount >= 0) {
+        priceElement.textContent = money.format(amount);
       }
-
-      const surcharge = Array.from(
-        choiceGrid.querySelectorAll("select"),
-      ).reduce((total, select) => {
-        const config = findOptionConfig(product, select.dataset.optionLabel, select.value);
-        const amount = Number(config?.surcharge);
-
-        if (!Number.isSafeInteger(amount) || amount < 0) {
-          return total;
-        }
-
-        return total + amount;
-      }, 0);
-
-      const finalPrice = Number(product.price) + surcharge;
-
-      if (!Number.isSafeInteger(finalPrice) || finalPrice < 0) {
-        return;
-      }
-
-      priceElement.textContent = money.format(finalPrice);
     }
 
     choiceGrid.addEventListener("change", updateDisplayedPrice);
