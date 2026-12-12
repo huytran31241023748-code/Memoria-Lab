@@ -3,6 +3,12 @@ Từ điều chỉnh 07/12, Huy quản lý cấu trúc CSDL, quan hệ và thứ
 Ghi điều kiện chạy, thay đổi bảng/cột, ảnh hưởng dữ liệu/API, cách xác minh và hướng khôi phục.
 Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không có migration nghiệp vụ trong PR dựng khung.
 
+## 014 · Admin Sản phẩm
+
+- Chạy [014-admin-product-catalog.sql](014-admin-product-catalog.sql) trên database của ứng dụng trước khi triển khai API mới. Script thêm mốc cập nhật, mã chống gửi trùng, mốc xóa khỏi danh mục và ràng buộc để sản phẩm đã xóa không còn mở bán. Chạy lại được và không nạp sản phẩm, đơn, ảnh hoặc tài khoản mẫu.
+- Chạy [014-admin-product-catalog-verify.sql](014-admin-product-catalog-verify.sql) để xác nhận cột, ràng buộc và chỉ mục. Kịch bản chỉ đọc. Số đếm phụ thuộc dữ liệu đang có. Khi lùi phiên bản ứng dụng, giữ cột và chỉ mục để bảo toàn lịch sử vận hành.
+- [Bàn giao Admin Sản phẩm và API cho Dashboard](../../../docs/api/admin-products-handoff.md). Đã thử trên SQL Server local. Azure SQL do Huy áp dụng theo quy trình triển khai của nhóm.
+
 ## 013 · Hộp thư Liên hệ
 
 - Chạy [013-contact-messages.sql](013-contact-messages.sql) trên database của ứng dụng trước khi triển khai API Liên hệ. Migration độc lập với seed và các bảng đơn hàng. Script tạo `dbo.contact_messages` cùng các ràng buộc và chỉ mục, không seed nội dung, chạy lại được và rollback nếu lỗi.

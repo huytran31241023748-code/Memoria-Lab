@@ -41,7 +41,8 @@ export function mountAdminShell(root = document) {
       return;
     }
 
-    const activePanel = panelsByPage.get(page) ?? defaultPage;
+    const productDetail = page.startsWith("products/") && panelsByPage.has("products");
+    const activePanel = panelsByPage.get(productDetail ? "products" : page) ?? defaultPage;
 
     for (const panel of panels) {
       panel.hidden = panel !== activePanel;
@@ -57,14 +58,13 @@ export function mountAdminShell(root = document) {
       }
     }
 
-    if (focus) {
-      activePanel.querySelector("h1")?.focus();
-    }
-
     activePanel.dispatchEvent(new view.CustomEvent("admin:pagechange", {
       bubbles: true,
       detail: { page: activePanel.dataset.adminPanel },
     }));
+    if (focus) {
+      activePanel.querySelector(productDetail ? "#admin-product-detail-title" : "h1")?.focus();
+    }
   }
 
   menuToggle.addEventListener("click", () => {
