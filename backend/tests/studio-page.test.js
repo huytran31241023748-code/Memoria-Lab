@@ -590,3 +590,33 @@ test("cart edits save a separate copy only on a design version conflict", async 
   assert.deepEqual(await saveCartDesignVersion(save, saveCopy, true), { design_id: 99 });
   assert.equal(copies, 1);
 });
+
+test("Studio exposes image adjustment actions independently of photo upload", () => {
+  const html = fs.readFileSync(path.join(root, "studio.html"), "utf8");
+  const dom = new JSDOM(html);
+  try {
+    const document = dom.window.document;
+    assert.equal(document.querySelector("#image-zoom").type, "range");
+    assert.equal(document.querySelector("#fixed-layout-status").getAttribute("role"), "status");
+    assert.equal(document.querySelector("#swap-target-slot").tagName, "SELECT");
+    for (const id of ["swap-slot-button", "delete-photo-button"]) {
+      assert.equal(document.getElementById(id).type, "button");
+    }
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("SP8 maps zoom and crop onto a component without changing its slot metadata", async () => {
+  const { createCanvasConfig, mapStudioImageTransform } = await import("../../js/studio/state.js");
+  const from = createCanvasConfig(8).image_transforms[3];
+  const to = createCanvasConfig(4).image_transforms[0];
+  const image = { ...from, width: from.width * 2, height: from.height * 2, crop: { x: 4, y: 5, width: 600, height: 500 } };
+  const mapped = mapStudioImageTransform(image, from, to);
+  assert.equal(mapped.slot_index, 1);
+  assert.equal(mapped.z_index, to.z_index);
+  assert.ok(mapped.width >= to.width * 2);
+  assert.ok(mapped.height >= to.height * 2);
+  assert.equal(mapped.width / mapped.height, image.width / image.height);
+  assert.deepEqual(mapped.crop, image.crop);
+});
