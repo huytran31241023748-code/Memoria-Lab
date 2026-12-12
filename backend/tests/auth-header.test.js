@@ -123,7 +123,7 @@ test('đăng xuất từ menu hiện lỗi khi thất bại và trả header v�
   assert.equal(p.document.querySelector('[data-account-guest]').hidden, false);
 });
 
-test('header Admin luôn hiện link account với tên hồ sơ và phát profile cho avatar', async t => {
+test('header Admin hiện link hồ sơ Admin, tên hồ sơ và phát profile cho avatar', async t => {
   const admin = { ...user, role: 'admin' };
   t.mock.method(globalThis, 'fetch', async () => current(admin));
   const dom = new JSDOM(fs.readFileSync(path.join(root, 'admin.html'), 'utf8'), {
@@ -138,7 +138,7 @@ test('header Admin luôn hiện link account với tên hồ sơ và phát profi
   const entry = dom.window.document.querySelector('[data-account-entry]');
 
   assert.equal(entry.hidden, false);
-  assert.equal(entry.getAttribute('href'), 'account.html');
+  assert.equal(entry.getAttribute('href'), 'admin-account.html');
   assert.equal(entry.querySelector('[data-account-name]').textContent, admin.display_name);
   assert.equal(entry.querySelector('[data-account-role]').textContent, 'Admin');
   assert.equal(entry.querySelector('[data-account-role]').hidden, false);
