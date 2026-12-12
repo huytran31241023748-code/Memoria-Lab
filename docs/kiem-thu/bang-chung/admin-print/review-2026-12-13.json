@@ -1,0 +1,125 @@
+{
+  "base_commit": "4c3f9c9",
+  "review_date": "2026-12-13",
+  "environment": "SQL Server Assets local + HTTP 3114 + test R2 previews; print-files missing",
+  "fixturePrefix": "QA-PRINT-a6165801",
+  "syntheticPaidState": true,
+  "realPayments": false,
+  "browserTested": false,
+  "checks": [
+    {
+      "check": "Guest workspace/legacy print denied; not a print-files endpoint test",
+      "status": 401
+    },
+    {
+      "check": "Real Customer session denied list/legacy print/preview",
+      "status": 403
+    },
+    {
+      "check": "PR49 print-files unavailable; real production download BLOCKED",
+      "status": 404,
+      "outcome": "blocked"
+    },
+    {
+      "check": "Paid READY preview reads bought v1 PNG from R2, not latest v2 (not production download)",
+      "orderId": 2,
+      "itemId": 3,
+      "versionId": 6,
+      "bytes": 9813,
+      "width": 591,
+      "height": 1772,
+      "sha256": "9b71b12b839b5b9b3280614d1b620d536c4f57cef2ebfc823f9a37fdf65c70f5"
+    },
+    {
+      "check": "SP8 independent component preview PNG (download blocked by PR49)",
+      "orderId": 3,
+      "itemId": 4,
+      "componentNo": 1,
+      "versionId": 8,
+      "bytes": 9813,
+      "width": 591,
+      "height": 1772,
+      "sha256": "d801713477f3abe1748aed057db34892416b011be24772b46f5d374a96bd341c"
+    },
+    {
+      "check": "SP8 independent component preview PNG (download blocked by PR49)",
+      "orderId": 3,
+      "itemId": 4,
+      "componentNo": 2,
+      "versionId": 9,
+      "bytes": 13887,
+      "width": 1181,
+      "height": 1772,
+      "sha256": "3d9d4f07cb3b8650c36abd0090161988e773f9bd3799264890544380efc14466"
+    },
+    {
+      "check": "Read-only test R2 print object exists; NOT authorized API download acceptance",
+      "asset": "bought",
+      "bytes": 9813,
+      "width": 591,
+      "height": 1772,
+      "sha256": "9b71b12b839b5b9b3280614d1b620d536c4f57cef2ebfc823f9a37fdf65c70f5"
+    },
+    {
+      "check": "Read-only test R2 print object exists; NOT authorized API download acceptance",
+      "asset": "comboStrip",
+      "bytes": 9813,
+      "width": 591,
+      "height": 1772,
+      "sha256": "d801713477f3abe1748aed057db34892416b011be24772b46f5d374a96bd341c"
+    },
+    {
+      "check": "Read-only test R2 print object exists; NOT authorized API download acceptance",
+      "asset": "comboFrame",
+      "bytes": 13887,
+      "width": 1181,
+      "height": 1772,
+      "sha256": "3d9d4f07cb3b8650c36abd0090161988e773f9bd3799264890544380efc14466"
+    },
+    {
+      "check": "Wrong order/item/component and ambiguous selection denied",
+      "statuses": [
+        404,
+        404,
+        400
+      ]
+    },
+    {
+      "check": "UNPAID locked",
+      "orderId": 4,
+      "itemId": 5,
+      "outcome": "locked workspace metadata",
+      "code": "PRINT_PAYMENT_REQUIRED"
+    },
+    {
+      "check": "CANCELLED locked",
+      "orderId": 5,
+      "itemId": 6,
+      "outcome": "locked workspace metadata",
+      "code": "PRINT_ORDER_CANCELLED"
+    },
+    {
+      "check": "SP7 locked",
+      "orderId": 6,
+      "itemId": 7,
+      "outcome": "locked workspace metadata",
+      "code": "PRINT_QR_NOT_READY"
+    },
+    {
+      "check": "NOFILE locked",
+      "orderId": 7,
+      "itemId": 8,
+      "outcome": "locked workspace metadata",
+      "code": "PRINT_FILE_NOT_READY"
+    }
+  ],
+  "qaSessionsLoggedOut": true,
+  "qaAccountsLocked": true,
+  "objectsKeptForUserUiTest": 10,
+  "limitations": [
+    "PR49 not integrated: actual production-file download is BLOCKED, preview is not download acceptance.",
+    "SP7 PNG does not contain QR; positive QR-on-downloaded-PNG test NOT PASSED.",
+    "No production-state transition or file-regeneration API available.",
+    "UI acceptance pending user."
+  ]
+}

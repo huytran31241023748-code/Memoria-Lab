@@ -11,6 +11,7 @@ const products = require("../controllers/products/management.controller");
 const productMedia = require("../controllers/products/media.controller");
 const assetManagement = require("../controllers/assets/management.controller");
 const assetMedia = require("../controllers/assets/media.controller");
+const productionWorkspace = require('../controllers/admin/production-workspace.controller');
 
 const router = Router();
 
@@ -39,6 +40,9 @@ router.patch("/products/:productId/removal", requireAuthOrigin, products.setRemo
 router.get("/contacts", contacts.listContacts);
 router.patch("/contacts/:contactId/status", requireAuthOrigin, contacts.updateContactStatus);
 router.get("/orders", controller.listAdminOrders);
+router.get('/print-jobs', productionWorkspace.listPrintJobs);
+router.get('/orders/:orderId/print/detail', productionWorkspace.readPrintDetail);
+router.get('/orders/:orderId/print/preview', productionWorkspace.readPrintPreview);
 router.post("/orders/:orderId/approve", controller.approveDesign);
 router.post("/orders/:orderId/request-revision", controller.requestDesignRevision);
 router.get("/orders/:orderId/print", controller.readApprovedPrint);
