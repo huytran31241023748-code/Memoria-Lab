@@ -19,7 +19,7 @@ test('version persistence binds canonical seeded sticker codes without changing 
     { content: '[[sticker:heart-pink]]' }, { content: '[[sticker:bow-ribbon]]' },
     { content: '[[sticker:stk_heart_pink]]' }, { content: '[[sticker:STK_CUSTOM]]' },
   ], sticker_layers: [{ asset_id: 93 }, { asset_id: 93 }] });
-  await versions.insertVersion({ designId: 1, versionNo: 1, templateId: 1,
+  await versions.insertVersion({ designId: 1, userId: 21, versionNo: 1, templateId: 1,
     physicalSize: '5x15', canvasConfigJson: config, previewFileId: null, printFileId: null });
   assert.equal(calls[0].values.canvas_config_json, config);
   assert.deepEqual(JSON.parse(calls[1].values.codes), ['stk_heart_pink', 'stk_bow_ribbon', 'STK_CUSTOM']);

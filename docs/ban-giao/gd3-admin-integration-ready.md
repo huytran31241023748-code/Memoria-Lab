@@ -1,5 +1,7 @@
 # Bản Admin chuẩn bị commit sạch — 13/12/2026
 
+**Cập nhật review PR #69:** đã đồng bộ main 5ff4833 và giữ liên kết ảnh nguồn/sticker; trạng thái phụ thuộc, migration và bằng chứng mới ở [bàn giao review](gd3-admin-pr69-review.md). Các mốc bên dưới giữ lịch sử chuẩn bị.
+
 ## Nền và phạm vi
 
 Worktree chuẩn bị: D:\Temp\Memoria-Lab-admin-commit-ready, detached HEAD a42e977e8b8f2a80a8564bfa68f6aaed24dd18bd. Workspace chính và bản nghiệm thu cổng 3119 được giữ nguyên. Giữ lịch sử Tài nguyên 4c3f9c9, #print b6bc440 và Voucher 6edc14d.

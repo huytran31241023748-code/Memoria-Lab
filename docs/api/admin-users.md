@@ -19,3 +19,7 @@ PATCH `/api/admin/users/:userId/status` với `{status:"active"}` hoặc `{statu
 UI chờ300ms sau lần nhập cuối, hủy/bỏ phản hồi cũ, về trang1 khi đổi q. Kính lúp hoặc Enter áp dụng ngay, hủy lượt debounce đang chờ; xóa nội dung ô rồi áp dụng sẽ trả danh sách đầy đủ. Không có nút Xóa từ khóa riêng. Lọc luôn ở API, không lọc20bản ghi đang hiển thị. Không có thêm aggregate theo vai trò hoặc chức năng tạo/sửa tài khoản.
 
 Không migration mới cho tìm kiếm. Nền Users của PR67 cần schema auth/profile hiện hành (gồm birth_date/gender); không tự tạo schema từ request/start. Bằng chứng local và giới hạn môi trường: [bàn giao](../ban-giao/gd3-admin-users.md).
+
+## Tương thích và phụ thuộc sau review PR #69
+
+#67 còn mở, patch tìm kiếm chỉ được thử trong worktree tích hợp. UI chỉ bật q sau phản hồi có total_all hợp lệ; API cũ thiếu total_all vẫn hiện danh sách/phân trang và tổng từ total, khóa search và không gửi q. Phản hồi malformed bị từ chối; backend chưa có route thì UI hiện lỗi/thử lại. Tổng độc lập từ total_all và tìm kiếm toàn danh sách chỉ được xác nhận trên #67 + patch, không tuyên bố có trên main. Xem [review PR69](../ban-giao/gd3-admin-pr69-review.md).

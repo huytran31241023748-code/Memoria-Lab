@@ -13,3 +13,7 @@
 
 
 Chuẩn bị commit sạch 13/12/2026: Codex đối chiếu từng file/hunk, giữ UI cuối, tách mã PR còn mở và delta phụ thuộc, chọn lại bằng chứng tích hợp 3119. Kiểm tra Node24 và HTTP/SQL/R2 QA được phân biệt với bản sạch còn thiếu API. Chi tiết tại docs/ban-giao/gd3-admin-integration-ready.md; chưa stage/commit/push.
+
+### Review PR #69 — 13/12/2026
+
+Codex hỗ trợ hòa giải main, kiểm tra giao tiếp nguồn/sticker, chuẩn bị migration/giữ license pending và tương thích phụ thuộc Users/Reviews/Dashboard theo yêu cầu. Node 24.24.0; đã kiểm chứng unit, SQL local và HTTP/R2 tổng hợp theo [bàn giao review](../../ban-giao/gd3-admin-pr69-review.md). Chưa kiểm tra Azure hoặc bổ sung ảnh browser thật; license template và hai PR phụ thuộc còn chờ. Không push, giữ các chức năng chưa hoàn thành.

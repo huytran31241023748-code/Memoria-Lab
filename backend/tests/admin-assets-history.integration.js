@@ -25,7 +25,7 @@ test('local SQL records legacy/custom sticker references and protects their file
       .query(`
         DECLARE @user_id INT=(SELECT TOP(1) user_id FROM dbo.users WHERE status='active' AND role='customer' ORDER BY user_id);
         IF @user_id IS NULL THROW 51830, 'LOCAL_TEST_USER_REQUIRED', 1;
-        INSERT dbo.designs(user_id,product_id) OUTPUT INSERTED.design_id VALUES(@user_id,1);
+        INSERT dbo.designs(user_id,product_id) OUTPUT INSERTED.design_id, INSERTED.user_id VALUES(@user_id,1);
         INSERT dbo.assets(code,type,name,file_id,public_path,source_url,license_source,license_status,is_active)
           OUTPUT INSERTED.asset_id
           SELECT @code,'sticker',N'QA rollback',NULL,public_path,source_url,license_source,'confirmed',1
@@ -42,7 +42,7 @@ test('local SQL records legacy/custom sticker references and protects their file
       '../../assets/studio/templates/ps-01.json'), 'utf8'));
     config.text_layers = [{ content: '[[sticker:heart-pink]]' }, { content: `[[sticker:${code}]]` }];
     const canvasConfigJson = JSON.stringify(config);
-    const version = await versions.insertVersion({ designId, versionNo: 1, templateId,
+    const version = await versions.insertVersion({ designId, userId: fixtures.recordsets[0][0].user_id, versionNo: 1, templateId,
       physicalSize: '5x15', canvasConfigJson, previewFileId: null, printFileId: null }, transaction);
     const linked = await new sql.Request(transaction).input('id', sql.Int, version.version_id)
       .query('SELECT asset_id FROM dbo.design_version_assets WHERE version_id=@id ORDER BY asset_id; SELECT canvas_config_json FROM dbo.design_versions WHERE version_id=@id;');

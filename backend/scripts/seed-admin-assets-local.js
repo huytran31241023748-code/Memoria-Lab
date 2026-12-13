@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { getPool, closePool, sql } = require('../src/config/database');
 
+const { templateSeedLicense } = require('../src/services/assets/template-seed-license');
+
 const expectedDatabase = 'MemoriaLab_CuongGD3_AdminAssets';
 const root = path.resolve(__dirname, '../..');
 const manifest = require('../../assets/studio/manifest.json');
@@ -31,16 +33,18 @@ async function main() {
         .input('preview', sql.NVarChar(512), item.preview_path)
         .input('configPath', sql.NVarChar(512), item.config_path)
         .input('source', sql.NVarChar(1000), item.source)
+        .input('license', sql.NVarChar(1000), templateSeedLicense(item).source)
+        .input('licenseStatus', sql.VarChar(16), templateSeedLicense(item).status)
         .query(`
           IF NOT EXISTS (SELECT 1 FROM dbo.templates WITH (UPDLOCK,HOLDLOCK) WHERE template_code=@code AND template_version=@version)
           BEGIN
             INSERT dbo.templates (template_code,template_version,name,physical_size,config_json,preview_path,config_path,source_url,license_source,license_status,is_active)
-            VALUES (@code,@version,@name,@size,@config,@preview,@configPath,@source,@source,'confirmed',1);
+            VALUES (@code,@version,@name,@size,@config,@preview,@configPath,@source,@license,@licenseStatus,1);
             SELECT CAST(1 AS INT) AS inserted;
           END
           ELSE
           BEGIN
-            UPDATE dbo.templates SET preview_path=@preview,config_path=@configPath,source_url=@source,license_source=@source,license_status='confirmed'
+            UPDATE dbo.templates SET preview_path=@preview,config_path=@configPath,source_url=@source,license_source=@license,license_status=@licenseStatus
             WHERE template_code=@code AND template_version=@version AND source_url IS NULL AND license_status='pending';
             SELECT CAST(0 AS INT) AS inserted;
           END;

@@ -50,3 +50,10 @@ test('Users search icon and Enter apply immediately, reset page and cancel pendi
  const input=root.querySelector('[data-au-search]');input.value='ND003';input.dispatchEvent(new dom.window.Event('input',{bubbles:true}));root.querySelector('[data-au-search-apply]').click();await tick();assert.match(calls.at(-1),/page=1&limit=20&q=ND003/);const count=calls.length;await new Promise(r=>setTimeout(r,350));assert.equal(calls.length,count);assert.equal(root.querySelector('[data-au-search-clear]'),null);
  input.value='email';root.querySelector('[data-au-search-form]').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));await tick();assert.match(calls.at(-1),/q=email/);
 });
+
+test('Legacy Users API without total_all keeps list and pages usable and does not send q',async t=>{
+ const calls=[];const {root,dom,app}=await setup(t,async path=>{calls.push(path);return envelope([user],{total:41});});
+ await app.load();assert.ok(root.querySelector('table'));assert.equal(root.querySelector('[data-au-search]').disabled,true);
+ root.querySelector('[data-au-next]').click();await tick();assert.match(calls.at(-1),/page=2/);assert.doesNotMatch(calls.at(-1),/[?&]q=/);
+ assert.equal(root.querySelector('[data-au-total]').textContent,'41');
+});

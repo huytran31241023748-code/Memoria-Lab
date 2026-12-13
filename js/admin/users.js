@@ -42,10 +42,14 @@ export function manageAdminUsers({ root, request = apiRequest }) {
     confirmation = null;
   }
   function notice(message) { $('[data-au-notice]').textContent = message; $('[data-au-notice]').hidden = !message; }
+  let supportsGlobalSearch = false;
   function controls() {
     root.querySelectorAll('[data-au-view],[data-au-status],[data-au-page],[data-au-prev],[data-au-next],[data-au-cancel],[data-au-confirm-save],[data-au-search],[data-au-search-apply]').forEach(button => {
       button.disabled = busy || ('auStatus' in button.dataset && !['active','locked'].includes(find(button.dataset.auStatus)?.status));
     });
+    $('[data-au-search]').disabled = busy || !supportsGlobalSearch;
+    $('[data-au-search-apply]').disabled = busy || !supportsGlobalSearch;
+    $('[data-au-search]').placeholder = supportsGlobalSearch ? 'Tìm theo mã, tên, email, số điện thoại' : 'Tìm kiếm chờ cập nhật hệ thống';
     $('[data-au-prev]').disabled = busy || page <= 1; $('[data-au-next]').disabled = busy || page * limit >= total;
     $('[data-au-confirm]').setAttribute('aria-busy', String(busy));
   }
@@ -75,7 +79,7 @@ export function manageAdminUsers({ root, request = apiRequest }) {
   async function load() {
     if (disposed || busy) return;
     view.clearTimeout(searchTimer);
-    const term = $('[data-au-search]').value.trim();
+    const term = supportsGlobalSearch ? $('[data-au-search]').value.trim() : '';
     const version = ++generation; controller?.abort(); controller = new AbortController();
     close($('[data-au-confirm]')); close($('[data-au-detail]')); confirmation = null; rows = []; notice('');
     root.setAttribute('aria-busy','true'); loading();
@@ -84,7 +88,8 @@ export function manageAdminUsers({ root, request = apiRequest }) {
       if (disposed || version !== generation) return;
       const data = result?.data;
       if (!result?.success || !Array.isArray(data?.users) || !Number.isSafeInteger(data.total) || data.total < 0 || !Number.isSafeInteger(data.limit) || data.limit < 1 || data.limit > 50 || data.users.some(user => !Number.isSafeInteger(user.user_id) || user.user_id < 1)) throw Error('INVALID_USERS_RESPONSE');
-      const globalTotal = data.total_all ?? (term ? undefined : data.total);
+      supportsGlobalSearch = data.total_all !== undefined;
+      const globalTotal = supportsGlobalSearch ? data.total_all : data.total;
       if (!Number.isSafeInteger(globalTotal) || globalTotal < data.total) throw Error('INVALID_USERS_TOTAL');
       systemTotal = globalTotal;
       total = data.total; limit = data.limit;
@@ -135,14 +140,14 @@ export function manageAdminUsers({ root, request = apiRequest }) {
   const cancelConfirm = event => { event.preventDefault(); if (!busy) closeConfirmation(); };
   const cancelDetail = event => { event.preventDefault(); if (!busy) closeDetail(); };
   function search(event) {
-    if (!event.target.matches('[data-au-search]') || busy) return;
+    if (!event.target.matches('[data-au-search]') || busy || !supportsGlobalSearch) return;
     view.clearTimeout(searchTimer); generation++; controller?.abort(); page = 1; rows = [];
     loading(); root.setAttribute('aria-busy','true'); controls();
     searchTimer = view.setTimeout(load,300);
   }
   function applySearch(event) {
     if (!event.target.matches('[data-au-search-form]')) return;
-    event.preventDefault(); if (busy) return;
+    event.preventDefault(); if (busy || !supportsGlobalSearch) return;
     page = 1; load();
   }
   root.addEventListener('click',click); root.addEventListener('input',search); root.addEventListener('submit',applySearch); $('[data-au-confirm]').addEventListener('cancel',cancelConfirm); $('[data-au-detail]').addEventListener('cancel',cancelDetail);

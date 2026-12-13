@@ -453,3 +453,24 @@ test("SP4 requires one slot and SP6 requires three, including empty draft slots"
     assert.throws(() => validator.createDesign({ body: { product_id: productId, template_id: 11, canvas_config_json: configFor(count) } }), /Số ảnh nguồn/);
   }
 });
+
+for (const operation of ['create','update']) {
+  for (const failedLink of ['source','sticker']) {
+    test(operation + ' rolls back when ' + failedLink + ' linking fails and preserves complete canvas input', async () => {
+      const {AppError}=require('../src/utils/app-error'); let captured,transaction;
+      const {service,state}=fakeDependencies({versions:{insertVersion:async (input,tx)=>{
+        captured=input;transaction=tx;throw new AppError(503,'DESIGN_STORAGE_UNAVAILABLE','link failed');
+      }}});
+      const config=structuredClone(canvasConfig); config.source_images[0].file_id=31;
+      config.text_layers[0].content='[[sticker:heart-pink]]';
+      const command={user:{id:2},body:{template_id:11,canvas_config_json:config}};
+      if(operation==='create')command.body.product_id=7;
+      else {command.params={designId:'17'};command.body.version_id=42;}
+      await assert.rejects(service[operation+'Design'](command),error=>error.code==='DESIGN_STORAGE_UNAVAILABLE');
+      assert.equal(captured.userId,2); assert.ok(transaction);
+      const stored=JSON.parse(captured.canvasConfigJson);
+      assert.equal(stored.source_images[0].file_id,31); assert.equal(stored.text_layers[0].content,'[[sticker:heart-pink]]');
+      assert.equal(state.committed,0); assert.equal(state.rolledBack,1);
+    });
+  }
+}

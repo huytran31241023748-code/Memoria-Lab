@@ -253,3 +253,7 @@ Trên bản sao SQL Server có dữ liệu cũ và đã áp dụng schema chính
 8. [020-file-verification-lease.sql](020-file-verification-lease.sql)
 
 Đối chiếu schema và dữ liệu trước khi chạy lại script đã từng được áp dụng dưới tên cũ. Kiểm tra số lượng file, liên kết phiên bản và dòng đơn đã thanh toán trước và sau migration. Migration 020 giữ nguyên các hàng hiện có. Lượt xác minh cũ thiếu lease có thể được nhận lại khi khách thử lại. Các script này chưa được áp dụng lên Azure chung trong lần sửa này.
+
+## Bộ Tài nguyên đề xuất sau review PR #69
+
+023-admin-studio-assets.sql → 024-admin-studio-asset-media.sql; Huy rà số và thứ tự trước áp dụng chung. Hai script đã thử trên DB local riêng, không chạy Azure; license chưa xác minh giữ pending. Danh sách phụ thuộc, đối chiếu Studio và các draft/local không triển khai nằm trong [hướng dẫn triển khai Tài nguyên](admin-studio-assets-deployment.md).
