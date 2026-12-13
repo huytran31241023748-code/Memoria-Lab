@@ -20,6 +20,15 @@ function mapProduct(row, variants) {
   const detailDescription = parseJson(row.detail_description_json, []);
   const images = parseJson(row.images_json, []);
   const components = parseJson(row.components_json, []);
+  const studioTemplates = parseJson(row.studio_templates_json, []).map((template) => ({
+    templateId: Number(template.templateId),
+    templateCode: template.templateCode,
+    templateVersion: Number(template.templateVersion),
+    name: template.name,
+    physicalSize: template.physicalSize,
+    componentNo: Number(template.componentNo),
+    config: template.config || {},
+  }));
 
   const mainImage = images.find((image) => image.role === "main");
 
@@ -46,6 +55,8 @@ function mapProduct(row, variants) {
   });
 
   const photoUploadGroups = components.map((component) => ({
+    componentNo: Number(component.component_no),
+    physicalSize: component.physical_size,
     label: component.name,
     count: component.min_photos,
     layout: component.layout,
@@ -71,6 +82,7 @@ function mapProduct(row, variants) {
     previewOptions,
     options,
     photoUploadGroups,
+    studioTemplates,
     specs,
     detailDescription,
   };

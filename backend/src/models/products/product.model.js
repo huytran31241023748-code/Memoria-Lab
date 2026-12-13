@@ -145,7 +145,35 @@ async function findProductById({ productId }, transaction) {
         WHERE c.product_id = p.product_id
         ORDER BY c.component_no
         FOR JSON PATH
-      ) AS components_json
+      ) AS components_json,
+      (
+        SELECT
+          t.template_id AS templateId,
+          t.template_code AS templateCode,
+          t.template_version AS templateVersion,
+          t.name,
+          t.physical_size AS physicalSize,
+          tp.component_no AS componentNo,
+          JSON_QUERY(t.config_json) AS config
+        FROM dbo.template_products tp
+        INNER JOIN dbo.templates t
+          ON t.template_id = tp.template_id
+        WHERE tp.product_id = p.product_id
+          AND t.is_active = 1
+          AND NOT EXISTS (
+            SELECT 1
+            FROM dbo.templates newer
+            INNER JOIN dbo.template_products newer_mapping
+              ON newer_mapping.template_id = newer.template_id
+              AND newer_mapping.product_id = tp.product_id
+              AND newer_mapping.component_no = tp.component_no
+            WHERE newer.template_code = t.template_code
+              AND newer.is_active = 1
+              AND newer.template_version > t.template_version
+          )
+        ORDER BY tp.component_no, t.template_code
+        FOR JSON PATH
+      ) AS studio_templates_json
     FROM dbo.products p
     INNER JOIN dbo.product_categories c ON c.category_code = p.category_code
     WHERE p.product_id = @productId
