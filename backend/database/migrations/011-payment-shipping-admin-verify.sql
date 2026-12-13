@@ -42,10 +42,14 @@ SELECT N'6. Lần thử thành công nhưng đơn chưa paid' AS check_name, COU
 FROM dbo.payment_attempts a JOIN dbo.orders o ON o.order_id = a.order_id
 WHERE a.status = 'succeeded' AND o.payment_status NOT IN ('paid', 'refund_requested', 'refunded');
 
--- 7. Lần thử có tiền tệ khác VND hoặc txn_ref sai định dạng ML{order_id}T{attempt_no}.
+-- 7. Lần thử có tiền tệ khác VND hoặc txn_ref sai định dạng.
+--    Định dạng hiện tại: ML{order_id}T{attempt_no}R{8 ký tự chữ/số} (thêm phần ngẫu nhiên từ 13/12/2026);
+--    lần thử tạo trước đó dạng ML{order_id}T{attempt_no} vẫn hợp lệ.
 SELECT N'7. Lần thử sai tiền tệ hoặc sai txn_ref' AS check_name, COUNT(*) AS problem_rows
 FROM dbo.payment_attempts
-WHERE currency <> 'VND' OR txn_ref <> CONCAT('ML', order_id, 'T', attempt_no);
+WHERE currency <> 'VND'
+   OR (txn_ref <> CONCAT('ML', order_id, 'T', attempt_no)
+       AND txn_ref NOT LIKE CONCAT('ML', order_id, 'T', attempt_no, 'R', REPLICATE('[0-9A-Z]', 8)));
 
 -- 8. Lần thử pending đã quá hạn URL (tham khảo; sẽ chuyển expired khi khách tạo lại yêu cầu).
 SELECT N'8. (tham khảo) Lần thử pending đã quá hạn URL' AS check_name, COUNT(*) AS rows_found
