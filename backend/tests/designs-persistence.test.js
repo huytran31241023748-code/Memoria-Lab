@@ -121,7 +121,7 @@ function fakeDependencies(overrides = {}) {
     findLatestVersion: async () => state.latest,
     findVersionByPair: async ({ designId, versionId }) => (
       designId === state.design.design_id && versionId === state.latest.version_id
-        ? { version_id: versionId, version_no: state.latest.version_no }
+        ? { ...state.latest }
         : null
     ),
   };
@@ -244,6 +244,30 @@ test("create writes canonical design and v1 with nullable file references in one
   assert.equal(state.insertedVersions[0].versionNo, 1);
   assert.equal(state.insertedVersions[0].templateId, 11);
   assert.equal(state.committed, 1);
+});
+
+test("updating an existing draft keeps the exact saved template, size, and slot count", async () => {
+  const { service, state } = fakeDependencies({ designs: {
+    findTemplateForProduct: async ({ templateId, savedTemplateId }) => {
+      assert.equal(templateId, 11);
+      assert.equal(savedTemplateId, 11);
+      return { template_id: 11, physical_size: "10x15" };
+    },
+  } });
+  state.design.product_id = 2;
+  const { createCanvasConfig } = await import("../../js/studio/state.js");
+  const config = createCanvasConfig(1);
+  config.image_transforms[0].width *= 1.1;
+  state.latest.canvas_config_json = JSON.stringify(config);
+  const command = { user: { id: 2 }, params: { designId: "17" },
+    body: { version_id: 42, template_id: 11, canvas_config_json: config } };
+  const saved = await service.updateDesign(command);
+  assert.equal(saved.physical_size, "5x15");
+  assert.equal(saved.template_id, 11);
+  assert.deepEqual(JSON.parse(saved.canvas_config_json), config);
+  await assert.rejects(service.updateDesign({
+    ...command, body: { ...command.body, canvas_config_json: createCanvasConfig(2) },
+  }), /Số ảnh nguồn không hợp lệ/);
 });
 
 test("update checks design/version pair and creates the next draft version", async () => {

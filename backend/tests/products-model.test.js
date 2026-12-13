@@ -85,15 +85,15 @@ test("findProductById binds ID instead of interpolating it into SQL", async () =
   assert.doesNotMatch(calls[1].sql, /42/);
   assert.match(calls[1].sql, /components_json/);
   assert.match(calls[1].sql, /t\.template_id AS templateId/);
-  assert.match(calls[1].sql, /newer_mapping\.product_id = tp\.product_id/);
-  assert.match(calls[1].sql, /newer_mapping\.component_no = tp\.component_no/);
+  assert.match(calls[1].sql, /ROW_NUMBER\(\) OVER/);
+  assert.match(calls[1].sql, /PARTITION BY tp\.component_no/);
+  assert.match(calls[1].sql, /ORDER BY t\.template_version DESC, t\.template_id DESC/);
   assert.match(calls[1].sql, /studio_templates_json/);
   assert.ok(calls[1].sql.includes("t.license_status = 'confirmed'"));
-  assert.ok(calls[1].sql.includes("newer.license_status = 'confirmed'"));
+  assert.match(calls[1].sql, /t\.is_active = 1 AND t\.license_status = 'confirmed'[\s\S]*?\) ranked\s+WHERE ranked\.version_rank = 1/);
   assert.match(calls[1].sql, /dbo\.template_products/);
   assert.match(calls[1].sql, /dbo\.templates/);
-  assert.match(calls[1].sql, /JSON_QUERY\(t\.config_json\)/);
-  assert.match(calls[1].sql, /newer\.template_version > t\.template_version/);
+  assert.match(calls[1].sql, /JSON_QUERY\(ranked\.config_json\)/);
 });
 
 test("findProductById returns null when the active product does not exist", async () => {

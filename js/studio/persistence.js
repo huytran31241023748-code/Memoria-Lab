@@ -1,6 +1,6 @@
 import { apiRequest } from "../core/api-client.js";
 import { uploadStudioArtifact } from "./images.js";
-import { createCanvasConfig, mapStudioImageTransform, isSupportedStudioProduct, STUDIO_PRODUCTS } from "./state.js";
+import { createCanvasConfig, mapStudioImageTransform, normalizePhysicalSize, isSupportedStudioProduct, STUDIO_PRODUCTS } from "./state.js";
 
 export async function loadStudioDesign(designId, request = apiRequest, versionId = null) {
   const response = await request(`designs/${encodeURIComponent(designId)}${versionId ? `?version_id=${encodeURIComponent(versionId)}` : ""}`, { cache: "no-store" });
@@ -14,16 +14,19 @@ export async function loadStudioDesign(designId, request = apiRequest, versionId
     throw new Error(`Sản phẩm SP${design.product_id} chưa nằm trong phạm vi Studio hiện tại (SP1–SP8).`);
   }
   const product = STUDIO_PRODUCTS[design.product_id];
-  if (design.product_id !== 8 && design.physical_size !== product.physicalSize) {
-    throw new Error(`Khổ thiết kế SP${design.product_id} không khớp khổ chuẩn ${product.physicalSize}.`);
-  }
   let config;
   try { config = JSON.parse(design.canvas_config_json); }
   catch { throw new Error("Cấu hình canvas đã lưu không phải JSON hợp lệ."); }
-  const slotCount = design.product_id === 8
-    ? ({ "5x15": 3, "10x15": 1 })[design.physical_size] : product.slots;
+  const slotCount = config?.source_images?.length;
+  const comboSlots = ({ "5x15": 3, "10x15": 1 })[normalizePhysicalSize(design.physical_size)];
   const expectedSlots = Array.from({ length: slotCount }, (_, index) => index + 1);
-  if (!config || !Array.isArray(config.source_images) || !Array.isArray(config.image_transforms)
+  let templateConfig;
+  try { templateConfig = JSON.parse(design.template_config_json); } catch { /* API cũ chưa trả cấu hình mẫu. */ }
+  const templateBounds = templateConfig?.image_transforms;
+  const slotBounds = Array.isArray(templateBounds) && templateBounds.length === slotCount
+    && templateBounds.every((item, index) => item?.slot_index === expectedSlots[index]) ? templateBounds : null;
+  const validCount = design.product_id === 8 ? comboSlots === slotCount : Boolean(slotBounds) || product.slots === slotCount;
+  if (!slotCount || !validCount || !Array.isArray(config.source_images) || !Array.isArray(config.image_transforms)
     || config.source_images.length !== slotCount
     || config.image_transforms.length !== slotCount
     || config.source_images.some((item, index) => item?.slot_index !== expectedSlots[index])
@@ -33,7 +36,7 @@ export async function loadStudioDesign(designId, request = apiRequest, versionId
       : config.qr_zone !== null)) {
     throw new Error(`Cấu hình thiết kế không khớp bố cục ${product.name}; không thể nạp lên canvas này.`);
   }
-  return { ...design, canvas_config: config };
+  return { ...design, canvas_config: config, slotBounds };
 }
 
 export async function loadStudioDesigns(request = apiRequest) {
@@ -56,7 +59,7 @@ export async function loadStudioCombo(groupId, entries, request = apiRequest) {
   const config = createCanvasConfig(8);
   const components = [];
   for (const [index, design] of designs.entries()) {
-    const frame = design.physical_size === "10x15";
+    const frame = normalizePhysicalSize(design.physical_size) === "10x15";
     const componentNo = frame ? 2 : 1;
     if (design.product_id !== 8 || design.combo_group_id !== groupId
       || (entries[index].component_no && entries[index].component_no !== componentNo)
@@ -64,20 +67,22 @@ export async function loadStudioCombo(groupId, entries, request = apiRequest) {
       throw new Error("Thành phần không khớp nhóm thiết kế combo.");
     }
     const slots = frame ? [4] : [1, 2, 3];
-    const template = createCanvasConfig(frame ? 4 : 1);
+    const slotBounds = design.slotBounds ?? createCanvasConfig(frame ? 4 : 1).image_transforms;
     slots.forEach((slot, position) => {
       config.source_images[slot - 1] = { ...design.canvas_config.source_images[position], slot_index: slot };
       if (config.source_images[slot - 1].file_id) {
         config.image_transforms[slot - 1] = mapStudioImageTransform(
           design.canvas_config.image_transforms[position],
-          template.image_transforms[position],
+          slotBounds[position],
           config.image_transforms[slot - 1],
           { inverse: true },
         );
       }
     });
     if (componentNo === 1) config.background = structuredClone(design.canvas_config.background);
-    components.push({ componentNo, slots, designId: design.design_id, versionId: design.version_id, config: design.canvas_config });
+    components.push({ componentNo, slots, designId: design.design_id, versionId: design.version_id,
+      templateId: design.template_id, templateVersion: design.template_version, templateCode: design.template_code,
+      slotBounds, config: design.canvas_config });
   }
   return { ...designs[0], canvas_config: config, comboComponents: components };
 }
