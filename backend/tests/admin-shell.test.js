@@ -61,7 +61,7 @@ test("Sidebar giữ đúng nhóm và panel liên hệ main; hash cũ chuyển sa
   assert.deepEqual(groups.map((group) => [...group.querySelectorAll("[data-admin-link]")].map((link) => link.dataset.adminLink)), [
     ["dashboard"],
     ["orders", "payments", "shipping", "vouchers"],
-    ["products", "users", "reviews"],
+    ["products", "categories", "users", "reviews"],
     ["assets", "print"],
     ["contacts"],
   ]);

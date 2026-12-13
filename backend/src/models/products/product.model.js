@@ -20,6 +20,7 @@ async function findProducts(filters = {}, transaction) {
     SELECT
       p.product_id,
       p.category_code,
+      c.name AS category_name,
       p.name,
       p.base_price,
       p.description,
@@ -55,8 +56,9 @@ async function findProducts(filters = {}, transaction) {
         FOR JSON PATH
       ) AS options_json
     FROM dbo.products p
+    INNER JOIN dbo.product_categories c ON c.category_code = p.category_code
     WHERE p.is_active = 1
-      AND (@category IS NULL OR p.category_code = @category)
+      AND (@category IS NULL OR (p.category_code = @category AND c.is_active = 1))
       AND (@hasQr IS NULL OR @hasQr = CASE WHEN EXISTS (
         SELECT 1 FROM dbo.product_components c WHERE c.product_id = p.product_id AND c.has_qr = 1
       ) THEN 1 ELSE 0 END)
@@ -112,6 +114,7 @@ async function findProductById({ productId }, transaction) {
     SELECT
       p.product_id,
       p.category_code,
+      c.name AS category_name,
       p.name,
       p.base_price,
       p.description,
@@ -144,6 +147,7 @@ async function findProductById({ productId }, transaction) {
         FOR JSON PATH
       ) AS components_json
     FROM dbo.products p
+    INNER JOIN dbo.product_categories c ON c.category_code = p.category_code
     WHERE p.product_id = @productId
       AND p.is_active = 1;
   `);

@@ -358,6 +358,13 @@ async function openPage(file, query = "", storedCart) {
   // Mock product API để các test frontend không cần backend thật.
   window.fetch = async (input) => {
     const url = new URL(String(input), window.location.href);
+    if (url.pathname === "/api/products/categories") {
+      const data = [
+        { code: "photostrip", name: "Dải ảnh" }, { code: "cards", name: "Thiệp & Postcard" },
+        { code: "frames", name: "Khung tranh & Scrapbook" }, { code: "combo", name: "Combo" },
+      ];
+      return { ok: true, json: async () => ({ success: true, data }) };
+    }
     const match = url.pathname.match(/^\/api\/products\/(\d+)$/);
     const category = url.searchParams.get("category");
 

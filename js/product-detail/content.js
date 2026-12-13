@@ -71,7 +71,7 @@
     $("#product-title").textContent = product.name;
     if (breadcrumbCurrent) breadcrumbCurrent.textContent = product.name;
     $(".product-price").textContent = price;
-    $(".product-tag").textContent = labels[product.category] || product.category;
+    $(".product-tag").textContent = product.categoryName || labels[product.category] || product.category;
     $(".product-summary").textContent = summary;
 
     const panel = $(".detail-description__copy");

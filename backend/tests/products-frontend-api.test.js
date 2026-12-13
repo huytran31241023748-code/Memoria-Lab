@@ -117,6 +117,7 @@ test("product listing sends category, search, applied price and QR filters, and 
   const calls = [];
 
   const page = await openPage("products.html", async (url) => {
+    if (String(url) === "/api/products/categories") return response([{ code: "photostrip", name: "Dải ảnh từ SQL" }]);
     if (String(url).startsWith('/api/products')) calls.push(String(url));
 
     return response([
@@ -125,6 +126,7 @@ test("product listing sends category, search, applied price and QR filters, and 
         name: "Photostrip API",
         price: 89000,
         category: "photostrip",
+        categoryName: "Dải ảnh từ SQL",
         description: "Từ database",
         image: "/photostrip.webp",
         gallery: [],
@@ -152,6 +154,8 @@ test("product listing sends category, search, applied price and QR filters, and 
       "Photostrip API",
     );
     assert.ok(calls[0].includes("/api/products"));
+    assert.equal(document.querySelector('[data-filter="photostrip"]').textContent, "Dải ảnh từ SQL");
+    assert.equal(document.querySelector(".product-card__category").textContent, "Dải ảnh từ SQL");
 
     document.querySelector('[data-filter="photostrip"]').click();
 

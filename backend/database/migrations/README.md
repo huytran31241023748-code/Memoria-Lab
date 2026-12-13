@@ -278,3 +278,11 @@ Lượt đối chiếu cuối trả **17/17 dòng Đạt**: bốn CHECK, tám FK
 - PR #65 Dashboard không có migration nghiệp vụ riêng. Không chạy fixture Dashboard lên database chung.
 - Chưa nghiệm thu lưu/đọc lại thiết kế, backfill ảnh nguồn đầy đủ, xử lý đồng thời, tạo/tải PNG có QR SP7, hai file SP8, R2 và gửi/retry email thật qua kết quả metadata này. Chủ module tiếp tục kiểm thử tích hợp sau cập nhật.
 - Chưa ghi nhận số lượng file/phiên bản/đơn trước và sau đợt chạy; không tuyên bố đã đối chiếu bảo toàn toàn bộ dữ liệu nghiệp vụ chỉ từ ảnh schema.
+
+## 023 · Danh mục sản phẩm
+
+1. Trong database Memoria Lab đã có migration 014, chạy [023-product-categories.sql](023-product-categories.sql) một lần trước khi triển khai mã của PR. Script có thể chạy lại và giữ tên, mô tả, trạng thái đã lưu. Nếu báo mã danh mục cũ chưa ánh xạ, đối chiếu `dbo.products.category_code` với `dbo.product_categories.category_code` trước khi triển khai.
+2. Chạy [023-product-categories-verify.sql](023-product-categories-verify.sql). Đối chiếu database, bốn mã danh mục gốc, số sản phẩm theo danh mục và khóa ngoại. Lượt này đã chạy trên SQL Server local riêng. Azure dùng chung chờ quản trị áp dụng script.
+3. Sau khi triển khai, đăng nhập Admin, vào `admin.html#categories` và kiểm tra đọc danh sách, thêm danh mục, đổi tên, lọc và bật/ngừng hoạt động. Nút tên sản phẩm trong chi tiết dẫn tới trang quản lý sản phẩm. Chạy lại trang Sản phẩm công khai để kiểm tra nhãn và bộ lọc.
+
+API quản trị dùng `GET/POST /api/admin/product-categories`, `GET/PATCH /api/admin/product-categories/:code` và `PATCH /api/admin/product-categories/:code/status`. Yêu cầu tạo dùng `request_id` UUID để gửi lại an toàn. Yêu cầu sửa gửi `updated_at` vừa đọc để phát hiện thay đổi đồng thời. Dữ liệu cho cửa hàng lấy từ `GET /api/products/categories`. Giá, giỏ, Studio và lịch sử đơn vẫn theo sản phẩm. Khi tắt một danh mục, chỉ đường dẫn từ bộ lọc và mục danh mục trên trang chủ bị ẩn. Sản phẩm đang bán vẫn xuất hiện ở danh sách chung và mở được qua đường dẫn trực tiếp.
