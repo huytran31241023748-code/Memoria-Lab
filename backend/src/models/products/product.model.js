@@ -156,7 +156,14 @@ async function findProductById({ productId }, transaction) {
           ON t.template_id = tp.template_id
         WHERE tp.product_id = p.product_id
           AND t.is_active = 1
-        ORDER BY tp.component_no, t.template_code, t.template_version DESC
+          AND NOT EXISTS (
+            SELECT 1
+            FROM dbo.templates newer
+            WHERE newer.template_code = t.template_code
+              AND newer.is_active = 1
+              AND newer.template_version > t.template_version
+          )
+        ORDER BY tp.component_no, t.template_code
         FOR JSON PATH
       ) AS studio_templates_json
     FROM dbo.products p
