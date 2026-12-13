@@ -1,0 +1,69 @@
+{
+  "browser": "Chrome headless, isolated profile, real Admin login/API",
+  "screens": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "tableVisible": true,
+      "cardsVisible": false,
+      "optionalColumnsVisible": true,
+      "total": "23",
+      "metricCards": 1,
+      "activeLink": "page",
+      "detail": {
+        "insideViewport": true,
+        "overflow": false,
+        "statusPresent": true,
+        "passwordAbsent": true
+      },
+      "confirm": {
+        "insideViewport": true,
+        "overflow": false
+      },
+      "escapeReturnedToDetail": true
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "tableVisible": true,
+      "cardsVisible": false,
+      "optionalColumnsVisible": false,
+      "total": "23",
+      "metricCards": 1,
+      "activeLink": "page",
+      "detail": {
+        "insideViewport": true,
+        "overflow": false,
+        "statusPresent": true,
+        "passwordAbsent": true
+      },
+      "confirm": {
+        "insideViewport": true,
+        "overflow": false
+      },
+      "escapeReturnedToDetail": true
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "tableVisible": false,
+      "cardsVisible": true,
+      "optionalColumnsVisible": true,
+      "total": "23",
+      "metricCards": 1,
+      "activeLink": "page",
+      "detail": {
+        "insideViewport": true,
+        "overflow": false,
+        "statusPresent": true,
+        "passwordAbsent": true
+      },
+      "confirm": {
+        "insideViewport": true,
+        "overflow": false
+      },
+      "escapeReturnedToDetail": true
+    }
+  ],
+  "loggedOut": true
+}

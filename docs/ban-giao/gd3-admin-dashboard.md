@@ -166,3 +166,17 @@ Bộ thử local đạt 2/2; kiểm tra DOM nhãn trạng thái/trợ năng và 
 Chín ảnh untracked từ lượt trước đã có sẵn khi bắt đầu; không thuộc phần sửa này và được giữ nguyên.
 
 Kết quả toàn repo cuối: **634 pass, 0 fail, 4 skip, 2 TODO** trên Node 24.24.0; check/build/diff-check đạt. Danh sách trên còn có bằng chứng `docs/kiem-thu/bang-chung/admin-dashboard-pr65-2026-12-13.json`. Hai TODO Studio/Cart có sẵn được ghi trong báo cáo kiểm thử.
+
+## Phân tích và xuất báo cáo GĐ3
+
+`GET /api/admin/dashboard?from=YYYY-MM-DD&to=YYYY-MM-DD` giữ xác thực Admin và quy ước khoảng ngày Việt Nam. Response bổ sung các trường sau.
+
+| Trường | Ý nghĩa |
+| --- | --- |
+| `heatmap[]` | `weekday` từ 0 (Thứ 2) đến 6, `slot` từ 0 đến 7 (mỗi ô ba giờ), `orders` theo ngày tạo của đơn chưa hủy. Tổ hợp vắng mặt có số đơn bằng 0. |
+| `voucherUsage` | `uses`, `discountVnd` toàn kỳ từ lượt consumed theo consumed_at của đơn chưa hủy và discount_total đã ghi trên đơn. Top 5 theo số lượt, đồng hạng xếp theo mã. `usedCount` trên mỗi mã là lượt tích lũy reserved + consumed như trang Voucher. `limit: null` nghĩa là không giới hạn. |
+| `reviewRatings[]` | `stars`, `count` từ đánh giá visible theo ngày tạo. Trung bình có trọng số từ các nhóm sao. Tổng bằng 0 thì điểm trung bình chưa xác định. Số chưa phản hồi chờ nền PR #67. |
+
+So sánh chỉ tải khi bật, dùng kỳ liền trước có cùng số ngày. Chênh lệch tương đối bằng (hiện tại − kỳ trước) / kỳ trước. Không tính với mẫu số bằng 0, AOV thiếu đơn hoặc hai chỉ số trạng thái hiện tại. Bộ nhớ đệm so sánh giữ tối đa bốn kỳ trong 60 giây. Làm mới chủ động đọc lại kỳ đang xem.
+
+Danh sách gần đây dùng `GET /api/admin/orders?page=1&page_size=5`, xếp theo thời điểm tạo mới nhất, độc lập bộ lọc ngày. `page_size` tùy chọn từ 1 đến 20, mặc định 20. Xem nhanh dùng chung nội dung với trang Đơn hàng. CSV xuất trong trình duyệt từ lần tải thành công, có BOM UTF-8, tiền VND nguyên và không chứa thông tin người nhận.

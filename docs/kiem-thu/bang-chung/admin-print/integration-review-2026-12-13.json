@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-13",
+  "head": "4c3f9c938b9d2e20feec5b6d96267abfb0a49ba0",
+  "branch": "feature/admin-assets-gd3",
+  "main": "ccaac2cf1e16a166409047e5d310d88aa3dc7ff9",
+  "pr49": "07879035cc6b1e924d56c09e85bd1e2b7f185eaa",
+  "base": "4570fc7a017c7e5efe732e475b88f8eebe8f2ea5",
+  "simulation": "git merge-file -p on temporary copies; worktree/index unchanged",
+  "overlap": [
+    {
+      "file": "backend/src/models/designs/design.model.js",
+      "simulation": "conflict",
+      "exit": 1
+    },
+    {
+      "file": "js/studio/page.js",
+      "simulation": "conflict",
+      "exit": 1
+    }
+  ],
+  "securityReview": {
+    "proposedPaths": 24,
+    "actualConfiguredSecretsAndQaPasswordsScanned": true,
+    "findings": 0,
+    "stagedPaths": 0,
+    "localEnvIgnored": true
+  },
+  "pr49Overlap": {
+    "printOnly": [
+      "backend/src/routes/admin.routes.js"
+    ],
+    "includingAssets": [
+      "backend/src/models/designs/design.model.js",
+      "backend/src/models/designs/version.model.js",
+      "backend/src/routes/admin.routes.js"
+    ]
+  },
+  "testRuntime": {
+    "node": "v26.13.1",
+    "projectEngines": "24.x",
+    "node24Tested": false
+  },
+  "validation": {
+    "focusedTests": {
+      "passed": 67,
+      "failed": 0,
+      "browser": false
+    },
+    "realSqlRollback": {
+      "passed": 1,
+      "failed": 0
+    },
+    "projectCheck": {
+      "javascriptFiles": 563,
+      "links": 1048
+    },
+    "buildPublicFiles": 356,
+    "localHttp": {
+      "port": 3114,
+      "ready": 200,
+      "html": 200,
+      "module": 200,
+      "stylesheet": 200
+    },
+    "productionApiDownload": "BLOCKED: PR49 endpoint absent",
+    "sp7QrOnDownloadedPng": "NOT PASSED",
+    "diffCheck": true,
+    "cachedDiffCheck": true
+  }
+}

@@ -1,3 +1,5 @@
+import { mountAdminMotion } from "./motion.js";
+
 export function mountAdminShell(root = document) {
   const sidebar = root.querySelector("#admin-sidebar");
   const menuToggle = root.querySelector("#admin-menu-toggle");
@@ -11,13 +13,26 @@ export function mountAdminShell(root = document) {
   sidebar.dataset.shellMounted = "true";
   const view = sidebar.ownerDocument.defaultView;
   const mobile = view.matchMedia("(max-width: 767px)");
-  const tablet = view.matchMedia("(max-width: 768px)");
-  const compact = () => mobile.matches || (tablet.matches && panels.some(panel =>
-    panel.dataset.adminPanel === "orders" && !panel.hidden));
+  const compact = () => mobile.matches;
   const panelsByPage = new Map(panels.map((panel) => [panel.dataset.adminPanel, panel]));
   const defaultPage = panelsByPage.get("vouchers") ?? panels[0];
 
+  mountAdminMotion(sidebar.ownerDocument);
+  const backdrop = sidebar.ownerDocument.createElement("div");
+  backdrop.className = "admin-menu-backdrop";
+  backdrop.hidden = true;
+  sidebar.before(backdrop);
+  backdrop.addEventListener("click", () => {
+    setMenuOpen(false);
+    menuToggle.focus({preventScroll:true});
+  });
+
   function setMenuOpen(open) {
+    backdrop.hidden = !compact() || !open;
+    if (!backdrop.hidden) {
+      const bottom = menuToggle.closest("header")?.getBoundingClientRect().bottom ?? 0;
+      sidebar.style.setProperty("--menu-top", Math.max(0, bottom) + "px");
+    }
     sidebar.hidden = compact() && !open;
     menuToggle.hidden = !compact();
     menuToggle.setAttribute("aria-expanded", String(!sidebar.hidden));
@@ -63,7 +78,7 @@ export function mountAdminShell(root = document) {
       detail: { page: activePanel.dataset.adminPanel },
     }));
     if (focus) {
-      activePanel.querySelector(productDetail ? "#admin-product-detail-title" : "h1")?.focus();
+      activePanel.querySelector(productDetail ? "#admin-product-detail-title" : "h1")?.focus({preventScroll:true});
     }
   }
 
@@ -103,7 +118,6 @@ export function mountAdminShell(root = document) {
     setMenuOpen(!compact());
   }
   mobile.addEventListener("change", syncMenu);
-  tablet.addEventListener("change", syncMenu);
 
   setMenuOpen(!compact());
   renderPage();

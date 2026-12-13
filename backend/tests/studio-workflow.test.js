@@ -511,32 +511,51 @@ test("a failed output upload leaves the saved version as draft and never calls e
   assert.equal(exportCalled, false);
 });
 
-test("cart accepts Cart-ready designs from all four supported products", {
-  todo: "Blocked: cart item service is still NOT_IMPLEMENTED; needs cart owner implementation and integration fixture.",
-}, async () => {
-  const cartItems = require("../src/services/cart/items.service");
+
+// The cart accepts drafts for later editing; checkout still requires both ready files.
+function exposeWorkflowVersionToCart(t, workflow) {
+  const model = require('../src/models/cart/cart.model');
+  t.mock.method(model, 'findOwnedDesignVersion', async ({userId, productId, designId, versionId}) => {
+    const design = workflow.state.designs.get(designId);
+    const version = workflow.state.versions.get(designId)?.find(row => row.version_id === versionId);
+    if (!design || design.user_id !== userId || design.product_id !== productId || !version) return null;
+    const found = {...version, combo_group_id: null};
+    for (const kind of ['preview', 'print']) {
+      const file = workflow.state.files.get(version[kind + '_file_id']);
+      found[kind + '_purpose'] = file?.purpose;
+      found[kind + '_status'] = file?.status;
+      found[kind + '_owner'] = file?.user_id;
+      found[kind + '_deleted_at'] = file?.deleted_at;
+    }
+    return found;
+  });
+}
+
+test('Studio exported versions satisfy checkout readiness for SP1/2/3/5', async t => {
+  const {requireReadyDesign} = require('../src/services/cart/line-check.service');
+  const modules = await studioModules;
+  const workflow = createWorkflow();
+  exposeWorkflowVersionToCart(t, workflow);
   for (const productId of [1, 2, 3, 5]) {
-    await cartItems.addCartItem({
-      user: user(),
-      body: {
-        product_id: productId,
-        quantity: 1,
-        design_id: 100,
-        version_id: 1000,
-      },
-    });
+    const sources = Array.from({length: modules.STUDIO_PRODUCTS[productId].slots}, (_, i) => productId * 100 + i + 1);
+    const design = await createDraft(workflow, productId, await makeConfig(productId, sources));
+    await exportDraft(workflow, design, productId);
+    const ready = await requireReadyDesign({userId: USER_A, productId, designId: design.design_id, versionId: design.version_id});
+    assert.equal(ready.print_file_id, fileIdsFor(productId).printFileId);
+    await assert.rejects(requireReadyDesign({userId: USER_B, productId, designId: design.design_id, versionId: design.version_id}), {code:'CART_DESIGN_NOT_FOUND'});
   }
 });
 
-test("cart rejects drafts with CART_DESIGN_NOT_READY", {
-  todo: "Blocked: cart item service is still NOT_IMPLEMENTED; cannot verify CART_DESIGN_NOT_READY yet.",
-}, async () => {
-  const cartItems = require("../src/services/cart/items.service");
-  await assert.rejects(
-    cartItems.addCartItem({
-      user: user(),
-      body: { product_id: 1, quantity: 1, design_id: 100, version_id: 1000 },
-    }),
-    (error) => error.code === "CART_DESIGN_NOT_READY",
-  );
+test('Studio draft can remain in cart but checkout rejects it until export is ready', async t => {
+  const {requireOwnedDesign, requireReadyDesign} = require('../src/services/cart/line-check.service');
+  const workflow = createWorkflow();
+  exposeWorkflowVersionToCart(t, workflow);
+  const design = await createDraft(workflow, 1, await makeConfig(1, [101,102,103]));
+  const selection = {userId:USER_A,productId:1,designId:design.design_id,versionId:design.version_id};
+  assert.ok(await requireOwnedDesign(selection));
+  await assert.rejects(requireReadyDesign(selection), {code:'CART_DESIGN_NOT_READY'});
+  await exportDraft(workflow, design, 1);
+  assert.ok(await requireReadyDesign(selection));
+  workflow.state.files.get(fileIdsFor(1).printFileId).status = 'failed';
+  await assert.rejects(requireReadyDesign(selection), {code:'CART_DESIGN_NOT_READY'});
 });

@@ -57,8 +57,7 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
     <p class="admin-ps-message" data-ship-message role="status"></p>
     <button type="button" class="btn btn--secondary admin-ps-retry" data-ship-retry hidden>Thử lại</button>
     <div class="admin-ps-table-scroll">
-      <table class="admin-ps-table" data-ship-table hidden>
-        <caption>Vận chuyển</caption>
+      <table class="admin-ps-table" data-ship-table aria-label="Vận chuyển" hidden>
         <thead>
           <tr>
             <th scope="col">Mã đơn</th>

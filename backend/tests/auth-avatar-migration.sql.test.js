@@ -58,7 +58,7 @@ test('migration avatar: baseline, 006, hai CHECK cùng tồn tại và chạy l�
         }
         // Vi phạm CHECK phải trả lỗi 547, không tính lỗi cú pháp/kết nối là đạt.
         // Tắt XACT_ABORT chỉ trong ca từ chối để còn thử được các ca sau cùng transaction.
-        await new sql.Request(tx).query('SET XACT_ABORT OFF;');
+        // SET options inside an RPC must be applied in the same batch as the rejected INSERT.
         for (const [purpose, mime, size] of [['unknown','image/png',128], ['avatar','text/html',128], ['avatar','image/png',10000001]]) {
           const invalid = new sql.Request(tx);
           invalid.input('owner', sql.Int, userId);
@@ -66,7 +66,7 @@ test('migration avatar: baseline, 006, hai CHECK cùng tồn tại và chạy l�
           invalid.input('mime', sql.VarChar(100), mime);
           invalid.input('size', sql.BigInt, size);
           invalid.input('key', sql.NVarChar(512), `test/${randomUUID()}`);
-          await assert.rejects(() => invalid.query(`INSERT dbo.files(user_id,purpose,storage_key,mime_type,size_bytes,status)
+          await assert.rejects(() => invalid.query(`SET XACT_ABORT OFF; INSERT dbo.files(user_id,purpose,storage_key,mime_type,size_bytes,status)
             VALUES(@owner,@purpose,@key,@mime,@size,'pending');`), e => e.number === 547);
         }
       } finally {

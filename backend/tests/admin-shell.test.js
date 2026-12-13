@@ -40,6 +40,20 @@ test("Admin mở đúng panel, mục hiện tại và giữ nội dung khi dùng
   assert.equal(document.querySelector('[data-admin-panel="orders"]').hidden, false);
 });
 
+test('Admin bỏ breadcrumb ở mọi panel, giữ điều hướng và không tạo lại khi mount module', async t => {
+  const { document, mountAdminShell } = await openAdmin(t);
+  mountAdminShell(document);
+  for (const panel of document.querySelectorAll('[data-admin-panel]')) {
+    assert.equal(panel.querySelectorAll('[aria-label="Đường dẫn"]').length, 0);
+  }
+  const { manageAdminVouchers } = await import('../../js/admin/vouchers.js');
+  manageAdminVouchers(document.querySelector('#admin-vouchers-content'), async () => ({ data: [] }));
+  await tick();
+  assert.equal(document.querySelectorAll('.admin-breadcrumb,.admin-products-crumb,[data-detail-crumb]').length, 0);
+  document.querySelector('[data-admin-link="dashboard"]').click();
+  await tick(); await tick();
+  assert.equal(document.querySelector('[data-admin-panel="dashboard"]').hidden, false);
+});
 test("Liên kết duyệt cũ chuyển sang file sản xuất và không còn mục duyệt trong menu", async (t) => {
   const { dom, document } = await openAdmin(t, { hash: "#approval" });
   assert.equal(dom.window.location.hash, "#print");
@@ -54,14 +68,16 @@ test("Sidebar giữ đúng nhóm và panel liên hệ main; hash cũ chuyển sa
   assert.deepEqual(groups.map((group) => group.querySelector("h2").textContent), [
     "Tổng quan",
     "Bán hàng",
-    "Danh mục và khách hàng",
+    "Danh mục",
+    "Khách hàng",
     "Thiết kế và sản xuất",
     "Chăm sóc khách hàng",
   ]);
   assert.deepEqual(groups.map((group) => [...group.querySelectorAll("[data-admin-link]")].map((link) => link.dataset.adminLink)), [
     ["dashboard"],
     ["orders", "payments", "shipping", "promotions", "vouchers"],
-    ["products", "categories", "users", "reviews"],
+    ["categories", "products"],
+    ["users", "reviews"],
     ["assets", "print"],
     ["contacts"],
   ]);
@@ -91,6 +107,33 @@ test("Sidebar giữ đúng nhóm và panel liên hệ main; hash cũ chuyển sa
   assert.equal(document.querySelector('[data-admin-panel="contacts"]').hidden, false);
   assert.equal(document.querySelectorAll("[data-admin-panel]:not([hidden])").length, 1);
 });
+
+for (const mobile of [false, true]) {
+  test(`Sidebar mới giữ URL, mục đang chọn và điều hướng ${mobile ? 'mobile' : 'desktop'}`, async t => {
+    const { dom, document } = await openAdmin(t, { mobile });
+    const voucher = document.querySelector('[data-admin-link="vouchers"]');
+    assert.equal(voucher.getAttribute('href'), '#vouchers');
+    assert.equal(voucher.textContent.trim(), 'Voucher');
+    assert.equal(voucher.closest('.admin-nav-group').querySelector('h2').textContent, 'Bán hàng');
+    const catalog = document.querySelector('[data-admin-link="categories"]').closest('.admin-nav-group');
+    assert.equal(catalog.querySelector('h2').textContent, 'Danh mục');
+    assert.deepEqual([...catalog.querySelectorAll('a')].map(el => el.textContent.trim()), ['Danh mục sản phẩm', 'Sản phẩm']);
+    assert.equal(document.querySelector('[data-admin-coming-soon]'), null);
+    for (const page of ['categories', 'products', 'promotions', 'users', 'reviews', 'vouchers', 'orders']) {
+      const link = document.querySelector(`[data-admin-link="${page}"]`);
+      assert.equal(link.getAttribute('href'), `#${page}`);
+      if (mobile) document.querySelector('#admin-menu-toggle').click();
+      dom.window.history.replaceState(null, '', `#${page}`);
+      link.click();
+      assert.equal(document.querySelector('[data-admin-panel]:not([hidden])').dataset.adminPanel, page);
+      assert.equal(document.querySelectorAll('[data-admin-link][aria-current="page"]').length, 1);
+      assert.equal(link.getAttribute('aria-current'), 'page');
+      assert.equal(document.querySelector('#admin-sidebar').hidden, mobile);
+
+    }
+    for (const page of ['users', 'reviews']) assert.equal(document.querySelector(`[data-admin-link="${page}"]`).closest('.admin-nav-group').querySelector('h2').textContent, 'Khách hàng');
+  });
+}
 
 test("Tài khoản là một liên kết duy nhất chứa cả tên và avatar, không có dropdown", async (t) => {
   const { document } = await openAdmin(t);
@@ -250,3 +293,28 @@ test("Đổi panel và khởi tạo lặp không gọi lại API hồ sơ hoặc
   assert.equal(document.querySelector('[data-account-name]').textContent, "Admin thử");
   assert.equal(document.querySelector('[data-avatar-image]').hidden, false);
 });
+
+// Regression for the temporary Dashboard/Payments/Shipping integration.
+test('Three integrated screens load each CSS/module exactly once', () => {
+  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  for (const file of ['css/admin-payments-shipping.css', 'js/admin/payments.js', 'js/admin/shipping.js', 'js/admin/dashboard.js']) {
+    assert.equal(html.split(file).length - 1, 1, file);
+  }
+  for (const id of ['dashboard', 'payments', 'shipping']) {
+    assert.equal((html.match(new RegExp('data-admin-panel="' + id + '"', 'g')) || []).length, 1);
+    assert.ok(html.includes('id="admin-' + id + '-content"'));
+  }
+});
+for (const mobile of [false, true]) {
+    test('Integrated screen navigation keeps one active panel: ' + (mobile ? 'mobile' : 'desktop'), async t => {
+    const { document } = await openAdmin(t, { hash: '#dashboard', mobile });
+    for (const id of ['payments', 'shipping', 'dashboard']) {
+      document.querySelector('[data-admin-link="' + id + '"]').click();
+      await tick(); await tick();
+      assert.equal(document.querySelector('[data-admin-panel="' + id + '"]').hidden, false);
+      assert.equal(document.querySelectorAll('[data-admin-panel]:not([hidden])').length, 1);
+      assert.equal(document.querySelector('[aria-current="page"]').dataset.adminLink, id);
+      assert.equal(document.querySelectorAll('.admin-breadcrumb').length, 0);
+    }
+  });
+}

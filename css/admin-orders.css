@@ -101,7 +101,7 @@
 .admin-panel[data-admin-panel="orders"] { background: transparent; border: 0; padding: 0; }
 #admin-orders-heading, .ao-top h2 {
   color: var(--accent);
-  text-transform: uppercase;
+  text-transform: none;
   font-size: clamp(21px, 2vw, 28px); font-weight: 700; line-height: 1.35; font-family: "Playfair Display", Georgia, serif;
 }
 .ao-tools, .ao-columns section, .ao-info {
@@ -271,94 +271,32 @@
 @media (max-width: 480px) {
   .ao-pager { justify-content: center; text-align: center; }
 }
-@media (max-width: 768px) {
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
-  }
-  .admin-main:has([data-admin-panel="orders"]:not([hidden])) { grid-area: 3 / 1; }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-header {
-    grid-template-columns: 40px 1fr 40px auto;
-    gap: 6px;
-    background: var(--surface);
-    padding-inline: 12px;
-    height: 68px;
-    position: sticky;
-    top: 0;
-    z-index: 12;
-  }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-header-brand {
-    grid-area: 1 / 2;
-    border: none;
-    padding: 0;
-    height: auto;
-  }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-sidebar {
-    position: fixed;
-    grid-area: auto;
-    inset: 68px auto auto 0;
-    width: min(82vw, 310px);
-    max-height: calc(100dvh - 68px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    z-index: 11;
-    border-radius: 0 0 14px 0;
-    box-shadow: 4px 10px 20px #392f3220;
-  }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-sidebar:not([hidden]) + .admin-main::before {
-    content: "";
-    position: fixed;
-    inset: 68px 0 0;
-    background: #332b2e4d;
-    z-index: 10;
-  }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-header-actions {
-    display: contents;
-  }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-menu-toggle {
-    grid-area: 1 / 1;
-    border: none;
-    background: transparent;
-    color: var(--text);
-  }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-account-entry {
-    grid-area: 1 / 4;
-    justify-self: end;
-    flex-direction: column;
-    gap: 4px;
-    padding: 0;
-    text-align: center;
-  }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-account-copy { display: none; }
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-header-brand::before {
-    content: "M";
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    background: var(--accent);
-    color: white;
-    border-radius: 50%;
-    font: 700 15px Georgia, serif;
-  }
+.ao-overview, .ao-mobile-summary { display: none; }
+[data-admin-panel="orders"] .ao-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
 }
-.ao-bell, .ao-overview, .ao-mobile-summary { display: none; }
-.admin-layout:has([data-admin-panel="orders"]:not([hidden])) .ao-bell {
-  display: grid;
+[data-admin-panel="orders"] .ao-heading[hidden] { display: none; }
+[data-admin-panel="orders"] .ao-heading #admin-orders-heading { margin: 0; }
+[data-admin-panel="orders"] .ao-bell {
+  display: inline-flex;
   position: relative;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  min-height: 40px;
+  padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 9px;
   background: white;
   color: var(--text);
   cursor: pointer;
-  margin-right: 14px;
+  margin-inline-start: auto;
+  flex-shrink: 0;
 }
-.ao-bell::after { content: ""; position: absolute; right: -17px; height: 24px; border-right: 1px solid var(--border); }
-.ao-bell[data-alert]::before { content: ""; position: absolute; top: 7px; right: 8px; width: 8px; height: 8px; background: #b21e37; border-radius: 50%; }
-#ao-notices {
+[data-admin-panel="orders"] .ao-bell[data-alert]::before { content: ""; position: absolute; top: 7px; right: 8px; width: 8px; height: 8px; background: #b21e37; border-radius: 50%; }
+#admin-orders-content #ao-notices {
   position: fixed;
   inset: 62px 12px auto auto;
   margin: 0;
@@ -371,21 +309,14 @@
   font-size: 13px;
   box-shadow: 0 8px 24px #332b2e22;
 }
-#ao-notices div { margin-top: 10px; }
-#ao-notices p { margin: 6px 0; }
+#admin-orders-content #ao-notices div { margin-top: 10px; }
+#admin-orders-content #ao-notices p { margin: 6px 0; }
+#admin-orders-content .ao-info { flex-wrap: wrap; gap: 8px; }
 .ao-dialog .ao-top { justify-content: flex-start; gap: 6px; }
 .ao-dialog [data-order-close] { order: 2; }
 .ao-dialog [data-copy-code] { display: grid; place-items: center; width: 34px; height: 36px; color: var(--accent); background: transparent; border: none; border-radius: 8px; }
 .ao-dialog [data-copy-code]:hover { background: #f9e2ea; }
-@media (max-width: 768px) {
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .ao-bell {
-    grid-area: 1 / 3;
-    margin: 0;
-    background: none;
-    border: none;
-  }
-  .ao-bell::after { display: none; }
-}
+
 @media (max-width: 480px) {
   .ao-crumb, #ao-title b, [data-order-close] span, .ao-meta,
   .ao-summary h3 span:first-child, #admin-orders-content .ao-address small { display: none; }
@@ -418,11 +349,7 @@
   .ao-totals div:last-child dd { font-size: 20px; }
 }
 
-.admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-account-avatar[data-initials]:has(img[hidden]) svg { display: none; }
-.admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-account-avatar[data-initials]:has(img[hidden])::after {
-  content: attr(data-initials);
-  font: 600 12px Poppins, sans-serif;
-}
+
 .ao-overview svg, .ao-mobile-summary svg {
   width: 17px;
   height: 17px;
@@ -433,13 +360,6 @@
   fill: none;
 }
 
-/* Giữ bố cục desktop khi thanh bên luôn hiển thị. */
-@media (width > 768px) and (max-width: 1212px) {
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])),
-  .admin-layout:has([data-admin-panel="orders"]:not([hidden])) .admin-header {
-    grid-template-columns: clamp(150px, 19vw, 220px) minmax(0, 1fr);
-  }
-}
 @media (min-width: 768px) and (max-width: 1212px) {
   .admin-main:has([data-admin-panel="orders"]:not([hidden])) { padding: 20px 10px; }
   .ao-tools { grid-template-columns: minmax(0,1fr) 132px 120px auto; gap: 8px; }
@@ -467,3 +387,6 @@
   #admin-orders-content .ao-flag { white-space: nowrap; font-size: 10px; }
   #admin-orders-content td .btn { width: 32px; }
 }
+
+.ao-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-block:16px; }
+.ao-actions p,.ao-actions [data-write-message] { flex-basis:100%; }

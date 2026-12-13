@@ -193,3 +193,26 @@ khung không triển khai nghiệp vụ Dashboard, tài nguyên, xuất file hay
   nhập. Test backend kiểm tra validation/quyền truy cập bằng mock phiên; không
   kiểm chứng truy vấn hoặc dữ liệu SQL thật. Runtime Node v26.13.1 nằm ngoài
   `engines.node: 24.x`.
+
+
+## UI cuối và bản chuẩn bị commit — 13/12/2026
+
+URL nghiệm thu cuối: http://127.0.0.1:3119/admin.html#dashboard, dùng sidebar đến màn tương ứng. Giữ Voucher thuộc Bán hàng, nhãn Voucher/#vouchers, không breadcrumb; tiêu đề đồng bộ font/màu/cỡ/vị trí theo Voucher. Tài nguyên có thống kê gọn/cách mô tả; các nút Voucher và tiêu đề dialog dùng màu đậm đã duyệt. Bản sạch, cách tách PR phụ thuộc và bằng chứng cuối: [bàn giao tích hợp](gd3-admin-integration-ready.md). Chưa stage/commit/push.
+
+## Cập nhật sidebar theo ảnh tham chiếu
+
+Nhóm Bán hàng: Đơn hàng → Thanh toán → Vận chuyển → Khuyến mãi → Voucher. Nhóm Danh mục: Danh mục sản phẩm → Sản phẩm. Tiêu đề hai trang categories/promotions đồng bộ tên mới; URL #categories và #promotions giữ nguyên. Icon SVG đứng trước nhãn, tương ứng ảnh tham chiếu; không thêm thư viện icon. Hai trang chưa có nghiệp vụ vẫn giữ thông báo đang hoàn thiện.
+
+Đã chạy 40/40 test shell/frontend trên Node 24 và git diff --check. Chưa commit/push.
+
+### Chuyển động trong Admin
+
+Shell dùng `css/admin-motion.css` và `js/admin/motion.js`. Dashboard chỉ chạy hiệu ứng mở đầu sau khi nhận số liệu. Tìm kiếm và phân trang giữ danh sách ở vị trí hiện tại. Bộ test frontend dùng DOM giả lập cho số tiền lớn, giảm chuyển động và đổi trang giữa lúc đếm.
+
+Kiểm tra bằng tay tại `http://localhost:3140/admin.html#dashboard`.
+
+- Desktop 1366/1024 px — chọn KPI, xem tooltip bằng chuột và bàn phím, kiểm tra hai hàng 2:1 và 1:1 cùng chiều cao hai card mỗi hàng.
+- iPad 768 px — mở chi tiết tài nguyên và voucher, kiểm tra nút đóng, ESC, vị trí focus và bảng khi cuộn.
+- Điện thoại 390 px — mở menu, chạm nền để đóng, chọn trang rồi kiểm tra ảnh xem trước và ba nhóm trạng thái file. Bật giảm chuyển động và kiểm tra lại.
+
+Trình duyệt quyết định hỗ trợ hiệu ứng đóng với `allow-discrete`. Danh sách chọn native dùng giao diện hệ điều hành. Voucher hiện có trạng thái hết lượt, chưa có trạng thái sắp hết lượt hoặc ngưỡng cảnh báo.

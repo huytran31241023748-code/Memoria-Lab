@@ -88,6 +88,8 @@ test("findProductById binds ID instead of interpolating it into SQL", async () =
   assert.match(calls[1].sql, /newer_mapping\.product_id = tp\.product_id/);
   assert.match(calls[1].sql, /newer_mapping\.component_no = tp\.component_no/);
   assert.match(calls[1].sql, /studio_templates_json/);
+  assert.ok(calls[1].sql.includes("t.license_status = 'confirmed'"));
+  assert.ok(calls[1].sql.includes("newer.license_status = 'confirmed'"));
   assert.match(calls[1].sql, /dbo\.template_products/);
   assert.match(calls[1].sql, /dbo\.templates/);
   assert.match(calls[1].sql, /JSON_QUERY\(t\.config_json\)/);

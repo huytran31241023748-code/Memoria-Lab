@@ -1,5 +1,5 @@
 const { AppError } = require("../../utils/app-error");
-// Quang: điền quy tắc đã thống nhất trước khi gắn middleware này vào route.
+// Quang: kiểm tra quyền Admin, phân trang/từ khóa và trạng thái tài khoản.
 function listManagedUsers(input) {
   if (!input?.user) throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập.');
   if (input.user.role !== 'admin') throw new AppError(403, 'FORBIDDEN', 'Chỉ Admin được xem người dùng.');
@@ -9,7 +9,9 @@ function listManagedUsers(input) {
   if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 50 || !Number.isSafeInteger(offset) || offset > 2147483647) {
     throw new AppError(400, 'USERS_PAGINATION_INVALID', 'Trang hoặc số người dùng không hợp lệ.');
   }
-  return {page, limit, offset};
+  const rawQ = input.query?.q ?? '';
+  if (typeof rawQ !== 'string' || rawQ.length > 200) throw new AppError(400, 'USERS_SEARCH_INVALID', 'Từ khóa phải là chuỗi không quá 200 ký tự.');
+  return {page, limit, offset, q:rawQ.trim()};
 }
 function updateManagedUser(input) {
   if (!input?.user) throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập.');

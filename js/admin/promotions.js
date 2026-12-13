@@ -45,6 +45,8 @@ function programView(data) {
 }
 
 export function mountAdminPromotions(root, request = apiRequest) {
+  if (!root || root.dataset.promotionsMounted === "true") return;
+  root.dataset.promotionsMounted = "true";
   const document = root.ownerDocument;
   const view = document.defaultView;
   const find = (name, scope = root) => scope.querySelector('[data-p="' + name + '"]');

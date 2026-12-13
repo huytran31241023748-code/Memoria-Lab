@@ -1,18 +1,26 @@
 const db = require('../payments/db-session.model');
 const { AppError } = require('../../utils/app-error');
 
-async function listUsers({offset, limit}) {
+const searchCondition = `(@q = N''
+  OR CHARINDEX(@q COLLATE Latin1_General_100_CI_AI,
+    CONCAT(N'ND', CASE WHEN u.user_id < 1000 THEN RIGHT(N'000' + CONVERT(NVARCHAR(10),u.user_id),3)
+      ELSE CONVERT(NVARCHAR(10),u.user_id) END) COLLATE Latin1_General_100_CI_AI) > 0
+  OR CHARINDEX(@q COLLATE Latin1_General_100_CI_AI,u.display_name COLLATE Latin1_General_100_CI_AI) > 0
+  OR CHARINDEX(@q COLLATE Latin1_General_100_CI_AI,u.email COLLATE Latin1_General_100_CI_AI) > 0
+  OR CHARINDEX(@q COLLATE Latin1_General_100_CI_AI,COALESCE(u.phone,N'') COLLATE Latin1_General_100_CI_AI) > 0)`;
+async function listUsers({offset, limit, q = ""}) {
   const request = await db.createRequest();
+  request.input('q', db.sql.NVarChar(200), q);
   request.input('offset', db.sql.Int, offset);
   request.input('limit', db.sql.Int, limit);
   const result = await request.query(`
-    SELECT COUNT(*) AS total FROM dbo.users;
+    SELECT COUNT(*) AS total, (SELECT COUNT(*) FROM dbo.users) AS total_all FROM dbo.users u WHERE ${searchCondition};
     SELECT user_id, display_name, email, phone, role, status, CONVERT(CHAR(10), created_at, 23) AS created_at,
            CONVERT(CHAR(10), birth_date, 23) AS birth_date, gender
-    FROM dbo.users ORDER BY created_at DESC, user_id DESC
+    FROM dbo.users u WHERE ${searchCondition} ORDER BY created_at DESC, user_id DESC
     OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY;
   `);
-  return {total:Number(result.recordsets?.[0]?.[0]?.total || 0), users:result.recordsets?.[1] || []};
+  return {total_all:Number(result.recordsets?.[0]?.[0]?.total_all || 0), total:Number(result.recordsets?.[0]?.[0]?.total || 0), users:result.recordsets?.[1] || []};
 }
 async function updateStatus({userId, status, actorId}) {
   return db.runInTransaction(null, async transaction => {

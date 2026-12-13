@@ -4,15 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quản trị | Memoria Lab</title>
-  <link rel="icon" href="favicon.ico?v=4" sizes="16x16 32x32">
-  <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/admin.css?v=brand-wordmark">
-  <link rel="stylesheet" href="./css/admin-orders.css?v=brand-wordmark">
-  <link rel="stylesheet" href="./css/admin-payments-shipping.css">
-  <link rel="stylesheet" href="./css/admin-users.css">
+  <link rel="stylesheet" href="./css/admin-orders.css?v=shared-header">
   <link rel="stylesheet" href="./css/admin-products.css?v=catalog-handoff">
   <link rel="stylesheet" href="./css/admin-product-detail.css?v=catalog-handoff">
+  <link rel="stylesheet" href="./css/admin-assets.css?v=1">
+  <link rel="stylesheet" href="./css/admin-print.css?v=1">
+  <link rel="stylesheet" href="./css/admin-reviews.css?v=1">
+  <link rel="stylesheet" href="./css/admin-users.css?v=1">
+  <link rel="stylesheet" href="./css/admin-vouchers.css?v=1">
+  <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
+  <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="./css/admin-payments-shipping.css">
+  <link rel="stylesheet" href="./css/admin-motion.css">
+  <link rel="stylesheet" href="./css/admin-dashboard.css">
   <link rel="stylesheet" href="./css/admin-categories.css?v=product-categories">
   <link rel="stylesheet" href="./css/admin-promotions.css?v=promotions">
 </head>
@@ -28,12 +34,6 @@
         </span>
       </div>
       <div class="admin-header-actions">
-        <button class="ao-bell" type="button" popovertarget="ao-notices" aria-label="Thông báo đơn hàng trên trang này">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-            <path d="M5 17h14l-1.5-2V9a5.5 5.5 0 0 0-11 0v6L5 17Zm5 3q2 2 4 0M12 2v1"/>
-          </svg>
-        </button>
-        <div id="ao-notices" popover><strong>Thông báo đơn hàng</strong><div></div></div>
         <button
           id="admin-menu-toggle"
           class="admin-menu-toggle"
@@ -76,18 +76,18 @@
         <div class="admin-nav-group">
           <h2>Tổng quan</h2>
           <a href="#dashboard" data-admin-link="dashboard">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>
             <span>Dashboard</span>
           </a>
         </div>
         <div class="admin-nav-group">
           <h2>Bán hàng</h2>
           <a href="#orders" data-admin-link="orders">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>
             <span>Đơn hàng</span>
           </a>
           <a href="#payments" data-admin-link="payments">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="16" height="12" rx="1"/><path d="M2 8v12h16M8 10h1m9 0h1"/><circle cx="13" cy="10" r="3"/></svg>
             <span>Thanh toán</span>
           </a>
           <a href="#shipping" data-admin-link="shipping">
@@ -95,26 +95,29 @@
             <span>Vận chuyển</span>
           </a>
           <a href="#promotions" data-admin-link="promotions">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 11 4h8v8l-8 8zM15 9h.01"/></svg>
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 2.5 2 3.2-.2.7 3.1L21 9l-1 3 1 3-2.6 2.1-.7 3.1-3.2-.2-2.5 2-2.5-2-3.2.2-.7-3.1L3 15l1-3-1-3 2.6-2.1.7-3.1 3.2.2L12 2Z"/><path d="m9 15 6-6"/><circle cx="9" cy="9" r=".8"/><circle cx="15" cy="15" r=".8"/></svg>
             <span>Khuyến mãi</span>
           </a>
           <a href="#vouchers" data-admin-link="vouchers" aria-current="page">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 8l-4 8"/></svg>
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4V5Z"/><path d="M9 5v3m0 3v2m0 3v3"/></svg>
             <span>Voucher</span>
           </a>
         </div>
         <div class="admin-nav-group">
-          <h2>Danh mục và khách hàng</h2>
+          <h2>Danh mục</h2>
+          <a href="#categories" data-admin-link="categories">
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3H3ZM16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2h-3"/></svg>
+            <span>Danh mục sản phẩm</span>
+          </a>
           <a href="#products" data-admin-link="products">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 8 9-5 9 5-9 5zM3 8v9l9 5 9-5V8M12 13v9"/></svg>
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="7" width="16" height="14" rx="1"/><path d="M3 3h18v4H3zM9 12h6"/></svg>
             <span>Sản phẩm</span>
           </a>
-          <a href="#categories" data-admin-link="categories">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h7l2 2h9v10H3zM3 7V5h9l2 2h7v2"/></svg>
-            <span>Danh mục</span>
-          </a>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Khách hàng</h2>
           <a href="#users" data-admin-link="users">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></svg>
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2H5Z"/></svg>
             <span>Người dùng</span>
           </a>
           <a href="#reviews" data-admin-link="reviews">
@@ -125,18 +128,18 @@
         <div class="admin-nav-group">
           <h2>Thiết kế và sản xuất</h2>
           <a href="#assets" data-admin-link="assets">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7v14h18M7 3h14v14H7z"/><circle cx="11" cy="7" r="1"/><path d="m8 15 4-4 3 2 3-4 3 6"/></svg>
             <span>Tài nguyên</span>
           </a>
           <a href="#print" data-admin-link="print">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h1"/></svg>
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 3 5 5-2 2-5-5 2-2Zm4 7 10 10 3-3L11 7M20 3l-4 1-1 4L4 19l2 2L17 10l4-1 1-4-3 3-3-3 4-2Z"/></svg>
             <span>Thiết kế và file sản xuất</span>
           </a>
         </div>
         <div class="admin-nav-group">
           <h2>Chăm sóc khách hàng</h2>
           <a href="#contacts" data-admin-link="contacts">
-            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/></svg>
+            <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 14v-3a8 8 0 0 1 16 0v3M4 11H2v7h4v-7H4Zm16 0h2v7h-4v-7h2Zm0 7v2h-7"/><path d="M10 19h3v2h-3zM9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01"/></svg>
             <span>Yêu cầu liên hệ</span>
           </a>
         </div>
@@ -146,7 +149,6 @@
     <main id="admin-main" class="admin-main" tabindex="-1">
       <section class="admin-panel admin-panel--dashboard" data-admin-panel="dashboard" aria-labelledby="admin-dashboard-heading" hidden>
         <div class="admin-dashboard-heading"><h1 id="admin-dashboard-heading" tabindex="-1">Tổng quan vận hành</h1><span class="admin-dashboard-badge">VNPay Sandbox</span></div>
-        <p class="admin-dashboard-intro">Theo dõi đơn hàng, thanh toán và thành phẩm.</p>
         <div id="admin-dashboard-content"><p class="admin-state" data-admin-state="pending" role="status">Đang tải công cụ Dashboard…</p></div>
       </section>
 
@@ -167,7 +169,14 @@
       </section>
 
       <section class="admin-panel" data-admin-panel="orders" aria-labelledby="admin-orders-heading" hidden>
-        <h1 id="admin-orders-heading" tabindex="-1">Đơn hàng</h1>
+        <div class="ao-heading">
+          <h1 id="admin-orders-heading" tabindex="-1">Đơn hàng</h1>
+          <button class="ao-bell" type="button" popovertarget="ao-notices" aria-label="Thông báo đơn hàng trên trang này">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M5 17h14l-1.5-2V9a5.5 5.5 0 0 0-11 0v6L5 17Zm5 3q2 2 4 0M12 2v1"/>
+            </svg>
+          </button>
+        </div>
         <div id="admin-orders-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
 
@@ -182,13 +191,346 @@
       </section>
 
       <section class="admin-panel" data-admin-panel="vouchers" aria-labelledby="admin-vouchers-heading">
-        <h1 id="admin-vouchers-heading" tabindex="-1">Quản lý voucher</h1>
-        <div id="admin-vouchers-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
+        <div id="admin-vouchers-content"><h1 id="admin-vouchers-heading" tabindex="-1">Voucher</h1><p class="admin-state" role="status">Đang tải danh sách voucher…</p></div>
+      </section>
+
+      <section class="admin-panel admin-categories" data-admin-panel="categories" aria-labelledby="category-title" hidden>
+<header class="category-heading">
+          <div>
+            <h1 id="category-title" tabindex="-1">Danh mục sản phẩm</h1>
+            <p>Quản lý các danh mục sản phẩm của Memoria Lab.</p>
+          </div>
+          <button class="category-button category-button-primary category-create" data-category-add type="button" disabled>
+            <span aria-hidden="true">+</span> Thêm danh mục
+          </button>
+        </header>
+        <div class="category-toolbar" role="search" aria-label="Tìm danh mục">
+          <label class="category-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15 15 4.2 4.2"/></svg>
+            <span class="category-sr-only">Tên hoặc mã danh mục</span>
+            <input data-category-search type="search" placeholder="Tìm theo tên danh mục…" autocomplete="off">
+          </label>
+          <div class="category-desktop-filters">
+            <label>
+              <span class="category-sr-only">Trạng thái danh mục</span>
+              <select data-category-status>
+                <option value="all">Tất cả trạng thái</option>
+                <option value="active">Đang hoạt động</option>
+                <option value="inactive">Ngừng hoạt động</option>
+              </select>
+            </label>
+            <button class="category-button" data-category-reset type="button">Đặt lại</button>
+          </div>
+          <fieldset class="category-mobile-filters">
+            <legend class="category-sr-only">Trạng thái danh mục</legend>
+            <label><input type="radio" name="category-state" value="all" checked><span>Tất cả</span></label>
+            <label><input type="radio" name="category-state" value="active"><span>Đang hoạt động</span></label>
+            <label><input type="radio" name="category-state" value="inactive"><span>Ngừng hoạt động</span></label>
+          </fieldset>
+        </div>
+        <div class="category-results" data-category-results aria-busy="true">
+          <div class="category-loading" data-category-loading>
+            <p role="status">Đang tải danh mục…</p>
+            <div class="category-skeleton" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <table class="category-table" aria-label="Danh mục sản phẩm" data-category-table hidden>
+            <thead>
+              <tr>
+                <th scope="col">Danh mục</th>
+                <th scope="col">Mô tả</th>
+                <th scope="col">Số sản phẩm</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody data-category-rows></tbody>
+          </table>
+          <div class="category-empty" data-category-empty hidden>
+            <strong data-category-empty-title>Không tìm thấy danh mục</strong>
+            <p data-category-empty-text>Thử tên khác hoặc thay đổi bộ lọc trạng thái.</p>
+            <button class="category-button" data-category-empty-action type="button">Xóa bộ lọc</button>
+          </div>
+          <footer class="category-table-footer" data-category-footer hidden>
+            <span data-category-count role="status"></span>
+            <span>Cập nhật lần cuối <time data-category-updated hidden></time><span data-category-no-update>· Chưa có dữ liệu</span></span>
+          </footer>
+        </div>
+        <p class="category-toast" data-category-notice role="status"></p>
+        <template data-category-row>
+          <tr>
+            <th scope="row" class="category-cell-name">
+              <span class="category-name">
+                <span class="category-tile" data-category-tile aria-hidden="true"></span>
+                <span data-category-name></span>
+              </span>
+            </th>
+            <td class="category-cell-description" data-category-description></td>
+            <td class="category-cell-count" data-category-product-count></td>
+            <td class="category-cell-status"><span class="category-status" data-category-badge></span></td>
+            <td class="category-cell-actions">
+              <div class="category-row-actions">
+                <button class="category-button" data-category-action="detail" type="button">Chi tiết</button>
+                <details class="category-actions-menu" name="category-row-actions">
+                  <summary class="category-button" aria-label="Thao tác khác"><span aria-hidden="true">⋯</span></summary>
+                  <div class="category-menu-panel">
+                    <button class="category-button" data-category-action="edit" type="button">Chỉnh sửa</button>
+                    <button class="category-button" data-category-action="status" type="button"></button>
+                  </div>
+                </details>
+              </div>
+            </td>
+          </tr>
+        </template>
+        <dialog class="category-dialog" data-category-detail aria-labelledby="category-detail-title">
+          <div class="category-dialog-header">
+            <p>Chi tiết danh mục</p>
+            <div class="category-detail-title">
+              <h2 id="category-detail-title" data-category-detail-name></h2>
+              <span class="category-status" data-category-detail-status></span>
+            </div>
+            <button class="category-close" data-category-close type="button" aria-label="Đóng chi tiết">×</button>
+          </div>
+          <p class="category-dialog-message" data-category-detail-message role="status" hidden></p>
+          <div class="category-dialog-body" data-category-detail-body>
+            <dl class="category-detail-fields">
+              <div><dt>Mã danh mục</dt><dd data-category-detail-code></dd></div>
+              <div><dt>Tên danh mục</dt><dd data-category-detail-label></dd></div>
+              <div><dt>Cập nhật lần cuối</dt><dd><time data-category-detail-updated hidden></time><span data-category-detail-no-update>Chưa có dữ liệu</span></dd></div>
+              <div><dt>Mô tả</dt><dd data-category-detail-description></dd></div>
+            </dl>
+            <div class="category-products-heading">
+              <h3>Sản phẩm thuộc danh mục</h3>
+              <span class="category-status" data-category-detail-count></span>
+            </div>
+            <ul class="category-products" data-category-products></ul>
+            <p class="category-products-empty" data-category-products-empty hidden>Danh mục này chưa có sản phẩm.</p>
+          </div>
+          <footer class="category-dialog-footer">
+            <button class="category-button category-detail-toggle" data-category-detail-toggle type="button"></button>
+            <button class="category-button" data-category-close type="button">Đóng</button>
+            <button class="category-button category-button-primary" data-category-detail-edit type="button">Chỉnh sửa</button>
+          </footer>
+        </dialog>
+        <dialog class="category-dialog category-edit" data-category-edit aria-labelledby="category-edit-title">
+          <form novalidate>
+            <div class="category-dialog-header">
+              <h2 id="category-edit-title" data-category-form-title>Chỉnh sửa danh mục</h2>
+              <p data-category-form-intro>Cập nhật tên hiển thị của danh mục.</p>
+              <button class="category-close" data-category-close type="button" aria-label="Đóng biểu mẫu">×</button>
+            </div>
+            <div class="category-dialog-body">
+              <p class="category-edit-code" data-category-edit-meta>Mã danh mục <span class="category-status" data-category-edit-code></span></p>
+              <label for="category-edit-name">Tên danh mục <span aria-hidden="true">*</span></label>
+              <input id="category-edit-name" name="category_name" type="text" required minlength="3" maxlength="120" autocomplete="off"
+                aria-describedby="category-name-error" data-category-edit-name>
+              <p id="category-name-error" class="category-error" data-category-error role="alert" hidden></p>
+              <dl class="category-detail-fields category-edit-context" data-category-edit-context>
+                <div><dt>Mô tả</dt><dd data-category-edit-description></dd></div>
+                <div><dt>Trạng thái</dt><dd><span class="category-status" data-category-edit-status></span></dd></div>
+              </dl>
+              <div class="category-create-fields" data-category-create-fields hidden>
+                <label for="category-create-description">Mô tả</label>
+                <textarea id="category-create-description" data-category-create-description rows="3" maxlength="500" placeholder="Mô tả ngắn về danh mục"></textarea>
+                <label for="category-create-status">Trạng thái</label>
+                <select id="category-create-status" data-category-create-status>
+                  <option value="active">Đang hoạt động</option>
+                  <option value="inactive">Ngừng hoạt động</option>
+                </select>
+              </div>
+              <p class="category-error" data-category-save-error role="alert" hidden></p>
+            </div>
+            <footer class="category-dialog-footer">
+              <button class="category-button" data-category-close type="button">Hủy</button>
+              <button class="category-button category-button-primary" data-category-form-submit type="submit">Lưu thay đổi</button>
+            </footer>
+          </form>
+        </dialog>
+        <dialog class="category-dialog category-confirm" data-category-confirm aria-labelledby="category-confirm-title" aria-describedby="category-confirm-message">
+          <div class="category-dialog-header">
+            <h2 id="category-confirm-title" data-category-confirm-title></h2>
+            <button class="category-close" data-category-close type="button" aria-label="Đóng xác nhận">×</button>
+          </div>
+          <div class="category-dialog-body">
+            <p id="category-confirm-message" data-category-confirm-message></p>
+            <p class="category-error" data-category-confirm-error role="alert" hidden></p>
+          </div>
+          <footer class="category-dialog-footer">
+            <button class="category-button" data-category-close type="button" autofocus>Hủy</button>
+            <button class="category-button category-button-primary" data-category-confirm-submit type="button"></button>
+          </footer>
+        </dialog>
+      </section>
+
+      <section class="admin-promotions admin-panel" data-admin-panel="promotions" aria-labelledby="promotion-title" hidden="">
+
+        <header class="promotion-heading">
+          <div>
+            <h1 id="promotion-title" tabindex="-1">Khuyến mãi</h1>
+            <p>Quản lý các chương trình ưu đãi áp dụng trực tiếp cho sản phẩm.</p>
+          </div>
+          <button type="button" class="promotion-button promotion-primary" data-p="create" disabled=""><span aria-hidden="true">+</span> Tạo khuyến mãi</button>
+        </header>
+        <form class="promotion-filters" role="search" aria-label="Tìm khuyến mãi" data-p="filters">
+          <label class="promotion-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.9"></circle><path d="m15 15 4.5 4.5"></path></svg>
+            <span class="promotion-sr">Tên chương trình hoặc sản phẩm</span>
+            <input type="search" name="search" placeholder="Tìm chương trình hoặc sản phẩm…" autocomplete="off">
+          </label>
+          <div class="promotion-filter-options">
+            <button class="promotion-button promotion-all" type="reset" aria-label="Xóa bộ lọc" data-p="all">Tất cả</button>
+            <select name="status" aria-label="Trạng thái">
+              <option value="">Tất cả trạng thái</option>
+              <option value="active">Đang áp dụng</option><option value="upcoming">Sắp diễn ra</option>
+              <option value="paused">Tạm ngưng</option><option value="ended">Đã kết thúc</option>
+            </select>
+            <select name="type" aria-label="Loại giảm giá">
+              <option value="">Loại giảm giá</option><option value="percent">Phần trăm</option><option value="fixed">Số tiền cố định</option>
+            </select>
+            <input type="date" name="date" aria-label="Ngày áp dụng">
+            <button class="promotion-button promotion-reset" type="reset">Đặt lại</button>
+          </div>
+        </form>
+        <div class="promotion-results" data-p="results" aria-busy="true">
+          <div class="promotion-loading" data-p="loading"><p role="status">Đang tải khuyến mãi…</p><div class="promotion-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div>
+          <table class="promotion-table" aria-label="Danh sách khuyến mãi" data-p="table" hidden="">
+            <thead><tr><th scope="col">Khuyến mãi</th><th scope="col">Sản phẩm áp dụng</th><th scope="col">Loại giảm giá</th><th scope="col">Mức giảm</th><th scope="col">Thời gian áp dụng</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody data-p="rows"></tbody>
+          </table>
+          <div class="promotion-empty" data-p="empty" hidden="">
+            <strong data-p="empty-title"></strong><p data-p="empty-text"></p>
+            <button class="promotion-button" type="button" data-p="empty-action"></button>
+          </div>
+          <footer class="promotion-list-footer" data-p="footer" hidden="">
+            <span data-p="count" role="status"></span>
+            <nav class="promotion-pagination" aria-label="Phân trang khuyến mãi">
+              <button type="button" class="promotion-button" data-p="previous">Trước</button>
+              <span data-p="page" aria-current="page"></span>
+              <button type="button" class="promotion-button" data-p="next">Sau</button>
+            </nav>
+          </footer>
+        </div>
+        <p class="promotion-toast" data-p="notice" role="status"></p>
+        <template data-p="row">
+          <tr>
+            <th scope="row" class="promotion-row-name"><span data-p="row-title"></span><small data-p="row-description"></small></th>
+            <td class="promotion-row-product"><div class="promotion-product-ref"><img alt="" width="44" height="44"><div><span data-p="row-product-title"></span><small data-p="row-product-note"></small></div></div></td>
+            <td class="promotion-row-type" data-p="row-type"></td>
+            <td class="promotion-row-discount" data-p="row-discount"></td>
+            <td class="promotion-row-period" data-p="row-period"></td>
+            <td class="promotion-row-state"><span class="promotion-badge" data-p="row-badge"></span></td>
+            <td class="promotion-row-actions">
+              <div class="promotion-actions">
+                <button type="button" class="promotion-button" data-p-action="detail">Chi tiết</button>
+                <details name="promotion-row-menu" class="promotion-menu">
+                  <summary class="promotion-button" aria-label="Thao tác"><span aria-hidden="true">⋯</span></summary>
+                  <div class="promotion-menu-items">
+                    <button type="button" data-p-action="edit" class="promotion-button">Chỉnh sửa</button>
+                    <button type="button" data-p-action="status" class="promotion-button"></button>
+                  </div>
+                </details>
+              </div>
+            </td>
+          </tr>
+        </template>
+        <dialog class="promotion-dialog" data-p="detail" aria-labelledby="promotion-detail-title">
+          <header class="promotion-dialog-header">
+            <div class="promotion-detail-label"><span>Chi tiết khuyến mãi</span><span class="promotion-badge" data-p="detail-badge"></span></div>
+            <h2 id="promotion-detail-title" data-p="detail-title"></h2>
+            <button type="button" class="promotion-close" data-p="close-detail" aria-label="Đóng chi tiết">×</button>
+          </header>
+          <div class="promotion-dialog-body" data-p="detail-loading" hidden="">
+            <p class="promotion-detail-loading-text" role="status">Đang tải chi tiết khuyến mãi…</p>
+            <div class="promotion-skeleton promotion-detail-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <div class="promotion-empty promotion-detail-error" data-p="detail-error" hidden="">
+            <strong role="alert">Không tải được chi tiết khuyến mãi</strong>
+            <p>Bạn có thể thử lại để tải danh sách sản phẩm và giá ưu đãi.</p>
+            <button class="promotion-button" type="button" data-p="detail-retry">Thử lại</button>
+          </div>
+          <div class="promotion-dialog-body" data-p="detail-body">
+            <h3>Thông tin chương trình</h3>
+            <div class="promotion-facts">
+              <div class="promotion-description"><strong>Mô tả chương trình</strong><p data-p="detail-description"></p></div>
+              <dl>
+                <div><dt>Loại giảm</dt><dd data-p="detail-type"></dd></div>
+                <div><dt>Mức giảm</dt><dd class="promotion-price" data-p="detail-discount"></dd></div>
+                <div><dt>Thời gian bắt đầu</dt><dd data-p="detail-start"></dd></div>
+                <div><dt>Thời gian kết thúc</dt><dd data-p="detail-end"></dd></div>
+              </dl>
+            </div>
+            <div class="promotion-product-heading"><h3>Danh sách sản phẩm áp dụng</h3><span class="promotion-badge" data-p="detail-count"></span></div>
+            <ul class="promotion-product-list" data-p="detail-products"></ul>
+          </div>
+          <footer class="promotion-dialog-footer">
+            <button type="button" class="promotion-button promotion-footer-left" data-p="back-detail">Đóng</button>
+            <button type="button" class="promotion-button" data-p="detail-status"></button>
+            <button type="button" class="promotion-button promotion-primary" data-p="detail-edit">Chỉnh sửa</button>
+          </footer>
+        </dialog>
+        <dialog class="promotion-dialog promotion-form-dialog" data-p="editor" aria-labelledby="promotion-edit-title">
+          <form data-p="form" novalidate="">
+            <header class="promotion-dialog-header">
+              <h2 id="promotion-edit-title" data-p="edit-title"></h2>
+              <button type="button" class="promotion-close" data-p="close-editor" aria-label="Đóng biểu mẫu">×</button>
+            </header>
+            <div class="promotion-dialog-body promotion-fields" data-p="form-fields">
+              <label for="promotion-name">Tên chương trình <span aria-hidden="true">*</span></label>
+              <input id="promotion-name" name="name" required="" maxlength="120" placeholder="Ví dụ Ưu đãi Giáng sinh" aria-describedby="promotion-name-error">
+              <p class="promotion-error" id="promotion-name-error" data-field-error="name" role="alert" hidden=""></p>
+              <label for="promotion-description">Mô tả chương trình</label>
+              <textarea id="promotion-description" name="description" rows="2" maxlength="500" placeholder="Nhập mô tả ngắn về chương trình"></textarea>
+              <div class="promotion-field-grid">
+                <div><label for="promotion-kind">Loại giảm</label><select id="promotion-kind" name="type">
+                  <option value="percent">Phần trăm (%)</option><option value="fixed">Số tiền cố định (₫)</option>
+                </select></div>
+                <div><label for="promotion-value">Mức giảm <span aria-hidden="true">*</span></label>
+                  <div class="promotion-amount-input"><input id="promotion-value" required="" type="number" name="value" min="1" step="1" aria-describedby="promotion-amount-error"><span data-p="amount-unit">%</span></div>
+                  <p class="promotion-error" id="promotion-amount-error" data-field-error="value" role="alert" hidden=""></p>
+                </div>
+                <div><label for="promotion-start">Thời gian bắt đầu</label><input id="promotion-start" required="" type="datetime-local" name="start" aria-describedby="promotion-start-error"><p class="promotion-error" id="promotion-start-error" data-field-error="start" role="alert" hidden=""></p></div>
+                <div><label for="promotion-end">Thời gian kết thúc</label><input id="promotion-end" required="" type="datetime-local" name="end" aria-describedby="promotion-end-error"><p class="promotion-error" id="promotion-end-error" data-field-error="end" role="alert" hidden=""></p></div>
+              </div>
+              <p class="promotion-timezone">Giờ Việt Nam (UTC+7)</p>
+              <fieldset class="promotion-product-picker" aria-describedby="promotion-products-error">
+                <legend>Chọn sản phẩm áp dụng</legend>
+                <label class="promotion-sr" for="promotion-product-search">Tìm trong sản phẩm áp dụng</label>
+                <input id="promotion-product-search" type="search" placeholder="Tìm theo tên sản phẩm hoặc mã SP…" autocomplete="off" data-p="product-search">
+                <p class="promotion-selected" data-p="selected-count" role="status"></p>
+                <div class="promotion-choices" data-p="product-choices"></div>
+                <p class="promotion-error" id="promotion-products-error" data-field-error="products" role="alert" hidden=""></p>
+              </fieldset>
+              <section class="promotion-price-preview" data-p="edit-prices" aria-labelledby="promotion-preview-title" hidden="">
+                <h3 id="promotion-preview-title">Xem trước giá sau khuyến mãi</h3>
+                <ul class="promotion-product-list" data-p="edit-price-rows"></ul>
+              </section>
+            </div>
+            <div class="promotion-operation-error" data-p="save-error" hidden="">
+              <p data-p="save-error-text" role="alert"></p>
+              <button type="submit" class="promotion-button">Thử lại</button>
+            </div>
+            <footer class="promotion-dialog-footer">
+              <button type="button" class="promotion-button" data-p="cancel-edit">Hủy</button>
+              <button class="promotion-button promotion-primary" type="submit" data-p="save"></button>
+            </footer>
+          </form>
+        </dialog>
+        <dialog class="promotion-dialog promotion-confirm" data-p="confirmation" aria-labelledby="promotion-confirm-title" aria-describedby="promotion-confirm-message">
+          <header class="promotion-dialog-header"><h2 id="promotion-confirm-title" data-p="confirm-title"></h2></header>
+          <div class="promotion-dialog-body">
+            <p id="promotion-confirm-message" data-p="confirm-message"></p>
+            <p class="promotion-warning" data-p="confirm-error" role="alert" hidden=""></p>
+          </div>
+          <footer class="promotion-dialog-footer">
+            <button type="button" class="promotion-button" data-p="confirm-cancel" autofocus="">Hủy</button>
+            <button type="button" class="promotion-button promotion-primary" data-p="confirm-action"></button>
+          </footer>
+        </dialog>
       </section>
 
       <section class="admin-panel admin-products" data-admin-panel="products" aria-labelledby="admin-products-heading" hidden>
         <header class="admin-products-heading" data-product-list-only>
-          <p class="admin-products-crumb">Admin <span aria-hidden="true">›</span> <strong>Sản phẩm</strong></p>
           <h1 id="admin-products-heading" tabindex="-1">Quản lý sản phẩm</h1>
           <p class="admin-products-intro">Theo dõi danh mục, giá bán và trạng thái kinh doanh trên Memoria Lab.</p>
         </header>
@@ -380,8 +722,6 @@
           </dialog>
         </div>
         <div class="admin-product-detail" data-product-detail hidden>
-          <p class="admin-products-crumb">Admin <span aria-hidden="true">›</span> <a href="#products">Sản phẩm</a> <span aria-hidden="true">›</span> <strong data-detail-crumb>Chi tiết sản phẩm</strong></p>
-          <a class="admin-product-back" href="#products" data-detail-back><span aria-hidden="true">‹</span> Quay lại danh sách</a>
           <header class="admin-product-detail-heading">
             <div class="admin-product-detail-identity">
               <h1 id="admin-product-detail-title" tabindex="-1">Chi tiết sản phẩm</h1>
@@ -394,6 +734,7 @@
               <a class="admin-products-button admin-products-primary" data-detail-edit>Chỉnh sửa sản phẩm</a>
             </div>
           </header>
+          <a class="admin-product-back" href="#products" data-detail-back><span aria-hidden="true">‹</span> Quay lại danh sách</a>
 
           <p class="admin-product-detail-notice" role="status" data-detail-notice hidden></p>
           <div class="admin-product-quick-loading admin-product-detail-grid" data-detail-loading aria-hidden="true"><span></span><div><span></span><span></span><span></span></div></div>
@@ -489,377 +830,39 @@
       </section>
 
       <section class="admin-panel" data-admin-panel="reviews" aria-labelledby="admin-reviews-heading" hidden>
-        <h1 id="admin-reviews-heading" tabindex="-1">Đánh giá</h1>
-        <div id="admin-reviews-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
+        <div class="admin-panel-heading"><h1 id="admin-reviews-heading" tabindex="-1">Đánh giá</h1><p>Xem và phản hồi đánh giá của khách hàng.</p></div>
+        <div id="admin-reviews-content"><p class="admin-state" role="status">Đang tải công cụ đánh giá…</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="users" aria-labelledby="admin-users-heading" hidden>
-        <h1 id="admin-users-heading" tabindex="-1">Người dùng</h1>
-        <div id="admin-users-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
+        <div class="admin-users-heading"><h1 id="admin-users-heading" tabindex="-1">Quản lý người dùng</h1><p>Xem thông tin và quản lý trạng thái tài khoản Memoria Lab.</p></div>
+        <div id="admin-users-content"><p class="admin-state" role="status">Đang tải công cụ người dùng…</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="assets" aria-labelledby="admin-assets-heading" hidden>
-        <h1 id="admin-assets-heading" tabindex="-1">Tài nguyên Studio</h1>
-        <div id="admin-assets-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
+        <div id="admin-assets-content"><h1 id="admin-assets-heading" tabindex="-1">Tài nguyên</h1><p class="admin-state" role="status">Đang tải công cụ tài nguyên…</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="print" aria-labelledby="admin-print-heading" hidden>
-        <h1 id="admin-print-heading" tabindex="-1">Thiết kế và file sản xuất</h1>
-        <div id="admin-print-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
-      </section>
-
-      <section class="admin-categories" data-admin-panel="categories" aria-labelledby="category-title" hidden>
-        <nav class="category-breadcrumb" aria-label="Vị trí trang">
-          <span>Admin</span><span aria-hidden="true">›</span><strong aria-current="page">Danh mục sản phẩm</strong>
-        </nav>
-        <header class="category-heading">
-          <div>
-            <h1 id="category-title" tabindex="-1">Danh mục sản phẩm</h1>
-            <p>Quản lý các danh mục sản phẩm của Memoria Lab.</p>
-          </div>
-          <button class="category-button category-button-primary category-create" data-category-add type="button" disabled>
-            <span aria-hidden="true">+</span> Thêm danh mục
-          </button>
-        </header>
-        <div class="category-toolbar" role="search" aria-label="Tìm danh mục">
-          <label class="category-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15 15 4.2 4.2"/></svg>
-            <span class="category-sr-only">Tên hoặc mã danh mục</span>
-            <input data-category-search type="search" placeholder="Tìm theo tên danh mục…" autocomplete="off">
-          </label>
-          <div class="category-desktop-filters">
-            <label>
-              <span class="category-sr-only">Trạng thái danh mục</span>
-              <select data-category-status>
-                <option value="all">Tất cả trạng thái</option>
-                <option value="active">Đang hoạt động</option>
-                <option value="inactive">Ngừng hoạt động</option>
-              </select>
-            </label>
-            <button class="category-button" data-category-reset type="button">Đặt lại</button>
-          </div>
-          <fieldset class="category-mobile-filters">
-            <legend class="category-sr-only">Trạng thái danh mục</legend>
-            <label><input type="radio" name="category-state" value="all" checked><span>Tất cả</span></label>
-            <label><input type="radio" name="category-state" value="active"><span>Đang hoạt động</span></label>
-            <label><input type="radio" name="category-state" value="inactive"><span>Ngừng hoạt động</span></label>
-          </fieldset>
-        </div>
-        <div class="category-results" data-category-results aria-busy="true">
-          <div class="category-loading" data-category-loading>
-            <p role="status">Đang tải danh mục…</p>
-            <div class="category-skeleton" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-            </div>
-          </div>
-          <table class="category-table" aria-label="Danh mục sản phẩm" data-category-table hidden>
-            <thead>
-              <tr>
-                <th scope="col">Danh mục</th>
-                <th scope="col">Mô tả</th>
-                <th scope="col">Số sản phẩm</th>
-                <th scope="col">Trạng thái</th>
-                <th scope="col">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody data-category-rows></tbody>
-          </table>
-          <div class="category-empty" data-category-empty hidden>
-            <strong data-category-empty-title>Không tìm thấy danh mục</strong>
-            <p data-category-empty-text>Thử tên khác hoặc thay đổi bộ lọc trạng thái.</p>
-            <button class="category-button" data-category-empty-action type="button">Xóa bộ lọc</button>
-          </div>
-          <footer class="category-table-footer" data-category-footer hidden>
-            <span data-category-count role="status"></span>
-            <span>Cập nhật lần cuối <time data-category-updated hidden></time><span data-category-no-update>· Chưa có dữ liệu</span></span>
-          </footer>
-        </div>
-        <p class="category-toast" data-category-notice role="status"></p>
-        <template data-category-row>
-          <tr>
-            <th scope="row" class="category-cell-name">
-              <span class="category-name">
-                <span class="category-tile" data-category-tile aria-hidden="true"></span>
-                <span data-category-name></span>
-              </span>
-            </th>
-            <td class="category-cell-description" data-category-description></td>
-            <td class="category-cell-count" data-category-product-count></td>
-            <td class="category-cell-status"><span class="category-status" data-category-badge></span></td>
-            <td class="category-cell-actions">
-              <div class="category-row-actions">
-                <button class="category-button" data-category-action="detail" type="button">Chi tiết</button>
-                <details class="category-actions-menu" name="category-row-actions">
-                  <summary class="category-button" aria-label="Thao tác khác"><span aria-hidden="true">⋯</span></summary>
-                  <div class="category-menu-panel">
-                    <button class="category-button" data-category-action="edit" type="button">Chỉnh sửa</button>
-                    <button class="category-button" data-category-action="status" type="button"></button>
-                  </div>
-                </details>
-              </div>
-            </td>
-          </tr>
-        </template>
-        <dialog class="category-dialog" data-category-detail aria-labelledby="category-detail-title">
-          <div class="category-dialog-header">
-            <p>Chi tiết danh mục</p>
-            <div class="category-detail-title">
-              <h2 id="category-detail-title" data-category-detail-name></h2>
-              <span class="category-status" data-category-detail-status></span>
-            </div>
-            <button class="category-close" data-category-close type="button" aria-label="Đóng chi tiết">×</button>
-          </div>
-          <p class="category-dialog-message" data-category-detail-message role="status" hidden></p>
-          <div class="category-dialog-body" data-category-detail-body>
-            <dl class="category-detail-fields">
-              <div><dt>Mã danh mục</dt><dd data-category-detail-code></dd></div>
-              <div><dt>Tên danh mục</dt><dd data-category-detail-label></dd></div>
-              <div><dt>Cập nhật lần cuối</dt><dd><time data-category-detail-updated hidden></time><span data-category-detail-no-update>Chưa có dữ liệu</span></dd></div>
-              <div><dt>Mô tả</dt><dd data-category-detail-description></dd></div>
-            </dl>
-            <div class="category-products-heading">
-              <h3>Sản phẩm thuộc danh mục</h3>
-              <span class="category-status" data-category-detail-count></span>
-            </div>
-            <ul class="category-products" data-category-products></ul>
-            <p class="category-products-empty" data-category-products-empty hidden>Danh mục này chưa có sản phẩm.</p>
-          </div>
-          <footer class="category-dialog-footer">
-            <button class="category-button category-detail-toggle" data-category-detail-toggle type="button"></button>
-            <button class="category-button" data-category-close type="button">Đóng</button>
-            <button class="category-button category-button-primary" data-category-detail-edit type="button">Chỉnh sửa</button>
-          </footer>
-        </dialog>
-        <dialog class="category-dialog category-edit" data-category-edit aria-labelledby="category-edit-title">
-          <form novalidate>
-            <div class="category-dialog-header">
-              <h2 id="category-edit-title" data-category-form-title>Chỉnh sửa danh mục</h2>
-              <p data-category-form-intro>Cập nhật tên hiển thị của danh mục.</p>
-              <button class="category-close" data-category-close type="button" aria-label="Đóng biểu mẫu">×</button>
-            </div>
-            <div class="category-dialog-body">
-              <p class="category-edit-code" data-category-edit-meta>Mã danh mục <span class="category-status" data-category-edit-code></span></p>
-              <label for="category-edit-name">Tên danh mục <span aria-hidden="true">*</span></label>
-              <input id="category-edit-name" name="category_name" type="text" required minlength="3" maxlength="120" autocomplete="off"
-                aria-describedby="category-name-error" data-category-edit-name>
-              <p id="category-name-error" class="category-error" data-category-error role="alert" hidden></p>
-              <dl class="category-detail-fields category-edit-context" data-category-edit-context>
-                <div><dt>Mô tả</dt><dd data-category-edit-description></dd></div>
-                <div><dt>Trạng thái</dt><dd><span class="category-status" data-category-edit-status></span></dd></div>
-              </dl>
-              <div class="category-create-fields" data-category-create-fields hidden>
-                <label for="category-create-description">Mô tả</label>
-                <textarea id="category-create-description" data-category-create-description rows="3" maxlength="500" placeholder="Mô tả ngắn về danh mục"></textarea>
-                <label for="category-create-status">Trạng thái</label>
-                <select id="category-create-status" data-category-create-status>
-                  <option value="active">Đang hoạt động</option>
-                  <option value="inactive">Ngừng hoạt động</option>
-                </select>
-              </div>
-              <p class="category-error" data-category-save-error role="alert" hidden></p>
-            </div>
-            <footer class="category-dialog-footer">
-              <button class="category-button" data-category-close type="button">Hủy</button>
-              <button class="category-button category-button-primary" data-category-form-submit type="submit">Lưu thay đổi</button>
-            </footer>
-          </form>
-        </dialog>
-        <dialog class="category-dialog category-confirm" data-category-confirm aria-labelledby="category-confirm-title" aria-describedby="category-confirm-message">
-          <div class="category-dialog-header">
-            <h2 id="category-confirm-title" data-category-confirm-title></h2>
-            <button class="category-close" data-category-close type="button" aria-label="Đóng xác nhận">×</button>
-          </div>
-          <div class="category-dialog-body">
-            <p id="category-confirm-message" data-category-confirm-message></p>
-            <p class="category-error" data-category-confirm-error role="alert" hidden></p>
-          </div>
-          <footer class="category-dialog-footer">
-            <button class="category-button" data-category-close type="button" autofocus>Hủy</button>
-            <button class="category-button category-button-primary" data-category-confirm-submit type="button"></button>
-          </footer>
-        </dialog>
-      </section>
-
-      <section class="admin-promotions" data-admin-panel="promotions" aria-labelledby="promotion-title" hidden>
-        <nav class="promotion-crumb" aria-label="Vị trí trang"><span>Admin</span><span aria-hidden="true">›</span><strong aria-current="page">Khuyến mãi</strong></nav>
-        <header class="promotion-heading">
-          <div>
-            <h1 id="promotion-title" tabindex="-1">Khuyến mãi</h1>
-            <p>Quản lý các chương trình ưu đãi áp dụng trực tiếp cho sản phẩm.</p>
-          </div>
-          <button type="button" class="promotion-button promotion-primary" data-p="create" disabled><span aria-hidden="true">+</span> Tạo khuyến mãi</button>
-        </header>
-        <form class="promotion-filters" role="search" aria-label="Tìm khuyến mãi" data-p="filters">
-          <label class="promotion-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.9"/><path d="m15 15 4.5 4.5"/></svg>
-            <span class="promotion-sr">Tên chương trình hoặc sản phẩm</span>
-            <input type="search" name="search" placeholder="Tìm chương trình hoặc sản phẩm…" autocomplete="off">
-          </label>
-          <div class="promotion-filter-options">
-            <button class="promotion-button promotion-all" type="reset" aria-label="Xóa bộ lọc" data-p="all">Tất cả</button>
-            <select name="status" aria-label="Trạng thái">
-              <option value="">Tất cả trạng thái</option>
-              <option value="active">Đang áp dụng</option><option value="upcoming">Sắp diễn ra</option>
-              <option value="paused">Tạm ngưng</option><option value="ended">Đã kết thúc</option>
-            </select>
-            <select name="type" aria-label="Loại giảm giá">
-              <option value="">Loại giảm giá</option><option value="percent">Phần trăm</option><option value="fixed">Số tiền cố định</option>
-            </select>
-            <input type="date" name="date" aria-label="Ngày áp dụng">
-            <button class="promotion-button promotion-reset" type="reset">Đặt lại</button>
-          </div>
-        </form>
-        <div class="promotion-results" data-p="results" aria-busy="true">
-          <div class="promotion-loading" data-p="loading"><p role="status">Đang tải khuyến mãi…</p><div class="promotion-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div>
-          <table class="promotion-table" aria-label="Danh sách khuyến mãi" data-p="table" hidden>
-            <thead><tr><th scope="col">Khuyến mãi</th><th scope="col">Sản phẩm áp dụng</th><th scope="col">Loại giảm giá</th><th scope="col">Mức giảm</th><th scope="col">Thời gian áp dụng</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
-            <tbody data-p="rows"></tbody>
-          </table>
-          <div class="promotion-empty" data-p="empty" hidden>
-            <strong data-p="empty-title"></strong><p data-p="empty-text"></p>
-            <button class="promotion-button" type="button" data-p="empty-action"></button>
-          </div>
-          <footer class="promotion-list-footer" data-p="footer" hidden>
-            <span data-p="count" role="status"></span>
-            <nav class="promotion-pagination" aria-label="Phân trang khuyến mãi">
-              <button type="button" class="promotion-button" data-p="previous">Trước</button>
-              <span data-p="page" aria-current="page"></span>
-              <button type="button" class="promotion-button" data-p="next">Sau</button>
-            </nav>
-          </footer>
-        </div>
-        <p class="promotion-toast" data-p="notice" role="status"></p>
-        <template data-p="row">
-          <tr>
-            <th scope="row" class="promotion-row-name"><span data-p="row-title"></span><small data-p="row-description"></small></th>
-            <td class="promotion-row-product"><div class="promotion-product-ref"><img alt="" width="44" height="44"><div><span data-p="row-product-title"></span><small data-p="row-product-note"></small></div></div></td>
-            <td class="promotion-row-type" data-p="row-type"></td>
-            <td class="promotion-row-discount" data-p="row-discount"></td>
-            <td class="promotion-row-period" data-p="row-period"></td>
-            <td class="promotion-row-state"><span class="promotion-badge" data-p="row-badge"></span></td>
-            <td class="promotion-row-actions">
-              <div class="promotion-actions">
-                <button type="button" class="promotion-button" data-p-action="detail">Chi tiết</button>
-                <details name="promotion-row-menu" class="promotion-menu">
-                  <summary class="promotion-button" aria-label="Thao tác"><span aria-hidden="true">⋯</span></summary>
-                  <div class="promotion-menu-items">
-                    <button type="button" data-p-action="edit" class="promotion-button">Chỉnh sửa</button>
-                    <button type="button" data-p-action="status" class="promotion-button"></button>
-                  </div>
-                </details>
-              </div>
-            </td>
-          </tr>
-        </template>
-        <dialog class="promotion-dialog" data-p="detail" aria-labelledby="promotion-detail-title">
-          <header class="promotion-dialog-header">
-            <div class="promotion-detail-label"><span>Chi tiết khuyến mãi</span><span class="promotion-badge" data-p="detail-badge"></span></div>
-            <h2 id="promotion-detail-title" data-p="detail-title"></h2>
-            <button type="button" class="promotion-close" data-p="close-detail" aria-label="Đóng chi tiết">×</button>
-          </header>
-          <div class="promotion-dialog-body" data-p="detail-loading" hidden>
-            <p class="promotion-detail-loading-text" role="status">Đang tải chi tiết khuyến mãi…</p>
-            <div class="promotion-skeleton promotion-detail-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
-          </div>
-          <div class="promotion-empty promotion-detail-error" data-p="detail-error" hidden>
-            <strong role="alert">Không tải được chi tiết khuyến mãi</strong>
-            <p>Bạn có thể thử lại để tải danh sách sản phẩm và giá ưu đãi.</p>
-            <button class="promotion-button" type="button" data-p="detail-retry">Thử lại</button>
-          </div>
-          <div class="promotion-dialog-body" data-p="detail-body">
-            <h3>Thông tin chương trình</h3>
-            <div class="promotion-facts">
-              <div class="promotion-description"><strong>Mô tả chương trình</strong><p data-p="detail-description"></p></div>
-              <dl>
-                <div><dt>Loại giảm</dt><dd data-p="detail-type"></dd></div>
-                <div><dt>Mức giảm</dt><dd class="promotion-price" data-p="detail-discount"></dd></div>
-                <div><dt>Thời gian bắt đầu</dt><dd data-p="detail-start"></dd></div>
-                <div><dt>Thời gian kết thúc</dt><dd data-p="detail-end"></dd></div>
-              </dl>
-            </div>
-            <div class="promotion-product-heading"><h3>Danh sách sản phẩm áp dụng</h3><span class="promotion-badge" data-p="detail-count"></span></div>
-            <ul class="promotion-product-list" data-p="detail-products"></ul>
-          </div>
-          <footer class="promotion-dialog-footer">
-            <button type="button" class="promotion-button promotion-footer-left" data-p="back-detail">Đóng</button>
-            <button type="button" class="promotion-button" data-p="detail-status"></button>
-            <button type="button" class="promotion-button promotion-primary" data-p="detail-edit">Chỉnh sửa</button>
-          </footer>
-        </dialog>
-        <dialog class="promotion-dialog promotion-form-dialog" data-p="editor" aria-labelledby="promotion-edit-title">
-          <form data-p="form" novalidate>
-            <header class="promotion-dialog-header">
-              <h2 id="promotion-edit-title" data-p="edit-title"></h2>
-              <button type="button" class="promotion-close" data-p="close-editor" aria-label="Đóng biểu mẫu">×</button>
-            </header>
-            <div class="promotion-dialog-body promotion-fields" data-p="form-fields">
-              <label for="promotion-name">Tên chương trình <span aria-hidden="true">*</span></label>
-              <input id="promotion-name" name="name" required maxlength="120" placeholder="Ví dụ Ưu đãi Giáng sinh" aria-describedby="promotion-name-error">
-              <p class="promotion-error" id="promotion-name-error" data-field-error="name" role="alert" hidden></p>
-              <label for="promotion-description">Mô tả chương trình</label>
-              <textarea id="promotion-description" name="description" rows="2" maxlength="500" placeholder="Nhập mô tả ngắn về chương trình"></textarea>
-              <div class="promotion-field-grid">
-                <div><label for="promotion-kind">Loại giảm</label><select id="promotion-kind" name="type">
-                  <option value="percent">Phần trăm (%)</option><option value="fixed">Số tiền cố định (₫)</option>
-                </select></div>
-                <div><label for="promotion-value">Mức giảm <span aria-hidden="true">*</span></label>
-                  <div class="promotion-amount-input"><input id="promotion-value" required type="number" name="value" min="1" step="1" aria-describedby="promotion-amount-error"><span data-p="amount-unit">%</span></div>
-                  <p class="promotion-error" id="promotion-amount-error" data-field-error="value" role="alert" hidden></p>
-                </div>
-                <div><label for="promotion-start">Thời gian bắt đầu</label><input id="promotion-start" required type="datetime-local" name="start" aria-describedby="promotion-start-error"><p class="promotion-error" id="promotion-start-error" data-field-error="start" role="alert" hidden></p></div>
-                <div><label for="promotion-end">Thời gian kết thúc</label><input id="promotion-end" required type="datetime-local" name="end" aria-describedby="promotion-end-error"><p class="promotion-error" id="promotion-end-error" data-field-error="end" role="alert" hidden></p></div>
-              </div>
-              <p class="promotion-timezone">Giờ Việt Nam (UTC+7)</p>
-              <fieldset class="promotion-product-picker" aria-describedby="promotion-products-error">
-                <legend>Chọn sản phẩm áp dụng</legend>
-                <label class="promotion-sr" for="promotion-product-search">Tìm trong sản phẩm áp dụng</label>
-                <input id="promotion-product-search" type="search" placeholder="Tìm theo tên sản phẩm hoặc mã SP…" autocomplete="off" data-p="product-search">
-                <p class="promotion-selected" data-p="selected-count" role="status"></p>
-                <div class="promotion-choices" data-p="product-choices"></div>
-                <p class="promotion-error" id="promotion-products-error" data-field-error="products" role="alert" hidden></p>
-              </fieldset>
-              <section class="promotion-price-preview" data-p="edit-prices" aria-labelledby="promotion-preview-title" hidden>
-                <h3 id="promotion-preview-title">Xem trước giá sau khuyến mãi</h3>
-                <ul class="promotion-product-list" data-p="edit-price-rows"></ul>
-              </section>
-            </div>
-            <div class="promotion-operation-error" data-p="save-error" hidden>
-              <p data-p="save-error-text" role="alert"></p>
-              <button type="submit" class="promotion-button">Thử lại</button>
-            </div>
-            <footer class="promotion-dialog-footer">
-              <button type="button" class="promotion-button" data-p="cancel-edit">Hủy</button>
-              <button class="promotion-button promotion-primary" type="submit" data-p="save"></button>
-            </footer>
-          </form>
-        </dialog>
-        <dialog class="promotion-dialog promotion-confirm" data-p="confirmation" aria-labelledby="promotion-confirm-title" aria-describedby="promotion-confirm-message">
-          <header class="promotion-dialog-header"><h2 id="promotion-confirm-title" data-p="confirm-title"></h2></header>
-          <div class="promotion-dialog-body">
-            <p id="promotion-confirm-message" data-p="confirm-message"></p>
-            <p class="promotion-warning" data-p="confirm-error" role="alert" hidden></p>
-          </div>
-          <footer class="promotion-dialog-footer">
-            <button type="button" class="promotion-button" data-p="confirm-cancel" autofocus>Hủy</button>
-            <button type="button" class="promotion-button promotion-primary" data-p="confirm-action"></button>
-          </footer>
-        </dialog>
+        <div id="admin-print-content"><h1 id="admin-print-heading" tabindex="-1">Thiết kế và file sản xuất</h1><p class="admin-state" role="status">Đang tải công việc sản xuất…</p></div>
       </section>
     </main>
   </div>
 
   <script type="module" src="./js/admin/shell.js?v=catalog-detail"></script>
-  <script type="module" src="./js/admin/payments.js"></script>
-  <script type="module" src="./js/admin/shipping.js"></script>
   <script type="module" src="./js/admin/vouchers.js"></script>
   <script type="module" src="./js/admin/account-header.js"></script>
   <script type="module" src="./js/admin/contacts.js"></script>
   <script defer src="./js/products.js"></script>
   <script type="module" src="./js/admin/dashboard.js"></script>
   <script type="module" src="./js/admin/orders.js"></script>
-  <script type="module" src="./js/admin/users.js"></script>
-  <script type="module" src="./js/admin/reviews.js"></script>
-  <script type="module" src="./js/admin/products.js?v=product-categories"></script>
+  <script type="module" src="./js/admin/products.js?v=catalog-handoff"></script>
+  <script type="module" src="./js/admin/assets.js?v=1"></script>
+  <script type="module" src="./js/admin/print.js?v=1"></script>
+  <script type="module" src="./js/admin/reviews.js?v=1"></script>
+  <script type="module" src="./js/admin/users.js?v=1"></script>
+  <script type="module" src="./js/admin/payments.js"></script>
+  <script type="module" src="./js/admin/shipping.js"></script>
   <script type="module" src="./js/admin/categories.js?v=product-categories"></script>
   <script type="module" src="./js/admin/promotions.js?v=promotions"></script>
 </body>

@@ -1,6 +1,6 @@
 # Bàn giao API sản phẩm → Sáng tạo (Kim Anh → Vanh)
 
-Cập nhật: 13/12/2026  
+Cập nhật: 13/12/2026
 Phạm vi: hợp đồng dữ liệu sản phẩm cho Studio và các luồng sáng tạo theo thành phần. Tài liệu này là nguồn đối chiếu chung; không thay thế engine/công cụ thiết kế do Vanh phụ trách.
 
 ## 1. API nguồn dữ liệu

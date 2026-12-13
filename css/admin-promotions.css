@@ -12,7 +12,7 @@
   --promo-line: #ebd6dd;
   --promo-tint: #fbecf1;
   --promo-surface: #fffdfd;
-  width: min(100%, 92rem);
+  width: 100%;
   margin-inline: auto;
   color: var(--promo-ink);
 }
@@ -24,10 +24,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-block: 0.6rem 1.35rem;
+  margin-block: 0 1.35rem;
 }
 
-.promotion-heading h1, .promotion-dialog h2 {
+.promotion-dialog h2 {
   margin: 0;
   color: var(--promo-ink);
   font-family: "Promotion Playfair", Georgia, serif;
@@ -217,7 +217,7 @@
 .promotion-operation-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; margin: 0 1.1rem 0.8rem; }
 .promotion-operation-error p { margin: 0; }
 
-.promotion-fields label, .promotion-fields legend { display: block; margin-block-end: 0.25rem; color: var(--promo-ink); font-size: 0.83rem; font-weight: 600; }
+.promotion-fields label, .promotion-fields legend { display: block; margin-block-end: 0.5rem; color: var(--promo-ink); font-size: 0.83rem; font-weight: 600; }
 .promotion-fields label span { color: var(--promo-accent); }
 .promotion-fields :is(input, select, textarea):not([type="checkbox"]) {
   width: 100%;
@@ -232,14 +232,14 @@
   font-size: 0.86rem;
 }
 .promotion-fields textarea { display: block; resize: vertical; }
-.promotion-fields > input, .promotion-fields > textarea { margin-block-end: 0.52rem; }
-.promotion-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.58rem; }
+.promotion-fields > input, .promotion-fields > textarea { margin-block-end: 1rem; }
+.promotion-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 0.85rem; }
 .promotion-amount-input { position: relative; }
 .promotion-fields .promotion-amount-input input { padding-inline-end: 2.1rem; }
 .promotion-amount-input span { position: absolute; inset: 50% 0.7rem auto auto; transform: translateY(-50%); color: var(--promo-muted); pointer-events: none; }
-.promotion-timezone { margin: 0.28rem 0 0.7rem; color: var(--promo-muted); font-size: 0.73rem; }
+.promotion-timezone { margin: 0.6rem 0 1.2rem; color: var(--promo-muted); font-size: 0.73rem; }
 .promotion-product-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
-.promotion-selected { margin: 0.27rem 0; color: var(--promo-accent); font-size: 0.77rem; text-align: right; }
+.promotion-selected { margin: 0.6rem 0; color: var(--promo-accent); font-size: 0.77rem; text-align: right; }
 .promotion-choices { max-height: 17rem; overflow: auto; border: 1px solid var(--promo-line); border-radius: 0.55rem; }
 .promotion-fields .promotion-choice { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; margin: 0; font-weight: 500; cursor: pointer; }
 .promotion-choice input { width: 1.03rem; height: 1.03rem; margin: 0; accent-color: var(--promo-accent); }
@@ -303,3 +303,5 @@
   .promotion-dialog[open], .promotion-skeleton span { animation: none; }
   .promotion-button { transition: none; }
 }
+
+.promotion-heading h1 { margin: 0; }

@@ -163,6 +163,19 @@ async function calculateDashboard(command) {
   }));
   const productSalesTotalVnd = productSales.reduce((total, row) => total + BigInt(row.valueVnd), 0n);
   const response = {
+    heatmap: result.heatmap?.map(row => ({
+      weekday: row.weekday, slot: row.slot, orders: safeCount(row.orders, "heatmap.orders"),
+    })),
+    voucherUsage: result.vouchers && {
+      uses: safeCount(result.vouchers[0]?.total_uses ?? 0, "voucherUsage.uses"),
+      discountVnd: moneyString(result.vouchers[0]?.total_discount ?? "0", "voucherUsage.discountVnd"),
+      top: result.vouchers.map(row => ({
+        code: row.code, status: row.status, limit: row.usage_limit, usedCount: safeCount(row.used_count, "voucherUsage.usedCount"),
+        uses: safeCount(row.uses, "voucherUsage.top"),
+      })),
+    },
+    unansweredReviews: result.reviews?.reduce((sum, row) => sum + safeCount(row.unanswered ?? 0, "unansweredReviews"), 0),
+    reviewRatings: result.reviews?.map(row => ({ stars: row.rating, count: safeCount(row.reviews, "reviews") })),
     productSales,
     productSalesTotalVnd: productSalesTotalVnd.toString(),
     filter: {

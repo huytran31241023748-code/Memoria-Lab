@@ -1,0 +1,282 @@
+{
+    "date":  "2026-12-13",
+    "branch":  "feature/admin-commit-ready",
+    "reviewedRemoteHead":  "a23c36d",
+    "main":  "297eeba",
+    "localMerge":  "9d02b95",
+    "remoteCI":  {
+                     "commit":  "a23c36d",
+                     "check":  "success",
+                     "vercel":  "success",
+                     "vercelPreviewComments":  "success"
+                 },
+    "dependencies":  {
+                         "pr65":  "merged 297eeba; reviewed Dashboard delta applied",
+                         "pr67":  "open 5a061bb6"
+                     },
+    "node":  "24.24.0",
+    "uiContractTests":  {
+                            "pass":  38,
+                            "fail":  0,
+                            "environment":  "mock API + jsdom; includes old Users contract and unavailable Reviews endpoints"
+                        },
+    "localSqlTests":  {
+                          "pass":  4,
+                          "fail":  0,
+                          "environment":  "real SQL Express PR69Schema; migration rerun and source/sticker rollback"
+                      },
+    "compatibility":  {
+                          "database":  "MemoriaLab_CuongGD3_PR69Integration_8a12c69e",
+                          "environment":  "jsdom UI with real HTTP/auth/SQL/R2; no live browser",
+                          "cases":  [
+                                        {
+                                            "name":  "Base Reviews API: list, disabled reply, unavailable image and hide/show through UI",
+                                            "passed":  true,
+                                            "image404Checked":  true
+                                        },
+                                        {
+                                            "name":  "SP7 UI download component 0",
+                                            "passed":  true,
+                                            "fileId":  15,
+                                            "bytes":  9667,
+                                            "sha256":  "220ab8ec33a6b25ee57c817d7833fe836fb8580d376fdd4c0af36206a7bbb07c"
+                                        },
+                                        {
+                                            "name":  "SP8 UI download component 1",
+                                            "passed":  true,
+                                            "fileId":  6,
+                                            "bytes":  9813,
+                                            "sha256":  "d801713477f3abe1748aed057db34892416b011be24772b46f5d374a96bd341c"
+                                        },
+                                        {
+                                            "name":  "SP8 UI download component 2",
+                                            "passed":  true,
+                                            "fileId":  8,
+                                            "bytes":  13887,
+                                            "sha256":  "3d9d4f07cb3b8650c36abd0090161988e773f9bd3799264890544380efc14466"
+                                        },
+                                        {
+                                            "name":  "Synthetic eligible template appears only on SP1; save/reopen exact canvas; pending template blocked; original licenses unchanged",
+                                            "passed":  true
+                                        }
+                                    ],
+                          "fixtureRestored":  true
+                      },
+    "azureWrites":  false,
+    "originalTemplateLicensesChanged":  false,
+    "unimplemented":  [
+                          "Danh mục",
+                          "Sản phẩm khuyến mãi",
+                          "Bắt đầu sản xuất",
+                          "retry"
+                      ],
+    "newCommitPushed":  false,
+    "previousMerge":  "ea7f1a7",
+    "dashboardBrowser":  {
+                             "main":  "297eeba",
+                             "environment":  "CocCoc headless real layout, HTTP/session/SQL",
+                             "screens":  [
+                                             {
+                                                 "width":  1366,
+                                                 "overflow":  false,
+                                                 "primary":  "676px 338px",
+                                                 "secondary":  "507px 507px",
+                                                 "chart":  {
+                                                               "x":  270,
+                                                               "y":  394.390625,
+                                                               "width":  676,
+                                                               "height":  385.734375
+                                                           },
+                                                 "status":  {
+                                                                "x":  962,
+                                                                "y":  394.390625,
+                                                                "width":  338,
+                                                                "height":  385.734375
+                                                            },
+                                                 "sales":  {
+                                                               "x":  270,
+                                                               "y":  796.125,
+                                                               "width":  507,
+                                                               "height":  494.171875
+                                                           },
+                                                 "actions":  {
+                                                                 "x":  793,
+                                                                 "y":  796.125,
+                                                                 "width":  507,
+                                                                 "height":  494.171875
+                                                             }
+                                             },
+                                             {
+                                                 "width":  1180,
+                                                 "overflow":  false,
+                                                 "primary":  "552px 276px",
+                                                 "secondary":  "414px 414px",
+                                                 "chart":  {
+                                                               "x":  270,
+                                                               "y":  403.25,
+                                                               "width":  552,
+                                                               "height":  385.734375
+                                                           },
+                                                 "status":  {
+                                                                "x":  838,
+                                                                "y":  403.25,
+                                                                "width":  276,
+                                                                "height":  385.734375
+                                                            },
+                                                 "sales":  {
+                                                               "x":  270,
+                                                               "y":  804.984375,
+                                                               "width":  414,
+                                                               "height":  684.515625
+                                                           },
+                                                 "actions":  {
+                                                                 "x":  700,
+                                                                 "y":  804.984375,
+                                                                 "width":  414,
+                                                                 "height":  684.515625
+                                                             }
+                                             },
+                                             {
+                                                 "width":  1024,
+                                                 "overflow":  false,
+                                                 "primary":  "448px 224px",
+                                                 "secondary":  "336px 336px",
+                                                 "chart":  {
+                                                               "x":  270,
+                                                               "y":  640.703125,
+                                                               "width":  448,
+                                                               "height":  385.734375
+                                                           },
+                                                 "status":  {
+                                                                "x":  734,
+                                                                "y":  640.703125,
+                                                                "width":  224,
+                                                                "height":  385.734375
+                                                            },
+                                                 "sales":  {
+                                                               "x":  270,
+                                                               "y":  1042.4375,
+                                                               "width":  336,
+                                                               "height":  721.296875
+                                                           },
+                                                 "actions":  {
+                                                                 "x":  622,
+                                                                 "y":  1042.4375,
+                                                                 "width":  336,
+                                                                 "height":  721.296875
+                                                             }
+                                             },
+                                             {
+                                                 "width":  768,
+                                                 "overflow":  false,
+                                                 "primary":  "441.938px",
+                                                 "secondary":  "441.938px",
+                                                 "chart":  {
+                                                               "x":  265.03125,
+                                                               "y":  640.984375,
+                                                               "width":  441.9375,
+                                                               "height":  378.984375
+                                                           },
+                                                 "status":  {
+                                                                "x":  265.03125,
+                                                                "y":  1035.96875,
+                                                                "width":  441.9375,
+                                                                "height":  368.140625
+                                                            },
+                                                 "sales":  {
+                                                               "x":  265.03125,
+                                                               "y":  1420.109375,
+                                                               "width":  441.9375,
+                                                               "height":  564.484375
+                                                           },
+                                                 "actions":  {
+                                                                 "x":  265.03125,
+                                                                 "y":  2000.59375,
+                                                                 "width":  441.9375,
+                                                                 "height":  478.390625
+                                                             }
+                                             },
+                                             {
+                                                 "width":  390,
+                                                 "overflow":  false,
+                                                 "primary":  "324px",
+                                                 "secondary":  "324px",
+                                                 "chart":  {
+                                                               "x":  33,
+                                                               "y":  716.15625,
+                                                               "width":  324,
+                                                               "height":  399.390625
+                                                           },
+                                                 "status":  {
+                                                                "x":  33,
+                                                                "y":  1131.546875,
+                                                                "width":  324,
+                                                                "height":  377.734375
+                                                            },
+                                                 "sales":  {
+                                                               "x":  33,
+                                                               "y":  1525.28125,
+                                                               "width":  324,
+                                                               "height":  621.296875
+                                                           },
+                                                 "actions":  {
+                                                                 "x":  33,
+                                                                 "y":  2162.578125,
+                                                                 "width":  324,
+                                                                 "height":  426.390625
+                                                             }
+                                             }
+                                         ],
+                             "checks":  [
+                                            {
+                                                "name":  "Direct SQL → API → rendered KPI",
+                                                "passed":  true,
+                                                "gross":  "804000",
+                                                "totalOrders":  6,
+                                                "paidOrders":  6
+                                            },
+                                            {
+                                                "name":  "8 KPI switches, 2:1 / 1:1 rows, paired heights, responsive single column, no overflow at five widths",
+                                                "passed":  true
+                                            }
+                                        ]
+                         },
+    "npmTest":  {
+                    "tests":  801,
+                    "pass":  795,
+                    "fail":  0,
+                    "skip":  4,
+                    "todo":  2
+                },
+    "filesToCommit":  [
+                          "backend/database/migrations/admin-studio-assets-deployment.md",
+                          "backend/tests/admin-dashboard-frontend.test.js",
+                          "backend/tests/admin-pr69-compat-local.integration.js",
+                          "backend/tests/admin-reviews-ui.test.js",
+                          "backend/tests/admin-users-ui.test.js",
+                          "css/admin.css",
+                          "docs/ai-usage/lam-phu-cuong/gd3-admin-assets.md",
+                          "docs/ai-usage/lam-phu-cuong/gd3-admin-dashboard-refinement.md",
+                          "docs/ai-usage/lam-phu-cuong/gd3-admin-print.md",
+                          "docs/ai-usage/lam-phu-cuong/gd3-admin-reviews.md",
+                          "docs/ai-usage/lam-phu-cuong/gd3-admin-users.md",
+                          "docs/ban-giao/gd3-admin-pr69-review.md",
+                          "docs/ban-giao/gd3-admin-reviews.md",
+                          "docs/kiem-thu/bang-chung/admin-pr69-followup-2026-12-13.json",
+                          "docs/kiem-thu/ket-qua.csv",
+                          "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+                          "js/admin/dashboard.js",
+                          "js/admin/reviews.js",
+                          "js/admin/users.js"
+                      ],
+    "check":  {
+                  "links":  1116,
+                  "javascript":  595,
+                  "passed":  true
+              },
+    "build":  {
+                  "publicFiles":  383,
+                  "passed":  true
+              },
+    "diffCheck":  true
+}

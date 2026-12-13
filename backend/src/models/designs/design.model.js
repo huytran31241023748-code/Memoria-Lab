@@ -39,6 +39,7 @@ async function findTemplateForProduct({ templateId, templateCode, productId }, t
         OR (@template_code IS NOT NULL AND t.template_code = @template_code))
       AND tp.product_id = @product_id
       AND t.is_active = 1
+      AND t.license_status = 'confirmed'
     ORDER BY t.template_version DESC, t.template_id DESC;
   `, transaction);
   return result.recordset[0] || null;

@@ -1,0 +1,595 @@
+{
+  "date": "2026-12-13",
+  "source": "acceptance worktree; real Admin HTTP + isolated SQL/R2 QA",
+  "url": "http://127.0.0.1:3119/admin.html#dashboard",
+  "dashboard": {
+    "widths": [
+      1440,
+      1180,
+      1024,
+      820,
+      390
+    ],
+    "geometry": [
+      {
+        "width": 1440,
+        "overflow": false,
+        "primary": {
+          "columns": "726.125px 363.075px",
+          "align": "stretch"
+        },
+        "secondary": {
+          "columns": "544.6px 544.6px",
+          "align": "stretch"
+        },
+        "chart": {
+          "x": 269.8000183105469,
+          "y": 393.8000183105469,
+          "bottom": 761.6000366210938,
+          "width": 726.125,
+          "height": 367.8000183105469
+        },
+        "status": {
+          "x": 1011.9249877929688,
+          "y": 393.8000183105469,
+          "bottom": 761.6000366210938,
+          "width": 363.07501220703125,
+          "height": 367.8000183105469
+        },
+        "best": {
+          "x": 269.8000183105469,
+          "y": 777.6000366210938,
+          "bottom": 1269.2000427246094,
+          "width": 544.6000366210938,
+          "height": 491.6000061035156
+        },
+        "actions": {
+          "x": 830.4000244140625,
+          "y": 777.6000366210938,
+          "bottom": 1269.2000427246094,
+          "width": 544.6000366210938,
+          "height": 491.6000061035156
+        }
+      },
+      {
+        "width": 1180,
+        "overflow": false,
+        "primary": {
+          "columns": "552.8px 276.4px",
+          "align": "stretch"
+        },
+        "secondary": {
+          "columns": "414.6px 414.6px",
+          "align": "stretch"
+        },
+        "chart": {
+          "x": 269.8000183105469,
+          "y": 402.2749938964844,
+          "bottom": 787.6749877929688,
+          "width": 552.7999877929688,
+          "height": 385.3999938964844
+        },
+        "status": {
+          "x": 838.6000366210938,
+          "y": 402.2749938964844,
+          "bottom": 787.6749877929688,
+          "width": 276.3999938964844,
+          "height": 385.3999938964844
+        },
+        "best": {
+          "x": 269.8000183105469,
+          "y": 803.6749877929688,
+          "bottom": 1468.0750122070312,
+          "width": 414.6000061035156,
+          "height": 664.4000244140625
+        },
+        "actions": {
+          "x": 700.4000244140625,
+          "y": 803.6749877929688,
+          "bottom": 1468.0750122070312,
+          "width": 414.6000061035156,
+          "height": 664.4000244140625
+        }
+      },
+      {
+        "width": 1024,
+        "overflow": false,
+        "primary": {
+          "columns": "448.8px 224.4px",
+          "align": "stretch"
+        },
+        "secondary": {
+          "columns": "336.6px 336.6px",
+          "align": "stretch"
+        },
+        "chart": {
+          "x": 269.8000183105469,
+          "y": 640.1375122070312,
+          "bottom": 1025.5375061035156,
+          "width": 448.8000183105469,
+          "height": 385.3999938964844
+        },
+        "status": {
+          "x": 734.6000366210938,
+          "y": 640.1375122070312,
+          "bottom": 1025.5375061035156,
+          "width": 224.40000915527344,
+          "height": 385.3999938964844
+        },
+        "best": {
+          "x": 269.8000183105469,
+          "y": 1041.5374755859375,
+          "bottom": 1760.3374633789062,
+          "width": 336.6000061035156,
+          "height": 718.7999877929688
+        },
+        "actions": {
+          "x": 622.4000244140625,
+          "y": 1041.5374755859375,
+          "bottom": 1760.3374633789062,
+          "width": 336.6000061035156,
+          "height": 718.7999877929688
+        }
+      },
+      {
+        "width": 820,
+        "overflow": false,
+        "primary": {
+          "columns": "492px",
+          "align": "stretch"
+        },
+        "secondary": {
+          "columns": "492px",
+          "align": "stretch"
+        },
+        "chart": {
+          "x": 266.3999938964844,
+          "y": 633.2000122070312,
+          "bottom": 994.2000122070312,
+          "width": 492,
+          "height": 361
+        },
+        "status": {
+          "x": 266.3999938964844,
+          "y": 1010.2000122070312,
+          "bottom": 1378.0000305175781,
+          "width": 492,
+          "height": 367.8000183105469
+        },
+        "best": {
+          "x": 266.3999938964844,
+          "y": 1394,
+          "bottom": 1903.2000122070312,
+          "width": 492,
+          "height": 509.20001220703125
+        },
+        "actions": {
+          "x": 266.3999938964844,
+          "y": 1919.2000732421875,
+          "bottom": 2388.600067138672,
+          "width": 492,
+          "height": 469.3999938964844
+        }
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "primary": {
+          "columns": "324.8px",
+          "align": "stretch"
+        },
+        "secondary": {
+          "columns": "324.8px",
+          "align": "stretch"
+        },
+        "chart": {
+          "x": 32.79999923706055,
+          "y": 715.4000244140625,
+          "bottom": 1114.4000244140625,
+          "width": 324.8000183105469,
+          "height": 399
+        },
+        "status": {
+          "x": 32.79999923706055,
+          "y": 1130.4000244140625,
+          "bottom": 1507.8000183105469,
+          "width": 324.8000183105469,
+          "height": 377.3999938964844
+        },
+        "best": {
+          "x": 32.79999923706055,
+          "y": 1523.800048828125,
+          "bottom": 2142.6000366210938,
+          "width": 324.8000183105469,
+          "height": 618.7999877929688
+        },
+        "actions": {
+          "x": 32.79999923706055,
+          "y": 2158.60009765625,
+          "bottom": 2578.0000915527344,
+          "width": 324.8000183105469,
+          "height": 419.3999938964844
+        }
+      }
+    ],
+    "interactionChecks": 12,
+    "errors": [],
+    "independentRowHeights": {
+      "first": 367.8000183105469,
+      "second": 491.6000061035156,
+      "changed": {
+        "first": 3798.199951171875,
+        "second": 491.6000061035156,
+        "chart": 3798.199951171875,
+        "status": 3798.199951171875
+      },
+      "other": {
+        "first": 367.8000183105469,
+        "second": 3029.400146484375,
+        "best": 3029.400146484375,
+        "actions": 3029.400146484375
+      },
+      "restored": 367.8000183105469
+    }
+  },
+  "adminNavigation": {
+    "screens": [
+      {
+        "screen": "dashboard",
+        "width": 1440,
+        "active": "dashboard",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "orders",
+        "width": 1440,
+        "active": "orders",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "payments",
+        "width": 1440,
+        "active": "payments",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "shipping",
+        "width": 1440,
+        "active": "shipping",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "assets",
+        "width": 1440,
+        "active": "assets",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "print",
+        "width": 1440,
+        "active": "print",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "vouchers",
+        "width": 1440,
+        "active": "vouchers",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "reviews",
+        "width": 1440,
+        "active": "reviews",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "users",
+        "width": 1440,
+        "active": "users",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "contacts",
+        "width": 1440,
+        "active": "contacts",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "products",
+        "width": 1440,
+        "active": "products",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "categories",
+        "width": 1440,
+        "active": "categories",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "promotions",
+        "width": 1440,
+        "active": "promotions",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "dashboard",
+        "width": 1024,
+        "active": "dashboard",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "orders",
+        "width": 1024,
+        "active": "orders",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "payments",
+        "width": 1024,
+        "active": "payments",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "shipping",
+        "width": 1024,
+        "active": "shipping",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "assets",
+        "width": 1024,
+        "active": "assets",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "print",
+        "width": 1024,
+        "active": "print",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "vouchers",
+        "width": 1024,
+        "active": "vouchers",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "reviews",
+        "width": 1024,
+        "active": "reviews",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "users",
+        "width": 1024,
+        "active": "users",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "contacts",
+        "width": 1024,
+        "active": "contacts",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "products",
+        "width": 1024,
+        "active": "products",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "categories",
+        "width": 1024,
+        "active": "categories",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "promotions",
+        "width": 1024,
+        "active": "promotions",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "dashboard",
+        "width": 390,
+        "active": "dashboard",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "orders",
+        "width": 390,
+        "active": "orders",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "payments",
+        "width": 390,
+        "active": "payments",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "shipping",
+        "width": 390,
+        "active": "shipping",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "assets",
+        "width": 390,
+        "active": "assets",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "print",
+        "width": 390,
+        "active": "print",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "vouchers",
+        "width": 390,
+        "active": "vouchers",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "reviews",
+        "width": 390,
+        "active": "reviews",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "users",
+        "width": 390,
+        "active": "users",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "contacts",
+        "width": 390,
+        "active": "contacts",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "products",
+        "width": 390,
+        "active": "products",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "categories",
+        "width": 390,
+        "active": "categories",
+        "overflow": false,
+        "breadcrumbs": 0
+      },
+      {
+        "screen": "promotions",
+        "width": 390,
+        "active": "promotions",
+        "overflow": false,
+        "breadcrumbs": 0
+      }
+    ],
+    "loginCount": 1
+  },
+  "sp7": {
+    "bytes": 9667,
+    "sha256": "220ab8ec33a6b25ee57c817d7833fe836fb8580d376fdd4c0af36206a7bbb07c",
+    "qrMatchedMemory": true
+  },
+  "limits": [
+    "viewport emulation, not physical iPad/phone",
+    "Dashboard/API dependencies remain outside clean base",
+    "Dashboard500 recurred; observed SQL ETIMEOUT15000ms; underlying performance cause remains open"
+  ],
+  "dashboardApiRetest": {
+    "observedError": "ETIMEOUT",
+    "layer": "readDashboardMetrics / calculateDashboard",
+    "requestTimeoutMs": 15000,
+    "observedElapsedMs": 18888,
+    "sequentialRetries": {
+      "passed": 8,
+      "total": 8,
+      "minMs": 809,
+      "maxMs": 11249
+    },
+    "queryOrTimeoutChanged": false
+  },
+  "finalPreparedApi": {
+    "at": "2026-12-13T01:24:55.913Z",
+    "results": [
+      {
+        "port": 3130,
+        "result": "PASS",
+        "checks": 12,
+        "pendingDependencyStatuses": [
+          {
+            "path": "/api/admin/orders/2147483647",
+            "status": 404,
+            "expected": 404
+          },
+          {
+            "path": "/api/admin/dashboard?from=2026-12-10&to=2026-12-13",
+            "status": 501,
+            "expected": 501
+          },
+          {
+            "path": "/api/admin/users?q=ND003",
+            "status": 404,
+            "expected": 404
+          },
+          {
+            "path": "/api/admin/orders/5/print-files",
+            "status": 404,
+            "expected": 404
+          }
+        ]
+      },
+      {
+        "port": 3131,
+        "result": "PASS",
+        "checks": 16,
+        "pendingDependencyStatuses": []
+      },
+      {
+        "port": 3119,
+        "result": "PASS",
+        "checks": 16,
+        "pendingDependencyStatuses": []
+      }
+    ],
+    "temporaryServersStopped": true
+  },
+  "cleanChecks": {
+    "node": "24.24.0",
+    "tests": 752,
+    "pass": 746,
+    "fail": 0,
+    "skip": 4,
+    "todo": 2,
+    "check": {
+      "javascript": 571,
+      "links": 1072
+    },
+    "buildPublicFiles": 369,
+    "indexEmpty": true
+  }
+}

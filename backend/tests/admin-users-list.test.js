@@ -6,7 +6,7 @@ const model = require('../src/models/auth/users-management.model');
 const db = require('../src/models/payments/db-session.model');
 
 test('danh sách người dùng chỉ cho Admin và phân trang có giới hạn', () => {
-  assert.deepEqual(validator.listManagedUsers({user:{id:1,role:'admin'},query:{page:'2',limit:'10'}}),{page:2,limit:10,offset:10});
+  assert.deepEqual(validator.listManagedUsers({user:{id:1,role:'admin'},query:{page:'2',limit:'10'}}),{page:2,limit:10,offset:10,q:""});
   assert.throws(()=>validator.listManagedUsers({user:{id:2,role:'customer'}}),e=>e.status===403);
   assert.throws(()=>validator.listManagedUsers({user:{id:1,role:'admin'},query:{limit:'1000'}}),e=>e.status===400);
 });

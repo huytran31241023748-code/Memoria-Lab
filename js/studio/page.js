@@ -1,10 +1,11 @@
+import { registerFonts, ensureFont, ensureTextFonts } from "./fonts.js";
 import { persistPreview } from "./combo.js";
 import { apiRequest } from "../core/api-client.js";
 import { createStudioHistory } from "./history.js";
 import { mountStudioCanvas } from "./canvas.js";
 import { uploadStudioImage, validateStudioImage } from "./images.js";
 import { editStudioText } from "./text.js";
-import { setStudioBackground } from "./background.js";
+import { renderBackgroundOptions } from "./background.js";
 import { editStudioLayers } from "./layers.js";
 import {
   finalizeStudioExport,
@@ -25,7 +26,7 @@ import {
   STUDIO_PRODUCT_IDS,
 } from "./state.js";
 import { addStudioSticker } from "./stickers.js";
-import { STUDIO_STICKERS } from "./sticker-catalog.js";
+import { loadStudioCatalog, registerHistoricalStickers } from "./catalog.js";
 
 const $ = (selector) => document.querySelector(selector);
 const on = (selector, eventName, handler) => $(selector)?.addEventListener(eventName, handler);
@@ -589,6 +590,7 @@ async function startStudio() {
     for (const source of config.source_images) {
       if (!source.file_id && canvas.getLocalImage(source.slot_index)) localOnlySlots.add(source.slot_index);
     }
+    if (state.config.background?.value !== config.background?.value) syncBackgroundSelect(config);
     state.config = config;
     state.dirty = true;
     if (!restoringHistory && historyStack) historyStack.push(captureSnapshot());
@@ -605,6 +607,7 @@ async function startStudio() {
     const textColor = $("#text-color");
     if (!freeText) return;
     if (!selected) {
+      if (fontSelect?.selectedOptions[0]?.disabled) fontSelect.selectedIndex = 0;
       freeText.value = "";
       freeText.maxLength = 60;
       updateTextCounts();
@@ -612,7 +615,14 @@ async function startStudio() {
     }
     freeText.value = selected.content;
     freeText.maxLength = 60;
-    if (fontSelect) fontSelect.value = selected.font_family;
+    if (fontSelect) {
+      if (![...fontSelect.options].some(option => option.value === selected.font_family)) {
+        const historical = new Option("Phông đã lưu (ngừng cung cấp)", selected.font_family);
+        historical.disabled = true;
+        fontSelect.add(historical);
+      }
+      fontSelect.value = selected.font_family;
+    }
     if (fontSize) fontSize.value = String(Math.round(selected.font_size));
     if (textColor) textColor.value = selected.color;
     updateTextCounts();
@@ -674,6 +684,7 @@ async function startStudio() {
       },
     });
     state.config = canvas.getConfig();
+    syncBackgroundSelect(state.config);
     measureStudioLayout();
     historyStack = createStudioHistory(captureSnapshot());
     drawSlots(state, canvas);
@@ -741,11 +752,21 @@ async function startStudio() {
     state.config = canvas.getConfig();
   }
 
+  async function currentTemplateId(productId) {
+    const response = await apiRequest("products/" + productId, {cache:"no-store"});
+    const templates = response.data.studioTemplates;
+    const codes = productId === 8 ? [STUDIO_PRODUCTS[1].templateCode, STUDIO_PRODUCTS[4].templateCode] : [STUDIO_PRODUCTS[productId].templateCode];
+    const matches = codes.map((code, index) => templates.find(t => t.templateCode === code && t.componentNo === index + 1));
+    if (matches.some(template => !template)) throw Error("Sản phẩm chưa có đủ mẫu Studio đang cung cấp.");
+    return productId === 8 ? null : matches[0].templateId;
+  }
+
   async function switchToProduct(productId) {
+    const templateId = await currentTemplateId(productId);
     const freshState = createStudioState({ productId });
     releaseLocalImages();
     Object.assign(state, freshState, {
-      templateId: null,
+      templateId,
       cartReady: false,
       dirty: false,
     });
@@ -778,7 +799,18 @@ async function startStudio() {
   const stickerPicker = $("#sticker-picker");
   if (!stickerPicker) throw new Error("Không tìm thấy khu vực sticker của Studio.");
   stickerPicker.replaceChildren();
-  for (const sticker of STUDIO_STICKERS) {
+  let catalog;
+  try { catalog = await loadStudioCatalog(); }
+  catch { catalog = { stickers: [], fonts: [], backgrounds: [] }; showToast('Chưa tải được danh mục tài nguyên. Vui lòng tải lại trang trước khi chọn sticker mới.', 'error'); }
+  const backgroundSelect = $("#catalog-background");
+  const syncBackgroundSelect = config => renderBackgroundOptions(backgroundSelect, catalog.backgrounds, state.productId, config.background);
+  backgroundSelect.addEventListener("change", () => {
+    selectedFrameId = null;
+    selectedBgColor = backgroundSelect.value ? null : "#F7EEE8";
+    syncSelectionUI();
+    canvas.setBackground(selectedBgColor, null, null, backgroundSelect.value || null);
+  });
+  for (const sticker of catalog.stickers) {
     const button = document.createElement("button");
     const image = document.createElement("img");
     button.className = "sticker-button";
@@ -792,7 +824,16 @@ async function startStudio() {
     button.append(image);
     stickerPicker.append(button);
   }
+  if (!catalog.stickers.length) stickerPicker.textContent = 'Chưa có sticker đang cung cấp.';
+  const fontSelect = $("#font-select");
+  const defaults = [...fontSelect.options].map(option => option.value);
+  for (const { name, family } of registerFonts(catalog.fonts, defaults)) {
+    fontSelect.add(new Option(name, family));
+  }
 
+  if (!requestedDesignId && !requestedCartItemId && !state.designId && !state.comboGroupId && !unsupportedProductId) {
+    state.templateId = await currentTemplateId(initialProductId);
+  }
   await mountCanvasForProduct(initialProductId, state.config);
   if (cameraFrameId && !previewState) {
     await canvas.setFrameStyle(cameraFrameId);
@@ -1103,7 +1144,10 @@ async function startStudio() {
     }
     setBusy(true);
     try { await switchToProduct(productId); }
-    catch (error) { handleError(error); }
+    catch (error) {
+      productSelect.value = String(state.productId);
+      handleError(error);
+    }
     finally { setBusy(false); updateHistoryButtons(historyStack); }
   });
 
@@ -1145,6 +1189,9 @@ async function startStudio() {
         return mapStudioImageTransform(original, comboLayout[slot - 1], transform);
       });
       const previous = (state.comboComponents ?? previewState?.components)?.find((item) => item.slots[0] === slots[0]);
+      const hasSavedParts = state.comboComponents?.length || previewState?.components?.length;
+      const fallback = hasSavedParts ? component.background : config.background;
+      component.background = structuredClone(previous?.config?.background ?? fallback);
       const result = { slots, config: component, designId: previous?.designId, versionId: previous?.versionId, templateCode: STUDIO_PRODUCTS[productId].templateCode };
       if (!includeFiles) return result;
       const host = document.createElement("div");
@@ -1402,29 +1449,41 @@ async function startStudio() {
       });
     } catch (error) { showToast(error.message, "error"); }
   };
-  on("#font-select", "change", updateSelectedTextStyle);
+  async function withFont(action, adding = false) {
+    const family = fontSelect.value;
+    const selection = state.selectedId;
+    setBusy(true);
+    try {
+      if (adding && fontSelect.selectedOptions[0]?.disabled) throw Error("Hãy chọn phông chữ đang cung cấp.");
+      await ensureFont(family, canvas.getSelectedText()?.content || $("#free-text")?.value || $("#caption-text")?.value || "Aa");
+      if (state.selectedId === selection && fontSelect.value === family) action();
+    } catch (error) {
+      if (canvas.getSelectedText()) syncTextEditor();
+      showToast(error.message, "error");
+    } finally {
+      setBusy(false);
+      updateHistoryButtons(historyStack);
+    }
+  }
+  on("#font-select", "change", () => withFont(updateSelectedTextStyle));
   on("#font-size", "input", updateSelectedTextStyle);
   on("#text-color", "input", updateSelectedTextStyle);
 
-  on("#add-caption-button", "click", () => {
-    try {
-      editStudioText({
-        canvas, content: $("#caption-text")?.value || "", zone: "caption",
-        options: { fontFamily: $("#font-select")?.value || "Arial", fontSize: Number($("#font-size")?.value || 32), color: $("#text-color")?.value || "#2B2523" },
-      });
-      const captionText = $("#caption-text");
-      if (captionText) captionText.value = "";
-      updateTextCounts();
-    } catch (error) { showToast(error.message, "error"); }
-  });
-  on("#add-text-button", "click", () => {
-    try {
-      editStudioText({
-        canvas, content: $("#free-text")?.value || "", zone: "free",
-        options: { fontFamily: $("#font-select")?.value || "Arial", fontSize: Number($("#font-size")?.value || 32), color: $("#text-color")?.value || "#2B2523" },
-      });
-    } catch (error) { showToast(error.message, "error"); }
-  });
+  on("#add-caption-button", "click", () => withFont(() => {
+    editStudioText({
+      canvas, content: $("#caption-text")?.value || "", zone: "caption",
+      options: { fontFamily: $("#font-select")?.value || "Arial", fontSize: Number($("#font-size")?.value || 32), color: $("#text-color")?.value || "#2B2523" },
+    });
+    const captionText = $("#caption-text");
+    if (captionText) captionText.value = "";
+    updateTextCounts();
+  }, true));
+  on("#add-text-button", "click", () => withFont(() => {
+    editStudioText({
+      canvas, content: $("#free-text")?.value || "", zone: "free",
+      options: { fontFamily: $("#font-select")?.value || "Arial", fontSize: Number($("#font-size")?.value || 32), color: $("#text-color")?.value || "#2B2523" },
+    });
+  }, true));
 
   on("#delete-layer-button", "click", () => {
     if (!canvas.deleteSelected()) showToast("Chọn một lớp có thể chỉnh sửa trước.", "error");
@@ -1440,6 +1499,7 @@ async function startStudio() {
       for (const [slot] of snapshot.localImages) localOnlySlots.add(slot);
       canvas.clearLocalImages();
       await canvas.render(snapshot.config);
+      syncBackgroundSelect(snapshot.config);
       for (const [slot, url] of snapshot.localImages) await canvas.setLocalImage(slot, url);
       state.config = canvas.getConfig();
     } catch (error) { handleError(error); }
@@ -1459,6 +1519,7 @@ async function startStudio() {
       for (const [slot] of snapshot.localImages) localOnlySlots.add(slot);
       canvas.clearLocalImages();
       await canvas.render(snapshot.config);
+      syncBackgroundSelect(snapshot.config);
       for (const [slot, url] of snapshot.localImages) await canvas.setLocalImage(slot, url);
       state.config = canvas.getConfig();
     } catch (error) { handleError(error); }
@@ -1500,6 +1561,8 @@ async function startStudio() {
     });
 
   async function restoreDesign(design) {
+    await ensureTextFonts(design.canvas_config.text_layers);
+    await registerHistoricalStickers(design.canvas_config);
     if (!isSupportedStudioProduct(design.product_id)) {
       throw new Error(unsupportedProductMessage(design.product_id));
     }
@@ -1547,8 +1610,9 @@ async function startStudio() {
     const restoredBgColor = Object.hasOwn(background, "background_color")
       ? background.background_color
       : (restoredFrameId ? null : background.color);
+    syncBackgroundSelect(state.config);
     selectedFrameId = restoredFrameId;
-    selectedBgColor = restoredFrameId ? null : restoredBgColor;
+    selectedBgColor = restoredFrameId || state.config.background.type === "image" ? null : restoredBgColor;
     const restoredFrameStyle = $("#frame-style");
     if (restoredFrameStyle) restoredFrameStyle.value = ({ "classic-cream": "classic", "christmas-red": "luxe-christmas", "pine-snow": "midnight-snow", "y2k-korea": "pastel-y2k" }[restoredFrameId] || "classic");
     syncSelectionUI();

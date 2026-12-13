@@ -1,4 +1,19 @@
 # Cập nhật cơ sở dữ liệu
+
+## Sửa tên template — Assets local, 12/12/2026
+
+[admin-assets-template-names.local.sql](admin-assets-template-names.local.sql) chỉ sửa `name` và `updated_at` của năm mã/phiên bản: CD/FR/PS-02/QR v1, SB v2. Script kiểm tra instance `PhuCuong\SQLEXPRESS02`, DB `MemoriaLab_CuongGD3_AdminAssets`, EngineEdition 4; dùng transaction và so sánh nhị phân với tên cũ đã đọc từ SQL. Thiếu bản ghi, trùng bản ghi hoặc tên khác dự kiến thì rollback. Tên đã đúng được bỏ qua; không đổi cấu hình, mapping, phiên bản, đường dẫn hay snapshot lịch sử. Không sửa/chạy lại 007 hoặc 012; không dùng trên Azure/DB chung.
+
+Chạy từ repo root với cấu hình Assets local đang được Git bỏ qua: `node --env-file=backend/.env.auth-local backend/scripts/repair-admin-assets-names-local.js`. Runner đọc byte file bằng UTF-8 nghiêm ngặt rồi gửi SQL Unicode qua `mssql`; không dùng `Get-Content` mặc định hoặc pipeline ANSI. File nguồn phải giữ UTF-8. Hai tên không dấu có sẵn trong 007; ba tên mojibake đã tồn tại trong SQL và API trước lần sửa này, phù hợp với lỗi giải mã UTF-8 trước khi lưu (chưa xác định được lệnh nhập cũ). Cột `templates.name` là NVARCHAR và API bind NVarChar, frontend không chuyển mã. Manifest bổ sung tên chuẩn cho năm mẫu; seed mới bind tên đó bằng NVarChar, không sửa bản ghi đã có.
+
+Lượt áp dụng local trả `repaired=5`, chạy lại `repaired=0`; một lần kết nối trước đó bị ETIMEOUT. Đối chiếu toàn bộ template/mapping/asset trước–sau xác nhận chỉ năm tên/thời điểm cập nhật đổi. Kiểm tra SQL/API/tìm kiếm thật: `node --env-file=backend/.env.auth-local --test backend/tests/admin-assets-names.integration.js`. Ca này chỉ đọc DB riêng và API 3114. Kiểm tra giao diện mới vẫn chờ người dùng.
+
+## Nháp Admin Studio Assets — chỉ DB thử riêng
+
+`admin-assets-metadata.draft.sql` thêm metadata/license/thời gian cập nhật cho `assets` và `templates`, cho phép asset tĩnh trong repo không có `file_id`, thêm `asset_products`, và bổ sung `studio_asset` vào cả hai CHECK purpose của `files` sau 006/avatar. `admin-assets-media-ready.draft.sql` giữ yêu cầu kích thước với ảnh `ready`, cho phép font Studio `ready` không có width/height và giới hạn MIME/10 MB ở DB. Cả hai script chặn sai instance, sai DB và Azure; Huy chốt thứ tự/tên chính thức trước khi áp dụng DB chung. Không sửa baseline đã triển khai.
+
+Thứ tự đã chạy trên DB thử `MemoriaLab_CuongGD3_AdminAssets` ngày 12/12/2026: baseline và seed sản phẩm đã có từ lượt trước → 006 qua `admin-assets-local-006.sql` → 007/008/012 qua `admin-assets-local-studio.sql` → `admin-assets-metadata.draft.sql` → `admin-assets-media-ready.draft.sql` → `node backend/scripts/seed-admin-assets-local.js` hai lần → `admin-assets-verify.sql` chỉ đọc. Wrapper SQLCMD kiểm tra đúng local instance/DB, chặn Azure. Hai migration Assets chạy lặp exit 0; seed lượt 1 thêm 29 asset, lượt 2 thêm 0; 8 template và 10 mapping gồm SP6 v1/v2, 7 template/9 mapping hiện hành. Không có bản ghi trùng theo mã/phiên bản/mapping. `admin-assets-media-verify.sql` thử hai metadata hợp lệ và một ảnh thiếu kích thước bị từ chối, sau rollback còn 0 dòng thử; IDENTITY có thể tăng dù rollback. `verify-schema.sql` gốc báo lệch `assets.file_id` vì Assets cố ý cho NULL; bản kiểm tra tạm chỉ đổi kỳ vọng nullable cột đó đạt 46 bảng, file gốc không sửa. Seed chỉ thêm dữ liệu thiếu, giữ metadata Admin đã sửa và dùng transaction. Chưa thử trên Azure hoặc R2.
+
 Từ điều chỉnh 07/12, Huy quản lý cấu trúc CSDL, quan hệ và thứ tự script. Yến bàn giao schema/ERD/script đã làm; giữ nguyên đóng góp và kết quả GĐ1. Sau bản schema đầu, mỗi thay đổi dùng tệp riêng theo module có thứ tự `001-<noi-dung>.sql`; Huy thống nhất số thứ tự trước khi gộp để không trùng.
 Ghi điều kiện chạy, thay đổi bảng/cột, ảnh hưởng dữ liệu/API, cách xác minh và hướng khôi phục.
 Không sửa riêng DB trên từng máy rồi chỉ gửi mã nguồn. Không có migration nghiệp vụ trong PR dựng khung.
@@ -247,6 +262,9 @@ Trên bản sao SQL Server có dữ liệu cũ và đã áp dụng schema chính
 
 Đối chiếu schema và dữ liệu trước khi chạy lại script đã từng được áp dụng dưới tên cũ. Kiểm tra số lượng file, liên kết phiên bản và dòng đơn đã thanh toán trước và sau migration. Migration 020 giữ nguyên các hàng hiện có. Lượt xác minh cũ thiếu lease có thể được nhận lại khi khách thử lại. Các script này chưa được áp dụng lên Azure chung trong lần sửa này.
 
+## Bộ Tài nguyên đề xuất sau review PR #69
+
+026-admin-studio-assets.sql → 027-admin-studio-asset-media.sql → 028-studio-approved-template-versions.sql. Huy rà số và thứ tự trước áp dụng chung. Ba script đã thử trên DB local riêng, không chạy Azure; license chưa xác minh giữ pending. Danh sách phụ thuộc, đối chiếu Studio và các draft/local không triển khai nằm trong [hướng dẫn triển khai Tài nguyên](admin-studio-assets-deployment.md).
 ## Trạng thái Azure — xác nhận ngày 13/12/2026 (Huy)
 
 **Database:** `MemoriaLab_Dev`. **Người thực hiện:** Trần Lâm Huy, chạy bằng Azure Query editor; trợ lý đối chiếu kết quả/ảnh do Huy cung cấp, không kết nối trực tiếp Azure. Nguồn script: các file trên main trong đợt cập nhật ngày 13/12; chưa ghi nhận SHA chính xác của từng file tại thời điểm sao chép. Ghi nhận này cập nhật trạng thái “chưa áp dụng Azure” trong phần bàn giao PR #49 phía trên, không sửa kết quả lịch sử ngày 12/12.
@@ -287,13 +305,32 @@ Lượt đối chiếu cuối trả **17/17 dòng Đạt**: bốn CHECK, tám FK
 
 API quản trị dùng `GET/POST /api/admin/product-categories`, `GET/PATCH /api/admin/product-categories/:code` và `PATCH /api/admin/product-categories/:code/status`. Yêu cầu tạo dùng `request_id` UUID để gửi lại an toàn. Yêu cầu sửa gửi `updated_at` vừa đọc để phát hiện thay đổi đồng thời. Dữ liệu cho cửa hàng lấy từ `GET /api/products/categories`. Giá, giỏ, Studio và lịch sử đơn vẫn theo sản phẩm. Khi tắt một danh mục, chỉ đường dẫn từ bộ lọc và mục danh mục trên trang chủ bị ẩn. Sản phẩm đang bán vẫn xuất hiện ở danh sách chung và mở được qua đường dẫn trực tiếp.
 
+
 ## 024 · Khuyến mãi trực tiếp trên sản phẩm
 
-1. Trên database Memoria Lab đã áp dụng 014 và 023, chạy [024-product-promotions.sql](024-product-promotions.sql) trước khi triển khai mã. Migration tạo hai bảng quản lý chương trình và hàm SQL tính giá. Các bản ghi cũ có lịch hợp lệ và giá sale dương, thấp hơn giá gốc được chuyển thành chương trình giảm tiền cố định. Bảng cũ được giữ để đối chiếu.
-2. Chạy [024-product-promotions-verify.sql](024-product-promotions-verify.sql). Kiểm tra đúng tên database, số chương trình, số liên kết và giá hiện hành của từng sản phẩm. Nếu `legacy_rows_not_imported` lớn hơn 0, đối chiếu các bản ghi cũ trước khi triển khai.
+1. Trên database Memoria Lab đã áp dụng 014 và 023, chạy `024-product-promotions.sql` trước khi triển khai mã. Migration tạo hai bảng quản lý chương trình và hàm SQL tính giá. Các bản ghi cũ có lịch hợp lệ và giá sale dương, thấp hơn giá gốc được chuyển thành chương trình giảm tiền cố định. Bảng cũ được giữ để đối chiếu.
+2. Chạy `024-product-promotions-verify.sql`. Kiểm tra đúng tên database, số chương trình, số liên kết và giá hiện hành của từng sản phẩm. Nếu `legacy_rows_not_imported` lớn hơn 0, đối chiếu các bản ghi cũ trước khi triển khai.
 3. Triển khai backend Render cùng phiên bản mã với frontend Vercel, ưu tiên backend sẵn sàng trước. Tài khoản SQL của ứng dụng cần đọc hai bảng và hàm mới, thêm/sửa chương trình và thêm/xóa liên kết sản phẩm. Nếu đang dùng `db_datareader` và `db_datawriter` thì các quyền này có sẵn. Không cần thêm biến môi trường hay seed.
 4. Mở `admin.html#promotions` bằng tài khoản Admin. Tạo chương trình cho sản phẩm đã chọn, kiểm tra giá gốc và giá sale ở cửa hàng, giỏ và checkout, rồi thử tạm dừng để xác nhận giá trở về giá gốc.
 
 Khuyến mãi có hiệu lực từ thời điểm bắt đầu tới trước thời điểm kết thúc. Form hiển thị giờ Việt Nam, API lưu UTC. Giảm phần trăm làm tròn đến đồng. Phụ thu cộng sau giá sale. Voucher chỉ tính trên dòng chưa giảm trực tiếp, kể cả khi giỏ có cả hai loại. Ngưỡng miễn phí giao hàng xét sau voucher. Checkout tính lại tổng và yêu cầu xác nhận nếu giá đã đổi. Đơn đã tạo lưu đơn giá đã bán và VNPay đọc tổng đã lưu.
 
 API Admin dùng `GET/POST /api/admin/promotions`, `GET /api/admin/promotions/products`, `GET/PUT /api/admin/promotions/:id` và `PATCH /api/admin/promotions/:id/status`. Form gửi `request_id` khi tạo và `updated_at` khi sửa hoặc đổi trạng thái. Luồng dùng lại kết nối SQL Server và đơn hàng hiện có.
+
+### PR69 — đối chiếu số trùng, chỉ QA local 13/12
+
+Không sắp xếp mù theo số. Có hai nhánh phụ thuộc độc lập:
+- 014-admin-product-catalog.sql → 023-product-categories.sql → 023-product-categories-verify.sql → 024-product-promotions.sql → 024-product-promotions-verify.sql. Khuyến mãi còn cần bảng product_promotions baseline; migration nhập dữ liệu cũ vào campaign và không thay lịch sử đơn.
+- Baseline/auth/uploads/Studio theo admin-studio-assets-deployment.md → 026-admin-studio-assets.sql → 027-admin-studio-asset-media.sql; kiểm chứng schema/license bằng bộ test local và ma trận triển khai Tài nguyên.
+
+026 và 027 dành cho Studio. Chạy tiếp [028-studio-approved-template-versions.sql](028-studio-approved-template-versions.sql) sau khi đối chiếu hồ sơ phê duyệt. Giữ lịch sử 023 Danh mục và 024 Khuyến mãi.
+
+Cập nhật sau push da66204: #78 đã merge vào main a4d9e3a. Migration024-product-promotions và mã Khuyến mãi chính thức được ghép vào nhánh thật bằng merge --no-commit; chưa chạy Azure. Studio đã chuyển sang 026–028.
+
+## PR #69 · Bảo toàn ảnh nền Studio
+
+025 thuộc bộ địa giới Vận chuyển trên main. Studio dùng 026-admin-studio-assets.sql → 027-admin-studio-asset-media.sql → 028-studio-approved-template-versions.sql. Với DB từng chạy bản tên cũ, đối chiếu nội dung và lịch sử trước khi áp dụng để tránh chạy lại chỉ vì đổi số.
+
+Sau khi có metadata Studio và bảng design_version_assets, rà [script bổ sung liên kết nền](studio-background-links-backfill.sql) trước khi cho phép thay file trong Admin. Tạm ngừng thao tác ghi thiết kế và thay file khi đối chiếu. Script mặc định @apply = 0 chỉ liệt kê phiên bản thiếu liên kết nền. Huy kiểm tra báo cáo và bản sao lưu, đối chiếu ID, đường dẫn và lịch sử file. Chỉ khi đã xác nhận các dòng eligible mới chạy bản có @apply = 1, rồi chạy lại chế độ đọc để xác nhận. Script chỉ chèn liên kết, không sửa canvas hoặc file.
+
+Các dòng unresolved, review_history, review_file và review_mapping cần đối chiếu thủ công với bản sao lưu, lịch sử object và cấu hình gốc. Giữ nguyên dữ liệu và tạm khóa thao tác đổi file liên quan cho tới khi xác định được chính xác. Nếu file đã bị thay trước đó, liên kết hiện tại không đủ để phục dựng ảnh cũ. Không đổi nội dung file tĩnh tại cùng đường dẫn.

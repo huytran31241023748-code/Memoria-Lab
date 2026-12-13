@@ -65,6 +65,8 @@ function createProductRow(document, product) {
 }
 
 export function mountAdminCategories(root, request = apiRequest) {
+  if (!root || root.dataset.categoriesMounted === "true") return;
+  root.dataset.categoriesMounted = "true";
   const document = root.ownerDocument;
   const view = document.defaultView;
   const find = (name, scope = root) => scope.querySelector("[data-category-" + name + "]");

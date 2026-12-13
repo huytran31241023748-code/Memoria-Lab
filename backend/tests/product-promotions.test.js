@@ -31,3 +31,18 @@ test("voucher dùng tiền hàng của các dòng đủ điều kiện trong gi�
   assert.deepEqual(voucherBasket([sale], 79200), { items: [], subtotal: 0 });
   assert.deepEqual(voucherBasket([regular], 267000), { items: [regular], subtotal: 267000 });
 });
+
+
+for (const mobile of [false,true]) test('Promotions shell direct hash and single mount: '+(mobile?'mobile':'desktop'),async t=>{
+ const {JSDOM}=require('jsdom'),fs=require('fs'),path=require('path');
+ const dom=new JSDOM(fs.readFileSync(path.resolve(__dirname,'../../admin.html'),'utf8'),{url:'https://memoria.test/admin.html#promotions'});t.after(()=>dom.window.close());
+ const d=dom.window.document,media=new dom.window.EventTarget();media.matches=mobile;dom.window.matchMedia=()=>media;
+ const {mountAdminShell}=await import('../../js/admin/shell.js');const {mountAdminPromotions}=await import('../../js/admin/promotions.js');
+ mountAdminShell(d);const panel=d.querySelector('[data-admin-panel="promotions"]');let calls=0;
+ const request=async()=>{calls++;return {data:[]};};mountAdminPromotions(panel,request);mountAdminPromotions(panel,request);
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,2); // one list + one product choice request
+ assert.equal(panel.hidden,false);assert.equal(panel.parentElement.id,'admin-main');
+ assert.equal(d.querySelector('[data-admin-panel="print"]').parentElement.id,'admin-main');
+ assert.equal(d.querySelectorAll('script[src*="admin/promotions.js"]').length,1);assert.equal(d.querySelectorAll('link[href*="admin-promotions.css"]').length,1);
+ const menu=[...d.querySelector('[data-admin-link="promotions"]').parentElement.querySelectorAll('[data-admin-link]')].map(a=>a.dataset.adminLink);assert.deepEqual(menu,['orders','payments','shipping','promotions','vouchers']);
+});

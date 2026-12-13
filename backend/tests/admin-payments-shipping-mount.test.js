@@ -95,3 +95,14 @@ test("admin.html + shell.js: mở thẳng admin.html#shipping thì tải đúng 
   const { calls } = await openAdmin(t, "#shipping");
   assert.deepEqual(calls, ["shipping/admin"]);
 });
+
+test("admin.html#payments loads once and survives category and promotion navigation", async t => {
+  const {doc, calls, go} = await openAdmin(t, "#payments");
+  assert.deepEqual(calls, ["payments/admin"]);
+  for (const panel of ["categories", "promotions"]) {
+    await go(panel);
+    assert.equal(doc.querySelector('[data-admin-panel="'+panel+'"]').hidden, false);
+  }
+  await go("payments");
+  assert.deepEqual(calls, ["payments/admin", "payments/admin"]);
+});
