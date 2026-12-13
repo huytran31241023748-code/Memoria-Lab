@@ -35,7 +35,7 @@ test('picker filters product mappings and keeps retired saved backgrounds visibl
   dom.window.close();
 });
 
-test('Studio renders both SP8 component backgrounds and blocks export on image failure', async t => {
+async function studioFixture(t) {
   const { JSDOM } = require('jsdom');
   const fs = require('node:fs');
   const dom = new JSDOM('<div id="host"></div>', {runScripts:'outside-only'});
@@ -62,6 +62,11 @@ test('Studio renders both SP8 component backgrounds and blocks export on image f
   t.after(() => { delete globalThis.Konva; delete globalThis.Image; window.close(); });
   const {mountStudioCanvas} = await import('../../js/studio/canvas.js');
   const {createCanvasConfig, STUDIO_PRODUCTS} = await import('../../js/studio/state.js');
+  return {window,draws,mountStudioCanvas,createCanvasConfig,STUDIO_PRODUCTS};
+}
+
+test('Studio renders both SP8 component backgrounds and blocks export on image failure', async t => {
+  const {window,draws,mountStudioCanvas,createCanvasConfig,STUDIO_PRODUCTS} = await studioFixture(t);
   for (const [id,url] of [[1,'/api/assets/asset/900/media'],[4,'/assets/studio/backgrounds/bg-02-10x15.png']]) {
     const config = createCanvasConfig(id);
     config.background = {type:'image',value:url};
@@ -80,4 +85,48 @@ test('Studio renders both SP8 component backgrounds and blocks export on image f
     await assert.rejects(canvas.exportDataUrl(),/Nền thiết kế chưa sẵn sàng/);
     canvas.destroy();
   }
+});
+
+test('retired font loads once before rendering and PNG export, failed loads block export', async t => {
+  const {window,mountStudioCanvas,createCanvasConfig,STUDIO_PRODUCTS} = await studioFixture(t);
+  const { registerFonts } = await import('../../js/studio/fonts.js');
+  const options = registerFonts([{name:'QA',id:900,font_file_id:23,url:'/api/assets/asset/900/media'}], []);
+  assert.equal(options[0].family,'MLFont_900_23');
+  const config = createCanvasConfig(1);
+  const canvas = await mountStudioCanvas({container:window.document.querySelector('#host'),product:STUDIO_PRODUCTS[1],config});
+  let release, calls=0, exports=0;
+  window.HTMLCanvasElement.prototype.toDataURL = () => { exports++; return 'data:image/png;base64,QA'; };
+  globalThis.document = {fonts:{add(){}}};
+  globalThis.FontFace = class {
+    constructor(family,url) { this.family=family; this.url=url; }
+    async load() {
+      calls++;
+      if (this.family==='MLFont_901_24') throw Error('offline');
+      assert.equal(this.url,'url("/api/assets/asset/900/media?font_file_id=23")');
+      await new Promise(resolve=>{release=resolve;});
+      return this;
+    }
+  };
+  t.after(()=>{delete globalThis.document;delete globalThis.FontFace;});
+  registerFonts([], []); // retired font is absent from the active catalog
+  const layer = {content:'QA',font_family:options[0].family,font_size:34,x:5,y:5,color:'#111111',zone:'free',rotation:0,z_index:1};
+  config.text_layers=[layer,{...layer,z_index:2}];
+  const rendering=canvas.render(config);
+  const {captureStudioExportDataUrls} = await import('../../js/studio/export.js');
+  const png=captureStudioExportDataUrls(canvas);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(exports,0);
+  release();
+  await rendering;
+  await png;
+  assert.equal(calls,1);
+  assert.equal(exports,2);
+  assert.equal(canvas.getConfig().text_layers[0].font_family,'MLFont_900_23');
+  layer.font_family='MLFont_901_24';
+  await assert.rejects(canvas.render(config),/phông chữ/);
+  await assert.rejects(captureStudioExportDataUrls(canvas),/phông chữ/);
+  await assert.rejects(canvas.render(config),/phông chữ/);
+  assert.equal(calls,3);
+  assert.equal(exports,2);
+  canvas.destroy();
 });

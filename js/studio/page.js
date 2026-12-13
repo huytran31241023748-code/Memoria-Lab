@@ -1,3 +1,4 @@
+import { registerFonts, ensureFont, ensureTextFonts } from "./fonts.js";
 import { persistPreview } from "./combo.js";
 import { apiRequest } from "../core/api-client.js";
 import { createStudioHistory } from "./history.js";
@@ -606,6 +607,7 @@ async function startStudio() {
     const textColor = $("#text-color");
     if (!freeText) return;
     if (!selected) {
+      if (fontSelect?.selectedOptions[0]?.disabled) fontSelect.selectedIndex = 0;
       freeText.value = "";
       freeText.maxLength = 60;
       updateTextCounts();
@@ -613,7 +615,14 @@ async function startStudio() {
     }
     freeText.value = selected.content;
     freeText.maxLength = 60;
-    if (fontSelect) fontSelect.value = selected.font_family;
+    if (fontSelect) {
+      if (![...fontSelect.options].some(option => option.value === selected.font_family)) {
+        const historical = new Option("Phông đã lưu (ngừng cung cấp)", selected.font_family);
+        historical.disabled = true;
+        fontSelect.add(historical);
+      }
+      fontSelect.value = selected.font_family;
+    }
     if (fontSize) fontSize.value = String(Math.round(selected.font_size));
     if (textColor) textColor.value = selected.color;
     updateTextCounts();
@@ -817,13 +826,9 @@ async function startStudio() {
   }
   if (!catalog.stickers.length) stickerPicker.textContent = 'Chưa có sticker đang cung cấp.';
   const fontSelect = $("#font-select");
-  for (const font of catalog.fonts) {
-    if ([...fontSelect.options].some(option => option.value === font.name)) continue;
-    fontSelect.add(new Option(font.name, font.name));
-    if (window.FontFace) {
-      const face = new FontFace(font.name, `url(${font.url})`);
-      face.load().then(loaded => document.fonts.add(loaded)).catch(() => {});
-    }
+  const defaults = [...fontSelect.options].map(option => option.value);
+  for (const { name, family } of registerFonts(catalog.fonts, defaults)) {
+    fontSelect.add(new Option(name, family));
   }
 
   if (!requestedDesignId && !requestedCartItemId && !state.designId && !state.comboGroupId && !unsupportedProductId) {
@@ -1444,29 +1449,41 @@ async function startStudio() {
       });
     } catch (error) { showToast(error.message, "error"); }
   };
-  on("#font-select", "change", updateSelectedTextStyle);
+  async function withFont(action, adding = false) {
+    const family = fontSelect.value;
+    const selection = state.selectedId;
+    setBusy(true);
+    try {
+      if (adding && fontSelect.selectedOptions[0]?.disabled) throw Error("Hãy chọn phông chữ đang cung cấp.");
+      await ensureFont(family, canvas.getSelectedText()?.content || $("#free-text")?.value || $("#caption-text")?.value || "Aa");
+      if (state.selectedId === selection && fontSelect.value === family) action();
+    } catch (error) {
+      if (canvas.getSelectedText()) syncTextEditor();
+      showToast(error.message, "error");
+    } finally {
+      setBusy(false);
+      updateHistoryButtons(historyStack);
+    }
+  }
+  on("#font-select", "change", () => withFont(updateSelectedTextStyle));
   on("#font-size", "input", updateSelectedTextStyle);
   on("#text-color", "input", updateSelectedTextStyle);
 
-  on("#add-caption-button", "click", () => {
-    try {
-      editStudioText({
-        canvas, content: $("#caption-text")?.value || "", zone: "caption",
-        options: { fontFamily: $("#font-select")?.value || "Arial", fontSize: Number($("#font-size")?.value || 32), color: $("#text-color")?.value || "#2B2523" },
-      });
-      const captionText = $("#caption-text");
-      if (captionText) captionText.value = "";
-      updateTextCounts();
-    } catch (error) { showToast(error.message, "error"); }
-  });
-  on("#add-text-button", "click", () => {
-    try {
-      editStudioText({
-        canvas, content: $("#free-text")?.value || "", zone: "free",
-        options: { fontFamily: $("#font-select")?.value || "Arial", fontSize: Number($("#font-size")?.value || 32), color: $("#text-color")?.value || "#2B2523" },
-      });
-    } catch (error) { showToast(error.message, "error"); }
-  });
+  on("#add-caption-button", "click", () => withFont(() => {
+    editStudioText({
+      canvas, content: $("#caption-text")?.value || "", zone: "caption",
+      options: { fontFamily: $("#font-select")?.value || "Arial", fontSize: Number($("#font-size")?.value || 32), color: $("#text-color")?.value || "#2B2523" },
+    });
+    const captionText = $("#caption-text");
+    if (captionText) captionText.value = "";
+    updateTextCounts();
+  }, true));
+  on("#add-text-button", "click", () => withFont(() => {
+    editStudioText({
+      canvas, content: $("#free-text")?.value || "", zone: "free",
+      options: { fontFamily: $("#font-select")?.value || "Arial", fontSize: Number($("#font-size")?.value || 32), color: $("#text-color")?.value || "#2B2523" },
+    });
+  }, true));
 
   on("#delete-layer-button", "click", () => {
     if (!canvas.deleteSelected()) showToast("Chọn một lớp có thể chỉnh sửa trước.", "error");
@@ -1544,6 +1561,7 @@ async function startStudio() {
     });
 
   async function restoreDesign(design) {
+    await ensureTextFonts(design.canvas_config.text_layers);
     await registerHistoricalStickers(design.canvas_config);
     if (!isSupportedStudioProduct(design.product_id)) {
       throw new Error(unsupportedProductMessage(design.product_id));

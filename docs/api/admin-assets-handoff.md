@@ -40,3 +40,9 @@ Ngày 12/12/2026, sau sửa năm tên template và thống nhất header Orders 
 ## Migration và license sau review PR #69
 
 Bộ triển khai đề xuất 023/024 và ma trận tương thích nằm trong [hướng dẫn migration](../../backend/database/migrations/admin-studio-assets-deployment.md). Không triển khai draft/local lên Azure. URL source không tự cấp license; seeder local giữ template pending khi chưa có quyết định và license_source. Cả bảy template hiện hành ở DB migration thử mới còn pending, nên chưa được phép chọn mới; ID/version/config và thiết kế lịch sử không bị chuyển hoặc xóa.
+
+## Font tải lên trong Studio
+
+`GET /api/assets` bổ sung `font_file_id` cho font tải lên. Trường `text_layers[].font_family` dùng tên nội bộ `MLFont_<asset_id>_<file_id>` để Konva và FontFace cùng tham chiếu đúng file. Tên hiển thị trong Admin có thể đổi.
+
+Studio đọc `GET /api/assets/asset/:id/media?font_file_id=<file_id>`. API trả 404 nếu sai file, sai loại, license chưa xác nhận hoặc font đã tắt và chưa có lịch sử. Khi lưu, mã sai định dạng trả `FONT_INVALID`. File không khớp, chưa sẵn sàng hoặc không phù hợp sản phẩm trả `FONT_UNAVAILABLE`. Font đã tắt chỉ được lưu lại trong thiết kế đã liên kết với chính font đó. Không cần migration mới.

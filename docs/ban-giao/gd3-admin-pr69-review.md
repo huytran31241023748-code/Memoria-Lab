@@ -344,3 +344,10 @@ Kết quả cuối lượt license/testskip: toàn bộ npm test với preloadSQ
 - [Thứ tự triển khai và đối chiếu thiết kế cũ](../../backend/database/migrations/README.md). 025 dành cho địa giới. Studio dùng 026 → 027 → 028. Đã thử script đối chiếu, bổ sung, chạy lại trong transaction trên SQL Express QA. Chưa áp dụng Azure.
 - Giới hạn đã rà: lớp chữ lưu font_family theo tên, chưa có ID/version file. Font Admin đổi tên, thay file hoặc ngừng cung cấp có thể làm bản mở lại dùng font thay thế và thay đổi độ rộng chữ. Muốn bảo toàn cần lưu định danh phiên bản font và nạp font lịch sử. Sticker đã có liên kết qua mã hoặc ID. Khung cài sẵn và ảnh nền tĩnh phụ thuộc nội dung file triển khai. Lưu cùng đường dẫn không bảo vệ được khi thay nội dung trực tiếp trong kho tệp.
 - Test SQL dùng metadata file QA và rollback. Test media giả lập luồng đọc kho tệp. Konva chạy với DOM, Image và canvas giả lập để đối chiếu lệnh vẽ và chặn xuất khi lỗi. Chưa đối chiếu pixel PNG hoặc object R2 thật trong lượt này.
+
+### 14/12/2026 · Lịch sử font tải lên
+
+- Studio lưu cặp mã tài nguyên và file trong tên font nội bộ. Cùng transaction lưu phiên bản, mỗi font chỉ tạo một liên kết trong `design_version_assets`. Admin có thể đổi tên hoặc tắt font. Muốn thay nội dung file đã dùng, tạo tài nguyên mới.
+- Bản nháp cũ chỉ có tên hiển thị không chứng minh được file gốc. Không tự gán theo tên hoặc sửa canvas cũ. Nếu không nhận diện được font, Studio báo lỗi. Cần đối chiếu file gốc trước khi khôi phục các bản này. Font hệ thống và font có sẵn vẫn dùng tên như trước.
+- SQL Express riêng đã thử upload TTF qua controller, lưu hai lớp chữ cùng font, chặn thay file, đổi tên và tắt, đọc lại đúng byte, lưu lại thiết kế cũ và chặn dùng cho thiết kế mới. Kho tệp mô phỏng trong bộ nhớ, rollback dữ liệu thử. Không chạy Azure.
+- Konva và DOM mô phỏng kiểm tra chờ font, chặn xuất khi lỗi và thử tải lại. Khi nghiệm thu trên trình duyệt, mở lại bản nháp sau khi tắt font, đối chiếu vị trí chữ, thử giới hạn mạng và chặn URL font trước khi tải PNG. Chưa kiểm chứng PNG trực quan hoặc R2 thật.

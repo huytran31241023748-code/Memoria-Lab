@@ -51,11 +51,14 @@ async function media(req,res){
  if(!item||(!req.isAdminAssetMedia&&((!item.is_active&&!item.in_history)||item.license_status!=='confirmed')))
   throw new AppError(404,'ASSET_NOT_FOUND','Không tìm thấy tài nguyên.');
  const fileId=kind==='template'?item.preview_file_id:item.file_id;
+ const requestedFont=req.query?.font_file_id;
+ if(requestedFont!==undefined && (kind!=='asset'||item.type!=='font'||requestedFont!==String(fileId)))
+  throw new AppError(404,'ASSET_FILE_NOT_FOUND','Không tìm thấy phiên bản phông chữ.');
  if(!fileId)throw new AppError(404,'ASSET_FILE_NOT_FOUND','Tài nguyên này dùng file tĩnh.');
  const pool=await database.getPool(),q=pool.request();q.input('id',sql.Int,fileId);
  const {recordset}=await q.query(`SELECT storage_key,mime_type FROM dbo.files WHERE file_id=@id
    AND purpose='studio_asset' AND status='ready' AND deleted_at IS NULL;`);
- if(!recordset.length)throw new AppError(404,'ASSET_FILE_NOT_FOUND','Không tìm thấy file tài nguyên.');
+ if(!recordset.length || (requestedFont!==undefined && !['font/ttf','font/otf'].includes(recordset[0].mime_type)))throw new AppError(404,'ASSET_FILE_NOT_FOUND','Không tìm thấy file tài nguyên.');
  const file=recordset[0],result=await storage.readObjectStream({storageKey:file.storage_key,maxBytes});
  res.set('Content-Type',file.mime_type);res.set('Content-Length',String(result.contentLength));
  res.set('Cache-Control','private, max-age=60');

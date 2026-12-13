@@ -1,3 +1,4 @@
+import { assertFontReady, ensureTextFonts } from "./fonts.js";
 import { isStudioMediaUrl } from './media-url.js';
 import { getStudioSticker, getStudioStickerByMarker } from "./sticker-catalog.js";
 
@@ -890,8 +891,18 @@ async function mountStudioCanvasInternal({
     return structuredClone(currentConfig);
   }
 
-  async function render(nextConfig) {
-    currentConfig = structuredClone(nextConfig);
+  let pendingRender;
+  function render(nextConfig) {
+    const snapshot = structuredClone(nextConfig);
+    // A delayed font from an earlier render must never overwrite a newer design.
+    const draw = () => drawConfig(snapshot);
+    pendingRender = pendingRender ? pendingRender.then(draw, draw) : draw();
+    return pendingRender;
+  }
+
+  async function drawConfig(nextConfig) {
+    await ensureTextFonts(nextConfig.text_layers);
+    currentConfig = nextConfig;
     const parsedBackground = parseBackground(currentConfig.background);
     frameStyleState = currentConfig.frame_style ?? parsedBackground.frameStyle;
     contentLayer.destroyChildren();
@@ -1018,6 +1029,7 @@ async function mountStudioCanvasInternal({
       rotation: 0,
       z_index: currentConfig.text_layers.length + currentConfig.sticker_layers.length + currentConfig.image_transforms.length + 1,
     };
+    assertFontReady(fontFamily);
     currentConfig.text_layers.push(item);
     addTextNode(item, currentConfig.text_layers.length - 1);
     select(`text-layer-${currentConfig.text_layers.length}`);
@@ -1071,6 +1083,7 @@ async function mountStudioCanvasInternal({
     if (typeof next.font_family !== "string" || !/^#[0-9a-f]{6}$/i.test(next.color)) {
       throw new TypeError("Phông hoặc màu chữ không hợp lệ.");
     }
+    assertFontReady(next.font_family);
     Object.assign(item, next);
     node.text(item.content);
     node.fontFamily(item.font_family);
@@ -1226,6 +1239,10 @@ async function mountStudioCanvasInternal({
   }
 
   async function exportDataUrl(pixelRatio = 2) {
+    const rendering = pendingRender;
+    await rendering;
+    await ensureTextFonts(currentConfig.text_layers);
+    if (rendering !== pendingRender) throw Error("Thiết kế đang thay đổi. Vui lòng thử lại.");
     if (!backgroundReady) throw Error("Nền thiết kế chưa sẵn sàng. Hãy tải lại hoặc chọn nền khác.");
     const wasVisible = transformer.visible();
     const guidesWereVisible = guideLayer.visible();

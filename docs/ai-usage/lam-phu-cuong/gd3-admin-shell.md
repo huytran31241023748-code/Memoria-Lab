@@ -161,3 +161,5 @@ Kếtquảchốt: fullnpmtest cóSQLQA882pass/0fail/0skip/0TODO;check/build/diff
 
 - 14/12/2026 · Codex hỗ trợ hòa giải Payment/Shipping với main, liên kết nền theo phiên bản Studio, sửa nền từng thành phần SP8 và chuẩn bị SQL đối chiếu lịch sử. Kiểm tra SQL Express riêng có rollback, DOM và kho tệp mô phỏng. Chưa chạy Azure hay nghiệm thu PNG trực quan.
 - Codex đồng bộ số migration Studio 026–028 và tham chiếu sau khi main dùng 025 cho địa giới. Đã đối chiếu nội dung SQL ngoài dòng chú thích đầu file.
+
+- 14/12/2026 · Codex hỗ trợ lưu tham chiếu font tải lên, kiểm tra file lịch sử và chờ font trước khi dựng chữ, xuất PNG. Đã kiểm tra SQL Express riêng với file TTF, mô phỏng kho tệp và lỗi tải font. Chưa kiểm tra R2 hoặc ảnh xuất trên trình duyệt thật.

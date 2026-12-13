@@ -5,7 +5,7 @@ async function listAssets({query}) {
  const input=validator.list(query);
  const result=await model.list({...input,status:'active',publicOnly:true});
  return {...result,items:result.items.map(({id,code,name,type,public_path,file_id,template_version,physical_size,product_labels})=>
-  ({id,code,name,type,media_url:file_id?`/api/assets/${type==='template'?'template':'asset'}/${id}/media`:
+  ({id,code,name,type,...(type==='font' && file_id ? {font_file_id:file_id} : {}),media_url:file_id?`/api/assets/${type==='template'?'template':'asset'}/${id}/media`:
    /^assets\/studio\/[\w./-]+$/.test(public_path||'')?`/${public_path}`:null,
    template_version,physical_size,product_labels})),
   summary:{total:result.total}};

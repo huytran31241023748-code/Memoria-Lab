@@ -7,7 +7,7 @@ const session = require('../src/models/payments/db-session.model');
 const versions = require('../src/models/designs/version.model');
 const assets = require('../src/models/assets/asset.model');
 
-test('background references, history, mapping, rollback and legacy repair on isolated SQL Express', async t => {
+test('font upload, background references, history, mapping, rollback and legacy repair on isolated SQL Express', async t => {
   assert.equal(process.env.SQL_SERVER,'127.0.0.1');
   assert.match(process.env.SQL_DATABASE,/^MemoriaLab_CuongGD3_PR69Integration_[a-f0-9]{8}$/);
   const pool = await db.getPool();
@@ -104,6 +104,56 @@ test('background references, history, mapping, rollback and legacy repair on iso
     const retired=await assets.detail('asset',row.assetId,tx);
     assert.ok(retired.in_history && !retired.is_active);
     assert.equal(retired.file_id,row.fileId);
+    // Exercise the upload handler with a real TTF. Keep storage in memory and SQL in this transaction.
+    const media = require('../src/controllers/assets/media.controller');
+    const storage = require('../src/services/uploads/r2-storage.service');
+    const bytes = fs.readFileSync(path.join(__dirname,'../../assets/studio/fonts/BeVietnamPro-Regular.ttf'));
+    const objects = new Map();
+    t.mock.method(storage,'putObject',async ({storageKey,buffer})=>objects.set(storageKey,buffer));
+    t.mock.method(storage,'deleteObject',async ({storageKey})=>objects.delete(storageKey));
+    t.mock.method(storage,'readObjectStream',async ({storageKey})=>{
+      const buffer=objects.get(storageKey);
+      return {contentLength:buffer.length,body:{pipe:res=>res.end(buffer)}};
+    });
+    t.mock.method(db,'getPool',async()=>({request:()=>new db.sql.Request(tx)}));
+    const detail=assets.detail;
+    t.mock.method(assets,'detail',(kind,id)=>detail(kind,id,tx));
+    let uploadedId;
+    await media.upload({user:{id:row.userId},headers:{'content-type':'font/ttf'},body:bytes},{
+      status(code){assert.equal(code,201);return this;},
+      json(payload){uploadedId=payload.data.file_id;}
+    });
+    assert.ok(Number.isInteger(uploadedId));
+    const font = (await query(`
+      DECLARE @fontFile int=${uploadedId};
+      INSERT assets(code,type,name,file_id,license_source,license_status,is_active)
+        VALUES('font${row.code}','font','QA uploaded font',@fontFile,'QA','confirmed',1);
+      SELECT CONVERT(int,SCOPE_IDENTITY()) id,@fontFile fileId;`)).recordset[0];
+    const family = 'MLFont_'+font.id+'_'+font.fileId;
+    const saveFont = (name,designId=row.designId) => versions.insertVersion({
+      ...row,designId,versionNo:++versionNo,physicalSize:'5x15',previewFileId:null,printFileId:null,
+      canvasConfigJson:JSON.stringify({text_layers:[{font_family:name},{font_family:name}]})
+    },tx);
+    const saved = await saveFont(family);
+    const fontRow = await assets.detail('asset',font.id,tx);
+    assert.ok(fontRow.in_history);
+    const change = {...input,type:'font',code:'font'+row.code,id:font.id,expectedUpdatedAt:fontRow.updated_at};
+    assert.ok((await assets.write({...change,fileId:row.fileId})).fileInHistory);
+    await assets.write({...change,fileId:null,isActive:false});
+    const disabled = await assets.detail('asset',font.id,tx);
+    assert.equal(disabled.name,'New name');
+    assert.equal(disabled.file_id,font.fileId);
+    assert.ok(!disabled.is_active && disabled.in_history);
+    const reopened = await versions.findVersionByPair({designId:row.designId,versionId:saved.version_id},tx);
+    assert.equal(JSON.parse(reopened.canvas_config_json).text_layers[0].font_family,family);
+    let served;
+    await media.media({params:{kind:'asset',id:String(font.id)},query:{font_file_id:String(font.fileId)}},
+      {set(){},end(buffer){served=buffer;}});
+    assert.deepEqual(served,bytes);
+    await saveFont(family);
+    await assert.rejects(saveFont('MLFont_'+font.id+'_'+row.fileId),{code:'FONT_UNAVAILABLE'});
+    const fresh = (await query('INSERT designs(user_id,product_id) OUTPUT inserted.design_id VALUES('+row.userId+',1)')).recordset[0];
+    await assert.rejects(saveFont(family,fresh.design_id),{code:'FONT_UNAVAILABLE'});
     const realQuery=db.sql.Request.prototype.query;
     t.mock.method(db.sql.Request.prototype,'query',function(sql,...args){
       if(sql.includes('candidates AS')) return realQuery.call(this,"THROW 52911,'Forced failure',1;");

@@ -104,3 +104,40 @@ test('retired background media requires history and confirmed license', async t 
   item.license_status='rejected';
   await assert.rejects(read(),{code:'ASSET_NOT_FOUND'});
 });
+
+test('uploaded font catalog and historical media pin the file even after rename and retirement', async t => {
+  const {listAssets} = require('../src/services/assets/catalog.service');
+  const {media} = require('../src/controllers/assets/media.controller');
+  const storage = require('../src/services/uploads/r2-storage.service');
+  const item = {id:900,type:'font',name:'QA',file_id:23,is_active:true,license_status:'confirmed',in_history:false};
+  t.mock.method(assets,'list',async()=>({items:[item],total:1}));
+  const {items} = await listAssets({query:{}});
+  assert.equal(items[0].font_file_id,23);
+  assert.equal(items[0].media_url,'/api/assets/asset/900/media');
+  Object.assign(item,{name:'Renamed',is_active:false});
+  t.mock.method(assets,'detail',async()=>item);
+  t.mock.method(database,'getPool',async()=>({request:()=>({
+    input(key,type,id){assert.equal(id,23);},
+    async query(){return {recordset:[{storage_key:'studio/assets/font.ttf',mime_type:'font/ttf'}]};}
+  })}));
+  let sent = 0;
+  t.mock.method(storage,'readObjectStream',async ({storageKey})=>{
+    assert.equal(storageKey,'studio/assets/font.ttf');
+    return {contentLength:1,body:{pipe(){sent++;}}};
+  });
+  const read = id=>media({params:{kind:'asset',id:'900'},query:{font_file_id:id}},{set(){}});
+  await assert.rejects(read('23'),{code:'ASSET_NOT_FOUND'});
+  item.in_history=true;
+  await read('23');
+  await assert.rejects(read('24'),{code:'ASSET_FILE_NOT_FOUND'});
+  item.license_status='rejected';
+  await assert.rejects(read('23'),{code:'ASSET_NOT_FOUND'});
+  assert.equal(sent,1);
+});
+
+test('font links require an exact reference and the caller transaction', async () => {
+  const save=font_family=>versions.insertVersion({canvasConfigJson:JSON.stringify({text_layers:[{font_family}]})});
+  await assert.rejects(save('MLFont_900_23'),{code:'TRANSACTION_REQUIRED'});
+  await assert.rejects(save('MLFont_900_0'),{code:'FONT_INVALID'});
+  await assert.rejects(save('MLFont_900_2147483648'),{code:'FONT_INVALID'});
+});
