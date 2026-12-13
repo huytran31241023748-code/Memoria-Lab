@@ -481,6 +481,21 @@ async function openPage(file, query = "", storedCart) {
   };
 }
 
+test("Creative navigation is consistent across the Product 7 flow", () => {
+  const pages = ["product-detail.html", "cart.html", "checkout.html", "order-result.html", "account.html", "memory-edit.html", "memory.html"];
+  for (const file of pages) {
+    const dom = new JSDOM(fs.readFileSync(path.join(root, file), "utf8"));
+    try {
+      const links = [...dom.window.document.querySelectorAll(".site-nav .nav-link")];
+      assert.deepEqual(links.map((link) => link.getAttribute("href")),
+        ["index.html", "products.html", "studio-select.html", "about.html", "contact.html"], file);
+      assert.equal(links[2].textContent.trim(), "Sáng tạo", file);
+    } finally {
+      dom.window.close();
+    }
+  }
+});
+
 test("trang chủ mở đúng danh mục sản phẩm và bước chọn mẫu Sáng tạo", async (t) => {
   const home = await openPage("index.html");
   t.after(home.close);
