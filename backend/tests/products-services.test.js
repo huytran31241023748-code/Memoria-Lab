@@ -119,6 +119,8 @@ test("detail service maps options, surcharge and photo components", async () => 
   assert.deepEqual(product.previewOptions, { "Phong bì": ["Thêm phong bì kraft"] });
   assert.equal(product.options[0].surcharge, 5000);
   assert.equal(product.options[0].optionLabel, "Phong bì");
+  assert.equal(product.photoUploadGroups[0].componentNo, 1);
+  assert.equal(product.photoUploadGroups[0].physicalSize, "A5");
   assert.equal(product.photoUploadGroups[0].count, 1);
   assert.equal(product.photoUploadGroups[0].maxCount, 1);
   assert.deepEqual(product.studioTemplates, [{
