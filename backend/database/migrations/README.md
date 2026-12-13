@@ -246,3 +246,35 @@ Trên bản sao SQL Server có dữ liệu cũ và đã áp dụng schema chính
 8. [020-file-verification-lease.sql](020-file-verification-lease.sql)
 
 Đối chiếu schema và dữ liệu trước khi chạy lại script đã từng được áp dụng dưới tên cũ. Kiểm tra số lượng file, liên kết phiên bản và dòng đơn đã thanh toán trước và sau migration. Migration 020 giữ nguyên các hàng hiện có. Lượt xác minh cũ thiếu lease có thể được nhận lại khi khách thử lại. Các script này chưa được áp dụng lên Azure chung trong lần sửa này.
+
+## Trạng thái Azure — xác nhận ngày 13/12/2026 (Huy)
+
+**Database:** `MemoriaLab_Dev`. **Người thực hiện:** Trần Lâm Huy, chạy bằng Azure Query editor; trợ lý đối chiếu kết quả/ảnh do Huy cung cấp, không kết nối trực tiếp Azure. Nguồn script: các file trên main trong đợt cập nhật ngày 13/12; chưa ghi nhận SHA chính xác của từng file tại thời điểm sao chép. Ghi nhận này cập nhật trạng thái “chưa áp dụng Azure” trong phần bàn giao PR #49 phía trên, không sửa kết quả lịch sử ngày 12/12.
+
+### Các script đã áp dụng và xác minh
+
+Thứ tự thực hiện: **014 → 021 → 022 → 015 → 016 → 017 → 018 → 019 → 020**.
+
+| Script | Bằng chứng đối chiếu trên Azure |
+| --- | --- |
+| 014-admin-product-catalog.sql | Trước chạy thiếu cả ba cột quản trị products. Sau chạy, verify hoàn tất; kết quả cuối removed = 0. Chỉ mục UX_products_admin_create_request và CHECK CK_products_admin_removed_inactive đạt ở lượt kiểm tra cuối. |
+| 021-design-version-source-files.sql | Bảng dbo.design_version_files tồn tại, đủ năm cột design_id/version_id/file_id/slot_index/filter_name. Khóa ngoại tới phiên bản/file và CHECK slot đều đạt. |
+| 022-file-processing-statuses.sql | CK_files_status có verifying, unavailable, processing; kiểm tra định nghĩa trả Đạt, CHECK bật và trusted. |
+| 015-order-print-files.sql | order_items.print_file_id INT (4 byte), print_file_status VARCHAR(16); FK_order_items_print_file và CK_order_items_print_file_status đạt. |
+| 016-email-outbox-retry-lease.sql | email_outbox.last_attempt_at DATETIME2 (8 byte). |
+| 017-design-version-file-ownership.sql | Hai cột user_id ở design_versions/design_version_files có kiểu INT (4 byte); năm FK quyền sở hữu và ba unique index liên quan có mặt, bật; các FK trusted. |
+| 018-email-idempotency-window.sql | email_outbox.first_attempt_at DATETIME2 (8 byte). |
+| 019-order-print-file-lease.sql | print_file_claimed_at 8 byte, print_file_claim_token 16 byte, print_file_attempts 4 byte; IX_order_items_print_claim có và bật. |
+| 020-file-verification-lease.sql | files.verification_token 16 byte, verification_until 8 byte. |
+
+Lượt đối chiếu cuối trả **17/17 dòng Đạt**: bốn CHECK, tám FK và năm chỉ mục. Các kiểm tra này xác nhận sự tồn tại/trạng thái bật và trusted của các ràng buộc được liệt kê; không phải so sánh toàn bộ định nghĩa schema hay kiểm thử ghi dữ liệu. Không cần chạy lại các migration trên chỉ vì database thành viên còn thiếu.
+
+### Phần đã có và phần còn chờ
+
+- Truy vấn trước cập nhật xác nhận đã có users.birth_date, users.gender, users.avatar_file_id và addresses.street_address. Không chạy lại migration Auth chỉ để thêm các cột này; lượt này không nghiệm thu toàn bộ ràng buộc Auth.
+- Cột reviews.admin_reply còn thiếu ở lượt kiểm tra đầu. Chưa có bằng chứng đã chạy migration phản hồi đánh giá; áp dụng đúng migration của phiên bản PR #67 khi triển khai phần đó.
+- cart_items.design_id, version_id và combo_group_id cho phép NULL. Chưa đối chiếu đủ CHECK để kết luận toàn bộ migration 009 đã hoàn chỉnh.
+- Giữ nguyên kết quả ngày 12/12 cho 007/008/010/011/012/013, Wishlist, Review Images và biểu phí approved; không chạy lại baseline, seed hoặc seed-local trên Azure.
+- PR #65 Dashboard không có migration nghiệp vụ riêng. Không chạy fixture Dashboard lên database chung.
+- Chưa nghiệm thu lưu/đọc lại thiết kế, backfill ảnh nguồn đầy đủ, xử lý đồng thời, tạo/tải PNG có QR SP7, hai file SP8, R2 và gửi/retry email thật qua kết quả metadata này. Chủ module tiếp tục kiểm thử tích hợp sau cập nhật.
+- Chưa ghi nhận số lượng file/phiên bản/đơn trước và sau đợt chạy; không tuyên bố đã đối chiếu bảo toàn toàn bộ dữ liệu nghiệp vụ chỉ từ ảnh schema.
