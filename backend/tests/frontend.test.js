@@ -359,6 +359,7 @@ async function openPage(file, query = "", storedCart) {
   window.fetch = async (input) => {
     const url = new URL(String(input), window.location.href);
     const match = url.pathname.match(/^\/api\/products\/(\d+)$/);
+    const category = url.searchParams.get("category");
 
     const toApiProduct = (product) => ({
       ...product,
@@ -385,7 +386,7 @@ async function openPage(file, query = "", storedCart) {
       ? product
         ? toApiProduct(product)
         : null
-      : products.map(toApiProduct);
+      : products.filter((item) => !category || item.category === category).map(toApiProduct);
 
     return {
       ok: match ? Boolean(data) : true,
@@ -462,6 +463,42 @@ async function openPage(file, query = "", storedCart) {
     close: () => dom.window.close(),
   };
 }
+
+test("trang chủ mở đúng danh mục sản phẩm và bước chọn mẫu Sáng tạo", async (t) => {
+  const home = await openPage("index.html");
+  t.after(home.close);
+
+  const creativeLinks = home.document.querySelectorAll(
+    '.home-process__cta, .site-nav a[href="studio-select.html"], .footer-links a[href="studio-select.html"]',
+  );
+  assert.equal(creativeLinks.length, 3);
+  assert.ok([...creativeLinks].every((link) => link.getAttribute("href") === "studio-select.html"));
+
+  const categoryLinks = [...home.document.querySelectorAll(".home-category-grid a")];
+  assert.equal(categoryLinks.length, 4);
+  for (const link of categoryLinks) {
+    const destination = new URL(link.href);
+    const category = destination.searchParams.get("category");
+    assert.equal(destination.pathname, "/products.html");
+    assert.equal(destination.hash, "#danh-sach-san-pham");
+
+    const catalog = await openPage("products.html", destination.search + destination.hash);
+    try {
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(catalog.document.querySelector('[data-product-filters] [aria-pressed="true"]').dataset.filter, category);
+      const actual = [...catalog.document.querySelectorAll("#product-list .product-card__title-link")].map((item) => item.textContent);
+      const expected = catalog.window.products.filter((item) => item.category === category).map((item) => item.name);
+      assert.ok(expected.length > 0);
+      assert.deepEqual(actual, [...expected]);
+
+      catalog.document.querySelector('[data-filter="all"]').click();
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(new URL(catalog.window.location.href).searchParams.get("category"), null);
+    } finally {
+      catalog.close();
+    }
+  }
+});
 
 
 for (let id = 1; id <= 8; id += 1) {
