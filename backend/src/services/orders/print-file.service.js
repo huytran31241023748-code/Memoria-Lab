@@ -30,9 +30,9 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
         f.file_id AS source_file_id, f.storage_key AS source_key, m.public_code
       FROM dbo.order_items i WITH (UPDLOCK, HOLDLOCK)
       JOIN dbo.orders o ON o.order_id=i.order_id
-      JOIN dbo.design_versions v ON v.design_id=i.design_id AND v.version_id=i.version_id
-      JOIN dbo.files f ON f.file_id=v.print_file_id AND f.user_id=o.user_id AND f.status='ready' AND f.deleted_at IS NULL
-      JOIN dbo.memories m ON m.memory_id=i.memory_id AND m.design_id=i.design_id
+      LEFT JOIN dbo.design_versions v ON v.design_id=i.design_id AND v.version_id=i.version_id
+      LEFT JOIN dbo.files f ON f.file_id=v.print_file_id AND f.user_id=o.user_id AND f.purpose='print' AND f.status='ready' AND f.deleted_at IS NULL
+      LEFT JOIN dbo.memories m ON m.memory_id=i.memory_id AND m.design_id=i.design_id
       WHERE i.order_item_id=@itemId AND i.order_id=@orderId AND o.user_id=@userId
         AND o.payment_status='paid' AND o.order_status<>'cancelled' AND i.product_id=7`);
     claimed = result.recordset[0];
@@ -76,9 +76,13 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
 
     if (claimed.print_file_attempts >= MAX_PRINT_ATTEMPTS) {
       await new db.sql.Request(transaction).input("itemId", db.sql.Int, itemId)
-        .query("UPDATE dbo.order_items SET print_file_status='failed' WHERE order_item_id=@itemId");
+        .query("UPDATE dbo.order_items SET print_file_status='failed',print_file_claim_token=NULL,print_file_claimed_at=NULL WHERE order_item_id=@itemId");
       await transaction.commit();
       throw new AppError(422, "ORDER_PRINT_RETRY_EXHAUSTED", "Đã thử tạo file in quá số lần cho phép.");
+    }
+
+    if (!claimed.source_key || !claimed.public_code) {
+      throw new AppError(409, "ORDER_PRINT_SOURCE_UNAVAILABLE", "File in nguồn hoặc mã QR của dòng đơn chưa sẵn sàng.");
     }
 
     claimToken = randomUUID();
@@ -157,7 +161,7 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
     await pool.request().input("itemId", db.sql.Int, itemId)
       .input("claimToken", db.sql.UniqueIdentifier, claimToken)
       .input("retryable", db.sql.Bit, retryable)
-      .query(`UPDATE dbo.order_items SET print_file_status=CASE WHEN @retryable=1 THEN 'pending' ELSE 'failed' END,
+      .query(`UPDATE dbo.order_items SET print_file_status=CASE WHEN @retryable=1 AND print_file_attempts < ${MAX_PRINT_ATTEMPTS} THEN 'pending' ELSE 'failed' END,
         print_file_claim_token=NULL,print_file_claimed_at=NULL
         WHERE order_item_id=@itemId AND print_file_claim_token=@claimToken AND print_file_id IS NULL`).catch(() => {});
 
@@ -173,6 +177,13 @@ function createOrderPrintDispatcher({ db = database, processItem = getOrderItemP
     if (running) return running;
     running = (async () => {
       const pool = await db.getPool();
+      await pool.request().query(`
+        UPDATE oi SET print_file_status='failed', print_file_claimed_at=NULL, print_file_claim_token=NULL
+        FROM dbo.order_items oi JOIN dbo.orders o ON o.order_id=oi.order_id
+        WHERE oi.product_id=7 AND oi.print_file_id IS NULL AND oi.print_file_attempts >= ${MAX_PRINT_ATTEMPTS}
+          AND o.payment_status='paid' AND o.order_status<>'cancelled'
+          AND (oi.print_file_status='pending' OR (oi.print_file_status='processing' AND
+            (oi.print_file_claimed_at IS NULL OR oi.print_file_claimed_at <= DATEADD(MINUTE, -${PRINT_LEASE_MINUTES}, SYSUTCDATETIME()))));`);
       const result = await pool.request().query(`
         SELECT TOP (10) oi.order_id, oi.order_item_id, o.user_id
         FROM dbo.order_items AS oi
@@ -180,7 +191,7 @@ function createOrderPrintDispatcher({ db = database, processItem = getOrderItemP
         WHERE oi.product_id = 7 AND oi.print_file_id IS NULL AND oi.print_file_attempts < ${MAX_PRINT_ATTEMPTS}
           AND (
             oi.print_file_status = 'pending'
-            OR (oi.print_file_status = 'processing' AND oi.print_file_claimed_at < DATEADD(MINUTE, -${PRINT_LEASE_MINUTES}, SYSUTCDATETIME()))
+            OR (oi.print_file_status = 'processing' AND (oi.print_file_claimed_at IS NULL OR oi.print_file_claimed_at <= DATEADD(MINUTE, -${PRINT_LEASE_MINUTES}, SYSUTCDATETIME())))
           )
           AND o.payment_status = 'paid' AND o.order_status <> 'cancelled'
         ORDER BY o.updated_at, oi.order_item_id;
