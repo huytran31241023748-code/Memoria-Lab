@@ -39,7 +39,7 @@
   - đơn `unpaid` (nếu đã paid thì trả `409 ORDER_ALREADY_PAID`; nếu đang chờ đối soát thì trả `409 PAYMENT_UNDER_REVIEW`);
   - còn trong hạn 24 giờ.
 
-  Số tiền lấy từ DB. Lần thử `pending` còn hạn được dùng lại cùng URL. Lần thử hết hạn chuyển sang `expired` rồi tạo lần thử mới với `txn_ref = ML{order_id}T{attempt_no}`, lưu vào DB trước khi chuyển sang VNPay.
+  Số tiền lấy từ DB. Lần thử `pending` còn hạn được dùng lại cùng URL. Lần thử hết hạn chuyển sang `expired` rồi tạo lần thử mới với `txn_ref = ML{order_id}T{attempt_no}R{8 ký tự ngẫu nhiên}` (phần ngẫu nhiên thêm ngày 13/12/2026 để hai môi trường dùng chung TMN Code không sinh trùng mã; mã cũ không có phần `R…` vẫn tra cứu được), lưu vào DB trước khi chuyển sang VNPay.
 - **Return (`GET /api/payments/vnpay/return`).** Return chỉ đọc. Các bước kiểm tra:
   - chữ ký;
   - `vnp_TmnCode`;
@@ -56,7 +56,7 @@
 Dữ liệu `GET /api/payments/vnpay/return` trả về:
 
 ```json
-{ "order_id": 1203, "order_code": "ML20261208-0010", "txn_ref": "ML1203T1", "amount": 249000, "environment": "sandbox",
+{ "order_id": 1203, "order_code": "ML20261208-0010", "txn_ref": "ML1203T1R7KQ2M9XA", "amount": 249000, "environment": "sandbox",
   "attempt_status": "pending", "payment_status": "unpaid", "display_status": "awaiting_verification",
   "order_total": 249000, "message": "...", "verified_at": null, "amount_matched": true, "paid_by_other_attempt": false,
   "gateway_reported_success": true, "gateway_outcome": "success" }
