@@ -1,0 +1,42 @@
+/* Hiệu ứng riêng cho trang Giới thiệu; bố cục và màu dùng CSS sẵn có. */
+.about-hero__content { animation: about-arrive .65s ease both; }
+.about-hero__image { transform: translate(var(--px, 0), var(--py, 0)); transition: transform .25s ease; }
+.about-hero__image img { width: 120%; max-width: none; max-height: none; height: auto; aspect-ratio: auto; object-fit: contain; }
+.about-hero { position: relative; }
+.about-garland { position: relative; z-index: 1; width: 100%; height: clamp(70px, 20.8vw, 400px); pointer-events: none; }
+.about-garland::before { content: ''; position: absolute; inset: 0 0 auto; height: clamp(70px, 20.8vw, 400px); background: url('../images/after-header-style-3.png') center top / 100% auto no-repeat; }
+@media (min-width: 1024px) {
+  .about-garland { height: clamp(180px, 13vw, 250px); }
+  .about-hero, .section.about-story { min-height: 0; padding: 32px 0; }
+  .about-story__grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 4vw, 56px); }
+  .about-story__image img { aspect-ratio: 4 / 3; max-height: none; }
+  .about-story__content p:not(.eyebrow) { font-size: 16px; line-height: 1.65; margin-bottom: 16px; }
+  .about-story__content p:last-child { margin-bottom: 0; }
+  .section.about-values, .section.about-process, .section.about-audience { padding: 36px 0; }
+  .about-section-heading { margin-bottom: 22px; }
+  .about-cta { padding: 52px 0 24px; }
+}
+.about-train { position: relative; height: 105px; overflow: hidden; background: #F2DDE4; pointer-events: none; }
+.about-train__image { position: absolute; top: 0; left: 0; width: 1920px; height: 105px; background: url('../images/end-section-style-2.png') left -440px / 1920px 1080px no-repeat; animation: about-train-run 32s linear infinite; }
+@keyframes about-train-run { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+.about-festive-bells { position: absolute; top: 5%; left: 50%; width: clamp(70px, 11vw, 170px); height: auto; margin-left: calc(clamp(70px, 11vw, 170px) / -2); transform-origin: 50% 8%; pointer-events: none; animation: about-bell 3s ease-in-out infinite; }
+.memoria-snowfall { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+@keyframes about-bell { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@media (max-width: 767px) { .about-hero__image img { width: 112%; } }
+.about-hero .btn, .about-cta .btn, .about-value-card, .about-process-card { transition: transform .25s ease, box-shadow .25s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .about-hero .btn:hover, .about-cta .btn:hover, .about-value-card:hover, .about-process-card:hover { transform: translateY(-4px); }
+  .about-story__image img, .about-audience__image img, .about-process-card img { transition: transform .3s ease; }
+  .about-story__image img:hover, .about-audience__image img:hover, .about-process-card:hover img { transform: scale(1.02); }
+}
+.about-reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease var(--reveal-delay), transform .6s ease var(--reveal-delay); }
+.about-reveal.is-visible { opacity: 1; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .about-value-card.is-visible:hover, .about-process-card.is-visible:hover { transform: translateY(-4px); }
+}
+@keyframes about-arrive { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .about-hero__content, .about-festive-bells, .about-train__image { animation: none; }
+  .memoria-snowfall { display: none; }
+  .about-hero__image, .about-reveal, .about-reveal.is-visible { opacity: 1; transform: none; transition: none; }
+}

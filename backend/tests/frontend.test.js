@@ -156,6 +156,20 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 
     // Ảnh giới thiệu đã được thay theo yêu cầu; vẫn giữ baseline cho phần còn lại.
     if (file === "about.html") {
+      assert.ok(document.body.hasAttribute("data-catalog-snow"));
+      document.body.removeAttribute("data-catalog-snow");
+      assert.ok(document.body.hasAttribute("data-snow-white"));
+      document.body.removeAttribute("data-snow-white");
+      const bells = document.querySelector(".about-festive-bells");
+      assert.equal(bells?.getAttribute("src"), "images/product-christmas/bells.webp");
+      for (const selector of [".about-garland", ".about-train"]) {
+        const decoration = document.querySelector(selector);
+        assert.ok(decoration, `about.html: ${selector}`);
+        decoration.remove();
+      }
+      const editorialCss = document.querySelector('link[href="css/about-editorial.css"]');
+      assert.ok(editorialCss, "about.html: CSS giới thiệu");
+      editorialCss.remove();
       const heroImage = document.querySelector(".about-hero__image img");
       assert.ok(heroImage, "about.html: ảnh giới thiệu");
       assert.equal(heroImage.getAttribute("src"), "images/banner-about-us-updated.png");
