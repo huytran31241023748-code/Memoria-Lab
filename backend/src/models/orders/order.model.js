@@ -194,10 +194,12 @@ async function findOrdersForAdmin({ start, end, payment, status, cancelRequested
     SELECT o.order_id, o.order_code, o.user_id, o.order_status, o.payment_method, o.payment_status, o.grand_total,
            o.recipient_name, o.recipient_phone, o.province, o.cancel_reason, o.created_at, o.updated_at,
            items.item_count, items.total_quantity, first_item.product_id, first_item.product_name_snapshot,
+           customer_cancel.created_at AS customer_cancelled_at,
            COUNT(*) OVER () AS total_count
     FROM orders o
     OUTER APPLY (SELECT COUNT(*) AS item_count, SUM(quantity) AS total_quantity FROM order_items i WHERE i.order_id = o.order_id) items
     OUTER APPLY (SELECT TOP (1) product_id, product_name_snapshot FROM order_items i WHERE i.order_id = o.order_id ORDER BY i.order_item_id) first_item
+    OUTER APPLY (SELECT TOP (1) h.created_at FROM order_status_history h WHERE h.order_id = o.order_id AND h.to_status = 'cancelled' AND h.actor_type = 'customer' ORDER BY h.history_id DESC) customer_cancel
     WHERE ${where.join(" AND ")}
     ORDER BY o.created_at DESC, o.order_id DESC
     OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY`);

@@ -255,3 +255,42 @@ git push origin HEAD:feature/admin-commit-ready
 ~~~
 
 Kết quả hòa giải main#78 mới nhất: npm test845=839pass/0fail/4skip/2TODO;92test tập trung pass; check617JS/1120links và build394file đạt; diff/cached-check đạt,0unmerged. HTTP trên3144: list/products/create/detail/edit/status Khuyến mãi đạt; SP1giá89000→71200→89000 khớp sản phẩm/giỏ/quote; Voucher sale-only bị loại; Dashboard Voucher không đổi; fixture giỏ/chương trình và biểu phí QA đã khôi phục. Lần gọi HTTP ngay sau restart bị fetch failed, thử lại khi server sẵn sàng đã đạt. Không commit/push. #76 vẫn chờ.
+
+
+## Chốt toàn bộ Admin sau #76 merge — cập nhật ưu tiên
+
+Origin/maince27d0aba7be5582e7cb1fdc06d61c939d8005cc đã merge#76 (API mới122e668 cùng docs26a8260);#78 đã trong main trước đó. Nhánh thật feature/admin-commit-ready HEAD7a20e302ffbc8901b2686ea2c40c1cd531caa98b, remote cùng HEAD ở đầu lượt. Đã nhận main bằng--no-commit/--no-ff, MERGE_HEADce27d0a; chỉ1conflict routes đã hòa giải và git add đúng đường dẫn. Không commit/push. Không còn phụ thuộc chờ#76/#78 cho phần Admin đã làm.
+
+Nguồn3143 OrdersJS/CSS đã đưa về nhánh thật; giữ testOrders chính thức#76 và thêm UItest theo hợp đồng mới. Dashboard/Users/Reviews/Danh mục/Khuyến mãi/Assets/Thành phẩm/Voucher/Thanh toán/Vận chuyển được giữ. Route Admin đủGET detail/PATCH status/POST cancel approve/reject, không trùngGET detail hay mất routeprint#49. Không chép đè model/API từ bản thử cũ.
+
+Khác bản3143: API mới cho phép SP7ready khi metadata fileQR đúngowner/purpose/mime/key/lineitem; yêu cầu hủy córequest_id và thêmreject. UI gửi đúngrequest_id khi duyệt/từ chối, hỏi lý do từ chối1–1000ký tự, hiển thị quyết định/lịch sử. Chỉ hiện bước sản xuất/bàn giao/hoàn thành kế tiếp; pendingcancel ưu tiên hai nút duyệt/từ chối. Khóa ghi trùng, reload list/detail giữfilter/page, lỗi409 hiển thịmessagebackend và đọc lại. Hoàn tiền chỉghi thủcông, không giả đãrefunded.
+
+23test Orders/API đầu lượt đạt;14test OrdersUI cuối đạt gồm2ca approve/reject request_id. SQLQR chính thức#76 chạy riêng1ca pass trên DBIntegration (harness ngoài repo đổi guard thành đúngDBIntegration/requireabsolute, giữSQL/transaction). Npm test/check/build mới nhất ghi ở mục kết quả bên dưới, UI tự nghiệm thu.
+
+HTTP thật trên3144/SQLExpress QA riêng: approved→production; lặp409; NOFILE409; yêu cầu hủy chặnproduction; từ chối requesthiệntại giữapproved; quyết địnhrequestcũ409; yêu cầu lại rồi duyệt200/refund_manualtrue/paidgiữ nguyên; duyệt lặp409; shippingchưađủ409; shipping→handed_over, chưadelivered chặncompleted, delivered→completed200; customerhủyUNPAID và Admin thấy thờiđiểm. Fixture tự động khôi phục order/status/reason/history/shipment. Users/Reviews/Dashboard/2ảnhR2HTTP200/Danh mục CRUD và Khuyến mãi89000→71200→89000 qua sản phẩm/giỏ/quote, Voucher sale-only/DashboardVoucher đềuđạt và fixture đãdọn.
+
+SP7: fixturecũ cóready nhưng keykhông đúngprint/order-items/5 nênAPI chặn đúng. Đã thử pending/processing/failed vớifile_idNULL đúngCHECK đều409; metadataSQLQA tạm đápứngđúngkey/ready cho200. Đãrestorekey/file_id/statusgốc. Ca200 này là HTTP+metadataSQL môphỏng, không tạo/download lạiQR/R2object; không dùng để tuyên bố PNG E2E mới đã nghiệmthu. SQLtest#76 đã kiểmđúng chủ/dòng/fileđãxóa/filegốc. Bằngchứng tảiPNG#49 trước đây giữ nguyên vì code lưuownership/nguồn/sticker khôngđổi. Chưa ghiAzure/R2 hay giao dịchthật.
+
+Để người dùng testUI, đã chuẩn bị cóchủđích2đơnQA sau khi testtựđộngrestore: QA-PRINT-e11504e9-READY(id1) ởapproved để thửBắt đầu sảnxuất; QA-PRINT-e11504e9-CANCELLED(id4) nayởapproved/córequestpending để thửDuyệt hoặcTừchối (mãcóCANCELLED là tênfixturelịch sử, khôngphải trạngtháihiện tại). NOFILE(id6) approved giữđểthửthiếufile. Người dùng tìmQA-PRINT-e11504e9 trongOrders. Snapshot trướcchuẩnbịmanual ởD:/Temp/pr69-review/orders-manual-before-final.json; restorehelper D:/Temp/pr69-review/orders-manual-restore.cjs. Haiđơnmanual đangđểlạichotest, khácfixturetựđộng đãkhôiphục. Chỉ DBQAriêng; khôngcommit dữliệu/helper.
+
+URL cuối http://127.0.0.1:3144/admin.html#orders (Ctrl+F5). Checklist: READY→production;pendingcancel hiện2nút/lýdo/requestid, rejectgỡcờ/giữđơn, approvehủy/paidkhôngđổi/thôngbáohoànthủcông; NOFILE lỗiđúng; giữfilter/page sau thao tác; Dashboard/Users/Reviews/#categories/#promotions không mấtpanel/menu/route.
+
+Toàn bộ phầnAdmin đãlàm đãcó trên nhánhthật; hai bản3142/3143 giữnguyênlàbằngchứng, khôngcầnchép thêm patchcũ. Retry thànhphẩm vẫnngoàiphầnđãhoànthành nhưbàngiao,7mẫuStudio vẫnchờhồsơlicense/ngườiduyệt; sốmigration023/024trùng chờquảnlýschema trướctriểnkhai chung, khôngphải chặncommitmã đãmergechínhthức. Không sửa lịch sửcommit/tênfile/nhánh.
+
+Sau khi tự test/rà, người dùng stage đúng5file cònunstaged (js/admin/orders.js,css/admin-orders.css,backend/tests/admin-orders.test.js và hai tài liệu dưới) để hoàn tấtmerge; cácfilemain đãstage tựđộng. Chưacócommitmới.
+
+~~~powershell
+Set-Location 'D:\Temp\Memoria-Lab-admin-commit-ready'
+if ((git branch --show-current) -ne 'feature/admin-commit-ready') { throw 'Sai nhánh' }
+git add -- js/admin/orders.js css/admin-orders.css backend/tests/admin-orders.test.js docs/ban-giao/gd3-admin-pr69-review.md docs/ai-usage/lam-phu-cuong/gd3-admin-shell.md
+git diff --cached --check
+if ($LASTEXITCODE -ne 0) { throw 'Staged diff chưa đạt' }
+git ls-files -u
+git --no-pager diff --cached --stat
+# Tự rà staged diff, chỉ chạy tiếp khi không còn unmerged:
+git commit -m "feat(admin): complete order status and cancellation actions"
+if ($LASTEXITCODE -ne 0) { throw 'Commit chưa thành công' }
+git push origin HEAD:feature/admin-commit-ready
+~~~
+
+Kết quả cuối toàn bộ Admin sau#76: Node24.24.0; npm test866=860pass/0fail/4skip/2TODO;14testOrdersUI (gồm request_id approve/reject) đạt;23testOrders/API đầu lượt đạt;1SQLQRchínhthức trênDBQA riêng đạt; HTTP Orders và hồi quy Users/Reviews/ảnhR2/Dashboard/Danh mục/Khuyến mãi đềuđạt. Check621JS/1126links/build395file đạt; git diff --check/git diff --cached --check đạt,0unmerged. Haiđơnmanual id1/id4 đượcđểlạicóchủđíchchotest, snapshot/helperrestore ngoài repo. Khôngcócommit/pushmới; phầnđãlàm đãgomđủ,khôngcònchờ#76/#78. Người dùng nghiệmthuUIrồi tựstage5filevàcommitmerge/push.

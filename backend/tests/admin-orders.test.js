@@ -16,7 +16,7 @@ const user = { id: 1, role: "admin" };
 test("Danh sách chỉ dành cho Admin, kiểm tra bộ lọc và phân trang trước khi truy vấn", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-11T17:01:00Z") });
   const find = t.mock.method(model, "findOrdersForAdmin", async () => [
-    { ...row, product_name_snapshot: "Thiệp", total_count: 23, cancel_reason: "Đặt nhầm" },
+    { ...row, product_name_snapshot: "Thiệp", total_count: 23, cancel_reason: "Đặt nhầm", customer_cancelled_at: '2026-12-12T10:00:00Z' },
   ]);
   await assert.rejects(listAdminOrders({}), { status: 401 });
   await assert.rejects(listAdminOrders({ user: { id: 2, role: "customer" } }), { status: 403 });
@@ -31,7 +31,15 @@ test("Danh sách chỉ dành cho Admin, kiểm tra bộ lọc và phân trang tr
   });
   assert.equal(data.total, 23);
   assert.equal(data.orders[0].cancel_requested, true);
+  assert.equal(data.orders[0].customer_cancelled_at, null);
   assert.equal(data.orders[0].first_product_name, "Thiệp");
+});
+
+test('API Admin nhận thời điểm khách đã hủy đơn',async t=>{
+  t.mock.method(model,'findOrdersForAdmin',async()=>[{...row,order_status:'cancelled',customer_cancelled_at:'2026-12-12T10:00:00Z',total_count:1}]);
+  const data=await listAdminOrders({user,query:{}});
+  assert.equal(data.orders[0].customer_cancelled_at,'2026-12-12T10:00:00Z');
+  assert.equal(data.orders[0].cancel_requested,false);
 });
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
@@ -253,4 +261,31 @@ test('Admin order detail has its own guarded route and preserves Customer owners
   const missing = await fetch(base + '/api/admin/orders/999', { headers });
   assert.equal(missing.status, 404);
   assert.equal((await missing.json()).error.code, 'ORDER_NOT_FOUND');
+});
+
+test("Order status write deduplicates, retains page and reloads detail on conflict", async t => {
+  let release; const pending = new Promise(resolve => { release = resolve; }); let writes = 0;
+  const originalConfirm = globalThis.confirm; globalThis.confirm = () => true; t.after(() => { if (originalConfirm) globalThis.confirm = originalConfirm; else delete globalThis.confirm; });
+  const detail = {...row, payment_status:"paid", items:[], history:[], subtotal:178000, shipping_fee:0};
+  const {root} = await setup(t, url => url.includes("?") ? ok(list) : ok(detail));
+  root.querySelector("[data-open-order]").click(); await tick();
+  const fetchMock = t.mock.method(globalThis,"fetch",async (url,options={}) => {
+    if(options.method === "PATCH") { writes++; assert.deepEqual(JSON.parse(options.body),{status:"in_production"}); await pending; return Response.json({error:{message:"File chưa sẵn sàng"}},{status:409}); }
+    return url.includes("?") ? ok(list) : ok(detail);
+  });
+  const button = root.querySelector("[data-transition]"); button.click(); button.click(); await tick();
+  assert.equal(writes,1); assert.equal(button.disabled,true); release();
+  for(let i=0;i<5;i++) await tick();
+  assert.match(root.querySelector("[data-write-message]").textContent,/File chưa sẵn sàng/);
+  assert.ok(fetchMock.mock.calls.some(c=>c.arguments[0].includes("page=1")));
+  assert.ok(root.querySelector("[data-transition]"));
+});
+
+
+for(const reject of [false,true])test('Admin cancellation '+(reject?'reject':'approve')+' sends current request id and reloads',async t=>{
+  const beforeConfirm=globalThis.confirm,beforePrompt=globalThis.prompt;globalThis.confirm=()=>true;globalThis.prompt=()=> 'Đã vào kế hoạch';t.after(()=>{if(beforeConfirm)globalThis.confirm=beforeConfirm;else delete globalThis.confirm;if(beforePrompt)globalThis.prompt=beforePrompt;else delete globalThis.prompt;});
+  const detail={...row,payment_status:'paid',items:[],history:[],cancel_reason:'Đặt nhầm',cancel_request:{status:'pending',request_id:42,reason:'Đặt nhầm'}};
+  const {root}=await setup(t,url=>url.includes('?')?ok(list):ok(detail));root.querySelector('[data-open-order]').click();await tick();
+  let writes=0;t.mock.method(globalThis,'fetch',async(url,options={})=>{if(options.method==='POST'){writes++;assert.ok(url.endsWith(reject?'/cancel/reject':'/cancel/approve'));assert.deepEqual(JSON.parse(options.body),reject?{request_id:42,reason:'Đã vào kế hoạch'}:{request_id:42});return ok(reject?{cancel_request:{status:'rejected'}}:{refund_manual:true});}return url.includes('?')?ok(list):ok(detail);});
+  root.querySelector(reject?'[data-cancel-reject]':'[data-cancel-approve]').click();for(let i=0;i<5;i++)await tick();assert.equal(writes,1);assert.match(root.querySelector('[data-write-message]').textContent,reject?/từ chối/:/hoàn tiền thủ công/);
 });

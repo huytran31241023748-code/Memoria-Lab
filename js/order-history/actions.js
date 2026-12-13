@@ -1,8 +1,9 @@
 import { apiRequest } from '../core/api-client.js';
 import { requestVnpayUrl } from '../checkout/payment.js';
 import { canPayAgain, listFinalAssets, listMemoryLinks } from '../payment-result/result.js';
+import { appendCancellation } from './cancellation.js';
 
-export function orderActions(doc, order, { requestPayUrl = requestVnpayUrl } = {}) {
+export function orderActions(doc, order, { requestPayUrl = requestVnpayUrl, onCancel, onCancelUnpaid } = {}) {
   const node = (tag, text, css = '') => {
     const el = doc.createElement(tag);
     el.className = css;
@@ -26,6 +27,7 @@ export function orderActions(doc, order, { requestPayUrl = requestVnpayUrl } = {
       if (busy) return;
       busy = true;
       pay.disabled = true;
+      if (cancelButton) cancelButton.disabled = true;
       message.textContent = 'Đang kết nối VNPay…';
       try {
         const url = await requestPayUrl(order.order_id);
@@ -40,9 +42,12 @@ export function orderActions(doc, order, { requestPayUrl = requestVnpayUrl } = {
         if (terminal) message.textContent += ' Hãy tải lại chi tiết đơn để xem trạng thái mới.';
         busy = false;
         pay.disabled = terminal;
+        if (cancelButton) cancelButton.disabled = terminal;
       }
     });
   }
+
+  const cancelButton = appendCancellation(doc, panel, order, { onCancel, onCancelUnpaid });
 
   if (order.payment_status === 'paid' && order.order_status !== 'cancelled') {
     for (const asset of listFinalAssets(order)) {

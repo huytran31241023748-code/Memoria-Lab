@@ -25,6 +25,10 @@
 @media (max-width: 767px) { .about-hero__image img { width: 112%; } }
 .about-hero .btn, .about-cta .btn, .about-value-card, .about-process-card { transition: transform .25s ease, box-shadow .25s ease; }
 @media (hover: hover) and (pointer: fine) {
+  .about-audience__list li { background-image: linear-gradient(#a84868, #a84868); background-size: 0% 100%; background-repeat: no-repeat; background-position: left center; transition: background-size .45s ease, color .3s ease, border-color .3s ease; }
+  .about-audience__list li::before { transition: color .3s ease; }
+  .about-audience__list li:hover { background-size: 100% 100%; color: #fff; border-color: #a84868; }
+  .about-audience__list li:hover::before { color: #fff; }
   .about-hero .btn:hover, .about-cta .btn:hover, .about-value-card:hover, .about-process-card:hover { transform: translateY(-4px); }
   .about-story__image img, .about-audience__image img, .about-process-card img { transition: transform .3s ease; }
   .about-story__image img:hover, .about-audience__image img:hover, .about-process-card:hover img { transform: scale(1.02); }
@@ -36,6 +40,7 @@
 }
 @keyframes about-arrive { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
+  .about-audience__list li, .about-audience__list li::before { transition: none; }
   .about-hero__content, .about-festive-bells, .about-train__image { animation: none; }
   .memoria-snowfall { display: none; }
   .about-hero__image, .about-reveal, .about-reveal.is-visible { opacity: 1; transform: none; transition: none; }

@@ -18,6 +18,8 @@ const { adminReviewImage } = require("../controllers/reviews/image.controller");
 
 const categories = require("../services/products/categories.service");
 const promotions = require("../services/products/promotions.service");
+const orderState = require("../controllers/orders/state.controller");
+const cancellation = require("../controllers/orders/cancellation.controller");
 const router = Router();
 
 router.use(requireAuth, requireRole("admin"));
@@ -59,6 +61,9 @@ router.get("/contacts", contacts.listContacts);
 router.patch("/contacts/:contactId/status", requireAuthOrigin, contacts.updateContactStatus);
 router.get("/orders", controller.listAdminOrders);
 router.get("/orders/:orderId", getOrder);
+router.patch("/orders/:orderId/status", requireAuthOrigin, orderState.transitionOrder);
+router.post("/orders/:orderId/cancel/approve", requireAuthOrigin, cancellation.approveCancel);
+router.post("/orders/:orderId/cancel/reject", requireAuthOrigin, cancellation.rejectCancel);
 router.get('/print-jobs', productionWorkspace.listPrintJobs);
 router.get('/orders/:orderId/print/detail', productionWorkspace.readPrintDetail);
 router.get('/orders/:orderId/print/preview', productionWorkspace.readPrintPreview);

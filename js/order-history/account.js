@@ -4,6 +4,7 @@ import { createOrderViews } from './render.js';
 import { orderStage, orderHasReview } from './presentation.js';
 import { apiRequest } from '../core/api-client.js';
 import { openReviewDialog } from './review-dialog.js';
+import { requestVnpayUrl } from '../checkout/payment.js';
 
 export function mountAccountOrders(document) {
   const section = document.getElementById('orders');
@@ -27,6 +28,30 @@ export function mountAccountOrders(document) {
       if (route === '#orders') renderList();
       else detail.replaceChildren(views.detail({order, shipment: order.currentShipment, shippingUnavailable: order.shippingUnavailable}));
     }});
+  }, {
+    async requestPayUrl(orderId) {
+      const sessionUser = userId;
+      const active = () => userId === sessionUser && view.location.hash === `#orders/${orderId}`;
+      const fresh = await apiRequest(`orders/${orderId}`, { cache: 'no-store' });
+      if (!fresh?.success || fresh.data?.order_id !== orderId || fresh.data?.can_pay !== true || !active()) {
+        throw Object.assign(new Error('Đơn không còn ở trạng thái có thể thanh toán.'), { code: 'ORDER_NOT_PAYABLE' });
+      }
+      const url = await requestVnpayUrl(orderId);
+      if (!active()) throw Object.assign(new Error('Phiên hoặc trang đơn đã thay đổi.'), { code: 'ORDER_NOT_PAYABLE' });
+      return url;
+    },
+    async onCancel(order, reason) {
+      const sessionUser = userId;
+      const result = await apiRequest(`orders/${order.order_id}/cancel`, {method:'POST',body:JSON.stringify({reason})});
+      if (!result?.success || result.data?.cancel_request?.status !== 'pending') throw new Error('CANCEL_FAILED');
+      if (userId === sessionUser && route === `#orders/${order.order_id}`) await load();
+    },
+    async onCancelUnpaid(order) {
+      const sessionUser = userId;
+      const result = await apiRequest(`orders/${order.order_id}/cancel-unpaid`, {method:'POST',body:'{}'});
+      if (!result?.success || result.data?.order_status !== 'cancelled') throw new Error('CANCEL_FAILED');
+      if (userId === sessionUser && route === `#orders/${order.order_id}`) await load();
+    },
   });
   let userId = null;
   let controller = null;

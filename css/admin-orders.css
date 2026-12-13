@@ -387,3 +387,6 @@
   #admin-orders-content .ao-flag { white-space: nowrap; font-size: 10px; }
   #admin-orders-content td .btn { width: 32px; }
 }
+
+.ao-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-block:16px; }
+.ao-actions p,.ao-actions [data-write-message] { flex-basis:100%; }
