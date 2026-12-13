@@ -117,3 +117,29 @@
   - Yến tự áp dụng các thay đổi vào nhánh của mình, chạy SQL local theo thứ tự 014 → 019 (chạy 2 lần để kiểm tra idempotent), chạy test và ghi kết quả thật vào mô tả PR.
   - Gửi Huy xác nhận dãy số 014–019 trước khi merge, không đổi tên hoặc sửa `012-product-photo-scope.sql` và `013-contact-messages.sql` đã áp dụng.
   - Trả lời leader về các mục còn mở: kết quả test thật, phần chưa chạy trên Azure.
+
+## 13/12/2026: Bổ sung tài liệu bàn giao API file thành phẩm và QR SP7 cho các module liên quan — Claude
+
+- **Task:** Đối chiếu việc "nối luồng QR SP7 → File thành phẩm" (bàn giao API xử lý và truy xuất thành phẩm có QR cho các module liên quan) với mã nguồn hiện tại trên `main`, xác định phần còn thiếu và bổ sung.
+
+- **Yêu cầu được xử lý:**
+  - Đọc toàn bộ mã backend liên quan (`print-file.service.js`, `qr-print.service.js`, `print-access.service/controller.js`, route khách và Admin, migration `015`–`022`) và đối chiếu với quy tắc thiết kế (mục 1, 13.1, 13.2, 15.1, 17).
+  - Chạy `npm test` toàn backend và riêng các file test liên quan (`orders-print-file.test.js`, `email-service.test.js`, `orders-email.test.js`) để xác nhận trạng thái thật của code, không suy đoán từ log cũ.
+  - Kết luận: mã nguồn PR #49 đã merge, migration đã xác nhận trên Azure, 4 endpoint file-in/QR (`GET /api/orders/:orderId/items/:orderItemId/print`, `GET /api/admin/orders/:orderId/print`, `/print-files`, `/print-files/:fileId`) đã chạy và đã được frontend (`js/payment-result/result.js`, `js/order-history/actions.js`) gọi đúng. Phần còn thiếu duy nhất: `docs/api/README.md` chưa có dòng nào cho 3/4 endpoint này trong bảng tổng, và dòng còn lại vẫn ghi sai trạng thái "Chưa triển khai"; không có mục mô tả hợp đồng API (quyền, request/response, lỗi, ví dụ) theo đúng quy định "trước khi bật một endpoint, chủ phần việc bổ sung bảng" của tài liệu này — đây là lý do Cường (Admin quản lý file thành phẩm) ghi nhận đang "phụ thuộc API từ PR #49" dù API đã sẵn sàng.
+
+- **Phạm vi AI hỗ trợ:**
+  - Chỉ sửa tài liệu (`docs/api/README.md`, log này), không sửa bất kỳ file mã nguồn/migration nào, không đổi hành vi API.
+  - Cập nhật 1 dòng và thêm 4 dòng trong bảng route tổng của `docs/api/README.md` cho đúng trạng thái thực tế của 4 endpoint file-in/QR, đồng thời ghi chú 2 route `approve`/`request-revision` của Admin vẫn còn trong code nhưng thuộc luồng duyệt thiết kế đã bị bỏ theo scope (QUY TẮC 14.3), để tránh ai đó vô tình gắn lại vào giao diện mới.
+  - Thêm mục "File thành phẩm và QR SP7 (Yến)" mô tả đầy đủ 4 endpoint theo đúng khuôn đã dùng cho mục "Upload file (Yến)": quyền, điều kiện trạng thái đơn, hành vi tạo/đọc file, response, mã lỗi, ví dụ frontend đang dùng đúng, và 5 trạng thái file chung (`pending/processing/ready/failed/unavailable`) để Quyên và Cường dùng thống nhất, không tự đặt nhãn khác.
+
+- **Các file được AI hỗ trợ thay đổi:**
+  - `docs/api/README.md`
+  - `docs/ai-usage/vu-ha-phi-yen/gd3-bo-sung-metada-upload-file-email-R2.md` (log này)
+
+- **Kết quả:** `docs/api/README.md` có đủ 4 endpoint file-in/QR SP7 trong bảng tổng và một mục mô tả hợp đồng API riêng, đủ để Cường, Quyên, Quang tích hợp đúng field/mã lỗi mà không phải đọc code backend hoặc tự đoán.
+
+- **Kiểm chứng đã thực hiện:** Chạy `node --test --test-concurrency=1 tests/*.test.js` toàn backend: 666 test, 661 pass, 0 fail, 3 skipped, 2 todo (hai todo thuộc Cart, ngoài phạm vi task này, không liên quan file/QR). Chạy riêng `orders-print-file.test.js`, `email-service.test.js`, `orders-email.test.js`: 100% pass. Đối chiếu thủ công từng route trong `backend/src/routes/orders.routes.js` và `backend/src/routes/admin.routes.js` với nội dung vừa viết trong tài liệu. Không chạy migration thật, không kết nối Azure/R2/Brevo trong lượt này (chỉ đọc bằng chứng đã có trong `migrations/README.md`).
+
+- **Giới hạn/chưa kiểm chứng:** Chưa xác nhận Cường đã đọc và dùng đúng tài liệu mới khi làm giao diện Admin quản lý file thành phẩm. Chưa kiểm chứng việc hiển thị trạng thái `unavailable`/`failed` trên giao diện khách (order-history) có đúng 5 trạng thái mô tả hay chưa — đó thuộc phần giao diện của Quyên. Không đánh giá các route `approve`/`request-revision` của Cường ngoài việc ghi chú trạng thái; việc gỡ hẳn khỏi code (nếu nhóm quyết định) không thuộc phạm vi AI hỗ trợ lượt này.
+
+- **Bàn giao:** Yến đọc lại mục mới trong `docs/api/README.md`, xác nhận đúng với hiểu biết thực tế về API trước khi báo Cường/Quyên/Quang dùng tài liệu này để tích hợp. Không coi log này là xác nhận giao diện Admin đã xong; đó vẫn là việc của Cường.
