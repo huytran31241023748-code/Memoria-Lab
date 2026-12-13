@@ -573,3 +573,16 @@ test("Thanh toán lại bị chặn khi đơn đang đối soát hoặc không c
   await assert.rejects(create(), { status: 409, code: "ORDER_NOT_PAYABLE" });
   assert.equal(store.state.attempts.length, 0);
 });
+
+// Hồi quy PR76: nonce mới không được bỏ điều kiện yêu cầu hủy.
+test("Không tạo hoặc dùng lại link VNPay khi đơn có yêu cầu hủy", async () => {
+  order(1203).cancel_reason = "Khách đang yêu cầu hủy";
+  await assert.rejects(create(), { status: 409, code: "CANCEL_REQUEST_PENDING" });
+  assert.equal(store.state.attempts.length, 0);
+  order(1203).cancel_reason = null;
+  const pending = await create();
+  order(1203).cancel_reason = "Yêu cầu mới";
+  await assert.rejects(create(), { status: 409, code: "CANCEL_REQUEST_PENDING" });
+  assert.equal(store.state.attempts.length, 1);
+  assert.equal(store.state.attempts[0].txn_ref, pending.txn_ref);
+});
