@@ -20,14 +20,21 @@ export async function mountCheckout(document) {
   const summary = root.querySelector("#checkout-summary");
   const message = root.querySelector("#checkout-message");
   const submitButton = root.querySelector("#checkout-submit");
+  const review = root.querySelector("#checkout-review");
+  const reviewHint = root.querySelector("#checkout-review-hint");
   const VOUCHER_KEY = "memoria_checkout_voucher";
   // serverTotals: bảng tiền server trả kèm PRICE_CHANGED; khách xem và bấm đặt lại thì gửi đúng tổng này.
   const state = { cart: null, quote: null, voucher: null, serverTotals: null, voucherCode: "", voucherError: "" };
+  const NETWORK_TEXT = "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.";
   const say = (text, tone = "error") => {
     message.textContent = text || "";
     message.className = `checkout-message checkout-message--${tone}`;
     message.hidden = !text;
   };
+  // Lỗi mạng (fetch không tới được server) không có mã HTTP: báo bằng câu tiếng Việt thay cho "Failed to fetch".
+  const errorText = (error) => (error && !error.status && (error.name === "TypeError" || /fetch|network/i.test(error.message || "")))
+    ? NETWORK_TEXT : error?.message;
+  document.defaultView.addEventListener("online", () => { if (message.textContent === NETWORK_TEXT) say(""); });
 
   let totalReady = false;
   let submitting = false;
@@ -49,8 +56,12 @@ export async function mountCheckout(document) {
       if (slot.textContent !== error) slot.textContent = error;
       form.elements[key].setAttribute("aria-invalid", String(Boolean(error)));
     }
-    submitButton.disabled = submitting || Object.keys(errors).length > 0 || !totalReady || !state.cart?.items.length;
+    const ready = Object.keys(errors).length === 0 && totalReady && Boolean(state.cart?.items.length);
+    // Chỉ cho đặt khi khách đã đánh dấu ô xác nhận; form đủ mà chưa đánh dấu thì nhắc ngay dưới ô.
+    if (reviewHint) reviewHint.hidden = !ready || review?.checked !== false;
+    submitButton.disabled = submitting || !ready || review?.checked === false;
   }
+  review?.addEventListener("change", () => updateSubmitButton());
 
   function validateField(event) {
     if (event.isComposing) return;
@@ -105,7 +116,7 @@ export async function mountCheckout(document) {
         document.defaultView.location.href = LOGIN_URL;
         return false;
       }
-      say(error.message);
+      say(errorText(error));
       return false;
     }
     if (!state.cart.items.length) {
@@ -178,7 +189,7 @@ export async function mountCheckout(document) {
       if (restoreVoucher && state.voucherCode && !state.voucher) await applyVoucher(state.voucherCode);
     } catch (error) {
       if (version !== quoteVersion) return;
-      say(error.message);
+      say(errorText(error));
     }
     refresh();
   });
@@ -238,6 +249,11 @@ export async function mountCheckout(document) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     updateSubmitButton();
+    if (review && !review.checked) {
+      say("Vui lòng đánh dấu ô xác nhận đã kiểm tra sản phẩm và thông tin nhận hàng.");
+      review.focus();
+      return;
+    }
     if (submitButton.disabled) return;
     form.querySelectorAll("[data-error-for]").forEach((node) => { node.textContent = ""; });
     const values = Object.fromEntries(new FormData(form).entries());
@@ -294,7 +310,7 @@ export async function mountCheckout(document) {
         state.serverTotals = error.code === "PRICE_CHANGED" && error.details ? error.details : null;
         refresh();
       }
-      say(state.serverTotals ? `${error.message} Bấm nút đặt hàng để xác nhận tổng mới.` : error.message);
+      say(state.serverTotals ? `${error.message} Bấm nút đặt hàng để xác nhận tổng mới.` : errorText(error));
       submitting = false;
       updateSubmitButton();
     } finally {

@@ -1431,3 +1431,10 @@ h3 {
 .checkout-card--main .checkout-card__title { text-align: center; }
 .checkout-lock-note { margin: 12px 0 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
 .checkout-summary .cart-voucher { margin: 16px 0; border-bottom: 0; padding-bottom: 0; }
+
+/* Quyên 14/12 (BUG-07): trên điện thoại khung danh sách giỏ không được rộng hơn màn hình.
+   Cột "1fr" cho phép nội dung đẩy khung rộng ra (iPhone 14 Pro bị lệch sang phải); dùng minmax(0, 1fr). */
+@media (max-width: 1023px) {
+  .cart-layout { grid-template-columns: minmax(0, 1fr); }
+  .cart-items-panel, .cart-summary { min-width: 0; }
+}

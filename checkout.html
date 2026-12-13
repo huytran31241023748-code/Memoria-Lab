@@ -14,6 +14,8 @@
   <script src="js/shared/voucher-view.js" defer></script>
   <script type="module" src="js/pages/checkout.js?v=product-promotions"></script>
   <link rel="stylesheet" href="css/brand-footer.css?v=4">
+  <!-- Quyên 14/12: số dòng giỏ trên icon giỏ ở mọi trang -->
+  <script src="js/cart/header-badge.js?v=quyen-20261214" defer></script>
 </head>
 <body>
 
@@ -119,9 +121,10 @@
           <h2 id="checkout-summary-title" class="cart-summary__title">Đơn hàng của bạn</h2>
           <div id="checkout-summary" aria-live="polite"><p class="checkout-line__meta">Đang tải giỏ hàng…</p></div>
           <label class="checkout-review">
-            <input type="checkbox">
+            <input type="checkbox" id="checkout-review" aria-describedby="checkout-review-hint">
             <span>Tôi đã kiểm tra sản phẩm, số lượng và thông tin nhận hàng.</span>
           </label>
+          <p class="checkout-review__hint" id="checkout-review-hint" hidden>Đánh dấu ô xác nhận ở trên để đặt hàng.</p>
           <button class="btn btn--primary cart-summary__checkout" id="checkout-submit" type="submit" form="checkout-form" aria-describedby="checkout-lock-note" disabled>Đặt hàng và thanh toán</button>
           <p class="checkout-lock-note" id="checkout-lock-note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>Kiểm tra kỹ ảnh và nội dung. Thiết kế sau khi thanh toán sẽ được khóa, không chỉnh sửa được.</p>
         </aside>

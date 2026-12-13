@@ -35,6 +35,16 @@ function positiveInt(value, code, message) {
   return number;
 }
 
+// Quyên 14/12: mỗi dòng giỏ tối đa 99 sản phẩm (nhóm chốt; trước đây không giới hạn, gõ 999 vẫn nhận).
+const MAX_LINE_QUANTITY = 99;
+function lineQuantity(value) {
+  const quantity = positiveInt(value, "CART_QUANTITY_INVALID", "Số lượng phải là số nguyên lớn hơn 0.");
+  if (quantity > MAX_LINE_QUANTITY) {
+    throw invalid("CART_QUANTITY_TOO_LARGE", `Mỗi sản phẩm tối đa ${MAX_LINE_QUANTITY} trong một dòng giỏ.`);
+  }
+  return quantity;
+}
+
 function optionalId(value, code, message) {
   if (value === undefined || value === null || value === "") return null;
   return positiveInt(value, code, message);
@@ -140,7 +150,7 @@ function addCartItem(input) {
   const userId = requireUser(input);
   const body = requireBody(input);
   const productId = positiveInt(body.product_id, "CART_PRODUCT_INVALID", "Sản phẩm không hợp lệ.");
-  const quantity = positiveInt(body.quantity ?? 1, "CART_QUANTITY_INVALID", "Số lượng phải là số nguyên lớn hơn 0.");
+  const quantity = lineQuantity(body.quantity ?? 1);
   return {
     userId,
     productId,
@@ -167,7 +177,7 @@ function updateCartItem(input) {
     throw invalid("CART_QUANTITY_INVALID", "Số lượng phải là số nguyên lớn hơn 0.");
   }
   const quantity = hasValue(body.quantity)
-    ? positiveInt(body.quantity, "CART_QUANTITY_INVALID", "Số lượng phải là số nguyên lớn hơn 0.")
+    ? lineQuantity(body.quantity)
     : null;
   return { userId, itemId, quantity, wantsDesign, body };
 }
@@ -218,7 +228,7 @@ function mergeGuestCart(input) {
       return {
         index,
         productId,
-        quantity: positiveInt(item.quantity ?? 1, "CART_QUANTITY_INVALID", "Số lượng phải là số nguyên lớn hơn 0."),
+        quantity: lineQuantity(item.quantity ?? 1),
         rawOptions: normalizeRawOptions(item.options),
         personalNote: normalizeNote(item.personal_note),
       };
@@ -230,5 +240,6 @@ function mergeGuestCart(input) {
 }
 
 module.exports = {
+  MAX_LINE_QUANTITY,
   addCartItem, updateCartItem, removeCartItem, mergeGuestCart, readDesign, hasDesign, requireUser, MAX_SQL_INT,
 };
