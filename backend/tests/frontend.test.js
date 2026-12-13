@@ -115,7 +115,7 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 
     // Loại CSS thương hiệu/footer dùng chung khỏi phép so sánh.
     const sharedCss = document.querySelectorAll(
-      'link[href="css/brand-footer.css?v=3"]',
+      'link[href="css/brand-footer.css?v=4"]',
     );
 
     assert.equal(
@@ -132,11 +132,11 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 
       if (
         [
-          "favicon.ico?v=3",
-          "images/memoria-favicon.svg?v=3",
+          "favicon.ico?v=4",
+          "images/memoria-favicon.svg?v=4",
         ].includes(href)
       ) {
-        icon.setAttribute("href", href.replace("?v=3", ""));
+        icon.setAttribute("href", href.replace("?v=4", ""));
       }
     }
 
@@ -207,7 +207,7 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
   }
 });
 
-test("header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phiên và tìm kiếm/giỏ hàng đúng thứ tự", () => {
+test("header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phiên và giỏ hàng đúng thứ tự, không có tìm kiếm menu", () => {
   const storefrontPages = fs
     .readdirSync(root)
     .filter((file) => file.endsWith(".html") && !["admin.html", "admin-account.html", "review.html"].includes(file));
@@ -253,6 +253,7 @@ test("header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phi�
         file,
       );
 
+      assert.equal(document.querySelectorAll('header [aria-label="Tìm kiếm sản phẩm"]').length, 0, file);
       const actions = links[0].parentElement;
 
       assert.deepEqual(
@@ -266,7 +267,6 @@ test("header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phi�
         [
           "guest",
           "account",
-          "Tìm kiếm sản phẩm",
           "Giỏ hàng",
         ],
         file,
