@@ -541,13 +541,7 @@ async function startStudio() {
   }
 
   const selectFrameCard = (style) => {
-    const frameId = {
-      classic: "classic-cream",
-      "luxe-christmas": "christmas-red",
-      "midnight-snow": "pine-snow",
-      "pastel-y2k": "y2k-korea",
-      "pastel-flower": "pastel-floral",
-    }[style] || style;
+    const frameId = globalThis.MemoriaStudioFrames?.resolve(style)?.id || style;
     for (const card of document.querySelectorAll(".frame-card")) {
       const selected = card.dataset.frameStyle === frameId;
       card.classList.toggle("is-selected", selected);
@@ -1405,7 +1399,7 @@ async function startStudio() {
 
   on("#frame-style", "change", async (event) => {
     const style = event.target.value;
-    selectedFrameId = ({ classic: "classic-cream", "luxe-christmas": "christmas-red", "midnight-snow": "pine-snow", "pastel-y2k": "y2k-korea" }[style] || style);
+    selectedFrameId = globalThis.MemoriaStudioFrames?.resolve(style)?.id || style;
     selectedBgColor = null;
     syncSelectionUI();
     try { await canvas.setFrameStyle(selectedFrameId); }
@@ -1414,7 +1408,7 @@ async function startStudio() {
   for (const card of document.querySelectorAll(".frame-card")) {
     card.addEventListener("click", async () => {
       const style = card.dataset.frameStyle;
-      const compatibilityStyle = ({ "classic-cream": "classic", "christmas-red": "luxe-christmas", "pine-snow": "midnight-snow", "y2k-korea": "pastel-y2k" }[style] || style);
+      const compatibilityStyle = globalThis.MemoriaStudioFrames?.styleFor(style) || style;
       const frameStyle = $("#frame-style");
       if (frameStyle) frameStyle.value = compatibilityStyle;
       selectedFrameId = style;
@@ -1600,13 +1594,8 @@ async function startStudio() {
     let background;
     try { background = JSON.parse(state.config.background.value); }
     catch { background = { color: state.config.background.value }; }
-    const restoredFrameId = state.config.frame_id || background.frame_id || ({
-      classic: "classic-cream",
-      "luxe-christmas": "christmas-red",
-      "midnight-snow": "pine-snow",
-      "pastel-y2k": "y2k-korea",
-      "pastel-flower": "pastel-floral",
-    }[background.frame_style] || null);
+    const restoredFrameId = state.config.frame_id || background.frame_id
+      || globalThis.MemoriaStudioFrames?.idForStyle(background.frame_style) || null;
     const restoredBgColor = Object.hasOwn(background, "background_color")
       ? background.background_color
       : (restoredFrameId ? null : background.color);
@@ -1614,7 +1603,7 @@ async function startStudio() {
     selectedFrameId = restoredFrameId;
     selectedBgColor = restoredFrameId || state.config.background.type === "image" ? null : restoredBgColor;
     const restoredFrameStyle = $("#frame-style");
-    if (restoredFrameStyle) restoredFrameStyle.value = ({ "classic-cream": "classic", "christmas-red": "luxe-christmas", "pine-snow": "midnight-snow", "y2k-korea": "pastel-y2k" }[restoredFrameId] || "classic");
+    if (restoredFrameStyle) restoredFrameStyle.value = globalThis.MemoriaStudioFrames?.styleFor(restoredFrameId) || "classic";
     syncSelectionUI();
     state.dirty = false;
     updateHistoryButtons(historyStack);

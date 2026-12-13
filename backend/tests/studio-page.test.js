@@ -415,6 +415,29 @@ test("Studio exposes the four supported products, frames and saved-design select
   }
 });
 
+test("frame catalog is the single source of frame ids and canvas styles", () => {
+  const script = fs.readFileSync(path.join(root, "js/studio/frame-options.js"), "utf8");
+  const dom = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only" });
+  try {
+    dom.window.eval(script);
+    const catalog = dom.window.MemoriaStudioFrames;
+    assert.equal(catalog.options.length, 8);
+    assert.deepEqual(JSON.parse(JSON.stringify(catalog.options.map(({ id, style }) => [id, style]))), [
+      ["classic-cream", "classic"],
+      ["christmas-red", "luxe-christmas"],
+      ["pine-snow", "midnight-snow"],
+      ["y2k-korea", "pastel-y2k"],
+      ["retro-film", "retro-film"],
+      ["gingerbread", "gingerbread"],
+      ["pastel-floral", "pastel-flower"],
+      ["gold-party", "gold-party"],
+    ]);
+    assert.equal(catalog.resolve("pastel-floral").style, "pastel-flower");
+  } finally {
+    dom.window.close();
+  }
+});
+
 test("24 multicolor SVG stickers persist with schema-compatible markers and remain selectable", async () => {
   const [{ editStudioLayers }, { STUDIO_STICKERS }] = await Promise.all([
     import("../../js/studio/layers.js"),
@@ -557,6 +580,8 @@ test("canvas export and rendering protect slot bounds, filtered image sharpness 
   assert.match(canvas, /selected\?\.getAttr\("studioType"\) === "image"\) \{\s*const slot = selected\.getParent\(\)/);
   assert.match(canvas, /transformer\.nodes\(selectedNode \? \[selectedNode\] : \[\]\)/);
   assert.match(canvas, /const frameLayer = new K\.Layer\(\{ listening: false \}\)/);
+  assert.match(canvas, /stage\.add\(backgroundLayer, frameLayer, contentLayer, trimLayer, guideLayer, transformerLayer\)/);
+  assert.match(canvas, /stage\.toDataURL\(/);
   assert.match(canvas, /async function addStickerNode/);
   assert.match(canvas, /drawFrameDecorations\(\)/);
   assert.match(canvas, /if \(wasVisible\) transformer\.show\(\)/);
