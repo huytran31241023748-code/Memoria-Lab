@@ -95,6 +95,14 @@ test("detail service maps options, surcharge and photo components", async () => 
       component_no: 1, name: "Ảnh mặt trước", physical_size: "A5",
       layout: "single", min_photos: 1, max_photos: 1, has_qr: false,
     }]),
+    studio_templates_json: JSON.stringify([{
+      templateCode: "TPL-CD-01",
+      templateVersion: 1,
+      name: "Thiệp kỷ niệm",
+      physicalSize: "A5",
+      componentNo: 1,
+      config: { source_images: [{ slot_index: 1, file_id: null, filter: "Gốc" }] },
+    }]),
   });
   variantModel.findProductVariants = async ({ productId }) => {
     assert.equal(productId, 9);
@@ -113,6 +121,14 @@ test("detail service maps options, surcharge and photo components", async () => 
   assert.equal(product.options[0].optionLabel, "Phong bì");
   assert.equal(product.photoUploadGroups[0].count, 1);
   assert.equal(product.photoUploadGroups[0].maxCount, 1);
+  assert.deepEqual(product.studioTemplates, [{
+    templateCode: "TPL-CD-01",
+    templateVersion: 1,
+    name: "Thiệp kỷ niệm",
+    physicalSize: "A5",
+    componentNo: 1,
+    config: { source_images: [{ slot_index: 1, file_id: null, filter: "Gốc" }] },
+  }]);
   assert.equal(product.image, "/card.webp");
 });
 
