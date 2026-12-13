@@ -56,3 +56,28 @@
   .brand__wordmark { width: 150px; }
   .brand__wordmark--footer { width: 220px; }
 }
+
+/* Shared chrome: the same spacing for public pages and the Studio steps. */
+.site-header__inner > .brand { flex: 0 0 auto; }
+.site-header__inner .site-nav { flex: 1; justify-content: center; gap: clamp(12px, 2vw, 28px); }
+.site-header__inner .nav-link { white-space: nowrap; }
+.site-header__inner .header-actions { flex: 0 0 auto; gap: 12px; }
+.site-footer .brand-facebook-icon,
+.contact-channel__icon .brand-facebook-icon { fill: currentColor; stroke: none; }
+.site-footer .footer-contact a { overflow-wrap: anywhere; }
+.site-footer .footer-contact a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site-footer .footer-contact a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (max-width: 1100px) {
+  .site-header__inner { flex-wrap: wrap; gap: 4px 16px; padding-block: 10px; }
+  .site-header__inner .header-actions { margin-left: auto; }
+  .site-header__inner .site-nav { order: 3; flex: 1 0 100%; width: 100%; justify-content: space-between; }
+}
+@media (max-width: 767px) {
+  .site-header__inner .site-nav { gap: 0 8px; }
+  .site-header__inner .nav-link { min-height: 44px; font-size: 12px; }
+  .site-header__inner .header-actions { gap: 8px; }
+}
+@media (max-width: 370px) {
+  .site-header__inner .brand__wordmark { width: 125px; }
+  .site-header__inner .account-guest { font-size: 11px; }
+}
