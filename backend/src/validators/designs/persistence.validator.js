@@ -81,6 +81,22 @@ function string(value, name, maxLength) {
   }
 }
 
+// Cạnh ngắn của vùng QR trong template in SP7 hiện hành.
+const SP7_MIN_QR_SIDE = 296;
+
+function validateSp7QrZone(zone) {
+  const qr = object(zone, "qr_zone");
+  exactKeys(qr, ["enabled", "x", "y", "width", "height", "locked"], "qr_zone");
+  if (qr.enabled !== true || qr.locked !== true) {
+    throw invalid("Vùng QR SP7 phải bật và khóa.");
+  }
+  for (const key of ["x", "y"]) finite(qr[key], `qr_zone.${key}`);
+  for (const key of ["width", "height"]) finite(qr[key], `qr_zone.${key}`, { min: 0, inclusiveMin: false });
+  if (qr.x < 0 || qr.y < 0 || qr.width < SP7_MIN_QR_SIDE || qr.height < SP7_MIN_QR_SIDE || qr.x + qr.width > 591 || qr.y + qr.height > 1772) {
+    throw invalid("Vùng QR SP7 nằm ngoài khổ in hoặc quá nhỏ.");
+  }
+}
+
 function validateCanvasConfig(value, productId) {
   let serialized;
   if (typeof value === "string") {
@@ -110,7 +126,11 @@ function validateCanvasConfig(value, productId) {
     "background",
     "locked_zones",
     "qr_zone",
+    ...["frame_id", "frame_style"].filter((key) => Object.hasOwn(config, key)),
   ], "canvas_config_json");
+  for (const key of ["frame_id", "frame_style"]) {
+    if (Object.hasOwn(config, key)) string(config[key], key, 64);
+  }
 
   for (const key of ["source_images", "image_transforms", "text_layers", "sticker_layers", "locked_zones"]) {
     if (!Array.isArray(config[key])) throw invalid(`${key} phải là mảng.`);
@@ -201,14 +221,7 @@ function validateCanvasConfig(value, productId) {
   }
 
   if (productId === 7) {
-    const qr = object(config.qr_zone, "qr_zone");
-    exactKeys(qr, ["enabled", "x", "y", "width", "height", "locked"], "qr_zone");
-    if (typeof qr.enabled !== "boolean" || typeof qr.locked !== "boolean"
-      || (qr.enabled && !qr.locked)) {
-      throw invalid("qr_zone của SP7 phải là boolean và vùng được bật phải khóa.");
-    }
-    for (const key of ["x", "y"]) finite(qr[key], `qr_zone.${key}`);
-    for (const key of ["width", "height"]) finite(qr[key], `qr_zone.${key}`, { min: 0, inclusiveMin: false });
+    validateSp7QrZone(config.qr_zone);
   } else if (productId !== undefined && config.qr_zone !== null) {
     throw invalid("qr_zone chỉ được dùng cho sản phẩm 7.");
   } else if (productId === undefined && config.qr_zone !== null) {
@@ -286,4 +299,6 @@ module.exports = {
   getDesign,
   getDesignAsset,
   validateCanvasConfig,
+  validateSp7QrZone,
+  SP7_MIN_QR_SIDE,
 };

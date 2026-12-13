@@ -137,6 +137,23 @@ async function readObjectStream({ storageKey, maxBytes }) {
   return { body: response.Body, contentLength: head.ContentLength };
 }
 
+async function headObject({ storageKey, maxBytes }) {
+  const config = getStorageConfig();
+  let head;
+  try {
+    head = await getClient(config).send(new HeadObjectCommand({ Bucket: config.bucket, Key: storageKey }));
+  } catch (error) {
+    if (error.name === "NotFound" || error.name === "NoSuchKey" || error.$metadata?.httpStatusCode === 404) {
+      throw new AppError(404, "FILE_NOT_FOUND", "Không tìm thấy file.");
+    }
+    throw error;
+  }
+  if (!Number.isSafeInteger(head.ContentLength) || head.ContentLength < 1 || head.ContentLength > maxBytes) {
+    throw new AppError(413, "FILE_SIZE_INVALID", "Kích thước file không hợp lệ hoặc vượt giới hạn.");
+  }
+  return { contentLength: head.ContentLength };
+}
+
 async function promoteObject({ sourceKey, destinationKey }) {
   const config = getStorageConfig();
   const storage = getClient(config);
@@ -146,6 +163,11 @@ async function promoteObject({ sourceKey, destinationKey }) {
     Key: destinationKey,
     CopySource: `${config.bucket}/${encodedSource}`,
   }));
+}
+
+async function writeObject({ storageKey, body, contentType }) {
+  const config = getStorageConfig();
+  await getClient(config).send(new PutObjectCommand({ Bucket: config.bucket, Key: storageKey, Body: body, ContentType: contentType }));
 }
 
 async function createReadUrl({ storageKey }) {
@@ -177,11 +199,21 @@ async function putObject({ storageKey, contentType, buffer }) {
   }));
 }
 
+function isConfirmedObjectFailure(error) {
+  return ["FILE_NOT_FOUND", "FILE_SIZE_INVALID", "FILE_CONTENT_INVALID",
+    "FILE_METADATA_INVALID", "DESIGN_FILE_METADATA_INVALID", "ORDER_PRINT_METADATA_INVALID",
+    "UPLOAD_NOT_FOUND_AT_STORAGE", "UPLOAD_CONTENT_INVALID", "UPLOAD_SIZE_INVALID"].includes(error?.code)
+    || error?.name === "NoSuchKey" || error?.$metadata?.httpStatusCode === 404;
+}
+
 module.exports = {
+  isConfirmedObjectFailure,
   createUploadUrl,
   readObject,
   readObjectStream,
+  headObject,
   promoteObject,
+  writeObject,
   createReadUrl,
   deleteObject,
   putObject,

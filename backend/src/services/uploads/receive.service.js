@@ -65,6 +65,9 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
   if (file.status === "ready") {
     return responseFile(file);
   }
+  const verificationToken = randomUUID();
+  const claimed = await fileModel.claimFileVerification({ fileId: file.file_id, userId, purpose: file.purpose, verificationToken });
+  if (!claimed) throw new AppError(409, "UPLOAD_IN_PROGRESS", "File đang được xác minh; hãy thử lại sau.");
   const maxBytes = ["source", "avatar", "share_copy"].includes(file.purpose) ? MAX_SOURCE_BYTES : MAX_PRINT_BYTES;
   const finalPrefix = purpose === "share_copy" ? memoryPhotoPrefix(memoryId) : `${file.purpose}/`;
   const finalStorageKey = `${finalPrefix}${randomUUID()}`;
@@ -81,6 +84,7 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
       statuses: ["ready"],
     });
     if (alreadyReady) return responseFile(alreadyReady);
+    await fileModel.transitionFile({ fileId: file.file_id, userId, purpose: file.purpose, from: "verifying", verificationToken, to: "unavailable" }).catch(() => {});
     await deleteObjectWithLog(finalStorageKey, "UPLOAD_ORPHAN_OBJECT_DELETE_FAILED");
     throw error;
   }
@@ -93,8 +97,11 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
     });
   } catch (error) {
     if (error.status === 413 || error.status === 422) {
-      await fileModel.markFileFailed({ fileId: file.file_id, userId, purpose: file.purpose });
-      await deleteObjectWithLog(file.storage_key, "UPLOAD_STAGING_OBJECT_DELETE_FAILED");
+      if (await fileModel.markFileFailed({ fileId: file.file_id, userId, purpose: file.purpose, verificationToken })) {
+        await deleteObjectWithLog(file.storage_key, "UPLOAD_STAGING_OBJECT_DELETE_FAILED");
+      }
+    } else {
+      await fileModel.transitionFile({ fileId: file.file_id, userId, purpose: file.purpose, from: "verifying", verificationToken, to: "unavailable" }).catch(() => {});
     }
     await deleteObjectWithLog(finalStorageKey, "UPLOAD_ORPHAN_OBJECT_DELETE_FAILED");
     throw error;
@@ -111,8 +118,11 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
     }
   } catch (error) {
     if (error.status >= 400 && error.status < 500) {
-      await fileModel.markFileFailed({ fileId: file.file_id, userId, purpose: file.purpose });
-      await deleteObjectWithLog(file.storage_key, "UPLOAD_STAGING_OBJECT_DELETE_FAILED");
+      if (await fileModel.markFileFailed({ fileId: file.file_id, userId, purpose: file.purpose, verificationToken })) {
+        await deleteObjectWithLog(file.storage_key, "UPLOAD_STAGING_OBJECT_DELETE_FAILED");
+      }
+    } else {
+      await fileModel.transitionFile({ fileId: file.file_id, userId, purpose: file.purpose, from: "verifying", verificationToken, to: "unavailable" }).catch(() => {});
     }
     await deleteObjectWithLog(finalStorageKey, "UPLOAD_ORPHAN_OBJECT_DELETE_FAILED");
     throw error;
@@ -125,16 +135,13 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
       mimeType: verified.mimeType,
       purpose: file.purpose,
       storageKey: finalStorageKey,
+      verificationToken,
       sizeBytes: verified.sizeBytes,
       width: verified.width,
       height: verified.height,
     });
   } catch (error) {
-    try {
-      await storage.deleteObject({ storageKey: finalStorageKey });
-    } catch {
-      console.error("UPLOAD_ORPHAN_OBJECT_DELETE_FAILED");
-    }
+    // SQL có thể đã commit trước khi kết nối mất. Lượt sau kiểm tra lại trạng thái.
     throw error;
   }
   if (!ready) {

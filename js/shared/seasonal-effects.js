@@ -53,7 +53,7 @@
     }
 
     brush.lineWidth = 4.2;
-    brush.strokeStyle = "#aa9aaf";
+    brush.strokeStyle = document.body.hasAttribute("data-snow-white") ? "#fffdf9" : "#aa9aaf";
     brush.stroke();
     brush.lineWidth = 2.65;
     brush.strokeStyle = "#fffdf9";

@@ -206,7 +206,7 @@ export function collectPendingPhotoGroups(photoState) {
   return groups;
 }
 
-async function mergeBrowserCart({ request, guestCartApi, targetIndex = -1, quantity }) {
+export async function mergeBrowserCart({ request, guestCartApi, targetIndex = -1, quantity }) {
   const items = typeof guestCartApi.getCart === "function" ? guestCartApi.getCart() : [];
   if (!items.length) return { cartItemId: null, items: [] };
   const target = targetIndex >= 0 ? items[targetIndex] : null;

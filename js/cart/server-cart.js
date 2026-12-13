@@ -118,15 +118,15 @@
 
   // ---------- Hiển thị ----------
   // Mở đúng sản phẩm và đúng dòng giỏ để "Cập nhật vào giỏ" (QUY TẮC 8.4), theo điểm nối Kim Anh/Huy ghép ngày 11/12:
-  // SP1/2/3/5 đã có thiết kế → Studio; các trường hợp khác → trang sản phẩm. Khách chưa đăng nhập dùng mã dòng giỏ trình duyệt.
+  // Dòng đã gắn thiết kế mở trực tiếp bộ chỉnh sửa.
   function actionHref(item) {
     const productId = Number(item.product_id);
     if (state.mode === "guest") {
       return `product-detail.html?id=${encodeURIComponent(productId)}&guest_cart_item_id=${encodeURIComponent(item.cart_item_id)}`;
     }
     const id = Number(item.cart_item_id);
-    if ([1, 2, 3, 5].includes(productId) && Number.isSafeInteger(item.design_id) && Number.isSafeInteger(item.version_id)) {
-      const params = new URLSearchParams({ product_id: String(productId), designId: String(item.design_id), cart_item_id: String(id) });
+    if (Number.isSafeInteger(item.design_id) || item.components?.length) {
+      const params = new URLSearchParams({ product_id: String(productId), source: "cart", cart_item_id: String(id) });
       return `studio.html?${params.toString()}`;
     }
     return `product-detail.html?id=${productId}&cart_item_id=${encodeURIComponent(id)}`;

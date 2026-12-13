@@ -161,6 +161,14 @@ function createWorkflow({ fileOverrides = {} } = {}) {
       const version = findVersion(designId, versionId);
       return version ? { ...version } : null;
     },
+    listVersionSourceFiles: async ({ designId, versionId, userId }) => {
+      const design = state.designs.get(designId);
+      const version = findVersion(designId, versionId);
+      if (!design || design.user_id !== userId || !version) return [];
+      return JSON.parse(version.canvas_config_json).source_images
+        .filter((image) => image.file_id !== null)
+        .map((image) => ({ slot_index: image.slot_index, file_id: image.file_id, filter_name: image.filter }));
+    },
     findOrderReferences: async () => false,
     attachExportFiles: async ({ designId, versionId, previewFileId, printFileId }) => {
       const version = findVersion(designId, versionId);
@@ -340,7 +348,7 @@ test("v1 reopen, export, and immutable v2 workflow round-trip every supported St
   }
 });
 
-test("Studio opening rejects cross-product canvas payloads and products outside SP1/SP2/SP3/SP5", async () => {
+test("Studio opening rejects cross-product canvas payloads and unknown products", async () => {
   const { loadStudioDesign, createCanvasConfig } = await studioModules;
   const response = (design) => async () => ({ success: true, data: design });
   const sp2Mismatch = {
@@ -356,13 +364,13 @@ test("Studio opening rejects cross-product canvas payloads and products outside 
     loadStudioDesign(1, response(sp2Mismatch)),
     /không khớp bố cục/,
   );
-  for (const productId of [4, 6, 7, 8]) {
+  for (const productId of [99]) {
     await assert.rejects(
       loadStudioDesign(1, response({
         ...sp2Mismatch,
         product_id: productId,
       })),
-      new RegExp(`SP${productId}.*SP1, SP2, SP3, SP5`),
+      new RegExp(`SP${productId}.*SP1–SP8`),
     );
   }
   for (const productId of [1, 2, 3, 5]) {

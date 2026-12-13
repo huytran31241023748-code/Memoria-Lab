@@ -34,8 +34,10 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const pageParams = new URLSearchParams(location.search);
+  const requestedCategory = pageParams.get("category");
   let submittedQuery = (pageParams.get("q") || "").trim().slice(0, 100);
-  let activeCategory = "all";
+  let activeCategory = categories.some(({ dataset }) => dataset.filter === requestedCategory)
+    ? requestedCategory : "all";
   let appliedFilters = {};
   let controller;
   search.value = submittedQuery;
@@ -158,13 +160,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function submitSearch() {
-    submittedQuery = search.value.trim();
-    clearSearch.hidden = !search.value;
+  function syncCatalogLocation() {
     const url = new URL(location.href);
     if (submittedQuery) url.searchParams.set("q", submittedQuery);
     else url.searchParams.delete("q");
+    if (activeCategory !== "all") url.searchParams.set("category", activeCategory);
+    else url.searchParams.delete("category");
     history.replaceState(history.state, "", url);
+  }
+
+  function submitSearch() {
+    submittedQuery = search.value.trim().slice(0, 100);
+    clearSearch.hidden = !search.value;
+    syncCatalogLocation();
     load();
   }
 
@@ -208,6 +216,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("resize", repositionPanel);
   categories.forEach(item => item.addEventListener("click", () => {
     activeCategory = item.dataset.filter;
+    syncCatalogLocation();
     load();
   }));
   sort.addEventListener("change", load);

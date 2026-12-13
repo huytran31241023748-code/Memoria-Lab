@@ -174,6 +174,7 @@ test('đích tiếp tục từ chối URL ngoài, credentials, đường chưa c
     assert.equal(safeReturnPath(input, base), null, input);
   }
   assert.equal(safeReturnPath('/product-detail.html?id=2#options', base), '/product-detail.html?id=2#options');
+  assert.equal(safeReturnPath('/studio-select.html?productId=2', base), '/studio-select.html?productId=2');
   assert.equal(safeReturnPath('/account.html', base), '/account.html');
 });
 

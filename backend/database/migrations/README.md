@@ -231,3 +231,18 @@ Database `MemoriaLab_Dev`, main mốc `3087e4a` (sau PR #62). Huy chạy lần l
 **Kiểm tra tổng thể sau cập nhật:** đủ 49 bảng dbo, 3 biểu phí approved còn hiệu lực, memories.title 240 byte, cả ba bảng mới tồn tại (OBJECT_ID khác NULL). Quy cách 9 component và 10 liên kết mẫu đã xác nhận ở mục 012 bên trên. Asset Studio hiện 0 metadata; main đang dùng sticker/tài nguyên tĩnh, không nạp file R2 giả. Chỉ bổ sung SQL asset nếu chức năng thực tế cần dữ liệu động.
 
 Không chạy 005 COD, 011 seed-local hoặc thiết kế/tài khoản seed thử trên Azure chỉ để bổ sung dữ liệu. PR #49 chưa merge; chưa áp dụng các migration file in/email mới của Yến, cần sửa lỗi và thống nhất số thứ tự trước. Bằng chứng ngày này xác nhận cấu trúc và biểu phí, không thay thế kiểm thử tích hợp R2, Studio, Review, Wishlist, Liên hệ, checkout, VNPay và vận chuyển.
+
+## File, thành phẩm SP7 và email từ PR #49
+
+Trên bản sao SQL Server có dữ liệu cũ và đã áp dụng schema chính, chạy theo thứ tự phụ thuộc sau. Mã 021 và 022 thay tên hai script 011 và 014 của nhánh upload để tránh trùng mã với main.
+
+1. [021-design-version-source-files.sql](021-design-version-source-files.sql)
+2. [022-file-processing-statuses.sql](022-file-processing-statuses.sql)
+3. [015-order-print-files.sql](015-order-print-files.sql)
+4. [016-email-outbox-retry-lease.sql](016-email-outbox-retry-lease.sql)
+5. [017-design-version-file-ownership.sql](017-design-version-file-ownership.sql)
+6. [018-email-idempotency-window.sql](018-email-idempotency-window.sql)
+7. [019-order-print-file-lease.sql](019-order-print-file-lease.sql)
+8. [020-file-verification-lease.sql](020-file-verification-lease.sql)
+
+Đối chiếu schema và dữ liệu trước khi chạy lại script đã từng được áp dụng dưới tên cũ. Kiểm tra số lượng file, liên kết phiên bản và dòng đơn đã thanh toán trước và sau migration. Migration 020 giữ nguyên các hàng hiện có. Lượt xác minh cũ thiếu lease có thể được nhận lại khi khách thử lại. Các script này chưa được áp dụng lên Azure chung trong lần sửa này.
