@@ -183,15 +183,19 @@ function createPersistenceService({
         throw new AppError(409, "DESIGN_VERSION_LIMIT", "Không thể tạo thêm phiên bản thiết kế.");
       }
 
-      const canvasConfigJson = validator.validateCanvasConfig(input.canvasConfigJson, design.product_id);
       const template = await designs.findTemplateForProduct({
         templateId: input.templateId,
         templateCode: input.templateCode,
         productId: design.product_id,
+        savedTemplateId: baseVersion.template_id,
       }, transaction);
       if (!template) {
         throw new AppError(404, "TEMPLATE_NOT_FOUND", "Mẫu không tồn tại hoặc không áp dụng cho sản phẩm.");
       }
+      const keepsTemplate = template.template_id === baseVersion.template_id;
+      const savedConfig = keepsTemplate ? JSON.parse(baseVersion.canvas_config_json || "{}") : null;
+      const canvasConfigJson = validator.validateCanvasConfig(input.canvasConfigJson, design.product_id, savedConfig?.source_images?.length);
+      const physicalSize = keepsTemplate ? baseVersion.physical_size : template.physical_size;
       await validateFileReferences({ ...input, canvasConfigJson }, userId, transaction);
 
       const versionNo = latest.version_no + 1;
@@ -200,7 +204,7 @@ function createPersistenceService({
         userId,
         versionNo,
         templateId: template.template_id,
-        physicalSize: template.physical_size,
+        physicalSize,
         canvasConfigJson,
         previewFileId: input.previewFileId,
         printFileId: input.printFileId,
@@ -211,7 +215,7 @@ function createPersistenceService({
         ...version,
         version_no: versionNo,
         template_id: template.template_id,
-        physical_size: template.physical_size,
+        physical_size: physicalSize,
         canvas_config_json: canvasConfigJson,
         preview_file_id: input.previewFileId,
         print_file_id: input.printFileId,
@@ -236,7 +240,12 @@ function createPersistenceService({
     if (!design.version_id || design.version_no === null) {
       throw new AppError(404, "DESIGN_VERSION_NOT_FOUND", "Không tìm thấy phiên bản của thiết kế.");
     }
-    return responseDesign(design, design);
+    return {
+      ...responseDesign(design, design),
+      template_code: design.template_code ?? null,
+      template_version: design.template_version ?? null,
+      template_config_json: design.template_config_json ?? null,
+    };
   }
 
   async function listDesigns(command) {

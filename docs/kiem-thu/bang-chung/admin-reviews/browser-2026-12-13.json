@@ -1,0 +1,40 @@
+{
+  "browser": "Chrome headless, isolated profile, real Admin login + HTTP/R2",
+  "screens": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "listVisible": true,
+      "detailVisible": true,
+      "columns": "544.5px 544.5px",
+      "activeLink": "page"
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "listVisible": true,
+      "detailVisible": false,
+      "columns": "689px",
+      "activeLink": "page",
+      "detail": {
+        "overflow": false,
+        "backVisible": true,
+        "listHidden": true
+      }
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "listVisible": true,
+      "detailVisible": false,
+      "columns": "324px",
+      "activeLink": "page",
+      "detail": {
+        "overflow": false,
+        "backVisible": true,
+        "listHidden": true
+      }
+    }
+  ],
+  "loggedOut": true
+}

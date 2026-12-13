@@ -101,9 +101,8 @@ export function mountAccountProfile(document) {
   const phone = form.elements.namedItem('phone');
   const birthDate = form.elements.namedItem('birth_date');
   const gender = form.elements.namedItem('gender');
-  const genderLabels = new Map([...gender.options].filter(option => option.value)
-    .map(option => [option.value, option.textContent]));
-  const controls = [name, phone, birthDate, gender, cancel, save];
+  const genderLabels = new Map([['male', 'Nam'], ['female', 'Nữ'], ['other', 'Khác']]);
+  const controls = [name, phone, birthDate, ...gender, cancel, save];
   birthDate.max = new Date().toISOString().slice(0, 10);
   let current = null;
   let sessionVersion = 0;

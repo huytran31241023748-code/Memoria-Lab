@@ -24,8 +24,8 @@ function cloneTemplateConfig(config) {
   return structuredClone(config);
 }
 
-function normalizePhysicalSize(value) {
-  return String(value || "").toLowerCase().replace(/[\s×]/g, "").replace(/cm$/, "");
+export function normalizePhysicalSize(value) {
+  return String(value || "").toLowerCase().replace(/×/g, "x").replace(/\s/g, "").replace(/cm$/, "");
 }
 
 export function mapStudioApiProduct(productId, apiProduct) {
@@ -34,36 +34,37 @@ export function mapStudioApiProduct(productId, apiProduct) {
   if (!baseProduct || Number(apiProduct?.id) !== normalizedProductId) {
     throw new RangeError("Studio product is not supported by the API contract.");
   }
-  const component = (apiProduct.photoUploadGroups || [])
-    .find((item) => Number(item?.componentNo) === 1);
-  const template = (apiProduct.studioTemplates || [])
-    .find((item) => Number(item?.componentNo) === 1);
-  if (!component || !template) {
-    throw new Error(`No Studio template is available for product ${normalizedProductId}.`);
-  }
-  const config = cloneTemplateConfig(template.config);
-  const slots = Number(component.count);
-  if (!Number.isSafeInteger(slots) || slots < 1
-    || config.source_images.length !== slots
-    || config.image_transforms.length !== slots
-    || Number(template.templateId) <= 0
-    || !template.templateCode
-    || normalizePhysicalSize(template.physicalSize) !== normalizePhysicalSize(component.physicalSize)) {
-    throw new Error(`Studio template does not match product ${normalizedProductId}.`);
-  }
-  return {
-    ...baseProduct,
-    id: normalizedProductId,
-    name: apiProduct.name,
-    price: Number(apiProduct.price),
-    physicalSize: component.physicalSize,
-    slots,
-    layout: component.layout || baseProduct.layout,
-    templateId: Number(template.templateId),
-    templateCode: template.templateCode,
-    templateVersion: Number(template.templateVersion),
-    templateConfig: config,
-  };
+  const components = (baseProduct.combo ? [1, 2] : [1]).map((componentNo) => {
+    const component = apiProduct.photoUploadGroups?.find((item) => Number(item?.componentNo) === componentNo);
+    const template = apiProduct.studioTemplates?.find((item) => Number(item?.componentNo) === componentNo);
+    if (!component || !template) {
+      throw new Error(`No Studio template is available for product ${normalizedProductId}, component ${componentNo}.`);
+    }
+    const config = cloneTemplateConfig(template.config);
+    const slots = Number(component.count);
+    const expectedComboSlots = componentNo === 1 ? 3 : 1;
+    if (!Number.isSafeInteger(slots) || slots < 1 || (baseProduct.combo && slots !== expectedComboSlots)
+      || config.source_images.length !== slots || config.image_transforms.length !== slots
+      || !Number.isSafeInteger(Number(template.templateId)) || Number(template.templateId) <= 0
+      || !template.templateCode
+      || normalizePhysicalSize(template.physicalSize) !== normalizePhysicalSize(component.physicalSize)) {
+      throw new Error(`Studio template does not match product ${normalizedProductId}, component ${componentNo}.`);
+    }
+    return {
+      componentNo,
+      physicalSize: component.physicalSize,
+      slots,
+      layout: component.layout,
+      templateId: Number(template.templateId),
+      templateCode: template.templateCode,
+      templateVersion: Number(template.templateVersion),
+      templateConfig: config,
+    };
+  });
+  const product = { ...baseProduct, id: normalizedProductId, name: apiProduct.name, price: Number(apiProduct.price) };
+  if (baseProduct.combo) return { ...product, components };
+  const { layout, ...template } = components[0];
+  return { ...product, ...template, layout: layout || product.layout };
 }
 
 export function isSupportedStudioProduct(productId) {
@@ -167,6 +168,7 @@ export function createStudioState(context = {}) {
     versionId: null,
     versionNo: null,
     comboGroupId: null,
+    comboComponents: null,
     dirty: false,
     selectedId: null,
     selectedSlot: 1,

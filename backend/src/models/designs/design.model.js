@@ -26,9 +26,10 @@ async function productExists({ productId }, transaction) {
   return result.recordset.length > 0;
 }
 
-async function findTemplateForProduct({ templateId, templateCode, productId }, transaction) {
+async function findTemplateForProduct({ templateId, templateCode, productId, savedTemplateId = null }, transaction) {
   const result = await queryDesign((request) => {
     request.input("template_id", database.sql.Int, templateId);
+    request.input("saved_template_id", database.sql.Int, savedTemplateId);
     request.input("template_code", database.sql.VarChar(64), templateCode);
     request.input("product_id", database.sql.Int, productId);
   }, `
@@ -38,7 +39,8 @@ async function findTemplateForProduct({ templateId, templateCode, productId }, t
     WHERE ((@template_id IS NOT NULL AND t.template_id = @template_id)
         OR (@template_code IS NOT NULL AND t.template_code = @template_code))
       AND tp.product_id = @product_id
-      AND t.is_active = 1
+      AND (t.is_active = 1 OR (t.template_id = @template_id AND t.template_id = @saved_template_id))
+      AND t.license_status = 'confirmed'
     ORDER BY t.template_version DESC, t.template_id DESC;
   `, transaction);
   return result.recordset[0] || null;
@@ -104,6 +106,7 @@ async function getOwnedDesign({ designId, userId, versionId = null }) {
       d.design_id, d.user_id, d.product_id, d.combo_group_id, d.created_at,
       u.display_name AS owner_name,
       v.version_id, v.version_no, v.template_id, v.physical_size,
+      t.template_code, t.template_version, t.config_json AS template_config_json,
       v.canvas_config_json, v.preview_file_id, v.print_file_id,
       CASE WHEN EXISTS (
         SELECT 1 FROM dbo.files AS preview_file
@@ -130,6 +133,7 @@ async function getOwnedDesign({ designId, userId, versionId = null }) {
         AND (@version_id IS NULL OR version_id = @version_id)
       ORDER BY version_no DESC
     ) AS v
+    LEFT JOIN dbo.templates AS t ON t.template_id = v.template_id
     WHERE d.design_id = @design_id AND d.user_id = @user_id;
   `);
   const design = result.recordset[0];

@@ -171,14 +171,13 @@
           <form class="account-profile-form" data-profile-form hidden>
             <div class="account-profile-grid">
               <label>Họ và tên <input name="display_name" autocomplete="name" required></label>
-              <label>Giới tính
-                <select name="gender">
-                  <option value="">Để trống</option>
-                  <option value="male">Nam</option>
-                  <option value="female">Nữ</option>
-                  <option value="other">Khác</option>
-                </select>
-              </label>
+              <fieldset class="account-gender-options">
+                <legend>Giới tính</legend>
+                <label><input type="radio" name="gender" value="male"> Nam</label>
+                <label><input type="radio" name="gender" value="female"> Nữ</label>
+                <label><input type="radio" name="gender" value="other"> Khác</label>
+                <label><input type="radio" name="gender" value=""> Để trống</label>
+              </fieldset>
               <label>Số điện thoại <input name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="0[0-9]{9}" maxlength="10"></label>
               <label>Ngày sinh <input name="birth_date" type="date" autocomplete="bday"></label>
             </div>

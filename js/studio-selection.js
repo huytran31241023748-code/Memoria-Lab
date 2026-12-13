@@ -1,5 +1,5 @@
 /* Chọn sản phẩm và khung trước khi mở Photobooth. */
-(function () {
+(async function () {
   "use strict";
 
   const SUPPORTED = new Map([[1, "SP1"], [2, "SP2"], [3, "SP3"], [5, "SP5"]]);
@@ -172,12 +172,17 @@
       const supported = (Array.isArray(catalog) ? catalog : [])
         .filter((product) => SUPPORTED.has(Number(product.id)))
         .map((product) => ({ ...product, id: Number(product.id) }));
-      products = await Promise.all(supported.map((product) => window.MemoriaProductApi.detail(product.id)));
-      products = products.filter(Boolean).map((product) => ({ ...product, id: Number(product.id) }));
+      const results = await Promise.allSettled(supported.map((product) => window.MemoriaProductApi.detail(product.id)));
+      products = results.flatMap(({ status, value }) => status === "fulfilled"
+        && value?.studioTemplates?.some((template) => Number(template.componentNo) === 1)
+        ? [{ ...value, id: Number(value.id) }] : []);
       selectedId = products.some((product) => product.id === requestedId) ? requestedId : null;
       render();
       if (selectedId !== null) select(selectedId);
-      if (!products.length) {
+      if (results.some(({ status }) => status === "rejected")) {
+        error.textContent = "Một số sản phẩm chưa tải được mẫu. Vui lòng tải lại trang.";
+        error.hidden = false;
+      } else if (!products.length) {
         error.textContent = "Hiện chưa có sản phẩm cho luồng Sáng tạo.";
         error.hidden = false;
       }

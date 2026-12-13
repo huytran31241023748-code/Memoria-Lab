@@ -74,3 +74,32 @@ test("category routes require admin and verify origin on writes", async (t) => {
   assert.deepEqual(await allowed.json(), { success: true, data: { code: "cards", is_active: false } });
   assert.equal(update.mock.callCount(), 1);
 });
+
+
+for (const mobile of [false, true]) {
+  test('Categories integrates with shell without duplicate requests: ' + (mobile ? 'mobile' : 'desktop'), async t => {
+    const { JSDOM } = require('jsdom');
+    const dom = new JSDOM(require('fs').readFileSync(require('path').resolve(__dirname,'../../admin.html'),'utf8'), {url:'https://memoria.test/admin.html#products'});
+    t.after(()=>dom.window.close());
+    const {document}=dom.window;
+    const media = new dom.window.EventTarget(); media.matches=mobile; dom.window.matchMedia=()=>media;
+    const {mountAdminShell}=await import('../../js/admin/shell.js');
+    const {mountAdminCategories}=await import('../../js/admin/categories.js');
+    mountAdminShell(document);
+    const panel=document.querySelector('[data-admin-panel="categories"]');
+    let calls=0;
+    const request=async()=>{calls++;return {data:[{code:'cards',name:'Thiệp QA',is_active:true,product_count:1,updated_at:'2026-12-13T00:00:00Z'}]};};
+    mountAdminCategories(panel,request); mountAdminCategories(panel,request);
+    assert.equal(calls,0);
+    dom.window.location.hash='#categories';
+    await new Promise(resolve=>setTimeout(resolve,30));
+    assert.equal(calls,1);
+    assert.equal(panel.hidden,false);
+    assert.equal(panel.querySelector('[data-category-table]').hidden,false);
+    assert.match(panel.querySelector('[data-category-rows]').textContent,/Thiệp QA/);
+    assert.equal(document.querySelectorAll('link[href*="admin-categories.css"]').length,1);
+    assert.equal(document.querySelectorAll('script[src*="admin/categories.js"]').length,1);
+    const links=[...document.querySelector('[data-admin-link="categories"]').parentElement.querySelectorAll('[data-admin-link]')];
+    assert.deepEqual(links.map(a=>a.dataset.adminLink),['categories','products']);
+  });
+}

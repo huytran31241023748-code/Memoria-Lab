@@ -55,7 +55,7 @@ test('giao diện không cho Admin tự khóa nhưng vẫn cho khóa tài khoả
   const root=dom.window.document.querySelector('#users');
   const app=manageAdminUsers({root,request:async()=>({success:true,data:{current_user_id:8,users:[{user_id:8,role:'admin',status:'active'},{user_id:9,role:'customer',status:'active'}],page:1,limit:20,total:2}})});
   await app.load();
-  const buttons=root.querySelectorAll('tbody button');
+  const buttons=root.querySelectorAll('tbody [data-au-status]');
   assert.equal(buttons[0].disabled,true);
   assert.match(buttons[0].title,/Không thể tự khóa/);
   assert.equal(buttons[1].disabled,false);

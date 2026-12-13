@@ -2,4 +2,5 @@
 module.exports = {
   ...require("./shipping/quote.validator"),
   ...require("./shipping/tracking.validator"),
+  ...require("./shipping/ward.validator"),
 };

@@ -334,17 +334,28 @@ test("design loading validates and restores the latest API canvas JSON", async (
     loadStudioDesign(15, async () => ({ success: true, data: { ...saved, product_id: 99 } })),
     /SP99.*SP1–SP8/,
   );
-  await assert.rejects(
-    loadStudioDesign(15, async () => ({ success: true, data: { ...saved, physical_size: "10x15" } })),
-    /không khớp khổ chuẩn/,
-  );
-  await assert.rejects(
-    loadStudioDesign(15, async () => ({
-      success: true,
-      data: { ...saved, canvas_config_json: JSON.stringify(await studio.then(({ createCanvasConfig }) => createCanvasConfig(1))) },
-    })),
-    /không khớp bố cục/,
-  );
+  const historicalConfig = structuredClone(config);
+  historicalConfig.source_images.pop();
+  historicalConfig.image_transforms.pop();
+  const originalBounds = structuredClone(historicalConfig.image_transforms);
+  historicalConfig.image_transforms[0].width *= 1.2;
+  historicalConfig.image_transforms[0].crop.x = 0.1;
+  const historical = await loadStudioDesign(15, async (route) => {
+    assert.equal(route, "designs/15?version_id=27");
+    return { success: true, data: {
+      ...saved, physical_size: "10 × 15 cm", template_version: 1,
+      canvas_config_json: JSON.stringify(historicalConfig),
+      template_config_json: JSON.stringify({ image_transforms: originalBounds }),
+    } };
+  }, 27);
+  assert.deepEqual(historical.canvas_config, historicalConfig);
+  assert.deepEqual(historical.slotBounds, originalBounds);
+  assert.equal(historical.template_id, 12);
+  assert.equal(historical.template_version, 1);
+  historicalConfig.image_transforms.pop();
+  await assert.rejects(loadStudioDesign(15, async () => ({ data: {
+    ...saved, canvas_config_json: JSON.stringify(historicalConfig),
+  } })), /không khớp bố cục/);
   await assert.rejects(
     loadStudioDesign(15, async () => ({ success: true, data: { ...saved, canvas_config_json: "{" } })),
     /JSON hợp lệ/,
@@ -484,6 +495,53 @@ test("Studio accepts the API size formats used by product components and templat
     photoUploadGroups: [{ componentNo: 1, physicalSize: "5x15cm", count: 1 }],
     studioTemplates: [{ templateId: 101, templateCode: "TPL-PS-01", templateVersion: 1, componentNo: 1, physicalSize: "5x15", config }],
   }));
+});
+
+test("new Studio maps both SP8 components by number and distinguishes equivalent physical sizes", async () => {
+  const { createCanvasConfig, mapStudioApiProduct, normalizePhysicalSize, createStudioState } = await import("../../js/studio/state.js");
+  for (const value of ["5x15", "5 × 15 cm", "5 X 15 CM"]) assert.equal(normalizePhysicalSize(value), "5x15");
+  assert.notEqual(normalizePhysicalSize("5x15"), normalizePhysicalSize("10x15"));
+  const product = {
+    id: 8, name: "SP8", price: 100,
+    photoUploadGroups: [
+      { componentNo: 2, physicalSize: "10 × 15 cm", count: 1 },
+      { componentNo: 1, physicalSize: "5 × 15 cm", count: 3 },
+    ],
+    studioTemplates: [
+      { componentNo: 2, physicalSize: "10x15", templateCode: "TPL-FR-01", templateId: 42, config: createCanvasConfig(4) },
+      { componentNo: 1, physicalSize: "5 X 15 CM", templateCode: "TPL-PS-01", templateId: 31, config: createCanvasConfig(1) },
+    ],
+  };
+  const mapped = mapStudioApiProduct(8, product);
+  assert.deepEqual(mapped.components.map(({ componentNo, templateId, slots }) => [componentNo, templateId, slots]),
+    [[1, 31, 3], [2, 42, 1]]);
+  assert.equal(mapped.layout, "combo");
+  assert.equal(mapped.templateId, undefined);
+  assert.equal(createStudioState({ productId: 8, product: mapped }).slotCount, 4);
+  assert.throws(() => mapStudioApiProduct(8, { ...product, studioTemplates: product.studioTemplates.slice(0, 1) }), /component 1/);
+  product.studioTemplates[1].physicalSize = "10x15";
+  assert.throws(() => mapStudioApiProduct(8, product), /does not match/);
+});
+
+test("new API designs retain camera and fixed-upload scopes for products SP1–SP7", async () => {
+  const { STUDIO_PRODUCTS, createCanvasConfig, mapStudioApiProduct, createStudioState } = await import("../../js/studio/state.js");
+  for (const id of [1, 2, 3, 4, 5, 6, 7]) {
+    const base = STUDIO_PRODUCTS[id];
+    const config = createCanvasConfig(id);
+    config.image_transforms[0].x += 2;
+    const product = mapStudioApiProduct(id, {
+      id, name: base.name,
+      photoUploadGroups: [{ componentNo: 1, count: base.slots, physicalSize: base.physicalSize }],
+      studioTemplates: [{ componentNo: 1, templateId: id + 20, templateCode: base.templateCode,
+        templateVersion: 2, physicalSize: base.physicalSize, config }],
+    });
+    const state = createStudioState({ productId: id, product, templateConfig: product.templateConfig,
+      templateId: product.templateId, templateVersion: product.templateVersion });
+    assert.equal(Boolean(product.fixedLayout), [4, 6, 7].includes(id));
+    assert.equal(state.templateId, id + 20);
+    assert.equal(state.templateVersion, 2);
+    assert.deepEqual(state.config, config);
+  }
 });
 
 test("Studio template loader propagates product API errors", async () => {
@@ -729,13 +787,17 @@ test("SP8 restores the same zoom, position and crop across repeated save and reo
       const frame = url.startsWith("designs/12?");
       const config = createCanvasConfig(frame ? 4 : 1);
       config.source_images.forEach((source, index) => { source.file_id = 100 + (frame ? 3 : index); });
-      config.image_transforms = config.image_transforms.map((bounds, index) => {
+      const historicalBounds = config.image_transforms.map((bounds) => ({
+        ...bounds, x: bounds.x + 7, width: bounds.width - 12,
+      }));
+      config.image_transforms = historicalBounds.map((bounds, index) => {
         const slot = frame ? 3 : index;
         return mapStudioImageTransform(images[slot], combo.image_transforms[slot], bounds);
       });
       return { data: {
         ...entries[frame ? 1 : 0], product_id: 8, template_id: 1, combo_group_id: 9,
-        physical_size: frame ? "10x15" : "5x15", canvas_config_json: JSON.stringify(config),
+        physical_size: frame ? "10 × 15 cm" : "5 X 15 CM", canvas_config_json: JSON.stringify(config),
+        template_config_json: JSON.stringify({ image_transforms: historicalBounds }),
       } };
     });
     images = opened.canvas_config.image_transforms;
@@ -758,12 +820,15 @@ test("Studio selection requires a frame and keeps it on return for all four Phot
     ...product,
     photoUploadGroups: [{ physicalSize: product.id === 3 ? "10x15cm" : "5x15cm", count: product.id === 5 ? 1 : 3 }],
     options: [],
+    studioTemplates: [{ componentNo: 1 }],
   }]));
-  const open = async (pageUrl) => {
+  const open = async (pageUrl, blocked = null) => {
     const dom = new JSDOM(html, { url: pageUrl, runScripts: "outside-only" });
     dom.window.fetch = async (requestUrl) => {
       const match = String(requestUrl).match(/\/api\/products(?:\/(\d+))?$/);
-      const data = match?.[1] ? details.get(Number(match[1])) : products;
+      const id = Number(match?.[1]);
+      const data = id === blocked ? { ...details.get(id), studioTemplates: [] }
+        : id ? details.get(id) : products;
       return { ok: Boolean(data), status: data ? 200 : 404, json: async () => ({ success: Boolean(data), data }) };
     };
     for (const script of ["js/core/products-api.js", "js/studio/frame-options.js", "js/studio-selection.js"]) {
@@ -791,6 +856,9 @@ test("Studio selection requires a frame and keeps it on return for all four Phot
   } finally {
     dom.window.close();
   }
+  const restricted = await open(url, 2);
+  assert.equal(restricted.window.document.querySelector('[data-product-id="2"]'), null);
+  restricted.window.close();
   const returned = await open(url + "?productId=5&frame=gold-party");
   try {
     assert.equal(returned.window.document.querySelector('input[name="studio-frame"]:checked').value, "gold-party");
@@ -875,4 +943,71 @@ test("Photobooth allows Studio after capture and keeps that photo when changing 
   } finally {
     reopened.window.close();
   }
+});
+
+test("SP8 persists four sources against two template IDs and attaches two independent exports", async (t) => {
+  const { createCanvasConfig } = await studio;
+  const { persistPreview } = await import("../../js/studio/combo.js");
+  const previousIndexedDB = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
+  t.after(() => previousIndexedDB
+    ? Object.defineProperty(globalThis, "indexedDB", previousIndexedDB)
+    : delete globalThis.indexedDB);
+  const filesByKey = new Map(["strip", "frame"].map((key) => [key, {
+    preview: makePngBlob(10, 10),
+    print: key === "strip" ? makePngBlob(591, 1772) : makePngBlob(1181, 1772),
+  }]));
+  Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: {
+    open() {
+      const request = { result: { close() {}, transaction() {
+        const tx = { objectStore: () => ({ get: (key) => ({ result: filesByKey.get(key) }) }) };
+        queueMicrotask(() => tx.oncomplete());
+        return tx;
+      } } };
+      queueMicrotask(() => request.onsuccess());
+      return request;
+    },
+  } });
+  const drafts = [];
+  const exports = [];
+  const uploads = new Map();
+  const envelope = (data) => Response.json({ success: true, data });
+  t.mock.method(globalThis, "fetch", async (url, options = {}) => {
+    if (url === "/api/auth/me") return envelope({});
+    if (url === "/api/designs") {
+      drafts.push(JSON.parse(options.body));
+      return envelope({ design_id: drafts.length + 20, version_id: drafts.length + 30, combo_group_id: 9 });
+    }
+    if (url === "/api/uploads") {
+      const fileId = uploads.size + 40;
+      const metadata = JSON.parse(options.body);
+      uploads.set(fileId, metadata);
+      return envelope({ ...metadata, file_id: fileId, upload_url: `https://files.test/${fileId}`, upload_method: "PUT", status: "pending" });
+    }
+    if (url.startsWith("https://files.test/")) return new Response(null, { status: 204 });
+    const complete = url.match(/^\/api\/uploads\/(\d+)\/complete$/);
+    if (complete) {
+      const file_id = Number(complete[1]);
+      return envelope({ ...uploads.get(file_id), file_id, status: "ready", width: 10, height: 10 });
+    }
+    const exported = url.match(/^\/api\/designs\/(\d+)\/export$/);
+    assert.ok(exported, url);
+    const data = { design_id: Number(exported[1]), ...JSON.parse(options.body), cart_ready: true };
+    exports.push(data);
+    return envelope(data);
+  });
+  const config = createCanvasConfig(8);
+  config.source_images.forEach((source, index) => { source.file_id = 101 + index; });
+  const result = await persistPreview({ id: 8 }, { config, components: [
+    { templateId: 11, slots: [1, 2, 3], config: createCanvasConfig(1), exportKey: "strip" },
+    { templateId: 44, slots: [4], config: createCanvasConfig(4), exportKey: "frame" },
+  ] }, true);
+  assert.deepEqual(drafts.map((draft) => [draft.template_id, draft.canvas_config_json.source_images.map(({ file_id }) => file_id)]),
+    [[11, [101, 102, 103]], [44, [104]]]);
+  assert.equal(drafts[1].combo_group_id, 9);
+  assert.deepEqual(result.components, [
+    { component_no: 1, design_id: 21, version_id: 31 },
+    { component_no: 2, design_id: 22, version_id: 32 },
+  ]);
+  assert.deepEqual(exports.map(({ design_id, version_id, print_file_id }) => [design_id, version_id, print_file_id]),
+    [[21, 31, 41], [22, 32, 43]]);
 });

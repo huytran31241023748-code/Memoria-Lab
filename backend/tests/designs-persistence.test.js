@@ -121,7 +121,7 @@ function fakeDependencies(overrides = {}) {
     findLatestVersion: async () => state.latest,
     findVersionByPair: async ({ designId, versionId }) => (
       designId === state.design.design_id && versionId === state.latest.version_id
-        ? { version_id: versionId, version_no: state.latest.version_no }
+        ? { ...state.latest }
         : null
     ),
   };
@@ -244,6 +244,30 @@ test("create writes canonical design and v1 with nullable file references in one
   assert.equal(state.insertedVersions[0].versionNo, 1);
   assert.equal(state.insertedVersions[0].templateId, 11);
   assert.equal(state.committed, 1);
+});
+
+test("updating an existing draft keeps the exact saved template, size, and slot count", async () => {
+  const { service, state } = fakeDependencies({ designs: {
+    findTemplateForProduct: async ({ templateId, savedTemplateId }) => {
+      assert.equal(templateId, 11);
+      assert.equal(savedTemplateId, 11);
+      return { template_id: 11, physical_size: "10x15" };
+    },
+  } });
+  state.design.product_id = 2;
+  const { createCanvasConfig } = await import("../../js/studio/state.js");
+  const config = createCanvasConfig(1);
+  config.image_transforms[0].width *= 1.1;
+  state.latest.canvas_config_json = JSON.stringify(config);
+  const command = { user: { id: 2 }, params: { designId: "17" },
+    body: { version_id: 42, template_id: 11, canvas_config_json: config } };
+  const saved = await service.updateDesign(command);
+  assert.equal(saved.physical_size, "5x15");
+  assert.equal(saved.template_id, 11);
+  assert.deepEqual(JSON.parse(saved.canvas_config_json), config);
+  await assert.rejects(service.updateDesign({
+    ...command, body: { ...command.body, canvas_config_json: createCanvasConfig(2) },
+  }), /Số ảnh nguồn không hợp lệ/);
 });
 
 test("update checks design/version pair and creates the next draft version", async () => {
@@ -453,3 +477,24 @@ test("SP4 requires one slot and SP6 requires three, including empty draft slots"
     assert.throws(() => validator.createDesign({ body: { product_id: productId, template_id: 11, canvas_config_json: configFor(count) } }), /Số ảnh nguồn/);
   }
 });
+
+for (const operation of ['create','update']) {
+  for (const failedLink of ['source','sticker']) {
+    test(operation + ' rolls back when ' + failedLink + ' linking fails and preserves complete canvas input', async () => {
+      const {AppError}=require('../src/utils/app-error'); let captured,transaction;
+      const {service,state}=fakeDependencies({versions:{insertVersion:async (input,tx)=>{
+        captured=input;transaction=tx;throw new AppError(503,'DESIGN_STORAGE_UNAVAILABLE','link failed');
+      }}});
+      const config=structuredClone(canvasConfig); config.source_images[0].file_id=31;
+      config.text_layers[0].content='[[sticker:heart-pink]]';
+      const command={user:{id:2},body:{template_id:11,canvas_config_json:config}};
+      if(operation==='create')command.body.product_id=7;
+      else {command.params={designId:'17'};command.body.version_id=42;}
+      await assert.rejects(service[operation+'Design'](command),error=>error.code==='DESIGN_STORAGE_UNAVAILABLE');
+      assert.equal(captured.userId,2); assert.ok(transaction);
+      const stored=JSON.parse(captured.canvasConfigJson);
+      assert.equal(stored.source_images[0].file_id,31); assert.equal(stored.text_layers[0].content,'[[sticker:heart-pink]]');
+      assert.equal(state.committed,0); assert.equal(state.rolledBack,1);
+    });
+  }
+}

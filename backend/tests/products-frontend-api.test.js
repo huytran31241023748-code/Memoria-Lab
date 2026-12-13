@@ -345,8 +345,8 @@ test("studio selection loads supported products and photo rules from the product
     },
   ];
   const details = new Map([
-    [1, { ...products[0], photoUploadGroups: [{ count: 3, layout: "strip-3", physicalSize: "5x15cm" }], options: [] }],
-    [5, { ...products[1], photoUploadGroups: [{ count: 1, layout: "single", physicalSize: "A5" }], options: [{ code: "CARD_ENVELOPE_NONE", group: "envelope", optionLabel: "Phong bì", label: "Không thêm phong bì", surcharge: 0 }] }],
+    [1, { ...products[0], photoUploadGroups: [{ count: 3, layout: "strip-3", physicalSize: "5x15cm" }], studioTemplates: [{ componentNo: 1, templateCode: "TPL-PS-01" }], options: [] }],
+    [5, { ...products[1], photoUploadGroups: [{ count: 1, layout: "single", physicalSize: "A5" }], studioTemplates: [{ componentNo: 1, templateCode: "TPL-CD-01" }], options: [{ code: "CARD_ENVELOPE_NONE", group: "envelope", optionLabel: "Phong bì", label: "Không thêm phong bì", surcharge: 0 }] }],
   ]);
   const page = await openPage("studio-select.html", async (url) => {
     const value = String(url);

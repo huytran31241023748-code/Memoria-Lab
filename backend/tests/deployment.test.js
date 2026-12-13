@@ -58,11 +58,13 @@ test('build từ chối symlink trỏ ra ngoài vùng tài nguyên công khai', 
     fs.writeFileSync(path.join(fixture, 'index.html'), '<h1>Memoria</h1>');
     fs.mkdirSync(path.join(fixture, 'images'));
     fs.writeFileSync(path.join(fixture, 'private.json'), '{"private":true}');
-    try {
+    if (process.platform === 'win32') {
+      // Junctions exercise the same escape check without requiring file-symlink privileges.
+      fs.mkdirSync(path.join(fixture, 'private'));
+      fs.writeFileSync(path.join(fixture, 'private/secret.json'), '{"private":true}');
+      fs.symlinkSync(path.join(fixture, 'private'), path.join(fixture, 'images/leak.json'), 'junction');
+    } else {
       fs.symlinkSync(path.join(fixture, 'private.json'), path.join(fixture, 'images/leak.json'));
-    } catch (error) {
-      if (process.platform === 'win32' && error.code === 'EPERM') return t.skip('Máy Windows chưa cấp quyền tạo symlink.');
-      throw error;
     }
     assert.throws(() => buildPublic(fixture), /symlink/);
     assert.equal(fs.existsSync(path.join(fixture, 'public/images/leak.json')), false);

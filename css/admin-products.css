@@ -15,9 +15,7 @@
   font-size: clamp(1.85rem, 3.1vw, 2.6rem);
   line-height: 1.12;
 }
-.admin-products-crumb, .admin-products-intro { margin: 0; font-size: 0.8125rem; }
-.admin-products-crumb { display: flex; align-items: center; gap: 0.55rem; }
-.admin-products-crumb strong { color: var(--catalog-rose); }
+.admin-products-intro { margin: 0; font-size: 0.8125rem; }
 
 .admin-products-toolbar, .admin-products-results {
   min-width: 0;

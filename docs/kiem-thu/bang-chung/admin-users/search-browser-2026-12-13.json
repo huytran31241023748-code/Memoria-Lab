@@ -1,0 +1,30 @@
+{
+  "browser": "Chrome headless, isolated profile, real Admin login/API",
+  "screens": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "total": "23",
+      "matchingText": "Hiển thị 1–1 trong 1 tài khoản",
+      "foundOutsideFirstPage": true,
+      "clearRestores20": true
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "total": "23",
+      "matchingText": "Hiển thị 1–1 trong 1 tài khoản",
+      "foundOutsideFirstPage": true,
+      "clearRestores20": true
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "total": "23",
+      "matchingText": "Hiển thị 1–1 trong 1 tài khoản",
+      "foundOutsideFirstPage": true,
+      "clearRestores20": true
+    }
+  ],
+  "loggedOut": true
+}

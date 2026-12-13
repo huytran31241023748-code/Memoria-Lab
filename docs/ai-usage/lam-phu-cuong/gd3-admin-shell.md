@@ -131,3 +131,35 @@
   luôn hiện sidebar. `#contact-requests` được chuẩn hóa sang `#contacts`, panel
   hoạt động và chỉ một panel visible. API trả 401 do không có phiên Admin; không
   có dữ liệu phiên hoặc SQL thật được kiểm tra. Không commit/push.
+- Duyệt nhãn sidebar: đổi Khuyến mãi trong nhóm Bán hàng thành Voucher; giữ #vouchers/data-admin-link, breadcrumb tự lấy nhãn mới; không đổi Sản phẩm khuyến mãi. Đồng bộ worktree thử3117, cập nhật kỳ vọng test shell.
+- Duyệt điều hướng mới thay yêu cầu breadcrumb trước đó: bỏ breadcrumb ở toàn bộ màn Admin, gồm danh sách/xem/sửa sản phẩm; bỏ tham chiếu và CSS crumb không còn dùng. Màu chữ6nhóm menu đổi thành#9e365d, đúng màu chữ badge Voucher Đang hoạt động.37test shell/sản phẩm/Voucher đạt; Chrome1440/1024/390 xác nhận0breadcrumb,6nhóm trùng màu badge, không tràn ngang. Giữ URL/sidebar order và các chức năng cũ; đồng bộ3117, không stage/commit/push.
+
+
+Chuẩn bị commit sạch 13/12/2026: Codex đối chiếu từng file/hunk, giữ UI cuối, tách mã PR còn mở và delta phụ thuộc, chọn lại bằng chứng tích hợp 3119. Kiểm tra Node24 và HTTP/SQL/R2 QA được phân biệt với bản sạch còn thiếu API. Chi tiết tại docs/ban-giao/gd3-admin-integration-ready.md; chưa stage/commit/push.
+
+### Cập nhật tên và icon sidebar theo ảnh tham chiếu
+
+Codex đổi Sản phẩm khuyến mãi thành Khuyến mãi và chuyển lên trước Voucher trong Bán hàng; nhóm Danh mục sản phẩm thành Danh mục; trang Danh mục thành Danh mục sản phẩm. Vẽ lại icon SVG inline theo ảnh, giữ URL và trạng thái chưa hoàn thành. Kiểm chứng Node 24: 40/40 test shell/frontend và git diff --check đạt; chưa commit/push.
+
+Codex hỗ trợ bổ sung hiệu ứng sidebar, Dashboard và các điều khiển Admin. Kiểm tra bằng test frontend trên DOM giả lập; phần cảm nhận chuyển động, focus và bố cục theo kích thước màn hình dành cho kiểm tra trực tiếp.
+
+Chuẩn bị PR69: Codex đối chiếu3worktree/index, commit Dashboard local, hòa giải main#67/#77 theo từngfile trên nhánh thật; giữ#76/#78 ở bản thử. HTTP QA3144 xác minh Users/Reviews/Dashboard/Danh mục, ảnh200; fixture phục hồi. Test SQL opt-in schema bị ELOGIN, không thay quyền. Kiểm tra cuối và giới hạn ghi tại bàn giao; người dùng tự nghiệm thu và push.
+
+Theo yêu cầu tự commit/push: Codex kiểm kê3worktree/index, xác nhận13đối chiếu source khớp nhánh thật, lưu patch Orders/Promotions mới nhất ngoài repo. HTTP3144 QA đạt,3test SQL transaction nguồn/sticker/rollback trên DBIntegration riêng đạt bằng harness test riêng, không thay validation ứng dụng. Chỉ sửa bàn giao, không tạo thêm commit/stage/push. Phụ thuộc#76/#78 và license/migration vẫn ghi rõ; người dùng tự nghiệm thu UI.
+
+Sau pushda66204, main merge#78 thànha4d9e3a tạo4conflict mới. Codex nhận main bằng--no-commit/--no-ff, hòa giải4file và stage đúng conflictresolved; ghép CSS/module/test#69 Khuyến mãi đã nghiệm thu. Không commit/push.92test liên quan đạt; kiểm tra cuối ghi ở bàn giao. #76 còn chờ, không nhập backend thử.
+
+Hoàn tất nốiAdmin sau#76merge: Codex nhậnmaince27d0a khôngcommit, giữroutes#49/#67/#77/#78 và đưaUIOrders từ3143 theoAPIrequest_id/approve/reject/SP7ready chínhthức.23testAPI/14testOrdersUI và1SQLQRriêngđạt; HTTPQA chuyểnđơn/hủy/từchối/quyền/giákhuyếnmãi đãthử, fixturetựđộngrestore.2đơnmanual đểlạicó snapshotchongườidùngtest; SP7positiveHTTP làmetadatafixture, chưaghi/downloadR2mới. Khôngcommit/push/Azure; kếtquảfulltestghiởbàngiao.
+
+Rà mục còn lại: Codex dùng systematic-debugging xác định2TODOcart lỗi thời và thay testworkflow đúngquytắc draftgiỏ/readinesscheckout;71testliênquanpass. CatalogSQLopt-in riêng trênDBQApass. KhôngđổiAPI nghiệpvụ, khôngépconfirml icense/đổi sốmigration chung, chưacodeAPIretry thủcông; phươngán vàđầuvàocònchờ ghi ởbàngiao. Khôngcommit/push.
+
+Theo xác nhận mới, người dùng duyệt license7mẫu: Codex ghi quyếtđịnh/đối chiếu QA7confirmed/1phiênbản lịch sửpending, khôngghiAzure. Tạo SQLExpressDBTestriêng từbaseline chínhthức đểchạy18caseSQL migration thật; sửa fixtureXACT_ABORT, khôngđổiCHECKứngdụng. Ca Windowsjunction thay skipfilesymlinkEPERM,3deploymenttestpass. Retrymanual được phânbiệt vớiqueueautocó5lượt và điều kiện triểnkhaiworker; khôngtựbậtworkerR2QA. Khôngcommit/push.
+
+Kếtquảchốt: fullnpmtest cóSQLQA882pass/0fail/0skip/0TODO;check/build/diffcheckđạt. BaSQLopt-in chỉcấpenvtheofilequa preloaderngoàirepo; npmtestmặcđịnhkhôngenvvẫnskipSQLcóchủđích. KhôngclaimretrybackgroundđãchạyVercel,khôngghiR2/Azure.8filechưastage/commit.
+
+- Codex hỗ trợ xử lý review Studio, tách số migration, lọc mẫu theo license, sửa URL sticker và luồng chọn/lưu/mở nền. Đã thử bảy mẫu hiện hành bằng API Customer và SQL Express local. Bộ chọn được kiểm tra bằng DOM giả lập.
+
+- 14/12/2026 · Codex hỗ trợ hòa giải Payment/Shipping với main, liên kết nền theo phiên bản Studio, sửa nền từng thành phần SP8 và chuẩn bị SQL đối chiếu lịch sử. Kiểm tra SQL Express riêng có rollback, DOM và kho tệp mô phỏng. Chưa chạy Azure hay nghiệm thu PNG trực quan.
+- Codex đồng bộ số migration Studio 026–028 và tham chiếu sau khi main dùng 025 cho địa giới. Đã đối chiếu nội dung SQL ngoài dòng chú thích đầu file.
+
+- 14/12/2026 · Codex hỗ trợ lưu tham chiếu font tải lên, kiểm tra file lịch sử và chờ font trước khi dựng chữ, xuất PNG. Đã kiểm tra SQL Express riêng với file TTF, mô phỏng kho tệp và lỗi tải font. Chưa kiểm tra R2 hoặc ảnh xuất trên trình duyệt thật.

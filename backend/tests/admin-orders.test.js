@@ -81,7 +81,7 @@ test("Chỉ tải khi mở mục Đơn hàng, thoát HTML và đọc đúng đơ
   assert.equal(button.textContent.trim(), "Xem chi tiết");
   button.click();
   await tick();
-  assert.deepEqual(urls[1], ["/api/orders/8", "GET"]);
+  assert.deepEqual(urls[1], ["/api/admin/orders/8", "GET"]);
   const dialog = root.querySelector("dialog");
   assert.ok(dialog.open);
   assert.equal(root.querySelector("[data-order-list]").hidden, true);
@@ -122,7 +122,7 @@ test("Lỗi kết nối cho thử lại và đóng hộp thoại trước khi c�
   let finish;
   let count = 0;
   const { root } = await setup(t, url => {
-    if (url === "/api/orders/8") return new Promise(resolve => { finish = resolve; });
+    if (url === "/api/admin/orders/8") return new Promise(resolve => { finish = resolve; });
     if (count++ === 0) throw new Error("offline");
     return ok(list);
   });
@@ -219,4 +219,73 @@ test("Khoảng ngày sai ẩn kết quả cũ và không cho xuất", async t =>
   await tick();
   assert.equal(urls.length, 2);
   assert.equal(root.querySelector("table").hidden, false);
+});
+
+
+test('Admin order detail has its own guarded route and preserves Customer ownership', async t => {
+  const { once } = require('node:events');
+  const { createApp } = require('../src/app');
+  const sessions = require('../src/services/auth/session-manager');
+  const itemModel = require('../src/models/orders/order-item.model');
+  const historyModel = require('../src/models/orders/state-history.model');
+  const previousBase = process.env.APP_BASE_URL;
+  process.env.APP_BASE_URL = 'https://memoria.test';
+  let currentUser = { id: 25, role: 'customer' };
+  t.mock.method(sessions, 'resolve', async () => ({ user: currentUser }));
+  const reads = t.mock.method(model, 'findOrderById', async ({ orderId }) => orderId === 8 ? { ...row, user_id: 25, subtotal: 178000 } : null);
+  t.mock.method(itemModel, 'findItemsOfOrder', async () => []);
+  t.mock.method(itemModel, 'findComponentsOfOrder', async () => []);
+  t.mock.method(historyModel, 'findOrderHistory', async () => []);
+  const server = createApp({ serveFrontend: false }).listen(0, '127.0.0.1');
+  t.after(async () => {
+    await new Promise(resolve => server.close(resolve));
+    if (previousBase === undefined) delete process.env.APP_BASE_URL;
+    else process.env.APP_BASE_URL = previousBase;
+  });
+  await once(server, 'listening');
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const headers = { Cookie: '__Host-memoria_session=' + 'A'.repeat(43) };
+  assert.equal((await fetch(base + '/api/admin/orders/8')).status, 401);
+  assert.equal((await fetch(base + '/api/admin/orders/8', { headers })).status, 403);
+  assert.equal(reads.mock.callCount(), 0, 'Denied callers never read an order');
+  const own = await fetch(base + '/api/orders/8', { headers });
+  assert.equal(own.status, 200);
+  const ownerBody = await own.json();
+  currentUser = { id: 26, role: 'customer' };
+  assert.equal((await fetch(base + '/api/orders/8', { headers })).status, 404);
+  currentUser = { id: 1, role: 'admin' };
+  assert.equal((await fetch(base + '/api/orders/8', { headers })).status, 403);
+  const admin = await fetch(base + '/api/admin/orders/8', { headers });
+  assert.equal(admin.status, 200);
+  assert.deepEqual((await admin.json()).data, ownerBody.data);
+  const missing = await fetch(base + '/api/admin/orders/999', { headers });
+  assert.equal(missing.status, 404);
+  assert.equal((await missing.json()).error.code, 'ORDER_NOT_FOUND');
+});
+
+test("Order status write deduplicates, retains page and reloads detail on conflict", async t => {
+  let release; const pending = new Promise(resolve => { release = resolve; }); let writes = 0;
+  const originalConfirm = globalThis.confirm; globalThis.confirm = () => true; t.after(() => { if (originalConfirm) globalThis.confirm = originalConfirm; else delete globalThis.confirm; });
+  const detail = {...row, payment_status:"paid", items:[], history:[], subtotal:178000, shipping_fee:0};
+  const {root} = await setup(t, url => url.includes("?") ? ok(list) : ok(detail));
+  root.querySelector("[data-open-order]").click(); await tick();
+  const fetchMock = t.mock.method(globalThis,"fetch",async (url,options={}) => {
+    if(options.method === "PATCH") { writes++; assert.deepEqual(JSON.parse(options.body),{status:"in_production"}); await pending; return Response.json({error:{message:"File chưa sẵn sàng"}},{status:409}); }
+    return url.includes("?") ? ok(list) : ok(detail);
+  });
+  const button = root.querySelector("[data-transition]"); button.click(); button.click(); await tick();
+  assert.equal(writes,1); assert.equal(button.disabled,true); release();
+  for(let i=0;i<5;i++) await tick();
+  assert.match(root.querySelector("[data-write-message]").textContent,/File chưa sẵn sàng/);
+  assert.ok(fetchMock.mock.calls.some(c=>c.arguments[0].includes("page=1")));
+  assert.ok(root.querySelector("[data-transition]"));
+});
+
+
+for(const reject of [false,true])test('Admin cancellation '+(reject?'reject':'approve')+' sends current request id and reloads',async t=>{
+  const beforeConfirm=globalThis.confirm,beforePrompt=globalThis.prompt;globalThis.confirm=()=>true;globalThis.prompt=()=> 'Đã vào kế hoạch';t.after(()=>{if(beforeConfirm)globalThis.confirm=beforeConfirm;else delete globalThis.confirm;if(beforePrompt)globalThis.prompt=beforePrompt;else delete globalThis.prompt;});
+  const detail={...row,payment_status:'paid',items:[],history:[],cancel_reason:'Đặt nhầm',cancel_request:{status:'pending',request_id:42,reason:'Đặt nhầm'}};
+  const {root}=await setup(t,url=>url.includes('?')?ok(list):ok(detail));root.querySelector('[data-open-order]').click();await tick();
+  let writes=0;t.mock.method(globalThis,'fetch',async(url,options={})=>{if(options.method==='POST'){writes++;assert.ok(url.endsWith(reject?'/cancel/reject':'/cancel/approve'));assert.deepEqual(JSON.parse(options.body),reject?{request_id:42,reason:'Đã vào kế hoạch'}:{request_id:42});return ok(reject?{cancel_request:{status:'rejected'}}:{refund_manual:true});}return url.includes('?')?ok(list):ok(detail);});
+  root.querySelector(reject?'[data-cancel-reject]':'[data-cancel-approve]').click();for(let i=0;i<5;i++)await tick();assert.equal(writes,1);assert.match(root.querySelector('[data-write-message]').textContent,reject?/từ chối/:/hoàn tiền thủ công/);
 });

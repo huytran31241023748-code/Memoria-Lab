@@ -1,0 +1,220 @@
+{
+    "date":  "2026-12-13",
+    "branch":  "feature/admin-commit-ready",
+    "originalHead":  "038be08",
+    "main":  "5ff4833",
+    "localMerge":  "02caf65",
+    "node":  "24.24.0",
+    "dependencies":  {
+                         "pr49":  "merged c0bfb13",
+                         "pr67":  "open 5a061bb6",
+                         "pr65":  "open 6b6546b",
+                         "integrationWorktree":  "D:/Temp/Memoria-Lab-pr69-review-integration"
+                     },
+    "schema":  {
+                   "database":  "MemoriaLab_CuongGD3_PR69Schema_8a12c69e",
+                   "beforeTemplates":  8,
+                   "beforeMappings":  10,
+                   "templateConfigsAndMappingsPreserved":  true,
+                   "rerun":  true,
+                   "licenseRows":  [
+                                       {
+                                           "template_code":  "TPL-CD-01",
+                                           "template_version":  1,
+                                           "license_status":  "pending",
+                                           "license_source":  null
+                                       },
+                                       {
+                                           "template_code":  "TPL-FR-01",
+                                           "template_version":  1,
+                                           "license_status":  "pending",
+                                           "license_source":  null
+                                       },
+                                       {
+                                           "template_code":  "TPL-PC-01",
+                                           "template_version":  1,
+                                           "license_status":  "pending",
+                                           "license_source":  null
+                                       },
+                                       {
+                                           "template_code":  "TPL-PS-01",
+                                           "template_version":  1,
+                                           "license_status":  "pending",
+                                           "license_source":  null
+                                       },
+                                       {
+                                           "template_code":  "TPL-PS-02",
+                                           "template_version":  1,
+                                           "license_status":  "pending",
+                                           "license_source":  null
+                                       },
+                                       {
+                                           "template_code":  "TPL-QR-01",
+                                           "template_version":  1,
+                                           "license_status":  "pending",
+                                           "license_source":  null
+                                       },
+                                       {
+                                           "template_code":  "TPL-SB-01",
+                                           "template_version":  1,
+                                           "license_status":  "pending",
+                                           "license_source":  null
+                                       },
+                                       {
+                                           "template_code":  "TPL-SB-01",
+                                           "template_version":  2,
+                                           "license_status":  "pending",
+                                           "license_source":  null
+                                       }
+                                   ],
+                   "trustedChecks":  21,
+                   "confirmedTemplates":  0
+               },
+    "prints":  {
+                   "database":  "MemoriaLab_CuongGD3_PR69Integration_8a12c69e",
+                   "main":  "5ff4833",
+                   "cases":  [
+                                 {
+                                     "tag":  "SP7",
+                                     "component":  null,
+                                     "attempt":  1,
+                                     "bytes":  9667,
+                                     "sha256":  "220ab8ec33a6b25ee57c817d7833fe836fb8580d376fdd4c0af36206a7bbb07c"
+                                 },
+                                 {
+                                     "tag":  "SP7",
+                                     "component":  null,
+                                     "attempt":  2,
+                                     "bytes":  9667,
+                                     "sha256":  "220ab8ec33a6b25ee57c817d7833fe836fb8580d376fdd4c0af36206a7bbb07c"
+                                 },
+                                 {
+                                     "tag":  "SP8",
+                                     "component":  1,
+                                     "attempt":  1,
+                                     "bytes":  9813,
+                                     "sha256":  "d801713477f3abe1748aed057db34892416b011be24772b46f5d374a96bd341c"
+                                 },
+                                 {
+                                     "tag":  "SP8",
+                                     "component":  1,
+                                     "attempt":  2,
+                                     "bytes":  9813,
+                                     "sha256":  "d801713477f3abe1748aed057db34892416b011be24772b46f5d374a96bd341c"
+                                 },
+                                 {
+                                     "tag":  "SP8",
+                                     "component":  2,
+                                     "attempt":  1,
+                                     "bytes":  13887,
+                                     "sha256":  "3d9d4f07cb3b8650c36abd0090161988e773f9bd3799264890544380efc14466"
+                                 },
+                                 {
+                                     "tag":  "SP8",
+                                     "component":  2,
+                                     "attempt":  2,
+                                     "bytes":  13887,
+                                     "sha256":  "3d9d4f07cb3b8650c36abd0090161988e773f9bd3799264890544380efc14466"
+                                 }
+                             ]
+               },
+    "dependent":  {
+                      "database":  "MemoriaLab_CuongGD3_PR69Integration_8a12c69e",
+                      "dependencyPR67":  "5a061bb6",
+                      "usersSearchPatch":  true,
+                      "cases":  [
+                                    {
+                                        "name":  "q searches beyond first page; total matched; total_all global",
+                                        "passed":  true,
+                                        "total_all":  26,
+                                        "matched":  1
+                                    },
+                                    {
+                                        "name":  "new source image upload/verification → submit review → add/edit reply → hide/show → image read; SQL matched",
+                                        "passed":  true,
+                                        "pngBytes":  74
+                                    }
+                                ],
+                      "syntheticReviewCleaned":  true
+                  },
+    "unitFocused":  {
+                        "pass":  40,
+                        "fail":  0
+                    },
+    "realSqlLocal":  {
+                         "pass":  4,
+                         "fail":  0
+                     },
+    "dependencyUnit":  {
+                           "pass":  11,
+                           "fail":  0
+                       },
+    "npmTest":  {
+                    "tests":  774,
+                    "pass":  768,
+                    "fail":  0,
+                    "skip":  4,
+                    "todo":  2
+                },
+    "patches":  [
+                    {
+                        "name":  "admin-users-search-after-pr67.patch",
+                        "path":  "D:/Temp/Memoria-Lab-admin-commit-preparation/patches/admin-users-search-after-pr67.patch",
+                        "sha256":  "326b5b09eff2dc37398a2547ba0fc0091536910e07d66aa7a232735f8bb2a7d5"
+                    },
+                    {
+                        "name":  "admin-dashboard-after-pr65.patch",
+                        "path":  "D:/Temp/Memoria-Lab-admin-commit-preparation/patches/admin-dashboard-after-pr65.patch",
+                        "sha256":  "76371280ad142f8adc845f5cb10d0ef17ebe6c82f015c24b9ea6a1b8aa0a999e"
+                    }
+                ],
+    "unimplemented":  [
+                          "Danh mục",
+                          "Sản phẩm khuyến mãi",
+                          "Bắt đầu sản xuất"
+                      ],
+    "limits":  [
+                   "No Azure/shared database writes",
+                   "No new real-browser visual acceptance",
+                   "Seven current template licenses are not confirmed"
+               ],
+    "pushed":  false,
+    "check":  {
+                  "links":  1092,
+                  "javascript":  589,
+                  "passed":  true
+              },
+    "build":  {
+                  "publicFiles":  380,
+                  "passed":  true
+              },
+    "gitDiffCheck":  true,
+    "workingTreeFiles":  [
+                             "backend/database/migrations/023-admin-studio-assets.sql",
+                             "backend/database/migrations/024-admin-studio-asset-media.sql",
+                             "backend/database/migrations/admin-studio-assets-deployment.md",
+                             "backend/database/migrations/README.md",
+                             "backend/scripts/seed-admin-assets-local.js",
+                             "backend/src/services/assets/template-seed-license.js",
+                             "backend/tests/admin-assets-history.integration.js",
+                             "backend/tests/admin-assets-history.test.js",
+                             "backend/tests/admin-assets-migrations-local.integration.js",
+                             "backend/tests/admin-pr69-dependencies-local.integration.js",
+                             "backend/tests/admin-template-seed-license.test.js",
+                             "backend/tests/admin-users-ui.test.js",
+                             "backend/tests/designs-persistence.test.js",
+                             "backend/tests/designs-version-links.test.js",
+                             "backend/tests/designs-version-links-local.integration.js",
+                             "docs/ai-usage/lam-phu-cuong/gd3-admin-assets.md",
+                             "docs/ai-usage/lam-phu-cuong/gd3-admin-print.md",
+                             "docs/ai-usage/lam-phu-cuong/gd3-admin-users.md",
+                             "docs/api/admin-assets-handoff.md",
+                             "docs/api/admin-users.md",
+                             "docs/ban-giao/gd3-admin-integration-ready.md",
+                             "docs/ban-giao/gd3-admin-pr69-review.md",
+                             "docs/kiem-thu/bang-chung/admin-pr69-review-2026-12-13.json",
+                             "docs/kiem-thu/ket-qua.csv",
+                             "docs/kiem-thu/loi-va-kiem-tra-lai.csv",
+                             "js/admin/users.js"
+                         ]
+}

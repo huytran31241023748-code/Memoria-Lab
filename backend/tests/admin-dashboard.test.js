@@ -237,3 +237,23 @@ test("Dashboard dùng Chờ sản xuất, đánh dấu trạng thái cũ và đ�
   assert.equal(action.label, "Dòng đơn có thành phẩm lỗi");
   assert.equal(action.href, "#print");
 });
+
+test("analytics totals use the full period and preserve a voucher without a usage cap", async t => {
+  t.mock.method(model,"readDashboardMetrics",async()=>({...emptyMetrics,
+    heatmap:[{weekday:6,slot:7,orders:3}],
+    vouchers:[{code:"QA",status:"active",usage_limit:null,used_count:"7",uses:"4",total_uses:"12",total_discount:"120000"}],
+    reviews:[{rating:5,reviews:2}],
+  }));
+  const data=await service.calculateDashboard(admin);
+  assert.deepEqual(data.heatmap,[{weekday:6,slot:7,orders:3}]);
+  assert.equal(data.voucherUsage.uses,12);
+  assert.equal(data.voucherUsage.top[0].limit,null);
+  assert.equal(data.voucherUsage.discountVnd,"120000");
+  assert.deepEqual(data.reviewRatings,[{stars:5,count:2}]);
+});
+test("recent orders can request five rows without changing the existing default",()=>{
+  const {listAdminOrders}=require("../src/validators/admin/order-list.validator");
+  assert.equal(listAdminOrders({...admin,query:{}}).pageSize,20);
+  assert.equal(listAdminOrders({...admin,query:{page_size:"5"}}).pageSize,5);
+  assert.throws(()=>listAdminOrders({...admin,query:{page_size:"21"}}));
+});

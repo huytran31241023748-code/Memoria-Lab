@@ -1,5 +1,7 @@
 # assets — Tìm đúng file để làm và sửa lỗi
 
+**GĐ3 đang triển khai trên nhánh Assets:** các service/controller/validator/model quản lý tài nguyên đã có mã và điểm nối Admin tại `admin.html`; hợp đồng ở [Admin Studio Assets](../../api/admin-assets-handoff.md). Bảng trạng thái bên dưới là snapshot phân công giai đoạn trước, chưa phải kết quả kiểm thử SQL thật của GĐ3.
+
 **Trạng thái:** `implemented_refactored` là mã bản nền đã được tách; `adapter` là điểm nối; `not_implemented` là phần phải lập trình theo phân công, chưa phải chức năng hoàn thành. Các adapter frontend chưa gắn vào HTML cũng chưa hoạt động.
 
 **Báo cáo liên quan:** 3.10; 4.3.9. Mã/tệp là phần GitHub; phần giải thích và bằng chứng viết đúng người trong [bảng báo cáo](../../bao-cao/phan-cong-muc-luc.csv). Người làm màn hình con có thể chỉ cung cấp đầu vào cho người viết chính.

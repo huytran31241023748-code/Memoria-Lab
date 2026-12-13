@@ -28,3 +28,11 @@ Fixture SQL yêu cầu transaction và đúng database, từ chối Azure. Ca SQ
 Xem [bàn giao](../ban-giao/gd3-admin-dashboard.md) và [API](../api/README.md).
 
 Bằng chứng tổng hợp: [kết quả JSON](bang-chung/admin-dashboard-pr65-2026-12-13.json). Kiểm tra sau bộ thử không còn order/file mang prefix fixture PR65.
+
+## Dashboard phân tích PR #69
+
+- Node 24.24.0. 124 ca Admin/Dashboard/Orders, gồm validator, service, phân quyền, refresh lỗi, kỳ trước, CSV, DOM và modal. DB QA là SQL Server Express riêng trên máy local. Không chạy browser automation.
+- Batch SQL 7 ngày và 30 ngày đo một lần mỗi khoảng trước/sau bằng đồng hồ SQL Server. Lần lượt 292 → 720 ms và 308 → 366 ms. Bộ dữ liệu nhỏ, chưa đo đồng thời hay trên Azure.
+- HTTP 401 khi thiếu phiên Admin. Trên phiên QA, HTTP 200 cho hai kỳ. Tuần 07–13/12 có 6 đơn chưa hủy, 5 đánh giá hiển thị, 0 lượt voucher. SQL độc lập khớp với API. Kiểm tra DOM dùng API thật thấy 8 KPI, 5 đơn gần đây, 56 ô khung giờ và 5 nhóm sao.
+- SELECT trên bộ VALUES đọc qua SQL Express kiểm tra dữ liệu biên lúc 17:00 UTC ngày Chủ nhật. Ô thứ Hai 0–2h có 2 đơn. Sau khi loại lượt đã hoàn, đơn hủy và lượt ngoài kỳ, còn 1 lượt giảm 55 VND, 3 lượt tích lũy đang giữ hoặc đã dùng. Điều kiện hiển thị và thời gian giữ lại 1 đánh giá 5 sao.
+- Bộ duyệt tự động chặn lệnh npm test toàn repo và test tạo fixture SQL bằng INSERT, kể cả khi dự kiến rollback. Đã chạy các suite liên quan và SELECT thay thế. Đánh giá chưa phản hồi chờ hợp đồng PR #67. Bố cục Dashboard mới chờ kiểm tra trực tiếp ở 1440/1366, 1024/768 và 390/375 px.

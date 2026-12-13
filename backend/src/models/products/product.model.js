@@ -182,7 +182,7 @@ async function findProductById({ productId }, transaction) {
           INNER JOIN dbo.templates t
             ON t.template_id = tp.template_id
           WHERE tp.product_id = p.product_id
-            AND t.is_active = 1
+            AND t.is_active = 1 AND t.license_status = 'confirmed'
         ) ranked
         WHERE ranked.version_rank = 1
         ORDER BY ranked.componentNo, ranked.templateCode

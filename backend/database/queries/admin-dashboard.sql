@@ -417,3 +417,41 @@ ORDER BY CASE action_key
     WHEN 'newContactRequests' THEN 4
     ELSE 5
 END;
+
+-- Local weekday is ISO-like (Monday = 0), independent of SET DATEFIRST.
+SELECT (DATEDIFF(DAY, '19000101', local_time) % 7) AS weekday,
+       DATEPART(HOUR, local_time) / 3 AS slot, COUNT(*) AS orders
+FROM dbo.orders AS o
+CROSS APPLY (VALUES (DATEADD(HOUR, 7, o.created_at))) AS t(local_time)
+WHERE o.created_at >= @fromUtc AND o.created_at < @toUtc AND o.order_status <> 'cancelled'
+GROUP BY DATEDIFF(DAY, '19000101', local_time) % 7, DATEPART(HOUR, local_time) / 3;
+
+-- order_id is the redemption primary key. The booked discount is the order snapshot.
+;WITH PeriodUsage AS (
+    SELECT r.voucher_id, COUNT_BIG(*) AS uses, SUM(o.discount_total) AS discount
+    FROM dbo.voucher_redemptions AS r
+    JOIN dbo.orders AS o ON o.order_id = r.order_id
+    WHERE r.state = 'consumed' AND r.consumed_at >= @fromUtc AND r.consumed_at < @toUtc
+      AND o.order_status <> 'cancelled'
+    GROUP BY r.voucher_id
+)
+, Ranked AS (
+    SELECT TOP (5) v.voucher_id, v.code, v.status, v.usage_limit, p.uses,
+           SUM(p.uses) OVER () AS total_uses,
+           CONVERT(VARCHAR(40), SUM(p.discount) OVER ()) AS total_discount
+    FROM PeriodUsage AS p JOIN dbo.vouchers AS v ON v.voucher_id = p.voucher_id
+    ORDER BY p.uses DESC, v.code
+), Lifetime AS (
+    SELECT r.voucher_id, COUNT_BIG(*) AS used_count
+    FROM dbo.voucher_redemptions AS r
+    WHERE r.state IN ('reserved', 'consumed')
+    GROUP BY r.voucher_id
+)
+SELECT ranked.*, lifetime.used_count
+FROM Ranked AS ranked JOIN Lifetime AS lifetime ON lifetime.voucher_id = ranked.voucher_id
+ORDER BY ranked.uses DESC, ranked.code;
+
+SELECT rating, COUNT(*) AS reviews, SUM(CASE WHEN NULLIF(LTRIM(RTRIM(admin_reply)), N'') IS NULL THEN 1 ELSE 0 END) AS unanswered
+FROM dbo.reviews
+WHERE created_at >= @fromUtc AND created_at < @toUtc AND status = 'visible'
+GROUP BY rating;
