@@ -3,7 +3,7 @@ const { sql, queryAuth } = require('./query');
 const { authTransaction } = require('./transaction');
 const invalidLink = () => new AppError(400, 'RESET_LINK_INVALID', 'Liên kết đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được sử dụng.');
 
-async function insertResetToken({ userId, tokenHash }) {
+async function insertResetToken({ userId, tokenHash, preserveExisting = false }) {
   return authTransaction(async transaction => {
     const account = await queryAuth(request => request.input('id', sql.Int, userId), `
       SELECT user_id FROM dbo.users WITH (UPDLOCK, HOLDLOCK) WHERE user_id=@id AND status='active';
@@ -12,9 +12,10 @@ async function insertResetToken({ userId, tokenHash }) {
     await queryAuth(request => {
       request.input('user_id', sql.Int, userId);
       request.input('hash', sql.Binary(32), tokenHash);
+      request.input('preserve', sql.Bit, preserveExisting);
     }, `
       DECLARE @now DATETIME2 = SYSUTCDATETIME();
-      UPDATE dbo.password_reset_requests SET used_at=@now WHERE user_id=@user_id AND used_at IS NULL;
+      UPDATE dbo.password_reset_requests SET used_at=@now WHERE @preserve=0 AND user_id=@user_id AND used_at IS NULL;
       INSERT INTO dbo.password_reset_requests(token_hash,user_id,created_at,expires_at,used_at)
       VALUES(@hash,@user_id,@now,DATEADD(MINUTE,30,@now),NULL);
     `, transaction);

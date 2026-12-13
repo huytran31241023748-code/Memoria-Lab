@@ -29,7 +29,7 @@ async function claimNotification(eventKey) {
     UPDATE n SET status='sending',attempts=attempts+1,
       first_attempt_at=COALESCE(first_attempt_at,SYSUTCDATETIME()),
       last_attempt_at=SYSUTCDATETIME(),last_error=NULL
-    OUTPUT INSERTED.email_id,INSERTED.event_key,INSERTED.kind,INSERTED.user_id,INSERTED.created_at,u.email
+    OUTPUT INSERTED.email_id,INSERTED.event_key,INSERTED.kind,INSERTED.user_id,INSERTED.created_at,INSERTED.attempts,u.email
     FROM dbo.email_outbox AS n INNER JOIN dbo.users AS u ON u.user_id=n.user_id
     WHERE n.event_key=@key AND n.event_key LIKE 'auth:%' AND n.order_id IS NULL
       AND n.kind IN ('password_reset','password_changed') AND n.status IN ('pending','failed','sending')
