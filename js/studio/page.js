@@ -26,6 +26,7 @@ import {
 } from "./state.js";
 import { addStudioSticker } from "./stickers.js";
 import { STUDIO_STICKERS } from "./sticker-catalog.js";
+import { loadStudioTemplateProduct } from "./template-api.js";
 
 const $ = (selector) => document.querySelector(selector);
 const on = (selector, eventName, handler) => $(selector)?.addEventListener(eventName, handler);
@@ -200,8 +201,8 @@ function updateQuery({ designId = null, productId }) {
   history.replaceState(null, "", url);
 }
 
-function updateProductChrome(productId) {
-  const product = STUDIO_PRODUCTS[productId];
+function updateProductChrome(productId, productOverride = null) {
+  const product = productOverride || STUDIO_PRODUCTS[productId];
   if (!product) return;
   const sizeLabel = product.physicalSize === "A5"
     ? "A5"
@@ -417,7 +418,14 @@ async function startStudio() {
   const cameraFrameId = isPhotoboothFlow && frameParam
     ? window.MemoriaStudioFrames?.resolve(frameParam).id
     : null;
-  const state = createStudioState({ productId: initialProductId });
+  const studioProduct = await loadStudioTemplateProduct(initialProductId);
+  const state = createStudioState({
+    productId: initialProductId,
+    product: studioProduct,
+    templateConfig: studioProduct.templateConfig,
+    templateId: studioProduct.templateId,
+    templateVersion: studioProduct.templateVersion,
+  });
   state.photoSource = isPhotoboothFlow ? "camera" : "upload";
   state.openCameraForSlot = openCameraForSlot;
   if (previewState?.config && Number(previewState.productId) === initialProductId) {
@@ -426,12 +434,14 @@ async function startStudio() {
     state.comboComponents = previewState.components;
     state.designId = previewState.designId ?? null;
     state.versionId = previewState.versionId ?? null;
-    state.templateId = previewState.templateId ?? null;
+    state.templateId = Number.isSafeInteger(previewState.templateId)
+      ? previewState.templateId
+      : studioProduct.templateId;
     state.selectedFrameId = previewState.frameId ?? null;
     state.selectedBgColor = previewState.backgroundColor ?? null;
   }
   state.cartItemId = requestedCartItemId;
-  let product = STUDIO_PRODUCTS[initialProductId];
+  let product = studioProduct;
   let unsupportedProductId = requestedProductParam !== null && !isSupportedStudioProduct(requestedProductId)
     ? requestedProductParam
     : null;
@@ -647,18 +657,18 @@ async function startStudio() {
   }
 
   async function mountCanvasForProduct(productId, config = state.config) {
-    const nextProduct = STUDIO_PRODUCTS[productId];
+    const nextProduct = product?.id === productId ? product : STUDIO_PRODUCTS[productId];
     if (!nextProduct) throw new RangeError(unsupportedProductMessage(productId));
     canvas?.destroy();
     product = nextProduct;
     state.productId = productId;
     state.config = config;
-    updateProductChrome(productId);
+    updateProductChrome(productId, nextProduct);
     canvas = await mountStudioCanvas({
       container: "studio-canvas",
       product,
       config: state.config,
-      slotBounds: createCanvasConfig(productId).image_transforms,
+      slotBounds: nextProduct.templateConfig?.image_transforms || createCanvasConfig(productId).image_transforms,
       request: apiRequest,
       onChange: syncCanvasState,
       onImageLoadError: (error) => showToast(`Không tải được ảnh đã lưu: ${error.message}`, "error"),
@@ -742,10 +752,17 @@ async function startStudio() {
   }
 
   async function switchToProduct(productId) {
-    const freshState = createStudioState({ productId });
+    const nextProduct = await loadStudioTemplateProduct(productId);
+    const freshState = createStudioState({
+      productId,
+      product: nextProduct,
+      templateConfig: nextProduct.templateConfig,
+      templateId: nextProduct.templateId,
+      templateVersion: nextProduct.templateVersion,
+    });
     releaseLocalImages();
+    product = nextProduct;
     Object.assign(state, freshState, {
-      templateId: null,
       cartReady: false,
       dirty: false,
     });
@@ -770,7 +787,7 @@ async function startStudio() {
     updateQuery({ productId });
   }
 
-  updateProductChrome(initialProductId);
+  updateProductChrome(initialProductId, product);
   const canvasSizeMessage = $("#canvas-size");
   const sessionMessage = $("#session-message");
   if (canvasSizeMessage) canvasSizeMessage.textContent = "Mẫu thiết kế sẵn sàng chỉnh sửa.";
@@ -1503,7 +1520,11 @@ async function startStudio() {
     if (!isSupportedStudioProduct(design.product_id)) {
       throw new Error(unsupportedProductMessage(design.product_id));
     }
-    const productChanged = product !== STUDIO_PRODUCTS[design.product_id];
+    const productChanged = state.productId !== design.product_id;
+    if (productChanged && [1, 2, 3, 5].includes(design.product_id)) {
+      product = await loadStudioTemplateProduct(design.product_id);
+    }
+    const restoredProduct = productChanged ? (product.id === design.product_id ? product : STUDIO_PRODUCTS[design.product_id]) : product;
     releaseLocalImages();
     canvas.clearLocalImages();
     Object.assign(state, {
@@ -1515,7 +1536,7 @@ async function startStudio() {
       versionId: design.version_id,
       versionNo: design.version_no,
       templateId: design.template_id,
-      templateCode: STUDIO_PRODUCTS[design.product_id].templateCode,
+      templateCode: restoredProduct.templateCode,
       cartReady: design.cart_ready === true,
       dirty: false,
       config: design.canvas_config,
@@ -1527,8 +1548,7 @@ async function startStudio() {
     if (productChanged) {
       await mountCanvasForProduct(design.product_id, state.config);
     } else {
-      product = STUDIO_PRODUCTS[design.product_id];
-      updateProductChrome(design.product_id);
+      updateProductChrome(design.product_id, product);
       state.config = await canvas.render(state.config);
       historyStack = createStudioHistory(captureSnapshot());
       drawSlots(state, canvas);

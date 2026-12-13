@@ -3,7 +3,7 @@
   "use strict";
 
   const SUPPORTED = new Map([[1, "SP1"], [2, "SP2"], [3, "SP3"], [5, "SP5"]]);
-  const products = (window.products || []).filter((product) => SUPPORTED.has(product.id));
+  let products = [];
   const list = document.querySelector("#studio-product-list");
   const summary = document.querySelector("#selected-product-summary");
   const continueLink = document.querySelector("#continue-photobooth");
@@ -13,15 +13,15 @@
   const frames = window.MemoriaStudioFrames;
   const query = new URLSearchParams(window.location.search);
   const requestedId = Number(query.get("productId"));
-  let selectedId = products.some((product) => product.id === requestedId) ? requestedId : null;
+  let selectedId = null;
 
-  const money = (value) => `${new Intl.NumberFormat("vi-VN").format(value)}đ`;
+  const money = (value) => `${new Intl.NumberFormat("vi-VN").format(Number(value) || 0)}đ`;
+  const normalizeSize = (value) => String(value || "—").replace(/^(\d+)\s*x\s*(\d+)\s*cm$/i, "$1 × $2 cm");
   const details = (product) => {
     const group = product.photoUploadGroups?.[0];
     return {
-      code: SUPPORTED.get(product.id),
-      category: product.category === "photostrip" ? "Photostrip" : "Thiệp & Postcard",
-      size: product.id === 5 ? "A5" : (product.filterAttributes?.sizes?.[0] || "—").replace(/\s*×\s*/g, "×").replace(/\s*cm$/, "cm"),
+      category: product.categoryName || (product.category === "photostrip" ? "Photostrip" : "Thiệp & Postcard"),
+      size: normalizeSize(group?.physicalSize || product.filterAttributes?.sizes?.[0]),
       photoText: group?.count === 1 ? "1 ô ảnh" : `${group?.count || 0} ô ảnh`,
       image: product.image,
     };
@@ -37,17 +37,39 @@
     element.setAttribute("role", "button");
     element.setAttribute("tabindex", "0");
     element.setAttribute("aria-pressed", String(selected));
-    element.innerHTML = `
-      <div class="studio-product-card__image-wrap">
-        <img class="studio-product-card__image" src="${item.image}" alt="${product.name}" loading="lazy" decoding="async">
-        <span class="studio-product-card__selected"${selected ? "" : " hidden"}>✓ Đã chọn</span>
-      </div>
-      <div class="studio-product-card__body">
-        <p class="studio-product-card__category">${item.category}</p>
-        <h3>${product.name}</h3>
-        <p class="studio-product-card__spec">${item.size} · ${item.photoText}</p>
-        <div class="studio-product-card__footer"><strong>${money(product.price)}</strong></div>
-      </div>`;
+
+    const imageWrap = document.createElement("div");
+    imageWrap.className = "studio-product-card__image-wrap";
+    const image = document.createElement("img");
+    image.className = "studio-product-card__image";
+    image.src = item.image || "";
+    image.alt = product.name;
+    image.loading = "lazy";
+    image.decoding = "async";
+    const selectedLabel = document.createElement("span");
+    selectedLabel.className = "studio-product-card__selected";
+    selectedLabel.hidden = !selected;
+    selectedLabel.textContent = "✓ Đã chọn";
+    imageWrap.append(image, selectedLabel);
+
+    const body = document.createElement("div");
+    body.className = "studio-product-card__body";
+    const category = document.createElement("p");
+    category.className = "studio-product-card__category";
+    category.textContent = item.category;
+    const name = document.createElement("h3");
+    name.textContent = product.name;
+    const spec = document.createElement("p");
+    spec.className = "studio-product-card__spec";
+    spec.textContent = `${item.size} · ${item.photoText}`;
+    const footer = document.createElement("div");
+    footer.className = "studio-product-card__footer";
+    const price = document.createElement("strong");
+    price.textContent = money(product.price);
+    footer.append(price);
+    body.append(category, name, spec, footer);
+    element.append(imageWrap, body);
+
     element.addEventListener("click", () => select(product.id, true));
     element.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
@@ -60,14 +82,22 @@
 
   function render(filter = "all") {
     const visible = products.filter((product) => filter === "all" || product.category === filter);
+    if (!visible.length) {
+      const empty = document.createElement("p");
+      empty.className = "studio-select-error";
+      empty.textContent = "Hiện chưa có sản phẩm phù hợp.";
+      list.replaceChildren(empty);
+      return;
+    }
     list.replaceChildren(...visible.map(card));
   }
 
   function select(id, revealFrames = false) {
+    if (!products.some((product) => product.id === id)) return;
     selectedId = id;
     frameSection.hidden = false;
     error.hidden = true;
-    for (const element of list.children) {
+    for (const element of list.querySelectorAll("[data-product-id]")) {
       const selected = Number(element.dataset.productId) === id;
       element.classList.toggle("is-selected", selected);
       element.setAttribute("aria-pressed", String(selected));
@@ -82,7 +112,12 @@
 
   function syncContinue() {
     const product = products.find((item) => item.id === selectedId);
-    if (!product) return;
+    if (!product) {
+      continueLink.classList.add("is-disabled");
+      continueLink.setAttribute("aria-disabled", "true");
+      continueLink.href = "photobooth.html";
+      return;
+    }
     const input = frameOptions.querySelector("input:checked");
     const frame = input ? frames.resolve(input.value) : null;
     const title = document.createElement("strong");
@@ -112,7 +147,7 @@
     input.type = "radio";
     input.name = "studio-frame";
     input.value = frame.id;
-    input.checked = Boolean(selectedId && query.get("frame") && frames.resolve(query.get("frame")).id === frame.id);
+    input.checked = Boolean(query.get("frame") && frames.resolve(query.get("frame"))?.id === frame.id);
     const caption = document.createElement("span");
     caption.textContent = frame.label;
     label.append(input, caption);
@@ -126,6 +161,37 @@
     error.hidden = false;
     error.scrollIntoView?.({ block: "nearest" });
   });
-  render();
-  if (products.some((product) => product.id === selectedId)) select(selectedId);
+
+  async function loadProducts() {
+    list.setAttribute("aria-busy", "true");
+    list.replaceChildren();
+    error.hidden = true;
+    try {
+      if (!window.MemoriaProductApi?.list || !window.MemoriaProductApi?.detail) throw new Error("Chưa tải được API sản phẩm.");
+      const catalog = await window.MemoriaProductApi.list();
+      const supported = (Array.isArray(catalog) ? catalog : [])
+        .filter((product) => SUPPORTED.has(Number(product.id)))
+        .map((product) => ({ ...product, id: Number(product.id) }));
+      products = await Promise.all(supported.map((product) => window.MemoriaProductApi.detail(product.id)));
+      products = products.filter(Boolean).map((product) => ({ ...product, id: Number(product.id) }));
+      selectedId = products.some((product) => product.id === requestedId) ? requestedId : null;
+      render();
+      if (selectedId !== null) select(selectedId);
+      if (!products.length) {
+        error.textContent = "Hiện chưa có sản phẩm cho luồng Sáng tạo.";
+        error.hidden = false;
+      }
+    } catch (cause) {
+      products = [];
+      render();
+      error.textContent = cause.message || "Không thể tải sản phẩm. Vui lòng thử lại.";
+      error.hidden = false;
+      continueLink.classList.add("is-disabled");
+      continueLink.setAttribute("aria-disabled", "true");
+    } finally {
+      list.removeAttribute("aria-busy");
+    }
+  }
+
+  void loadProducts();
 })();

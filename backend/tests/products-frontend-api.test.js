@@ -319,3 +319,76 @@ test("product detail uses API options and keeps surcharge price after cart reloa
     third.close();
   }
 });
+
+test("studio selection loads supported products and photo rules from the product API", async () => {
+  const calls = [];
+  const products = [
+    {
+      id: 1,
+      name: "Photostrip từ API",
+      price: 89000,
+      category: "photostrip",
+      image: "/photostrip-api.webp",
+      filterAttributes: { sizes: ["5 × 15 cm"], materials: [], styles: [] },
+    },
+    {
+      id: 5,
+      name: "Thiệp từ API",
+      price: 69000,
+      category: "cards",
+      image: "/card-api.webp",
+      filterAttributes: { sizes: ["A5"], materials: [], styles: [] },
+    },
+  ];
+  const details = new Map([
+    [1, { ...products[0], photoUploadGroups: [{ count: 3, layout: "strip-3", physicalSize: "5x15cm" }], options: [] }],
+    [5, { ...products[1], photoUploadGroups: [{ count: 1, layout: "single", physicalSize: "A5" }], options: [{ code: "CARD_ENVELOPE_NONE", group: "envelope", optionLabel: "Phong bì", label: "Không thêm phong bì", surcharge: 0 }] }],
+  ]);
+  const page = await openPage("studio-select.html", async (url) => {
+    const value = String(url);
+    calls.push(value);
+    if (value === "/api/products") return response(products);
+    const match = value.match(/\/api\/products\/(\d+)$/);
+    if (match) return response(details.get(Number(match[1])));
+    throw new Error(`Unexpected API URL: ${value}`);
+  });
+
+  try {
+    const { document } = page;
+    await waitFor(() => document.querySelectorAll(".studio-product-card").length === 2);
+    assert.equal(document.querySelector(".studio-product-card h3").textContent, "Photostrip từ API");
+    assert.match(document.querySelector(".studio-product-card__spec").textContent, /5 × 15 cm/);
+    assert.match(document.querySelector(".studio-product-card__spec").textContent, /3 ô ảnh/);
+    assert.ok(calls.includes("/api/products"));
+    assert.ok(calls.includes("/api/products/1"));
+    assert.ok(calls.includes("/api/products/5"));
+    assert.deepEqual(page.errors, []);
+  } finally {
+    page.close();
+  }
+});
+
+test("studio selection reports product API errors and empty catalogs without a hardcoded fallback", async () => {
+  const failed = await openPage("studio-select.html", async () => ({
+    ok: false,
+    status: 503,
+    json: async () => ({ success: false, error: { message: "Catalog unavailable" } }),
+  }));
+  try {
+    await waitFor(() => !failed.document.querySelector("#studio-product-list").hasAttribute("aria-busy"));
+    assert.equal(failed.document.querySelectorAll(".studio-product-card").length, 0);
+    assert.match(failed.document.querySelector("#studio-select-error").textContent, /Catalog unavailable/);
+    assert.equal(failed.document.querySelector("#continue-photobooth").getAttribute("aria-disabled"), "true");
+  } finally {
+    failed.close();
+  }
+
+  const empty = await openPage("studio-select.html", async () => response([]));
+  try {
+    await waitFor(() => !empty.document.querySelector("#studio-product-list").hasAttribute("aria-busy"));
+    assert.equal(empty.document.querySelectorAll(".studio-product-card").length, 0);
+    assert.match(empty.document.querySelector("#studio-select-error").textContent, /chưa có sản phẩm/);
+  } finally {
+    empty.close();
+  }
+});

@@ -41,13 +41,28 @@ function frameLabel(frameId, backgroundColor) {
   }[frameId] || "Mẫu khung tùy chỉnh");
 }
 
-function productFromState(data) {
-  const products = Array.isArray(window.products) ? window.products : [];
-  return products.find((item) => Number(item.id) === Number(data?.productId)) || {
-    id: Number(data?.productId), name: data?.product?.name || `Sản phẩm SP${data?.productId}`,
-    price: ({ 1: 89000, 2: 99000, 3: 129000, 5: 69000 })[Number(data?.productId)] || 0,
-    filterAttributes: { sizes: ["—"] },
-  };
+async function loadProductFromApi(productId) {
+  if (!window.MemoriaProductApi?.detail) throw new Error("Chưa tải được API sản phẩm.");
+  const product = await window.MemoriaProductApi.detail(productId);
+  if (!product || Number(product.id) !== Number(productId)) throw new Error("Không tìm thấy sản phẩm trong danh mục.");
+  return product;
+}
+
+function selectedProductOptions(product) {
+  let entry = null;
+  try {
+    entry = JSON.parse(sessionStorage.getItem("memoria:customization-entry") || "null");
+  } catch {
+    entry = null;
+  }
+  const chosen = entry?.product_id === product.id ? entry.options || {} : {};
+  const codes = window.MemoriaCartOptions.optionCodes(product, chosen);
+  const labels = window.MemoriaCartOptions.optionLabels(product, codes);
+  const surcharge = Object.values(codes).reduce((total, code) => {
+    const option = (product.options || []).find((item) => item.code === code);
+    return total + Number(option?.surcharge || 0);
+  }, 0);
+  return { labels, surcharge };
 }
 
 function savePendingCartState(data, payload) {
@@ -107,7 +122,7 @@ async function uploadLocalPreviewSources(data) {
   return data;
 }
 
-function init() {
+async function init() {
   const successModal = $("#cart-success-modal");
   const successFlakes = $("#cart-success-flakes");
   if (successFlakes) {
@@ -131,13 +146,20 @@ function init() {
     return;
   }
 
-  const product = productFromState(data);
+  let product;
+  try {
+    product = await loadProductFromApi(data.productId);
+  } catch (cause) {
+    $("#preview-empty").hidden = false;
+    $("#preview-validation").hidden = false;
+    $("#preview-validation").textContent = cause.message || "Không thể tải thông tin sản phẩm. Vui lòng thử lại.";
+    return;
+  }
   const productName = product.name;
-  const size = product.filterAttributes?.sizes?.[0] || data.product?.physicalSize || "—";
-  const displaySize = Number(data.productId) === 3 || data.product?.orientation === "landscape"
-    ? `${size} (Nằm ngang)`
-    : size;
-  const slots = Array.isArray(data.config.source_images) ? data.config.source_images.length : Number(data.product?.slots || 0);
+  const component = product.photoUploadGroups?.[0];
+  const size = component?.physicalSize || product.filterAttributes?.sizes?.[0] || "—";
+  const displaySize = String(size).replace(/^(\d+)\s*x\s*(\d+)\s*cm$/i, "$1 × $2 cm");
+  const slots = Number(component?.count) || (Array.isArray(data.config.source_images) ? data.config.source_images.length : 0);
   const localSlots = new Set((data.localImageSlots || []).map((slot) => Number(slot)));
   const available = (data.config.source_images || []).filter((source) => Number.isSafeInteger(source.file_id) || localSlots.has(Number(source.slot_index))).length;
   const hasAppearance = true;
@@ -147,8 +169,10 @@ function init() {
   $("#summary-product").textContent = productName;
   $("#summary-style").textContent = frameLabel(data.frameId, data.backgroundColor);
   $("#summary-size").textContent = displaySize;
-  $("#preview-price").textContent = money(product.price);
-  const layout = product.photoUploadGroups?.[0]?.layout || product.layout || "single";
+  const selectedOptions = selectedProductOptions(product);
+  $("#summary-options").textContent = Object.values(selectedOptions.labels).join(", ") || "Không có";
+  $("#preview-price").textContent = money(Number(product.price) + selectedOptions.surcharge);
+  const layout = component?.layout || "single";
   $("#preview-size-badge").textContent = `TỶ LỆ ${layout === "strip-4" ? "1:4" : layout === "strip-3" ? "1:3" : ["grid", "grid-2"].includes(layout) ? "2:2" : "A5"} · ${displaySize}`;
   if (data.previewDataUrl || data.renderedImage) {
     $("#preview-rendered-image").src = data.previewDataUrl || data.renderedImage;
@@ -161,7 +185,7 @@ function init() {
       : `Thiếu ảnh: đã có ${available}/${slots} ảnh. Hãy quay lại Studio để bổ sung trước khi đặt in.`;
   }
 
-  const unitPrice = Number(product.price) || 0;
+  const unitPrice = Number(product.price) + selectedOptions.surcharge;
   let quantity = Number(data.quantity || sessionStorage.getItem("memoria_studio_preview_quantity") || 1);
   quantity = Number.isSafeInteger(quantity) && quantity > 0 ? Math.min(quantity, 99) : 1;
   const updateQuantity = () => { $("#quantity-value").value = quantity; $("#quantity-value").textContent = String(quantity); $("#preview-price").textContent = money(unitPrice * quantity); };

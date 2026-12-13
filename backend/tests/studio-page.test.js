@@ -415,6 +415,85 @@ test("Studio exposes the four supported products, frames and saved-design select
   }
 });
 
+test("Studio maps the API template config and component metadata without rebuilding it", async () => {
+  const { createStudioState, mapStudioApiProduct } = await import("../../js/studio/state.js");
+  const templateConfig = {
+    source_images: [{ slot_index: 1, file_id: null, filter: "Gốc" }],
+    image_transforms: [{ slot_index: 1, x: 4, y: 8, width: 100, height: 200, crop: { x: 0, y: 0, width: 1, height: 1 }, rotation: 0, z_index: 1 }],
+    text_layers: [{ content: "API" }],
+    sticker_layers: [],
+    background: { type: "color", value: "#123456" },
+    locked_zones: [],
+    qr_zone: null,
+  };
+  const mapped = mapStudioApiProduct(5, {
+    id: 5,
+    name: "Thiệp API",
+    price: 69000,
+    photoUploadGroups: [{ componentNo: 1, physicalSize: "A5", count: 1, layout: "single" }],
+    studioTemplates: [{
+      templateId: 505,
+      templateCode: "TPL-API-05",
+      templateVersion: 3,
+      physicalSize: "A5",
+      componentNo: 1,
+      config: templateConfig,
+    }],
+  });
+
+  assert.equal(mapped.name, "Thiệp API");
+  assert.equal(mapped.templateId, 505);
+  assert.equal(mapped.templateCode, "TPL-API-05");
+  assert.equal(mapped.templateVersion, 3);
+  assert.deepEqual(mapped.templateConfig, templateConfig);
+  assert.equal(mapped.slots, 1);
+  assert.equal(mapped.physicalSize, "A5");
+  const state = createStudioState({
+    productId: 5,
+    product: mapped,
+    templateConfig: mapped.templateConfig,
+    templateId: mapped.templateId,
+    templateVersion: mapped.templateVersion,
+  });
+  assert.deepEqual(state.config, templateConfig);
+  assert.equal(state.templateId, 505);
+});
+
+test("Studio rejects a missing or incompatible API template instead of using a static fallback", async () => {
+  const { mapStudioApiProduct } = await import("../../js/studio/state.js");
+  const product = { id: 1, name: "SP1 API", photoUploadGroups: [{ componentNo: 1, physicalSize: "5x15cm", count: 3 }] };
+  assert.throws(() => mapStudioApiProduct(1, product), /template/i);
+  assert.throws(() => mapStudioApiProduct(1, {
+    ...product,
+    studioTemplates: [{ templateId: 1, templateCode: "TPL-WRONG", templateVersion: 1, componentNo: 1, physicalSize: "5x15cm", config: {
+      source_images: [], image_transforms: [], text_layers: [], sticker_layers: [], background: {}, locked_zones: [], qr_zone: null,
+    } }],
+  }), /ảnh|template|khớp/i);
+});
+
+test("Studio accepts the API size formats used by product components and templates", async () => {
+  const { mapStudioApiProduct } = await import("../../js/studio/state.js");
+  const config = {
+    source_images: [{ slot_index: 1, file_id: null }],
+    image_transforms: [{ slot_index: 1 }],
+    text_layers: [], sticker_layers: [], background: {}, locked_zones: [], qr_zone: null,
+  };
+  assert.doesNotThrow(() => mapStudioApiProduct(1, {
+    id: 1,
+    name: "SP1",
+    photoUploadGroups: [{ componentNo: 1, physicalSize: "5x15cm", count: 1 }],
+    studioTemplates: [{ templateId: 101, templateCode: "TPL-PS-01", templateVersion: 1, componentNo: 1, physicalSize: "5x15", config }],
+  }));
+});
+
+test("Studio template loader propagates product API errors", async () => {
+  const { loadStudioTemplateProduct } = await import("../../js/studio/template-api.js");
+  await assert.rejects(
+    loadStudioTemplateProduct(1, { detail: async () => { throw new Error("API unavailable"); } }),
+    /API unavailable/,
+  );
+});
+
 test("24 multicolor SVG stickers persist with schema-compatible markers and remain selectable", async () => {
   const [{ editStudioLayers }, { STUDIO_STICKERS }] = await Promise.all([
     import("../../js/studio/layers.js"),
@@ -669,17 +748,31 @@ test("SP8 restores the same zoom, position and crop across repeated save and reo
   });
 });
 
-test("Studio selection requires a frame and keeps it on return for all four Photobooth products", () => {
+test("Studio selection requires a frame and keeps it on return for all four Photobooth products", async () => {
   const url = "https://memoria.test/studio-select.html";
   const html = fs.readFileSync(path.join(root, "studio-select.html"), "utf8");
-  const open = (pageUrl) => {
+  const products = [1, 2, 3, 5].map((id) => ({
+    id, name: `SP${id}`, price: id * 1000, image: `/images/sp-${id}.jpg`, category: "photostrip",
+  }));
+  const details = new Map(products.map((product) => [product.id, {
+    ...product,
+    photoUploadGroups: [{ physicalSize: product.id === 3 ? "10x15cm" : "5x15cm", count: product.id === 5 ? 1 : 3 }],
+    options: [],
+  }]));
+  const open = async (pageUrl) => {
     const dom = new JSDOM(html, { url: pageUrl, runScripts: "outside-only" });
-    for (const script of ["js/products.js", "js/studio/frame-options.js", "js/studio-selection.js"]) {
+    dom.window.fetch = async (requestUrl) => {
+      const match = String(requestUrl).match(/\/api\/products(?:\/(\d+))?$/);
+      const data = match?.[1] ? details.get(Number(match[1])) : products;
+      return { ok: Boolean(data), status: data ? 200 : 404, json: async () => ({ success: Boolean(data), data }) };
+    };
+    for (const script of ["js/core/products-api.js", "js/studio/frame-options.js", "js/studio-selection.js"]) {
       dom.window.eval(fs.readFileSync(path.join(root, script), "utf8"));
     }
+    await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
     return dom;
   };
-  const dom = open(url);
+  const dom = await open(url);
   try {
     const { document } = dom.window;
     const cards = [...document.querySelectorAll("[data-product-id]")];
@@ -698,7 +791,7 @@ test("Studio selection requires a frame and keeps it on return for all four Phot
   } finally {
     dom.window.close();
   }
-  const returned = open(url + "?productId=5&frame=gold-party");
+  const returned = await open(url + "?productId=5&frame=gold-party");
   try {
     assert.equal(returned.window.document.querySelector('input[name="studio-frame"]:checked').value, "gold-party");
   } finally {

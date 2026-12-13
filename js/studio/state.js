@@ -11,6 +11,61 @@ export const STUDIO_PRODUCTS = Object.freeze({
 
 export const STUDIO_PRODUCT_IDS = Object.freeze(Object.keys(STUDIO_PRODUCTS).map(Number));
 
+function cloneTemplateConfig(config) {
+  if (!config || typeof config !== "object" || Array.isArray(config)) {
+    throw new TypeError("Studio template config must be an object.");
+  }
+  if (!Array.isArray(config.source_images) || !Array.isArray(config.image_transforms)
+    || !Array.isArray(config.text_layers) || !Array.isArray(config.sticker_layers)
+    || !Array.isArray(config.locked_zones) || !config.background
+    || !Object.hasOwn(config, "qr_zone")) {
+    throw new TypeError("Studio template config is incomplete.");
+  }
+  return structuredClone(config);
+}
+
+function normalizePhysicalSize(value) {
+  return String(value || "").toLowerCase().replace(/[\s×]/g, "").replace(/cm$/, "");
+}
+
+export function mapStudioApiProduct(productId, apiProduct) {
+  const normalizedProductId = Number(productId);
+  const baseProduct = STUDIO_PRODUCTS[normalizedProductId];
+  if (!baseProduct || Number(apiProduct?.id) !== normalizedProductId) {
+    throw new RangeError("Studio product is not supported by the API contract.");
+  }
+  const component = (apiProduct.photoUploadGroups || [])
+    .find((item) => Number(item?.componentNo) === 1);
+  const template = (apiProduct.studioTemplates || [])
+    .find((item) => Number(item?.componentNo) === 1);
+  if (!component || !template) {
+    throw new Error(`No Studio template is available for product ${normalizedProductId}.`);
+  }
+  const config = cloneTemplateConfig(template.config);
+  const slots = Number(component.count);
+  if (!Number.isSafeInteger(slots) || slots < 1
+    || config.source_images.length !== slots
+    || config.image_transforms.length !== slots
+    || Number(template.templateId) <= 0
+    || !template.templateCode
+    || normalizePhysicalSize(template.physicalSize) !== normalizePhysicalSize(component.physicalSize)) {
+    throw new Error(`Studio template does not match product ${normalizedProductId}.`);
+  }
+  return {
+    ...baseProduct,
+    id: normalizedProductId,
+    name: apiProduct.name,
+    price: Number(apiProduct.price),
+    physicalSize: component.physicalSize,
+    slots,
+    layout: component.layout || baseProduct.layout,
+    templateId: Number(template.templateId),
+    templateCode: template.templateCode,
+    templateVersion: Number(template.templateVersion),
+    templateConfig: config,
+  };
+}
+
 export function isSupportedStudioProduct(productId) {
   return Number.isSafeInteger(Number(productId)) && Object.hasOwn(STUDIO_PRODUCTS, Number(productId));
 }
@@ -101,7 +156,10 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
 
 export function createStudioState(context = {}) {
   const productId = Number(context.productId ?? STUDIO_PRODUCT_IDS[0]);
-  const config = createCanvasConfig(productId, { slotCount: context.slotCount });
+  const product = context.product || STUDIO_PRODUCTS[productId];
+  const config = context.templateConfig
+    ? structuredClone(context.templateConfig)
+    : createCanvasConfig(productId, { slotCount: context.slotCount });
   return {
     productId,
     slotCount: config.source_images.length,
@@ -112,7 +170,9 @@ export function createStudioState(context = {}) {
     dirty: false,
     selectedId: null,
     selectedSlot: 1,
-    templateCode: STUDIO_PRODUCTS[productId]?.templateCode || null,
+    templateId: Number.isSafeInteger(context.templateId) ? context.templateId : null,
+    templateVersion: Number.isSafeInteger(context.templateVersion) ? context.templateVersion : null,
+    templateCode: product?.templateCode || null,
     config,
   };
 }
