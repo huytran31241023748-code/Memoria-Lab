@@ -1,4 +1,4 @@
--- Apply after 025 and 026. Approval recorded in admin-studio-assets-deployment.md.
+-- Migration 028: apply after 026 and 027. Approval recorded in admin-studio-assets-deployment.md.
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET XACT_ABORT ON;

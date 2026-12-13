@@ -2,7 +2,8 @@ const {randomUUID}=require('node:crypto');
 const {fileTypeFromBuffer}=require('file-type');
 const {imageSize}=require('image-size');
 const {AppError}=require('../../utils/app-error');
-const {getPool,sql}=require('../../config/database');
+const database=require('../../config/database');
+const {sql}=database;
 const storage=require('../../services/uploads/r2-storage.service');
 const model=require('../../models/assets/asset.model');
 const {id:parseId}=require('../../validators/assets/management.validator');
@@ -36,7 +37,7 @@ async function upload(req,res){
  const key=`studio/assets/${randomUUID()}.${type.extension}`;
  await storage.putObject({storageKey:key,contentType:type.mime,buffer:req.body});
  try{
-  const pool=await getPool(),q=pool.request();
+  const pool=await database.getPool(),q=pool.request();
   q.input('user',sql.Int,req.user.id).input('key',sql.NVarChar(512),key)
    .input('mime',sql.VarChar(100),type.mime).input('size',sql.BigInt,req.body.length)
    .input('width',sql.Int,type.width).input('height',sql.Int,type.height);
@@ -51,7 +52,7 @@ async function media(req,res){
   throw new AppError(404,'ASSET_NOT_FOUND','Không tìm thấy tài nguyên.');
  const fileId=kind==='template'?item.preview_file_id:item.file_id;
  if(!fileId)throw new AppError(404,'ASSET_FILE_NOT_FOUND','Tài nguyên này dùng file tĩnh.');
- const pool=await getPool(),q=pool.request();q.input('id',sql.Int,fileId);
+ const pool=await database.getPool(),q=pool.request();q.input('id',sql.Int,fileId);
  const {recordset}=await q.query(`SELECT storage_key,mime_type FROM dbo.files WHERE file_id=@id
    AND purpose='studio_asset' AND status='ready' AND deleted_at IS NULL;`);
  if(!recordset.length)throw new AppError(404,'ASSET_FILE_NOT_FOUND','Không tìm thấy file tài nguyên.');

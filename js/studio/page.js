@@ -1171,7 +1171,6 @@ async function startStudio() {
   async function prepareComboComponents(config, includeFiles) {
     return Promise.all([[1, [1, 2, 3]], [4, [4]]].map(async ([productId, slots]) => {
       const component = createCanvasConfig(productId);
-      component.background = structuredClone(config.background);
       component.source_images = slots.map((slot, index) => ({
         ...config.source_images.find((image) => image.slot_index === slot),
         slot_index: index + 1,
@@ -1185,6 +1184,9 @@ async function startStudio() {
         return mapStudioImageTransform(original, comboLayout[slot - 1], transform);
       });
       const previous = (state.comboComponents ?? previewState?.components)?.find((item) => item.slots[0] === slots[0]);
+      const hasSavedParts = state.comboComponents?.length || previewState?.components?.length;
+      const fallback = hasSavedParts ? component.background : config.background;
+      component.background = structuredClone(previous?.config?.background ?? fallback);
       const result = { slots, config: component, designId: previous?.designId, versionId: previous?.versionId, templateCode: STUDIO_PRODUCTS[productId].templateCode };
       if (!includeFiles) return result;
       const host = document.createElement("div");

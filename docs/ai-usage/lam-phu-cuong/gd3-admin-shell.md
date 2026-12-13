@@ -158,3 +158,6 @@ Theo xác nhận mới, người dùng duyệt license7mẫu: Codex ghi quyết�
 Kếtquảchốt: fullnpmtest cóSQLQA882pass/0fail/0skip/0TODO;check/build/diffcheckđạt. BaSQLopt-in chỉcấpenvtheofilequa preloaderngoàirepo; npmtestmặcđịnhkhôngenvvẫnskipSQLcóchủđích. KhôngclaimretrybackgroundđãchạyVercel,khôngghiR2/Azure.8filechưastage/commit.
 
 - Codex hỗ trợ xử lý review Studio, tách số migration, lọc mẫu theo license, sửa URL sticker và luồng chọn/lưu/mở nền. Đã thử bảy mẫu hiện hành bằng API Customer và SQL Express local. Bộ chọn được kiểm tra bằng DOM giả lập.
+
+- 14/12/2026 · Codex hỗ trợ hòa giải Payment/Shipping với main, liên kết nền theo phiên bản Studio, sửa nền từng thành phần SP8 và chuẩn bị SQL đối chiếu lịch sử. Kiểm tra SQL Express riêng có rollback, DOM và kho tệp mô phỏng. Chưa chạy Azure hay nghiệm thu PNG trực quan.
+- Codex đồng bộ số migration Studio 026–028 và tham chiếu sau khi main dùng 025 cho địa giới. Đã đối chiếu nội dung SQL ngoài dòng chú thích đầu file.

@@ -1600,6 +1600,49 @@
     "dependsOn": []
   },
   {
+    "path": "backend/src/models/shipping/ward.model.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "stage": "GĐ3 (feedback leader 13/12)",
+    "status": "implemented_mock_tested_unverified_sql",
+    "responsibility": "truy vấn danh mục phường/xã/đặc khu theo tỉnh (bảng wards, migration 025)",
+    "dependsOn": [
+      "backend/src/models/payments/db-session.model.js"
+    ]
+  },
+  {
+    "path": "backend/src/validators/shipping/ward.validator.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "stage": "GĐ3 (feedback leader 13/12)",
+    "status": "implemented_mock_tested_unverified_sql",
+    "responsibility": "kiểm tra mã tỉnh 2 số, mã phường/xã 5 số (chuỗi, giữ số 0 đầu)",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/shipping/ward.service.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "stage": "GĐ3 (feedback leader 13/12)",
+    "status": "implemented_mock_tested_unverified_sql",
+    "responsibility": "danh sách phường/xã theo tỉnh; resolveWard đối chiếu mã thuộc đúng tỉnh cho transaction tạo đơn",
+    "dependsOn": [
+      "backend/src/models/shipping/ward.model.js",
+      "backend/src/validators/shipping/ward.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/controllers/shipping/ward.controller.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "stage": "GĐ3 (feedback leader 13/12)",
+    "status": "implemented_mock_tested_unverified_sql",
+    "responsibility": "HTTP GET /api/shipping/wards (công khai, chỉ đọc)",
+    "dependsOn": [
+      "backend/src/services/shipping/ward.service.js"
+    ]
+  },
+  {
     "path": "backend/src/services/shipping/tracking.service.js",
     "module": "shipping",
     "owner": "Vũ Huy",

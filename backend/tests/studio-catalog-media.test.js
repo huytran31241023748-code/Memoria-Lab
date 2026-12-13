@@ -34,3 +34,50 @@ test('picker filters product mappings and keeps retired saved backgrounds visibl
   assert.deepEqual([...select.options].map(o=>o.value), ['',items[1].url]);
   dom.window.close();
 });
+
+test('Studio renders both SP8 component backgrounds and blocks export on image failure', async t => {
+  const { JSDOM } = require('jsdom');
+  const fs = require('node:fs');
+  const dom = new JSDOM('<div id="host"></div>', {runScripts:'outside-only'});
+  const { window } = dom;
+  const draws = [];
+  window.HTMLCanvasElement.prototype.getContext = function () {
+    return new Proxy({
+      canvas:this,
+      getImageData: () => ({data:new Uint8ClampedArray(4)}),
+      measureText: () => ({width:10}),
+      drawImage(image) { if (image.src) draws.push(image.src); },
+    }, {get:(target,key) => target[key] ?? (()=>{})});
+  };
+  window.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/png;base64,QA';
+  window.eval(fs.readFileSync(require.resolve('../../js/vendor/konva.min.js'),'utf8'));
+  globalThis.Konva = window.Konva;
+  globalThis.Image = class {
+    set src(url) {
+      this.url = url;
+      queueMicrotask(() => url.includes('missing') ? this.onerror() : this.onload());
+    }
+    get src() { return this.url; }
+  };
+  t.after(() => { delete globalThis.Konva; delete globalThis.Image; window.close(); });
+  const {mountStudioCanvas} = await import('../../js/studio/canvas.js');
+  const {createCanvasConfig, STUDIO_PRODUCTS} = await import('../../js/studio/state.js');
+  for (const [id,url] of [[1,'/api/assets/asset/900/media'],[4,'/assets/studio/backgrounds/bg-02-10x15.png']]) {
+    const config = createCanvasConfig(id);
+    config.background = {type:'image',value:url};
+    const errors = [];
+    const canvas = await mountStudioCanvas({
+      container:window.document.querySelector('#host'),product:STUDIO_PRODUCTS[id],config,
+      onImageLoadError:error=>errors.push(error),
+    });
+    draws.length=0;
+    await canvas.exportDataUrl();
+    assert.deepEqual(draws,[url]);
+    config.background.value='/assets/studio/missing.png';
+    await canvas.render(config);
+    assert.equal(errors.length,1);
+    assert.deepEqual(canvas.getConfig().background,config.background);
+    await assert.rejects(canvas.exportDataUrl(),/Nền thiết kế chưa sẵn sàng/);
+    canvas.destroy();
+  }
+});

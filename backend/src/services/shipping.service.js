@@ -2,4 +2,5 @@
 module.exports = {
   ...require("./shipping/quote.service"),
   ...require("./shipping/tracking.service"),
+  ...require("./shipping/ward.service"),
 };

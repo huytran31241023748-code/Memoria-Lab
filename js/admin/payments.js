@@ -1,4 +1,5 @@
 import { apiRequest } from "../core/api-client.js";
+import { bindPanelRefresh, describeAdminError, notifySessionExpired } from "./payment-shipping-common.js";
 // Vũ Huy: màn Admin Thanh toán (VNPay Sandbox), gắn vào khung Admin của Cường tại #admin-payments-content.
 // CHỈ ĐỌC: danh sách, lọc, tìm kiếm, chi tiết và lịch sử lần thử. Không có nút đặt "đã thanh toán";
 // chỉ IPN hợp lệ mới ghi nhận thanh toán. API: GET /api/payments/admin, GET /api/payments/admin/:orderId.
@@ -21,6 +22,7 @@ export const ATTEMPT_STATUS_LABELS = {
   expired: "Hết hạn",
   needs_review: "Cần đối soát",
 };
+const RECONCILIATION_LABELS = { not_required: "Không cần", pending: "Chờ đối soát", matched: "Khớp", mismatch: "Lệch" };
 const EVENT_SOURCE_LABELS = { ipn: "IPN", return: "Return", manual_query: "Tra cứu thủ công" };
 const EVENT_RESULT_LABELS = { applied: "Đã áp dụng", duplicate: "Trùng lặp", rejected: "Từ chối" };
 
@@ -77,6 +79,7 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
       <button type="submit" class="btn btn--primary">Lọc</button>
     </form>
     <p class="admin-ps-message" data-pay-message role="status"></p>
+    <button type="button" class="btn btn--secondary admin-ps-retry" data-pay-retry hidden>Thử lại</button>
     <div class="admin-ps-table-scroll">
       <table class="admin-ps-table" data-pay-table aria-label="Đơn thanh toán VNPay" hidden>
         <thead>
@@ -117,6 +120,7 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
   const dialog = root.querySelector("dialog");
   const detail = dialog.querySelector("[data-pay-detail]");
   const submit = form.querySelector("[type='submit']");
+  const retry = root.querySelector("[data-pay-retry]");
   let page = 1;
   let totalPages = 1;
   let busy = false;
@@ -127,9 +131,12 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
   }
 
   function errorText(error) {
-    if (error.status === 401) return "Vui lòng đăng nhập bằng tài khoản Admin.";
-    if (error.status === 403) return "Tài khoản này không có quyền xem thanh toán.";
-    return error.message || "Không tải được dữ liệu thanh toán.";
+    notifySessionExpired(doc, error);
+    if (error.status === 404) return "Không tìm thấy đơn thanh toán VNPay này. Danh sách có thể đã thay đổi.";
+    return describeAdminError(error, {
+      forbidden: "Tài khoản này không có quyền xem thanh toán.",
+      fallback: "Không tải được dữ liệu thanh toán.",
+    });
   }
 
   function setBusy(value) {
@@ -175,6 +182,7 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
   async function load() {
     if (busy) return;
     setBusy(true);
+    retry.hidden = true;
     report("Đang tải danh sách thanh toán…");
     const params = new URLSearchParams();
     for (const name of ["payment_status", "attempt_status", "search"]) {
@@ -193,7 +201,9 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
     } catch (error) {
       table.hidden = true;
       pager.hidden = true;
+      tbody.replaceChildren(); // không giữ dữ liệu cũ khi chưa tải được bản mới
       report(errorText(error), true);
+      retry.hidden = error.status === 401 || error.status === 403;
     } finally {
       setBusy(false);
     }
@@ -262,7 +272,6 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
     else {
       const entries = doc.createElement("ol");
       entries.className = "apd-attempts";
-      const reconciliation = { not_required: "Không cần đối soát", pending: "Chờ đối soát", matched: "Đã khớp", mismatch: "Không khớp" };
       const check = v => v === true ? "Khớp" : v === false ? "Không khớp" : "Chưa có kết quả";
       for (const a of attempts) {
         const entry = doc.createElement("li");
@@ -272,14 +281,14 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
         const outcome = block("apd-outcome");
         outcome.append(text("strong", money(a.amount)), badge(doc, label(ATTEMPT_STATUS_LABELS, a.status), attemptTone(a.status)));
         head.append(reference, outcome);
+        const reconciliation = label(RECONCILIATION_LABELS, a.reconciliation_status);
         const fields = block("apd-attempt-fields");
         fields.append(list([
           ["Mã phản hồi", a.response_code || "—"], ["Chữ ký", check(a.signature_valid)], ["Số tiền đối chiếu", check(a.amount_matched)],
         ]), list([
-          ["Tạo lúc", when(a.created_at)], ["Phản hồi lúc", when(a.responded_at)], ["Đối soát", label(reconciliation, a.reconciliation_status)],
+          ["Tạo lúc", when(a.created_at)], ["Phản hồi lúc", when(a.responded_at)], ["Đối soát", a.reconciliation_note ? reconciliation + ": " + a.reconciliation_note : reconciliation],
         ]));
         entry.append(head, fields);
-        if (a.reconciliation_note) entry.append(text("p", "Ghi chú đối soát: " + a.reconciliation_note, "apd-note"));
         entries.append(entry);
       }
       history.append(entries);
@@ -341,8 +350,9 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
     page = Math.min(totalPages, Math.max(1, page + (target.dataset.page === "next" ? 1 : -1)));
     load();
   });
+  retry.addEventListener("click", () => load());
 
-  return load();
+  return bindPanelRefresh(root, load);
 }
 
 if (typeof document !== "undefined") loadAdminPayments(document.querySelector("#admin-payments-content"));

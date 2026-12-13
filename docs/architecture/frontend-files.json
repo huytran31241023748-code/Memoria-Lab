@@ -863,7 +863,8 @@
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
     "dependsOn": [
-      "js/core/api-client.js"
+      "js/core/api-client.js",
+      "js/admin/payment-shipping-common.js"
     ],
     "integrationOwner": "Cường"
   },
@@ -876,9 +877,34 @@
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
     "dependsOn": [
-      "js/core/api-client.js"
+      "js/core/api-client.js",
+      "js/admin/payment-shipping-common.js"
     ],
     "integrationOwner": "Cường"
+  },
+  {
+    "path": "js/admin/payment-shipping-common.js",
+    "module": "admin",
+    "owner": "Vũ Huy",
+    "responsibility": "phần dùng chung màn Admin Thanh toán/Vận chuyển: thông báo lỗi theo mã HTTP, báo hết phiên cho khung Admin, tải lại khi mở panel",
+    "status": "implemented_frontend_unverified_sql",
+    "stage": "Nối luồng GĐ tích hợp",
+    "reportSections": "3.10",
+    "dependsOn": [],
+    "integrationOwner": "Cường"
+  },
+  {
+    "path": "js/shipping/ward-select.js",
+    "module": "shipping",
+    "owner": "Vũ Huy",
+    "responsibility": "ô chọn Phường/Xã/Đặc khu phụ thuộc tỉnh: khóa khi chưa chọn tỉnh, đang tải/rỗng/lỗi + Thử lại, tìm không dấu; trang thanh toán (Quyên) gắn vào form",
+    "status": "implemented_mock_tested_unverified_sql",
+    "stage": "GĐ3 (feedback leader 13/12)",
+    "reportSections": "3.10",
+    "dependsOn": [
+      "js/core/api-client.js"
+    ],
+    "integrationOwner": "Quyên"
   },
   {
     "path": "js/admin/index.js",

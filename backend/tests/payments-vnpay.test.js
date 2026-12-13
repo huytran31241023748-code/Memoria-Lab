@@ -99,14 +99,10 @@ test("ngày VNPay định dạng yyyyMMddHHmmss theo GMT+7", () => {
 });
 
 // ---------- Tạo yêu cầu ----------
-test('đơn đang yêu cầu hủy không tạo URL VNPay mới',async()=>{
-  order(1203).cancel_reason='Đặt nhầm';
-  await assert.rejects(create(),{code:'CANCEL_REQUEST_PENDING',status:409});
-});
 test("tạo yêu cầu: số tiền từ grand_total ×100, txn_ref riêng, hết hạn 15 phút, URL có chữ ký hợp lệ", async () => {
   const data = await create(1203, CUSTOMER, { amount: 1000 });
   assert.equal(data.amount, 278000);
-  assert.equal(data.txn_ref, "ML1203T1");
+  assert.match(data.txn_ref, /^ML1203T1R[0-9A-HJ-NP-Z]{8}$/, "ML{order_id}T{attempt_no}R{8 ký tự ngẫu nhiên}");
   assert.equal(data.reused, false);
   const ttl = new Date(data.expires_at) - new Date(store.state.attempts[0].created_at);
   assert.equal(ttl, 15 * 60_000);
@@ -115,7 +111,7 @@ test("tạo yêu cầu: số tiền từ grand_total ×100, txn_ref riêng, hế
   const params = Object.fromEntries(url.searchParams);
   assert.equal(params.vnp_Amount, "27800000");
   assert.equal(params.vnp_IpAddr, "127.0.0.1");
-  assert.equal(params.vnp_TxnRef, "ML1203T1");
+  assert.equal(params.vnp_TxnRef, data.txn_ref);
   assert.equal(signature.verifyVnpaySignature({ params, hashSecret: FAKE_ENV.VNPAY_HASH_SECRET }), true);
   assert.equal(order(1203).order_status, "awaiting_payment", "không đổi order_status");
 });
@@ -133,7 +129,7 @@ test("URL cũ hết hạn: lần thử cũ expired, tạo lần thử mới vớ
   attemptOf(first.txn_ref).expires_at = new Date(Date.now() - 1000);
   const second = await create();
   assert.equal(attemptOf(first.txn_ref).status, "expired");
-  assert.equal(second.txn_ref, "ML1203T2");
+  assert.match(second.txn_ref, /^ML1203T2R[0-9A-HJ-NP-Z]{8}$/);
 });
 
 test("không tạo yêu cầu cho đơn đã paid, đơn COD, đơn của người khác, đơn quá hạn 24 giờ", async () => {
@@ -214,7 +210,7 @@ test("P3 khách hủy (mã 24): lần thử cancelled, đơn giữ unpaid, có t
   assert.equal(attemptOf(txn_ref).status, "cancelled");
   assert.equal(order(1203).payment_status, "unpaid");
   const retry = await create();
-  assert.equal(retry.txn_ref, "ML1203T2");
+  assert.match(retry.txn_ref, /^ML1203T2R[0-9A-HJ-NP-Z]{8}$/);
 });
 
 test("P4 phản hồi chậm: Return URL báo thành công nhưng chưa có IPN thì chỉ hiển thị chờ xác minh", async () => {
@@ -346,19 +342,6 @@ test("P9 thành công sau khi đơn đã hủy: đối soát, giữ trạng thá
   assert.match(attemptOf(txn_ref).reconciliation_note, /đã hủy/);
   assert.equal(order(1203).order_status, "cancelled");
   assert.notEqual(order(1203).payment_status, "paid");
-});
-
-test('khách hủy đơn tại tài khoản rồi IPN thành công đến muộn thì đối soát', async () => {
-  const { cancelUnpaid } = require('../src/services/orders/cancellation.service');
-  const voucherUsage = require('../src/services/vouchers/usage.service');
-  mock.method(voucherUsage,'releaseVoucherUsage',async()=>{});
-  const {txn_ref}=await create();
-  const result=await cancelUnpaid({user:CUSTOMER,params:{orderId:'1203'},body:{}});
-  assert.equal(result.order_status,'cancelled');
-  await ipn(callback(attemptOf(txn_ref)));
-  assert.equal(order(1203).order_status,'cancelled');
-  assert.equal(attemptOf(txn_ref).status,'needs_review');
-  assert.notEqual(order(1203).payment_status,'paid');
 });
 
 test("P10 hai lần thử cùng thành công: lần đầu succeeded, lần sau needs_review, đơn paid một lần", async () => {
@@ -555,4 +538,51 @@ test("Tạo yêu cầu: lần thử pending còn hạn nhưng số tiền khác 
   assert.notEqual(second.txn_ref, first.txn_ref);
   assert.equal(second.reused, false);
   assert.equal(second.amount, 300000);
+});
+
+// ---- Hợp đồng thanh toán lại cho lịch sử đơn/trang kết quả (Quyên gọi POST /api/payments/vnpay/create) ----
+
+test("Thanh toán lại sau thất bại: dùng đúng order_id hiện có, lần thử mới, không tạo đơn mới, số tiền do backend đọc", async () => {
+  const ordersBefore = store.state.orders.length;
+  const first = await create();
+  await ipn(callback(attemptOf(first.txn_ref), { vnp_ResponseCode: "51", vnp_TransactionStatus: "02" }));
+  // Trình duyệt gửi kèm số tiền: backend bỏ qua, chỉ đọc orders.grand_total.
+  const retry = await create(1203, CUSTOMER, { amount: 1000, grand_total: 1000 });
+  assert.equal(retry.order_id, 1203);
+  assert.equal(retry.attempt_no, 2);
+  assert.match(retry.txn_ref, /^ML1203T2R[0-9A-HJ-NP-Z]{8}$/);
+  assert.equal(retry.amount, 278000);
+  assert.equal(new URL(retry.payment_url).searchParams.get("vnp_Amount"), "27800000");
+  assert.equal(retry.reused, false);
+  assert.equal(store.state.orders.length, ordersBefore, "không tạo đơn hàng mới");
+});
+
+test("Thanh toán lại lặp (tải lại trang, bấm nhiều lần) khi URL còn hạn: chỉ một lần thử, cùng txn_ref", async () => {
+  const results = [];
+  for (let i = 0; i < 3; i += 1) results.push(await create());
+  assert.deepEqual(new Set(results.map((r) => r.txn_ref)).size, 1);
+  assert.deepEqual(results.map((r) => r.reused), [false, true, true]);
+  assert.equal(store.state.attempts.filter((a) => a.order_id === 1203).length, 1);
+});
+
+test("Thanh toán lại bị chặn khi đơn đang đối soát hoặc không còn chờ thanh toán; không tạo lần thử", async () => {
+  order(1203).payment_status = "needs_review";
+  await assert.rejects(create(), { status: 409, code: "PAYMENT_UNDER_REVIEW" });
+  order(1203).payment_status = "unpaid";
+  order(1203).order_status = "cancelled";
+  await assert.rejects(create(), { status: 409, code: "ORDER_NOT_PAYABLE" });
+  assert.equal(store.state.attempts.length, 0);
+});
+
+// Hồi quy PR76: nonce mới không được bỏ điều kiện yêu cầu hủy.
+test("Không tạo hoặc dùng lại link VNPay khi đơn có yêu cầu hủy", async () => {
+  order(1203).cancel_reason = "Khách đang yêu cầu hủy";
+  await assert.rejects(create(), { status: 409, code: "CANCEL_REQUEST_PENDING" });
+  assert.equal(store.state.attempts.length, 0);
+  order(1203).cancel_reason = null;
+  const pending = await create();
+  order(1203).cancel_reason = "Yêu cầu mới";
+  await assert.rejects(create(), { status: 409, code: "CANCEL_REQUEST_PENDING" });
+  assert.equal(store.state.attempts.length, 1);
+  assert.equal(store.state.attempts[0].txn_ref, pending.txn_ref);
 });

@@ -8,12 +8,12 @@ Người dùng đã xác nhận phê duyệt license của bảy mẫu trong phi
 
 ## Bộ script và thứ tự
 
-Huy rà số thứ tự 025/026 và database đích trước khi áp dụng chung. Lượt review chỉ chạy SQL Server local riêng, chưa chạy Azure. Không gọi migration từ start/build/request.
+Huy rà thứ tự 026 → 027 → 028 và database đích trước khi áp dụng chung. Lượt review chỉ chạy SQL Server local riêng, chưa chạy Azure. Không gọi migration từ start/build/request.
 
 1. Đối chiếu baseline/schema đang có và lịch sử áp dụng. Cần 006 uploads và auth-avatar để có hai CHECK purpose chuẩn; Studio cần 007 → 008 → 012. Không chạy lại baseline/seed hoặc script local trên database chung.
-2. [025-admin-studio-assets.sql](025-admin-studio-assets.sql): metadata, mặc định license pending, mapping asset và purpose studio_asset. Không tự công bố template hoặc sửa cấu hình/ID/version/mapping cũ. Định nghĩa CHECK lạ làm rollback, không bỏ qua validation.
-3. [026-admin-studio-asset-media.sql](026-admin-studio-asset-media.sql): quy tắc ready cho font/ảnh và MIME/kích thước studio_asset. Chạy sau 025.
-4. Chạy [027-studio-approved-template-versions.sql](027-studio-approved-template-versions.sql) trước khi phát hành code. Script đối chiếu đủ bảy mã, phiên bản, trạng thái, chín liên kết SP1–SP8 và SHA-256 cấu hình với bảng phê duyệt bên dưới. Nếu khác, dừng triển khai để rà mẫu cụ thể. Phiên bản mới vẫn mặc định pending.
+2. [026-admin-studio-assets.sql](026-admin-studio-assets.sql): metadata, mặc định license pending, mapping asset và purpose studio_asset. Không tự công bố template hoặc sửa cấu hình/ID/version/mapping cũ. Định nghĩa CHECK lạ làm rollback, không bỏ qua validation.
+3. [027-admin-studio-asset-media.sql](027-admin-studio-asset-media.sql): quy tắc ready cho font/ảnh và MIME/kích thước studio_asset. Chạy sau 026.
+4. Chạy [028-studio-approved-template-versions.sql](028-studio-approved-template-versions.sql) trước khi phát hành code. Script đối chiếu đủ bảy mã, phiên bản, trạng thái, chín liên kết SP1–SP8 và SHA-256 cấu hình với bảng phê duyệt bên dưới. Nếu khác, dừng triển khai để rà mẫu cụ thể. Phiên bản mới vẫn mặc định pending.
 
 Lưu thiết kế sau #49 cần migration 021 → 017 (ownership ảnh nguồn/phiên bản), SP7 cần 015/019; upload mới cần 020/022. Dùng thứ tự phụ thuộc #49 trong README, không sắp tên số để chạy mù.
 
@@ -21,8 +21,8 @@ Lưu thiết kế sau #49 cần migration 021 → 017 (ownership ảnh nguồn/p
 
 | Script | Phân loại |
 | --- | --- |
-| admin-assets-metadata.draft.sql | Giữ lịch sử local; bản triển khai thay bằng 025. Bản mới nhận CHECK purpose sau avatar, đã tái hiện và sửa lỗi whitelist cũ. |
-| admin-assets-media-ready.draft.sql | Giữ lịch sử local; thay bằng 026 khi triển khai. |
+| admin-assets-metadata.draft.sql | Giữ lịch sử local; bản triển khai thay bằng 026. Bản mới nhận CHECK purpose sau avatar, đã tái hiện và sửa lỗi whitelist cũ. |
+| admin-assets-media-ready.draft.sql | Giữ lịch sử local; thay bằng 027 khi triển khai. |
 | admin-assets-local-006.sql / admin-assets-local-studio.sql | Wrapper SQLCMD có guard DB local; không đưa vào lịch Azure. |
 | admin-assets-template-names.local.sql | Bản sửa dữ liệu riêng, so khớp tên cũ chính xác; không dùng trên DB chung. Tên nào khác bản đã ghi nhận cần rà dữ liệu và bàn giao script riêng, không tự ghi đè. |
 | admin-assets-media-verify.sql / admin-assets-verify.sql | Kiểm chứng local; không phải migration triển khai. |
@@ -30,7 +30,7 @@ Lưu thiết kế sau #49 cần migration 021 → 017 (ownership ảnh nguồn/p
 
 ## Đối chiếu local và hồ sơ phê duyệt
 
-Clone MemoriaLab_CuongGD3_StudioVerify thành MemoriaLab_CuongGD3_PR69Schema_8a12c69e. 025/026 chạy rồi chạy lại, giữ **8 phiên bản template, 10 mapping**, ID/name/config_json/is_active và toàn bộ mapping giống trước. 21 CHECK liên quan đều trusted/enabled. Test chèn template thiếu license nhận pending rồi rollback. Không thay DB nguồn.
+Clone MemoriaLab_CuongGD3_StudioVerify thành MemoriaLab_CuongGD3_PR69Schema_8a12c69e. 026/027 chạy rồi chạy lại, giữ **8 phiên bản template, 10 mapping**, ID/name/config_json/is_active và toàn bộ mapping giống trước. 21 CHECK liên quan đều trusted/enabled. Test chèn template thiếu license nhận pending rồi rollback. Không thay DB nguồn.
 
 | Mã mẫu | Phiên bản | Sản phẩm | Nguồn hiện có (provenance) | Trạng thái và còn thiếu |
 | --- | --- | --- | --- | --- |

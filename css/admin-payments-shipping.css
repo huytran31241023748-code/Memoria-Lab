@@ -93,6 +93,7 @@
   align-items: center;
   gap: 12px;
 }
+.admin-ps-dialog-head .btn { flex: none; width: auto; }
 .admin-ps-section { margin-top: 16px; }
 .admin-ps-section h3 { margin: 0 0 8px; font-size: 1rem; }
 .admin-ps-dl {
@@ -124,6 +125,7 @@
 /* Thuộc tính hidden phải thắng display của các khối có lớp riêng (pager, fieldset giao thất bại, bảng). */
 .admin-ps-pager[hidden],
 .admin-ps-table[hidden],
+.admin-ps-retry[hidden],
 .admin-ps-form fieldset[hidden] { display: none; }
 
 /* Scoped payment detail; shared shipping dialogs keep their layout. */

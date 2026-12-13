@@ -9,7 +9,7 @@ function capture(t,fail){
  t.mock.method(database.sql,'Request',function(actualTx){
    assert.equal(actualTx,tx); const values={};
    return {input(k,type,v){values[k]=v;return this;},async query(text){
-     const stage=text.includes('INSERT INTO dbo.design_versions')?'version':text.includes('design_version_files')?'source':'sticker';
+     const stage=text.includes('INSERT INTO dbo.design_versions')?'version':text.includes('design_version_files')?'source':text.includes('candidates AS')?'background':'sticker';
      calls.push({stage,values}); if(stage===fail)throw Error('linked record failed');
      return {recordset:[{version_id:42}]};
    }};
@@ -26,4 +26,24 @@ test('version saves owned source links and sticker links using the same transact
 for(const stage of ['source','sticker'])test('link failure '+stage+' propagates to the transaction owner',async t=>{
  const {tx,calls}=capture(t,stage);await assert.rejects(model.insertVersion(data,tx),e=>e.code==='DESIGN_STORAGE_UNAVAILABLE');
  assert.equal(calls.at(-1).stage,stage);
+});
+
+for (const value of ['/api/assets/asset/900/media', '/assets/studio/backgrounds/bg-01-5x15.png']) {
+  test('background uses the same version transaction: ' + value, async t => {
+    const {tx, calls} = capture(t);
+    const canvas = {...JSON.parse(config), background:{type:'image',value}};
+    await model.insertVersion({...data,canvasConfigJson:JSON.stringify(canvas)},tx);
+    assert.deepEqual(calls.map(call=>call.stage), ['version','source','sticker','background']);
+    assert.equal(calls.at(-1).values.version_id,42);
+  });
+}
+test('failed background link aborts save and invalid paths never resolve', async t => {
+  const {tx} = capture(t,'background');
+  const save = value => model.insertVersion({...data,canvasConfigJson:JSON.stringify({
+    background:{type:'image',value}
+  })}, tx);
+  await assert.rejects(save('/api/assets/asset/900/media'), {code:'DESIGN_STORAGE_UNAVAILABLE'});
+  for (const value of ['https://example.org/bg.png','/assets/studio/../bg.png','/api/assets/template/1/media','900']) {
+    await assert.rejects(save(value),{code:'BACKGROUND_INVALID'});
+  }
 });

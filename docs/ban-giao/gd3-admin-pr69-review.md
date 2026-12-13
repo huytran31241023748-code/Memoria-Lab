@@ -64,7 +64,7 @@ Bằng chứng: [admin-pr69-review-2026-12-13.json](../kiem-thu/bang-chung/admin
 
 Đã nằm trong merge 02caf65: backend/src/models/designs/version.model.js và cập nhật main. Phần review dự kiến commit riêng:
 
-- backend/database/migrations/025-admin-studio-assets.sql; 026-admin-studio-asset-media.sql; admin-studio-assets-deployment.md; README.md.
+- backend/database/migrations/026-admin-studio-assets.sql; 027-admin-studio-asset-media.sql; admin-studio-assets-deployment.md; README.md.
 - backend/scripts/seed-admin-assets-local.js; backend/src/services/assets/template-seed-license.js; js/admin/users.js.
 - backend/tests/admin-assets-history.test.js; admin-assets-history.integration.js; admin-users-ui.test.js; designs-persistence.test.js; designs-version-links.test.js; designs-version-links-local.integration.js; admin-template-seed-license.test.js; admin-assets-migrations-local.integration.js; admin-pr69-dependencies-local.integration.js.
 - docs/api/admin-assets-handoff.md; docs/api/admin-users.md; docs/ban-giao/gd3-admin-integration-ready.md; tài liệu này; evidence JSON; docs/kiem-thu/ket-qua.csv; docs/kiem-thu/loi-va-kiem-tra-lai.csv.
@@ -163,7 +163,7 @@ HTTP mới trên nhánh thật3144/DB local riêng:26Users, tìm mã/email/phone
 
 SQL rollback ảnh nguồn/sticker trên DB PR69Schema thử lại bị ELOGIN do credential hiện dùng không truy cập DB schema đó; chưa đổi quyền/mật khẩu. Không tuyên bố3ca SQL này đạt ở lượt hiện tại. Test mock ownership/link/rollback trong npm test và bằng chứng SQL cũ còn nguyên; cần đúng credential schema riêng nếu muốn chạy lại SQL opt-in. Không dùng Azure thay thế.
 
-Migration: nhánh thật có023-product-categories.sql/verify và025-admin-studio-assets.sql→026-admin-studio-asset-media.sql. File024-product-promotions.sql/verify ở3143 chưa nhập. Cặp023/024 trùng số chờ Huy/người quản lý schema chốt cho môi trường chung, dùng tên đầy đủ/điều kiện schema, không auto-run. License7mẫu vẫn bàn giao riêng, nguồn/bằng chứng/người duyệt còn chờ, không đổi confirmed/pending.
+Migration: nhánh thật có023-product-categories.sql/verify và026-admin-studio-assets.sql→027-admin-studio-asset-media.sql. File024-product-promotions.sql/verify ở3143 chưa nhập. Cặp023/024 trùng số chờ Huy/người quản lý schema chốt cho môi trường chung, dùng tên đầy đủ/điều kiện schema, không auto-run. License7mẫu vẫn bàn giao riêng, nguồn/bằng chứng/người duyệt còn chờ, không đổi confirmed/pending.
 
 PR69 hiện có tiêu đề feat(admin): tích hợp các màn quản trị và chi tiết đơn hàng (không chứa tên giai đoạn). Đề xuất tiêu đề cuối: feat(admin): integrate management screens, dashboard and production files. Người dùng tự đổi bằng gh pr edit69, tự push. Không đổi lịch sử commit/tên nhánh/đường dẫn tài liệu.
 
@@ -328,11 +328,19 @@ Kết quả cuối lượt license/testskip: toàn bộ npm test với preloadSQ
 
 ## Đóng feedback về catalog và license Studio
 
-- Tài nguyên dùng `025-admin-studio-assets.sql`, `026-admin-studio-asset-media.sql`, `027-studio-approved-template-versions.sql` theo thứ tự này. Hai số 023/024 thuộc Danh mục/Khuyến mãi. Bảng nguồn và phiên bản duyệt nằm trong [hướng dẫn triển khai](../../backend/database/migrations/admin-studio-assets-deployment.md). Nếu mã băm khác, dừng trước khi phát hành API.
+- Tài nguyên dùng `026-admin-studio-assets.sql`, `027-admin-studio-asset-media.sql`, `028-studio-approved-template-versions.sql` theo thứ tự này. Hai số 023/024 thuộc Danh mục/Khuyến mãi. Bảng nguồn và phiên bản duyệt nằm trong [hướng dẫn triển khai](../../backend/database/migrations/admin-studio-assets-deployment.md). Nếu mã băm khác, dừng trước khi phát hành API.
 - API chi tiết sản phẩm chọn phiên bản active, confirmed mới nhất theo mã và thành phần. Photobooth chỉ cho chọn sản phẩm có mẫu khả dụng. Studio kiểm tra mẫu cho thiết kế mới. Thiết kế đã lưu tiếp tục mở bằng ID.
 - Sticker hỗ trợ upload và đường dẫn tĩnh trong assets/studio. Trên màn có công cụ đổi nền, Studio cho chọn ảnh toàn cục hoặc đúng sản phẩm. Thiết kế lưu đường dẫn ổn định. Nền ngừng cung cấp có nhãn riêng khi mở lại. Nếu ảnh lỗi, cần thay nền hoặc tải lại trước khi xuất PNG.
 - Khung Photobooth là bộ khung tích hợp sẵn. SP4/6/7/8 giữ giới hạn bố cục cố định. Catalog xác định phiên bản template cho phép lưu; canvas dùng các bố cục mà Studio đã hỗ trợ.
-- SQL Express QA đã chạy 025 và 026 hai lượt; 027 chuyển tiếp và chạy lại trong transaction rollback. Qua API Customer đã tạo, lưu phiên bản và mở lại thiết kế của cả bảy mẫu SP1–SP7, đối chiếu ID phiên bản và nền trong canvas JSON, sau đó dọn thiết kế thử. Bộ chọn được kiểm tra bằng DOM giả lập.
+- SQL Express QA đã chạy 026 và 027 hai lượt; 028 chuyển tiếp và chạy lại trong transaction rollback. Qua API Customer đã tạo, lưu phiên bản và mở lại thiết kế của cả bảy mẫu SP1–SP7, đối chiếu ID phiên bản và nền trong canvas JSON, sau đó dọn thiết kế thử. Bộ chọn được kiểm tra bằng DOM giả lập.
 
-- SQL Express riêng đã kiểm tra thêm phiên bản mới pending cùng mã. Truy vấn sản phẩm vẫn trả phiên bản confirmed và model lưu từ chối ID pending. Script 027 dừng với 51830 nếu cấu hình bị thay và 51831 nếu thiếu liên kết thành phần SP8. Đã rollback dữ liệu thử.
+- SQL Express riêng đã kiểm tra thêm phiên bản mới pending cùng mã. Truy vấn sản phẩm vẫn trả phiên bản confirmed và model lưu từ chối ID pending. Script 028 dừng với 51830 nếu cấu hình bị thay và 51831 nếu thiếu liên kết thành phần SP8. Đã rollback dữ liệu thử.
 - Node 24.24.0 đạt 884/884 test, 0 fail, 0 skip, 0 TODO. Ba nhóm SQL dùng cấu hình riêng ngoài repo, tăng timeout kết nối và truy vấn cho môi trường thử sau khi gặp timeout mặc định. Check, build và diff-check đạt. Giữ bước nghiệm thu trực quan và xuất PNG trên trình duyệt cho người dùng.
+
+## 14/12/2026 · Main 2b2acc8 và lịch sử ảnh nền
+
+- Giữ một lần nạp Payment/Shipping sau shell. Lịch sử thanh toán dùng thẻ theo giao diện Admin và nhãn đối soát từ #80. Shipping giữ thông báo lỗi GET sau PATCH. Kiểm tra chuyển panel, hết phiên, thiếu quyền, lỗi mạng, xung đột, chuyển trạng thái đơn và request_id bằng test tự động. Giữ nonce VNPay và CANCEL_REQUEST_PENDING của #82.
+- Lưu nền ảnh tra cứu chính xác một asset background đủ điều kiện và kiểm tra mapping theo sản phẩm và thành phần của template. Liên kết nằm trong transaction cùng phiên bản, ảnh nguồn, sticker. Màn Admin sử dụng in_history để chặn thay file. Media của nền lịch sử cần license confirmed và file hợp lệ. SP8 dựng bản xuất từ nền riêng của từng thành phần.
+- [Thứ tự triển khai và đối chiếu thiết kế cũ](../../backend/database/migrations/README.md). 025 dành cho địa giới. Studio dùng 026 → 027 → 028. Đã thử script đối chiếu, bổ sung, chạy lại trong transaction trên SQL Express QA. Chưa áp dụng Azure.
+- Giới hạn đã rà: lớp chữ lưu font_family theo tên, chưa có ID/version file. Font Admin đổi tên, thay file hoặc ngừng cung cấp có thể làm bản mở lại dùng font thay thế và thay đổi độ rộng chữ. Muốn bảo toàn cần lưu định danh phiên bản font và nạp font lịch sử. Sticker đã có liên kết qua mã hoặc ID. Khung cài sẵn và ảnh nền tĩnh phụ thuộc nội dung file triển khai. Lưu cùng đường dẫn không bảo vệ được khi thay nội dung trực tiếp trong kho tệp.
+- Test SQL dùng metadata file QA và rollback. Test media giả lập luồng đọc kho tệp. Konva chạy với DOM, Image và canvas giả lập để đối chiếu lệnh vẽ và chặn xuất khi lỗi. Chưa đối chiếu pixel PNG hoặc object R2 thật trong lượt này.

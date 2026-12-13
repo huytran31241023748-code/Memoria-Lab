@@ -81,3 +81,26 @@ test('management reports a history conflict instead of claiming a replacement su
     products: [], is_active: false,
   } }), error => error.code === 'ASSET_FILE_IN_HISTORY' && error.status === 409);
 });
+
+test('retired background media requires history and confirmed license', async t => {
+  const {media} = require('../src/controllers/assets/media.controller');
+  const storage = require('../src/services/uploads/r2-storage.service');
+  const item = {type:'background',file_id:23,is_active:false,license_status:'confirmed',in_history:false};
+  t.mock.method(assets,'detail',async()=>item);
+  t.mock.method(database,'getPool',async()=>({request:()=>({
+    input(key,type,id){assert.equal(id,23);},
+    async query(){return {recordset:[{storage_key:'studio/assets/old.png',mime_type:'image/png'}]};}
+  })}));
+  let sent = false;
+  t.mock.method(storage,'readObjectStream',async ({storageKey})=>{
+    assert.equal(storageKey,'studio/assets/old.png');
+    return {contentLength:1,body:{pipe(){sent=true;}}};
+  });
+  const read = ()=>media({params:{kind:'asset',id:'900'}},{set(){}});
+  await assert.rejects(read(),{code:'ASSET_NOT_FOUND'});
+  item.in_history=true;
+  await read();
+  assert.ok(sent);
+  item.license_status='rejected';
+  await assert.rejects(read(),{code:'ASSET_NOT_FOUND'});
+});
