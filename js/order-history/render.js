@@ -1,3 +1,4 @@
+import { orderActions } from './actions.js';
 import { stages, orderStage, dateLabel, moneyLabel, paymentLabel, shippingLabel, hasReview, orderHasReview } from './presentation.js';
 
 export function createOrderViews(document, onReview = () => {}) {
@@ -127,6 +128,7 @@ export function createOrderViews(document, onReview = () => {}) {
     const heading = node('div', 'order-detail-heading');
     heading.append(node('h1', '', 'Đơn hàng #' + order.order_code), note('Ngày đặt ' + dateLabel(order.created_at)), badge(order, shipment), note(paymentLabel(order)));
     fragment.append(heading);
+    fragment.append(orderActions(document, order));
     const progress = node('section', 'order-box');
     progress.append(node('h2', '', 'Tiến trình đơn hàng'));
     const current = orderStage(order, shipment);
