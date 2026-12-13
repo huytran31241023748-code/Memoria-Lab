@@ -669,17 +669,22 @@ test("SP8 restores the same zoom, position and crop across repeated save and reo
   });
 });
 
-test("Studio selection requires a frame and keeps it on return for all four Photobooth products", () => {
+test("Studio selection requires a frame and keeps it on return for all four Photobooth products", async () => {
   const url = "https://memoria.test/studio-select.html";
   const html = fs.readFileSync(path.join(root, "studio-select.html"), "utf8");
-  const open = (pageUrl) => {
+  const open = async (pageUrl, blocked = null) => {
     const dom = new JSDOM(html, { url: pageUrl, runScripts: "outside-only" });
+    dom.window.fetch = async path => {
+      const id = Number(path.split("/").pop());
+      const codes = {1:"TPL-PS-01",2:"TPL-PS-02",3:"TPL-PC-01",5:"TPL-CD-01"};
+      return Response.json({data:{studioTemplates:id === blocked ? [] : [{templateCode:codes[id]}]}});
+    };
     for (const script of ["js/products.js", "js/studio/frame-options.js", "js/studio-selection.js"]) {
-      dom.window.eval(fs.readFileSync(path.join(root, script), "utf8"));
+      await dom.window.eval(fs.readFileSync(path.join(root, script), "utf8"));
     }
     return dom;
   };
-  const dom = open(url);
+  const dom = await open(url);
   try {
     const { document } = dom.window;
     const cards = [...document.querySelectorAll("[data-product-id]")];
@@ -698,7 +703,10 @@ test("Studio selection requires a frame and keeps it on return for all four Phot
   } finally {
     dom.window.close();
   }
-  const returned = open(url + "?productId=5&frame=gold-party");
+  const restricted = await open(url, 2);
+  assert.equal(restricted.window.document.querySelector('[data-product-id="2"]'), null);
+  restricted.window.close();
+  const returned = await open(url + "?productId=5&frame=gold-party");
   try {
     assert.equal(returned.window.document.querySelector('input[name="studio-frame"]:checked').value, "gold-party");
   } finally {

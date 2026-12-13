@@ -1,3 +1,4 @@
+import { isStudioMediaUrl } from './media-url.js';
 import { getStudioSticker, getStudioStickerByMarker } from "./sticker-catalog.js";
 
 const MIN_IMAGE_ZOOM = 0.5;
@@ -423,7 +424,13 @@ async function mountStudioCanvasInternal({
     registerEditable(node);
   }
 
+  let backgroundRequest = 0;
+  let backgroundReady = true;
   async function drawBackground() {
+    const request = ++backgroundRequest;
+    const saved = currentConfig.background;
+    const custom = saved?.type === "image";
+    backgroundReady = !custom;
     backgroundLayer.destroyChildren();
     const background = parseBackground(currentConfig.background);
     const bgRect = new K.Rect({
@@ -431,12 +438,15 @@ async function mountStudioCanvasInternal({
       y: 0,
       width: stage.width(),
       height: stage.height(),
-      fill: background.color || "#F7EEE8",
+      fill: custom ? "#F7EEE8" : background.color || "#F7EEE8",
     });
     backgroundLayer.add(bgRect);
-    if (product.backgroundImage) {
+    if (custom || product.backgroundImage) {
       try {
-        const image = await loadImage(product.backgroundImage);
+        if (custom && !isStudioMediaUrl(saved.value)) throw Error("Đường dẫn nền đã lưu không hợp lệ.");
+        const image = await loadImage(custom ? saved.value : product.backgroundImage);
+        if (request !== backgroundRequest || destroyed) return;
+        backgroundReady = true;
         backgroundLayer.add(new K.Image({
           x: 0,
           y: 0,
@@ -446,7 +456,8 @@ async function mountStudioCanvasInternal({
           listening: false,
         }));
       } catch (error) {
-        onImageLoadError(error);
+        if (request !== backgroundRequest || destroyed) return;
+        onImageLoadError(custom ? Error("Nền đã lưu chưa tải được. Hãy chọn lại nền trước khi xuất ảnh.") : error);
       }
     }
     backgroundLayer.batchDraw();
@@ -473,7 +484,7 @@ async function mountStudioCanvasInternal({
       drawWoodFrame(frame);
       frameLayer.add(new K.Rect({
         ...scaledRect(18, 18, 555, height - 36),
-        fill: "#f7eee8",
+        fill: currentConfig.background?.type === "image" ? undefined : "#f7eee8",
         stroke: "#d8c1be",
         strokeWidth: 5 * displayScale,
       }));
@@ -482,7 +493,7 @@ async function mountStudioCanvasInternal({
     if (product.qr) {
       frameLayer.add(new K.Rect({
         ...scaledRect(18, 18, width - 36, height - 36),
-        fill: "#f7f3ef",
+        fill: currentConfig.background?.type === "image" ? undefined : "#f7f3ef",
         stroke: "#d29a61",
         strokeWidth: 8 * displayScale,
       }));
@@ -954,15 +965,16 @@ async function mountStudioCanvasInternal({
     return true;
   }
 
-  function setBackground(color, nextFrameStyle = null, nextFrameId = nextFrameStyle) {
+  function setBackground(color, nextFrameStyle = null, nextFrameId = nextFrameStyle, imageUrl = null) {
+    if (imageUrl && !isStudioMediaUrl(imageUrl)) throw Error("Đường dẫn nền không hợp lệ.");
     frameStyleState = normalizeFrameStyle(nextFrameStyle);
     delete currentConfig.frame_id;
     delete currentConfig.frame_style;
     if (nextFrameId) currentConfig.frame_id = nextFrameId;
     if (nextFrameStyle) currentConfig.frame_style = frameStyleState;
     currentConfig.background = {
-      type: "color",
-      value: color || "#F7EEE8",
+      type: imageUrl ? "image" : "color",
+      value: imageUrl || color || "#F7EEE8",
     };
     drawBackground();
     drawFrameDecorations();
@@ -1214,6 +1226,7 @@ async function mountStudioCanvasInternal({
   }
 
   async function exportDataUrl(pixelRatio = 2) {
+    if (!backgroundReady) throw Error("Nền thiết kế chưa sẵn sàng. Hãy tải lại hoặc chọn nền khác.");
     const wasVisible = transformer.visible();
     const guidesWereVisible = guideLayer.visible();
     transformer.hide();

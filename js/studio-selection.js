@@ -1,9 +1,10 @@
 /* Chọn sản phẩm và khung trước khi mở Photobooth. */
-(function () {
+(async function () {
   "use strict";
 
   const SUPPORTED = new Map([[1, "SP1"], [2, "SP2"], [3, "SP3"], [5, "SP5"]]);
-  const products = (window.products || []).filter((product) => SUPPORTED.has(product.id));
+  const templateCodes = {1:"TPL-PS-01", 2:"TPL-PS-02", 3:"TPL-PC-01", 5:"TPL-CD-01"};
+  const candidates = (window.products || []).filter(product => SUPPORTED.has(product.id));
   const list = document.querySelector("#studio-product-list");
   const summary = document.querySelector("#selected-product-summary");
   const continueLink = document.querySelector("#continue-photobooth");
@@ -13,6 +14,17 @@
   const frames = window.MemoriaStudioFrames;
   const query = new URLSearchParams(window.location.search);
   const requestedId = Number(query.get("productId"));
+  const available = await Promise.allSettled(candidates.map(async product => {
+    const response = await fetch("/api/products/" + product.id, {cache:"no-store"});
+    if (!response.ok) throw Error("catalog");
+    const {data} = await response.json();
+    return data.studioTemplates.some(t => t.templateCode === templateCodes[product.id]) ? product : null;
+  }));
+  const products = available.filter(result => result.status === "fulfilled" && result.value).map(result => result.value);
+  if (!products.length || available.some(result => result.status === "rejected")) {
+    error.hidden = false;
+    error.textContent = products.length ? "Một số sản phẩm chưa tải được mẫu." : "Chưa có mẫu khả dụng. Vui lòng tải lại trang.";
+  }
   let selectedId = products.some((product) => product.id === requestedId) ? requestedId : null;
 
   const money = (value) => `${new Intl.NumberFormat("vi-VN").format(value)}đ`;

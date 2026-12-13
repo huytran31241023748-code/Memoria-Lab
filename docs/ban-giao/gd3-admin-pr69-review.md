@@ -64,7 +64,7 @@ Bằng chứng: [admin-pr69-review-2026-12-13.json](../kiem-thu/bang-chung/admin
 
 Đã nằm trong merge 02caf65: backend/src/models/designs/version.model.js và cập nhật main. Phần review dự kiến commit riêng:
 
-- backend/database/migrations/023-admin-studio-assets.sql; 024-admin-studio-asset-media.sql; admin-studio-assets-deployment.md; README.md.
+- backend/database/migrations/025-admin-studio-assets.sql; 026-admin-studio-asset-media.sql; admin-studio-assets-deployment.md; README.md.
 - backend/scripts/seed-admin-assets-local.js; backend/src/services/assets/template-seed-license.js; js/admin/users.js.
 - backend/tests/admin-assets-history.test.js; admin-assets-history.integration.js; admin-users-ui.test.js; designs-persistence.test.js; designs-version-links.test.js; designs-version-links-local.integration.js; admin-template-seed-license.test.js; admin-assets-migrations-local.integration.js; admin-pr69-dependencies-local.integration.js.
 - docs/api/admin-assets-handoff.md; docs/api/admin-users.md; docs/ban-giao/gd3-admin-integration-ready.md; tài liệu này; evidence JSON; docs/kiem-thu/ket-qua.csv; docs/kiem-thu/loi-va-kiem-tra-lai.csv.
@@ -163,7 +163,7 @@ HTTP mới trên nhánh thật3144/DB local riêng:26Users, tìm mã/email/phone
 
 SQL rollback ảnh nguồn/sticker trên DB PR69Schema thử lại bị ELOGIN do credential hiện dùng không truy cập DB schema đó; chưa đổi quyền/mật khẩu. Không tuyên bố3ca SQL này đạt ở lượt hiện tại. Test mock ownership/link/rollback trong npm test và bằng chứng SQL cũ còn nguyên; cần đúng credential schema riêng nếu muốn chạy lại SQL opt-in. Không dùng Azure thay thế.
 
-Migration: nhánh thật có023-product-categories.sql/verify và023-admin-studio-assets.sql→024-admin-studio-asset-media.sql. File024-product-promotions.sql/verify ở3143 chưa nhập. Cặp023/024 trùng số chờ Huy/người quản lý schema chốt cho môi trường chung, dùng tên đầy đủ/điều kiện schema, không auto-run. License7mẫu vẫn bàn giao riêng, nguồn/bằng chứng/người duyệt còn chờ, không đổi confirmed/pending.
+Migration: nhánh thật có023-product-categories.sql/verify và025-admin-studio-assets.sql→026-admin-studio-asset-media.sql. File024-product-promotions.sql/verify ở3143 chưa nhập. Cặp023/024 trùng số chờ Huy/người quản lý schema chốt cho môi trường chung, dùng tên đầy đủ/điều kiện schema, không auto-run. License7mẫu vẫn bàn giao riêng, nguồn/bằng chứng/người duyệt còn chờ, không đổi confirmed/pending.
 
 PR69 hiện có tiêu đề feat(admin): tích hợp các màn quản trị và chi tiết đơn hàng (không chứa tên giai đoạn). Đề xuất tiêu đề cuối: feat(admin): integrate management screens, dashboard and production files. Người dùng tự đổi bằng gh pr edit69, tự push. Không đổi lịch sử commit/tên nhánh/đường dẫn tài liệu.
 
@@ -294,3 +294,45 @@ git push origin HEAD:feature/admin-commit-ready
 ~~~
 
 Kết quả cuối toàn bộ Admin sau#76: Node24.24.0; npm test866=860pass/0fail/4skip/2TODO;14testOrdersUI (gồm request_id approve/reject) đạt;23testOrders/API đầu lượt đạt;1SQLQRchínhthức trênDBQA riêng đạt; HTTP Orders và hồi quy Users/Reviews/ảnhR2/Dashboard/Danh mục/Khuyến mãi đềuđạt. Check621JS/1126links/build395file đạt; git diff --check/git diff --cached --check đạt,0unmerged. Haiđơnmanual id1/id4 đượcđểlạicóchủđíchchotest, snapshot/helperrestore ngoài repo. Khôngcócommit/pushmới; phầnđãlàm đãgomđủ,khôngcònchờ#76/#78. Người dùng nghiệmthuUIrồi tựstage5filevàcommitmerge/push.
+
+
+## Rà các mục còn lại sau push83b4e0f
+
+Phân biệt thiếu chức năng với kiểm thử opt-in:2TODO Studio/cart đã lỗi thời (ghi cart NOT_IMPLEMENTED và yêu cầu rejectdraft khi thêmgiỏ). Mã hiện hành cho phép lưu draft tronggiỏ, chặn lúc checkout. Đã thay bằng2test đi từ persistence/export Studio thật qua kiểm tra ownership/readiness dùng model giả:4SPready hợp lệ, chủkhác bịchặn; draft đượcgiữ nhưngcheckoutbịchặn, exportxongđủđiều kiện, filehỏnglạibịchặn. Không đổi nghiệp vụ/validation.71test Studio/cart/checkout pass,0TODO trong lượt này; không suy ra kết quả fullnpm mới chưa chạy.
+
+Test SQL catalog opt-in đã bật RUN_SQL_INTEGRATION=true riêng trên DBIntegrationQA local và pass1/1. Đây là testSQLthật; npmtestmặcđịnh vẫn chủđíchskip nếu không bật biến. Các testmigrationavatar/uploads yêu cầu DBcóTesttrongtên và cờconfirm; không chạy migration trên DBQAđang có dữliệu hoặcAzure để ép hết skip. Skipkhông phải tuyên bố thiếu chức năngAdmin.
+
+Retrythủcông: production-workspace.readPrintDetail vẫn can_retry_file=false và chưa có route Admin retry. print-file.service đã có lease,claimtoken,giớihạnlượt,queue tựthử lại; đây không phải toàn bộ tínhnăngchưa có. Phần cần bổ sung là endpointAdmin POST theoorder/item +requireAuthOrigin/role, transaction kiểmtrapaid/chưahủy/đúngSP7/snapshotnguồn/QR/filelỗi/chưahếtlượt, chốngtrùng và kíchhoạt dispatcherhiệncó, UIđọclạivàbáo lỗi. Không tựreset bộđếmlượt hoặcxóafile/R2 đểthử vôhạn. SP1–SP6/SP8 làfilethiếtkếđãmua, không dùng cùng thao tácghépQRSP7. Đây là phươngán kỹthuật, chưa có mãAPI/UIretry mới trong lượt này; cần thống nhấtphạmviAPI với chủmodule theo quy tắc dựán trước khi bổ sung luồngghi file.
+
+License7mẫu: chủmẫu/Vanh cungcấp tệp/commitgốc, tácgiả, giấyphép/căn cứ quyềncủa các thànhphần; nhóm chỉđịnhngườiduyệt. Không thể tựxácnhậnconfirmed khi hồsơthiếu. Migration023/024trùngsố: thứtựtheotên/điềukiện đãghi; Huy/quảnlýschema chốt sốchínhthức cho toànnhóm, không tựrename lịch sử cóthểđãáp. Đây là đầu vào/quyếtđịnh chung còn chờ, không phải lỗiUI cóthể tựsửa.
+
+Lượt này chỉ sửa backend/tests/studio-workflow.test.js và2tài liệu bàn giao/AIusage, chưastage/commit/push. Kết quả riêng lưu D:/Temp/pr69-review/remaining-studio-cart-tests.log.
+
+
+## License đã duyệt / kiểm thử SQL còn skip — cập nhật tiếp theo
+
+Người dùng xác nhận duyệt license7mẫu trong phiên hiện tại; không còn chờ quyết định duyệt license như các mục lịch sử. SQLQA xác nhận7phiên bản hiện hành confirmed/cólicense_source; SBv1 lịch sử vẫnpending, không sửa. Chi tiết cập nhật ở migrations/admin-studio-assets-deployment.md. Không ghiAzure hay tự coi lời xác nhận là giấyphép bênngoài; lưu hồsơnguồn kèm quyếtđịnh khi bàn giao chung.
+
+Retrythủcông không được xácđịnh là yêu cầuMust riêng trong phạmviAdmin đãchốt. Lỗi tạm thời được backend tựchuyểnpending và dispatcher xử lý tốiđa5lượt, lease5phút, quét30giây; lỗi terminal/hếtlượt giữfailed cần người phụtrách điều tra, khôngreset bộđếmbằngnútgiả. Có thể giữ tựđộng và xem nút Admin retry là mởrộngtùychọn. Lưu ý thực tế: server.js khởiđộng worker, app.js củaVercel chưa khởiđộng worker; serverQA3144 cũng dùngcreateApp riêng nên không tự chạy nền. Huy/người triểnkhai cần bốtrí worker bềnvững hoặc lịch/kíchhoạt phùhợp trước khi tuyênbố production tựxửlýfile hoànchỉnh. Lượt này chỉ kiểm thử thuậttoánqueue/lease/mức5 bằng test, không bậtworker ghiR2 trênfixtureQA.
+
+Đã chạy riêng các testskip: SQLcatalog1/1pass trênDBIntegration; avatar/uploads18/18pass trên DBmới MemoriaLab_CuongGD3_MigrationTest_83b4e0f1 (baseline46bảng chínhthức, khôngseed/nghiệpvụthật). UserQA chỉđược cấp db_owner trong DBTest mới, khôngđổi quyền DBchung/Azure. Không chạy migration trên DBIntegrationđangdùng. Avatar test trướcđó lỗi vì SET XACT_ABORT OFF ởRPCtrước khôngáp vàoINSERT RPCsau, đã sửa trong cùngbatch INSERT bịtừchối; giữ các CHECK/validation ứngdụng.
+
+Ca Windowsfile-symlink EPERM đã đổi sang directoryjunction kiểmtra cùngescape ra ngoàipublic (khôngcần quyềnfilesymlink), deployment3/3pass khôngskip.2TODOStudio cũ đãthay kiểmthử đúngnghiệpvụ,71testliênquanpass. Không xóa test hoặc tắtCHECK đểépđạt.
+
+Đang chạy toànbộnpmtest với NODE_OPTIONS preload riêng ngoài repo: chỉ3fileSQLopt-in được nhận cấu hình local tươngứng; các test khác khôngnhận secretSQL. Harness ởD:/Temp/pr69-review/remaining-sql-preload.cjs; logremaining-all-with-sql.log. Npmtestmặcđịnh vẫn có3SQLskip nếu khôngcấpfixture/cờconfirm, đólà chủđích antoàn; kếtquả lượt bậtSQL xem mục cuối. Không commit preloader/credential/.env/log/DBQA.
+
+
+Kết quả cuối lượt license/testskip: toàn bộ npm test với preloadSQLQA theo từngfile đã chạy882/882pass,0fail/0skip/0TODO (logD:/Temp/pr69-review/remaining-all-with-sql.log). Check621JS/1126links và build395file đạt; diff-check đạt. Npmtestmặcđịnh khôngcấpDB vẫnskip3caSQL đểgiữguard, nhưng ba ca đó đãđược chạyđủ trong lượtQA này, không phải chưa kiểm. Preloader/credential/log giữ ngoài repo, không thay envproduction. Worker tựretry tốiđa5lượt là phươngán hiệncó; không đánh dấu thiếu nútmanual là lỗi bắtbuộcAdmin, nhưng cấu hình worker khi triểnkhai vẫn cần Huy xácnhận (server.js chạy; app.js Vercel chưakhởiđộngdispatcher).
+
+8file hiệnchưa stage/commit: backend/database/migrations/admin-studio-assets-deployment.md; backend/tests/auth-avatar-migration.sql.test.js; backend/tests/deployment.test.js; backend/tests/studio-workflow.test.js; docs/ai-usage/lam-phu-cuong/gd3-admin-shell.md; docs/ban-giao/gd3-admin-pr69-review.md; docs/kiem-thu/ket-qua.csv; docs/kiem-thu/loi-va-kiem-tra-lai.csv. Khôngcommit/push trong lượt này. SQLTestDB mới giữ để đốichiếu/rerun, không dùng cho ứngdụng và không ghiAzure.
+
+## Đóng feedback về catalog và license Studio
+
+- Tài nguyên dùng `025-admin-studio-assets.sql`, `026-admin-studio-asset-media.sql`, `027-studio-approved-template-versions.sql` theo thứ tự này. Hai số 023/024 thuộc Danh mục/Khuyến mãi. Bảng nguồn và phiên bản duyệt nằm trong [hướng dẫn triển khai](../../backend/database/migrations/admin-studio-assets-deployment.md). Nếu mã băm khác, dừng trước khi phát hành API.
+- API chi tiết sản phẩm chọn phiên bản active, confirmed mới nhất theo mã và thành phần. Photobooth chỉ cho chọn sản phẩm có mẫu khả dụng. Studio kiểm tra mẫu cho thiết kế mới. Thiết kế đã lưu tiếp tục mở bằng ID.
+- Sticker hỗ trợ upload và đường dẫn tĩnh trong assets/studio. Trên màn có công cụ đổi nền, Studio cho chọn ảnh toàn cục hoặc đúng sản phẩm. Thiết kế lưu đường dẫn ổn định. Nền ngừng cung cấp có nhãn riêng khi mở lại. Nếu ảnh lỗi, cần thay nền hoặc tải lại trước khi xuất PNG.
+- Khung Photobooth là bộ khung tích hợp sẵn. SP4/6/7/8 giữ giới hạn bố cục cố định. Catalog xác định phiên bản template cho phép lưu; canvas dùng các bố cục mà Studio đã hỗ trợ.
+- SQL Express QA đã chạy 025 và 026 hai lượt; 027 chuyển tiếp và chạy lại trong transaction rollback. Qua API Customer đã tạo, lưu phiên bản và mở lại thiết kế của cả bảy mẫu SP1–SP7, đối chiếu ID phiên bản và nền trong canvas JSON, sau đó dọn thiết kế thử. Bộ chọn được kiểm tra bằng DOM giả lập.
+
+- SQL Express riêng đã kiểm tra thêm phiên bản mới pending cùng mã. Truy vấn sản phẩm vẫn trả phiên bản confirmed và model lưu từ chối ID pending. Script 027 dừng với 51830 nếu cấu hình bị thay và 51831 nếu thiếu liên kết thành phần SP8. Đã rollback dữ liệu thử.
+- Node 24.24.0 đạt 884/884 test, 0 fail, 0 skip, 0 TODO. Ba nhóm SQL dùng cấu hình riêng ngoài repo, tăng timeout kết nối và truy vấn cho môi trường thử sau khi gặp timeout mặc định. Check, build và diff-check đạt. Giữ bước nghiệm thu trực quan và xuất PNG trên trình duyệt cho người dùng.

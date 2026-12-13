@@ -1,4 +1,4 @@
--- Proposed 024: run after 023. Preserves file security and validates existing rows.
+-- Migration 26: run after 025. Preserves file security and validates existing rows.
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

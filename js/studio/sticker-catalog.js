@@ -1,3 +1,4 @@
+import { isStudioMediaUrl } from './media-url.js';
 const stickerDefinitions = [
   ["heart-pink", "Trái tim hồng", "#ec5d91", '<path d="M64 108 18 63C-4 38 29 8 52 32l12 13 12-13c23-24 56 6 34 31Z" fill="#ec5d91" stroke="#a83364" stroke-width="6"/><path d="M32 43c5-9 13-11 20-7" fill="none" stroke="#ffd9e7" stroke-width="7" stroke-linecap="round"/>'],
   ["bow-ribbon", "Nơ ruy-băng", "#ec6b9b", '<path d="M59 57 20 24Q7 17 10 38l7 34q3 10 14 4l29-15Zm10 0 39-33q13-7 10 14l-7 34q-3 10-14 4L67 61Z" fill="#ec6b9b" stroke="#a33b68" stroke-width="5"/><path d="m51 68-14 43 27-16 27 16-14-43" fill="#f3a5bf" stroke="#a33b68" stroke-width="5"/><ellipse cx="64" cy="58" rx="14" ry="12" fill="#ffd46a" stroke="#a33b68" stroke-width="4"/>'],
@@ -38,7 +39,7 @@ const stickerByMarker = new Map(STUDIO_STICKERS.map((sticker) => [sticker.marker
 
 // Mẫu lưu trong thiết kế cũ vẫn ở bộ gốc; catalog SQL quyết định nút chọn cho thiết kế mới.
 export function registerStudioCatalogSticker({id,label,url}) {
-  if (!/^[A-Za-z0-9_-]{2,64}$/.test(id) || typeof label !== 'string' || !url?.startsWith('/api/assets/')) return null;
+  if (!/^[A-Za-z0-9_-]{2,64}$/.test(id) || typeof label !== 'string' || !isStudioMediaUrl(url)) return null;
   const existing=stickerById.get(id);
   if(existing)return existing;
   const sticker={id,label,color:'#9b5073',marker:`[[sticker:${id}]]`,dataUri:url};

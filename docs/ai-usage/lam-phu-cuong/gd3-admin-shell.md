@@ -150,3 +150,11 @@ Theo yêu cầu tự commit/push: Codex kiểm kê3worktree/index, xác nhận13
 Sau pushda66204, main merge#78 thànha4d9e3a tạo4conflict mới. Codex nhận main bằng--no-commit/--no-ff, hòa giải4file và stage đúng conflictresolved; ghép CSS/module/test#69 Khuyến mãi đã nghiệm thu. Không commit/push.92test liên quan đạt; kiểm tra cuối ghi ở bàn giao. #76 còn chờ, không nhập backend thử.
 
 Hoàn tất nốiAdmin sau#76merge: Codex nhậnmaince27d0a khôngcommit, giữroutes#49/#67/#77/#78 và đưaUIOrders từ3143 theoAPIrequest_id/approve/reject/SP7ready chínhthức.23testAPI/14testOrdersUI và1SQLQRriêngđạt; HTTPQA chuyểnđơn/hủy/từchối/quyền/giákhuyếnmãi đãthử, fixturetựđộngrestore.2đơnmanual đểlạicó snapshotchongườidùngtest; SP7positiveHTTP làmetadatafixture, chưaghi/downloadR2mới. Khôngcommit/push/Azure; kếtquảfulltestghiởbàngiao.
+
+Rà mục còn lại: Codex dùng systematic-debugging xác định2TODOcart lỗi thời và thay testworkflow đúngquytắc draftgiỏ/readinesscheckout;71testliênquanpass. CatalogSQLopt-in riêng trênDBQApass. KhôngđổiAPI nghiệpvụ, khôngépconfirml icense/đổi sốmigration chung, chưacodeAPIretry thủcông; phươngán vàđầuvàocònchờ ghi ởbàngiao. Khôngcommit/push.
+
+Theo xác nhận mới, người dùng duyệt license7mẫu: Codex ghi quyếtđịnh/đối chiếu QA7confirmed/1phiênbản lịch sửpending, khôngghiAzure. Tạo SQLExpressDBTestriêng từbaseline chínhthức đểchạy18caseSQL migration thật; sửa fixtureXACT_ABORT, khôngđổiCHECKứngdụng. Ca Windowsjunction thay skipfilesymlinkEPERM,3deploymenttestpass. Retrymanual được phânbiệt vớiqueueautocó5lượt và điều kiện triểnkhaiworker; khôngtựbậtworkerR2QA. Khôngcommit/push.
+
+Kếtquảchốt: fullnpmtest cóSQLQA882pass/0fail/0skip/0TODO;check/build/diffcheckđạt. BaSQLopt-in chỉcấpenvtheofilequa preloaderngoàirepo; npmtestmặcđịnhkhôngenvvẫnskipSQLcóchủđích. KhôngclaimretrybackgroundđãchạyVercel,khôngghiR2/Azure.8filechưastage/commit.
+
+- Codex hỗ trợ xử lý review Studio, tách số migration, lọc mẫu theo license, sửa URL sticker và luồng chọn/lưu/mở nền. Đã thử bảy mẫu hiện hành bằng API Customer và SQL Express local. Bộ chọn được kiểm tra bằng DOM giả lập.

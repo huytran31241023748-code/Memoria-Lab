@@ -1,4 +1,4 @@
--- Proposed 023: replaces local draft for deployment; Huy confirms ordinal and application.
+-- Migration 25: replaces local draft for deployment; Huy confirms ordinal and application.
 -- Prerequisites: baseline, 006, auth-avatar, Studio 007/008/012. No seed or license confirmation.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;

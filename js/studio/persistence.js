@@ -76,6 +76,7 @@ export async function loadStudioCombo(groupId, entries, request = apiRequest) {
         );
       }
     });
+    if (componentNo === 1) config.background = structuredClone(design.canvas_config.background);
     components.push({ componentNo, slots, designId: design.design_id, versionId: design.version_id, config: design.canvas_config });
   }
   return { ...designs[0], canvas_config: config, comboComponents: components };

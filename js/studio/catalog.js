@@ -1,10 +1,12 @@
+import { isStudioMediaUrl } from './media-url.js';
 import {registerStudioCatalogSticker,getStudioSticker} from './sticker-catalog.js';
 
 function mediaUrl(item){
-  if(typeof item.media_url==='string'&&(/^\/api\/assets\/(template|asset)\/\d+\/media$/.test(item.media_url)||
-    /^\/assets\/studio\/[\w./-]+$/.test(item.media_url)))return item.media_url;
-  if(item.file_id)return `/api/assets/${item.type==='template'?'template':'asset'}/${item.id}/media`;
-  return typeof item.public_path==='string'&&/^assets\/studio\/[\w./-]+$/.test(item.public_path)?`/${item.public_path}`:null;
+  if (isStudioMediaUrl(item.media_url)) return item.media_url;
+  const candidate = item.file_id
+    ? '/api/assets/' + (item.type === 'template' ? 'template' : 'asset') + '/' + item.id + '/media'
+    : '/' + item.public_path;
+  return isStudioMediaUrl(candidate) ? candidate : null;
 }
 export async function loadStudioCatalog(fetcher=fetch){
   const items=[];
@@ -23,7 +25,7 @@ export async function loadStudioCatalog(fetcher=fetch){
     else if(url){const registered=registerStudioCatalogSticker({id:item.code,label:item.name,url});if(registered)stickers.push(registered);}
   }
   return {items,stickers,fonts:items.filter(x=>x.type==='font'&&mediaUrl(x)).map(x=>({...x,url:mediaUrl(x)})),
-    backgrounds:items.filter(x=>x.type==='background'&&mediaUrl(x))};
+    backgrounds:items.filter(x=>x.type==='background'&&mediaUrl(x)).map(x=>({...x,url:mediaUrl(x)}))};
 }
 
 export async function registerHistoricalStickers(config,fetcher=fetch){

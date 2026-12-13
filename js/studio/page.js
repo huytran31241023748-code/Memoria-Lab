@@ -4,7 +4,7 @@ import { createStudioHistory } from "./history.js";
 import { mountStudioCanvas } from "./canvas.js";
 import { uploadStudioImage, validateStudioImage } from "./images.js";
 import { editStudioText } from "./text.js";
-import { setStudioBackground } from "./background.js";
+import { renderBackgroundOptions } from "./background.js";
 import { editStudioLayers } from "./layers.js";
 import {
   finalizeStudioExport,
@@ -589,6 +589,7 @@ async function startStudio() {
     for (const source of config.source_images) {
       if (!source.file_id && canvas.getLocalImage(source.slot_index)) localOnlySlots.add(source.slot_index);
     }
+    if (state.config.background?.value !== config.background?.value) syncBackgroundSelect(config);
     state.config = config;
     state.dirty = true;
     if (!restoringHistory && historyStack) historyStack.push(captureSnapshot());
@@ -674,6 +675,7 @@ async function startStudio() {
       },
     });
     state.config = canvas.getConfig();
+    syncBackgroundSelect(state.config);
     measureStudioLayout();
     historyStack = createStudioHistory(captureSnapshot());
     drawSlots(state, canvas);
@@ -741,11 +743,21 @@ async function startStudio() {
     state.config = canvas.getConfig();
   }
 
+  async function currentTemplateId(productId) {
+    const response = await apiRequest("products/" + productId, {cache:"no-store"});
+    const templates = response.data.studioTemplates;
+    const codes = productId === 8 ? [STUDIO_PRODUCTS[1].templateCode, STUDIO_PRODUCTS[4].templateCode] : [STUDIO_PRODUCTS[productId].templateCode];
+    const matches = codes.map((code, index) => templates.find(t => t.templateCode === code && t.componentNo === index + 1));
+    if (matches.some(template => !template)) throw Error("Sản phẩm chưa có đủ mẫu Studio đang cung cấp.");
+    return productId === 8 ? null : matches[0].templateId;
+  }
+
   async function switchToProduct(productId) {
+    const templateId = await currentTemplateId(productId);
     const freshState = createStudioState({ productId });
     releaseLocalImages();
     Object.assign(state, freshState, {
-      templateId: null,
+      templateId,
       cartReady: false,
       dirty: false,
     });
@@ -781,6 +793,14 @@ async function startStudio() {
   let catalog;
   try { catalog = await loadStudioCatalog(); }
   catch { catalog = { stickers: [], fonts: [], backgrounds: [] }; showToast('Chưa tải được danh mục tài nguyên. Vui lòng tải lại trang trước khi chọn sticker mới.', 'error'); }
+  const backgroundSelect = $("#catalog-background");
+  const syncBackgroundSelect = config => renderBackgroundOptions(backgroundSelect, catalog.backgrounds, state.productId, config.background);
+  backgroundSelect.addEventListener("change", () => {
+    selectedFrameId = null;
+    selectedBgColor = backgroundSelect.value ? null : "#F7EEE8";
+    syncSelectionUI();
+    canvas.setBackground(selectedBgColor, null, null, backgroundSelect.value || null);
+  });
   for (const sticker of catalog.stickers) {
     const button = document.createElement("button");
     const image = document.createElement("img");
@@ -806,6 +826,9 @@ async function startStudio() {
     }
   }
 
+  if (!requestedDesignId && !requestedCartItemId && !state.designId && !state.comboGroupId && !unsupportedProductId) {
+    state.templateId = await currentTemplateId(initialProductId);
+  }
   await mountCanvasForProduct(initialProductId, state.config);
   if (cameraFrameId && !previewState) {
     await canvas.setFrameStyle(cameraFrameId);
@@ -1116,7 +1139,10 @@ async function startStudio() {
     }
     setBusy(true);
     try { await switchToProduct(productId); }
-    catch (error) { handleError(error); }
+    catch (error) {
+      productSelect.value = String(state.productId);
+      handleError(error);
+    }
     finally { setBusy(false); updateHistoryButtons(historyStack); }
   });
 
@@ -1145,6 +1171,7 @@ async function startStudio() {
   async function prepareComboComponents(config, includeFiles) {
     return Promise.all([[1, [1, 2, 3]], [4, [4]]].map(async ([productId, slots]) => {
       const component = createCanvasConfig(productId);
+      component.background = structuredClone(config.background);
       component.source_images = slots.map((slot, index) => ({
         ...config.source_images.find((image) => image.slot_index === slot),
         slot_index: index + 1,
@@ -1453,6 +1480,7 @@ async function startStudio() {
       for (const [slot] of snapshot.localImages) localOnlySlots.add(slot);
       canvas.clearLocalImages();
       await canvas.render(snapshot.config);
+      syncBackgroundSelect(snapshot.config);
       for (const [slot, url] of snapshot.localImages) await canvas.setLocalImage(slot, url);
       state.config = canvas.getConfig();
     } catch (error) { handleError(error); }
@@ -1472,6 +1500,7 @@ async function startStudio() {
       for (const [slot] of snapshot.localImages) localOnlySlots.add(slot);
       canvas.clearLocalImages();
       await canvas.render(snapshot.config);
+      syncBackgroundSelect(snapshot.config);
       for (const [slot, url] of snapshot.localImages) await canvas.setLocalImage(slot, url);
       state.config = canvas.getConfig();
     } catch (error) { handleError(error); }
@@ -1561,8 +1590,9 @@ async function startStudio() {
     const restoredBgColor = Object.hasOwn(background, "background_color")
       ? background.background_color
       : (restoredFrameId ? null : background.color);
+    syncBackgroundSelect(state.config);
     selectedFrameId = restoredFrameId;
-    selectedBgColor = restoredFrameId ? null : restoredBgColor;
+    selectedBgColor = restoredFrameId || state.config.background.type === "image" ? null : restoredBgColor;
     const restoredFrameStyle = $("#frame-style");
     if (restoredFrameStyle) restoredFrameStyle.value = ({ "classic-cream": "classic", "christmas-red": "luxe-christmas", "pine-snow": "midnight-snow", "y2k-korea": "pastel-y2k" }[restoredFrameId] || "classic");
     syncSelectionUI();

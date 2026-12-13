@@ -264,7 +264,7 @@ Trên bản sao SQL Server có dữ liệu cũ và đã áp dụng schema chính
 
 ## Bộ Tài nguyên đề xuất sau review PR #69
 
-023-admin-studio-assets.sql → 024-admin-studio-asset-media.sql; Huy rà số và thứ tự trước áp dụng chung. Hai script đã thử trên DB local riêng, không chạy Azure; license chưa xác minh giữ pending. Danh sách phụ thuộc, đối chiếu Studio và các draft/local không triển khai nằm trong [hướng dẫn triển khai Tài nguyên](admin-studio-assets-deployment.md).
+025-admin-studio-assets.sql → 026-admin-studio-asset-media.sql → 027-studio-approved-template-versions.sql. Huy rà số và thứ tự trước áp dụng chung. Ba script đã thử trên DB local riêng, không chạy Azure; license chưa xác minh giữ pending. Danh sách phụ thuộc, đối chiếu Studio và các draft/local không triển khai nằm trong [hướng dẫn triển khai Tài nguyên](admin-studio-assets-deployment.md).
 ## Trạng thái Azure — xác nhận ngày 13/12/2026 (Huy)
 
 **Database:** `MemoriaLab_Dev`. **Người thực hiện:** Trần Lâm Huy, chạy bằng Azure Query editor; trợ lý đối chiếu kết quả/ảnh do Huy cung cấp, không kết nối trực tiếp Azure. Nguồn script: các file trên main trong đợt cập nhật ngày 13/12; chưa ghi nhận SHA chính xác của từng file tại thời điểm sao chép. Ghi nhận này cập nhật trạng thái “chưa áp dụng Azure” trong phần bàn giao PR #49 phía trên, không sửa kết quả lịch sử ngày 12/12.
@@ -321,8 +321,8 @@ API Admin dùng `GET/POST /api/admin/promotions`, `GET /api/admin/promotions/pro
 
 Không sắp xếp mù theo số. Có hai nhánh phụ thuộc độc lập:
 - 014-admin-product-catalog.sql → 023-product-categories.sql → 023-product-categories-verify.sql → 024-product-promotions.sql → 024-product-promotions-verify.sql. Khuyến mãi còn cần bảng product_promotions baseline; migration nhập dữ liệu cũ vào campaign và không thay lịch sử đơn.
-- Baseline/auth/uploads/Studio theo admin-studio-assets-deployment.md → 023-admin-studio-assets.sql → 024-admin-studio-asset-media.sql; kiểm chứng schema/license bằng bộ test local và ma trận triển khai Tài nguyên.
+- Baseline/auth/uploads/Studio theo admin-studio-assets-deployment.md → 025-admin-studio-assets.sql → 026-admin-studio-asset-media.sql; kiểm chứng schema/license bằng bộ test local và ma trận triển khai Tài nguyên.
 
-023-product-categories.sql trùng số với 023-admin-studio-assets.sql; 024-product-promotions.sql trùng số với 024-admin-studio-asset-media.sql. Huy/người quản lý schema cần chốt số chính thức và lịch triển khai chung, đối chiếu database trước khi áp; chưa tự đổi tên migration trong bản thử. SQL Server QA riêng đã có Studio metadata/media từ các lượt trước; lượt Danh mục áp023-product-categories, lượt Khuyến mãi áp024-product-promotions và verify bằng tên đầy đủ. Không có bằng chứng đã áp hai migration sản phẩm này lên Azure. Dùng sqlcmd -f 65001 cho script UTF8. Không thay license/pending.
+025 và 026 dành cho Studio. Chạy tiếp [027-studio-approved-template-versions.sql](027-studio-approved-template-versions.sql) sau khi đối chiếu hồ sơ phê duyệt. Giữ lịch sử 023 Danh mục và 024 Khuyến mãi.
 
-Cập nhật sau push da66204: #78 đã merge vào main a4d9e3a. Migration024-product-promotions và mã Khuyến mãi chính thức được ghép vào nhánh thật bằng merge --no-commit; chưa chạy Azure. Số migration trùng vẫn chờ quản lý schema chốt.
+Cập nhật sau push da66204: #78 đã merge vào main a4d9e3a. Migration024-product-promotions và mã Khuyến mãi chính thức được ghép vào nhánh thật bằng merge --no-commit; chưa chạy Azure. Studio đã chuyển sang 025–027.
