@@ -3,6 +3,8 @@ const qrcode = require("qrcode-generator");
 const { buildShareUrl } = require("../memories/qr-code.service");
 const { AppError } = require("../../utils/app-error");
 
+const { SP7_MIN_QR_SIDE } = require("../../validators/designs/persistence.validator");
+
 function crc32(bytes) {
   let crc = 0xffffffff;
   for (const byte of bytes) {
@@ -44,9 +46,12 @@ function composeQrPrint({ pngBuffer, publicCode, zone }) {
   const width = Math.round(zone.width);
   const height = Math.round(zone.height);
   if ([x, y, width, height].some((value) => !Number.isSafeInteger(value))
-    || x < 0 || y < 0 || width < 32 || height < 32
+    || x < 0 || y < 0
     || x + width > image.width || y + height > image.height) {
     throw new AppError(422, "PRINT_QR_ZONE_OUT_OF_BOUNDS", "Vùng QR không khớp kích thước PNG in.");
+  }
+  if (Math.min(width, height) < SP7_MIN_QR_SIDE) {
+    throw new AppError(422, "PRINT_QR_ZONE_TOO_SMALL", "Vùng QR không đủ kích thước để in.");
   }
   const qr = qrcode(0, "M");
   qr.addData(buildShareUrl(publicCode));
