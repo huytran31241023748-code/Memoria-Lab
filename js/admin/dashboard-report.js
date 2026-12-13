@@ -67,11 +67,12 @@ export function reportCards(data) {
       days.map((day,d)=>'<small>'+day+'</small>'+Array.from({length:8},(_,s)=>{
         const count=cells.get(d*8+s)??0;
         const label=day+', '+s*3+'–'+(s*3+2)+'h · '+count+' đơn';
-        return '<button type="button" aria-label="'+label+'" data-chart-tooltip="'+label+'" style="--heat:'+Math.ceil(count/max*100)+'%"></button>';
-      }).join("")).join("")+'</div><small>Ít <span class="dash-ramp"></span> Nhiều</small>';
+        return '<button type="button" aria-label="'+label+'" data-chart-tooltip="'+label+'" style="--heat:'+Math.ceil(count/max*100)+'%;--cell-ink:'+(count/max>.55?'white':'#642444')+'">'+(count||'')+'</button>';
+      }).join("")).join("")+'</div><small>Số đơn '+[...new Set([0,...cells.values()])].sort((a,b)=>a-b).filter((v,i,a)=>i===0||i===a.length-1||i%Math.ceil(a.length/5)===0).map(v=>'<span class="heat-key"><i style="background:color-mix(in srgb,#923552 '+Math.ceil(v/max*100)+'%,#f9eaf0)"></i>'+v+'</span>').join("")+'</small>';
   }
   const voucher=data.voucherUsage;
-  const vbody=voucher?'<p><strong>'+number.format(voucher.uses)+' lượt · '+number.format(BigInt(voucher.discountVnd))+' ₫</strong></p>'+
+  const vbody=voucher?'<div class="voucher-stats"><span>Lượt sử dụng trong kỳ<strong>'+number.format(voucher.uses)+'</strong></span><span>Tổng tiền giảm<strong>'+number.format(BigInt(voucher.discountVnd))+' ₫</strong></span></div>'+
+    (voucher.uses===0?'<div class="voucher-empty"><strong>Chưa có lượt dùng voucher trong kỳ</strong><br>Bạn có thể chọn khoảng thời gian khác để xem thống kê.</div>':'')+
     voucher.top.map(v=>'<p><strong>'+escapeText(v.code)+'</strong> · '+v.uses+' lượt trong kỳ · '+(v.status==="active"?"Đang bật":"Tạm ngừng")+
       '<br>Tích lũy (đã dùng và đang giữ): '+number.format(v.usedCount)+(v.limit==null?' · Không giới hạn':' / '+v.limit+' <progress aria-label="Tỷ lệ sử dụng tích lũy" value="'+Math.min(v.usedCount,v.limit)+'" max="'+v.limit+'"></progress>')+'</p>').join(""):'Chưa có thống kê voucher.';
   let review="";
@@ -79,14 +80,14 @@ export function reportCards(data) {
     const total=data.reviewRatings.reduce((s,r)=>s+r.count,0);
     const sum=data.reviewRatings.reduce((s,r)=>s+r.count*r.stars,0);
     review=card("Đánh giá khách hàng","Đánh giá đang hiển thị, tạo trong kỳ.",
-      '<p><strong>'+(total?number.format(sum/total)+' / 5':'—')+' · '+total+' đánh giá</strong></p>'+
+      '<div class="review-body"><div class="review-score"><strong>'+(total?number.format(sum/total):'—')+'</strong><span class="review-stars" aria-hidden="true" style="--score:'+(total?sum/total*20:0)+'%">★★★★★</span><br>'+total+' đánh giá</div><div class="review-bars">'+
       [5,4,3,2,1].map(star=>{const count=data.reviewRatings.find(r=>r.stars===star)?.count??0;
         return '<div class="dash-rating">'+star+' ★ <progress aria-label="'+star+' sao" value="'+count+'" max="'+(total||1)+'"></progress> '+count+' · '+number.format(total?100*count/total:0)+'%</div>';}).join("")+
-      '<p>Chưa có thống kê lượt chưa phản hồi.</p><a href="#reviews">Xem Đánh giá</a>');
+      '</div></div><a href="#reviews">Xem đánh giá ›</a>');
   }
   return '<div class="dash-pair">'+card("Khung giờ đặt hàng","Đơn chưa hủy trong kỳ · giờ Việt Nam",heat)+
-    card("Đơn hàng gần đây","5 đơn mới nhất · mọi thời điểm",'<div data-dash-recent></div><a href="#orders">Xem tất cả đơn hàng</a>')+
-    '</div><div class="dash-pair">'+card("Hiệu quả Voucher","Lượt đã dùng trong kỳ, loại đơn hủy và lượt đã hoàn.",vbody+'<a href="#vouchers">Xem tất cả voucher</a>')+review+'</div>';
+    card("Đơn hàng gần đây","5 đơn mới nhất · mọi thời điểm",'<div data-dash-recent></div><a href="#orders">Xem tất cả ›</a>')+
+    '</div><div class="dash-pair">'+card("Hiệu quả Voucher","Lượt đã dùng trong kỳ, loại đơn hủy và lượt đã hoàn.",vbody+'<a href="#vouchers">Xem voucher ›</a>')+review+'</div>';
 }
 
 export function seriesFor(mode,metrics,previous) {

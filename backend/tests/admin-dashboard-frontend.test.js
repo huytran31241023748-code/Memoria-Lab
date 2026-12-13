@@ -92,7 +92,7 @@ test("Dashboard hiển thị dữ liệu 0 hợp lệ và không tải lại khi
   assert.equal(view.requests.length, 1);
   assert.equal(root.querySelector("[data-dashboard-results]").hidden, false);
   assert.match(root.querySelector("[data-dashboard-state]").textContent, /số 0 là kết quả hợp lệ/);
-  assert.match(root.querySelector(".admin-dashboard-kpis").textContent, /Doanh thu VNPay Sandbox/);
+  assert.match(root.querySelector(".admin-dashboard-kpis").textContent, /Doanh thu/);
   assert.equal(root.querySelectorAll(".admin-dashboard-card").length, 8);
   assert.match(root.querySelector(".admin-dashboard-action[data-action-key='newContactRequests']").textContent,
     /Chưa kết nối dữ liệu/);
@@ -246,7 +246,7 @@ test("Bảng chi tiết dùng KPI đang chọn và đóng khi đổi khoảng ng
   view.document.querySelector("[data-dashboard-open-table]").click();
   assert.equal(dialog.open, true);
   assert.equal(view.document.activeElement, dialog.querySelector("[autofocus]"));
-  assert.match(dialog.querySelector("h2").textContent, /Giá trị đơn TB/);
+  assert.match(dialog.querySelector("h2").textContent, /Giá trị đơn trung bình/);
   assert.match(dialog.querySelector("tbody").textContent, /Không phát sinh đơn/);
   dialog.querySelector("[autofocus]").dispatchEvent(new view.document.defaultView.KeyboardEvent(
     "keydown", { key: "Escape", bubbles: true, cancelable: true },
@@ -435,4 +435,35 @@ test("overview legend, expanded chart and data table reuse the current response"
   chart.querySelector("[data-expand]").click();
   assert.ok(root.querySelector(".admin-dashboard-row--primary").contains(chart));
   assert.equal(view.requests.length,1);
+});
+
+test("legend focus updates only its donut segment and restores total on blur",async t=>{
+  const view=await setup(t,({url})=>ok({...emptyData,totalOrders:4,orderStatuses:[
+    {status:"approved",label:"Chờ sản xuất",count:1},{status:"completed",label:"Hoàn thành",count:3}]},url));
+  await tick();
+  const doc=view.document, legend=doc.querySelector('li[data-status="approved"]');
+  legend.focus();
+  assert.equal(doc.querySelector("[data-status-total]").textContent,"1");
+  assert.equal(doc.querySelectorAll("circle.is-inspected").length,1);
+  assert.match(doc.querySelector(".admin-dashboard-tooltip").textContent,/25%/);
+  legend.blur();
+  assert.equal(doc.querySelector("[data-status-total]").textContent,"4");
+  assert.equal(doc.querySelectorAll(".dash-spark").length,0);
+});
+
+test("comparison badges use actual periods, handle zero and leave snapshot KPIs alone",async t=>{
+  const view=await setup(t,({url,index})=>ok({...emptyData,newCustomers:index===0?3:0,paidOrderCount:index===0?6:5},url));
+  await tick();
+  const doc=view.document;
+  const badge=key=>doc.querySelector('[data-dashboard-kpi="'+key+'"] [data-change]');
+  assert.equal(badge("paid").textContent,"");
+  const toggle=doc.querySelector("[name=compare]");
+  toggle.checked=true;toggle.dispatchEvent(new doc.defaultView.Event("change",{bubbles:true}));
+  await tick();
+  assert.equal(badge("customers").textContent,"Mới phát sinh");
+  assert.equal(badge("paid").textContent,"20%");
+  assert.equal(badge("waiting").textContent,"Hiện tại");
+  assert.equal(badge("orders").textContent,"Bằng kỳ trước");
+  badge("paid").click();
+  assert.equal(doc.querySelector('[data-dashboard-kpi="revenue"]').getAttribute("aria-pressed"),"true");
 });

@@ -1,4 +1,4 @@
-import { period, preceding, changeLabel, csvReport, sparkline, reportCards, seriesFor, analysisChart, analysisTable } from "./dashboard-report.js";
+import { period, preceding, changeLabel, csvReport,  reportCards, seriesFor, analysisChart, analysisTable } from "./dashboard-report.js";
 import { orderPreview } from "./orders.js";
 import { chartEntrance, dashboardEntrance, reveal } from "./motion.js";
 
@@ -77,7 +77,7 @@ const KPIS = Object.freeze({
     description: "Số đơn đóng góp doanh thu, tính theo ngày thanh toán VNPay Sandbox đã xác thực.",
   },
   average: {
-    label: "Giá trị đơn TB",
+    label: "Giá trị đơn trung bình",
     field: "averageOrderValueVnd",
     total: data => data.averageOrderValueVnd,
     currency: true,
@@ -164,7 +164,7 @@ function renderDailyChart(points, metric, width, height) {
   }
   const gap=Math.max(1,Math.ceil(points.length/Math.max(2,Math.floor(plotWidth/55)))),last=points.length-1;
   const labels=points.map((p,i)=>i===last||(i%gap===0&&last-i>=gap)?`<text x="${left+(i+.5)*step}" y="${height-8}" text-anchor="middle">${h(p.label.slice(8)+'/'+p.label.slice(5,7))}</text>`:'').join('');
-  return `<svg class="admin-dashboard-chart" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="admin-dashboard-chart-title"><g>${ticks}</g><g class="admin-dashboard-chart-bars">${artwork}</g><g class="admin-dashboard-chart-labels">${labels}</g></svg>`;
+  return `<svg class="admin-dashboard-chart" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="admin-dashboard-chart-title"><defs><linearGradient id="dash-area" x2="0%" y2="100%"><stop stop-color="#e698b5" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs><g>${ticks}</g><g class="admin-dashboard-chart-bars">${artwork}</g><g class="admin-dashboard-chart-labels">${labels}</g></svg>`;
 }
 
 function renderProductChart(points, metric) {
@@ -181,10 +181,9 @@ function renderKpis(data, mode) {
     ${Object.entries(KPIS).map(([key, metric]) => `<button type="button" class="admin-dashboard-card${key === "revenue" ? " admin-dashboard-card--revenue" : ""}"
       data-dashboard-kpi="${key}" aria-pressed="${key === mode}" aria-controls="admin-dashboard-chart-panel">
       <span class="admin-dashboard-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${KPI_ICONS[key]}</svg></span>
-      <span class="admin-dashboard-card-label">${h(metric.label)}</span>
+      <span class="admin-dashboard-card-label">${key==="revenue"?"Doanh thu":h(metric.label)}</span>
       <strong data-count="${h(String(metric.total(data)))}" data-suffix="${metric.currency ? ' ₫' : ''}">${h(metricValue(metric, metric.total(data)))}</strong>
-      ${!["waiting","unpaid"].includes(key)?sparkline(data.daily.map(day=>day[metric.field??"soldProductsQuantity"])):""}
-      <small data-change></small>
+      <small data-change>${["waiting","unpaid"].includes(key)?"Hiện tại":""}</small>
     </button>`).join("")}
   </div>`;
 }
@@ -209,15 +208,15 @@ function renderMetricTable(points, metric) {
 function renderOrderStatuses(statuses) {
   const total=statuses.reduce((sum,item)=>sum+item.count,0);
   if(!total)return '<p class="admin-dashboard-empty">Chưa có đơn trong khoảng ngày này.</p>';
-  const colors={awaiting_payment:'#c28a21',pending_review:'#7584b6',needs_revision:'#cc704d',approved:'#bf7794',in_production:'#a84868',handed_over:'#5d91b2',completed:'#459576'};
+  const colors={awaiting_payment:'#c28a21',pending_review:'#7584b6',needs_revision:'#cc704d',approved:'#ac87c7',in_production:'#a84868',handed_over:'#5d91b2',completed:'#459576'};
   let offset=0;
   const segments=statuses.filter(item=>item.count>0).map(item=>{
     const percentage=item.count/total*100;
-    const segment=`<circle data-status="${item.status}" cx="80" cy="80" r="55" pathLength="100" fill="none" stroke="${colors[item.status]}" stroke-width="18" stroke-dasharray="${percentage} ${100-percentage}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)"><title>${h(item.label)}: ${formatter.format(item.count)} đơn</title></circle>`;
+    const segment=`<circle tabindex="0" data-chart-tooltip="${h(item.label)} · ${item.count} đơn · ${formatter.format(percentage)}%" data-status="${item.status}" cx="80" cy="80" r="55" pathLength="100" fill="none" stroke="${colors[item.status]}" stroke-width="18" stroke-dasharray="${percentage} ${100-percentage}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)"><title>${h(item.label)}: ${formatter.format(item.count)} đơn</title></circle>`;
     offset+=percentage;return segment;
   }).join('');
   return `<div class="admin-dashboard-donut"><svg data-status-ring viewBox="0 0 160 160" role="img" aria-label="Phân bố ${formatter.format(total)} đơn không hủy"><circle cx="80" cy="80" r="55" fill="none" stroke="#f4edf1" stroke-width="18"/>${segments}</svg><div class="admin-dashboard-donut-total" aria-hidden="true"><strong data-status-total>${formatter.format(total)}</strong><span>đơn hàng</span></div></div>
-    <ul class="admin-dashboard-status-list">${statuses.map(item=>`<li class="admin-dashboard-order-status" data-status="${h(item.status)}"><i style="background:${colors[item.status]}" aria-hidden="true"></i><span>${h(item.label)}</span><strong>${formatter.format(item.count)} đơn · ${formatter.format(Math.round(item.count/total*1000)/10)}%</strong></li>`).join('')}</ul>`;
+    <ul class="admin-dashboard-status-list">${statuses.map(item=>`<li tabindex="0" data-chart-tooltip="${h(item.label)} · ${item.count} đơn · ${formatter.format(item.count/total*100)}%" class="admin-dashboard-order-status" data-status="${h(item.status)}"><i style="background:${colors[item.status]}" aria-hidden="true"></i><span>${h(item.label)}</span><strong>${formatter.format(item.count)} đơn</strong><small>${formatter.format(Math.round(item.count/total*1000)/10)}%</small></li>`).join('')}</ul>`;
 }
 
 function sortedSales(data, sort) {
@@ -262,6 +261,9 @@ function renderActions(actions) {
 }
 
 
+function controlIcon(path) {
+  return '<svg class="dash-control-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+}
 function renderResults(data, mode, salesSort) {
   const formatDate=date=>date.split('-').reverse().join('/');
   return `${renderKpis(data,mode)}<div class="admin-dashboard-overview"><div class="admin-dashboard-row admin-dashboard-row--primary">
@@ -269,8 +271,7 @@ function renderResults(data, mode, salesSort) {
       <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-chart-title" class="admin-dashboard-chart-title"></h2>
         <p data-dashboard-description class="admin-visually-hidden"></p>
         <p><span data-dashboard-range>${formatDate(data.filter.from)} – ${formatDate(data.filter.to)} · Giờ Việt Nam</span><span data-dashboard-unit></span></p></div>
-        <button type="button" data-expand aria-label="Phóng to biểu đồ" title="Phóng to biểu đồ">⛶</button><button type="button" class="btn btn--secondary admin-dashboard-table-button" aria-haspopup="dialog" data-dashboard-open-table>Xem bảng số liệu</button></div>
-      <label>Biểu đồ <select data-chart-mode><option value="overview">Tổng quan</option>${Object.entries(KPIS).map(([k,m])=>'<option value="'+k+'">'+h(m.label)+'</option>').join("")}</select></label>
+        <div class="dash-chart-controls"><label><select aria-label="Chế độ biểu đồ" data-chart-mode><option value="overview">Tổng quan</option>${Object.entries(KPIS).map(([k,m])=>'<option value="'+k+'">'+h(m.label)+'</option>').join("")}</select></label><button type="button" class="btn btn--secondary admin-dashboard-table-button" aria-haspopup="dialog" data-dashboard-open-table>Bảng số liệu</button><button type="button" data-expand aria-label="Phóng to biểu đồ" title="Phóng to biểu đồ">⛶</button></div></div>
       <div data-dashboard-series-legend class="admin-dashboard-series-legend"></div><div class="admin-dashboard-chart-frame" data-dashboard-chart></div>
     </section>
     <section aria-labelledby="admin-dashboard-status-heading" class="admin-dashboard-section admin-dashboard-status">
@@ -279,12 +280,12 @@ function renderResults(data, mode, salesSort) {
     </section>
     </div><div class="admin-dashboard-row admin-dashboard-row--secondary">
     <section class="admin-dashboard-section admin-dashboard-best" aria-labelledby="admin-dashboard-best-heading">
-      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-best-heading">Sản phẩm bán chạy</h2><p>Đơn không hủy đã thanh toán hợp lệ. SP8 tính theo combo.</p></div></div>
-      <label class="admin-dashboard-sort">Xếp theo <select data-sales-sort><option value="quantity" ${salesSort==='quantity'?'selected':''}>Số lượng</option><option value="value" ${salesSort==='value'?'selected':''}>Giá trị bán</option></select></label>
-      <p class="admin-dashboard-sale-note">Thanh ngang theo lựa chọn xếp hạng · giá trị sản phẩm trước voucher</p><div data-sales-list>${renderSales(data,salesSort)}</div>
+      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-best-heading">Sản phẩm bán chạy</h2></div>
+      <label class="admin-dashboard-sort"><select aria-label="Xếp theo" data-sales-sort><option value="quantity" ${salesSort==='quantity'?'selected':''}>Số lượng bán</option><option value="value" ${salesSort==='value'?'selected':''}>Giá trị bán</option></select></label></div>
+      <p class="admin-dashboard-sale-note admin-visually-hidden">Thanh ngang theo lựa chọn xếp hạng · giá trị sản phẩm trước voucher</p><div data-sales-list>${renderSales(data,salesSort)}</div>
     </section>
     <section class="admin-dashboard-section admin-dashboard-actions" aria-labelledby="admin-dashboard-actions-heading">
-      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-actions-heading">Cần xử lý</h2><p>Hiện tại · Không phụ thuộc bộ lọc ngày</p></div></div>${renderActions(data.actionItems)}
+      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-actions-heading">Cần xử lý</h2></div><span class="dash-current" tabindex="0" data-chart-tooltip="Không phụ thuộc bộ lọc ngày">Hiện tại</span></div>${renderActions(data.actionItems)}
     </section></div>${reportCards(data)}</div><dialog data-zoom-dialog aria-label="Biểu đồ phân tích phóng to"></dialog>`;
 }
 
@@ -346,13 +347,13 @@ export function loadAdminDashboard(root = document) {
   if (!panel || !content || content.dataset.mounted === "true") return;
   content.dataset.mounted = "true";
   content.innerHTML = `<form class="admin-dashboard-filter" novalidate>
-    <label>Khoảng thời gian<select name="preset"><option value="1">Hôm nay</option><option value="yesterday">Hôm qua</option><option value="7" selected>7 ngày qua</option><option value="30">30 ngày qua</option><option value="month">Tháng này</option><option value="lastMonth">Tháng trước</option><option value="custom">Tùy chỉnh</option></select></label>
-    <label>Từ ngày<input type="date" name="from" required></label>
+    <details class="dash-period"><summary>${controlIcon("M4 6h16v15H4z M8 3v6 M16 3v6 M4 11h16")} <span data-period-label></span> ${controlIcon("M6 9l6 6 6-6")}</summary><div class="dash-period-menu"><label>Khoảng thời gian<select name="preset"><option value="1">Hôm nay</option><option value="yesterday">Hôm qua</option><option value="7" selected>7 ngày qua</option><option value="30">30 ngày qua</option><option value="month">Tháng này</option><option value="lastMonth">Tháng trước</option><option value="custom">Tùy chỉnh</option></select></label>
+    <div data-custom hidden><label>Từ ngày<input type="date" name="from" required></label>
     <label>Đến ngày<input type="date" name="to" required></label>
-    <button class="btn btn--primary" type="submit">Áp dụng</button>
-    <label><input type="checkbox" role="switch" name="compare"> So sánh kỳ trước</label><span data-compare-range></span>
-    <button type="button" data-refresh aria-label="Làm mới dữ liệu"><span aria-hidden="true">↻</span> Làm mới</button>
-    <button type="button" data-export disabled>Xuất báo cáo</button><time></time>
+    <button class="btn btn--primary" type="submit">Áp dụng</button></div></div></details>
+    <div class="dash-compare-row"><label><input type="checkbox" role="switch" name="compare"> So sánh kỳ trước</label><span data-compare-range></span></div>
+    <button type="button" data-refresh title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu"><span>${controlIcon("M20 5v6h-6 M4 19v-6h6 M5 9a8 8 0 0 1 14-2l1 4 M4 13l1 4a8 8 0 0 0 14-2")}</span></button>
+    <button type="button" data-export disabled>${controlIcon("M12 3v12 M7 10l5 5 5-5 M4 16v4h16v-4")} Xuất báo cáo</button><time></time>
   </form>
   <p class="admin-dashboard-state" data-dashboard-state role="status" aria-live="polite"></p>
   <div class="admin-dashboard-results" data-dashboard-results hidden></div>
@@ -377,6 +378,11 @@ export function loadAdminDashboard(root = document) {
   const today = todayInVietnam();
   form.elements.from.value = shiftDate(today, -6);
   form.elements.to.value = today;
+  const picker=form.querySelector(".dash-period");
+  const updatePeriod=()=>{form.querySelector("[data-period-label]").textContent=form.elements.preset.selectedOptions[0].text+" · "+[form.elements.from.value,form.elements.to.value].map(v=>v.slice(8)+"/"+v.slice(5,7)).join("–");};
+  updatePeriod();
+  content.ownerDocument.addEventListener("pointerdown",e=>{if(!picker.contains(e.target))picker.open=false;});
+  picker.addEventListener("keydown",e=>{if(e.key==="Escape"){picker.open=false;picker.querySelector("summary").focus();}});
   let latestRequest = 0;
   let activeRequest;
   let initialLoadStarted = false;
@@ -389,6 +395,7 @@ export function loadAdminDashboard(root = document) {
 
   const compare = form.elements.compare;
   const refreshed = form.querySelector("time");
+  panel.querySelector(".admin-dashboard-heading")?.append(refreshed);
   const win = content.ownerDocument.defaultView;
   let previous = null, comparisonRequest, recentRequest, recentRows = null;
   const compared = new Map();
@@ -404,9 +411,16 @@ export function loadAdminDashboard(root = document) {
     for (const card of results.querySelectorAll("[data-dashboard-kpi]")) {
       const key = card.dataset.dashboardKpi, metric = KPIS[key];
       const badge = card.querySelector("[data-change]");
-      badge.textContent = previous && !["unpaid","waiting"].includes(key)
-        ? changeLabel(key==="average" && !latestData.paidOrderCount ? null : metric.total(latestData),
-          key==="average" && !previous.paidOrderCount ? null : metric.total(previous)) : "";
+      const current=metric.total(latestData), prior=previous && metric.total(previous);
+      const snapshot=["waiting","unpaid"].includes(key);
+      const available=previous && !snapshot && !(key==="average" && (!previous.paidOrderCount || !latestData.paidOrderCount));
+      const diff=available?BigInt(current)-BigInt(prior):0n;
+      const rate=available && BigInt(prior)>0n?changeLabel(current,prior):"";
+      badge.dataset.trend=available && diff!==0n?(diff>0n?"up":"down"):"equal";
+      badge.textContent=snapshot?"Hiện tại":!previous?"":!available?"Thiếu dữ liệu":diff===0n?"Bằng kỳ trước":rate?rate.slice(2):"Mới phát sinh";
+      if(rate && diff!==0n)badge.insertAdjacentHTML("afterbegin",'<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 12L12 3M5 3h7v7"/></svg>');
+      if(available){badge.tabIndex=0;badge.dataset.chartTooltip="Hiện tại: "+metricValue(metric,current)+" · Kỳ trước: "+metricValue(metric,prior)+" · Chênh lệch: "+formatter.format(diff)+" "+metric.unit+(rate?" · "+rate:"");}
+      else {badge.removeAttribute("tabindex");delete badge.dataset.chartTooltip;}
     }
     updateMetric(false);
   }
@@ -423,7 +437,7 @@ export function loadAdminDashboard(root = document) {
     const cached=compared.get(key);
     const controller=new AbortController();
     comparisonRequest=controller;
-    message.textContent="Đang tải kỳ trước…";
+    message.textContent="Kỳ trước · "+from+" – "+to;
     try {
       if (cached && !force && Date.now()-cached.at<60000) previous=cached.data;
       else {
@@ -455,7 +469,7 @@ export function loadAdminDashboard(root = document) {
         if(!response.ok || !payload.success || !Array.isArray(payload.data?.orders))throw Error();
         recentRows=payload.data.orders.slice(0,5);
       }
-      target.innerHTML=recentRows.map((o,i)=>'<p class="dash-order"><button type="button" data-recent-index="'+i+'">'+h(o.order_code)+'</button> '+'Người nhận: '+h(o.recipient_name)+' · '+h(money(o.grand_total))+'<br>'+h(o.order_status_label??ORDER_STATUS_LABELS[o.order_status]??o.order_status)+' · '+h(new Date(o.created_at).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}))+'</p>').join("")||"Chưa có đơn hàng.";
+      target.innerHTML=recentRows.length?'<table class="recent-table"><thead><tr><th>Mã đơn</th><th>Trạng thái</th><th>Tổng tiền</th></tr></thead><tbody>'+recentRows.map((o,i)=>'<tr data-recent-row="'+i+'"><td><button type="button" title="'+h(o.order_code)+'" data-recent-index="'+i+'">'+h(o.order_code)+'</button></td><td><span class="order-pill" data-tone="'+h(o.order_status)+'">'+h(o.order_status_label??o.order_status)+'</span></td><td>'+h(money(o.grand_total))+' ›</td></tr>').join("")+'</tbody></table>':"Chưa có đơn hàng.";
     } catch {
       if(!controller.signal.aborted) target.innerHTML='Không tải được đơn. <button type="button" data-retry-recent>Thử lại</button>';
     }
@@ -475,6 +489,14 @@ export function loadAdminDashboard(root = document) {
   content.append(tooltip);
   let tooltipTarget;
   function hideTooltip() {
+    content.querySelector(".chart-guide")?.remove();
+    content.querySelectorAll(".chart-picked").forEach(el=>el.classList.remove("chart-picked"));
+    const inspected=content.querySelector("svg[data-inspected]");if(inspected)delete inspected.dataset.inspected;
+    if(tooltipTarget?.dataset.status && latestData){
+      for(const el of results.querySelectorAll(".is-inspected"))el.classList.remove("is-inspected");
+      const center=results.querySelector("[data-status-total]");
+      if(center){center.textContent=formatter.format(latestData.orderStatuses.reduce((n,r)=>n+r.count,0));center.nextElementSibling.textContent="đơn hàng";}
+    }
     tooltip.hidden = true;
     tooltipTarget?.removeAttribute("aria-describedby");
     tooltipTarget = null;
@@ -484,6 +506,12 @@ export function loadAdminDashboard(root = document) {
     if (!target) return;
     hideTooltip();
     tooltipTarget = target;
+    if(target.dataset.status){
+      const item=latestData.orderStatuses.find(r=>r.status===target.dataset.status);
+      const center=results.querySelector("[data-status-total]");
+      if(center && item){center.textContent=formatter.format(item.count);center.nextElementSibling.textContent=item.label;
+        for(const el of results.querySelectorAll('[data-status="'+item.status+'"]'))el.classList.add("is-inspected");}
+    }
     tooltip.textContent = target.dataset.chartTooltip;
     target.setAttribute("aria-describedby", tooltip.id);
     tooltip.hidden = false;
@@ -504,6 +532,55 @@ export function loadAdminDashboard(root = document) {
   panel.addEventListener("admin:pagechange", hideTooltip);
   content.ownerDocument.defaultView.addEventListener("scroll", hideTooltip, { passive: true });
 
+  function inspectChart(event) {
+    const svg=event.target.closest?.("svg.admin-dashboard-chart");
+    if(!svg || !latestData || !svg.getScreenCTM?.())return;
+    const matrix=svg.getScreenCTM().inverse();
+    const cursor=new win.DOMPoint(event.clientX,event.clientY).matrixTransform(matrix);
+    const width=svg.viewBox.baseVal.width;
+    const left=analysis()?52:width<450?72:76;
+    const right=analysis()?54:16;
+    const days=latestData.daily;
+    const step=(width-left-right)/days.length;
+    const i=Math.max(0,Math.min(days.length-1,Math.floor((cursor.x-left)/step)));
+    const x=left+(i+.5)*step;
+    const key=String(i);
+    if(svg.dataset.inspected===key && !tooltip.hidden)return;
+    hideTooltip();
+    svg.dataset.inspected=key;
+    const lines=[days[i].date];
+    const shown=analysis()?series():seriesFor(chartMode,KPIS,false);
+    for(const s of shown){
+      const day=s.prior?previous.daily[i]:days[i];
+      const value=day[s.field];
+      lines.push(s.label+": "+(value==null?"Chưa có dữ liệu":formatter.format(BigInt(value))+" "+s.unit));
+      if(s.prior && value!=null && days[i][s.field]!=null)lines.push("Chênh lệch: "+formatter.format(BigInt(days[i][s.field])-BigInt(value))+" "+s.unit+" · "+changeLabel(days[i][s.field],value));
+    }
+    const guide=svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg","line");
+    guide.classList.add("chart-guide");guide.setAttribute("x1",x);guide.setAttribute("x2",x);
+    guide.setAttribute("y1",20);guide.setAttribute("y2",svg.viewBox.baseVal.height-30);svg.append(guide);
+    for(const mark of svg.querySelectorAll("[data-chart-tooltip]")){
+      const box=mark.getBBox();if(Math.abs(box.x+box.width/2-x)<step*.49)mark.classList.add("chart-picked");
+    }
+    tooltip.textContent=lines.join("\n");tooltip.hidden=false;
+    const box=tooltip.getBoundingClientRect();
+    tooltip.style.left=Math.max(8,Math.min(event.clientX+10,win.innerWidth-box.width-8))+"px";
+    tooltip.style.top=Math.max(8,event.clientY-box.height-12)+"px";
+  }
+  content.addEventListener("keydown",event=>{
+    if(event.target.matches("[data-change][tabindex]") && ["Enter"," "].includes(event.key)){
+      event.preventDefault();showTooltip(event);
+    }
+  });
+  content.addEventListener("pointermove",inspectChart);
+  content.addEventListener("click",inspectChart);
+  content.addEventListener("pointerout",event=>{
+    const svg=event.target.closest?.("svg.admin-dashboard-chart");
+    if(svg && !svg.contains(event.relatedTarget) && event.pointerType!=="touch")hideTooltip();
+  });
+  content.ownerDocument.addEventListener("pointerdown",event=>{
+    if(!event.target.closest?.("[data-chart-tooltip],svg.admin-dashboard-chart"))hideTooltip();
+  });
   function drawChart(resizeEntries) {
     const frame = chartFrame();
     if (!frame || results.hidden) return;
@@ -630,6 +707,7 @@ export function loadAdminDashboard(root = document) {
       }
 
       latestData = payload.data;
+      picker.open=false;updatePeriod();
       previous=null;
       const now=new Date();
       refreshed.dateTime=now.toISOString();
@@ -675,8 +753,9 @@ export function loadAdminDashboard(root = document) {
   }
 
   content.addEventListener("change", event => {
+    if(event.target===form.elements.preset) form.querySelector("[data-custom]").hidden=event.target.value!=="custom";
     if(event.target===form.elements.preset && event.target.value!=="custom"){
-      [form.elements.from.value,form.elements.to.value]=period(event.target.value,todayInVietnam());load();return;
+      [form.elements.from.value,form.elements.to.value]=period(event.target.value,todayInVietnam());picker.open=false;updatePeriod();load();return;
     }
     if(event.target===form.elements.from || event.target===form.elements.to) form.elements.preset.value="custom";
     if(event.target===compare){comparePeriod();return;}
@@ -699,7 +778,7 @@ export function loadAdminDashboard(root = document) {
       link.click();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);
       return;
     }
-    const recentButton=event.target.closest("[data-recent-index]");
+    const recentButton=event.target.closest("[data-recent-row]")?.querySelector("[data-recent-index]");
     if(recentButton) {
       const order=recentRows[Number(recentButton.dataset.recentIndex)];
       const preview=content.querySelector("[data-recent-dialog]");
@@ -729,6 +808,7 @@ export function loadAdminDashboard(root = document) {
       },{once:true});
       zoom.showModal();drawChart();return;
     }
+    if(event.target.closest("[data-change][tabindex]"))return;
     const card = event.target.closest("[data-dashboard-kpi]");
     if (card && !results.hidden) {
       chartMode = card.dataset.dashboardKpi;
