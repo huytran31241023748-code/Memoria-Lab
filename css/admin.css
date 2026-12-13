@@ -1790,3 +1790,17 @@
   .admin-page .admin-panel--dashboard { grid-template-columns:minmax(200px,1fr) minmax(0,2fr); }
 }
 .admin-page .admin-dashboard-kpis { grid-auto-rows:1fr; }
+
+.admin-assets-stats strong,
+.admin-users .au-stat strong {
+  font: 700 1.25rem/1.35 Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: #31232a;
+}
+
+@media (max-width: 767px) {
+  .admin-assets-stats strong,
+  .admin-users .au-stat strong {
+    font-size: 1.1rem;
+  }
+}

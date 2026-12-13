@@ -78,8 +78,7 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
     </form>
     <p class="admin-ps-message" data-pay-message role="status"></p>
     <div class="admin-ps-table-scroll">
-      <table class="admin-ps-table" data-pay-table hidden>
-        <caption>Đơn thanh toán VNPay</caption>
+      <table class="admin-ps-table" data-pay-table aria-label="Đơn thanh toán VNPay" hidden>
         <thead>
           <tr>
             <th scope="col">Mã đơn</th>

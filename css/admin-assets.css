@@ -11,8 +11,7 @@
 .admin-assets .admin-assets-primary:hover{background:#842e51}
 .admin-assets-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}
 .admin-assets-stats>div{background:#fff;border:1px solid #ead6dd;border-radius:10px;padding:12px 16px;display:grid;grid-template-rows:1fr auto;gap:4px;box-shadow:0 2px 7px #6f334a09}
-.admin-assets-stats span{font-size:.84rem;color:#5f5055}.admin-assets-stats strong{font:700 1.25rem/1.35 Georgia,serif;color:#31232a}
-.admin-assets-stats>div:first-child strong{color:#a23d63}
+.admin-assets-stats span{font-size:.84rem;color:#5f5055}
 .admin-assets-toolbar{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.75rem}
 .admin-assets-tabs{display:flex;gap:.25rem;flex-wrap:wrap;margin-right:auto}.admin-assets-tabs button{border-radius:20px;padding:.46rem .8rem;font-size:.84rem}
 .admin-assets-tabs button[aria-pressed=true]{background:#f9dce6;color:#9e315b;border-color:#f9dce6;font-weight:700}
@@ -53,7 +52,7 @@
 .admin-assets-dialog .admin-assets-checkbox input{width:auto}.admin-assets-dialog [data-form-error]{margin:0;color:#9b253f}.admin-assets-dialog footer{display:flex;gap:.55rem;justify-content:flex-end;border-top:1px solid #f0e3e7;padding-top:.8rem}
 .admin-assets-confirm{text-align:center}.admin-assets-confirm footer{justify-content:center}
 @media(max-width:1000px){.admin-assets-toolbar form{flex:1 1 9rem;min-width:0}.admin-assets-toolbar .admin-assets-tabs{width:100%;margin-right:0}}
-@media(max-width:767px){.admin-assets h1{font-size:1.35rem}.admin-assets-stats{gap:.35rem}.admin-assets-stats>div{padding:.65rem .45rem}.admin-assets-stats span{font-size:.68rem}.admin-assets-stats strong{font-size:1.1rem}
+@media(max-width:767px){.admin-assets h1{font-size:1.35rem}.admin-assets-stats{gap:.35rem}.admin-assets-stats>div{padding:.65rem .45rem}.admin-assets-stats span{font-size:.68rem}
  .admin-assets-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto}.admin-assets-tabs{grid-column:1/-1}.admin-assets-tabs button{font-size:.72rem;padding:.42rem .55rem}.admin-assets-toolbar form{grid-column:1;min-width:0}.admin-assets-toolbar [data-filter-open]{grid-column:2}.admin-assets-toolbar [data-add]{grid-column:1/-1}
  .admin-assets-filter{grid-template-columns:1fr}.admin-assets-table-wrap{display:none}.admin-assets-cards{display:block}.admin-assets-card{grid-template-columns:44px 1fr auto}.admin-assets-card>div:last-child{flex-direction:column}
  .admin-assets-pagination{font-size:.73rem}.admin-assets-drawer{width:100vw}}

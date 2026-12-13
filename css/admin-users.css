@@ -13,7 +13,7 @@
 .admin-users .au-toolbar{display:grid;grid-template-columns:240px minmax(0,520px);justify-content:space-between;align-items:stretch;gap:16px;margin-bottom:20px}
 .admin-users .au-stat{display:flex;align-items:baseline;justify-content:space-between;gap:16px;height:56px;padding:10px 16px;background:#fff;border:1px solid var(--au-border);border-radius:10px;color:#78616b}
 .admin-users .au-stat>span{color:var(--au-accent);font-weight:700}
-.admin-users .au-stat strong{flex-shrink:0;margin-inline-end:8px;font:700 24px/1.2 AdminUsersDisplay,Georgia,serif;color:#39242d}
+.admin-users .au-stat strong{flex-shrink:0;margin-inline-end:8px}
 .admin-users .au-table-wrap{border:1px solid var(--au-border);border-radius:10px;overflow:auto;background:#fff}
 .admin-users table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;font-size:12px}
 .admin-users th{padding:15px 10px;background:#fff0f5;color:#745260;font-size:11px;font-weight:600;line-height:1.5;border-bottom:1px solid var(--au-border)}

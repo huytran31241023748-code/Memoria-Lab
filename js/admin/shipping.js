@@ -52,8 +52,7 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
     </form>
     <p class="admin-ps-message" data-ship-message role="status"></p>
     <div class="admin-ps-table-scroll">
-      <table class="admin-ps-table" data-ship-table hidden>
-        <caption>Vận chuyển</caption>
+      <table class="admin-ps-table" data-ship-table aria-label="Vận chuyển" hidden>
         <thead>
           <tr>
             <th scope="col">Mã đơn</th>
