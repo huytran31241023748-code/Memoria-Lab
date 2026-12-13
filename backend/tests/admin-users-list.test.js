@@ -23,7 +23,7 @@ test('khóa và mở khóa chỉ nhận Admin, ID và trạng thái hợp lệ',
 test('cập nhật trạng thái và thu hồi phiên trong cùng transaction', async () => {
   const oldTransaction=db.runInTransaction, oldRequest=db.createRequest; let statement, seen;
   db.runInTransaction=async(_,work)=>work('transaction');
-  db.createRequest=async tx=>{seen=tx;return {input(){return this;},async query(sql){statement=sql;return {recordset:[{user_id:42,status:'locked'}]};}};};
+  db.createRequest=async tx=>{seen=tx;return {input(){return this;},async query(sql){statement=sql;return {recordset:[sql.includes('sp_getapplock') ? {actor_active:true,active_admins:1,target_role:'customer',target_status:'active'} : {user_id:42,status:'locked'}]};}};};
   try { assert.deepEqual(await model.updateStatus({userId:42,status:'locked'}),{user_id:42,status:'locked'}); assert.equal(seen,'transaction'); assert.match(statement,/UPDATE dbo\.users/); assert.match(statement,/UPDATE dbo\.auth_sessions SET revoked_at/); }
   finally {db.runInTransaction=oldTransaction;db.createRequest=oldRequest;}
 });
@@ -58,4 +58,40 @@ test('route Admin từ chối khách và chỉ phục vụ phiên Admin', async 
   assert.equal((await fetch(url,{headers:{'x-test-role':'customer'}})).status,403);
   const response=await fetch(url,{headers:{'x-test-role':'admin'}});
   assert.equal(response.status,200);assert.deepEqual((await response.json()).data.users,[]);
+});
+
+test('Admin không được tự khóa; service không gọi model khi bị chặn', async () => {
+  const old = model.updateStatus;
+  let called = false;
+  model.updateStatus = async () => { called = true; };
+  try {
+    await assert.rejects(service.updateManagedUser({user:{id:8,role:'admin'},params:{userId:'8'},body:{status:'locked'}}), e => e.status === 409 && e.code === 'ADMIN_SELF_LOCK');
+    assert.equal(called, false);
+  } finally { model.updateStatus = old; }
+});
+
+test('kiểm tra lại người thao tác và Admin cuối trước khi ghi, dùng khóa transaction', async () => {
+  const oldTransaction=db.runInTransaction, oldRequest=db.createRequest;
+  let state, writes=0, guardSql;
+  db.runInTransaction=async(_,work)=>work('transaction');
+  db.createRequest=async tx=>{
+    assert.equal(tx,'transaction');
+    return {input(){return this;},async query(sql){
+      if(sql.includes('sp_getapplock')) {guardSql=sql;return {recordset:[state]};}
+      writes++;return {recordset:[{user_id:42,status:'locked'}]};
+    }};
+  };
+  try {
+    state={actor_active:false,active_admins:1,target_role:'admin',target_status:'active'};
+    await assert.rejects(model.updateStatus({actorId:1,userId:42,status:'locked'}),e=>e.status===403);
+    state={...state,actor_active:true};
+    await assert.rejects(model.updateStatus({actorId:1,userId:42,status:'locked'}),e=>e.code==='ADMIN_LAST_ACTIVE');
+    await assert.rejects(model.updateStatus({actorId:42,userId:42,status:'locked'}),e=>e.code==='ADMIN_SELF_LOCK');
+    assert.equal(writes,0);
+    state={...state,active_admins:2};
+    assert.equal((await model.updateStatus({actorId:1,userId:42,status:'locked'})).status,'locked');
+    assert.equal(writes,1);
+    assert.match(guardSql,/@LockOwner = 'Transaction'/);
+    assert.match(guardSql,/@LockMode = 'Exclusive'/);
+  } finally {db.runInTransaction=oldTransaction;db.createRequest=oldRequest;}
 });

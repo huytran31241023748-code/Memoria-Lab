@@ -23,7 +23,8 @@ export function manageAdminUsers({root, request = apiRequest}) {
         const genders = {male:'Nam', female:'Nữ', other:'Khác'};
         for (const value of [user.user_id,user.display_name,user.email,user.phone || '—',user.birth_date || '—',genders[user.gender] || '—',user.created_at ? user.created_at.split('-').reverse().join('/') : '—',user.role === 'admin' ? 'Admin' : 'Customer',user.status === 'active' ? 'Hoạt động' : user.status]) row.append(node('td',value));
         const action=node('td'); const button=node('button',user.status==='active'?'Khóa':'Mở khóa');
-        button.type='button'; button.disabled=!['active','locked'].includes(user.status);
+        button.type='button'; button.disabled=!['active','locked'].includes(user.status) || user.user_id === result.data.current_user_id;
+        if (user.user_id === result.data.current_user_id) button.title = 'Không thể tự khóa tài khoản đang đăng nhập.';
         button.addEventListener('click',async()=>{
           const status=user.status==='active'?'locked':'active';
           if(!document.defaultView.confirm(`${status==='locked'?'Khóa':'Mở khóa'} tài khoản ${user.display_name}?`)) return;

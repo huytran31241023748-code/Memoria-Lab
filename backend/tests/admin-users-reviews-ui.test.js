@@ -48,3 +48,15 @@ test('Admin gửi và sửa phản hồi bằng API, không diễn giải HTML',
   assert.deepEqual(update, {path:'admin/reviews/4/reply',body:{reply:'Cảm ơn bạn'}});
   assert.match(root.textContent, /Đã lưu phản hồi/);
 });
+
+test('giao diện không cho Admin tự khóa nhưng vẫn cho khóa tài khoản khác', async t => {
+  const dom=new JSDOM('<div id="users"></div>');t.after(()=>dom.window.close());
+  const {manageAdminUsers}=await load('users.js');
+  const root=dom.window.document.querySelector('#users');
+  const app=manageAdminUsers({root,request:async()=>({success:true,data:{current_user_id:8,users:[{user_id:8,role:'admin',status:'active'},{user_id:9,role:'customer',status:'active'}],page:1,limit:20,total:2}})});
+  await app.load();
+  const buttons=root.querySelectorAll('tbody button');
+  assert.equal(buttons[0].disabled,true);
+  assert.match(buttons[0].title,/Không thể tự khóa/);
+  assert.equal(buttons[1].disabled,false);
+});

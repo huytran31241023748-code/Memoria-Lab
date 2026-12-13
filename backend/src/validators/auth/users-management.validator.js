@@ -18,6 +18,7 @@ function updateManagedUser(input) {
   const userId = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : NaN;
   if (!Number.isSafeInteger(userId) || userId < 1 || userId > 2147483647) throw new AppError(400, 'USER_ID_INVALID', 'Mã tài khoản không hợp lệ.');
   if (!input.body || Object.keys(input.body).length !== 1 || !['active', 'locked'].includes(input.body.status)) throw new AppError(400, 'USER_STATUS_INVALID', 'Trạng thái tài khoản không hợp lệ.');
+  if (input.body.status === 'locked' && userId === input.user.id) throw new AppError(409, 'ADMIN_SELF_LOCK', 'Bạn không thể tự khóa tài khoản đang đăng nhập.');
   return {userId, status:input.body.status};
 }
 module.exports = { listManagedUsers, updateManagedUser };
