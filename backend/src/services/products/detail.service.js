@@ -2,6 +2,7 @@ const { AppError } = require("../../utils/app-error");
 const { getProduct: validateGetProduct } = require("../../validators/products/detail.validator");
 const productModel = require("../../models/products/product.model");
 const variantModel = require("../../models/products/variant.model");
+const { productPriceView } = require("./price.service");
 
 // Kim Anh: chi tiết sản phẩm, nhóm tải ảnh, lựa chọn và phụ thu.
 
@@ -68,7 +69,7 @@ function mapProduct(row, variants) {
   return {
     id: row.product_id,
     name: row.name,
-    price: Number(row.base_price),
+    ...productPriceView(row),
     category: row.category_code,
     categoryName: row.category_name,
     description: row.description,

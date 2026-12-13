@@ -65,9 +65,10 @@
 
     function updateDisplayedPrice() {
       const amount = [...choiceGrid.querySelectorAll("select")].reduce((total, select) =>
-        total + surcharge(select.dataset.optionLabel, select.value), Number(product.price));
+        total + surcharge(select.dataset.optionLabel, select.value), 0);
       if (priceElement && Number.isSafeInteger(amount) && amount >= 0) {
-        priceElement.textContent = money.format(amount);
+        if (window.MemoriaProductApi?.renderPrice) window.MemoriaProductApi.renderPrice(priceElement, product, money.format, amount);
+        else priceElement.textContent = money.format(Number(product.price) + amount);
       }
     }
 

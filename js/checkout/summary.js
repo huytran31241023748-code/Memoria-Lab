@@ -26,6 +26,9 @@ function thumbnails(item) {
 export function renderCheckoutSummary(cart, totals, voucherCode = "") {
   const items = (cart?.items || []).map((item) => {
     const options = (item.options || []).map((o) => `${escapeHtml(o.option_label)}: ${escapeHtml(o.value_label)}`).join(" · ");
+    const original = (Number(item.original_unit_price) + Number(item.surcharge_per_unit ?? 0)) * Number(item.quantity);
+    const linePrice = item.original_unit_price == null ? formatVnd(item.line_total)
+      : `<del class="product-price-original">${formatVnd(original)}</del> <span class="product-price-sale">${formatVnd(item.line_total)}</span>`;
     return `
       <li class="checkout-line">
         ${thumbnails(item)}
@@ -35,7 +38,7 @@ export function renderCheckoutSummary(cart, totals, voucherCode = "") {
           ${item.components?.length ? '<p class="checkout-line__meta">Combo 2 thiết kế</p>' : ""}
         </div>
         <span class="checkout-line__qty">×${Number(item.quantity)}</span>
-        <span class="checkout-line__total">${formatVnd(item.line_total)}</span>
+        <span class="checkout-line__total">${linePrice}</span>
       </li>`;
   }).join("");
   const fee = totals.shippingFee === null ? "—" : totals.shippingFee === 0 ? "Miễn phí" : formatVnd(totals.shippingFee);

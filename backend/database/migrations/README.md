@@ -325,4 +325,4 @@ Không sắp xếp mù theo số. Có hai nhánh phụ thuộc độc lập:
 
 023-product-categories.sql trùng số với 023-admin-studio-assets.sql; 024-product-promotions.sql trùng số với 024-admin-studio-asset-media.sql. Huy/người quản lý schema cần chốt số chính thức và lịch triển khai chung, đối chiếu database trước khi áp; chưa tự đổi tên migration trong bản thử. SQL Server QA riêng đã có Studio metadata/media từ các lượt trước; lượt Danh mục áp023-product-categories, lượt Khuyến mãi áp024-product-promotions và verify bằng tên đầy đủ. Không có bằng chứng đã áp hai migration sản phẩm này lên Azure. Dùng sqlcmd -f 65001 cho script UTF8. Không thay license/pending.
 
-Bản chuẩn bị push PR69: migration024-product-promotions và mã#78 chưa nhập vào nhánh thật vì#78 chưa vào main; các ghi chú thử ở trên là lịch sử DB QA3143, không phải xác nhận triển khai từ nhánh này.
+Cập nhật sau push da66204: #78 đã merge vào main a4d9e3a. Migration024-product-promotions và mã Khuyến mãi chính thức được ghép vào nhánh thật bằng merge --no-commit; chưa chạy Azure. Số migration trùng vẫn chờ quản lý schema chốt.

@@ -17,11 +17,18 @@ const managedUsers = require("../controllers/auth/users-management.controller");
 const { adminReviewImage } = require("../controllers/reviews/image.controller");
 
 const categories = require("../services/products/categories.service");
+const promotions = require("../services/products/promotions.service");
 const router = Router();
 
 router.use(requireAuth, requireRole("admin"));
 
 router.get("/dashboard", controller.calculateDashboard);
+router.get("/promotions", createController(promotions.list));
+router.get("/promotions/products", createController(promotions.products));
+router.get("/promotions/:id", createController(promotions.detail));
+router.post("/promotions", requireAuthOrigin, createController(promotions.create));
+router.put("/promotions/:id", requireAuthOrigin, createController(promotions.update));
+router.patch("/promotions/:id/status", requireAuthOrigin, createController(promotions.status));
 router.get('/assets',assetManagement.listAssets);
 router.get('/assets/:kind/:id',assetManagement.getAsset);
 router.post('/assets',requireAuthOrigin,assetManagement.saveAsset);

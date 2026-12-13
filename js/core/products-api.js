@@ -32,5 +32,22 @@
   function categories(options = {}) {
     return request(base + "/categories", options.signal);
   }
-  window.MemoriaProductApi = Object.freeze({ list, detail, categories });
+  function renderPrice(element, product, format, surcharge = 0) {
+    const price = Number(product.price);
+    const original = Number(product.originalPrice);
+    if (original <= price || !Number.isFinite(original)) {
+      element.textContent = format(price + surcharge);
+      return;
+    }
+    const previous = document.createElement("del");
+    previous.className = "product-price-original";
+    previous.textContent = format(original + surcharge);
+    previous.setAttribute("aria-label", "Giá gốc " + previous.textContent);
+    const current = document.createElement("span");
+    current.className = "product-price-sale";
+    current.textContent = format(price + surcharge);
+    current.setAttribute("aria-label", "Giá khuyến mãi " + current.textContent);
+    element.replaceChildren(previous, " ", current);
+  }
+  window.MemoriaProductApi = Object.freeze({ list, detail, categories, renderPrice });
 })();

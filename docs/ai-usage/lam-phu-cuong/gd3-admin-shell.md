@@ -146,3 +146,5 @@ Codex hỗ trợ bổ sung hiệu ứng sidebar, Dashboard và các điều khi�
 Chuẩn bị PR69: Codex đối chiếu3worktree/index, commit Dashboard local, hòa giải main#67/#77 theo từngfile trên nhánh thật; giữ#76/#78 ở bản thử. HTTP QA3144 xác minh Users/Reviews/Dashboard/Danh mục, ảnh200; fixture phục hồi. Test SQL opt-in schema bị ELOGIN, không thay quyền. Kiểm tra cuối và giới hạn ghi tại bàn giao; người dùng tự nghiệm thu và push.
 
 Theo yêu cầu tự commit/push: Codex kiểm kê3worktree/index, xác nhận13đối chiếu source khớp nhánh thật, lưu patch Orders/Promotions mới nhất ngoài repo. HTTP3144 QA đạt,3test SQL transaction nguồn/sticker/rollback trên DBIntegration riêng đạt bằng harness test riêng, không thay validation ứng dụng. Chỉ sửa bàn giao, không tạo thêm commit/stage/push. Phụ thuộc#76/#78 và license/migration vẫn ghi rõ; người dùng tự nghiệm thu UI.
+
+Sau pushda66204, main merge#78 thànha4d9e3a tạo4conflict mới. Codex nhận main bằng--no-commit/--no-ff, hòa giải4file và stage đúng conflictresolved; ghép CSS/module/test#69 Khuyến mãi đã nghiệm thu. Không commit/push.92test liên quan đạt; kiểm tra cuối ghi ở bàn giao. #76 còn chờ, không nhập backend thử.

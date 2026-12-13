@@ -227,3 +227,31 @@ Tiêu đề PR đề xuất: feat(admin): integrate management screens, dashboar
 Kết luận: đã gom phần sẵn sàng, còn chờ#76/#78. Bản chuẩn bị push để tự test: http://127.0.0.1:3144/admin.html; checklistDashboard badge/donut/tooltip/compare/CSV, Users tìm ngoài trang1, Reviews phản hồi/ẩnhiện/ảnh, #categories tìm/tạo/sửa/trạngthái và sidebar mobile. Orders/Khuyến mãi đầy đủ vẫn thử3143, chưa nằm trong bản3144.
 
 Kết quả lượt tựcommit/push mới nhất: Node24.24.0;55test tập trung pass; npm test839=833pass/0fail/4skip/2TODO;3SQL transaction/rollback pass riêng; check611JS/1120links và build391file đạt; git diff --check/git diff --cached --check đạt,0unmerged. Hai bản thử xác nhận index/status trùng kiểm kê đầu lượt. Không tạo commit mới;0staged,2file tài liệu unstaged như danh sách trên.
+
+
+## Conflict mới sau push da66204 — #78 đã vào main
+
+Nguyên nhân mới: PR69 remote/local đã cùng da66204; sau đó origin/main từ7a6151a lêna4d9e3a (merge#78). Vì vậy xuất hiện4conflict mới admin.html,backend/database/migrations/README.md,backend/src/routes/admin.routes.js,backend/tests/admin-shell.test.js. Không phải thiếu push bản sửa8conflict cũ, không phải thiếu mã#76.
+
+Đã nhận main bằng git merge --no-commit --no-ff origin/main và hòa giải4file theo hunk; chỉ git add đúng4đường dẫn để đánh dấu resolved. Không tạo commit/push. MERGE_HEAD=a4d9e3afe3389db804afb931ca00e155e51fb7ff; HEAD vẫnda66204. Commit tiếp theo của người dùng sẽ hoàn tất merge main/#78. Nhánh thật giờ có nền Khuyến mãi chính thức#78 và panel thật, sidebar trênVoucher; giữ style/spacing form, guard mount, test#69 từ3143. Orders status/duyệt hủy vẫn3143/chờ#76; không nhập API#76 thử.
+
+92test Promotions/Shell/Cart/Checkout/Voucher/ProductsModel đạt. Npm test/check/build và HTTP QA đang được chốt ở mục cập nhật kết quả bên dưới. Server nhánh thật3144 đã khởi động lại để nhận route#78; thử lại admin.html#promotions tại3144 (Ctrl+F5). Hai bản3142/3143 vẫn giữ nguyên.
+
+Sau khi tự rà và nghiệm thu, cần stage phần riêng#69 còn unstaged: backend/tests/product-promotions.test.js,css/admin-promotions.css,js/admin/promotions.js cùng docs/ban-giao/gd3-admin-pr69-review.md và docs/ai-usage/lam-phu-cuong/gd3-admin-shell.md. Các file chính thức#78 còn lại đã được Git stage khi merge. Không stage .qa/.env/credential/patch/log. Không dùng lệnhHEADguard0c2e832 ở mục cũ; HEAD hiệnda66204 và đangmerge.
+
+~~~powershell
+Set-Location 'D:\Temp\Memoria-Lab-admin-commit-ready'
+if ((git branch --show-current) -ne 'feature/admin-commit-ready') { throw 'Sai nhánh' }
+git status --short
+git add -- backend/tests/product-promotions.test.js css/admin-promotions.css js/admin/promotions.js docs/ban-giao/gd3-admin-pr69-review.md docs/ai-usage/lam-phu-cuong/gd3-admin-shell.md
+git diff --cached --check
+if ($LASTEXITCODE -ne 0) { throw 'Staged diff chưa đạt' }
+git diff --cached --stat
+git ls-files -u
+# Sau khi tự rà staged diff và bảo đảm không còn unmerged:
+git commit -m "feat(admin): integrate product promotions with main"
+if ($LASTEXITCODE -ne 0) { throw 'Commit chưa thành công' }
+git push origin HEAD:feature/admin-commit-ready
+~~~
+
+Kết quả hòa giải main#78 mới nhất: npm test845=839pass/0fail/4skip/2TODO;92test tập trung pass; check617JS/1120links và build394file đạt; diff/cached-check đạt,0unmerged. HTTP trên3144: list/products/create/detail/edit/status Khuyến mãi đạt; SP1giá89000→71200→89000 khớp sản phẩm/giỏ/quote; Voucher sale-only bị loại; Dashboard Voucher không đổi; fixture giỏ/chương trình và biểu phí QA đã khôi phục. Lần gọi HTTP ngay sau restart bị fetch failed, thử lại khi server sẵn sàng đã đạt. Không commit/push. #76 vẫn chờ.
