@@ -1,0 +1,92 @@
+/* Motion is scoped to the Admin shell. Individual transforms preserve positioned controls. */
+.admin-page .admin-nav { position: relative; isolation: isolate; }
+.admin-page [data-motion-indicator] {
+  position: absolute; inset: 0 auto auto 0; z-index: -1; pointer-events: none;
+  background: #f9ecef; border-radius: .625rem;
+}
+.admin-page .has-indicator [data-motion-indicator] { transition: transform 280ms ease; }
+.admin-page .has-indicator a[aria-current="page"] { background-color: transparent; }
+.admin-page .admin-nav a { transition: color 280ms, background-color 150ms; }
+.admin-page [data-counting] { position: relative; color: transparent !important; }
+.admin-page .admin-counter-layer { position: absolute; inset: 0; white-space: nowrap; pointer-events: none; }
+.admin-page .admin-dashboard-chart-bars rect { transform-box: fill-box; transform-origin: center bottom; }
+.admin-page :is(tbody tr, tbody td) { transition: background-color 150ms; }
+.admin-page button, .admin-page :is([role="tab"], [role="switch"], .ap-badge) {
+  transition: background-color 200ms, border-color 200ms, color 200ms, translate 150ms, scale 150ms, box-shadow 150ms;
+}
+.admin-page .av-switch span { transition-duration: 200ms; }
+.admin-page button:enabled:active { scale: .98; }
+.admin-page :is(input, textarea, select):focus-visible {
+  border-color: #ad4c73; box-shadow: 0 0 0 3px #ad4c731a;
+}
+.admin-page :where(main, aside, dialog, [class*="table-wrap"], [data-detail]) { scrollbar-color: #c898aa #fff6f9; }
+.admin-page .admin-dashboard-card { position: relative; isolation: isolate; }
+.admin-page .av-card, .admin-page :is(.ap-preview, .admin-assets-thumb) img {
+  transition: transform 200ms, box-shadow 200ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-page tbody tr:hover > :is(td, th) { background-color: #fff6f9; }
+  .admin-page button:enabled:hover { translate: 0 -1px; }
+  .admin-page button[aria-label]:enabled:hover svg { color: #a84868; }
+  .admin-page .admin-dashboard-card:enabled:hover { transform: none; translate: 0 -3px; box-shadow: 0 5px 14px #ad4c731a; }
+  .admin-page .admin-dashboard-card:hover::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(90px at var(--spot-x,50%) var(--spot-y,50%), #ec8da41a, transparent);
+  }
+  .admin-page .av-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px #ad4c7317; }
+  .admin-page :is(.ap-preview, .admin-assets-thumb):hover img { transform: scale(1.035); }
+}
+
+.admin-page .av-more::details-content {
+  opacity: 0;
+  transition: opacity 180ms, content-visibility 180ms allow-discrete;
+}
+.admin-page .av-more[open]::details-content { opacity: 1; }
+.admin-page dialog[open] { animation: none; }
+.admin-page dialog { opacity: 0; scale: .96; }
+.admin-page dialog[open] { opacity: 1; scale: 1; }
+.admin-page dialog, .admin-page [popover], .admin-page .admin-dashboard-tooltip {
+  transition: opacity 180ms, scale 180ms, display 180ms allow-discrete, overlay 180ms allow-discrete;
+}
+.admin-page dialog::backdrop, .admin-page .admin-assets-overlay {
+  background-color: #33212b55; backdrop-filter: blur(4px);
+}
+.admin-page :is(.admin-assets-drawer, .admin-assets-overlay, .admin-menu-backdrop, .admin-sidebar) {
+  transition: translate 300ms, opacity 250ms, display 300ms allow-discrete;
+}
+.admin-page .admin-assets-drawer { animation: none; }
+.admin-page .admin-assets-drawer[hidden] { translate: 100% 0; }
+.admin-page :is(.admin-assets-overlay, .admin-menu-backdrop, .admin-dashboard-tooltip)[hidden],
+.admin-page [popover]:not(:popover-open) { opacity: 0; pointer-events: none; }
+.admin-page :is([data-print-notice], [data-au-notice], [data-notice], .av-notice, .ar-feedback, .admin-ps-message, [data-contact-notice], .admin-assets-filter):not([hidden]):not(:empty),
+.admin-page :is(.ap-detail-grid, .ap-quick-grid) { animation: admin-notice-in 180ms ease-out; }
+@keyframes admin-notice-in { from { opacity: 0; translate: 0 4px; } }
+.admin-page .admin-assets [data-loading], .admin-page [aria-busy="true"] .ap-state { animation: none; }
+.admin-page button[aria-busy="true"] { cursor: progress; }
+.admin-page [data-print-download][aria-busy="true"]::after { content: " …"; }
+.admin-page .admin-menu-backdrop { display: none; }
+
+@media (max-width: 767px) {
+  .admin-page .admin-sidebar {
+    position: fixed; z-index: 45; inset: var(--menu-top,64px) 0 auto; width: auto;
+    max-height: calc(100dvh - var(--menu-top,64px)); overflow-y: auto; overscroll-behavior: contain;
+  }
+  .admin-page .admin-sidebar[hidden] { translate: -100% 0; pointer-events: none; }
+  .admin-page .admin-menu-backdrop { display: block; position: fixed; z-index: 44; inset: 0; background: #33212b40; }
+  .admin-page .admin-header { position: relative; z-index: 46; }
+}
+@starting-style {
+  .admin-page dialog[open] { opacity: 0; scale: .96; }
+  .admin-page :is([popover]:popover-open, .admin-dashboard-tooltip, .admin-menu-backdrop, .admin-assets-overlay) { opacity: 0; }
+  .admin-page .admin-assets-drawer { translate: 100% 0; }
+  @media (max-width: 767px) { .admin-page .admin-sidebar { translate: -100% 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-page *, .admin-page *::before, .admin-page *::after, .admin-page dialog::backdrop {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+  .admin-page button:enabled:is(:hover,:active) { scale: none; translate: none; }
+  .admin-page .av-card:hover,
+  .admin-page :is(.ap-preview, .admin-assets-thumb):hover img { scale: none; translate: none; transform: none; }
+  .admin-page .admin-dashboard-card:hover::after { content: none; }
+}

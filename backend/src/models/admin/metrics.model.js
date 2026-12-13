@@ -22,7 +22,7 @@ async function readDashboardMetrics(filters) {
     request.input("fromLocalDate", sql.Char(10), filters.from);
     request.input("toLocalDate", sql.Char(10), filters.to);
     const result = await request.query(DASHBOARD_QUERY);
-    if (!Array.isArray(result.recordsets) || result.recordsets.length !== 7
+    if (!Array.isArray(result.recordsets) || result.recordsets.length !== 10
       || !result.recordsets[0]?.[0] || !result.recordsets[3]?.[0]
       || !Array.isArray(result.recordsets[5]) || !Array.isArray(result.recordsets[6])) {
       throw new AppError(500, "ADMIN_DASHBOARD_QUERY_INVALID", "Truy vấn Dashboard trả về cấu trúc dữ liệu không hợp lệ.");
@@ -38,6 +38,9 @@ async function readDashboardMetrics(filters) {
       waitingProducts: result.recordsets[4],
       orderStatuses: result.recordsets[5],
       actionItems: result.recordsets[6],
+      heatmap: result.recordsets[7],
+      vouchers: result.recordsets[8],
+      reviews: result.recordsets[9],
     };
   } catch (error) {
     if (transactionStarted) {

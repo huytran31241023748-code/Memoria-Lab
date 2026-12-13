@@ -136,3 +136,9 @@
 
 
 Chuẩn bị commit sạch 13/12/2026: Codex đối chiếu từng file/hunk, giữ UI cuối, tách mã PR còn mở và delta phụ thuộc, chọn lại bằng chứng tích hợp 3119. Kiểm tra Node24 và HTTP/SQL/R2 QA được phân biệt với bản sạch còn thiếu API. Chi tiết tại docs/ban-giao/gd3-admin-integration-ready.md; chưa stage/commit/push.
+
+### Cập nhật tên và icon sidebar theo ảnh tham chiếu
+
+Codex đổi Sản phẩm khuyến mãi thành Khuyến mãi và chuyển lên trước Voucher trong Bán hàng; nhóm Danh mục sản phẩm thành Danh mục; trang Danh mục thành Danh mục sản phẩm. Vẽ lại icon SVG inline theo ảnh, giữ URL và trạng thái chưa hoàn thành. Kiểm chứng Node 24: 40/40 test shell/frontend và git diff --check đạt; chưa commit/push.
+
+Codex hỗ trợ bổ sung hiệu ứng sidebar, Dashboard và các điều khiển Admin. Kiểm tra bằng test frontend trên DOM giả lập; phần cảm nhận chuyển động, focus và bố cục theo kích thước màn hình dành cho kiểm tra trực tiếp.

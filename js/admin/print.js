@@ -136,7 +136,7 @@ export function mountAdminPrint(doc = document, request = apiRequest, binaryFetc
   }
   async function download(button) {
     if (!selected?.download_enabled || !selected.download_url) return;
-    const item = selected; button.disabled = true; notice('Đang tải file sản xuất…');
+    const item = selected; button.disabled = true; button.setAttribute('aria-busy', 'true'); notice('Đang tải file sản xuất…');
     try {
       const response = await binaryFetch(item.download_url, { credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) {
@@ -152,7 +152,10 @@ export function mountAdminPrint(doc = document, request = apiRequest, binaryFetc
       link.href = url; link.download = `Memoria-${item.order_code}-dong-${item.order_item_id}${item.component_no ? `-tp${item.component_no}` : ''}-v${item.version_no}.png`;
       link.click(); view.setTimeout(() => view.URL.revokeObjectURL(url), 1000); notice('Đã tải file sản xuất.');
     } catch (error) { notice(error.message || 'Không thể tải file sản xuất. Vui lòng thử lại.'); }
-    finally { if (button.isConnected) button.disabled = !selected?.download_enabled; }
+    finally {
+      button.removeAttribute('aria-busy');
+      if (button.isConnected) button.disabled = !selected?.download_enabled;
+    }
   }
   function reset() { Object.assign(filters, { q: '', page: 1, file_status: '', production_status: '', payment_status: '' }); $('[data-print-search]').value = ''; $('[data-print-filters]').reset(); syncTabs(''); load(); }
   function syncTabs(value) { root.querySelectorAll('[data-print-tab]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.printTab === value))); }

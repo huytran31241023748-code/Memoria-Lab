@@ -2,7 +2,7 @@ const { AppError } = require("../../utils/app-error");
 const { requireUser } = require("../cart/items.validator");
 
 const statuses = new Set(["awaiting_payment", "approved", "in_production", "handed_over", "completed", "cancelled"]);
-const pageSize = 20;
+const defaultPageSize = 20;
 
 function boundary(value, nextDay = false) {
   if (!value && typeof value === "string") return null;
@@ -19,6 +19,11 @@ function listAdminOrders(input) {
   requireUser(input);
   if (input.user.role !== "admin") throw new AppError(403, "FORBIDDEN", "Chỉ quản trị viên được xem danh sách đơn hàng.");
   const { status = "", q = "", page = "1", cancel_requested = "" } = input.query || {};
+  const rawSize = input.query?.page_size;
+  if (rawSize !== undefined && (typeof rawSize !== "string" || !/^(?:[1-9]|1[0-9]|20)$/.test(rawSize))) {
+    throw new AppError(400, "ORDER_PAGE_INVALID", "Kích thước trang phải từ 1 đến 20.");
+  }
+  const pageSize = rawSize === undefined ? defaultPageSize : Number(rawSize);
   if (status !== "" && !statuses.has(status)) {
     throw new AppError(400, "ORDER_STATUS_INVALID", "Trạng thái đơn không hợp lệ.");
   }

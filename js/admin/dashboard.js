@@ -1,3 +1,7 @@
+import { period, preceding, changeLabel, csvReport, sparkline, reportCards, seriesFor, analysisChart, analysisTable } from "./dashboard-report.js";
+import { orderPreview } from "./orders.js";
+import { chartEntrance, dashboardEntrance, reveal } from "./motion.js";
+
 const formatter = new Intl.NumberFormat("vi-VN");
 const moneyFormatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
 
@@ -178,7 +182,9 @@ function renderKpis(data, mode) {
       data-dashboard-kpi="${key}" aria-pressed="${key === mode}" aria-controls="admin-dashboard-chart-panel">
       <span class="admin-dashboard-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${KPI_ICONS[key]}</svg></span>
       <span class="admin-dashboard-card-label">${h(metric.label)}</span>
-      <strong>${h(metricValue(metric, metric.total(data)))}</strong>
+      <strong data-count="${h(String(metric.total(data)))}" data-suffix="${metric.currency ? ' ₫' : ''}">${h(metricValue(metric, metric.total(data)))}</strong>
+      ${!["waiting","unpaid"].includes(key)?sparkline(data.daily.map(day=>day[metric.field??"soldProductsQuantity"])):""}
+      <small data-change></small>
     </button>`).join("")}
   </div>`;
 }
@@ -263,7 +269,8 @@ function renderResults(data, mode, salesSort) {
       <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-chart-title" class="admin-dashboard-chart-title"></h2>
         <p data-dashboard-description class="admin-visually-hidden"></p>
         <p><span data-dashboard-range>${formatDate(data.filter.from)} – ${formatDate(data.filter.to)} · Giờ Việt Nam</span><span data-dashboard-unit></span></p></div>
-        <button type="button" class="btn btn--secondary admin-dashboard-table-button" aria-haspopup="dialog" data-dashboard-open-table>Xem bảng số liệu</button></div>
+        <button type="button" data-expand aria-label="Phóng to biểu đồ" title="Phóng to biểu đồ">⛶</button><button type="button" class="btn btn--secondary admin-dashboard-table-button" aria-haspopup="dialog" data-dashboard-open-table>Xem bảng số liệu</button></div>
+      <label>Biểu đồ <select data-chart-mode><option value="overview">Tổng quan</option>${Object.entries(KPIS).map(([k,m])=>'<option value="'+k+'">'+h(m.label)+'</option>').join("")}</select></label>
       <div data-dashboard-series-legend class="admin-dashboard-series-legend"></div><div class="admin-dashboard-chart-frame" data-dashboard-chart></div>
     </section>
     <section aria-labelledby="admin-dashboard-status-heading" class="admin-dashboard-section admin-dashboard-status">
@@ -278,7 +285,7 @@ function renderResults(data, mode, salesSort) {
     </section>
     <section class="admin-dashboard-section admin-dashboard-actions" aria-labelledby="admin-dashboard-actions-heading">
       <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-actions-heading">Cần xử lý</h2><p>Hiện tại · Không phụ thuộc bộ lọc ngày</p></div></div>${renderActions(data.actionItems)}
-    </section></div></div>`;
+    </section></div>${reportCards(data)}</div><dialog data-zoom-dialog aria-label="Biểu đồ phân tích phóng to"></dialog>`;
 }
 
 function validResponse(data, from, to) {
@@ -339,9 +346,13 @@ export function loadAdminDashboard(root = document) {
   if (!panel || !content || content.dataset.mounted === "true") return;
   content.dataset.mounted = "true";
   content.innerHTML = `<form class="admin-dashboard-filter" novalidate>
+    <label>Khoảng thời gian<select name="preset"><option value="1">Hôm nay</option><option value="yesterday">Hôm qua</option><option value="7" selected>7 ngày qua</option><option value="30">30 ngày qua</option><option value="month">Tháng này</option><option value="lastMonth">Tháng trước</option><option value="custom">Tùy chỉnh</option></select></label>
     <label>Từ ngày<input type="date" name="from" required></label>
     <label>Đến ngày<input type="date" name="to" required></label>
     <button class="btn btn--primary" type="submit">Áp dụng</button>
+    <label><input type="checkbox" role="switch" name="compare"> So sánh kỳ trước</label><span data-compare-range></span>
+    <button type="button" data-refresh aria-label="Làm mới dữ liệu"><span aria-hidden="true">↻</span> Làm mới</button>
+    <button type="button" data-export disabled>Xuất báo cáo</button><time></time>
   </form>
   <p class="admin-dashboard-state" data-dashboard-state role="status" aria-live="polite"></p>
   <div class="admin-dashboard-results" data-dashboard-results hidden></div>
@@ -357,7 +368,7 @@ export function loadAdminDashboard(root = document) {
       <div class="admin-dashboard-table-wrap admin-dashboard-dialog-table" data-dashboard-table
         tabindex="0" role="region" aria-label="Bảng số liệu"></div>
     </div>
-  </dialog>`;
+  </dialog><dialog data-recent-dialog class="ao-quick" aria-label="Xem nhanh đơn hàng"><h2></h2><div data-preview></div><form method="dialog"><button>Đóng</button></form></dialog>`;
 
   const form = content.querySelector(".admin-dashboard-filter");
   const state = content.querySelector("[data-dashboard-state]");
@@ -370,9 +381,85 @@ export function loadAdminDashboard(root = document) {
   let activeRequest;
   let initialLoadStarted = false;
   let latestData = null;
+  let presented = false;
+  const actionCounts = new Map();
+  let chartSize;
   let chartMode = "revenue";
   let salesSort = "quantity";
 
+  const compare = form.elements.compare;
+  const refreshed = form.querySelector("time");
+  const win = content.ownerDocument.defaultView;
+  let previous = null, comparisonRequest, recentRequest, recentRows = null;
+  const compared = new Map();
+  const hiddenSeries = new Set();
+  let requestKey = "";
+  const overview = {label:"Tổng quan",unit:"đơn / VND",description:"Đơn theo ngày tạo và doanh thu theo ngày thanh toán."};
+  const currentMetric = () => KPIS[chartMode] ?? overview;
+  const historical = () => chartMode === "overview" || (currentMetric().field && chartMode !== "unpaid");
+  const analysis = () => chartMode === "overview" || Boolean(previous && historical());
+  const series = () => seriesFor(chartMode,KPIS,previous).filter(s=>!hiddenSeries.has(s.key));
+
+  function synchronizeComparison() {
+    for (const card of results.querySelectorAll("[data-dashboard-kpi]")) {
+      const key = card.dataset.dashboardKpi, metric = KPIS[key];
+      const badge = card.querySelector("[data-change]");
+      badge.textContent = previous && !["unpaid","waiting"].includes(key)
+        ? changeLabel(key==="average" && !latestData.paidOrderCount ? null : metric.total(latestData),
+          key==="average" && !previous.paidOrderCount ? null : metric.total(previous)) : "";
+    }
+    updateMetric(false);
+  }
+  async function comparePeriod(force = false) {
+    comparisonRequest?.abort();
+    previous = null;
+    const message = form.querySelector("[data-compare-range]");
+    message.textContent = "";
+    if (!latestData || results.hidden) return;
+    synchronizeComparison();
+    if (!compare.checked) return;
+    const [from,to]=preceding(latestData.filter.from,latestData.filter.to);
+    const key=from+"/"+to;
+    const cached=compared.get(key);
+    const controller=new AbortController();
+    comparisonRequest=controller;
+    message.textContent="Đang tải kỳ trước…";
+    try {
+      if (cached && !force && Date.now()-cached.at<60000) previous=cached.data;
+      else {
+        const response=await fetch("/api/admin/dashboard?"+new URLSearchParams({from,to}),{credentials:"same-origin",cache:"no-store",signal:controller.signal});
+        const payload=await response.json();
+        if(controller.signal.aborted)return;
+        if(!response.ok || !payload.success || !validResponse(payload.data,from,to)) throw Error();
+        previous=payload.data;
+        if(compared.size>=4)compared.delete(compared.keys().next().value);
+        compared.set(key,{data:previous,at:Date.now()});
+      }
+      message.textContent="Kỳ trước · "+from+" – "+to;
+      synchronizeComparison();
+    } catch {
+      if(!controller.signal.aborted) message.textContent="Không tải được kỳ trước. Tắt rồi bật lại để thử lại.";
+    }
+  }
+  async function loadRecent(force=false) {
+    recentRequest?.abort();
+    const controller=new AbortController();
+    recentRequest=controller;
+    const target=results.querySelector("[data-dash-recent]");
+    target.textContent="Đang tải đơn hàng…";
+    try {
+      if(!recentRows || force) {
+        const response=await fetch("/api/admin/orders?page=1&page_size=5",{credentials:"same-origin",cache:"no-store",signal:controller.signal});
+        const payload=await response.json();
+        if(controller.signal.aborted)return;
+        if(!response.ok || !payload.success || !Array.isArray(payload.data?.orders))throw Error();
+        recentRows=payload.data.orders.slice(0,5);
+      }
+      target.innerHTML=recentRows.map((o,i)=>'<p class="dash-order"><button type="button" data-recent-index="'+i+'">'+h(o.order_code)+'</button> '+'Người nhận: '+h(o.recipient_name)+' · '+h(money(o.grand_total))+'<br>'+h(o.order_status_label??ORDER_STATUS_LABELS[o.order_status]??o.order_status)+' · '+h(new Date(o.created_at).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}))+'</p>').join("")||"Chưa có đơn hàng.";
+    } catch {
+      if(!controller.signal.aborted) target.innerHTML='Không tải được đơn. <button type="button" data-retry-recent>Thử lại</button>';
+    }
+  }
   let points = [];
   const dialog = content.querySelector("dialog");
   let tableOpener;
@@ -417,30 +504,34 @@ export function loadAdminDashboard(root = document) {
   panel.addEventListener("admin:pagechange", hideTooltip);
   content.ownerDocument.defaultView.addEventListener("scroll", hideTooltip, { passive: true });
 
-  function drawChart() {
+  function drawChart(resizeEntries) {
     const frame = chartFrame();
     if (!frame || results.hidden) return;
-    const metric = KPIS[chartMode];
-    frame.innerHTML = metric.field
+    const metric = currentMetric();
+    const size = frame.clientWidth + "x" + frame.clientHeight;
+    if (resizeEntries && size === chartSize) return;
+    chartSize = size;
+    frame.innerHTML = analysis() ? analysisChart(latestData.daily,previous,series(),Math.max(240,frame.clientWidth||800),frame.clientHeight||260) : metric.field
       ? renderDailyChart(points, metric, Math.max(220, frame.clientWidth || 800), frame.clientHeight || 260)
       : renderProductChart(points, metric);
   }
 
   function renderDialog() {
-    const metric = KPIS[chartMode];
+    const metric = currentMetric();
     dialog.querySelector("h2").textContent = metric.label;
     dialog.querySelector("[data-dashboard-table-range]").textContent =
       `${results.querySelector("[data-dashboard-range]").textContent} · ${metric.unit}`;
     dialog.querySelector("[data-dashboard-table-description]").textContent = metric.description;
-    dialog.querySelector("[data-dashboard-table]").innerHTML = renderMetricTable(points, metric);
+    dialog.querySelector("[data-dashboard-table]").innerHTML = analysis() ? analysisTable(latestData,previous,series()) : renderMetricTable(points, metric);
   }
 
-  function updateMetric() {
+  function updateMetric(animate = true) {
     hideTooltip();
-    const metric = KPIS[chartMode];
-    points = chartPoints(latestData, metric);
+    const metric = currentMetric();
+    points = chartMode === "overview" ? [] : chartPoints(latestData, metric);
+    results.querySelector("[data-chart-mode]").value=chartMode;
     results.querySelector(".admin-dashboard-chart-title").textContent =
-      `${chartMode === "revenue" ? "Doanh thu" : metric.label} ${metric.field ? "theo ngày" : "theo sản phẩm"}`;
+      chartMode==="overview" ? "Tổng quan theo ngày" : `${chartMode === "revenue" ? "Doanh thu" : metric.label} ${metric.field ? "theo ngày" : "theo sản phẩm"}`;
     results.querySelector("[data-dashboard-unit]").textContent = ` · Đơn vị ${metric.unit}`;
     results.querySelector("[data-dashboard-description]").textContent = metric.description;
     results.querySelector("[data-dashboard-description]").classList.toggle(
@@ -449,11 +540,9 @@ export function loadAdminDashboard(root = document) {
     for (const card of results.querySelectorAll("[data-dashboard-kpi]")) {
       card.setAttribute("aria-pressed", String(card.dataset.dashboardKpi === chartMode));
     }
-    results.querySelector("[data-dashboard-series-legend]").innerHTML = renderSeriesLegend(chartMode);
+    results.querySelector("[data-dashboard-series-legend]").innerHTML = analysis() ? seriesFor(chartMode,KPIS,previous).map(s=>'<button type="button" data-series-toggle="'+s.key+'" aria-pressed="'+!hiddenSeries.has(s.key)+'">'+h(s.label)+'</button>').join("") : renderSeriesLegend(chartMode);
     drawChart();
-    if (!content.ownerDocument.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      chartFrame().animate?.([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200 });
-    }
+    if (animate) chartEntrance(chartFrame());
     if (dialog.open) renderDialog();
   }
 
@@ -465,7 +554,15 @@ export function loadAdminDashboard(root = document) {
     state.innerHTML = `<span>${h(message)}</span>${action}`;
   }
 
-  async function load() {
+  async function load(refresh = false) {
+    const key=form.elements.from.value+"/"+form.elements.to.value;
+    if(content.hasAttribute("aria-busy") && requestKey===key)return;
+    requestKey=key;
+    const retain=refresh && latestData && !results.hidden && key===latestData.filter.from+"/"+latestData.filter.to;
+    comparisonRequest?.abort();
+    recentRequest?.abort();
+    results.querySelector("[data-zoom-dialog][open]")?.close();
+    form.querySelector("[data-export]").disabled=!retain;
     hideTooltip();
     const requestId = ++latestRequest;
     activeRequest?.abort();
@@ -496,7 +593,7 @@ export function loadAdminDashboard(root = document) {
 
     activeRequest = new AbortController();
     button.disabled = true;
-    results.hidden = true;
+    results.hidden = !retain;
     content.setAttribute("aria-busy", "true");
     showState("loading", "Đang tải số liệu Dashboard…");
 
@@ -513,6 +610,10 @@ export function loadAdminDashboard(root = document) {
       }
 
       if (requestId !== latestRequest) return;
+      if (response.status === 401 || response.status === 403) {
+        results.hidden=true; results.replaceChildren(); latestData=null; recentRows=null; previous=null; compared.clear();
+        refreshed.textContent=""; form.querySelector("[data-export]").disabled=true;
+      }
       if (response.status === 401) {
         showState("error", "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.",
           '<a class="btn btn--secondary" href="login.html?next=%2Fadmin.html%23dashboard">Đăng nhập</a>');
@@ -529,11 +630,31 @@ export function loadAdminDashboard(root = document) {
       }
 
       latestData = payload.data;
+      previous=null;
+      const now=new Date();
+      refreshed.dateTime=now.toISOString();
+      refreshed.textContent="Cập nhật "+now.toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+      form.querySelector("[data-export]").disabled=false;
       chartResize?.disconnect();
       results.innerHTML = renderResults(latestData, chartMode, salesSort);
       results.hidden = false;
-      updateMetric();
+      updateMetric(false);
+      if (!presented) {
+        dashboardEntrance(results);
+        presented = true;
+      }
+      for (const action of results.querySelectorAll("[data-action-key]")) {
+        const badge = action.querySelector(".admin-dashboard-action-count");
+        const key = action.dataset.actionKey;
+        const value = badge.classList.contains("is-unavailable") ? null : badge.textContent;
+        if (value !== null && actionCounts.get(key) != null && value !== actionCounts.get(key)) {
+          reveal(badge, [{scale:"1"}, {scale:"1.09"}, {scale:"1"}], 300);
+        }
+        actionCounts.set(key, value);
+      }
       chartResize?.observe(chartFrame());
+      loadRecent(refresh);
+      if(compare.checked)comparePeriod(refresh); else form.querySelector("[data-compare-range]").textContent="";
       const hasData = latestData.totalOrders > 0 || latestData.paidOrderCount > 0
         || latestData.newCustomers > 0 || latestData.soldProductsQuantity > 0
         || BigInt(latestData.revenue.grossVnd) > 0n || latestData.bestSellingProducts.length > 0
@@ -554,6 +675,12 @@ export function loadAdminDashboard(root = document) {
   }
 
   content.addEventListener("change", event => {
+    if(event.target===form.elements.preset && event.target.value!=="custom"){
+      [form.elements.from.value,form.elements.to.value]=period(event.target.value,todayInVietnam());load();return;
+    }
+    if(event.target===form.elements.from || event.target===form.elements.to) form.elements.preset.value="custom";
+    if(event.target===compare){comparePeriod();return;}
+    if(event.target.matches("[data-chart-mode]")){chartMode=event.target.value;updateMetric();return;}
     if (!event.target.matches("[data-sales-sort]") || !latestData) return;
     salesSort = event.target.value;
     results.querySelector("[data-sales-list]").innerHTML = renderSales(latestData, salesSort);
@@ -563,6 +690,45 @@ export function loadAdminDashboard(root = document) {
     load();
   });
   content.addEventListener("click", (event) => {
+    if(event.target.closest("[data-refresh]")) {load(true);return;}
+    if(event.target.closest("[data-retry-recent]")) {loadRecent(true);return;}
+    if(event.target.closest("[data-export]") && latestData && !results.hidden) {
+      const url=win.URL.createObjectURL(new win.Blob([csvReport(latestData,KPIS)],{type:"text/csv;charset=utf-8"}));
+      const link=content.ownerDocument.createElement("a");
+      link.href=url;link.download="Memoria-Dashboard-"+latestData.filter.from+"_"+latestData.filter.to+".csv";
+      link.click();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);
+      return;
+    }
+    const recentButton=event.target.closest("[data-recent-index]");
+    if(recentButton) {
+      const order=recentRows[Number(recentButton.dataset.recentIndex)];
+      const preview=content.querySelector("[data-recent-dialog]");
+      preview.querySelector("h2").textContent=order.order_code;
+      preview.querySelector("[data-preview]").innerHTML=orderPreview(order);
+      preview.showModal();return;
+    }
+    const toggle=event.target.closest("[data-series-toggle]");
+    if(toggle) {
+      const key=toggle.dataset.seriesToggle;
+      if(hiddenSeries.has(key)) hiddenSeries.delete(key); else hiddenSeries.add(key);
+      updateMetric(false);
+      results.querySelector('[data-series-toggle="'+key+'"]')?.focus({preventScroll:true});return;
+    }
+    if(event.target.closest("[data-expand]")) {
+      const zoom=results.querySelector("[data-zoom-dialog]");
+      const section=results.querySelector("#admin-dashboard-chart-panel");
+      if(zoom.open) {zoom.close();return;}
+      const marker=content.ownerDocument.createComment("chart location");
+      section.before(marker);zoom.append(section,tooltip);
+      const opener=section.querySelector("[data-expand]");
+      opener.textContent="×";opener.setAttribute("aria-label","Đóng biểu đồ");
+      zoom.addEventListener("close",()=>{
+        marker.replaceWith(section);content.append(tooltip);hideTooltip();
+        opener.textContent="⛶";opener.setAttribute("aria-label","Phóng to biểu đồ");
+        opener.focus({preventScroll:true});drawChart();
+      },{once:true});
+      zoom.showModal();drawChart();return;
+    }
     const card = event.target.closest("[data-dashboard-kpi]");
     if (card && !results.hidden) {
       chartMode = card.dataset.dashboardKpi;
@@ -577,7 +743,7 @@ export function loadAdminDashboard(root = document) {
       dialog.querySelector("[autofocus]").focus({ preventScroll: true });
       return;
     }
-    if (event.target.closest("[data-dashboard-retry]")) load();
+    if (event.target.closest("[data-dashboard-retry]")) load(!results.hidden);
   });
   dialog.addEventListener("close", () => {
     if (!dialog.open && !results.hidden && tableOpener?.isConnected) {

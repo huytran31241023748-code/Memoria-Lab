@@ -48,6 +48,7 @@ async function setup(t, respond) {
   );
   const requests = [];
   t.mock.method(globalThis, "fetch", (url, options) => {
+    if (String(url).startsWith("/api/admin/orders?")) return Promise.resolve({ok:true,json:async()=>({success:true,data:{orders:[]}})});
     requests.push({ url: String(url), options });
     return respond({ url: String(url), options, index: requests.length - 1 });
   });
@@ -393,4 +394,45 @@ test("Nhãn trạng thái mới/cũ thống nhất trên giao diện và mô t�
   const action = view.document.querySelector('[data-action-key="failedPrintFiles"]');
   assert.match(action.textContent, /Dòng đơn có thành phẩm lỗi/);
   assert.equal(action.getAttribute("href"), "#print");
+});
+
+test("refresh failure retains data and last success, while comparison is fetched only on demand",async t=>{
+  let fail=false;
+  const view=await setup(t,({url})=> fail ? Response.json({success:false},{status:503}) : ok(emptyData,url));
+  await tick();
+  const root=view.document.querySelector("#admin-dashboard-content");
+  const time=root.querySelector("time").dateTime;
+  const toggle=root.querySelector("[name=compare]");
+  toggle.checked=true;toggle.dispatchEvent(new view.document.defaultView.Event("change",{bubbles:true}));
+  await tick();
+  assert.equal(view.requests.length,2);
+  assert.match(root.querySelector("[data-compare-range]").textContent,/Kỳ trước/);
+  fail=true;
+  root.querySelector("[data-refresh]").click();await tick();
+  assert.equal(root.querySelector("[data-dashboard-results]").hidden,false);
+  assert.equal(root.querySelector("time").dateTime,time);
+  assert.equal(root.querySelector("[data-dashboard-state]").getAttribute("role"),"alert");
+});
+
+test("overview legend, expanded chart and data table reuse the current response",async t=>{
+  const view=await setup(t,({url})=>ok(emptyData,url));await tick();
+  const win=view.document.defaultView;
+  win.HTMLDialogElement.prototype.showModal=function(){this.setAttribute("open","");};
+  win.HTMLDialogElement.prototype.close=function(){this.removeAttribute("open");this.dispatchEvent(new win.Event("close"));};
+  const root=view.document.querySelector("#admin-dashboard-content");
+  const mode=root.querySelector("[data-chart-mode]");
+  mode.value="overview";mode.dispatchEvent(new win.Event("change",{bubbles:true}));
+  const chart=root.querySelector("#admin-dashboard-chart-panel");
+  assert.equal(chart.querySelectorAll("[data-series-toggle]").length,2);
+  chart.querySelector('[data-series-toggle="orders"]').click();
+  chart.querySelector("[data-expand]").click();
+  assert.ok(root.querySelector("[data-zoom-dialog][open]").contains(chart));
+  chart.querySelector("[data-dashboard-open-table]").click();
+  const table=root.querySelector("[data-dashboard-table]");
+  assert.match(table.textContent,/Doanh thu/);
+  assert.doesNotMatch(table.textContent,/Đơn đã tạo/);
+  table.closest("dialog").close();
+  chart.querySelector("[data-expand]").click();
+  assert.ok(root.querySelector(".admin-dashboard-row--primary").contains(chart));
+  assert.equal(view.requests.length,1);
 });

@@ -68,15 +68,15 @@ test("Sidebar giữ đúng nhóm và panel liên hệ main; hash cũ chuyển sa
   assert.deepEqual(groups.map((group) => group.querySelector("h2").textContent), [
     "Tổng quan",
     "Bán hàng",
-    "Danh mục sản phẩm",
+    "Danh mục",
     "Khách hàng",
     "Thiết kế và sản xuất",
     "Chăm sóc khách hàng",
   ]);
   assert.deepEqual(groups.map((group) => [...group.querySelectorAll("[data-admin-link]")].map((link) => link.dataset.adminLink)), [
     ["dashboard"],
-    ["orders", "payments", "shipping", "vouchers"],
-    ["categories", "products", "promotions"],
+    ["orders", "payments", "shipping", "promotions", "vouchers"],
+    ["categories", "products"],
     ["users", "reviews"],
     ["assets", "print"],
     ["contacts"],
@@ -116,8 +116,8 @@ for (const mobile of [false, true]) {
     assert.equal(voucher.textContent.trim(), 'Voucher');
     assert.equal(voucher.closest('.admin-nav-group').querySelector('h2').textContent, 'Bán hàng');
     const catalog = document.querySelector('[data-admin-link="categories"]').closest('.admin-nav-group');
-    assert.equal(catalog.querySelector('h2').textContent, 'Danh mục sản phẩm');
-    assert.deepEqual([...catalog.querySelectorAll('a')].map(el => el.textContent.trim()), ['Danh mục', 'Sản phẩm', 'Sản phẩm khuyến mãi']);
+    assert.equal(catalog.querySelector('h2').textContent, 'Danh mục');
+    assert.deepEqual([...catalog.querySelectorAll('a')].map(el => el.textContent.trim()), ['Danh mục sản phẩm', 'Sản phẩm']);
     assert.equal(document.querySelector('[data-admin-coming-soon]'), null);
     for (const page of ['categories', 'products', 'promotions', 'users', 'reviews', 'vouchers', 'orders']) {
       const link = document.querySelector(`[data-admin-link="${page}"]`);

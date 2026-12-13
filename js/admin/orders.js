@@ -19,6 +19,15 @@ const code = order => esc(order.order_code || order.order_id);
 const needsCheck = order => order.payment_status === "unpaid" &&
   ["approved", "in_production", "handed_over", "completed"].includes(order.order_status);
 
+export function orderPreview(order) {
+  return `<div class="ao-badges">${badge(order.order_status, stages)}${badge(order.payment_status, payments)}</div>
+      <section><h3>Tổng quan đơn hàng</h3>${when(order.created_at)}
+        <div class="ao-line">Tổng thanh toán <strong class="ao-money">${money(order.grand_total)}</strong></div></section>
+      <section><h3>Người nhận</h3>${esc(order.recipient_name)} · ${esc(order.recipient_phone)}<br>${esc(order.province || "")}</section>
+      <section><h3>Sản phẩm · ${Number(order.total_quantity)}</h3>${esc(order.first_product_name)}
+        ${order.item_count > 1 ? ` và ${order.item_count - 1} dòng khác` : ""}</section>`;
+}
+
 function badge(key, labels) {
   const label = Object.hasOwn(labels, key) ? labels[key] : "Đang cập nhật";
   return `<span class="ao-badge" data-tone="${esc(key)}">${label}</span>`;
@@ -241,12 +250,7 @@ export function loadAdminOrders(root) {
     quickButton = button;
     const order = rows.find(o => String(o.order_id) === button.dataset.quick);
     find("#ao-quick-title").textContent = order.order_code;
-    find("[data-preview]").innerHTML = `<div class="ao-badges">${badge(order.order_status, stages)}${badge(order.payment_status, payments)}</div>
-      <section><h3>Tổng quan đơn hàng</h3>${when(order.created_at)}
-        <div class="ao-line">Tổng thanh toán <strong class="ao-money">${money(order.grand_total)}</strong></div></section>
-      <section><h3>Người nhận</h3>${esc(order.recipient_name)} · ${esc(order.recipient_phone)}<br>${esc(order.province || "")}</section>
-      <section><h3>Sản phẩm · ${Number(order.total_quantity)}</h3>${esc(order.first_product_name)}
-        ${order.item_count > 1 ? ` và ${order.item_count - 1} dòng khác` : ""}</section>`;
+    find("[data-preview]").innerHTML = orderPreview(order);
     quick.showModal();
   }
 

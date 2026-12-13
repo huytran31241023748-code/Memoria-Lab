@@ -45,3 +45,5 @@
 - AI hỗ trợ rà schema/API PR #49, sửa truy vấn và nhãn API/UI, viết fixture và test SQL/API/DOM, cập nhật bàn giao.
 - Đã kiểm chứng trên Node 24.24.0 và SQL Server local riêng: ma trận SP7/SP8 và đối chiếu cùng dữ liệu SQL → API → DOM đạt 2/2. Chỉ xác thực phiên Admin được giả lập; mã truy vấn/API/renderer là thật. Kết quả toàn repo và giới hạn tại docs/kiem-thu/admin-dashboard-pr65.md.
 - Chưa thử trình duyệt thật/Azure/Vercel/R2. Không đưa fixture lên Azure, không đổi dữ liệu đơn cũ; chưa commit phần sửa hoặc push.
+
+Codex hỗ trợ bộ lọc nhanh, so sánh kỳ, báo cáo CSV, biểu đồ và SQL thống kê trên PR #69. Đối chiếu bằng test Node 24, HTTP Admin và truy vấn chỉ đọc trên SQL Express QA riêng. Thống kê chưa phản hồi chờ PR #67.
