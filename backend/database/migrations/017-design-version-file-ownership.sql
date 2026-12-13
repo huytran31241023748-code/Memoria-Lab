@@ -1,7 +1,7 @@
 SET XACT_ABORT ON;
 SET NOCOUNT ON;
 IF OBJECT_ID(N'dbo.design_version_files',N'U') IS NULL
-  THROW 52501,N'Run migration 011 first.',1;
+  THROW 52501,N'Run migration 021 first.',1;
 IF OBJECT_ID(N'dbo.design_versions',N'U') IS NULL OR OBJECT_ID(N'dbo.designs',N'U') IS NULL OR OBJECT_ID(N'dbo.files',N'U') IS NULL
   THROW 52504,N'Run the approved designs and files schemas first.',1;
 
