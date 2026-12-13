@@ -22,7 +22,7 @@ Dashboard nằm trong panel `#dashboard`, dùng route `GET /api/admin/dashboard`
 | Chờ giao | `SUM(order_items.quantity)` thuộc đơn không hủy tạo trong kỳ và shipment **hiện tại** `ready_to_ship`. Đây không phải thống kê lịch sử trạng thái. SP8 được đếm theo số combo. |
 | Đơn chưa thanh toán | Đếm `payment_status='unpaid'` theo `orders.created_at`; không gộp `needs_review` hay trạng thái hoàn tiền. |
 | Trạng thái đơn | Phân bố trạng thái hiện tại của đơn không hủy tạo trong kỳ, tách biệt trạng thái payment/shipment. |
-| Cần xử lý | Số hiện tại, độc lập bộ lọc thời gian: file in lỗi, đơn đã trả tiền thiếu file ready, thanh toán cần đối soát, yêu cầu contact mới. Nguồn không có schema trả unavailable (`count: null`), không giả số 0. |
+| Cần xử lý | Số hiện tại, độc lập bộ lọc thời gian: dòng đơn có thành phẩm lỗi, đơn đã trả tiền thiếu file ready, thanh toán cần đối soát, yêu cầu contact mới. Nguồn không có schema trả unavailable (`count: null`), không giả số 0. |
 
 Tất cả khoảng ngày theo `Asia/Ho_Chi_Minh`, đầu bao gồm/cuối không bao gồm và chuyển sang UTC+7. Revenue, orders, customers, items, status và shipments được aggregate riêng trước khi ghép; action queue là trạng thái hiện tại. Dãy ngày bao gồm ngày không dữ liệu; không có thông tin cá nhân trong response.
 
@@ -119,3 +119,50 @@ Kiểm tra tập 26 file cùng các file đã tracked cho phép giải quyết m
 Trên nhánh `feature/admin-dashboard-gd3`, `HEAD` là `5fa91a7` và `MERGE_HEAD` là `babed61`; người dùng đã bắt đầu `git merge --no-commit --no-ff origin/main`. Sáu file giao nhau (`admin.html`, `css/admin.css`, `backend/tests/admin-shell.test.js`, `backend/database/migrations/README.md`, `docs/api/README.md`, `docs/kiem-thu/ket-qua.csv`) được rà từng diff. Dashboard, logo chữ/mobile, favicon, trang tài khoản Admin, test mới và các dòng kết quả của main đều được giữ. Chỉ bỏ một dòng trống trong `admin.html` và khoảng trắng cuối dòng ở README migration. Index không còn conflict hoặc tracked unstaged; chín ảnh trung gian vẫn ngoài index.
 
 Trên cây mã sau hợp nhất: `npm.cmd test` có 609 ca: 603 pass, 0 fail, 4 skip, 2 TODO. Hai TODO Studio vẫn báo DB chưa cấu hình trong test không có SQL; không được tính là đạt. `npm.cmd run check` đạt (534 JS, 1.042 liên kết); `npm.cmd run build` tạo 348 file công khai; `git diff --cached --check` đạt. Server nguồn tại `http://127.0.0.1:3113/admin.html#dashboard` trả HTML 200; request không cookie tới `/api/auth/me` và `/api/admin/dashboard` đều 401. Không có phiên Admin/cookie trong công cụ tiếp nhận, nên chưa thử lại API Dashboard bằng phiên thật, SQL/UI, điều hướng avatar hay ba viewport sau hợp nhất. Bằng chứng SQL/API/UI và ảnh phía trên thuộc lượt kiểm tra trước hợp nhất; không coi là nghiệm thu bản hợp nhất.
+
+## Sửa PR #65 ngày 13/12/2026 — thành phẩm sau PR #49
+
+- Đã fetch và merge `origin/main` tại `5ff4833` vào nhánh `feature/admin-dashboard-gd3` (merge local `605b6b7`). Main có merge PR #49 tại `c0bfb13`, migration 015/019 và service/API thành phẩm SP7. Chưa commit phần sửa và chưa push.
+- Dashboard API và UI cùng hiển thị `approved` là **Chờ sản xuất**. Hai mã `pending_review`/`needs_revision` được giữ để đọc lịch sử, có hậu tố **(trạng thái cũ)**. Không đổi mã trạng thái hoặc chuyển đơn cũ. Danh sách trạng thái và aria-label dùng cùng nhãn; tooltip/bảng KPI chỉ hiển thị chuỗi KPI, không có bảng ánh xạ trạng thái riêng.
+- `paidOrdersMissingReadyFiles`: đếm đơn paid chưa hủy một lần. SP1–SP6 lấy file đúng phiên bản đã mua; SP7 lấy `order_items.print_file_id` và bắt buộc trạng thái dòng ready; SP8 đủ hai component. File phải đúng chủ đơn, purpose print, status ready và chưa xóa.
+- `failedPrintFiles`: giữ key API, đổi đơn vị sang dòng đơn và nhãn **Dòng đơn có thành phẩm lỗi**. Đếm trực tiếp từng `order_item_id` với điều kiện OR/EXISTS, vì vậy hai nguồn lỗi hoặc hai thành phần SP8 lỗi chỉ tính một dòng. Bắt cả SP7 failed chưa có file. Chỉ xét đơn paid chưa hủy; nguồn file bỏ file đã xóa/sai chủ/sai purpose. Trạng thái failed trên dòng SP7 vẫn phản ánh lỗi dù file liên kết đã xóa. Không đếm file lỗi mồ côi.
+- Link `#print` giữ nguyên, trỏ panel `data-admin-panel="print"` trong admin.html; không tự lọc lỗi.
+
+### Kiểm thử local của lượt sửa
+
+Môi trường: Node **24.24.0**, SQL Server local `PhuCuong\SQLEXPRESS02`, database riêng `MemoriaLab_CuongGD3_AdminDashboard`. Cấu hình local được nạp từ file môi trường không đưa vào Git. Áp dụng 015, 019, 021 và 017 trên DB này; 019 cần `sqlcmd -I` (QUOTED_IDENTIFIER ON). Không dùng Azure. DB baseline dùng ràng buộc files kiểu CK_files_1…7 nên 022 báo thiếu CK_files_status; không bỏ ràng buộc hay sửa migration để ép chạy. Hai cột 015 và schema cần cho truy vấn đã được kiểm chứng bằng test SQL thật; không tuyên bố đã thử toàn bộ hạ tầng upload/QR/R2.
+
+`backend/tests/admin-dashboard-local.integration.js` là bộ thử opt-in. Chạy từ repo bằng Node 24:
+
+~~~powershell
+node --env-file=backend/.env.auth-local --test --test-concurrency=1 backend/tests/admin-dashboard-local.integration.js
+~~~
+
+Cần baseline/seed/fixture Dashboard hiện có và migration 015; lượt cuối cũng đã áp dụng 019, 021, 017 và thử lại thành công với ràng buộc ownership. File `admin-dashboard-print-fixture-local.sql` chỉ dùng thông qua bộ thử trên, từ chối DB khác/Azure và yêu cầu transaction. Ma trận SQL rollback toàn bộ; ca API/UI tạo fixture độc lập có mã ngẫu nhiên, commit để API đọc từ kết nối thật rồi xóa đúng các ID đã tạo trong finally. Không sửa trạng thái/dữ liệu đơn cũ. Chỉ phiên Admin được giả lập; truy vấn mssql, model, service, HTTP API và renderer DOM dùng mã thật.
+
+| Ca | Kết quả |
+| --- | --- |
+| SP7 file thiết kế ready nhưng thiếu QR; pending/processing/failed | Vẫn thiếu thành phẩm |
+| SP7 thành phẩm đúng chủ/purpose/ready/chưa xóa | Không thiếu |
+| SP7 sai chủ/sai purpose/file pending/file đã xóa | Vẫn thiếu |
+| SP7 failed chưa có file | Một dòng lỗi |
+| SP7 failed và file failed | Một dòng lỗi, không đếm trùng |
+| File đã xóa | Không đếm nguồn file lỗi; vẫn đếm trạng thái failed của dòng SP7 |
+| Một đơn hai dòng thiếu và lỗi | Một đơn thiếu, hai dòng lỗi |
+| Đơn hủy hoặc chưa paid | Không tính cả hai chỉ số |
+| SP8 thiếu một file / đủ hai file / cả hai lỗi | Thiếu / không thiếu / một dòng lỗi |
+| Cùng fixture SP7 failed qua SQL → HTTP API → DOM | Khớp: 1 dòng lỗi và 5 đơn thiếu (4 đơn baseline + 1 fixture); approved hiển thị Chờ sản xuất; href #print |
+
+Bộ thử local đạt 2/2; kiểm tra DOM nhãn trạng thái/trợ năng và API/service thuộc npm test. Đây là kiểm tra DOM bằng jsdom, chưa chụp lại trên trình duyệt thật và chưa kiểm tra Azure/Vercel. Xem [kết quả sửa PR65](../kiem-thu/admin-dashboard-pr65.md) cho lệnh và kết quả kiểm tra toàn repo.
+
+### File bàn giao của lượt sửa
+
+- `backend/database/queries/admin-dashboard.sql`
+- `backend/src/services/admin/dashboard.service.js`, `js/admin/dashboard.js`
+- `backend/database/admin-dashboard-print-fixture-local.sql`
+- `backend/tests/admin-dashboard.test.js`, `admin-dashboard-frontend.test.js`, `admin-dashboard-local.integration.js`
+- `docs/api/README.md`, tài liệu bàn giao này, `docs/kiem-thu/admin-dashboard-pr65.md`, hai CSV kiểm thử và khai báo AI Dashboard.
+
+Chín ảnh untracked từ lượt trước đã có sẵn khi bắt đầu; không thuộc phần sửa này và được giữ nguyên.
+
+Kết quả toàn repo cuối: **634 pass, 0 fail, 4 skip, 2 TODO** trên Node 24.24.0; check/build/diff-check đạt. Danh sách trên còn có bằng chứng `docs/kiem-thu/bang-chung/admin-dashboard-pr65-2026-12-13.json`. Hai TODO Studio/Cart có sẵn được ghi trong báo cáo kiểm thử.

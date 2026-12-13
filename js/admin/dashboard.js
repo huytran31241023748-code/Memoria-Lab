@@ -3,16 +3,16 @@ const moneyFormatter = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0
 
 const ORDER_STATUS_LABELS = Object.freeze({
   awaiting_payment: "Chờ thanh toán",
-  pending_review: "Chờ duyệt",
-  needs_revision: "Cần chỉnh sửa",
-  approved: "Đã duyệt",
+  pending_review: "Chờ duyệt (trạng thái cũ)",
+  needs_revision: "Cần chỉnh sửa (trạng thái cũ)",
+  approved: "Chờ sản xuất",
   in_production: "Đang sản xuất",
   handed_over: "Đã bàn giao",
   completed: "Hoàn thành",
 });
 
 const ACTION_PRESENTATION = Object.freeze({
-  failedPrintFiles: { label: "File thành phẩm lỗi", href: "#print" },
+  failedPrintFiles: { label: "Dòng đơn có thành phẩm lỗi", href: "#print" },
   paidOrdersMissingReadyFiles: { label: "Đơn đã thanh toán thiếu file sẵn sàng", href: "#print" },
   paymentsNeedingReconciliation: { label: "Thanh toán cần đối soát", href: "#payments" },
   newContactRequests: { label: "Yêu cầu liên hệ mới", href: "#contacts" },

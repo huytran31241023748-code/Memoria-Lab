@@ -4,9 +4,9 @@ const { AppError } = require("../../utils/app-error");
 
 const ORDER_STATUS_LABELS = Object.freeze({
   awaiting_payment: "Chờ thanh toán",
-  pending_review: "Chờ duyệt",
-  needs_revision: "Cần chỉnh sửa",
-  approved: "Đã duyệt",
+  pending_review: "Chờ duyệt (trạng thái cũ)",
+  needs_revision: "Cần chỉnh sửa (trạng thái cũ)",
+  approved: "Chờ sản xuất",
   in_production: "Đang sản xuất",
   handed_over: "Đã bàn giao",
   completed: "Hoàn thành",
@@ -15,7 +15,7 @@ const ORDER_STATUS_LABELS = Object.freeze({
 const ACTION_DEFINITIONS = Object.freeze([
   {
     key: "failedPrintFiles",
-    label: "File thành phẩm lỗi",
+    label: "Dòng đơn có thành phẩm lỗi",
     href: "#print",
   },
   {

@@ -38,3 +38,10 @@
 
 - Codex tiếp nhận merge chưa commit, đối chiếu sáu file giao nhau và giữ các phần Dashboard/main. Chỉnh hai dấu vết trình bày nhỏ, không đổi dữ liệu hoặc API.
 - Kiểm chứng cây sau hợp nhất: 603 pass, 0 fail, 4 skip, 2 TODO; check/build đạt; guest API 401 và HTML 200. Chưa có phiên Admin trong công cụ để kiểm tra lại SQL/API/UI và responsive sau hợp nhất; chi tiết trong bàn giao.
+
+### Sửa PR #65 theo thành phẩm PR #49 (13/12/2026)
+
+- Công cụ: Codex. Yêu cầu: đồng bộ main; sửa nhãn trạng thái và công thức hai chỉ số thành phẩm; bổ sung hồi quy và tài liệu.
+- AI hỗ trợ rà schema/API PR #49, sửa truy vấn và nhãn API/UI, viết fixture và test SQL/API/DOM, cập nhật bàn giao.
+- Đã kiểm chứng trên Node 24.24.0 và SQL Server local riêng: ma trận SP7/SP8 và đối chiếu cùng dữ liệu SQL → API → DOM đạt 2/2. Chỉ xác thực phiên Admin được giả lập; mã truy vấn/API/renderer là thật. Kết quả toàn repo và giới hạn tại docs/kiem-thu/admin-dashboard-pr65.md.
+- Chưa thử trình duyệt thật/Azure/Vercel/R2. Không đưa fixture lên Azure, không đổi dữ liệu đơn cũ; chưa commit phần sửa hoặc push.

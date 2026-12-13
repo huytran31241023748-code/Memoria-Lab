@@ -222,3 +222,18 @@ test("GET /api/admin/dashboard yêu cầu phiên Admin và chỉ truy vấn khi 
   assert.equal(body.data.paidOrderCount, 0);
   assert.equal(body.data.units.currency, "VND");
 });
+
+test("Dashboard dùng Chờ sản xuất, đánh dấu trạng thái cũ và đếm lỗi theo dòng đơn", async t => {
+  t.mock.method(model, "readDashboardMetrics", async () => ({
+    ...emptyMetrics,
+    summary: { ...emptyMetrics.summary, total_orders: "3" },
+    orderStatuses: ["approved", "pending_review", "needs_revision"].map(order_status => ({ order_status, order_count: "1" })),
+  }));
+  const result = await service.calculateDashboard(admin);
+  assert.deepEqual(result.orderStatuses.map(row => row.label), [
+    "Chờ sản xuất", "Chờ duyệt (trạng thái cũ)", "Cần chỉnh sửa (trạng thái cũ)",
+  ]);
+  const action = result.actionItems.find(row => row.key === "failedPrintFiles");
+  assert.equal(action.label, "Dòng đơn có thành phẩm lỗi");
+  assert.equal(action.href, "#print");
+});

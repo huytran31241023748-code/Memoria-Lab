@@ -32,7 +32,7 @@ const emptyData = {
   bestSellingProducts: [],
   readyToShip: { totalQuantity: 0, label: "Số lượng hiện ở trạng thái sẵn sàng giao", products: [] },
   actionItems: [
-    { key: "failedPrintFiles", label: "File thành phẩm lỗi", available: true, count: 0, href: "#print" },
+    { key: "failedPrintFiles", label: "Dòng đơn có thành phẩm lỗi", available: true, count: 0, href: "#print" },
     { key: "paidOrdersMissingReadyFiles", label: "Đơn đã thanh toán thiếu file sẵn sàng", available: true, count: 0, href: "#print" },
     { key: "paymentsNeedingReconciliation", label: "Thanh toán cần đối soát", available: true, count: 0, href: "#payments" },
     { key: "newContactRequests", label: "Yêu cầu liên hệ mới", available: false, count: null, href: "#contacts" },
@@ -307,4 +307,23 @@ test("Ngày sai thứ tự không gửi request; hết phiên và thiếu quyề
   form.dispatchEvent(new view.panel.ownerDocument.defaultView.Event("submit", { bubbles: true, cancelable: true }));
   await tick();
   assert.match(root.querySelector("[data-dashboard-state]").textContent, /không có quyền/);
+});
+
+test("Nhãn trạng thái mới/cũ thống nhất trên giao diện và mô tả trợ năng", async t => {
+  const orderStatuses = [
+    { status: "approved", label: "Chờ sản xuất", count: 1 },
+    { status: "pending_review", label: "Chờ duyệt (trạng thái cũ)", count: 1 },
+    { status: "needs_revision", label: "Cần chỉnh sửa (trạng thái cũ)", count: 1 },
+  ];
+  const view = await setup(t, async ({ url }) => ok({ ...emptyData, totalOrders: 3, orderStatuses }, url));
+  await tick();
+  for (const row of orderStatuses) {
+    const item = view.document.querySelector('[data-status="' + row.status + '"]');
+    assert.ok(item);
+    assert.match(item.textContent, new RegExp(row.label.replace(/[()]/g, "\\$&")));
+    assert.equal(item.querySelector("progress").getAttribute("aria-label"), row.label + ": 1 đơn");
+  }
+  const action = view.document.querySelector('[data-action-key="failedPrintFiles"]');
+  assert.match(action.textContent, /Dòng đơn có thành phẩm lỗi/);
+  assert.equal(action.getAttribute("href"), "#print");
 });

@@ -214,16 +214,64 @@ DECLARE @actions TABLE (
 );
 DECLARE @actionCount BIGINT;
 
-IF OBJECT_ID(N'dbo.files', N'U') IS NOT NULL
+IF OBJECT_ID(N'dbo.orders', N'U') IS NOT NULL
+   AND OBJECT_ID(N'dbo.order_items', N'U') IS NOT NULL
+   AND OBJECT_ID(N'dbo.order_item_components', N'U') IS NOT NULL
+   AND OBJECT_ID(N'dbo.design_versions', N'U') IS NOT NULL
+   AND OBJECT_ID(N'dbo.files', N'U') IS NOT NULL
+   AND COL_LENGTH(N'dbo.orders', N'payment_status') IS NOT NULL
+   AND COL_LENGTH(N'dbo.orders', N'order_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.orders', N'order_status') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_items', N'order_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_items', N'order_item_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_items', N'product_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_items', N'design_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_items', N'version_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_item_components', N'order_item_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_item_components', N'component_no') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_item_components', N'design_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_item_components', N'version_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.design_versions', N'design_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.design_versions', N'version_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.design_versions', N'print_file_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.files', N'file_id') IS NOT NULL
    AND COL_LENGTH(N'dbo.files', N'purpose') IS NOT NULL
    AND COL_LENGTH(N'dbo.files', N'status') IS NOT NULL
    AND COL_LENGTH(N'dbo.files', N'deleted_at') IS NOT NULL
+   AND COL_LENGTH(N'dbo.orders', N'user_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_items', N'print_file_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_items', N'print_file_status') IS NOT NULL
+   AND COL_LENGTH(N'dbo.files', N'user_id') IS NOT NULL
 BEGIN
     SET @actionCount = NULL;
     EXEC sys.sp_executesql
         N'SELECT @count = COUNT_BIG(*)
-          FROM dbo.files
-          WHERE purpose = ''print'' AND status = ''failed'' AND deleted_at IS NULL;',
+          FROM dbo.order_items AS i
+          INNER JOIN dbo.orders AS o ON o.order_id = i.order_id
+          WHERE o.payment_status = ''paid'' AND o.order_status <> ''cancelled''
+            AND (
+                (i.product_id = 7 AND i.print_file_status = ''failed'')
+                OR EXISTS (
+                    SELECT 1 FROM dbo.files AS f
+                    WHERE f.user_id = o.user_id AND f.purpose = ''print''
+                      AND f.status = ''failed'' AND f.deleted_at IS NULL
+                      AND (
+                          (i.product_id = 7 AND f.file_id = i.print_file_id)
+                          OR (i.product_id BETWEEN 1 AND 6 AND EXISTS (
+                              SELECT 1 FROM dbo.design_versions AS v
+                              WHERE v.design_id = i.design_id AND v.version_id = i.version_id
+                                AND v.print_file_id = f.file_id
+                          ))
+                          OR (i.product_id = 8 AND EXISTS (
+                              SELECT 1 FROM dbo.order_item_components AS c
+                              INNER JOIN dbo.design_versions AS v
+                                ON v.design_id = c.design_id AND v.version_id = c.version_id
+                              WHERE c.order_item_id = i.order_item_id AND c.component_no IN (1, 2)
+                                AND v.print_file_id = f.file_id
+                          ))
+                      )
+                )
+            );',
         N'@count BIGINT OUTPUT',
         @count = @actionCount OUTPUT;
     INSERT INTO @actions VALUES ('failedPrintFiles', 1, @actionCount);
@@ -255,6 +303,10 @@ IF OBJECT_ID(N'dbo.orders', N'U') IS NOT NULL
    AND COL_LENGTH(N'dbo.files', N'purpose') IS NOT NULL
    AND COL_LENGTH(N'dbo.files', N'status') IS NOT NULL
    AND COL_LENGTH(N'dbo.files', N'deleted_at') IS NOT NULL
+   AND COL_LENGTH(N'dbo.orders', N'user_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_items', N'print_file_id') IS NOT NULL
+   AND COL_LENGTH(N'dbo.order_items', N'print_file_status') IS NOT NULL
+   AND COL_LENGTH(N'dbo.files', N'user_id') IS NOT NULL
 BEGIN
     SET @actionCount = NULL;
     EXEC sys.sp_executesql
@@ -270,19 +322,29 @@ BEGIN
                     WHERE i.order_id = o.order_id
                       AND (
                           (i.product_id = 8 AND (
-                              SELECT COUNT_BIG(*)
+                              SELECT COUNT_BIG(DISTINCT c.component_no)
                               FROM dbo.order_item_components AS c
                               INNER JOIN dbo.design_versions AS v
                                   ON v.design_id = c.design_id AND v.version_id = c.version_id
                               INNER JOIN dbo.files AS f ON f.file_id = v.print_file_id
                               WHERE c.order_item_id = i.order_item_id
                                 AND c.component_no IN (1, 2)
+                                AND f.user_id = o.user_id
                                 AND f.purpose = ''print''
                                 AND f.status = ''ready''
                                 AND f.deleted_at IS NULL
                           ) <> 2)
+                          OR (i.product_id = 7 AND (
+                              i.print_file_status IS NULL OR i.print_file_status <> ''ready''
+                              OR NOT EXISTS (
+                                  SELECT 1 FROM dbo.files AS f
+                                  WHERE f.file_id = i.print_file_id AND f.user_id = o.user_id
+                                    AND f.purpose = ''print'' AND f.status = ''ready''
+                                    AND f.deleted_at IS NULL
+                              )
+                          ))
                           OR (
-                              i.product_id <> 8
+                              i.product_id BETWEEN 1 AND 6
                               AND (i.design_id IS NOT NULL OR i.version_id IS NOT NULL)
                               AND (
                                   i.design_id IS NULL
@@ -293,6 +355,7 @@ BEGIN
                                       INNER JOIN dbo.files AS f ON f.file_id = v.print_file_id
                                       WHERE v.design_id = i.design_id
                                         AND v.version_id = i.version_id
+                                        AND f.user_id = o.user_id
                                         AND f.purpose = ''print''
                                         AND f.status = ''ready''
                                         AND f.deleted_at IS NULL
