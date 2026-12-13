@@ -22,12 +22,14 @@ async function previewCartVoucher(command) {
       throw new AppError(400, "ORDER_NO_ITEMS_SELECTED", "Vui lòng chọn sản phẩm để áp dụng mã giảm giá.");
     }
     const subtotal = lines.reduce((sum, item) => sum + item.line_total, 0);
+    const items = lines.map((item) => ({ productId: item.product_id, quantity: item.quantity,
+      lineTotal: item.line_total, ...(item.promotion_id != null ? { promotionId: item.promotion_id } : {}) }));
     try {
       const voucher = await voucherEligibility.evaluateVoucher(transaction, {
         voucherCode: code,
         userId,
         subtotal,
-        items: lines.map((item) => ({ productId: item.product_id, quantity: item.quantity, lineTotal: item.line_total })),
+        items,
       });
       const discount = Number(voucher.discountTotal) || 0;
       return { voucher_code: voucher.voucherCode, valid: true, subtotal, discount_total: discount, total_after_discount: subtotal - discount };
@@ -38,7 +40,7 @@ async function previewCartVoucher(command) {
         const request = await db.createRequest(transaction);
         request.input("code", db.sql.VarChar(64), code);
         const { recordset: [row] } = await request.query("SELECT min_order FROM dbo.vouchers WHERE code = @code");
-        if (row) missing = Math.max(0, Number(row.min_order) - subtotal);
+        if (row) missing = Math.max(0, Number(row.min_order) - voucherEligibility.voucherBasket(items, subtotal).subtotal);
       }
       return { voucher_code: code, valid: false, reason_code: error.code, message: error.message, missing_amount: missing, subtotal };
     }

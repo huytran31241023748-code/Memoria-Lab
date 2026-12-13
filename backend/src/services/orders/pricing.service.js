@@ -119,7 +119,7 @@ async function priceCartLines(userId, transaction, { lock, cartItemIds }) {
     }
 
     const amounts = calculateLineAmounts({
-      basePrice: row.base_price,
+      basePrice: row.sale_price ?? row.base_price,
       surcharges: options.map((option) => option.surcharge),
       quantity: row.quantity,
     });
@@ -135,6 +135,7 @@ async function priceCartLines(userId, transaction, { lock, cartItemIds }) {
       memoryId: row.memory_id,
       personalNote: row.personal_note || "",
       components,
+      ...(row.campaign_id != null ? { promotionId: row.campaign_id, originalUnitPrice: toVnd(row.base_price, "giá gốc") } : {}),
       ...amounts,
     });
   }
@@ -154,7 +155,8 @@ async function prepareOrder(transaction, { userId, provinceCode, voucherCode, ca
       voucherCode,
       userId,
       subtotal,
-      items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity, lineTotal: line.lineTotal })),
+      items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity, lineTotal: line.lineTotal,
+        ...(line.promotionId != null ? { promotionId: line.promotionId } : {}) })),
     });
     discountTotal = Number(voucher?.discountTotal);
     if (!voucher?.voucherId || !Number.isSafeInteger(discountTotal) || discountTotal < 0 || discountTotal > subtotal) {
@@ -203,6 +205,7 @@ async function calculateOrderTotal(command) {
         product_name: line.productName,
         quantity: line.quantity,
         unit_price: line.unitPrice,
+        ...(line.promotionId != null ? { original_unit_price: line.originalUnitPrice, promotion_id: line.promotionId } : {}),
         surcharge_per_unit: line.surchargePerUnit,
         line_total: line.lineTotal,
       })),

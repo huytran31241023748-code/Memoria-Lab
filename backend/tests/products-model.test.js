@@ -67,8 +67,8 @@ test("findProducts binds every filter and uses static SQL ordering", async () =>
   assert.equal(fakeRequest.inputs.maxPrice.value, 150000);
   assert.equal(fakeRequest.inputs.hasQr.value, true);
   assert.equal(fakeRequest.inputs.sort.value, "price_asc");
-  assert.match(calls[1].sql, /p\.base_price >= @minPrice/);
-  assert.match(calls[1].sql, /p\.base_price <= @maxPrice/);
+  assert.match(calls[1].sql, /effective\.price >= @minPrice/);
+  assert.match(calls[1].sql, /effective\.price <= @maxPrice/);
   assert.match(calls[1].sql, /c\.has_qr = 1/);
   assert.match(calls[1].sql, /OPENJSON/);
   assert.match(calls[1].sql, /options_json/);

@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for (const product of products) {
         const index = window.products.findIndex(({ id }) => String(id) === String(product.id));
         if (index === -1) window.products.push(product);
-        else window.products[index] = { ...window.products[index], ...product };
+        else window.products[index] = { ...window.products[index], originalPrice: null, promotion: null, ...product };
       }
       window.MemoriaCartStorage?.restore?.();
 

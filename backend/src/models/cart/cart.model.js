@@ -96,13 +96,16 @@ async function findOwnedCart({ userId, lock = false }, transaction) {
   request.input("userId", sql.Int, userId);
   const hint = lock ? "WITH (UPDLOCK, HOLDLOCK)" : "";
   const result = await request.query(`
+    DECLARE @price_at DATETIME2(7) = SYSUTCDATETIME();
     SELECT c.cart_item_id, c.product_id, p.name AS product_name, p.base_price, p.is_active AS product_active,
+           sale.sale_price, sale.campaign_id,
            p.specs_json, c.options_json, c.quantity, c.design_id, c.version_id, c.combo_group_id, c.preview_file_id,
            c.memory_id, c.personal_note, c.created_at, c.updated_at, img.image_path,
            v.preview_file_id AS version_preview_file_id, v.print_file_id, ${FILE_COLUMNS("pf", "preview")},
            ${FILE_COLUMNS("rf", "print")}
     FROM cart_items c ${hint}
     JOIN products p ON p.product_id = c.product_id
+    OUTER APPLY dbo.memoria_product_sale(p.product_id, p.base_price, @price_at) sale
     LEFT JOIN design_versions v ON v.design_id = c.design_id AND v.version_id = c.version_id
     LEFT JOIN files pf ON pf.file_id = v.preview_file_id
     LEFT JOIN files rf ON rf.file_id = v.print_file_id

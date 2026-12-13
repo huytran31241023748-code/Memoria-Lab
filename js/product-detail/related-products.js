@@ -38,7 +38,8 @@
       nameLink.textContent = item.name;
       heading.append(nameLink);
       const paragraph = document.createElement("p");
-      paragraph.textContent = money.format(Number(item.price));
+      if (window.MemoriaProductApi?.renderPrice) window.MemoriaProductApi.renderPrice(paragraph, item, money.format);
+      else paragraph.textContent = money.format(Number(item.price));
       body.append(heading, paragraph);
       const [asset, label] = ornaments[index];
       const ornament = document.createElement("button");
