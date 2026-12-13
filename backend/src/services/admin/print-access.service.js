@@ -17,7 +17,7 @@ async function listOrderPrintFiles(command) {
       CASE WHEN i.product_id=7 THEN i.print_file_id WHEN i.product_id=8 THEN NULL ELSE v.print_file_id END AS file_id,
       CASE WHEN f.status IS NOT NULL THEN f.status
         WHEN i.product_id=7 THEN COALESCE(i.print_file_status,'pending') ELSE 'pending' END AS status,
-      f.mime_type, f.size_bytes, f.status
+      f.mime_type, f.size_bytes
     FROM dbo.orders o
     JOIN dbo.order_items i ON i.order_id=o.order_id
     LEFT JOIN dbo.design_versions v ON v.design_id=i.design_id AND v.version_id=i.version_id
@@ -25,7 +25,7 @@ async function listOrderPrintFiles(command) {
       AND f.user_id=o.user_id AND f.purpose='print' AND f.deleted_at IS NULL
     WHERE o.order_id=@orderId AND o.payment_status='paid' AND o.order_status<>'cancelled' AND i.product_id<>8
     UNION ALL
-    SELECT i.order_item_id, c.component_no, v.print_file_id, COALESCE(f.status,'pending'), f.mime_type, f.size_bytes, f.status
+    SELECT i.order_item_id, c.component_no, v.print_file_id, COALESCE(f.status,'pending'), f.mime_type, f.size_bytes
     FROM dbo.orders o
     JOIN dbo.order_items i ON i.order_id=o.order_id
     JOIN dbo.order_item_components c ON c.order_item_id=i.order_item_id
