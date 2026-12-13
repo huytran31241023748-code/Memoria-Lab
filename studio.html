@@ -10,6 +10,9 @@
   <link rel="stylesheet" href="css/account-entry.css">
   <link rel="stylesheet" href="css/studio-select.css">
   <link rel="stylesheet" href="css/studio.css">
+  <link rel="stylesheet" href="css/studio-flow.css">
+  <script src="js/studio/flow-effects.js" defer></script>
+  <script src="js/studio/frame-options.js" defer></script>
   <script type="module" src="js/account/header.js"></script>
   <script src="js/products.js" defer></script>
   <script src="js/vendor/konva.min.js" defer></script>
@@ -67,7 +70,7 @@
       </div>
     </section>
 
-    <section class="studio-intro container studio-step-content">
+    <section class="studio-intro container studio-step-content" data-studio-reveal>
       <nav class="studio-stepper studio-steps" aria-label="Các bước tạo sản phẩm">
         <span class="studio-stepper__item is-complete"><b>1</b> Chọn mẫu khung</span>
         <span class="studio-stepper__line" aria-hidden="true"></span>
@@ -78,10 +81,10 @@
         <span class="studio-stepper__item"><b>4</b> Xem trước &amp; Đặt in</span>
       </nav>
       <div class="studio-heading studio-toolbar-heading">
-        <div class="studio-toolbar">
-          <a class="studio-button studio-button--outline" id="studio-back-link" href="products.html">← Thay ảnh</a>
+        <div class="studio-toolbar studio-flow-action-row">
+          <a class="studio-button studio-button--outline" id="studio-back-link" href="products.html">Về sản phẩm</a>
           <button class="studio-button studio-button--outline" id="change-product-button" type="button">Đổi sản phẩm</button>
-          <a class="studio-button studio-button--outline" id="studio-login-link" href="login.html" hidden>Đăng nhập để đồng bộ</a>
+          <a class="studio-button studio-button--outline" id="studio-login-link" href="login.html" hidden>Đăng nhập</a>
         </div>
       </div>
       <div class="studio-session" id="session-message" role="status" aria-live="polite" hidden></div>
@@ -89,29 +92,66 @@
     </section>
 
     <section class="container studio-workspace" aria-label="Khu vực thiết kế">
-      <div class="studio-canvas-card">
-        <div class="canvas-card-heading">
-          <div>
-            <p class="eyebrow">KHUNG HÌNH CỦA BẠN</p>
-            <h2 id="canvas-title">Photostrip 1×3 – Hàn Quốc · 5 × 15 cm</h2>
-            <p class="canvas-size" id="canvas-size"></p>
+      <div class="studio-product-panel">
+        <div class="studio-canvas-card">
+          <div class="canvas-card-heading">
+            <div>
+              <p class="eyebrow">KHUNG HÌNH CỦA BẠN</p>
+              <h2 id="canvas-title">Photostrip 1×3 – Hàn Quốc · 5 × 15 cm</h2>
+              <p class="canvas-size" id="canvas-size"></p>
+            </div>
           </div>
-        </div>
-        <div class="canvas-viewport">
-          <div id="studio-canvas" aria-label="Canvas thiết kế tương tác"></div>
-        </div>
-        <div class="canvas-toolbar" aria-label="Công cụ canvas">
-          <div class="canvas-toolbar__actions">
-            <button class="studio-button studio-button--outline" id="undo-button" type="button" disabled>Hoàn tác</button>
-            <button class="studio-button studio-button--outline" id="redo-button" type="button" disabled>Làm lại</button>
+          <div class="canvas-viewport">
+            <div id="studio-canvas" aria-label="Canvas thiết kế tương tác"></div>
           </div>
-          <span class="canvas-toolbar__meta"><strong id="canvas-dimensions-toolbar">591 × 1772 px</strong><span>Zoom <b id="canvas-zoom">100%</b></span></span>
+          <div class="canvas-toolbar" aria-label="Công cụ canvas">
+            <div class="canvas-toolbar__actions">
+              <button class="studio-button studio-button--outline" id="undo-button" type="button" disabled>Hoàn tác</button>
+              <button class="studio-button studio-button--outline" id="redo-button" type="button" disabled>Làm lại</button>
+            </div>
+            <div class="canvas-toolbar__meta">
+              <strong id="canvas-dimensions-toolbar">591 × 1772 px</strong>
+              <div class="canvas-view-zoom">
+                <input id="canvas-view-zoom" class="studio-zoom-range" type="range" min="50" max="160" step="10" value="100" aria-label="Thu phóng khung xem" disabled>
+                <output id="canvas-zoom" for="canvas-view-zoom">100%</output>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <aside class="studio-tools" aria-label="Công cụ thiết kế">
         <section class="tool-card">
-          <div class="tool-card-heading"><span class="tool-step">01</span><h2>Mẫu khung &amp; Ảnh</h2></div>
+          <div class="tool-card-heading"><span class="tool-step">01</span><h2 id="studio-photo-title">Ảnh &amp; khung</h2></div>
+          <div class="studio-photo-picker">
+            <div class="studio-photo-picker__header">
+              <p id="fixed-layout-status" class="tool-hint" role="status" aria-live="polite"></p>
+              <div class="upload-row" id="studio-upload-row" hidden>
+                <button id="studio-upload-trigger" class="studio-button studio-button--primary" type="button" aria-describedby="studio-upload-hint">Tải ảnh từ máy</button>
+                <input id="photo-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+              </div>
+            </div>
+            <div class="slot-list" id="slot-list" aria-label="Các ô ảnh" hidden></div>
+            <p id="studio-upload-hint" class="tool-hint" hidden>JPEG, PNG hoặc WebP · tối đa 10 MB/ảnh</p>
+            <p id="studio-upload-feedback" class="studio-upload-feedback" role="status" hidden></p>
+            <div id="studio-photo-editor" class="studio-photo-editor" aria-label="Chỉnh ảnh trong ô" hidden>
+              <div class="studio-photo-editor__actions">
+                <div id="slot-swap" class="studio-photo-editor__swap" hidden>
+                  <select id="swap-target-slot" class="studio-control" aria-label="Ô cần đổi ảnh"></select>
+                  <button id="swap-slot-button" class="studio-button studio-button--outline" type="button" aria-label="Đổi chỗ ảnh">Đổi chỗ</button>
+                </div>
+                <button id="replace-slot-photo" class="studio-button studio-button--outline" type="button" hidden>Thay ảnh</button>
+                <button id="delete-photo-button" class="studio-button studio-button--danger" type="button" aria-label="Xóa ảnh trong ô">Xóa</button>
+              </div>
+              <div id="image-zoom-control" class="studio-zoom" hidden>
+                <div class="studio-zoom__heading">
+                  <label for="image-zoom">Thu phóng ảnh đang chọn</label>
+                  <output id="image-zoom-value" for="image-zoom">100%</output>
+                </div>
+                <input id="image-zoom" class="studio-zoom-range" type="range" min="0.5" max="4" step="0.01" value="1">
+              </div>
+            </div>
+          </div>
           <div class="product-selector-compat" hidden aria-hidden="true">
             <label class="tool-label" for="product-select">Sản phẩm</label>
             <select id="product-select" class="studio-control" aria-label="Chọn sản phẩm Studio">
@@ -121,7 +161,7 @@
               <option value="5">SP5 · Thiệp kỷ niệm cá nhân hóa · A5</option>
             </select>
           </div>
-          <div class="frame-picker-heading">
+          <div class="frame-picker-heading" data-studio-reveal>
             <span class="tool-label">Mẫu / khung</span>
             <small>Chọn kiểu trang trí cho cùng sản phẩm</small>
           </div>
@@ -161,23 +201,6 @@
           <select id="saved-designs" class="studio-control" disabled>
             <option value="">Đăng nhập để xem thiết kế</option>
           </select>
-          <div class="upload-row" id="studio-upload-row" hidden>
-            <label class="studio-button studio-button--outline" for="photo-upload">＋ Tải ảnh từ máy lên</label>
-            <input id="photo-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-            <span class="tool-hint">JPEG, PNG hoặc WebP · tối đa 10 MB</span>
-          </div>
-          <p id="fixed-layout-status" class="tool-hint" role="status" aria-live="polite"></p>
-          <div id="slot-swap" class="studio-photo-tools" hidden>
-            <label for="swap-target-slot">Đổi ảnh với ô</label>
-            <select id="swap-target-slot" class="studio-control"></select>
-            <button id="swap-slot-button" class="studio-button studio-button--outline" type="button">Đổi chỗ</button>
-          </div>
-          <button id="delete-photo-button" class="studio-button studio-button--outline" type="button" hidden>Xóa ảnh trong ô</button>
-          <label id="image-zoom-control" class="studio-photo-tools" hidden>
-            Độ phóng ảnh đang chọn
-            <input id="image-zoom" type="range" min="1" max="4" step="0.01" value="1">
-          </label>
-          <div class="slot-list" id="slot-list" aria-label="Các ô ảnh" hidden></div>
           <div class="image-filter-control" id="image-filter-control">
             <label class="tool-label" for="image-filter">Bộ lọc ảnh đang chọn</label>
             <select id="image-filter" class="studio-control">
@@ -244,12 +267,11 @@
             <button id="delete-layer-button" class="studio-button studio-button--danger" type="button">Xóa</button>
           </div>
         </section>
-        <section class="studio-cta" aria-label="Hoàn tất thiết kế">
-          <p>Thiết kế đã sẵn sàng để lưu và xem trước.</p>
-          <div><button class="studio-button studio-button--outline" id="save-draft-button" type="button">Lưu bản nháp</button><button class="studio-button studio-button--primary" id="preview-button" type="button">Xem trước</button></div>
-          <div class="studio-cta-status" id="studio-cta-status" role="status" aria-live="polite" hidden></div>
-        </section>
       </aside>
+      <section class="studio-cta studio-action-dock" aria-label="Hoàn tất thiết kế">
+        <div class="studio-cta-status" id="studio-cta-status" role="status" aria-live="polite" hidden></div>
+        <div class="studio-flow-action-row"><button class="studio-button studio-button--outline" id="save-draft-button" type="button">Lưu nháp</button><button class="studio-button studio-button--primary" id="preview-button" type="button">Xem trước</button></div>
+      </section>
     </section>
 
     <section class="container studio-actions" id="studio-actions">

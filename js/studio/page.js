@@ -2,7 +2,7 @@ import { persistPreview } from "./combo.js";
 import { apiRequest } from "../core/api-client.js";
 import { createStudioHistory } from "./history.js";
 import { mountStudioCanvas } from "./canvas.js";
-import { uploadStudioImage } from "./images.js";
+import { uploadStudioImage, validateStudioImage } from "./images.js";
 import { editStudioText } from "./text.js";
 import { setStudioBackground } from "./background.js";
 import { editStudioLayers } from "./layers.js";
@@ -29,7 +29,6 @@ import { STUDIO_STICKERS } from "./sticker-catalog.js";
 
 const $ = (selector) => document.querySelector(selector);
 const on = (selector, eventName, handler) => $(selector)?.addEventListener(eventName, handler);
-const MAX_SOURCE_BYTES = 10_000_000;
 const PHOTOBOOTH_STORAGE_KEY = "memoria_photobooth_captures";
 const STUDIO_PREVIEW_STORAGE_KEY = "memoria_studio_preview_state";
 const MAX_PREVIEW_STATE_BYTES = 480 * 1024;
@@ -172,7 +171,7 @@ function setBusy(isBusy) {
   for (const selector of [
     "#undo-button", "#redo-button", "#save-draft-button", "#save-design-bottom-button", "#download-png-button",
     "#change-product-button", "#preview-button", "#save-before-product-change", "#discard-before-product-change", "#cancel-product-change",
-    "#photo-upload", "#image-filter", "#caption-text", "#free-text",
+    "#photo-upload", "#studio-upload-trigger", "#replace-slot-photo", "#image-filter", "#caption-text", "#free-text",
     "#swap-target-slot", "#swap-slot-button", "#delete-photo-button", "#image-zoom",
     "#font-select", "#font-size", "#text-color", "#add-caption-button", "#add-text-button",
     "#layer-forward-button", "#layer-back-button", "#delete-layer-button", "#frame-style", "#product-select",
@@ -180,6 +179,7 @@ function setBusy(isBusy) {
     const control = $(selector);
     if (control) {
       control.disabled = isBusy
+        || control.dataset.full === "true"
         || (control.matches("#save-draft-button, #save-design-bottom-button, #download-png-button")
           && control.dataset.productUnsupported === "true")
         || (control.id === "product-select" && control.dataset.cartLocked === "true");
@@ -189,10 +189,6 @@ function setBusy(isBusy) {
   if (savedDesigns) savedDesigns.disabled = isBusy || savedDesigns.dataset.available !== "true";
   for (const button of document.querySelectorAll(".slot-button, .color-swatch, .layer-list button, .sticker-button")) {
     button.disabled = isBusy;
-  }
-  for (const label of document.querySelectorAll('label[for="photo-upload"]')) {
-    label.toggleAttribute("aria-disabled", isBusy);
-    label.style.pointerEvents = isBusy ? "none" : "";
   }
 }
 
@@ -262,19 +258,49 @@ function drawLayerList(canvas, state) {
   }
 }
 
+function openPhotoPicker({ slot = null, replace = false } = {}) {
+  const input = $("#photo-upload");
+  if (!input || input.disabled) return;
+  input.dataset.targetSlot = slot ?? "";
+  input.multiple = !replace;
+  input.click();
+}
+
+function slotHasPhoto(source, canvas) {
+  return Boolean(source.file_id || canvas.getLocalImage(source.slot_index));
+}
+
+function updateZoomDisplay(slider, output, value, percentMultiplier = 1) {
+  slider.value = String(value);
+  const ratio = (slider.valueAsNumber - Number(slider.min)) / (Number(slider.max) - Number(slider.min));
+  slider.style.setProperty("--zoom-fill", `${ratio * 100}%`);
+  const percent = `${Math.round(slider.valueAsNumber * percentMultiplier)}%`;
+  slider.setAttribute("aria-valuetext", percent);
+  output.value = percent;
+}
+
 function drawSlots(state, canvas) {
   const list = $("#slot-list");
   if (!list) return;
   list.replaceChildren();
-  const hasPhoto = (source) => Boolean(source.file_id || canvas.getLocalImage(source.slot_index));
+  const hasPhoto = (source) => slotHasPhoto(source, canvas);
   const sources = state.config.source_images;
+  const busy = document.body.classList.contains("studio-is-busy");
+  list.style.setProperty("--slot-count", sources.length);
   const filled = sources.filter(hasPhoto).length;
+  const upload = $("#studio-upload-trigger");
+  if (upload) {
+    upload.dataset.full = String(filled >= sources.length);
+    upload.disabled = busy || filled >= sources.length;
+  }
   const status = $("#fixed-layout-status");
   if (status) status.textContent = state.productId === 8
     ? `Dải ảnh ${sources.slice(0, 3).filter(hasPhoto).length}/3 · Khung tranh ${sources.slice(3).filter(hasPhoto).length}/1`
     : `Đã thêm ${filled}/${sources.length} ảnh`;
   const selected = sources.find((source) => source.slot_index === state.selectedSlot);
   const selectedHasPhoto = Boolean(selected && hasPhoto(selected));
+  $("#studio-photo-editor").hidden = !selectedHasPhoto;
+  $("#replace-slot-photo").hidden = state.photoSource === "camera";
   const swap = $("#slot-swap");
   if (swap) swap.hidden = !selectedHasPhoto || sources.length < 2;
   const targets = $("#swap-target-slot");
@@ -284,19 +310,22 @@ function drawSlots(state, canvas) {
       new Option(`Ô ${source.slot_index}`, String(source.slot_index))));
     if ([...targets.options].some((option) => option.value === previous)) targets.value = previous;
   }
-  const remove = $("#delete-photo-button");
-  if (remove) remove.hidden = !selectedHasPhoto;
   const zoom = canvas.selectedImageZoom();
   const zoomControl = $("#image-zoom-control");
   if (zoomControl) zoomControl.hidden = !zoom;
   const slider = $("#image-zoom");
-  if (slider && zoom) slider.value = String(zoom.value);
+  if (slider && zoom) updateZoomDisplay(slider, $("#image-zoom-value"), zoom.value, 100);
   for (const source of state.config.source_images) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "slot-button";
     button.classList.toggle("is-selected", source.slot_index === state.selectedSlot);
-    button.textContent = `${source.slot_index}. ${source.file_id ? "Đã có ảnh" : canvas.getLocalImage(source.slot_index) ? "Ảnh xem trước" : "Chọn ảnh"}`;
+    button.disabled = busy;
+    const number = document.createElement("strong");
+    number.textContent = `Ô ${source.slot_index}`;
+    const status = document.createElement("span");
+    status.textContent = hasPhoto(source) ? "Có ảnh" : "Trống";
+    button.append(number, status);
     button.setAttribute("aria-pressed", String(source.slot_index === state.selectedSlot));
     button.addEventListener("click", () => {
       state.selectedSlot = source.slot_index;
@@ -307,7 +336,7 @@ function drawSlots(state, canvas) {
         void state.openCameraForSlot(source.slot_index);
         return;
       }
-      $("#photo-upload")?.click();
+      openPhotoPicker({ slot: source.slot_index });
     });
     list.append(button);
   }
@@ -383,7 +412,11 @@ async function startStudio() {
   const initialProductId = isSupportedStudioProduct(requestedProductId)
     ? requestedProductId
     : (isSupportedStudioProduct(previewState?.productId) ? Number(previewState.productId) : STUDIO_PRODUCT_IDS[0]);
-  const isPhotoboothFlow = !STUDIO_PRODUCTS[initialProductId].fixedLayout && params.get("flow") === "photobooth";
+  const isPhotoboothFlow = !isUploadFlow && !STUDIO_PRODUCTS[initialProductId].fixedLayout && params.get("flow") === "photobooth";
+  const frameParam = params.get("frame");
+  const cameraFrameId = isPhotoboothFlow && frameParam
+    ? window.MemoriaStudioFrames?.resolve(frameParam).id
+    : null;
   const state = createStudioState({ productId: initialProductId });
   state.photoSource = isPhotoboothFlow ? "camera" : "upload";
   state.openCameraForSlot = openCameraForSlot;
@@ -410,21 +443,77 @@ async function startStudio() {
   const localOnlySlots = new Set();
   const localObjectUrls = new Set();
   let isAuthenticated = false;
-  let selectedFrameId = previewState ? state.selectedFrameId : (state.selectedFrameId ?? "classic-cream");
+  let selectedFrameId = previewState ? state.selectedFrameId : (cameraFrameId ?? "classic-cream");
   let selectedBgColor = state.selectedBgColor ?? null;
   const productSelect = $("#product-select");
   const backLink = $("#studio-back-link");
+  const canvasViewport = $(".canvas-viewport");
+  const siteHeader = $(".site-header");
+  const viewZoomSlider = $("#canvas-view-zoom");
+  const workspace = $(".studio-workspace");
+  const productPanel = $(".studio-product-panel");
+  const actionDock = $(".studio-action-dock");
+  const stackedLayout = window.matchMedia("(max-width: 800px)");
+
+  const placeStudioActions = () => {
+    const target = stackedLayout.matches ? workspace : productPanel;
+    if (actionDock.parentElement === target) return;
+    const activeControl = actionDock.contains(document.activeElement) ? document.activeElement : null;
+    target.append(actionDock);
+    activeControl?.focus({ preventScroll: true });
+  };
+  placeStudioActions();
+  stackedLayout.addEventListener("change", placeStudioActions);
+
+  function syncCanvasView() {
+    const surface = canvasViewport?.querySelector(".konvajs-content");
+    if (!surface?.offsetWidth || !surface.offsetHeight) return;
+    const box = getComputedStyle(canvasViewport);
+    const horizontalSpace = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"]
+      .reduce((total, property) => total + parseFloat(box[property]), 0);
+    const verticalSpace = ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"]
+      .reduce((total, property) => total + parseFloat(box[property]), 0);
+    const fit = Math.min(1, (canvasViewport.offsetWidth - horizontalSpace) / surface.offsetWidth,
+      (canvasViewport.offsetHeight - verticalSpace) / surface.offsetHeight);
+    const zoom = viewZoomSlider.valueAsNumber;
+    canvasViewport.style.setProperty("--studio-canvas-scale", String(fit * zoom / 100));
+    viewZoomSlider.disabled = false;
+    updateZoomDisplay(viewZoomSlider, $("#canvas-zoom"), zoom);
+  }
+
+  viewZoomSlider.addEventListener("input", () => {
+    syncCanvasView();
+    canvasViewport.scrollLeft = (canvasViewport.scrollWidth - canvasViewport.clientWidth) / 2;
+    canvasViewport.scrollTop = (canvasViewport.scrollHeight - canvasViewport.clientHeight) / 2;
+  });
+
+  function measureStudioLayout() {
+    if (siteHeader) {
+      document.documentElement.style.setProperty("--studio-header-height", `${siteHeader.offsetHeight}px`);
+    }
+    syncCanvasView();
+  }
+
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(measureStudioLayout);
+    if (siteHeader) observer.observe(siteHeader);
+    if (canvasViewport) observer.observe(canvasViewport);
+    window.addEventListener("pagehide", (event) => {
+      if (!event.persisted) observer.disconnect();
+    }, { once: true });
+  }
 
   if (backLink) {
     backLink.href = isPhotoboothFlow
       ? `photobooth.html?productId=${initialProductId}&flow=photobooth`
       : isUploadFlow ? `product-detail.html?id=${initialProductId}` : "products.html";
-    backLink.textContent = "← Thay ảnh";
+    backLink.textContent = isPhotoboothFlow ? "Chụp lại" : "Về sản phẩm";
   }
   const imageFilterControl = $("#image-filter-control");
-  if (imageFilterControl) imageFilterControl.hidden = isPhotoboothFlow || isUploadFlow;
+  if (imageFilterControl) imageFilterControl.hidden = product.fixedLayout;
   const uploadRow = $("#studio-upload-row");
   if (uploadRow) uploadRow.hidden = isPhotoboothFlow && !isUploadFlow;
+  $("#studio-upload-hint").hidden = isPhotoboothFlow;
   const replacePhotoButton = $("#replace-photo-button");
   if (replacePhotoButton) {
     replacePhotoButton.hidden = !(isPhotoboothFlow || isUploadFlow);
@@ -445,7 +534,7 @@ async function startStudio() {
     }
     for (const card of document.querySelectorAll(".studio-tools > .tool-card:nth-of-type(2), .studio-tools > .tool-card:nth-of-type(3)")) card.hidden = true;
     document.body.dataset.studioMode = "upload";
-    document.querySelector(".studio-tools > .tool-card:first-of-type .tool-card-heading")?.setAttribute("hidden", "");
+    $("#studio-photo-title").textContent = "Ảnh của bạn";
     const slotList = $("#slot-list");
     if (slotList) slotList.hidden = false;
   }
@@ -498,7 +587,7 @@ async function startStudio() {
   function syncCanvasState(config) {
     localOnlySlots.clear();
     for (const source of config.source_images) {
-      if (canvas.getLocalImage(source.slot_index)) localOnlySlots.add(source.slot_index);
+      if (!source.file_id && canvas.getLocalImage(source.slot_index)) localOnlySlots.add(source.slot_index);
     }
     state.config = config;
     state.dirty = true;
@@ -569,6 +658,7 @@ async function startStudio() {
       container: "studio-canvas",
       product,
       config: state.config,
+      slotBounds: createCanvasConfig(productId).image_transforms,
       request: apiRequest,
       onChange: syncCanvasState,
       onImageLoadError: (error) => showToast(`Không tải được ảnh đã lưu: ${error.message}`, "error"),
@@ -584,6 +674,7 @@ async function startStudio() {
       },
     });
     state.config = canvas.getConfig();
+    measureStudioLayout();
     historyStack = createStudioHistory(captureSnapshot());
     drawSlots(state, canvas);
     drawLayerList(canvas, state);
@@ -660,6 +751,7 @@ async function startStudio() {
     });
     const savedDesigns = $("#saved-designs");
     const frameStyle = $("#frame-style");
+    $("#studio-upload-feedback").hidden = true;
     if (savedDesigns) savedDesigns.value = "";
     if (frameStyle) frameStyle.value = "classic";
     selectedFrameId = "classic-cream";
@@ -702,6 +794,12 @@ async function startStudio() {
   }
 
   await mountCanvasForProduct(initialProductId, state.config);
+  if (cameraFrameId && !previewState) {
+    await canvas.setFrameStyle(cameraFrameId);
+    historyStack = createStudioHistory(captureSnapshot());
+    state.dirty = false;
+    updateHistoryButtons(historyStack);
+  }
   if (previewState?.localImages && Number(previewState.productId) === state.productId) {
     for (const [slot, sourceUrl] of previewState.localImages) {
       if (!Number.isSafeInteger(Number(slot)) || typeof sourceUrl !== "string") continue;
@@ -753,6 +851,7 @@ async function startStudio() {
       const next = new URL("photobooth.html", location.href);
       next.searchParams.set("productId", String(state.productId));
       next.searchParams.set("flow", "photobooth");
+      if (state.selectedFrameId) next.searchParams.set("frame", state.selectedFrameId);
       next.searchParams.set("retakeSlot", String(slot));
       next.searchParams.set("studioReturn", returnPath);
       location.assign(next.href);
@@ -774,7 +873,7 @@ async function startStudio() {
 
   async function saveCurrentDesignForNavigation(retakeSlot = null) {
     const returnUrl = new URL("studio.html", location.href);
-    for (const key of ["productId", "product_id", "source", "flow", "cart_item_id", "guest_cart_item_id", "designId"]) {
+    for (const key of ["productId", "product_id", "source", "flow", "frame", "cart_item_id", "guest_cart_item_id", "designId"]) {
       const value = params.get(key);
       if (value !== null) returnUrl.searchParams.set(key, value);
     }
@@ -1038,7 +1137,8 @@ async function startStudio() {
         slot_index: index + 1,
       }));
       const comboLayout = createCanvasConfig(8).image_transforms;
-      component.image_transforms = component.image_transforms.map((transform, index) => {
+      const slotBounds = component.image_transforms;
+      component.image_transforms = slotBounds.map((transform, index) => {
         const slot = slots[index];
         if (!component.source_images[index].file_id && !canvas.getLocalImage(slot)) return transform;
         const original = config.image_transforms.find((item) => item.slot_index === slot);
@@ -1052,6 +1152,7 @@ async function startStudio() {
         container: host,
         product: STUDIO_PRODUCTS[productId],
         config: component,
+        slotBounds,
         request: apiRequest,
         onImageLoadError: (error) => { throw error; },
       });
@@ -1086,7 +1187,11 @@ async function startStudio() {
     canvas.select(`image-slot-${state.selectedSlot}`);
     if (canvas.selectedImageZoom()) canvas.deleteSelected();
   });
-  on("#image-zoom", "change", (event) => canvas.setSelectedImageZoom(Number(event.target.value)));
+  on("#image-zoom", "input", (event) => {
+    updateZoomDisplay(event.target, $("#image-zoom-value"), event.target.valueAsNumber, 100);
+    canvas.setSelectedImageZoom(event.target.valueAsNumber, { commit: false });
+  });
+  on("#image-zoom", "change", (event) => canvas.setSelectedImageZoom(event.target.valueAsNumber));
 
   on("#save-draft-button", "click", () => saveDesign("draft"));
   on("#save-design-bottom-button", "click", () => saveDesign("cart-ready"));
@@ -1096,7 +1201,7 @@ async function startStudio() {
     showCtaStatus("Đang tạo bản xem trước…");
     try {
       const previewUrl = new URL("studio-preview.html", location.href);
-      for (const key of ["productId", "product_id", "source", "flow", "cart_item_id", "guest_cart_item_id", "cartItemId", "draftId", "designId"]) {
+      for (const key of ["productId", "product_id", "source", "flow", "frame", "cart_item_id", "guest_cart_item_id", "cartItemId", "draftId", "designId"]) {
         const value = params.get(key);
         if (value !== null) previewUrl.searchParams.set(key, value);
       }
@@ -1153,61 +1258,87 @@ async function startStudio() {
     finally { setBusy(false); }
   });
 
+  on("#studio-upload-trigger", "click", () => openPhotoPicker());
+  on("#replace-slot-photo", "click", () => openPhotoPicker({ slot: state.selectedSlot, replace: true }));
   on("#photo-upload", "change", async (event) => {
-    if (state.photoSource === "camera") return;
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      showToast("Định dạng không hợp lệ. Chỉ nhận ảnh JPEG, PNG hoặc WebP.", "error");
-      return;
-    }
-    if (file.size < 1 || file.size > MAX_SOURCE_BYTES) {
-      showToast("Ảnh phải có dung lượng từ 1 byte đến 10 MB.", "error");
-      return;
-    }
-    if (document.body.classList.contains("studio-is-busy")) return;
+    const input = event.currentTarget;
+    const files = [...(input.files || [])];
+    const targetSlot = Number(input.dataset.targetSlot);
+    const replacing = !input.multiple;
+    input.value = "";
+    if (!files.length || state.photoSource === "camera" || input.disabled) return;
 
+    const emptySlots = () => state.config.source_images
+      .filter((source) => !slotHasPhoto(source, canvas))
+      .map((source) => source.slot_index);
+    const remaining = emptySlots();
+    const slots = replacing
+      ? [targetSlot]
+      : remaining.includes(targetSlot) ? [targetSlot, ...remaining.filter((slot) => slot !== targetSlot)] : remaining;
+    const notice = $("#studio-upload-feedback");
+    const failures = [];
+    const added = [];
+    let excess = 0;
+    let pendingSync = 0;
+    notice.hidden = false;
+    notice.dataset.kind = "info";
+    notice.textContent = "Đang đọc ảnh…";
     setBusy(true);
-    const slot = state.selectedSlot;
-    const objectUrl = URL.createObjectURL(file);
-    localObjectUrls.add(objectUrl);
-    localOnlySlots.add(slot);
+    restoringHistory = true;
     try {
-      await canvas.setLocalImage(slot, objectUrl);
-      state.config = canvas.getConfig();
-      drawSlots(state, canvas);
-      await authCheck;
-      if (!isAuthenticated) {
-        historyStack.push(captureSnapshot());
-        showToast("Ảnh xem trước đã sẵn sàng trên thiết bị. Đăng nhập để tải ảnh riêng tư lên.", "info");
-        return;
+      for (const [index, file] of files.entries()) {
+        const slot = slots[added.length];
+        if (slot === undefined) {
+          excess = files.length - index;
+          break;
+        }
+        let url;
+        try {
+          validateStudioImage(file);
+          url = URL.createObjectURL(file);
+          await canvas.setLocalImage(slot, url);
+          localObjectUrls.add(url);
+          added.push({ slot, file });
+        } catch (error) {
+          if (url) URL.revokeObjectURL(url);
+          failures.push(`${file.name}: ${error.message}`);
+        }
       }
-      showToast("Đang tải ảnh riêng tư lên…");
-      try {
-        const fileInfo = await uploadStudioImage(file);
-        await canvas.setImage(slot, fileInfo.file_id);
-        localOnlySlots.delete(slot);
-        state.config = canvas.getConfig();
+      if (added.length) {
+        await authCheck;
+        if (isAuthenticated) {
+          notice.textContent = "Đang đồng bộ ảnh…";
+          for (const { slot, file } of added) {
+            try {
+              const uploaded = await uploadStudioImage(file);
+              await canvas.setImage(slot, uploaded.file_id);
+              localOnlySlots.delete(slot);
+              state.config = canvas.getConfig();
+            } catch {
+              pendingSync += 1;
+            }
+          }
+        }
+        state.selectedSlot = (replacing ? targetSlot : emptySlots()[0]) ?? added.at(-1).slot;
+        canvas.select(`image-slot-${state.selectedSlot}`);
         historyStack.push(captureSnapshot());
-        drawSlots(state, canvas);
-        showToast(`Tải ảnh thành công · file_id ${fileInfo.file_id}.`, "success");
-      } catch (error) {
-        setStatusFromError(error);
-        showToast(`Ảnh vẫn hiển thị để chỉnh sửa trên thiết bị, nhưng chưa đồng bộ: ${error.message}`, "error");
       }
-    } catch (error) {
-      handleError(error);
+      notice.dataset.kind = failures.length || excess || pendingSync ? "notice" : "info";
+      notice.textContent = [
+        added.length && (replacing ? `Đã thay ảnh ô ${targetSlot}.` : `Đã thêm ${added.length} ảnh.`),
+        excess && `Bỏ qua ${excess} ảnh vì đã đủ số ô.`,
+        failures.length && failures.join(" "),
+        pendingSync && `${pendingSync} ảnh vẫn có trên máy và đang chờ đồng bộ.`,
+      ].filter(Boolean).join(" ");
     } finally {
+      restoringHistory = false;
       setBusy(false);
+      drawSlots(state, canvas);
       updateHistoryButtons(historyStack);
     }
   });
 
-  if (isPhotoboothFlow) {
-    document.querySelector('label[for="photo-upload"]')?.remove();
-    $("#photo-upload")?.remove();
-  }
+  if (isPhotoboothFlow) $("#photo-upload")?.remove();
 
   on("#image-filter", "change", (event) => {
     const match = state.selectedId?.match(/^image-slot-(\d+)$/);

@@ -101,6 +101,19 @@ test("cover image pan is clamped so no slot edge can show through", async () => 
   );
 });
 
+test("a reduced image stays within the slot on the undersized axis", async () => {
+  const { clampCoverPosition } = await import("../../js/studio/canvas.js");
+  const origin = { x: 100, y: 200 };
+  assert.deepEqual(
+    clampCoverPosition({ x: 400, y: 0 }, origin, 180, 240, 90, 360),
+    { x: 190, y: 80 },
+  );
+  assert.deepEqual(
+    clampCoverPosition({ x: 0, y: 400 }, origin, 180, 240, 90, 100),
+    { x: 100, y: 340 },
+  );
+});
+
 test("source upload follows the authenticated two-phase upload contract", async () => {
   const { uploadStudioImage } = await import("../../js/studio/images.js");
   const file = new File([new Uint8Array([1, 2, 3])], "photo.png", { type: "image/png" });
@@ -549,7 +562,7 @@ test("canvas export and rendering protect slot bounds, filtered image sharpness 
   assert.match(canvas, /if \(wasVisible\) transformer\.show\(\)/);
   assert.match(page, /link\.download = "memoria-lab-design\.png"/);
   assert.match(page, /loadStudioDesigns\(\)/);
-  assert.match(css, /\.canvas-viewport\s*\{[^}]*overflow:\s*hidden/s);
+  assert.match(css, /\.canvas-viewport\s*\{[^}]*overflow:\s*auto/s);
 });
 
 test("opens SP8 components at the cart versions and restores their original slots", async () => {
@@ -656,13 +669,51 @@ test("SP8 restores the same zoom, position and crop across repeated save and reo
   });
 });
 
-test("Photobooth retake targets one slot and locks other slot actions", () => {
-  const url = new URL("https://memoria.test/photobooth.html?productId=1&retakeSlot=2");
+test("Studio selection requires a frame and keeps it on return for all four Photobooth products", () => {
+  const url = "https://memoria.test/studio-select.html";
+  const html = fs.readFileSync(path.join(root, "studio-select.html"), "utf8");
+  const open = (pageUrl) => {
+    const dom = new JSDOM(html, { url: pageUrl, runScripts: "outside-only" });
+    for (const script of ["js/products.js", "js/studio/frame-options.js", "js/studio-selection.js"]) {
+      dom.window.eval(fs.readFileSync(path.join(root, script), "utf8"));
+    }
+    return dom;
+  };
+  const dom = open(url);
+  try {
+    const { document } = dom.window;
+    const cards = [...document.querySelectorAll("[data-product-id]")];
+    const next = document.querySelector("#continue-photobooth");
+    assert.deepEqual(cards.map((card) => card.dataset.productId), ["1", "2", "3", "5"]);
+    cards[0].click();
+    assert.equal(next.getAttribute("aria-disabled"), "true");
+    document.querySelector('input[value="pine-snow"]').click();
+    for (const card of cards) {
+      card.click();
+      assert.equal(next.hasAttribute("aria-disabled"), false);
+      assert.deepEqual(Object.fromEntries(new URL(next.href).searchParams), {
+        productId: card.dataset.productId, flow: "photobooth", frame: "pine-snow",
+      });
+    }
+  } finally {
+    dom.window.close();
+  }
+  const returned = open(url + "?productId=5&frame=gold-party");
+  try {
+    assert.equal(returned.window.document.querySelector('input[name="studio-frame"]:checked').value, "gold-party");
+  } finally {
+    returned.window.close();
+  }
+});
+
+test("Photobooth retake targets one slot, locks other slot actions and carries the chosen frame", () => {
+  const url = new URL("https://memoria.test/photobooth.html?productId=1&frame=christmas-red&retakeSlot=2");
   url.searchParams.set("studioReturn", "/studio.html?flow=photobooth&productId=1&fromPreview=1");
   const dom = new JSDOM(fs.readFileSync(path.join(root, "photobooth.html"), "utf8"), {
     url, runScripts: "outside-only",
   });
   try {
+    dom.window.eval(fs.readFileSync(path.join(root, "js/studio/frame-options.js"), "utf8"));
     dom.window.eval(fs.readFileSync(path.join(root, "js/photobooth.js"), "utf8"));
     const { document } = dom.window;
     const slots = [...document.querySelectorAll(".photobooth-photo-slot")];
@@ -670,7 +721,65 @@ test("Photobooth retake targets one slot and locks other slot actions", () => {
     assert.deepEqual(slots.map((slot) => slot.querySelector("button").disabled), [true, false, true]);
     assert.equal(slots[1].classList.contains("is-targeted"), true);
     assert.equal(document.querySelector("#continue-studio-button").disabled, true);
+    assert.equal(document.querySelector("#photobooth-frame-name").dataset.frame, "christmas-red");
+    assert.equal(new URL(document.querySelector("#back-to-selection").href).searchParams.get("frame"), "christmas-red");
   } finally {
     dom.window.close();
+  }
+});
+
+test("Photobooth allows Studio after capture and keeps that photo when changing frame for the same product", async () => {
+  const html = fs.readFileSync(path.join(root, "photobooth.html"), "utf8");
+  const storageKey = "memoria_photobooth_captures";
+  const photo = "data:image/jpeg;base64,c2FtcGxl";
+  const open = (frame, stored) => {
+    const dom = new JSDOM(html, {
+      url: "https://memoria.test/photobooth.html?productId=5&flow=photobooth&frame=" + frame,
+      runScripts: "outside-only",
+    });
+    const { window } = dom;
+    if (stored) window.sessionStorage.setItem(storageKey, stored);
+    const stream = { getVideoTracks: () => [], getTracks: () => [] };
+    Object.defineProperty(window.navigator, "mediaDevices", { value: { getUserMedia: async () => stream } });
+    Object.defineProperties(window.document.querySelector("#camera-video"), {
+      readyState: { value: 2 },
+      videoWidth: { value: 64 },
+      videoHeight: { value: 64 },
+      play: { value: async () => {} },
+    });
+    window.HTMLCanvasElement.prototype.getContext = () => ({ save() {}, drawImage() {}, restore() {} });
+    window.HTMLCanvasElement.prototype.toDataURL = () => photo;
+    for (const script of ["js/studio/frame-options.js", "js/photobooth.js"]) {
+      window.eval(fs.readFileSync(path.join(root, script), "utf8"));
+    }
+    return dom;
+  };
+
+  const dom = open("gold-party");
+  let stored;
+  try {
+    const { document, sessionStorage } = dom.window;
+    assert.equal(document.querySelector("#continue-studio-button").disabled, true);
+    document.querySelector("#camera-toggle").click();
+    await new Promise(setImmediate);
+    document.querySelector("#countdown-select").value = "0";
+    document.querySelector("#capture-button").click();
+    await new Promise(setImmediate);
+    assert.equal(document.querySelector("#photo-count-badge").textContent, "1 / 1 ảnh");
+    assert.equal(document.querySelector("#continue-studio-button").disabled, false);
+    stored = sessionStorage.getItem(storageKey);
+    assert.deepEqual(JSON.parse(stored).photos, [photo]);
+  } finally {
+    dom.window.close();
+  }
+
+  const reopened = open("pastel-floral", stored);
+  try {
+    const { document } = reopened.window;
+    assert.equal(document.querySelector("#photobooth-frame-name").dataset.frame, "pastel-floral");
+    assert.equal(document.querySelector("#continue-studio-button").disabled, false);
+    assert.equal(document.querySelector(".photobooth-photo-slot img").src, photo);
+  } finally {
+    reopened.window.close();
   }
 });

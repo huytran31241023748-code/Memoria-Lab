@@ -4,13 +4,17 @@ const MAX_SOURCE_BYTES = 10_000_000;
 const MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-export async function uploadStudioImage(file, { request = apiRequest, fetchImpl = fetch } = {}) {
+export function validateStudioImage(file) {
   if (!(file instanceof Blob) || !ALLOWED_TYPES.has(file.type)) {
     throw new TypeError("Chỉ nhận ảnh JPEG, PNG hoặc WebP.");
   }
   if (file.size < 1 || file.size > MAX_SOURCE_BYTES) {
     throw new RangeError("Ảnh phải có dung lượng từ 1 đến 10 MB.");
   }
+}
+
+export async function uploadStudioImage(file, { request = apiRequest, fetchImpl = fetch } = {}) {
+  validateStudioImage(file);
   const initialized = await request("uploads", {
     method: "POST",
     body: JSON.stringify({ purpose: "source", mime_type: file.type, size_bytes: file.size }),

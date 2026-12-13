@@ -152,6 +152,7 @@ export async function beginProductStudioHandoff({
   destination.searchParams.set("product_id", String(productId));
   destination.searchParams.set("cart_item_id", String(cartItemId));
   destination.searchParams.set("handoff", "product");
+  destination.searchParams.set("source", "product-detail");
   if (existingDesignId) destination.searchParams.set("designId", String(existingDesignId));
   locationRef.assign(destination.href);
   return handoff;
