@@ -54,6 +54,8 @@ function mapProduct(row, variants) {
   });
 
   const photoUploadGroups = components.map((component) => ({
+    componentNo: Number(component.component_no),
+    physicalSize: component.physical_size,
     label: component.name,
     count: component.min_photos,
     layout: component.layout,
