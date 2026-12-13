@@ -4,6 +4,7 @@ import { createOrderViews } from './render.js';
 import { orderStage, orderHasReview } from './presentation.js';
 import { apiRequest } from '../core/api-client.js';
 import { openReviewDialog } from './review-dialog.js';
+import { requestVnpayUrl } from '../checkout/payment.js';
 
 export function mountAccountOrders(document) {
   const section = document.getElementById('orders');
@@ -27,6 +28,27 @@ export function mountAccountOrders(document) {
       if (route === '#orders') renderList();
       else detail.replaceChildren(views.detail({order, shipment: order.currentShipment, shippingUnavailable: order.shippingUnavailable}));
     }});
+  }, {
+    async onPay(order) {
+      const sessionUser = userId;
+      const fresh = await apiRequest(`orders/${order.order_id}`, {cache:'no-store'});
+      if (!fresh?.success || fresh.data?.order_id !== order.order_id || fresh.data?.can_pay !== true || userId !== sessionUser) throw new Error('ORDER_NOT_PAYABLE');
+      const url = await requestVnpayUrl(order.order_id);
+      if (userId !== sessionUser) throw new Error('SESSION_CHANGED');
+      view.location.assign(url);
+    },
+    async onCancel(order, reason) {
+      const sessionUser = userId;
+      const result = await apiRequest(`orders/${order.order_id}/cancel`, {method:'POST',body:JSON.stringify({reason})});
+      if (!result?.success || result.data?.cancel_request?.status !== 'pending') throw new Error('CANCEL_FAILED');
+      if (userId === sessionUser && route === `#orders/${order.order_id}`) await load();
+    },
+    async onCancelUnpaid(order) {
+      const sessionUser = userId;
+      const result = await apiRequest(`orders/${order.order_id}/cancel-unpaid`, {method:'POST',body:'{}'});
+      if (!result?.success || result.data?.order_status !== 'cancelled') throw new Error('CANCEL_FAILED');
+      if (userId === sessionUser && route === `#orders/${order.order_id}`) await load();
+    },
   });
   let userId = null;
   let controller = null;

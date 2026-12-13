@@ -1,6 +1,6 @@
 import { stages, orderStage, dateLabel, moneyLabel, paymentLabel, shippingLabel, hasReview, orderHasReview } from './presentation.js';
 
-export function createOrderViews(document, onReview = () => {}) {
+export function createOrderViews(document, onReview = () => {}, actions = {}) {
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
     element.className = className;
@@ -127,6 +127,47 @@ export function createOrderViews(document, onReview = () => {}) {
     const heading = node('div', 'order-detail-heading');
     heading.append(node('h1', '', 'Đơn hàng #' + order.order_code), note('Ngày đặt ' + dateLabel(order.created_at)), badge(order, shipment), note(paymentLabel(order)));
     fragment.append(heading);
+    if (['awaiting_payment', 'approved'].includes(order.order_status)) {
+      const area = node('section', 'order-box');
+      const feedback = note(''); feedback.setAttribute('role', 'status');
+      if (order.cancel_request?.status === 'pending') area.append(note('Yêu cầu hủy đang chờ cửa hàng xử lý. Đơn chưa bị hủy.'));
+      if (order.can_pay === true) {
+        const pay = node('button', 'btn btn--primary', 'Thanh toán lại'); pay.type = 'button';
+        pay.addEventListener('click', async () => {
+          pay.disabled = true; feedback.textContent = 'Đang chuyển sang thanh toán…';
+          try { await actions.onPay(order); }
+          catch { feedback.textContent = 'Không thể thanh toán lúc này. Vui lòng tải lại đơn và thử lại.'; pay.disabled = false; }
+        });
+        area.append(pay);
+      }
+      if (order.can_request_cancel === true && (order.order_status !== 'awaiting_payment' || order.payment_status === 'unpaid')) {
+        const toggle = node('button', 'account-action', order.order_status === 'approved' ? 'Hủy yêu cầu đặt in' : 'Hủy thanh toán'); toggle.type = 'button';
+        toggle.addEventListener('click', () => {
+          const dialog = document.createElement('dialog');
+          dialog.style.cssText = 'border:1px solid #e8cbd2;border-radius:12px;padding:24px;max-width:calc(100% - 32px);color:#35292c;box-shadow:0 12px 40px #0003';
+          const title=node('h2','',order.order_status==='approved'?'Gửi yêu cầu hủy đặt in?':'Bạn muốn hủy đơn chưa thanh toán?');
+          const explanation=note(order.order_status==='approved'?'Cửa hàng sẽ xem xét yêu cầu; đơn chưa bị hủy ngay.':'Đơn sẽ chuyển sang Đã hủy. Nếu giao dịch VNPay đã phát sinh, cửa hàng cần đối soát.');
+          const feedbackPopup=note('');feedbackPopup.setAttribute('role','status');
+          let input;
+          if (order.order_status==='approved') {const label=node('label','','Lý do yêu cầu hủy');input=node('textarea','');input.maxLength=1000;label.append(input);dialog.append(title,explanation,label);}
+          else dialog.append(title,explanation);
+          const buttons=node('div','');buttons.style.cssText='display:flex;justify-content:flex-end;gap:12px;margin-top:24px';
+          const no=node('button','btn btn--secondary','Không');no.type='button';
+          const yes=node('button','btn btn--primary','Có');yes.type='button';buttons.append(no,yes);dialog.append(feedbackPopup,buttons);document.body.append(dialog);
+          no.addEventListener('click',()=>dialog.close());
+          dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+          yes.addEventListener('click',async()=>{
+            const reason=input?.value.trim();if(input && !reason){feedbackPopup.textContent='Vui lòng nhập lý do.';return;}
+            yes.disabled=true;no.disabled=true;toggle.disabled=true;
+            try {if(input) await actions.onCancel(order,reason);else await actions.onCancelUnpaid(order);dialog.close();}
+            catch {feedbackPopup.textContent='Không thể hủy lúc này. Vui lòng tải lại đơn và thử lại.';yes.disabled=false;no.disabled=false;toggle.disabled=false;}
+          });
+          dialog.showModal();no.focus();
+        });
+        area.append(toggle);
+      }
+      area.append(feedback); fragment.append(area);
+    }
     const progress = node('section', 'order-box');
     progress.append(node('h2', '', 'Tiến trình đơn hàng'));
     const current = orderStage(order, shipment);
@@ -179,6 +220,7 @@ export function createOrderViews(document, onReview = () => {}) {
     columns.append(shipping, payment);
     fragment.append(columns);
     if (order.cancel_reason) fragment.append(note('Lý do hủy ' + order.cancel_reason));
+    if (order.order_status === 'cancelled' && order.payment_status === 'paid') fragment.append(note('Đơn đã hủy sau thanh toán. Cửa hàng sẽ liên hệ xử lý hoàn tiền.'));
     return fragment;
   }
   return { card, detail };

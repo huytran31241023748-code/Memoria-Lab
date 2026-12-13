@@ -156,6 +156,10 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 
     // Ảnh giới thiệu đã được thay theo yêu cầu; vẫn giữ baseline cho phần còn lại.
     if (file === "about.html") {
+      const steps = [...document.querySelectorAll('.about-process-card')];
+      assert.deepEqual(steps.map(step => step.querySelector('h3')?.textContent.trim()), ['Chọn sản phẩm', 'Chụp hoặc tải ảnh', 'Hoàn thiện thiết kế', 'Đặt in']);
+      assert.deepEqual(steps.map(step => step.querySelector('.about-process-card__number')?.textContent.trim()), ['01', '02', '03', '04']);
+      assert.equal(steps[0].querySelector('img')?.getAttribute('src'), 'images/products/gallery/combo-overview.webp');
       assert.ok(document.body.hasAttribute("data-catalog-snow"));
       document.body.removeAttribute("data-catalog-snow");
       assert.ok(document.body.hasAttribute("data-snow-white"));

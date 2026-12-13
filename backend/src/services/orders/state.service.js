@@ -1,4 +1,10 @@
-const { notImplemented } = require("../../utils/app-error");
+const { AppError } = require("../../utils/app-error");
+const db = require('../../models/payments/db-session.model');
+const paymentOrder = require('../../models/payments/order-payment.model');
+const shipmentModel = require('../../models/shipping/shipment.model');
+const itemModel = require('../../models/orders/order-item.model');
+const lineCheck = require('../cart/line-check.service');
+const validator = require('../../validators/orders/state.validator');
 const orderModel = require("../../models/orders/order.model");
 const historyModel = require("../../models/orders/state-history.model");
 const voucherUsage = require("../vouchers/usage.service");
@@ -42,9 +48,37 @@ async function moveOrderAfterPaymentSuccess(transaction, { orderId }) {
   return { moved: true };
 }
 
-// Chuyển trạng thái do Admin (sản xuất/giao/hủy) — làm cùng màn đơn Admin, chưa thực hiện.
 async function transitionOrder(command) {
-  throw notImplemented("kiểm tra quyền/điều kiện chuyển trạng thái đơn");
+  const input = validator.transitionOrder(command);
+  return db.runInTransaction(command.transaction, async transaction => {
+    const order = await paymentOrder.findOrderForPayment({orderId:input.orderId,lock:true}, transaction);
+    if (!order) throw new AppError(404, 'ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng.');
+    if (order.cancel_reason) throw new AppError(409, 'ORDER_CANCEL_REQUESTED', 'Đơn đang có yêu cầu hủy.');
+    const previous = {in_production:'approved',handed_over:'in_production',completed:'handed_over'}[input.toStatus];
+    if (order.order_status !== previous) throw new AppError(409, 'ORDER_TRANSITION_INVALID', 'Trạng thái đơn không phù hợp.');
+    if (order.payment_method !== 'VNPAY' || order.payment_status !== 'paid') throw new AppError(409, 'ORDER_NOT_PAID', 'Đơn chưa được xác nhận thanh toán.');
+    if (input.toStatus === 'in_production') {
+      const items = await itemModel.findItemsOfOrder({orderId:input.orderId}, transaction);
+      const components = await itemModel.findComponentsOfOrder({orderId:input.orderId}, transaction);
+      if (!items.length) throw new AppError(409, 'ORDER_ITEMS_MISSING', 'Đơn chưa có sản phẩm.');
+      for (const item of items) {
+        if (item.product_id === 7) throw new AppError(409, 'DESIGN_QR_PRINT_NOT_READY', 'Bản in có QR chưa được xác nhận sẵn sàng.');
+        if (item.product_id === 8) {
+          await lineCheck.requireComboComponents({userId:order.user_id, productId:item.product_id, comboGroupId:item.combo_group_id, components:components.filter(c => c.order_item_id === item.order_item_id).map(c => ({componentNo:c.component_no,designId:c.design_id,versionId:c.version_id}))}, transaction);
+        } else {
+          await lineCheck.requireReadyDesign({userId:order.user_id, productId:item.product_id, designId:item.design_id, versionId:item.version_id, comboGroupId:item.combo_group_id}, transaction);
+        }
+      }
+    } else {
+      const shipment = await shipmentModel.findShipment({orderId:input.orderId,lock:true}, transaction);
+      const acceptable = input.toStatus === 'handed_over' ? ['shipping','delivered'] : ['delivered'];
+      if (!shipment || !acceptable.includes(shipment.status)) throw new AppError(409, 'SHIPMENT_NOT_READY', 'Trạng thái vận chuyển chưa phù hợp.');
+    }
+    const moved = await orderModel.updateOrderStatus({orderId:input.orderId,fromStatus:previous,toStatus:input.toStatus}, transaction);
+    if (!moved) throw new AppError(409, 'ORDER_CHANGED', 'Đơn đã thay đổi, vui lòng tải lại.');
+    await historyModel.insertOrderStateEvent({orderId:input.orderId,fromStatus:previous,toStatus:input.toStatus,actorType:'admin',actorUserId:input.actorUserId}, transaction);
+    return {order_id:input.orderId,order_status:input.toStatus};
+  });
 }
 
 module.exports = { transitionOrder, moveOrderAfterPaymentSuccess, ORDER_STATUS_LABELS };

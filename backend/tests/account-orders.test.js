@@ -7,6 +7,32 @@ const {JSDOM} = require('jsdom');
 const root = resolve(__dirname, '../..');
 const moduleUrl = file => pathToFileURL(resolve(root, 'js/order-history', file)).href;
 
+test('đơn chờ thanh toán hiện hai nút và chỉ hủy sau khi xác nhận',async t=>{
+  const {createOrderViews}=await import(moduleUrl('render.js'));
+  const dom=new JSDOM('<main></main>');t.after(()=>dom.window.close());let sent;
+  dom.window.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
+  dom.window.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');this.dispatchEvent(new dom.window.Event('close'));};
+  const views=createOrderViews(dom.window.document,()=>{},{onCancelUnpaid:async order=>{sent={id:order.order_id};},onPay:async()=>{}});
+  const root=dom.window.document.querySelector('main');root.append(views.detail({order:{order_id:9,order_code:'M9',order_status:'awaiting_payment',payment_status:'unpaid',can_pay:true,can_request_cancel:true,items:[]}}));
+  assert.match(root.textContent,/Thanh toán lại/);[...root.querySelectorAll('button')].find(b=>b.textContent==='Hủy thanh toán').click();
+  assert.equal(sent,undefined);let popup=dom.window.document.querySelector('dialog[open]');assert.ok(popup);
+  [...popup.querySelectorAll('button')].find(b=>b.textContent==='Không').click();await new Promise(resolve=>setImmediate(resolve));assert.equal(sent,undefined);
+  [...root.querySelectorAll('button')].find(b=>b.textContent==='Hủy thanh toán').click();popup=dom.window.document.querySelector('dialog[open]');
+  [...popup.querySelectorAll('button')].find(b=>b.textContent==='Có').click();await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(sent,{id:9});
+});
+
+test('thanh toán lại dùng đúng đơn; yêu cầu hủy đang chờ không hiện nút thao tác',async t=>{
+  const {createOrderViews}=await import(moduleUrl('render.js'));
+  const dom=new JSDOM('<main></main>');t.after(()=>dom.window.close());let selected;
+  const views=createOrderViews(dom.window.document,()=>{},{onPay:async order=>{selected=order.order_id;}});
+  const root=dom.window.document.querySelector('main');
+  const order={order_id:9,order_code:'M9',order_status:'awaiting_payment',payment_status:'unpaid',can_pay:true,can_request_cancel:true,items:[]};
+  root.append(views.detail({order}));[...root.querySelectorAll('button')].find(button=>button.textContent==='Thanh toán lại').click();
+  await new Promise(resolve=>setImmediate(resolve));assert.equal(selected,9);
+  root.replaceChildren(views.detail({order:{...order,can_pay:false,can_request_cancel:false,cancel_request:{status:'pending'}}}));
+  assert.match(root.textContent,/chờ cửa hàng xử lý/);assert.doesNotMatch(root.textContent,/Thanh toán lại|Hủy thanh toán/);
+});
+
 test('đang giao theo vận chuyển, delivered không tự đổi completed, đã hủy được ưu tiên', async () => {
   const { orderStage } = await import(moduleUrl('presentation.js'));
   assert.equal(orderStage({order_status:'approved'}, null).key, 'approved');

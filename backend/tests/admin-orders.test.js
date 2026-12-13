@@ -16,7 +16,7 @@ const user = { id: 1, role: "admin" };
 test("Danh sách chỉ dành cho Admin, kiểm tra bộ lọc và phân trang trước khi truy vấn", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-11T17:01:00Z") });
   const find = t.mock.method(model, "findOrdersForAdmin", async () => [
-    { ...row, product_name_snapshot: "Thiệp", total_count: 23, cancel_reason: "Đặt nhầm" },
+    { ...row, product_name_snapshot: "Thiệp", total_count: 23, cancel_reason: "Đặt nhầm", customer_cancelled_at: '2026-12-12T10:00:00Z' },
   ]);
   await assert.rejects(listAdminOrders({}), { status: 401 });
   await assert.rejects(listAdminOrders({ user: { id: 2, role: "customer" } }), { status: 403 });
@@ -31,7 +31,15 @@ test("Danh sách chỉ dành cho Admin, kiểm tra bộ lọc và phân trang tr
   });
   assert.equal(data.total, 23);
   assert.equal(data.orders[0].cancel_requested, true);
+  assert.equal(data.orders[0].customer_cancelled_at, null);
   assert.equal(data.orders[0].first_product_name, "Thiệp");
+});
+
+test('API Admin nhận thời điểm khách đã hủy đơn',async t=>{
+  t.mock.method(model,'findOrdersForAdmin',async()=>[{...row,order_status:'cancelled',customer_cancelled_at:'2026-12-12T10:00:00Z',total_count:1}]);
+  const data=await listAdminOrders({user,query:{}});
+  assert.equal(data.orders[0].customer_cancelled_at,'2026-12-12T10:00:00Z');
+  assert.equal(data.orders[0].cancel_requested,false);
 });
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
