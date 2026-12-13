@@ -1,3 +1,4 @@
+const { isConfirmedObjectFailure } = require("../uploads/r2-storage.service");
 const database = require("../../config/database");
 const designModel = require("../../models/designs/design.model");
 const versionModel = require("../../models/designs/version.model");
@@ -275,10 +276,10 @@ function createPersistenceService({
       fileId,
       userId,
       purposes: [input.kind],
-      statuses: ["ready"],
+      statuses: ["ready", "unavailable"],
     });
     if (!file || file.file_id !== fileId || file.user_id !== userId
-      || file.purpose !== input.kind || file.status !== "ready" || file.deleted_at !== null
+      || file.purpose !== input.kind || !["ready", "unavailable"].includes(file.status) || file.deleted_at !== null
       || file.mime_type !== "image/png"
       || !Number.isSafeInteger(file.width) || file.width < 1
       || !Number.isSafeInteger(file.height) || file.height < 1
@@ -292,15 +293,18 @@ function createPersistenceService({
         storageKey: file.storage_key,
         maxBytes: 20_971_520,
       });
-    } catch {
-      if (files.transitionFile) {
+    } catch (error) {
+      if (isConfirmedObjectFailure(error) && files.transitionFile) {
         await files.transitionFile({ fileId: file.file_id, userId, purpose: file.purpose, from: "ready", to: "unavailable" }).catch(() => {});
       }
-      throw new AppError(503, "FILE_UNAVAILABLE", "File hiá»‡n khÃ´ng truy cáº­p Ä‘Æ°á»£c. Vui lÃ²ng thá»­ láº¡i sau.");
+      throw new AppError(503, "FILE_UNAVAILABLE", "File hiện không truy cập được. Vui lòng thử lại sau.");
     }
     if (stream.contentLength !== Number(file.size_bytes)) {
       stream.body.destroy?.();
       throw new AppError(422, "DESIGN_FILE_METADATA_INVALID", "Kích thước file lưu trữ không khớp metadata.");
+    }
+    if (file.status === "unavailable" && files.transitionFile) {
+      await files.transitionFile({ fileId, userId, purpose: input.kind, from: "unavailable", to: "ready" });
     }
     return {
       body: stream.body,
