@@ -1,5 +1,7 @@
 import { getStudioSticker, getStudioStickerByMarker } from "./sticker-catalog.js";
 
+const MIN_IMAGE_ZOOM = 0.5;
+
 function konva() {
   if (!globalThis.Konva) throw new Error("Không tải được thư viện Konva. Vui lòng tải lại trang.");
   return globalThis.Konva;
@@ -31,11 +33,11 @@ function parseBackground(background) {
 }
 
 export function clampCoverPosition(position, parentPosition, slotWidth, slotHeight, imageWidth, imageHeight) {
-  const minX = slotWidth - imageWidth;
-  const minY = slotHeight - imageHeight;
+  const clampAxis = (value, origin, gap) =>
+    origin + Math.min(Math.max(0, gap), Math.max(Math.min(0, gap), value - origin));
   return {
-    x: parentPosition.x + Math.min(0, Math.max(minX, position.x - parentPosition.x)),
-    y: parentPosition.y + Math.min(0, Math.max(minY, position.y - parentPosition.y)),
+    x: clampAxis(position.x, parentPosition.x, slotWidth - imageWidth),
+    y: clampAxis(position.y, parentPosition.y, slotHeight - imageHeight),
   };
 }
 
@@ -73,6 +75,7 @@ async function mountStudioCanvasInternal({
   container,
   product,
   config,
+  slotBounds = config.image_transforms,
   request,
   onChange = () => {},
   onSelectionChange = () => {},
@@ -87,7 +90,7 @@ async function mountStudioCanvasInternal({
   const availableWidth = Math.max(220, host.clientWidth || 420);
   const availableHeight = (globalThis.window?.innerWidth || 1024) <= 600 ? 520 : 420;
   const displayScale = getStudioDisplayScale(width, height, availableWidth, availableHeight);
-  const baseSlotBounds = new Map(config.image_transforms.map((item) => [item.slot_index, {
+  const baseSlotBounds = new Map(slotBounds.map((item) => [item.slot_index, {
     x: item.x,
     y: item.y,
     width: item.width,
@@ -115,7 +118,7 @@ async function mountStudioCanvasInternal({
       const selected = transformer.nodes()[0];
       if (selected?.getAttr("studioType") === "image") {
         const slot = selected.getParent();
-        if (newBox.width < slot.width() || newBox.height < slot.height()) return oldBox;
+        if (newBox.width < slot.width() * MIN_IMAGE_ZOOM || newBox.height < slot.height() * MIN_IMAGE_ZOOM) return oldBox;
       }
       return newBox;
     },
@@ -321,38 +324,17 @@ async function mountStudioCanvasInternal({
     const bounds = initialSlotBounds.get(source.slot_index);
     const slotGroup = createSlotGroup(source);
     addSlotBacking(slotGroup, source.slot_index);
-    const isInitialCover = transform.crop.width <= 1;
-    const minScale = Math.max(
-      slotGroup.width() / (transform.width * displayScale),
-      slotGroup.height() / (transform.height * displayScale),
-      1,
-    );
-    const cover = isInitialCover
-      ? getCoverGeometry(image, slotGroup.width(), slotGroup.height())
-      : {
-        width: transform.width * displayScale * minScale,
-        height: transform.height * displayScale * minScale,
-        crop: transform.crop,
-      };
-    const imageWidth = cover.width / displayScale;
-    const imageHeight = cover.height / displayScale;
-    const minX = bounds.x + bounds.width - imageWidth;
-    const minY = bounds.y + bounds.height - imageHeight;
-    transform.width = imageWidth;
-    transform.height = imageHeight;
-    transform.x = isInitialCover
-      ? bounds.x + (bounds.width - imageWidth) / 2
-      : Math.min(bounds.x, Math.max(minX, transform.x));
-    transform.y = isInitialCover
-      ? bounds.y + (bounds.height - imageHeight) / 2
-      : Math.min(bounds.y, Math.max(minY, transform.y));
-    if (isInitialCover) transform.crop = cover.crop;
-    const nodeGeometry = scaledRect(
-      transform.x - bounds.x,
-      transform.y - bounds.y,
-      cover.width / displayScale,
-      cover.height / displayScale,
-    );
+    const isInitialCover = transform.crop.width <= 1 && transform.crop.height <= 1;
+    if (isInitialCover) {
+      const cover = getCoverGeometry(image, slotGroup.width(), slotGroup.height());
+      transform.width = cover.width / displayScale;
+      transform.height = cover.height / displayScale;
+      transform.x = bounds.x + (bounds.width - transform.width) / 2;
+      transform.y = bounds.y + (bounds.height - transform.height) / 2;
+      transform.crop = cover.crop;
+    }
+    Object.assign(transform, clampCoverPosition(transform, bounds, bounds.width, bounds.height, transform.width, transform.height));
+    const nodeGeometry = scaledRect(transform.x - bounds.x, transform.y - bounds.y, transform.width, transform.height);
     const frame = {
       classic: "#d8c1be",
       "luxe-christmas": "#a73545",
@@ -362,7 +344,7 @@ async function mountStudioCanvasInternal({
     const node = new K.Image({
       ...nodeGeometry,
       image,
-      crop: cover.crop,
+      crop: transform.crop,
       rotation: transform.rotation || 0,
       id: `image-slot-${source.slot_index}`,
       stroke: frame,
@@ -379,12 +361,12 @@ async function mountStudioCanvasInternal({
     if (source.filter !== "Gốc") node.cache({ pixelRatio: filterCachePixelRatio() });
     node.setAttr("studioType", "image");
     node.setAttr("slotIndex", source.slot_index);
-    const clampAfterScale = (imageNode) => {
+    const clampAfterScale = (imageNode, commit = true) => {
       const minScale = Math.max(
         slotGroup.width() / imageNode.width(),
         slotGroup.height() / imageNode.height(),
       );
-      const scale = Math.max(minScale, imageNode.scaleX(), imageNode.scaleY());
+      const scale = Math.max(minScale * MIN_IMAGE_ZOOM, imageNode.scaleX(), imageNode.scaleY());
       imageNode.scale({ x: scale, y: scale });
       const clamped = imageNode.dragBoundFunc()(imageNode.absolutePosition());
       imageNode.position({
@@ -395,7 +377,7 @@ async function mountStudioCanvasInternal({
         imageNode.clearCache();
         imageNode.cache({ pixelRatio: filterCachePixelRatio() });
       }
-      updateAfterTransform(imageNode);
+      if (commit) updateAfterTransform(imageNode);
     };
     node.setAttr("clampAfterScale", clampAfterScale);
     registerEditable(node, { layer: slotGroup, onTransformEnd: clampAfterScale });
@@ -1146,11 +1128,10 @@ async function mountStudioCanvasInternal({
     if (typeof sourceUrl !== "string" || !/^(?:blob:|data:image\/)/.test(sourceUrl)) {
       throw new TypeError("Đường dẫn ảnh xem trước không hợp lệ.");
     }
+    const image = await loadImage(sourceUrl);
     source.file_id = null;
     localImageSources.set(slotIndex, sourceUrl);
-    const previous = contentLayer.findOne(`#image-slot-${slotIndex}`);
-    if (previous) previous.destroy();
-    addImageNode(source, transform, await loadImage(sourceUrl));
+    addImageNode(source, transform, image);
     contentLayer.batchDraw();
     choose(contentLayer.findOne(`#image-slot-${slotIndex}`));
     emitChange();
@@ -1197,12 +1178,17 @@ async function mountStudioCanvasInternal({
     return { node, minimum, value: node.scaleX() / minimum };
   }
 
-  function setSelectedImageZoom(value) {
+  function setSelectedImageZoom(value, { commit = true } = {}) {
     const image = selectedImageZoom();
     if (!image || !Number.isFinite(value)) return;
-    const scale = Math.min(4, Math.max(1, value)) * image.minimum;
+    const previousScale = image.node.scaleX();
+    const scale = Math.min(4, Math.max(MIN_IMAGE_ZOOM, value)) * image.minimum;
+    image.node.position({
+      x: image.node.x() + image.node.width() * (previousScale - scale) / 2,
+      y: image.node.y() + image.node.height() * (previousScale - scale) / 2,
+    });
     image.node.scale({ x: scale, y: scale });
-    image.node.getAttr("clampAfterScale")(image.node);
+    image.node.getAttr("clampAfterScale")(image.node, commit);
     contentLayer.batchDraw();
     transformerLayer.batchDraw();
   }

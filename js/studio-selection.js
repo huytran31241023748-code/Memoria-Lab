@@ -1,4 +1,4 @@
-/* Bước 1 của Luồng 1: chọn mẫu trước khi mở Photobooth. */
+/* Chọn sản phẩm và khung trước khi mở Photobooth. */
 (function () {
   "use strict";
 
@@ -8,7 +8,12 @@
   const summary = document.querySelector("#selected-product-summary");
   const continueLink = document.querySelector("#continue-photobooth");
   const error = document.querySelector("#studio-select-error");
-  let selectedId = Number(new URLSearchParams(window.location.search).get("productId")) || null;
+  const frameSection = document.querySelector("#studio-select-frames");
+  const frameOptions = document.querySelector("#studio-frame-options");
+  const frames = window.MemoriaStudioFrames;
+  const query = new URLSearchParams(window.location.search);
+  const requestedId = Number(query.get("productId"));
+  let selectedId = products.some((product) => product.id === requestedId) ? requestedId : null;
 
   const money = (value) => `${new Intl.NumberFormat("vi-VN").format(value)}đ`;
   const details = (product) => {
@@ -43,11 +48,11 @@
         <p class="studio-product-card__spec">${item.size} · ${item.photoText}</p>
         <div class="studio-product-card__footer"><strong>${money(product.price)}</strong></div>
       </div>`;
-    element.addEventListener("click", () => select(product.id));
+    element.addEventListener("click", () => select(product.id, true));
     element.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        select(product.id);
+        select(product.id, true);
       }
     });
     return element;
@@ -58,17 +63,39 @@
     list.replaceChildren(...visible.map(card));
   }
 
-  function select(id) {
+  function select(id, revealFrames = false) {
     selectedId = id;
-    const product = products.find((item) => item.id === id);
+    frameSection.hidden = false;
+    error.hidden = true;
+    for (const element of list.children) {
+      const selected = Number(element.dataset.productId) === id;
+      element.classList.toggle("is-selected", selected);
+      element.setAttribute("aria-pressed", String(selected));
+      element.querySelector(".studio-product-card__selected").hidden = !selected;
+    }
+    syncContinue();
+    if (revealFrames) {
+      (frameOptions.querySelector("input:checked") || frameOptions.querySelector("input"))?.focus({ preventScroll: true });
+      frameSection.scrollIntoView?.({ block: "nearest" });
+    }
+  }
+
+  function syncContinue() {
+    const product = products.find((item) => item.id === selectedId);
     if (!product) return;
-    const item = details(product);
-    summary.innerHTML = `ĐÃ CHỌN · <strong>${product.name}</strong><span>${item.size} · ${item.photoText} · ${money(product.price)}</span>`;
-    continueLink.href = `photobooth.html?productId=${encodeURIComponent(id)}&flow=photobooth`;
+    const input = frameOptions.querySelector("input:checked");
+    const frame = input ? frames.resolve(input.value) : null;
+    const title = document.createElement("strong");
+    const caption = document.createElement("span");
+    title.textContent = product.name;
+    caption.textContent = frame?.label || "Chọn khung ảnh";
+    summary.replaceChildren(title, caption);
+    if (!frame) return;
+    const destination = new URLSearchParams({ productId: selectedId, flow: "photobooth", frame: frame.id });
+    continueLink.href = "photobooth.html?" + destination;
     continueLink.classList.remove("is-disabled");
     continueLink.removeAttribute("aria-disabled");
     error.hidden = true;
-    render(document.querySelector(".studio-filter__pill.is-active")?.dataset.filter || "all");
   }
 
   document.querySelectorAll(".studio-filter__pill").forEach((button) => button.addEventListener("click", () => {
@@ -77,8 +104,27 @@
     button.setAttribute("aria-pressed", "true");
     render(button.dataset.filter);
   }));
+  for (const frame of frames.options) {
+    const label = document.createElement("label");
+    label.className = "studio-frame-option";
+    label.dataset.frame = frame.id;
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "studio-frame";
+    input.value = frame.id;
+    input.checked = Boolean(selectedId && query.get("frame") && frames.resolve(query.get("frame")).id === frame.id);
+    const caption = document.createElement("span");
+    caption.textContent = frame.label;
+    label.append(input, caption);
+    frameOptions.append(label);
+  }
+  frameOptions.addEventListener("change", syncContinue);
   continueLink.addEventListener("click", (event) => {
-    if (!selectedId) { event.preventDefault(); error.textContent = "Vui lòng chọn một sản phẩm trước khi tiếp tục."; error.hidden = false; }
+    if (continueLink.getAttribute("aria-disabled") !== "true") return;
+    event.preventDefault();
+    error.textContent = selectedId ? "Vui lòng chọn khung ảnh." : "Vui lòng chọn sản phẩm trước.";
+    error.hidden = false;
+    error.scrollIntoView?.({ block: "nearest" });
   });
   render();
   if (products.some((product) => product.id === selectedId)) select(selectedId);

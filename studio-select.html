@@ -10,7 +10,10 @@
   <link rel="stylesheet" href="css/account-entry.css">
   <link rel="stylesheet" href="css/brand-footer.css?v=3">
   <link rel="stylesheet" href="css/studio-select.css">
+  <link rel="stylesheet" href="css/studio-flow.css">
+  <script src="js/studio/flow-effects.js" defer></script>
   <script src="js/products.js" defer></script>
+  <script src="js/studio/frame-options.js" defer></script>
   <script src="js/studio-selection.js" defer></script>
   <script type="module" src="js/account/header.js"></script>
 </head>
@@ -67,7 +70,7 @@
 
     <div class="container studio-select-content">
       <nav class="studio-stepper" aria-label="Tiến trình tạo sản phẩm">
-        <span class="studio-stepper__item is-active"><b>1</b> Chọn sản phẩm</span>
+        <span class="studio-stepper__item is-active"><b>1</b> Chọn sản phẩm và khung</span>
         <span class="studio-stepper__line" aria-hidden="true"></span>
         <span class="studio-stepper__item"><b>2</b> Chụp ảnh</span>
         <span class="studio-stepper__line" aria-hidden="true"></span>
@@ -76,7 +79,7 @@
         <span class="studio-stepper__item"><b>4</b> Xem trước &amp; Đặt in</span>
       </nav>
 
-      <div class="studio-select-heading">
+      <div class="studio-select-heading" data-studio-reveal>
         <h2>Tất cả sản phẩm</h2>
         <p>Giáng sinh ấm áp <span aria-hidden="true">·</span> Lưu giữ khoảnh khắc cùng bạn bè</p>
       </div>
@@ -85,16 +88,21 @@
         <button type="button" class="studio-filter__pill" data-filter="photostrip" aria-pressed="false">Photostrip</button>
         <button type="button" class="studio-filter__pill" data-filter="cards" aria-pressed="false">Thiệp &amp; Postcard</button>
       </div>
-      <section id="studio-product-list" class="studio-product-grid" aria-label="Danh sách sản phẩm"></section>
+      <section id="studio-product-list" class="studio-product-grid" aria-label="Danh sách sản phẩm" data-studio-reveal></section>
+      <section class="studio-select-frames" id="studio-select-frames" aria-labelledby="studio-select-frames-title" data-studio-reveal hidden>
+        <h2 id="studio-select-frames-title">Chọn khung ảnh</h2>
+        <p class="studio-select-frames__hint">Bạn có thể đổi khung trong Studio và giữ lại ảnh đã chụp.</p>
+        <div class="studio-select-frames__grid" id="studio-frame-options" role="radiogroup" aria-labelledby="studio-select-frames-title"></div>
+      </section>
       <p id="studio-select-error" class="studio-select-error" role="status" hidden></p>
     </div>
   </main>
 
   <div class="studio-select-bar">
     <div class="container studio-select-bar__inner">
-      <a class="studio-select-back" href="index.html">← Quay lại</a>
-      <p id="selected-product-summary" class="studio-select-summary" aria-live="polite">CHƯA CHỌN SẢN PHẨM <span>Chọn một sản phẩm để tiếp tục</span></p>
-      <a id="continue-photobooth" class="studio-select-continue is-disabled" href="photobooth.html" aria-disabled="true">Tiếp tục chụp ảnh</a>
+      <a class="studio-select-back" href="index.html">Quay lại</a>
+      <p id="selected-product-summary" class="studio-select-summary" aria-live="polite">Chọn sản phẩm và khung để tiếp tục</p>
+      <a id="continue-photobooth" class="studio-select-continue is-disabled" href="photobooth.html" aria-disabled="true">Chụp ảnh</a>
     </div>
   </div>
 

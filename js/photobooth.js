@@ -12,6 +12,8 @@
   const requestedId = Number(params.get("productId"));
   const productId = PRODUCTS[requestedId] ? requestedId : 1;
   const product = PRODUCTS[productId];
+  const frame = window.MemoriaStudioFrames.resolve(params.get("frame"));
+  const flowQuery = new URLSearchParams({ productId, flow: "photobooth", frame: frame.id });
   const filterValues = { none: "none", warm: "sepia(.14) saturate(1.12) brightness(1.04)", vintage: "sepia(.28) saturate(.8) contrast(1.04)", bw: "grayscale(1)" };
   const canvasFilters = { none: "none", warm: "sepia(.14) saturate(1.12) brightness(1.04)", vintage: "sepia(.28) saturate(.8) contrast(1.04)", bw: "grayscale(1)" };
   let store = loadStore();
@@ -85,8 +87,11 @@
     $("#photobooth-product-layout").textContent = product.layout;
     $("#available-photo-button").href = product.detail;
     $("#available-photo-button-main").href = product.detail;
-    $("#back-to-selection").href = `studio-select.html?productId=${productId}&flow=photobooth`;
-    $("#error-back-link").href = `studio-select.html?productId=${productId}&flow=photobooth`;
+    const selectedFrame = $("#photobooth-frame-name");
+    selectedFrame.textContent = frame.label;
+    selectedFrame.dataset.frame = frame.id;
+    $("#back-to-selection").href = "studio-select.html?" + flowQuery;
+    $("#error-back-link").href = "studio-select.html?" + flowQuery;
     document.title = `Chụp ảnh ${product.name} – Memoria Lab`;
   }
 
@@ -325,7 +330,7 @@
       window.location.assign(studioReturn.href);
       return;
     }
-    window.location.href = `studio.html?productId=${productId}&flow=photobooth`;
+    window.location.href = "studio.html?" + flowQuery;
   });
   window.addEventListener("pagehide", stopCamera);
   window.addEventListener("beforeunload", stopCamera);
