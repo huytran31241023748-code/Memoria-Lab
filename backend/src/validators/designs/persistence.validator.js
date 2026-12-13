@@ -203,12 +203,14 @@ function validateCanvasConfig(value, productId) {
   if (productId === 7) {
     const qr = object(config.qr_zone, "qr_zone");
     exactKeys(qr, ["enabled", "x", "y", "width", "height", "locked"], "qr_zone");
-    if (typeof qr.enabled !== "boolean" || typeof qr.locked !== "boolean"
-      || (qr.enabled && !qr.locked)) {
-      throw invalid("qr_zone của SP7 phải là boolean và vùng được bật phải khóa.");
+    if (qr.enabled !== true || qr.locked !== true) {
+      throw invalid("Vùng QR SP7 phải bật và khóa.");
     }
     for (const key of ["x", "y"]) finite(qr[key], `qr_zone.${key}`);
     for (const key of ["width", "height"]) finite(qr[key], `qr_zone.${key}`, { min: 0, inclusiveMin: false });
+    if (qr.x < 0 || qr.y < 0 || qr.width < 32 || qr.height < 32 || qr.x + qr.width > 591 || qr.y + qr.height > 1772) {
+      throw invalid("Vùng QR SP7 nằm ngoài khổ in hoặc quá nhỏ.");
+    }
   } else if (productId !== undefined && config.qr_zone !== null) {
     throw invalid("qr_zone chỉ được dùng cho sản phẩm 7.");
   } else if (productId === undefined && config.qr_zone !== null) {
