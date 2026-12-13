@@ -144,3 +144,5 @@ Codex đổi Sản phẩm khuyến mãi thành Khuyến mãi và chuyển lên t
 Codex hỗ trợ bổ sung hiệu ứng sidebar, Dashboard và các điều khiển Admin. Kiểm tra bằng test frontend trên DOM giả lập; phần cảm nhận chuyển động, focus và bố cục theo kích thước màn hình dành cho kiểm tra trực tiếp.
 
 Chuẩn bị PR69: Codex đối chiếu3worktree/index, commit Dashboard local, hòa giải main#67/#77 theo từngfile trên nhánh thật; giữ#76/#78 ở bản thử. HTTP QA3144 xác minh Users/Reviews/Dashboard/Danh mục, ảnh200; fixture phục hồi. Test SQL opt-in schema bị ELOGIN, không thay quyền. Kiểm tra cuối và giới hạn ghi tại bàn giao; người dùng tự nghiệm thu và push.
+
+Theo yêu cầu tự commit/push: Codex kiểm kê3worktree/index, xác nhận13đối chiếu source khớp nhánh thật, lưu patch Orders/Promotions mới nhất ngoài repo. HTTP3144 QA đạt,3test SQL transaction nguồn/sticker/rollback trên DBIntegration riêng đạt bằng harness test riêng, không thay validation ứng dụng. Chỉ sửa bàn giao, không tạo thêm commit/stage/push. Phụ thuộc#76/#78 và license/migration vẫn ghi rõ; người dùng tự nghiệm thu UI.

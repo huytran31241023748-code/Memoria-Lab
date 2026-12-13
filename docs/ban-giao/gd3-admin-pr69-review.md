@@ -168,3 +168,62 @@ Migration: nhánh thật có023-product-categories.sql/verify và023-admin-studi
 PR69 hiện có tiêu đề feat(admin): tích hợp các màn quản trị và chi tiết đơn hàng (không chứa tên giai đoạn). Đề xuất tiêu đề cuối: feat(admin): integrate management screens, dashboard and production files. Người dùng tự đổi bằng gh pr edit69, tự push. Không đổi lịch sử commit/tên nhánh/đường dẫn tài liệu.
 
 Kiểm tra cuối trên nhánh thật Node24.24.0: npm test839ca,833pass/0fail/4skip/2TODO (Studio/cart thiếu SQL trong testTODO);53test tập trung đạt. npm run check611JS/1120links đạt; npm run build391file đạt. Log riêng D:/Temp/pr69-review/final-npm-test.log, final-focused.log. SQL opt-in3ca bị ELOGIN ghi riêng, không tính vào npm test. Không nói toàn bộ phạm vi Đơn hàng/Khuyến mãi đã sẵn sàng push; phần này vẫn3143/chờ#76/#78.
+
+
+## Yêu cầu tự commit/push — kiểm kê và bàn giao cuối
+
+Yêu cầu mới thay thế quyền tạo commit: không tạo commit/mergecommit mới, không stage ngoài việc đánh dấu conflict (lượt này không có conflict cần đánh dấu), không push. Hai commit16720cd và0c2e832 đã tồn tại từ lượt được ủy quyền trước; giữ nguyên, không sửa lịch sử. Cùng12d9a72, đây là3commit first-parent local chưa push.
+
+Nhánh thật feature/admin-commit-ready: HEAD0c2e83210d7489b28c0773ec94eefd8d45f6a01b; remote6c54cf6b3e3fd9839e919ed19d2d7b00c46d960a; main7a6151a7de7d61853b88b14f5b7bdce0b01b6908 đã là tổ tiên HEAD. Không MERGE_HEAD, không unmerged. Đầu lượt index/workingtree sạch. Cuối lượt chỉ cập nhật tài liệu bàn giao/AI usage, chưa stage. Commit tiếp theo do người dùng tạo là commit tài liệu, không phải hoàn tất merge.
+
+| Nhóm chức năng | Đã có ở nhánh đích | Bằng chứng kiểm tra | Còn riêng/phụ thuộc |
+| --- | --- | --- | --- |
+| Dashboard/hiệu ứng/CSV/so sánh/heatmap/card mới | Có:12d9a72+16720cd+fix#67 | Source Dashboard/CSS/report/service/SQL khớp3142; test tập trung và HTTP delta | Không thiếu phần Dashboard đã nghiệm thu |
+| Users toàn danh sách/q/total/total_all/current_user_id, tự khóa/lastAdmin | Có | Source khớp3142; HTTP26tài khoản và tìm ngoài trang1; API auth; test bảo vệ Admin | Không cần áp Users patch lần nữa |
+| Reviews ảnh/phản hồi/ẩn hiện, số chưa phản hồi | Có | HTTP reply/edit/hide/show và Dashboard delta khớp;2ảnh R2 QA200, phục hồi dữ liệu | Bản3142 còn merge staged/unstaged nhưng nội dung hữu ích đã gom |
+| Danh mục#77, bỏ breadcrumb/tiêu đề/mount | Có | Panel/CSS/module/test khớp3143, hash/menu desktop/mobile JSDOM; HTTP CRUD/products.categories | Người dùng tự nghiệm thu hình ảnh3144 |
+| Đơn hàng status/duyệt hủy/409/refresh | Chưa đưa nút hoạt động lên nhánh đích | API#76 chưa merge; nhánh đích giữ list/detail hiện có |3143/js/admin/orders.js,css/admin-orders.css,test; chờ#76c8c3c1f |
+| Khuyến mãi panel/API/giá | Nhánh đích chỉ menu/placeholder độc lập | API#78 chưa merge; HTTP giá/Voucher đã thử3143 trước đây |3143 panel/CSS/module/API#78; chờ593e5e7 vào main |
+| Tài nguyên/Thành phẩm/Voucher/Thanh toán/Vận chuyển | Giữ các commit đã có | Npm test và code hiện hữu; không chép đè thư mục | Retry thành phẩm vẫn chưa hoàn thành |
+| Ownership/ảnh nguồn/sticker cùng transaction | Giữ nguyên model so với12d9a72 |3ca SQL thật trên DB Integration QA đạt (mới), mock trong npm test; file nguồn model không đổi | PNG SP7/SP8 tái dùng bằng chứng trước, lượt này không tải lại PNG |
+
+13đối chiếu nguồn→đích đều khớp, lưu D:/Temp/pr69-review/consolidation-source-map.json. Kiểm kê trước gom gồmHEAD/MERGE/index/workingtree/filemới của3worktree tại consolidation-latest-before.json. Bản3142 có61file staged/73status, MERGE_HEADc5ae102,0unmerged;3143 có152status, khôngMERGE_HEAD. Hai bản thử giữ nguyên.
+
+GitHub API đọc lại xác nhận#76open/merged=false/headc8c3c1f và#78open/merged=false/head593e5e7. Không nhập nguyên nhánh thay người khác merge. Patch mới nhất ngoài repo:
+- D:/Temp/pr69-review/orders69-latest.patch: nhánh đích→3143 cho OrdersJS/CSS/test, áp sau khi#76chính thức vào main và kiểm lại từng hunk/test theo API chính thức.
+- D:/Temp/pr69-review/promotions69-latest.patch:593e5e7→3143 cho CSS/module/test, đã có khoảng cách form mới nhất. Sau#78merge chỉ áp chỉnh#69, panel hòa giải riêng thêmadmin-panel/bỏbreadcrumb và đảm bảo1CSS/1script/route; không áp lặp mã gốc#78.
+- orders-api.patch/promotions78.patch vẫn là nền thử, không nhập nguyên vào#69. admin.html/admin.routes.js của3143 là nguồn đối chiếu đầy đủ, không sao chép cả file khi nền thay đổi.
+
+SQL mới:3ca lưu nguồn+sticker/rollback lỗi nguồn/rollback lỗi sticker đạt trên MemoriaLab_CuongGD3_PR69Integration_8a12c69e. Dùng harness ngoài repo D:/Temp/pr69-review/final-version-links-qa.test.cjs: cùng test gốc, chỉ đổi đường dẫnrequire và guard thành đúng tênDBIntegration (vẫn127.0.0.1/EngineEdition4). Fixture sinh trong transaction và rollback, kiểm không còn dòng mồ côi. Việc ELOGIN trên DB PR69Schema ghi ở mục trước là lịch sử, đã có bằng chứng mới trên DBIntegration; không đổi credential/quyền hay validation ứng dụng.
+
+HTTP mới tại3144: Users tìm ngoài trang1/đếmSQL; Reviews và delta Dashboard, ảnhR2QA200; Danh mục CRUD/products mapping. Fixture đã phục hồi. #76/#78 chưa đủ backend ở nhánh đích nên không tuyên bố đã kiểm Orders/giáKhuyến mãi trên3144; bằng chứng HTTP3143 ở mục trước còn áp dụng cho bản thử đó.
+
+Migration/7mẫuStudio: giữ ghi chú tên đầy đủ/điều kiện schema và số023/024trùng ở migrations/README.md; không chạyAzure/không xác nhậnlicense. Bằng chứng nguồn/người duyệt7mẫu vẫn bàn giao riêng.
+
+### File và lệnh người dùng tự thao tác
+
+Đầu lượt không staged. Sau lượt: cần stage đúng docs/ban-giao/gd3-admin-pr69-review.md và docs/ai-usage/lam-phu-cuong/gd3-admin-shell.md nếu đồng ý nội dung bàn giao; không còn mã ứng dụng độc lập chưa gom. .env/.qa/credential/log/ảnh upload/fixture/patchQA giữ ngoài commit. Không có merge cần hoàn tất.
+
+Chỉ dùng các lệnh dưới nếu người dùng quyết định push phần đã sẵn sàng hiện tại; đây chưa phải toàn bộĐơn hàng/Khuyến mãi. Nếu muốn một lượt push đầy đủ, chờ#76/#78 rồi gom và chạy kiểm tra lại trước khi thực hiện.
+
+~~~powershell
+Set-Location 'D:\Temp\Memoria-Lab-admin-commit-ready'
+if ((git branch --show-current) -ne 'feature/admin-commit-ready') { throw 'Sai nhánh' }
+if ((git rev-parse HEAD) -ne '0c2e83210d7489b28c0773ec94eefd8d45f6a01b') { throw 'HEAD đã đổi, cần đối chiếu lại' }
+git status --short
+git add -- docs/ban-giao/gd3-admin-pr69-review.md docs/ai-usage/lam-phu-cuong/gd3-admin-shell.md
+git diff --cached --check
+if ($LASTEXITCODE -ne 0) { throw 'Staged diff chưa đạt' }
+git diff --cached --stat
+git diff --cached
+# Chỉ chạy tiếp sau khi tự rà staged diff:
+git commit -m "docs(admin): record consolidation checks and pending dependencies"
+if ($LASTEXITCODE -ne 0) { throw 'Commit chưa thành công' }
+git push origin HEAD:feature/admin-commit-ready
+~~~
+
+Tiêu đề PR đề xuất: feat(admin): integrate management screens, dashboard and production files. Máy chưa cógh: sửa tiêu đề trực tiếp trên trangPR khi tự thao tác, không cầncàiCLI. Giữ nguyên tênfile/nhánh và lịch sử commit. Danh sách outgoing commit đầy đủ lưu D:/Temp/pr69-review/pr69-push-commits.txt.
+
+Kết luận: đã gom phần sẵn sàng, còn chờ#76/#78. Bản chuẩn bị push để tự test: http://127.0.0.1:3144/admin.html; checklistDashboard badge/donut/tooltip/compare/CSV, Users tìm ngoài trang1, Reviews phản hồi/ẩnhiện/ảnh, #categories tìm/tạo/sửa/trạngthái và sidebar mobile. Orders/Khuyến mãi đầy đủ vẫn thử3143, chưa nằm trong bản3144.
+
+Kết quả lượt tựcommit/push mới nhất: Node24.24.0;55test tập trung pass; npm test839=833pass/0fail/4skip/2TODO;3SQL transaction/rollback pass riêng; check611JS/1120links và build391file đạt; git diff --check/git diff --cached --check đạt,0unmerged. Hai bản thử xác nhận index/status trùng kiểm kê đầu lượt. Không tạo commit mới;0staged,2file tài liệu unstaged như danh sách trên.
