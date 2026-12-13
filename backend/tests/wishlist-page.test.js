@@ -26,4 +26,20 @@ test('trang Wishlist dùng thẻ sản phẩm, lọc và chỉ xóa sau xác nh�
   dom.window.document.querySelector('[data-confirm-cancel]').click();await new Promise(r=>setImmediate(r));assert.deepEqual(ids,[7,8]);
   dom.window.document.querySelector('[data-wishlist-button]').click();dom.window.document.querySelector('[data-confirm-remove]').click();await new Promise(r=>setTimeout(r,30));
   assert.deepEqual(ids,[8]);assert.match(dom.window.document.querySelector('[data-wishlist-status]').textContent,/Không có sản phẩm/);
+  global.fetch=async path=>{
+    if(path==='/api/auth/me')return json({id:1,role:'customer'});
+    if(path==='/api/wishlist')return Response.json({error:{message:'Lỗi'}},{status:503});
+    throw Error(path);
+  };
+  dom.window.document.dispatchEvent(new dom.window.CustomEvent('memoria:session-changed'));
+  await new Promise(r=>setTimeout(r,30));
+  const notice=dom.window.document.querySelector('.wishlist-notice');
+  assert.equal(notice.hidden,false);
+  assert.match(notice.textContent,/Chưa tải được danh sách yêu thích/);
+  notice.querySelector('[aria-label="Đóng thông báo"]').click();
+  assert.equal(notice.hidden,true);
+  global.fetch=async path=>path==='/api/auth/me'?json({id:1,role:'customer'}):json({product_ids:[8]});
+  dom.window.document.dispatchEvent(new dom.window.CustomEvent('memoria:session-changed'));
+  await new Promise(r=>setTimeout(r,30));
+  assert.equal(notice.hidden,true);
 });

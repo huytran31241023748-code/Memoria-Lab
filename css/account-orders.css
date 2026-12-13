@@ -136,3 +136,21 @@
 .order-cancel-dialog h2 { margin-top: 0; }
 .order-cancel-dialog label, .order-cancel-dialog textarea { display: block; width: 100%; }
 .order-cancel-dialog__buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+.order-card, .order-box { border-color: #eed9dd; box-shadow: 0 2px 8px #5c243b06; }
+.order-card { background: #fff8f9; }
+.order-filters button, .order-card-review { transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+.order-card-review:hover { background: #fff0f4; border-color: #a34261; }
+.order-detail-heading h1 { font-family: "Be Vietnam Pro", sans-serif; font-size: 1.4rem; }
+.review-dialog { border: 1px solid #ecd0d6; padding: clamp(20px, 4vw, 30px); }
+.review-dialog h2 { font-family: "Playfair Display", Georgia, serif; padding-bottom: 16px; margin: 0 0 18px; border-bottom: 1px solid #edd6db; }
+.review-dialog-actions { border-top: 1px solid #edd6db; padding-top: 16px; }
+.review-upload-prompt:hover { border-color: #a34261; background: #fff0f4; }
+@media (max-width: 520px) {
+  .order-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; }
+  .order-filters button { flex: 0 0 auto; }
+  .order-product { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .order-product-price { grid-column: 3; text-align: right; white-space: normal; }
+  .order-product-price strong { font-size: .8rem; }
+  .order-progress li { min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .order-filters button, .order-card-review { transition: none; } }
