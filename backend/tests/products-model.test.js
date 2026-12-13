@@ -84,6 +84,10 @@ test("findProductById binds ID instead of interpolating it into SQL", async () =
   assert.match(calls[1].sql, /p\.product_id = @productId/);
   assert.doesNotMatch(calls[1].sql, /42/);
   assert.match(calls[1].sql, /components_json/);
+  assert.match(calls[1].sql, /studio_templates_json/);
+  assert.match(calls[1].sql, /dbo\.template_products/);
+  assert.match(calls[1].sql, /dbo\.templates/);
+  assert.match(calls[1].sql, /JSON_QUERY\(t\.config_json\)/);
 });
 
 test("findProductById returns null when the active product does not exist", async () => {
