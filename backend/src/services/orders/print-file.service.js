@@ -10,20 +10,20 @@ const { AppError } = require("../../utils/app-error");
 const MAX_PRINT_ATTEMPTS = 5;
 const PRINT_LEASE_MINUTES = 5;
 
-async function getOrderItemPrint(command) {
+async function getOrderItemPrint(command, { db = database, fileStorage = storage } = {}) {
   const userId = command?.user?.id;
   const orderId = Number(command?.params?.orderId);
   const itemId = Number(command?.params?.orderItemId);
   if (!Number.isSafeInteger(userId) || userId < 1) throw new AppError(401, "AUTH_REQUIRED", "Vui lòng đăng nhập.");
   if (![orderId, itemId].every((id) => Number.isSafeInteger(id) && id > 0)) throw new AppError(400, "ORDER_ITEM_INVALID", "Dòng đơn không hợp lệ.");
-  const pool = await database.getPool();
-  const transaction = new database.sql.Transaction(pool);
+  const pool = await db.getPool();
+  const transaction = new db.sql.Transaction(pool);
   await transaction.begin();
   let claimed;
   let claimToken;
   try {
-    const request = new database.sql.Request(transaction);
-    request.input("orderId", database.sql.Int, orderId).input("itemId", database.sql.Int, itemId).input("userId", database.sql.Int, userId);
+    const request = new db.sql.Request(transaction);
+    request.input("orderId", db.sql.Int, orderId).input("itemId", db.sql.Int, itemId).input("userId", db.sql.Int, userId);
     const result = await request.query(`
       SELECT i.print_file_id, i.print_file_status, i.print_file_claimed_at, i.print_file_attempts,
         i.memory_id, o.user_id, v.canvas_config_json,
@@ -40,15 +40,15 @@ async function getOrderItemPrint(command) {
 
     if (claimed.print_file_id) {
       await transaction.commit();
-      const fileRequest = pool.request().input("fileId", database.sql.Int, claimed.print_file_id).input("userId", database.sql.Int, userId);
+      const fileRequest = pool.request().input("fileId", db.sql.Int, claimed.print_file_id).input("userId", db.sql.Int, userId);
       const file = (await fileRequest.query("SELECT file_id,storage_key,size_bytes,mime_type,status FROM dbo.files WHERE file_id=@fileId AND user_id=@userId AND purpose='print' AND status IN ('ready','unavailable') AND deleted_at IS NULL")).recordset[0];
       if (!file) {
-        await pool.request().input("itemId", database.sql.Int, itemId).input("fileId", database.sql.Int, claimed.print_file_id)
+        await pool.request().input("itemId", db.sql.Int, itemId).input("fileId", db.sql.Int, claimed.print_file_id)
           .query("UPDATE dbo.order_items SET print_file_id=NULL,print_file_status='failed' WHERE order_item_id=@itemId AND print_file_id=@fileId");
         throw new AppError(409, "ORDER_PRINT_PROCESSING", "File thành phẩm đang được xử lý.");
       }
       try {
-        const stream = await storage.readObjectStream({ storageKey: file.storage_key, maxBytes: 20_971_520 });
+        const stream = await fileStorage.readObjectStream({ storageKey: file.storage_key, maxBytes: 20_971_520 });
         if (stream.contentLength !== Number(file.size_bytes)) {
           stream.body.destroy?.();
           throw new AppError(422, "ORDER_PRINT_METADATA_INVALID", "Kích thước file thành phẩm không khớp metadata.");
@@ -58,9 +58,9 @@ async function getOrderItemPrint(command) {
         }
         return { ...stream, mimeType: file.mime_type };
       } catch (error) {
-        if (!storage.isConfirmedObjectFailure(error)) throw new AppError(503, "FILE_UNAVAILABLE", "Kho file tạm thời không truy cập được.");
+        if (!fileStorage.isConfirmedObjectFailure(error)) throw new AppError(503, "FILE_UNAVAILABLE", "Kho file tạm thời không truy cập được.");
         await fileModel.transitionFile({ fileId: file.file_id, userId, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
-        await pool.request().input("itemId", database.sql.Int, itemId).input("fileId", database.sql.Int, file.file_id)
+        await pool.request().input("itemId", db.sql.Int, itemId).input("fileId", db.sql.Int, file.file_id)
           .query("UPDATE dbo.order_items SET print_file_id=NULL,print_file_status='failed' WHERE order_item_id=@itemId AND print_file_id=@fileId").catch(() => {});
         if (error instanceof AppError) throw error;
         throw new AppError(503, "FILE_UNAVAILABLE", "File thành phẩm hiện không truy cập được.");
@@ -75,16 +75,16 @@ async function getOrderItemPrint(command) {
     }
 
     if (claimed.print_file_attempts >= MAX_PRINT_ATTEMPTS) {
-      await new database.sql.Request(transaction).input("itemId", database.sql.Int, itemId)
+      await new db.sql.Request(transaction).input("itemId", db.sql.Int, itemId)
         .query("UPDATE dbo.order_items SET print_file_status='failed' WHERE order_item_id=@itemId");
       await transaction.commit();
       throw new AppError(422, "ORDER_PRINT_RETRY_EXHAUSTED", "Đã thử tạo file in quá số lần cho phép.");
     }
 
     claimToken = randomUUID();
-    const update = new database.sql.Request(transaction)
-      .input("itemId", database.sql.Int, itemId)
-      .input("claimToken", database.sql.UniqueIdentifier, claimToken);
+    const update = new db.sql.Request(transaction)
+      .input("itemId", db.sql.Int, itemId)
+      .input("claimToken", db.sql.UniqueIdentifier, claimToken);
     await update.query(`
       UPDATE dbo.order_items
       SET print_file_status='processing', print_file_claimed_at=SYSUTCDATETIME(),
@@ -100,7 +100,7 @@ async function getOrderItemPrint(command) {
   let generatedFileId;
   let stage = "read_source";
   try {
-    const source = await storage.readObject({ storageKey: claimed.source_key, maxBytes: 20_971_520 });
+    const source = await fileStorage.readObject({ storageKey: claimed.source_key, maxBytes: 20_971_520 });
     stage = "compose";
     const canvas = JSON.parse(claimed.canvas_config_json);
     const output = composeQrPrint({ pngBuffer: source, publicCode: claimed.public_code, zone: canvas.qr_zone });
@@ -108,14 +108,14 @@ async function getOrderItemPrint(command) {
 
     stage = "write_output";
     outputKey = `print/order-items/${itemId}/${randomUUID()}.png`;
-    await storage.writeObject({ storageKey: outputKey, body: output, contentType: "image/png" });
+    await fileStorage.writeObject({ storageKey: outputKey, body: output, contentType: "image/png" });
 
     stage = "save_metadata";
     const save = pool.request();
-    save.input("itemId", database.sql.Int, itemId).input("userId", database.sql.Int, userId)
-      .input("claimToken", database.sql.UniqueIdentifier, claimToken)
-      .input("storageKey", database.sql.NVarChar(512), outputKey).input("size", database.sql.BigInt, output.length)
-      .input("width", database.sql.Int, dimensions.width).input("height", database.sql.Int, dimensions.height);
+    save.input("itemId", db.sql.Int, itemId).input("userId", db.sql.Int, userId)
+      .input("claimToken", db.sql.UniqueIdentifier, claimToken)
+      .input("storageKey", db.sql.NVarChar(512), outputKey).input("size", db.sql.BigInt, output.length)
+      .input("width", db.sql.Int, dimensions.width).input("height", db.sql.Int, dimensions.height);
     const saved = await save.query(`
       SET XACT_ABORT ON;
       BEGIN TRANSACTION;
@@ -133,13 +133,13 @@ async function getOrderItemPrint(command) {
     generatedFileId = fileId;
 
     stage = "read_output";
-    const stream = await storage.readObjectStream({ storageKey: outputKey, maxBytes: 20_971_520 });
+    const stream = await fileStorage.readObjectStream({ storageKey: outputKey, maxBytes: 20_971_520 });
     return { ...stream, mimeType: "image/png", fileId };
   } catch (error) {
     const lostClaim = error?.number === 55001 || /reassigned/.test(error?.message || "");
 
     if (lostClaim) {
-      if (outputKey) await storage.deleteObject({ storageKey: outputKey }).catch(() => {});
+      if (outputKey) await fileStorage.deleteObject({ storageKey: outputKey }).catch(() => {});
       throw new AppError(409, "ORDER_PRINT_PROCESSING", "File thành phẩm đang được xử lý bởi một lượt khác.");
     }
 
@@ -148,15 +148,15 @@ async function getOrderItemPrint(command) {
       if (confirmedBroken) {
         await fileModel.transitionFile({ fileId: claimed.source_file_id, userId, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
       }
-    } else if (stage === "read_output" && generatedFileId && storage.isConfirmedObjectFailure(error)) {
+    } else if (stage === "read_output" && generatedFileId && fileStorage.isConfirmedObjectFailure(error)) {
       await fileModel.transitionFile({ fileId: generatedFileId, userId, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
     }
 
-    if (outputKey && stage === "write_output") await storage.deleteObject({ storageKey: outputKey }).catch(() => {});
-    const retryable = !storage.isConfirmedObjectFailure(error) && (stage !== "compose" || !(error instanceof AppError));
-    await pool.request().input("itemId", database.sql.Int, itemId)
-      .input("claimToken", database.sql.UniqueIdentifier, claimToken)
-      .input("retryable", database.sql.Bit, retryable)
+    if (outputKey && stage === "write_output") await fileStorage.deleteObject({ storageKey: outputKey }).catch(() => {});
+    const retryable = !fileStorage.isConfirmedObjectFailure(error) && (stage !== "compose" || !(error instanceof AppError));
+    await pool.request().input("itemId", db.sql.Int, itemId)
+      .input("claimToken", db.sql.UniqueIdentifier, claimToken)
+      .input("retryable", db.sql.Bit, retryable)
       .query(`UPDATE dbo.order_items SET print_file_status=CASE WHEN @retryable=1 THEN 'pending' ELSE 'failed' END,
         print_file_claim_token=NULL,print_file_claimed_at=NULL
         WHERE order_item_id=@itemId AND print_file_claim_token=@claimToken AND print_file_id IS NULL`).catch(() => {});
