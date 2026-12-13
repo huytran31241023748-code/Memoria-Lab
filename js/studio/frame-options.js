@@ -8,10 +8,22 @@
     ["gingerbread", "Bánh quy Gừng"],
     ["pastel-floral", "Hoa nhí Pastel"],
     ["gold-party", "Tiệc Vàng Kim"],
-  ].map(([id, label]) => Object.freeze({ id, label }));
+  ].map(([id, label]) => Object.freeze({
+    id,
+    label,
+    style: ({
+      "classic-cream": "classic",
+      "christmas-red": "luxe-christmas",
+      "pine-snow": "midnight-snow",
+      "y2k-korea": "pastel-y2k",
+      "pastel-floral": "pastel-flower",
+    }[id] || id),
+  }));
 
   window.MemoriaStudioFrames = Object.freeze({
     options: Object.freeze(options),
-    resolve: (id) => options.find((frame) => frame.id === id) || options[0],
+    resolve: (value) => options.find((frame) => frame.id === value || frame.style === value) || options[0],
+    idForStyle: (style) => options.find((frame) => frame.style === style)?.id || null,
+    styleFor: (id) => options.find((frame) => frame.id === id)?.style || null,
   });
 })();
