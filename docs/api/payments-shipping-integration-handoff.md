@@ -1,5 +1,16 @@
 # Nối luồng Thanh toán / Vận chuyển — bàn giao của Vũ Huy (giai đoạn tích hợp)
 
+## Cập nhật tích hợp 14/12/2026 — chuyển phần còn thiếu từ PR68 sang PR80
+
+Theo yêu cầu Huy, trợ lý đã thêm CSS và hai script Payment/Shipping vào admin.html hiện hành, giữ các màn Danh mục, Khuyến mãi và thay đổi của PR76. Chuyển nguyên test mount từ PR68 commit 20b167fd158809b02d193c09ca4603fcd23c880a; ghi nhận tác giả gốc Vũ Huy, không ghi đè module Shipping mới bằng bản cũ.
+
+PR80 đã chứa payment-shipping-common.js, payments.js, CSS, test UI và tài liệu của PR68; shipping.js có thêm sửa lỗi GET tải lại. Ba test thanh toán lại của PR68 đã có trong PR82, không chép vào PR80. Khi xác nhận PR82 và PR80 tích hợp đủ có thể đóng PR68, không cần merge bản cũ. Việc đóng/merge do Huy thực hiện.
+
+Không phải chờ PR69 để mở được hai màn này. PR69 cần cập nhật theo main và giữ bản Shipping mới khi ghép. Dữ liệu/API phường xã vẫn chờ SQL 025 trên Azure và bước nối form của Quyên/Quang; không coi đã hoàn tất checkout.
+
+Các ghi chú gói upload 13/12 bên dưới là lịch sử bàn giao trước khi leader yêu cầu chuyển phần tích hợp. Trạng thái “chưa upload/chờ xác nhận” của admin.html và test mount đã được thay thế bởi cập nhật này.
+
+
 > **Cập nhật 13/12/2026 (gói upload cuối, so với `main` `7a6151a`):**
 > - Các tệp code trong bảng mục 1 được upload cùng gói phản hồi leader (Admin Shipping + phường/xã).
 > - `admin.html` và `backend/tests/admin-payments-shipping-mount.test.js` **chưa** upload: `admin.html` là tệp của Cường; chờ Huy leader/Cường xác nhận (mục 2).

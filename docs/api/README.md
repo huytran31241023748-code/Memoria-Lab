@@ -666,7 +666,7 @@ Lỗi: `AUTH_REQUIRED` 401, `FORBIDDEN` 403, `COD_AMOUNT_INVALID`/`COD_EVIDENCE_
 Quyền: chủ đơn (hoặc Admin). Đầu vào `{ "order_id": 1203, "bank_code"?: "NCB", "locale"?: "vn"|"en" }`. Điều kiện: `payment_method = VNPAY`, `payment_status = unpaid`, `order_status = awaiting_payment`, chưa quá `payment_due_at` (mặc định `created_at` + 24 giờ). Số tiền = `grand_total` (gửi VNPay ×100). Mỗi lần thử một `txn_ref` mẫu `ML{order_id}T{attempt_no}` (VNPay quy định `vnp_TxnRef` chỉ chữ/số nên không dùng dấu `-`). URL hết hạn sau 15 phút (không vượt hạn thanh toán của đơn). Có lần thử `pending` còn hạn thì dùng lại (`reused: true`); lần thử quá hạn chuyển `expired`. Dữ liệu lưu: `payment_attempts` (`provider = VNPAY`, `environment = sandbox`, `currency = VND`, `status = pending`, `reconciliation_status = not_required`).
 
 ```json
-{ "success": true, "data": { "order_id": 1203, "order_code": "ML20261208-0010", "attempt_id": 9001, "attempt_no": 1, "txn_ref": "ML1203T1",
+{ "success": true, "data": { "order_id": 1203, "order_code": "ML20261208-0010", "attempt_id": 9001, "attempt_no": 1, "txn_ref": "ML1203T1R7KQ2M9XA",
   "amount": 278000, "environment": "sandbox", "expires_at": "2026-12-08T10:15:00.000Z", "reused": false,
   "payment_url": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=27800000&...&vnp_SecureHash=..." } }
 ```
@@ -682,7 +682,7 @@ Chữ ký (theo tài liệu VNPay API 2.1.0, `sandbox.vnpayment.vn/apis/docs/tha
 Công khai, **chỉ đọc**: kiểm tra chữ ký rồi trả trạng thái do backend lưu (IPN ghi). Không ghi `paid`, không đổi lần thử/đơn. `display_status`: `paid_verified`, `awaiting_verification` (IPN chưa đến), `failed`, `cancelled`, `expired`, `under_review`, `refund_requested`, `refunded` (trùng giá trị `payment_status` có sẵn). Kết hợp trạng thái lần thử với `orders.payment_status` và `attempt.amount = grand_total`: đơn đã paid bởi lần thử khác → `paid_verified` + `paid_by_other_attempt: true`; đơn hoàn tiền/cần đối soát/lệch tổng → không `paid_verified`. Có thêm `order_total`, `amount_matched`. `gateway_reported_success` chỉ để tham khảo.
 
 ```json
-{ "success": true, "data": { "order_id": 1203, "order_code": "ML20261208-0010", "txn_ref": "ML1203T1", "amount": 278000, "environment": "sandbox",
+{ "success": true, "data": { "order_id": 1203, "order_code": "ML20261208-0010", "txn_ref": "ML1203T1R7KQ2M9XA", "amount": 278000, "environment": "sandbox",
   "attempt_status": "pending", "payment_status": "unpaid", "display_status": "awaiting_verification", "message": "Đang xác minh thanh toán…",
   "verified_at": null, "gateway_reported_success": true } }
 ```
