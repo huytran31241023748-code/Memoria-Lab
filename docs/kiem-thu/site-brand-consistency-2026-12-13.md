@@ -24,3 +24,7 @@ Cần kiểm tra trên Preview: header khi guest/đăng nhập, năm mục menu 
 ## Bổ sung Hướng dẫn & FAQ
 
 Theo Huy xác nhận: thêm liên kết help.html tên Hướng dẫn & FAQ vào cả 19 footer; đánh dấu trang hiện tại ở help.html. Bổ sung Sáng tạo còn thiếu trên menu trang Hướng dẫn. Giữ nguyên 16 câu hỏi và CSS nội dung FAQ; chưa thêm trang trí mới. Audit DOM xác nhận sáu liên kết/footer, đúng một liên kết help và menu Help có Sáng tạo.
+
+## Review PR trước merge
+
+Preview công khai của commit 030bb68 đã mở được trong cloud browser: menu Help có Sáng tạo, không có tìm kiếm; footer desktop hiển thị email/Facebook/FAQ đúng, không thấy chồng/cắt ở viewport được cung cấp. Chưa kiểm tra tablet/mobile. CI phát hiện hai test cũ giữ CSS v3 và nút tìm kiếm. Đã cập nhật kỳ vọng v4/không tìm kiếm và baseline DOM cho các thay đổi nhận diện được Huy duyệt; không bỏ assertion hoặc skip test.
