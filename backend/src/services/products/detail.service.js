@@ -20,6 +20,26 @@ function mapProduct(row, variants) {
   const detailDescription = parseJson(row.detail_description_json, []);
   const images = parseJson(row.images_json, []);
   const components = parseJson(row.components_json, []);
+  const studioTemplatesByComponent = new Map();
+  for (const template of parseJson(row.studio_templates_json, [])) {
+    const mapped = {
+      templateId: template.template_id,
+      templateCode: template.template_code,
+      templateVersion: template.template_version,
+      componentNo: template.component_no,
+      physicalSize: template.physical_size,
+      config: parseJson(template.config_json, null),
+    };
+    const current = studioTemplatesByComponent.get(mapped.componentNo);
+    if (!current
+      || Number(mapped.templateVersion) > Number(current.templateVersion)
+      || (Number(mapped.templateVersion) === Number(current.templateVersion)
+        && Number(mapped.templateId) > Number(current.templateId))) {
+      studioTemplatesByComponent.set(mapped.componentNo, mapped);
+    }
+  }
+  const studioTemplates = [...studioTemplatesByComponent.values()]
+    .sort((a, b) => Number(a.componentNo) - Number(b.componentNo));
 
   const mainImage = images.find((image) => image.role === "main");
 
@@ -46,7 +66,9 @@ function mapProduct(row, variants) {
   });
 
   const photoUploadGroups = components.map((component) => ({
+    componentNo: component.component_no,
     label: component.name,
+    physicalSize: component.physical_size,
     count: component.min_photos,
     layout: component.layout,
     allowMore: component.max_photos > component.min_photos,
@@ -70,6 +92,7 @@ function mapProduct(row, variants) {
     previewOptions,
     options,
     photoUploadGroups,
+    studioTemplates,
     specs,
     detailDescription,
   };
