@@ -3,10 +3,15 @@ import {confirmRemoval} from './confirm.js';
 const view=window, document=view.document;
 const store=createWishlistStore(view);
 let busy=new Set();
-const notice=document.createElement('p');
+const notice=document.createElement('div');
 notice.className='wishlist-notice';notice.setAttribute('role','status');notice.hidden=true;
+const noticeText=document.createElement('span');
+const dismiss=document.createElement('button');
+dismiss.type='button';dismiss.className='wishlist-notice__close';dismiss.setAttribute('aria-label','Đóng thông báo');dismiss.textContent='×';
+notice.append(noticeText,dismiss);
 document.body.append(notice);
-const say=message=>{notice.textContent=message;notice.hidden=!message;};
+const say=message=>{noticeText.textContent=message;notice.hidden=!message;};
+dismiss.addEventListener('click',()=>say(''));
 
 function attach(container,id,name,detail=false) {
   if (!Number.isSafeInteger(id)||id<1||container.querySelector(':scope > [data-wishlist-button]'))return;
@@ -52,6 +57,7 @@ const observer=new MutationObserver(scan);observer.observe(document.body,{childL
 store.subscribe(()=>{
   document.querySelectorAll('[data-wishlist-button]').forEach(button=>button.updateWishlistState?.());
   if(store.state()==='error')say('Chưa tải được danh sách yêu thích. Vui lòng tải lại trang.');
+  else if(store.state()==='ready'||store.state()==='guest')say('');
   document.dispatchEvent(new CustomEvent('memoria:wishlist-change'));
 });
 document.addEventListener('memoria:auth-changed',()=>store.load().catch(()=>{}));

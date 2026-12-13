@@ -14,6 +14,10 @@
 .wishlist-confirm__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .wishlist-confirm__actions button { min-height: 44px; }
 .wishlist-notice { position: fixed; bottom: 1rem; left: 1rem; z-index: 100; background: #fff; border: 1px solid #c57e91; border-radius: 8px; padding: 12px; max-width: min(26rem,calc(100vw - 2rem)); }
+.wishlist-notice { display: flex; align-items: flex-start; gap: 12px; }
+.wishlist-notice__close { flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #704453; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.wishlist-notice__close:hover { background: #fff0f4; color: #a34261; }
+.wishlist-notice__close:focus-visible { outline: 3px solid #9e78c6; outline-offset: 2px; }
 .wishlist-notice[hidden] { display:none; }
 @media (max-width: 900px) { .wishlist-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 520px) { .wishlist-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } .wishlist-search label { flex-basis: 46%; } .wishlist-heart { width: 44px; height: 44px; top: .4rem; right: .4rem; } [data-active-section="wishlist"] .account-mobile-menu { display: inline-flex; } [data-active-section="wishlist"] .account-mobile-menu[aria-expanded="false"] + #account-sidebar-content { display:none; } }
