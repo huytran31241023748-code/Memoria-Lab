@@ -1,5 +1,35 @@
 # Cập nhật cơ sở dữ liệu
 
+## Trạng thái SQL dùng chung — cập nhật 14/12/2026 (giờ Việt Nam)
+
+**Database: `MemoriaLab_Dev`.** Huy chạy bằng Azure Query editor; trợ lý đối chiếu ảnh/kết quả Huy gửi, không trực tiếp chạy SQL trên Azure. Mục này cập nhật các ghi chú “chưa chạy Azure/chưa xác minh” ở phần bàn giao lịch sử bên dưới. Không dùng kết quả local của thành viên để thay bằng chứng Azure.
+
+### Các phần đã chạy hoặc đã đối chiếu
+
+| Bộ SQL / chức năng | Kết quả đã ghi nhận | Cách xử lý lần sau |
+| --- | --- | --- |
+| Baseline; Studio 007/008/012; 010/011/013; Wishlist và Review Images | Giữ kết quả xác nhận các lượt trước trong README; biểu phí đã đối chiếu. | Không chạy lại baseline, seed hoặc fixture local. |
+| 014 → 021 → 022 → 015 → 016 → 017 → 018 → 019 → 020 | Đã áp dụng và đối chiếu; lượt cuối 17/17 CHECK/FK/index đạt. Chi tiết ở mục trạng thái Azure ngày 13/12 bên dưới. | Không chạy lại chỉ vì database thành viên còn thiếu. |
+| Auth: hồ sơ, avatar, địa chỉ và giới tính | Có các cột hồ sơ; FK_users_avatar_file bật/trusted. Đã đối chiếu đầy đủ định nghĩa CK_addresses_street_location, CK_files_1, CK_files_avatar, CK_files_purpose và CK_users_profile_gender ở lượt trước khi chạy bộ Studio mới. | Đây là mốc trước 026/027: hai bộ mới mở rộng quy tắc file; không áp lại CHECK Auth cũ để ghi đè. |
+| 009 — giỏ hàng | Đã đối chiếu định nghĩa CK_cart_items_3 và CK_cart_items_4; bật/trusted. Các cột design_id/version_id/combo_group_id cho phép NULL. | Giữ giỏ thiếu ảnh; đủ điều kiện thanh toán vẫn do backend kiểm tra. |
+| Phản hồi đánh giá Admin | COL_LENGTH của reviews.admin_reply = 2000 byte. | Đã có cột; không kết luận toàn bộ kiểu/nullability chỉ từ độ dài. |
+| 023-product-categories.sql và 023-product-categories-verify.sql | Verify đã trả 4 danh mục active: cards 2, combo 1, frames 2, photostrip 3; tổng 8 sản phẩm. FK sản phẩm–danh mục bật/trusted. | Đã có và đã kiểm tra; không cần chạy lại. |
+| 024-product-promotions.sql và 024-product-promotions-verify.sql | Đã chạy khi còn ở PR78, sau đó PR đã merge. Đã xác nhận cấu trúc khuyến mãi và FK; tại thời điểm verify: campaign_count = 0, product_links = 0, legacy_rows_not_imported = 0; 8 sản phẩm có sale_price/campaign_id NULL. | Đây là snapshot lúc kiểm tra, không khẳng định số chương trình hiện tại vẫn bằng 0. Không chạy lại chỉ vì PR vừa merge. |
+| 025-administrative-wards.sql → 025-administrative-wards-seed.sql → 025-administrative-wards-verify.sql | Huy đã thực hiện chuỗi hướng dẫn và gửi bảng verify cuối gồm 34 tỉnh; các dòng hiển thị (13–34) có expected = actual. | Đã có cấu trúc/dữ liệu; không chạy lại. Chưa lưu ảnh bảng đầu 15 check_name/problem_rows nên không ghi “15/15 đạt” hoặc đã chứng minh đủ 3321 đơn vị chỉ từ ảnh này. Khi cần chốt nghiệm thu, chỉ chạy lại file verify chỉ đọc. |
+| 026-admin-studio-assets.sql → 027-admin-studio-asset-media.sql → 028-studio-approved-template-versions.sql | Huy xác nhận qua từng bước; truy vấn cuối trả 8 phiên bản: 7 mẫu hiện hành active/confirmed, TPL-SB-01 v1 active/pending và v2 active/confirmed đúng dự kiến. | Không chạy lại bộ 026–028. Kết quả này xác nhận trạng thái mẫu; không thay kiểm thử toàn bộ ràng buộc, upload và R2. |
+| studio-background-links-backfill.sql | Đã chạy chế độ mặc định @apply = 0; trả bảng version_id/asset_id/decision rỗng (0 dòng). | Không có ứng viên theo tiêu chí script tại thời điểm rà; không cần đổi @apply = 1. Không coi đây là kiểm chứng toàn bộ lịch sử ảnh nền. |
+
+Bảy phiên bản mẫu confirmed đã thấy: **TPL-CD-01 v1, TPL-FR-01 v1, TPL-PC-01 v1, TPL-PS-01 v1, TPL-PS-02 v1, TPL-QR-01 v1, TPL-SB-01 v2**. Giữ nguyên TPL-SB-01 v1 pending; không xóa hoặc chuyển thiết kế cũ sang mẫu khác.
+
+### Phần còn cần kiểm chứng
+
+- Bộ 025 đã nạp dữ liệu; việc nối chọn phường/xã tại checkout/địa chỉ là công việc code riêng, không tự hoàn tất sau khi chạy SQL.
+- Chưa có bằng chứng trong lượt này về toàn luồng lưu/mở thiết kế, PNG có QR SP7, hai file SP8, quyền file R2, giao dịch VNPay/IPN và gửi/retry email Brevo thật. Chỉ ghi đạt khi có kết quả kiểm thử tương ứng.
+- Không chạy các script `*.local.sql`, `*.draft.sql`, seed/fixture local hoặc baseline lên Azure để xử lý lỗi giao diện.
+- Khi main có migration mới: đối chiếu thay đổi và phụ thuộc với bảng này; chỉ áp dụng phần chưa có. Không suy ra đã chạy/chưa chạy từ số thứ tự file hoặc việc PR được merge.
+- Chưa có SHA chính xác của file tại thời điểm Huy sao chép chạy SQL; không gán SHA main hiện tại thành bằng chứng phiên bản đã chạy.
+
+
 ## Sửa tên template — Assets local, 12/12/2026
 
 [admin-assets-template-names.local.sql](admin-assets-template-names.local.sql) chỉ sửa `name` và `updated_at` của năm mã/phiên bản: CD/FR/PS-02/QR v1, SB v2. Script kiểm tra instance `PhuCuong\SQLEXPRESS02`, DB `MemoriaLab_CuongGD3_AdminAssets`, EngineEdition 4; dùng transaction và so sánh nhị phân với tên cũ đã đọc từ SQL. Thiếu bản ghi, trùng bản ghi hoặc tên khác dự kiến thì rollback. Tên đã đúng được bỏ qua; không đổi cấu hình, mapping, phiên bản, đường dẫn hay snapshot lịch sử. Không sửa/chạy lại 007 hoặc 012; không dùng trên Azure/DB chung.
