@@ -7,8 +7,8 @@
   <link rel="icon" href="favicon.ico?v=4" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/cart.css?v=voucher-20261212">
-  <link rel="stylesheet" href="css/checkout.css?v=order-result-20261212">
-  <link rel="stylesheet" href="css/payment-result.css">
+  <link rel="stylesheet" href="css/checkout.css?v=order-result-layout-2">
+  <link rel="stylesheet" href="css/payment-result.css?v=order-result-layout-2">
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
   <script type="module" src="js/pages/checkout.js?v=order-result-20261212"></script>
@@ -45,14 +45,16 @@
     </div>
   </header>
 
-  <main class="cart-page" data-order-result-page>
+  <main class="cart-page order-result-page" data-order-result-page>
     <div class="container">
-      <div class="section-heading cart-heading">
-        <h1>Xác nhận đơn hàng</h1>
-      </div>
       <div class="order-result-wrap">
-        <!-- Khối của Vũ Huy chỉ hiển thị khi trở về từ VNPay. -->
-        <section id="payment-result" aria-live="polite"></section>
+        <div class="order-result-lead">
+          <header class="section-heading cart-heading order-result-page__heading">
+            <h1>Xác nhận đơn hàng</h1>
+          </header>
+          <!-- Khối của Vũ Huy chỉ hiển thị khi trở về từ VNPay. -->
+          <section id="payment-result" aria-live="polite"></section>
+        </div>
         <section class="checkout-card order-result" id="order-result" aria-live="polite" aria-busy="true">
           <p class="order-result__loading">Đang tải thông tin đơn hàng…</p>
         </section>

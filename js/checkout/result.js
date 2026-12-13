@@ -146,11 +146,16 @@ function markup(order, state, fromVnpay, retry) {
   const address = [order.address_detail, order.ward, order.district, order.province].filter(Boolean).join(", ");
   const recipient = [order.recipient_name, order.recipient_phone].filter(Boolean).map(escapeHtml).join(" · ");
   const voucher = order.voucher_code ? ` (${escapeHtml(order.voucher_code)})` : "";
+  const actions = `<div class="order-result__actions">
+      ${showPay ? '<button class="btn btn--primary" type="button" data-pay-now>Tiếp tục thanh toán</button>' : ""}
+      <a class="btn ${showPay || fromVnpay ? "btn--secondary" : "btn--primary"}" data-detail href="order-detail.html?order=${order.order_id}">Xem chi tiết đơn hàng</a>
+      ${support ? '<a class="btn btn--secondary" href="contact.html">Liên hệ hỗ trợ</a>' : ""}
+    </div>`;
   return `
     <div class="order-result__head">
       <span class="order-result__icon order-result__icon--${state.icon}">${icon(state.icon)}</span>
-      ${fromVnpay ? "" : `<h2>${title}</h2>`}
-      <p>Mã đơn <strong>${escapeHtml(order.order_code)}</strong></p>
+      <div><h2>${fromVnpay ? "Chi tiết đơn hàng" : title}</h2>
+        <p>Mã đơn <strong>${escapeHtml(order.order_code)}</strong></p></div>
     </div>
     <dl class="order-result__facts">
       <div><dt>Trạng thái đơn</dt><dd>${stage}</dd></div>
@@ -160,23 +165,26 @@ function markup(order, state, fromVnpay, retry) {
         <dd><time datetime="${new Date(date).toISOString()}">${localTime.format(date)}</time></dd></div>` : ""}
     </dl>
     ${note ? `<p class="order-result__note">${note}</p>` : ""}
-    <ul class="order-result__items" aria-label="Sản phẩm đã đặt">${order.items.map(itemMarkup).join("")}</ul>
-    <dl class="cart-summary__list">
-      <div class="cart-summary__row"><dt>Tổng tiền sản phẩm</dt><dd>${formatVnd(order.subtotal)}</dd></div>
-      ${order.discount_total ? `<div class="cart-summary__row cart-summary__row--discount"><dt>Giảm giá${voucher}</dt><dd>−${formatVnd(order.discount_total)}</dd></div>` : ""}
-      <div class="cart-summary__row"><dt>Phí giao hàng</dt><dd>${order.shipping_fee ? formatVnd(order.shipping_fee) : "Miễn phí"}</dd></div>
-      <div class="cart-summary__row cart-summary__row--total"><dt>Tổng thanh toán</dt><dd>${formatVnd(order.grand_total)}</dd></div>
-    </dl>
-    <div class="order-result__address">${icon("pin")}<div>
-      <h3>Thông tin nhận hàng</h3><p>${recipient}</p><p>${escapeHtml(address)}</p>
-    </div></div>
     ${showPay ? `<p class="order-result__note" role="alert" data-pay-message ${retry ? "" : "hidden"}>${retry ? "Chưa mở được VNPay. Bạn có thể thử lại trên đơn này." : ""}</p>` : ""}
-    <div class="order-result__actions">
-      ${showPay ? '<button class="btn btn--primary" type="button" data-pay-now>Tiếp tục thanh toán</button>' : ""}
-      <a class="btn ${showPay ? "btn--secondary" : "btn--primary"}" data-detail href="order-detail.html?order=${order.order_id}">Xem chi tiết đơn hàng</a>
-      ${support ? '<a class="btn btn--secondary" href="contact.html">Liên hệ hỗ trợ</a>' : ""}
+    ${showPay ? actions : ""}
+    <div class="order-result__breakdown">
+      <ul class="order-result__items" aria-label="Sản phẩm đã đặt">${order.items.map(itemMarkup).join("")}</ul>
+      <div class="order-result__recap">
+        <div class="order-result__address">${icon("pin")}<div>
+          <h3>Thông tin nhận hàng</h3><p>${recipient}</p><p>${escapeHtml(address)}</p>
+        </div></div>
+        <dl class="cart-summary__list">
+          <div class="cart-summary__row"><dt>Tổng tiền sản phẩm</dt><dd>${formatVnd(order.subtotal)}</dd></div>
+          ${order.discount_total ? `<div class="cart-summary__row cart-summary__row--discount"><dt>Giảm giá${voucher}</dt><dd>−${formatVnd(order.discount_total)}</dd></div>` : ""}
+          <div class="cart-summary__row"><dt>Phí giao hàng</dt><dd>${order.shipping_fee ? formatVnd(order.shipping_fee) : "Miễn phí"}</dd></div>
+          <div class="cart-summary__row cart-summary__row--total"><dt>Tổng thanh toán</dt><dd>${formatVnd(order.grand_total)}</dd></div>
+        </dl>
+      </div>
     </div>
-    <div class="order-result__shop">${shopping}</div>`;
+    <div class="order-result__footer">
+      ${showPay ? "" : actions}
+      <div class="order-result__shop">${shopping}</div>
+    </div>`;
 }
 
 function showError(box, status) {

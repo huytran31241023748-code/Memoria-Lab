@@ -164,21 +164,48 @@ function render(container, description, state) {
 
   const head = doc.createElement("div");
   head.className = "payment-result__head";
-  if (description.tone === "pending" || checking) {
-    const spinner = doc.createElement("span");
-    spinner.className = "payment-result__spinner";
-    spinner.setAttribute("aria-hidden", "true");
-    head.append(spinner);
-  }
+  const pending = description.tone === "pending" || checking;
+  const marker = doc.createElement("span");
+  marker.className = pending ? "payment-result__marker payment-result__marker--loading" : "payment-result__marker";
+  marker.setAttribute("aria-hidden", "true");
+  const copy = doc.createElement("div");
   const title = doc.createElement("h2");
   title.className = "payment-result__title";
   title.textContent = checking ? "Đang xác minh thanh toán" : description.title;
-  head.append(title);
 
   const message = doc.createElement("p");
   message.className = "payment-result__message";
   message.textContent = checking ? "Hệ thống đang kiểm tra kết quả thanh toán…" : description.message;
-  container.append(head, message);
+  copy.append(title, message);
+  head.append(marker, copy);
+  container.append(head);
+
+  const afterPurchase = !checking && view?.display_status === "paid_verified"
+    && order?.payment_status === "paid" && order.order_status !== "cancelled";
+
+  if (afterPurchase && memories.length) {
+    const memoryPanel = doc.createElement("section");
+    memoryPanel.className = "payment-result__memory";
+    const heading = doc.createElement("h3");
+    heading.className = "payment-result__memory-title";
+    heading.textContent = "Trang kỷ niệm QR";
+    memoryPanel.append(heading);
+    for (const memory of memories) {
+      const row = doc.createElement("div");
+      row.className = "payment-result__memory-row";
+      const product = doc.createElement("p");
+      product.textContent = memory.label;
+      const action = link(doc, "Tạo trang kỷ niệm", memory.href);
+      const productName = doc.createElement("span");
+      productName.className = "sr-only";
+      productName.textContent = `: ${memory.label}`;
+      action.append(productName);
+      action.classList.replace("btn--secondary", "btn--primary");
+      row.append(product, action);
+      memoryPanel.append(row);
+    }
+    container.append(memoryPanel);
+  }
 
   // Thành công: mã đơn, số tiền, trạng thái — lấy từ backend, và chỉ hiện khi API chi tiết đơn
   // đã xác nhận quyền xem đơn (401/403/lỗi: không lộ thông tin riêng của đơn qua Return công khai).
@@ -194,7 +221,9 @@ function render(container, description, state) {
       dt.textContent = term;
       const dd = doc.createElement("dd");
       dd.textContent = value ?? "—";
-      facts.append(dt, dd);
+      const fact = doc.createElement("div");
+      fact.append(dt, dd);
+      facts.append(fact);
     }
     container.append(facts);
   }
@@ -221,6 +250,7 @@ function render(container, description, state) {
   for (const action of checking ? ["view_order", "recheck"] : description.actions) {
     if (action === "recheck") {
       const recheck = button(doc, checking ? "Đang kiểm tra…" : "Kiểm tra lại trạng thái", "paymentRecheck");
+      recheck.classList.replace("btn--secondary", "btn--primary");
       recheck.disabled = Boolean(checking || paying);
       actions.append(recheck);
     } else if (action === "view_order" && orderId) {
@@ -234,26 +264,58 @@ function render(container, description, state) {
       actions.append(link(doc, "Liên hệ hỗ trợ", "contact.html"));
     }
   }
-  container.append(actions);
+  if (actions.childElementCount) container.append(actions);
 
   // Sau mua (chỉ khi backend xác nhận paid).
-  if (!checking && view?.display_status === "paid_verified" && order?.payment_status === "paid" && order.order_status !== "cancelled") {
+  if (afterPurchase && assets.length) {
     const after = doc.createElement("div");
     after.className = "payment-result__after";
-    for (const asset of assets || []) {
-      const row = doc.createElement("p");
+    const heading = doc.createElement("h3");
+    heading.textContent = "Ảnh thành phẩm";
+    const files = doc.createElement("ul");
+    files.className = "payment-result__files";
+    for (const asset of assets) {
+      const row = doc.createElement("li");
       row.className = "payment-result__asset";
+      const preview = doc.createElement("div");
+      preview.className = "payment-result__asset-preview";
+      const caption = doc.createElement("div");
+      caption.className = "payment-result__asset-caption";
       if (asset.ready) {
-        row.append(link(doc, `Tải thành phẩm: ${asset.label}`, asset.url, { download: "" }));
+        const img = doc.createElement("img");
+        img.alt = `Ảnh thành phẩm của ${asset.label}`;
+        img.setAttribute("loading", "lazy");
+        img.setAttribute("decoding", "async");
+        img.addEventListener("error", () => {
+          const fallback = doc.createElement("span");
+          fallback.textContent = "Không tải được ảnh xem trước";
+          preview.replaceChildren(fallback);
+        }, { once: true });
+        img.src = asset.url;
+        preview.append(img);
+
+        const download = link(doc, "Tải thành phẩm", asset.url, { download: "" });
+        const accessibleLabel = doc.createElement("span");
+        accessibleLabel.className = "sr-only";
+        accessibleLabel.textContent = `: ${asset.label}`;
+        download.append(accessibleLabel);
+        const name = doc.createElement("strong");
+        name.textContent = asset.label;
+        caption.append(name, download);
       } else {
-        row.textContent = `${asset.label}: Đang chuẩn bị ảnh thành phẩm`;
+        row.classList.add("payment-result__asset--pending");
+        preview.setAttribute("aria-hidden", "true");
+        preview.textContent = "…";
+        const status = doc.createElement("span");
+        status.className = "payment-result__asset-status";
+        status.textContent = `${asset.label}: Đang chuẩn bị ảnh thành phẩm`;
+        caption.append(status);
       }
-      after.append(row);
+      row.append(preview, caption);
+      files.append(row);
     }
-    for (const memory of memories || []) {
-      after.append(link(doc, `Tạo trang kỷ niệm: ${memory.label}`, memory.href));
-    }
-    if (after.childElementCount) container.append(after);
+    after.append(heading, files);
+    container.append(after);
   }
 }
 

@@ -200,6 +200,7 @@ test("đã thanh toán nhưng thành phẩm chưa sẵn sàng: 'Đang chuẩn b�
   await mountPaymentResult(box, location, { request, probeAsset: async () => false });
   assert.match(box.textContent, /Khung ảnh: Đang chuẩn bị ảnh thành phẩm/);
   assert.equal(box.querySelector("a[download]"), null);
+  assert.equal(box.querySelector(".payment-result__asset img"), null);
 });
 
 test("thành phẩm sẵn sàng và có quyền: link tải đúng API thành phẩm của dòng đơn", async () => {
@@ -209,9 +210,15 @@ test("thành phẩm sẵn sàng và có quyền: link tải đúng API thành ph
   const { request } = fakeApi({ returns: [view("paid_verified")], orderData: order({ items: [item()] }) });
   await mountPaymentResult(box, location, { request, probeAsset: async (url) => { probed.push(url); return true; } });
   const download = box.querySelector("a[download]");
+  const preview = box.querySelector(".payment-result__asset img");
   assert.equal(download.getAttribute("href"), "/api/designs/11/assets/21/print");
+  assert.equal(preview.getAttribute("src"), download.getAttribute("href"));
+  assert.equal(preview.getAttribute("loading"), "lazy");
   assert.match(download.textContent, /Tải thành phẩm: Khung ảnh/);
   assert.deepEqual(probed, ["/api/designs/11/assets/21/print"]);
+  preview.dispatchEvent(new box.ownerDocument.defaultView.Event("error"));
+  assert.match(box.querySelector(".payment-result__asset-preview").textContent, /Không tải được ảnh xem trước/);
+  assert.equal(box.querySelector("a[download]"), download);
 });
 
 test("SP8 có đủ hai thành phẩm theo hai thành phần", async () => {
@@ -241,6 +248,9 @@ test("SP7 đủ điều kiện có nút Tạo trang kỷ niệm theo order_item_
   const memoryLinks = [...box.querySelectorAll('a[href^="memory-edit.html"]')];
   assert.equal(memoryLinks.length, 1);
   assert.match(memoryLinks[0].textContent, /Album QR/);
+  assert.ok(memoryLinks[0].matches(".payment-result__memory .btn--primary"));
+  const sections = [...box.children].map((section) => section.className);
+  assert.ok(sections.indexOf("payment-result__memory") < sections.indexOf("payment-result__after"));
 
   const unpaid = setup();
   const api = fakeApi({ returns: [view("awaiting_verification")], orderData: order({ items, payment_status: "unpaid" }) });
