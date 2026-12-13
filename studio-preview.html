@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="css/brand-footer.css?v=3">
   <link rel="stylesheet" href="css/studio-select.css">
   <link rel="stylesheet" href="css/studio-preview.css">
+  <link rel="stylesheet" href="css/studio-flow.css">
+  <script src="js/studio/flow-effects.js" defer></script>
   <script src="js/products.js" defer></script>
   <script src="js/cart/identity.js" defer></script>
   <script src="js/cart/persistence.js" defer></script>
@@ -68,7 +70,7 @@
       </div>
     </section>
 
-    <section class="container studio-preview-intro">
+    <section class="container studio-preview-intro" data-studio-reveal>
       <nav class="studio-stepper studio-preview-stepper" aria-label="Các bước tạo sản phẩm">
         <span class="studio-stepper__item is-complete"><b>1</b> Chọn mẫu khung</span><span class="studio-stepper__line" aria-hidden="true"></span>
         <span class="studio-stepper__item is-complete"><b>2</b> Chụp ảnh</span><span class="studio-stepper__line" aria-hidden="true"></span>
@@ -96,7 +98,7 @@
         <div class="preview-price-row"><span>Thành tiền</span><strong id="preview-price">—</strong></div>
         <p class="preview-validation" id="preview-validation" role="alert" hidden></p>
         <label class="preview-confirm"><input id="preview-confirm-checkbox" type="checkbox"><span>Tôi đã kiểm tra kỹ ảnh và chữ trước khi in</span></label>
-        <div class="preview-actions"><button class="preview-button preview-button--primary" id="add-to-cart-button" type="button" disabled>Thêm vào giỏ</button><button class="preview-button preview-button--outline" id="save-draft-preview-button" type="button">Lưu bản nháp</button><button class="preview-button preview-button--quiet" id="back-to-studio-button" type="button">← Quay lại chỉnh sửa</button></div>
+        <div class="preview-actions studio-flow-action-row"><button class="preview-button preview-button--quiet" id="back-to-studio-button" type="button">Chỉnh sửa</button><button class="preview-button preview-button--outline" id="save-draft-preview-button" type="button">Lưu nháp</button><button class="preview-button preview-button--primary" id="add-to-cart-button" type="button" disabled>Thêm vào giỏ</button></div>
         <p class="preview-private-note">Ảnh và thiết kế của bạn chỉ được dùng để xử lý đơn hàng, luôn riêng tư và thuộc về bạn.</p>
         <div class="preview-success" id="preview-success" role="status" hidden><strong>Đã thêm vào giỏ hàng.</strong><span>Thiết kế của bạn đã sẵn sàng.</span><div><a class="preview-button preview-button--primary" href="cart.html">Xem giỏ hàng</a><a class="preview-button preview-button--outline" href="products.html">Tiếp tục mua sắm</a></div></div>
         <dialog class="cart-success-modal" id="cart-success-modal" aria-labelledby="cart-success-title">
