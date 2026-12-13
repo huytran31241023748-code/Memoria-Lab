@@ -126,6 +126,25 @@ test("export attaches verified preview and print files to the owned version atom
   assert.equal(Object.hasOwn(result, "production_approved"), false);
 });
 
+test("repeating export with the same files is idempotent", async () => {
+  const { service, state } = fixture();
+  const first = await service.exportDesign(command());
+  const second = await service.exportDesign(command());
+
+  assert.equal(first.version_id, second.version_id);
+  assert.equal(second.preview_file_id, 51);
+  assert.equal(second.print_file_id, 52);
+  assert.equal(second.cart_ready, true);
+  assert.deepEqual(state.attached, {
+    designId: 17,
+    versionId: 42,
+    previewFileId: 51,
+    printFileId: 52,
+  });
+  assert.equal(state.committed, 2);
+  assert.equal(state.rolledBack, 0);
+});
+
 test("export rejects wrong owner, purpose, readiness, deletion and print dimensions", async (t) => {
   const cases = [
     ["unowned print", { 52: { user_id: 9 } }],

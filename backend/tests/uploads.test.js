@@ -313,3 +313,44 @@ test("preview 12 MiB phục hồi sau timeout và qua giới hạn theo loại f
     restoreStorage();
   }
 });
+
+test("complete upload retry trả lại file ready mà không đọc hoặc ghi lại R2", async () => {
+  let storageCalls = 0;
+  const restoreModel = replace(fileModel, {
+    findOwnedFile: async () => ({
+      file_id: 81,
+      user_id: 2,
+      purpose: "print",
+      storage_key: "print/81",
+      mime_type: "image/png",
+      size_bytes: 4096,
+      width: 591,
+      height: 1772,
+      status: "ready",
+      deleted_at: null,
+    }),
+  });
+  const restoreStorage = replace(storage, {
+    promoteObject: async () => { storageCalls += 1; },
+    readObject: async () => { storageCalls += 1; return Buffer.alloc(1); },
+  });
+  try {
+    const result = await receiveService.completeUpload({
+      user: { id: 2 },
+      params: { fileId: "81" },
+    });
+    assert.deepEqual(result, {
+      file_id: 81,
+      purpose: "print",
+      mime_type: "image/png",
+      size_bytes: 4096,
+      width: 591,
+      height: 1772,
+      status: "ready",
+    });
+    assert.equal(storageCalls, 0);
+  } finally {
+    restoreModel();
+    restoreStorage();
+  }
+});
