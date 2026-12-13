@@ -1,5 +1,6 @@
 const { listProducts: validateListProducts } = require("../../validators/products/catalog.validator");
 const productModel = require("../../models/products/product.model");
+const { productPriceView } = require("./price.service");
 
 // Kim Anh: danh sách, tìm kiếm, lọc và sắp xếp sản phẩm.
 
@@ -28,8 +29,9 @@ function mapProduct(row) {
   return {
     id: row.product_id,
     name: row.name,
-    price: Number(row.base_price),
+    ...productPriceView(row),
     category: row.category_code,
+    categoryName: row.category_name,
     description: row.description,
     image: mainImage?.image_path || "",
     gallery,

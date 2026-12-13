@@ -1,5 +1,6 @@
+const crypto = require("node:crypto");
 const { AppError } = require("../../utils/app-error");
-const db = require("../../models/payments/db-session.model");
+const db =require("../../models/payments/db-session.model");
 const orderModel = require("../../models/payments/order-payment.model");
 const attemptModel = require("../../models/payments/attempt.model");
 const signature = require("./signature.service");
@@ -21,9 +22,20 @@ function formatVnpayDate(date) {
 }
 
 // vnp_TxnRef theo tài liệu là Alphanumeric[1,100] nên không dùng dấu '-'.
-// Mẫu: ML{order_id}T{attempt_no}, ví dụ ML1203T2.
-function buildTxnRef(orderId, attemptNo) {
-  return `ML${orderId}T${attemptNo}`;
+// Mẫu: ML{order_id}T{attempt_no}R{8 ký tự ngẫu nhiên}, ví dụ ML1203T2R7KQ2M9XA.
+// Phần ML{order_id}T{attempt_no} đã duy nhất trong một database (UNIQUE (order_id, attempt_no)).
+// Phần R… ngẫu nhiên để hai môi trường dùng chung TMN Code (production, DB thử, máy local) không sinh
+// cùng mã: IPN của giao dịch môi trường khác gửi về URL đã đăng ký sẽ không khớp nhầm đơn production.
+// Tra cứu luôn so nguyên chuỗi txn_ref nên mã cũ dạng ML{id}T{n} trong DB vẫn dùng được.
+const TXN_NONCE_ALPHABET = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // bỏ I, O dễ nhầm
+const TXN_NONCE_LENGTH = 8;
+function randomTxnNonce() {
+  let nonce = "";
+  for (let i = 0; i < TXN_NONCE_LENGTH; i += 1) nonce += TXN_NONCE_ALPHABET[crypto.randomInt(TXN_NONCE_ALPHABET.length)];
+  return nonce;
+}
+function buildTxnRef(orderId, attemptNo, nonce = randomTxnNonce()) {
+  return `ML${orderId}T${attemptNo}R${nonce}`;
 }
 
 function paymentDeadline(order) {
@@ -71,6 +83,7 @@ async function createVnpayPayment(command) {
     if (order.payment_status === "paid") throw new AppError(409, "ORDER_ALREADY_PAID", "Đơn đã được thanh toán.");
     if (order.payment_status !== "unpaid") throw new AppError(409, "PAYMENT_UNDER_REVIEW", "Thanh toán của đơn đang được kiểm tra.");
     if (order.order_status !== "awaiting_payment") throw new AppError(409, "ORDER_NOT_PAYABLE", "Đơn không còn ở trạng thái chờ thanh toán.");
+    if (order.cancel_reason) throw new AppError(409, 'CANCEL_REQUEST_PENDING', 'Đơn đang có yêu cầu hủy.');
     const deadline = paymentDeadline(order);
     if (deadline && now >= deadline) throw new AppError(409, "PAYMENT_WINDOW_EXPIRED", "Đơn đã quá thời hạn chờ thanh toán 24 giờ.");
 

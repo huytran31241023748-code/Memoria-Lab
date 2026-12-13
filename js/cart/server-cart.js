@@ -183,8 +183,13 @@
     const guest = state.mode === "guest";
     const id = guest ? escape(item.cart_item_id) : Number(item.cart_item_id);
     const productId = Number(item.product_id);
-    const unitPrice = Number(item.unit_price ?? 0) + Number(item.surcharge_per_unit ?? 0)
-      || Math.round(Number(item.line_total) / Math.max(1, Number(item.quantity)));
+    const surcharge = Number(item.surcharge_per_unit ?? 0);
+    const unitPrice = item.unit_price == null
+      ? Math.round(Number(item.line_total) / Math.max(1, Number(item.quantity)))
+      : Number(item.unit_price) + surcharge;
+    const unitLabel = item.original_unit_price == null
+      ? money(unitPrice)
+      : `<del class="product-price-original">${money(Number(item.original_unit_price) + surcharge)}</del> <span class="product-price-sale">${money(unitPrice)}</span>`;
     const name = escape(item.product_name);
     const spec = (item.options || []).map((o) => escape(o.value_label)).join(" · ");
     const ok = eligible(item);
@@ -220,13 +225,13 @@
           <div class="cart-row__info">
             <h3 class="cart-row__name"><a href="product-detail.html?id=${productId}">${name}</a></h3>
             ${spec ? `<p class="cart-row__spec">${spec}</p>` : ""}
-            <p class="cart-row__unit-m">${money(unitPrice)}</p>
+            <p class="cart-row__unit-m">${unitLabel}</p>
             ${blocked ? `<p class="cart-row__status" id="cart-status-${id}">${escape(statusLabel)}</p>` : `<span class="sr-only" id="cart-status-${id}">${escape(statusLabel)}</span>`}
             ${combo ? `<div class="cart-row__parts">${combo}</div>` : ""}${note}${pending}${done}
             ${action ? `<div class="cart-row__actions">${action}</div>` : ""}
           </div>
         </div>
-        <div class="cart-row__unit"><span class="cart-row__label">Đơn giá</span>${money(unitPrice)}</div>
+        <div class="cart-row__unit"><span class="cart-row__label">Đơn giá</span>${unitLabel}</div>
         <div class="cart-row__qty">
           <div class="qty-control" role="group" aria-label="Số lượng của ${name}">
             <button type="button" class="qty-btn" data-server-action="decrease" data-server-item-id="${id}" aria-label="Giảm số lượng ${name}" ${item.quantity <= 1 ? "disabled" : ""}>−</button>
@@ -422,6 +427,7 @@
 
   // Giỏ khách chưa đăng nhập: lấy từ giỏ trình duyệt (js/cart.js) rồi vẽ cùng một kiểu với giỏ tài khoản.
   // Dòng giỏ khách chưa có ảnh nên chưa chọn thanh toán được; nút "Thêm ảnh" dẫn tới đăng nhập (QUY TẮC 8.3).
+  let guestCatalog = null;
   function guestCart() {
     const summary = typeof window.getCartSummary === "function" ? window.getCartSummary() : { items: [] };
     const items = (summary.items || []).map((item) => ({
@@ -439,6 +445,17 @@
       action: "Thêm ảnh",
       checkout_eligible: false,
     }));
+    for (const item of items) {
+      const product = guestCatalog?.get(Number(item.product_id));
+      if (!product) continue;
+      const options = item.options.map(({ option_label, value_label }) => product.options?.find((option) =>
+        option.optionLabel === option_label && option.label === value_label));
+      if (options.some((option) => !option)) continue;
+      item.unit_price = product.price;
+      item.original_unit_price = product.originalPrice;
+      item.surcharge_per_unit = options.reduce((total, option) => total + option.surcharge, 0);
+      item.line_total = (item.unit_price + item.surcharge_per_unit) * item.quantity;
+    }
     return { items, total_quantity: items.reduce((sum, item) => sum + item.quantity, 0) };
   }
 
@@ -724,6 +741,10 @@
     } catch (error) {
       if (error.status === 401) {
         state.mode = "guest";
+        try {
+          const products = await window.MemoriaProductApi?.list();
+          if (products) guestCatalog = new Map(products.map((product) => [Number(product.id), product]));
+        } catch { /* Giữ giá đã lưu khi mất kết nối. */ }
         state.cart = guestCart();
         renderServerCart();
         return;

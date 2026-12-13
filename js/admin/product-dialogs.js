@@ -13,6 +13,20 @@ export function productStatus(active, draft, removed) {
   return draft ? "Bản nháp" : "Ngừng kinh doanh";
 }
 
+export function setProductCategoryOptions(select, categories) {
+  const selected = select.value;
+  const placeholder = [...select.options].find(({ value }) => !value);
+  select.replaceChildren(...(placeholder ? [placeholder] : []));
+  for (const [value, label] of categories) {
+    if (!value) continue;
+    const option = select.ownerDocument.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    select.append(option);
+  }
+  if ([...select.options].some(({ value }) => value === selected)) select.value = selected;
+}
+
 export function renderProductGallery(product, { hero, noImage, thumbs }) {
   const document = hero.ownerDocument;
   const urls = [...new Set([product.image_path, ...product.images.map((image) => image.image_path)]
@@ -112,7 +126,7 @@ export function mountProductDialogs(root, { request, categories, currency, onArc
     const status = find("quick-status");
     status.textContent = productStatus(product.is_active, product.is_draft, product.is_removed);
     status.dataset.active = String(product.is_active);
-    find("quick-category").textContent = categories.get(product.category_code) || product.category_code;
+    find("quick-category").textContent = product.category_name || categories.get(product.category_code) || product.category_code;
     find("quick-price").textContent = currency.format(product.base_price);
     const warning = find("selling-warning");
     warning.hidden = product.is_active;
@@ -259,15 +273,8 @@ export function mountProductCreate(root, { request, categories, onCreate }) {
   let requestId;
   let saving = false;
 
-  for (const [key, label] of categories) {
-    if (!key) continue;
-    const option = document.createElement("option");
-    option.value = key;
-    option.textContent = label;
-    form.elements.category_code.append(option);
-  }
-
   function open() {
+    setProductCategoryOptions(form.elements.category_code, categories);
     form.reset();
     errorMessage.hidden = true;
     requestId = document.defaultView.crypto.randomUUID();

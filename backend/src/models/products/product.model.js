@@ -17,11 +17,16 @@ async function findProducts(filters = {}, transaction) {
   request.input("sort", db.sql.VarChar(20), filters.sort ?? "name_asc");
 
   const result = await request.query(`
+    DECLARE @price_at DATETIME2(7) = SYSUTCDATETIME();
     SELECT
       p.product_id,
       p.category_code,
+      c.name AS category_name,
       p.name,
       p.base_price,
+      sale.sale_price,
+      sale.campaign_id,
+      sale.promotion_ends_at,
       p.description,
       p.specs_json,
       p.detail_description_json,
@@ -55,13 +60,16 @@ async function findProducts(filters = {}, transaction) {
         FOR JSON PATH
       ) AS options_json
     FROM dbo.products p
+    INNER JOIN dbo.product_categories c ON c.category_code = p.category_code
+    OUTER APPLY dbo.memoria_product_sale(p.product_id, p.base_price, @price_at) sale
+    CROSS APPLY (VALUES (COALESCE(sale.sale_price, p.base_price))) effective(price)
     WHERE p.is_active = 1
-      AND (@category IS NULL OR p.category_code = @category)
+      AND (@category IS NULL OR (p.category_code = @category AND c.is_active = 1))
       AND (@hasQr IS NULL OR @hasQr = CASE WHEN EXISTS (
         SELECT 1 FROM dbo.product_components c WHERE c.product_id = p.product_id AND c.has_qr = 1
       ) THEN 1 ELSE 0 END)
-      AND (@minPrice IS NULL OR p.base_price >= @minPrice)
-      AND (@maxPrice IS NULL OR p.base_price <= @maxPrice)
+      AND (@minPrice IS NULL OR effective.price >= @minPrice)
+      AND (@maxPrice IS NULL OR effective.price <= @maxPrice)
       AND (
         @search IS NULL
         OR p.name LIKE N'%' + @search + N'%'
@@ -94,8 +102,8 @@ async function findProducts(filters = {}, transaction) {
         )
       )
     ORDER BY
-      CASE WHEN @sort = 'price_asc' THEN p.base_price END ASC,
-      CASE WHEN @sort = 'price_desc' THEN p.base_price END DESC,
+      CASE WHEN @sort = 'price_asc' THEN effective.price END ASC,
+      CASE WHEN @sort = 'price_desc' THEN effective.price END DESC,
       CASE WHEN @sort = 'name_desc' THEN p.name END DESC,
       CASE WHEN @sort = 'name_asc' THEN p.name END ASC,
       p.product_id ASC;
@@ -109,11 +117,16 @@ async function findProductById({ productId }, transaction) {
   request.input("productId", db.sql.Int, productId);
 
   const result = await request.query(`
+    DECLARE @price_at DATETIME2(7) = SYSUTCDATETIME();
     SELECT
       p.product_id,
       p.category_code,
+      c.name AS category_name,
       p.name,
       p.base_price,
+      sale.sale_price,
+      sale.campaign_id,
+      sale.promotion_ends_at,
       p.description,
       p.specs_json,
       p.detail_description_json,
@@ -145,19 +158,21 @@ async function findProductById({ productId }, transaction) {
       ) AS components_json,
       (
         SELECT
-          ranked.template_id,
-          ranked.template_code,
-          ranked.template_version,
-          ranked.component_no,
-          ranked.physical_size,
-          ranked.config_json
+          ranked.templateId,
+          ranked.templateCode,
+          ranked.templateVersion,
+          ranked.name,
+          ranked.physicalSize,
+          ranked.componentNo,
+          JSON_QUERY(ranked.config_json) AS config
         FROM (
           SELECT
-            t.template_id,
-            t.template_code,
-            t.template_version,
-            tp.component_no,
-            t.physical_size,
+            t.template_id AS templateId,
+            t.template_code AS templateCode,
+            t.template_version AS templateVersion,
+            t.name,
+            tp.component_no AS componentNo,
+            t.physical_size AS physicalSize,
             t.config_json,
             ROW_NUMBER() OVER (
               PARTITION BY tp.component_no
@@ -170,10 +185,12 @@ async function findProductById({ productId }, transaction) {
             AND t.is_active = 1
         ) ranked
         WHERE ranked.version_rank = 1
-        ORDER BY ranked.component_no
+        ORDER BY ranked.componentNo, ranked.templateCode
         FOR JSON PATH
       ) AS studio_templates_json
     FROM dbo.products p
+    INNER JOIN dbo.product_categories c ON c.category_code = p.category_code
+    OUTER APPLY dbo.memoria_product_sale(p.product_id, p.base_price, @price_at) sale
     WHERE p.product_id = @productId
       AND p.is_active = 1;
   `);

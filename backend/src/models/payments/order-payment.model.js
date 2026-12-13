@@ -10,7 +10,7 @@ async function findOrderForPayment({ orderId, lock = false }, transaction) {
   const hint = lock ? "WITH (UPDLOCK, ROWLOCK)" : "";
   const result = await request.query(`
     SELECT order_id, order_code, user_id, order_status, payment_method, payment_status,
-           grand_total, payment_due_at, created_at
+           grand_total, payment_due_at, created_at, cancel_reason
     FROM orders ${hint}
     WHERE order_id = @orderId`);
   return result.recordset[0] || null;

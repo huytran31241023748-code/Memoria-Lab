@@ -86,7 +86,7 @@ export async function verifyVnpayReturn(location, request = apiRequest) {
 
 // Đơn còn được thanh toán lại (backend vẫn kiểm tra lại khi tạo yêu cầu).
 export function canPayAgain(order, now = Date.now()) {
-  if (!order || order.payment_method !== "VNPAY") return false;
+  if (!order || order.can_pay === false || order.payment_method !== "VNPAY") return false;
   if (order.payment_status !== "unpaid" || order.order_status !== "awaiting_payment") return false;
   return !order.payment_due_at || Date.parse(order.payment_due_at) > now;
 }
@@ -111,7 +111,10 @@ export function listFinalAssets(order) {
         assets.push({ orderItemId: item.order_item_id, label: `${item.product_name} — thành phần ${no}`, url: assetUrl(part) });
       }
     } else {
-      assets.push({ orderItemId: item.order_item_id, label: item.product_name, url: assetUrl(item) });
+      const url = item.product_id === QR_PRODUCT_ID && order.order_id
+        ? `/api/orders/${encodeURIComponent(order.order_id)}/items/${encodeURIComponent(item.order_item_id)}/print`
+        : assetUrl(item);
+      assets.push({ orderItemId: item.order_item_id, label: item.product_name, url });
     }
   }
   return assets;
@@ -234,7 +237,7 @@ function render(container, description, state) {
   container.append(actions);
 
   // Sau mua (chỉ khi backend xác nhận paid).
-  if (!checking && view?.display_status === "paid_verified" && order?.payment_status === "paid") {
+  if (!checking && view?.display_status === "paid_verified" && order?.payment_status === "paid" && order.order_status !== "cancelled") {
     const after = doc.createElement("div");
     after.className = "payment-result__after";
     for (const asset of assets || []) {
@@ -306,7 +309,7 @@ export function mountPaymentResult(container, location, options = {}) {
       state.payable = canPayAgain(state.order);
       state.assets = [];
       state.memories = [];
-      if (view.display_status === "paid_verified" && state.order?.payment_status === "paid") {
+      if (view.display_status === "paid_verified" && state.order?.payment_status === "paid" && state.order.order_status !== "cancelled") {
         state.memories = listMemoryLinks(state.order);
         state.assets = await Promise.all(listFinalAssets(state.order).map(async (asset) => ({ ...asset, ready: asset.url ? await probeAsset(asset.url) : false })));
       }
@@ -344,7 +347,7 @@ export function mountPaymentResult(container, location, options = {}) {
       state.payError = error?.code === "ORDER_ALREADY_PAID"
         ? "Đơn đã được thanh toán. Vui lòng kiểm tra lại trạng thái."
         : error?.message || "Chưa mở được cổng VNPay. Vui lòng thử lại.";
-      if (error?.code === "ORDER_ALREADY_PAID" || error?.code === "PAYMENT_WINDOW_EXPIRED") state.payable = false;
+      if (["ORDER_ALREADY_PAID", "PAYMENT_WINDOW_EXPIRED"].includes(error?.code)) state.payable = false;
       draw();
     }
   }

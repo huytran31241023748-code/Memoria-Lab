@@ -105,6 +105,7 @@ Mỗi sản phẩm trả về `id`, `name`, `price` (giá gốc VND), `category`
 - ID phải là số nguyên dương an toàn; sai định dạng trả `400 INVALID_PRODUCT_ID`.
 - Không tìm thấy hoặc sản phẩm ngừng hoạt động trả `404 PRODUCT_NOT_FOUND`.
 - Ngoài các trường catalog, chi tiết có `detailDescription`, `previewOptions`, `options` (mã lựa chọn, nhóm, nhãn, phụ thu), và `photoUploadGroups` lấy từ `product_components`.
+- Chi tiết còn trả `studioTemplates` lấy từ `template_products` + phiên bản active mới nhất của `templates` theo đúng sản phẩm/thành phần; mỗi phần tử có `templateId`, `templateCode`, `templateVersion`, `name`, `physicalSize`, `componentNo`, `config` (JSON cấu hình canvas). `photoUploadGroups` trả thêm `componentNo` và `physicalSize` để phân biệt các thành phần combo. Studio gọi endpoint chi tiết sau khi chọn sản phẩm; endpoint danh sách không trả cấu hình template.
 
 Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như dữ liệu tham khảo theo lựa chọn. Không dùng giá hay tổng tiền do trình duyệt gửi làm giá chuẩn của đơn hàng; checkout phải đọc lại sản phẩm/biến thể và tính tiền trong transaction phía server. Checkout hiện chưa triển khai nên chưa được xem là luồng đặt hàng đã sẵn sàng.
 
@@ -116,6 +117,10 @@ Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như d�
 - Dùng [SQL kiểm tra danh mục](../../backend/database/verify-product-discovery.sql) và [hướng dẫn chạy theo môi trường](../../backend/database/migrations/products-handoff-kim-anh.md#giai-đoạn-3--tìm-kiếm-và-bộ-lọc-danh-mục) trước khi kiểm thử API trên database đích. Bộ lọc QR dùng cột hiện có từ baseline.
 - Chưa có bằng chứng lần chạy tích hợp SQL Server thật trong PR này. Cần người phụ trách hạ tầng xác nhận baseline/seed tương thích và kết nối SQL Server dùng chung trước khi chạy test tích hợp.
 - Checkout/pricing service chưa triển khai tính lại giá và phụ thu trong transaction; giá từ trình duyệt chỉ phục vụ hiển thị, không được dùng làm giá chuẩn cho đơn hàng.
+
+## Bàn giao API sản phẩm → Sáng tạo (Kim Anh → Vanh)
+
+Bảng 8 sản phẩm, giá, số ảnh theo thành phần, template/version, quy cách canvas và lựa chọn/phụ thu được ghi tại [hợp đồng API sản phẩm–Studio](../ban-giao/api-san-pham-studio-kim-anh.md). Không nhân bản catalog tĩnh trong Studio; dùng `GET /api/products/:productId` để lấy `studioTemplates` và `photoUploadGroups`.
 
 ## Upload file (Yến)
 
@@ -661,7 +666,7 @@ Lỗi: `AUTH_REQUIRED` 401, `FORBIDDEN` 403, `COD_AMOUNT_INVALID`/`COD_EVIDENCE_
 Quyền: chủ đơn (hoặc Admin). Đầu vào `{ "order_id": 1203, "bank_code"?: "NCB", "locale"?: "vn"|"en" }`. Điều kiện: `payment_method = VNPAY`, `payment_status = unpaid`, `order_status = awaiting_payment`, chưa quá `payment_due_at` (mặc định `created_at` + 24 giờ). Số tiền = `grand_total` (gửi VNPay ×100). Mỗi lần thử một `txn_ref` mẫu `ML{order_id}T{attempt_no}` (VNPay quy định `vnp_TxnRef` chỉ chữ/số nên không dùng dấu `-`). URL hết hạn sau 15 phút (không vượt hạn thanh toán của đơn). Có lần thử `pending` còn hạn thì dùng lại (`reused: true`); lần thử quá hạn chuyển `expired`. Dữ liệu lưu: `payment_attempts` (`provider = VNPAY`, `environment = sandbox`, `currency = VND`, `status = pending`, `reconciliation_status = not_required`).
 
 ```json
-{ "success": true, "data": { "order_id": 1203, "order_code": "ML20261208-0010", "attempt_id": 9001, "attempt_no": 1, "txn_ref": "ML1203T1",
+{ "success": true, "data": { "order_id": 1203, "order_code": "ML20261208-0010", "attempt_id": 9001, "attempt_no": 1, "txn_ref": "ML1203T1R7KQ2M9XA",
   "amount": 278000, "environment": "sandbox", "expires_at": "2026-12-08T10:15:00.000Z", "reused": false,
   "payment_url": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=27800000&...&vnp_SecureHash=..." } }
 ```
@@ -677,7 +682,7 @@ Chữ ký (theo tài liệu VNPay API 2.1.0, `sandbox.vnpayment.vn/apis/docs/tha
 Công khai, **chỉ đọc**: kiểm tra chữ ký rồi trả trạng thái do backend lưu (IPN ghi). Không ghi `paid`, không đổi lần thử/đơn. `display_status`: `paid_verified`, `awaiting_verification` (IPN chưa đến), `failed`, `cancelled`, `expired`, `under_review`, `refund_requested`, `refunded` (trùng giá trị `payment_status` có sẵn). Kết hợp trạng thái lần thử với `orders.payment_status` và `attempt.amount = grand_total`: đơn đã paid bởi lần thử khác → `paid_verified` + `paid_by_other_attempt: true`; đơn hoàn tiền/cần đối soát/lệch tổng → không `paid_verified`. Có thêm `order_total`, `amount_matched`. `gateway_reported_success` chỉ để tham khảo.
 
 ```json
-{ "success": true, "data": { "order_id": 1203, "order_code": "ML20261208-0010", "txn_ref": "ML1203T1", "amount": 278000, "environment": "sandbox",
+{ "success": true, "data": { "order_id": 1203, "order_code": "ML20261208-0010", "txn_ref": "ML1203T1R7KQ2M9XA", "amount": 278000, "environment": "sandbox",
   "attempt_status": "pending", "payment_status": "unpaid", "display_status": "awaiting_verification", "message": "Đang xác minh thanh toán…",
   "verified_at": null, "gateway_reported_success": true } }
 ```

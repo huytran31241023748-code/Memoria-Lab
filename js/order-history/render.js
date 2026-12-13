@@ -1,6 +1,7 @@
+import { orderActions } from './actions.js';
 import { stages, orderStage, dateLabel, moneyLabel, paymentLabel, shippingLabel, hasReview, orderHasReview } from './presentation.js';
 
-export function createOrderViews(document, onReview = () => {}) {
+export function createOrderViews(document, onReview = () => {}, actions = {}) {
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
     element.className = className;
@@ -127,6 +128,7 @@ export function createOrderViews(document, onReview = () => {}) {
     const heading = node('div', 'order-detail-heading');
     heading.append(node('h1', '', 'Đơn hàng #' + order.order_code), note('Ngày đặt ' + dateLabel(order.created_at)), badge(order, shipment), note(paymentLabel(order)));
     fragment.append(heading);
+    fragment.append(orderActions(document, order, actions));
     const progress = node('section', 'order-box');
     progress.append(node('h2', '', 'Tiến trình đơn hàng'));
     const current = orderStage(order, shipment);
@@ -178,7 +180,8 @@ export function createOrderViews(document, onReview = () => {}) {
     payment.append(summary, note(order.payment_method === 'VNPAY' ? 'VNPay Sandbox' : order.payment_method || ''), note(paymentLabel(order)), link('contact.html', 'Liên hệ hỗ trợ', 'account-action'));
     columns.append(shipping, payment);
     fragment.append(columns);
-    if (order.cancel_reason) fragment.append(note('Lý do hủy ' + order.cancel_reason));
+    if (order.order_status === 'cancelled' && order.cancel_reason) fragment.append(note('Lý do hủy ' + order.cancel_reason));
+    if (order.order_status === 'cancelled' && order.payment_status === 'paid') fragment.append(note('Đơn đã hủy sau thanh toán. Cửa hàng sẽ liên hệ xử lý hoàn tiền.'));
     return fragment;
   }
   return { card, detail };

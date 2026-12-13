@@ -32,6 +32,7 @@ async function listAdminOrders(command) {
       first_product_id: row.product_id ?? null,
       first_product_name: row.product_name_snapshot ?? null,
       cancel_requested: Boolean(row.cancel_reason) && row.order_status !== "cancelled",
+      customer_cancelled_at: row.order_status === 'cancelled' ? (row.customer_cancelled_at ?? null) : null,
       created_at: row.created_at,
     })),
   };

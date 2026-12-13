@@ -2,6 +2,7 @@ const { AppError } = require("../../utils/app-error");
 const { getProduct: validateGetProduct } = require("../../validators/products/detail.validator");
 const productModel = require("../../models/products/product.model");
 const variantModel = require("../../models/products/variant.model");
+const { productPriceView } = require("./price.service");
 
 // Kim Anh: chi tiết sản phẩm, nhóm tải ảnh, lựa chọn và phụ thu.
 
@@ -23,13 +24,16 @@ function mapProduct(row, variants) {
   const studioTemplatesByComponent = new Map();
   for (const template of parseJson(row.studio_templates_json, [])) {
     const mapped = {
-      templateId: template.template_id,
-      templateCode: template.template_code,
-      templateVersion: template.template_version,
-      componentNo: template.component_no,
-      physicalSize: template.physical_size,
-      config: parseJson(template.config_json, null),
+      templateId: Number(template.templateId ?? template.template_id),
+      templateCode: template.templateCode ?? template.template_code,
+      templateVersion: Number(template.templateVersion ?? template.template_version),
+      componentNo: Number(template.componentNo ?? template.component_no),
+      physicalSize: template.physicalSize ?? template.physical_size,
+      config: Object.hasOwn(template, "config")
+        ? template.config
+        : parseJson(template.config_json, null),
     };
+    if (template.name !== undefined) mapped.name = template.name;
     const current = studioTemplatesByComponent.get(mapped.componentNo);
     if (!current
       || Number(mapped.templateVersion) > Number(current.templateVersion)
@@ -66,9 +70,9 @@ function mapProduct(row, variants) {
   });
 
   const photoUploadGroups = components.map((component) => ({
-    componentNo: component.component_no,
-    label: component.name,
+    componentNo: Number(component.component_no),
     physicalSize: component.physical_size,
+    label: component.name,
     count: component.min_photos,
     layout: component.layout,
     allowMore: component.max_photos > component.min_photos,
@@ -79,8 +83,9 @@ function mapProduct(row, variants) {
   return {
     id: row.product_id,
     name: row.name,
-    price: Number(row.base_price),
+    ...productPriceView(row),
     category: row.category_code,
+    categoryName: row.category_name,
     description: row.description,
     image: mainImage?.image_path || "",
     gallery,

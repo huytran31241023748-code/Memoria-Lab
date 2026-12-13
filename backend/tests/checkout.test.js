@@ -214,6 +214,31 @@ test("tạo đơn VNPay: tính lại tiền ở server, chờ thanh toán 24 gi�
   assert.ok(calls.filter((c) => c.tx !== undefined).every((c) => c.tx === TX), "mọi bước chạy chung một transaction");
 });
 
+test("giá sale và phụ thu khớp giữa quote và đơn; từ chối tổng cũ nếu sale kết thúc", async () => {
+  const line = cartLine(1, A.id, 5, {
+    quantity: 2, options_json: '{"envelope":"CARD_ENVELOPE_KRAFT"}',
+    sale_price: 59000, campaign_id: 22,
+  });
+  db.cart.push(line);
+  const quote = await calculateOrderTotal({ user: A, body: { cart_item_ids: [1], province_code: "79" }, transaction: TX });
+  assert.equal(quote.items[0].unit_price, 59000);
+  assert.equal(quote.items[0].original_unit_price, 69000);
+  assert.equal(quote.items[0].surcharge_per_unit, 5000);
+  assert.equal(quote.items[0].line_total, 128000);
+  assert.equal(quote.grand_total, 148000);
+
+  delete line.campaign_id;
+  delete line.sale_price;
+  await rejectsWith(order(A, address({ expected_total: quote.grand_total })), 409, "PRICE_CHANGED");
+  assert.equal(db.orders.length, 0);
+  line.campaign_id = 22;
+  line.sale_price = 59000;
+  const result = await order(A, address({ expected_total: quote.grand_total }));
+  assert.equal(result.grand_total, 148000);
+  assert.equal(db.items[0].unit_price, 59000);
+  assert.equal(db.items[0].line_total, 128000);
+});
+
 test("tiền hàng sau giảm từ 300.000đ được miễn phí giao", async () => {
   db.cart.push(cartLine(1, 25, 8, { quantity: 1, options_json: '{"gift_box":"COMBO_GIFTBOX_KRAFT"}', design_id: null, version_id: null, combo_group_id: 301 }));
   db.components.push({ cart_item_id: 1, component_no: 1, design_id: 201, version_id: 601 }, { cart_item_id: 1, component_no: 2, design_id: 202, version_id: 602 });

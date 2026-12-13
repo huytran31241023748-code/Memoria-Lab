@@ -278,3 +278,22 @@ Lượt đối chiếu cuối trả **17/17 dòng Đạt**: bốn CHECK, tám FK
 - PR #65 Dashboard không có migration nghiệp vụ riêng. Không chạy fixture Dashboard lên database chung.
 - Chưa nghiệm thu lưu/đọc lại thiết kế, backfill ảnh nguồn đầy đủ, xử lý đồng thời, tạo/tải PNG có QR SP7, hai file SP8, R2 và gửi/retry email thật qua kết quả metadata này. Chủ module tiếp tục kiểm thử tích hợp sau cập nhật.
 - Chưa ghi nhận số lượng file/phiên bản/đơn trước và sau đợt chạy; không tuyên bố đã đối chiếu bảo toàn toàn bộ dữ liệu nghiệp vụ chỉ từ ảnh schema.
+
+## 023 · Danh mục sản phẩm
+
+1. Trong database Memoria Lab đã có migration 014, chạy [023-product-categories.sql](023-product-categories.sql) một lần trước khi triển khai mã của PR. Script có thể chạy lại và giữ tên, mô tả, trạng thái đã lưu. Nếu báo mã danh mục cũ chưa ánh xạ, đối chiếu `dbo.products.category_code` với `dbo.product_categories.category_code` trước khi triển khai.
+2. Chạy [023-product-categories-verify.sql](023-product-categories-verify.sql). Đối chiếu database, bốn mã danh mục gốc, số sản phẩm theo danh mục và khóa ngoại. Lượt này đã chạy trên SQL Server local riêng. Azure dùng chung chờ quản trị áp dụng script.
+3. Sau khi triển khai, đăng nhập Admin, vào `admin.html#categories` và kiểm tra đọc danh sách, thêm danh mục, đổi tên, lọc và bật/ngừng hoạt động. Nút tên sản phẩm trong chi tiết dẫn tới trang quản lý sản phẩm. Chạy lại trang Sản phẩm công khai để kiểm tra nhãn và bộ lọc.
+
+API quản trị dùng `GET/POST /api/admin/product-categories`, `GET/PATCH /api/admin/product-categories/:code` và `PATCH /api/admin/product-categories/:code/status`. Yêu cầu tạo dùng `request_id` UUID để gửi lại an toàn. Yêu cầu sửa gửi `updated_at` vừa đọc để phát hiện thay đổi đồng thời. Dữ liệu cho cửa hàng lấy từ `GET /api/products/categories`. Giá, giỏ, Studio và lịch sử đơn vẫn theo sản phẩm. Khi tắt một danh mục, chỉ đường dẫn từ bộ lọc và mục danh mục trên trang chủ bị ẩn. Sản phẩm đang bán vẫn xuất hiện ở danh sách chung và mở được qua đường dẫn trực tiếp.
+
+## 024 · Khuyến mãi trực tiếp trên sản phẩm
+
+1. Trên database Memoria Lab đã áp dụng 014 và 023, chạy [024-product-promotions.sql](024-product-promotions.sql) trước khi triển khai mã. Migration tạo hai bảng quản lý chương trình và hàm SQL tính giá. Các bản ghi cũ có lịch hợp lệ và giá sale dương, thấp hơn giá gốc được chuyển thành chương trình giảm tiền cố định. Bảng cũ được giữ để đối chiếu.
+2. Chạy [024-product-promotions-verify.sql](024-product-promotions-verify.sql). Kiểm tra đúng tên database, số chương trình, số liên kết và giá hiện hành của từng sản phẩm. Nếu `legacy_rows_not_imported` lớn hơn 0, đối chiếu các bản ghi cũ trước khi triển khai.
+3. Triển khai backend Render cùng phiên bản mã với frontend Vercel, ưu tiên backend sẵn sàng trước. Tài khoản SQL của ứng dụng cần đọc hai bảng và hàm mới, thêm/sửa chương trình và thêm/xóa liên kết sản phẩm. Nếu đang dùng `db_datareader` và `db_datawriter` thì các quyền này có sẵn. Không cần thêm biến môi trường hay seed.
+4. Mở `admin.html#promotions` bằng tài khoản Admin. Tạo chương trình cho sản phẩm đã chọn, kiểm tra giá gốc và giá sale ở cửa hàng, giỏ và checkout, rồi thử tạm dừng để xác nhận giá trở về giá gốc.
+
+Khuyến mãi có hiệu lực từ thời điểm bắt đầu tới trước thời điểm kết thúc. Form hiển thị giờ Việt Nam, API lưu UTC. Giảm phần trăm làm tròn đến đồng. Phụ thu cộng sau giá sale. Voucher chỉ tính trên dòng chưa giảm trực tiếp, kể cả khi giỏ có cả hai loại. Ngưỡng miễn phí giao hàng xét sau voucher. Checkout tính lại tổng và yêu cầu xác nhận nếu giá đã đổi. Đơn đã tạo lưu đơn giá đã bán và VNPay đọc tổng đã lưu.
+
+API Admin dùng `GET/POST /api/admin/promotions`, `GET /api/admin/promotions/products`, `GET/PUT /api/admin/promotions/:id` và `PATCH /api/admin/promotions/:id/status`. Form gửi `request_id` khi tạo và `updated_at` khi sửa hoặc đổi trạng thái. Luồng dùng lại kết nối SQL Server và đơn hàng hiện có.

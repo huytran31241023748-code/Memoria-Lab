@@ -1,0 +1,14 @@
+.product-price-original {
+  color: #6a565e;
+  display: inline-block;
+  font-size: 0.75em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.product-price-sale {
+  color: #a31548;
+  display: inline-block;
+  font-weight: 700;
+  white-space: nowrap;
+}

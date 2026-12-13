@@ -27,7 +27,6 @@ const PAYMENT_STATUS_LABELS = {
   refund_requested: "Đang hoàn tiền",
   refunded: "Đã hoàn tiền",
 };
-const CANCELLABLE = new Set(["awaiting_payment", "approved"]);
 
 // Các cờ giao diện dùng để bật/tắt nút: tiếp tục thanh toán, gửi yêu cầu hủy, yêu cầu hủy đang chờ, cần hoàn tiền.
 function orderFlags(order) {
@@ -41,7 +40,9 @@ function orderFlags(order) {
     payment_status_label: PAYMENT_STATUS_LABELS[order.payment_status] || order.payment_status,
     can_pay: order.payment_method === "VNPAY" && order.order_status === "awaiting_payment"
       && order.payment_status === "unpaid" && !cancelPending && Date.now() < deadline,
-    can_request_cancel: CANCELLABLE.has(order.order_status) && !order.cancel_reason,
+    can_request_cancel: order.payment_method === "VNPAY" && !order.cancel_reason
+      && ((order.order_status === "awaiting_payment" && order.payment_status === "unpaid")
+        || (order.order_status === "approved" && order.payment_status === "paid")),
     cancel_request: order.cancel_reason
       ? { status: order.order_status === "cancelled" ? "accepted" : "pending", reason: order.cancel_reason }
       : null,
@@ -57,6 +58,19 @@ async function buildOrderView(orderId, transaction) {
   const items = await orderItemModel.findItemsOfOrder({ orderId }, transaction);
   const components = await orderItemModel.findComponentsOfOrder({ orderId }, transaction);
   const history = await historyModel.findOrderHistory({ orderId }, transaction);
+  const flags = orderFlags(order);
+  const cancelRequest = history.findLast(event => event.to_status === 'cancel_requested');
+  const latestCancelEvent = history.findLast(event => ['cancel_requested', 'cancel_rejected'].includes(event.to_status));
+  if (flags.cancel_request && latestCancelEvent?.to_status === 'cancel_requested') {
+    flags.cancel_request.request_id = cancelRequest.history_id;
+  } else if (!flags.cancel_request && latestCancelEvent?.to_status === 'cancel_rejected') {
+    flags.cancel_request = {
+      status: 'rejected',
+      request_id: cancelRequest?.history_id ?? null,
+      reason: cancelRequest?.reason ?? null,
+      decision_reason: latestCancelEvent.reason,
+    };
+  }
   return {
     order_id: order.order_id,
     order_code: order.order_code,
@@ -84,7 +98,7 @@ async function buildOrderView(orderId, transaction) {
     cancel_reason: order.cancel_reason,
     created_at: order.created_at,
     updated_at: order.updated_at,
-    ...orderFlags(order),
+    ...flags,
     items: items.map((item) => ({
       order_item_id: item.order_item_id,
       product_id: item.product_id,
