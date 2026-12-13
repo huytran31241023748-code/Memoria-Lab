@@ -20,6 +20,7 @@
 - Chuẩn bị backend QR trên nhánh local dựa trên PR giao diện. Thêm truy vấn SQL theo chủ dòng SP7 đã thanh toán, cấp mã trong transaction tạo đơn, giữ mã khi sửa và dùng lại lớp upload `share_copy` của nhóm. Kiểm tra migration và luồng lưu/đọc trên SQL Server local; kiểm thử bằng kho ảnh giả lập. Azure SQL, Cloudflare R2 và VNPay Sandbox chưa được chạy trong lượt này.
 
 - Restored the Creative navigation link on checkout, order results, and both Product 7 memory pages. Verified navigation in Chrome at 320, 390, 768, and 1366 px and added a regression check for the shared menu.
+- Improved the order confirmation layout and promoted the Product 7 memory action. Added authorized print previews, corrected button contrast, and verified the layout and payment states in Chrome with local fixtures.
 
 <details>
 <summary>Prompt tạo bộ ảnh Giáng sinh</summary>

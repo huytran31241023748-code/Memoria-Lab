@@ -44,7 +44,8 @@ async function openPage(t, changes = {}, query = "order=7", options = {}) {
 
 test("Xác nhận đơn dùng tiêu đề giỏ, giá và lựa chọn lúc đặt, ảnh đúng phiên bản và hạn giờ Việt Nam", async (t) => {
   const { doc, box, calls } = await openPage(t, {}, "order=7&payment_status=paid");
-  assert.equal(doc.querySelector(".cart-heading h1")?.textContent, "Xác nhận đơn hàng");
+  assert.equal(doc.querySelector(".order-result-lead .cart-heading h1")?.textContent, "Xác nhận đơn hàng");
+  assert.ok(doc.querySelector(".order-result-lead > #payment-result"));
   assert.equal(doc.querySelector(".checkout-steps"), null);
   assert.match(box.textContent, /ML-007/);
   assert.match(box.textContent, /Đặt hàng thành công/);
