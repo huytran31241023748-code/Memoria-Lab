@@ -30,6 +30,7 @@ function mapProduct(row) {
     name: row.name,
     price: Number(row.base_price),
     category: row.category_code,
+    categoryName: row.category_name,
     description: row.description,
     image: mainImage?.image_path || "",
     gallery,

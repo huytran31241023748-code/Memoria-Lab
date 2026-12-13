@@ -62,7 +62,7 @@
     const category = makeElement(
       "p",
       "product-card__category",
-      categoryLabels[product.category] || product.category
+      product.categoryName || categoryLabels[product.category] || product.category
     );
     body.appendChild(category);
 

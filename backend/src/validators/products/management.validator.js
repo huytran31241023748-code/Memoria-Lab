@@ -1,5 +1,5 @@
 const { AppError } = require("../../utils/app-error");
-const { ALLOWED_CATEGORIES } = require("./catalog.validator");
+const { categoryCode } = require("./categories.validator");
 const { getProduct } = require("./detail.validator");
 
 const STATUS = ["active", "hidden", "removed"];
@@ -38,7 +38,7 @@ function listAdminProducts({ query = {} } = {}) {
   return {
     page: Number(pageRaw),
     search: readText(query.search ?? "", 200, "Từ khóa"),
-    category: query.category ? oneOf(query.category, ALLOWED_CATEGORIES, "Danh mục") : null,
+    category: query.category ? categoryCode(query.category) : null,
     isActive: status && status !== "removed" ? status === "active" : null,
     isRemoved: status === "removed",
     sort: oneOf(query.sort ?? "product_id", SORT, "Thứ tự"),
@@ -94,7 +94,7 @@ function readProductFields(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) invalid("Dữ liệu sản phẩm không hợp lệ.");
   const name = readText(body.name, 200, "Tên sản phẩm");
   if (!name) invalid("Vui lòng nhập tên sản phẩm.");
-  const category = oneOf(body.category_code, ALLOWED_CATEGORIES, "Danh mục");
+  const category = categoryCode(body.category_code);
   if (!["string", "number"].includes(typeof body.base_price) || !/^\d+$/.test(String(body.base_price))
       || !Number.isSafeInteger(Number(body.base_price))) {
     invalid("Giá bán phải là số nguyên VND từ 0 trở lên.");
