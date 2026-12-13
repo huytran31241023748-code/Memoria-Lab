@@ -4,7 +4,9 @@
 
 Chi tiết đơn trong quản trị dùng `GET /api/admin/orders/:orderId`; route này chỉ dành cho Admin. API Customer `GET /api/orders/:orderId` vẫn dành riêng cho Customer.
 
-Trước sản xuất kiểm tra file của từng phiên bản thiết kế, hai thành phần SP8; SP7 còn chặn vì bản in có QR chưa được xác nhận. Chuyển `handed_over` yêu cầu vận chuyển `shipping` hoặc `delivered`; chuyển `completed` yêu cầu `delivered`. Nếu sai điều kiện hoặc trạng thái đổi đồng thời, trả 409; thiếu quyền trả 401/403, không có đơn trả 404. Chưa nối giao diện Admin; Cường nhận API để tích hợp. Đơn và giao vận do Quyên và Vũ Huy review trước tích hợp.
+Trước sản xuất, SP1–SP6 cần file in hợp lệ của phiên bản đã đặt và SP8 cần đủ hai thành phần. SP7 cần file PNG đã ghép QR được gắn vào đúng `order_item_id`, đúng chủ đơn, có mục đích `print`, chưa xóa và có trạng thái `ready` ở cả dòng đơn và file. File in thiết kế gốc không thay thế được bản đã ghép QR. Nếu bản in chưa hợp lệ, API trả `409 DESIGN_QR_PRINT_NOT_READY`. Việc khách đã tạo nội dung trang kỷ niệm hay chưa không ảnh hưởng điều kiện này.
+
+Chuyển `handed_over` yêu cầu vận chuyển `shipping` hoặc `delivered`; chuyển `completed` yêu cầu `delivered`. Yêu cầu hủy đang chờ chặn chuyển trạng thái. Admin từ chối yêu cầu hủy sẽ gỡ điều kiện chặn đó. API trả 409 khi điều kiện không đạt hoặc trạng thái đổi đồng thời, 401/403 khi thiếu quyền, và 404 nếu không có đơn. Cường còn cần nối thao tác vào giao diện Admin.
 
 API ghi `orders.order_status`, cùng nguồn mà `GET /api/orders` và `GET /api/orders/:orderId` trả về cho Customer. Trang tài khoản thấy trạng thái mới khi tải lại hoặc tải lại dữ liệu; không có cập nhật tự động khi tab đang mở. Các bảng `orders`, `order_status_history`, `shipments`, `order_items`, `order_item_components`, `design_versions` và `files` phải có sẵn theo schema nhóm; không thêm cột/bảng hay migration.
 

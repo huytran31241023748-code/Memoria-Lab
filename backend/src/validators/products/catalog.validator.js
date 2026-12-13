@@ -1,12 +1,7 @@
 
 const { AppError } = require("../../utils/app-error");
 
-const ALLOWED_CATEGORIES = [
-  "photostrip",
-  "cards",
-  "frames",
-  "combo",
-];
+const { categoryCode } = require("./categories.validator");
 
 const ALLOWED_MATERIALS = [
   "Giấy ảnh bóng",
@@ -68,9 +63,7 @@ function listProducts(input = {}) {
   const hasQr = optionalString(query.has_qr, "has_qr", 5);
   if (hasQr && hasQr !== "true" && hasQr !== "false") invalid("Bộ lọc mã QR không hợp lệ.");
 
-  if (category && !ALLOWED_CATEGORIES.includes(category)) {
-    invalid("Danh mục sản phẩm không hợp lệ.");
-  }
+  if (category) categoryCode(category);
 
   if (material && !ALLOWED_MATERIALS.includes(material)) {
     invalid("Chất liệu không hợp lệ.");
@@ -128,4 +121,4 @@ function listProducts(input = {}) {
   };
 }
 
-module.exports = { listProducts, ALLOWED_CATEGORIES };
+module.exports = { listProducts };

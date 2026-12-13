@@ -792,3 +792,8 @@
   .home-garland-bulb::after,
   .home-garland-bauble img { animation: none; }
 }
+.home-categories[hidden],
+.home-category[hidden],
+#featured-product-list .product-card__category[hidden] {
+  display: none;
+}

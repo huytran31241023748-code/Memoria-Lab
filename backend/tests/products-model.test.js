@@ -67,8 +67,8 @@ test("findProducts binds every filter and uses static SQL ordering", async () =>
   assert.equal(fakeRequest.inputs.maxPrice.value, 150000);
   assert.equal(fakeRequest.inputs.hasQr.value, true);
   assert.equal(fakeRequest.inputs.sort.value, "price_asc");
-  assert.match(calls[1].sql, /p\.base_price >= @minPrice/);
-  assert.match(calls[1].sql, /p\.base_price <= @maxPrice/);
+  assert.match(calls[1].sql, /effective\.price >= @minPrice/);
+  assert.match(calls[1].sql, /effective\.price <= @maxPrice/);
   assert.match(calls[1].sql, /c\.has_qr = 1/);
   assert.match(calls[1].sql, /OPENJSON/);
   assert.match(calls[1].sql, /options_json/);
@@ -84,6 +84,14 @@ test("findProductById binds ID instead of interpolating it into SQL", async () =
   assert.match(calls[1].sql, /p\.product_id = @productId/);
   assert.doesNotMatch(calls[1].sql, /42/);
   assert.match(calls[1].sql, /components_json/);
+  assert.match(calls[1].sql, /t\.template_id AS templateId/);
+  assert.match(calls[1].sql, /newer_mapping\.product_id = tp\.product_id/);
+  assert.match(calls[1].sql, /newer_mapping\.component_no = tp\.component_no/);
+  assert.match(calls[1].sql, /studio_templates_json/);
+  assert.match(calls[1].sql, /dbo\.template_products/);
+  assert.match(calls[1].sql, /dbo\.templates/);
+  assert.match(calls[1].sql, /JSON_QUERY\(t\.config_json\)/);
+  assert.match(calls[1].sql, /newer\.template_version > t\.template_version/);
 });
 
 test("findProductById returns null when the active product does not exist", async () => {

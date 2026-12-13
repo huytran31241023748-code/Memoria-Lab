@@ -62,7 +62,12 @@ async function transitionOrder(command) {
       const components = await itemModel.findComponentsOfOrder({orderId:input.orderId}, transaction);
       if (!items.length) throw new AppError(409, 'ORDER_ITEMS_MISSING', 'Đơn chưa có sản phẩm.');
       for (const item of items) {
-        if (item.product_id === 7) throw new AppError(409, 'DESIGN_QR_PRINT_NOT_READY', 'Bản in có QR chưa được xác nhận sẵn sàng.');
+        if (item.product_id === 7) {
+          if (item.print_file_status !== 'ready') {
+            throw new AppError(409, 'DESIGN_QR_PRINT_NOT_READY', 'Bản in đã ghép QR của sản phẩm trong đơn chưa sẵn sàng hoặc không hợp lệ.');
+          }
+          continue;
+        }
         if (item.product_id === 8) {
           await lineCheck.requireComboComponents({userId:order.user_id, productId:item.product_id, comboGroupId:item.combo_group_id, components:components.filter(c => c.order_item_id === item.order_item_id).map(c => ({componentNo:c.component_no,designId:c.design_id,versionId:c.version_id}))}, transaction);
         } else {

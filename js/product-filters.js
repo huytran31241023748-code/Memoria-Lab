@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const search = document.getElementById("product-search");
   const searchForm = document.getElementById("product-search-form");
   const clearSearch = document.getElementById("clear-product-search");
-  const categories = [...document.querySelectorAll("[data-product-filters] [data-filter]")];
+  const categoryList = document.querySelector("[data-product-filters]");
   const sort = document.getElementById("product-sort");
   const status = document.getElementById("product-filter-status");
   const activeFilters = document.getElementById("product-active-filters");
@@ -36,8 +36,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const pageParams = new URLSearchParams(location.search);
   const requestedCategory = pageParams.get("category");
   let submittedQuery = (pageParams.get("q") || "").trim().slice(0, 100);
-  let activeCategory = categories.some(({ dataset }) => dataset.filter === requestedCategory)
-    ? requestedCategory : "all";
+  let activeCategory = "all";
+  let categoriesLoaded = false;
   let appliedFilters = {};
   let controller;
   search.value = submittedQuery;
@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderControls() {
-    categories.forEach((item) => {
+    categoryList.querySelectorAll("[data-filter]").forEach((item) => {
       const selected = item.dataset.filter === activeCategory;
       item.classList.toggle("category-btn--active", selected);
       item.setAttribute("aria-pressed", String(selected));
@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for (const product of products) {
         const index = window.products.findIndex(({ id }) => String(id) === String(product.id));
         if (index === -1) window.products.push(product);
-        else window.products[index] = { ...window.products[index], ...product };
+        else window.products[index] = { ...window.products[index], originalPrice: null, promotion: null, ...product };
       }
       window.MemoriaCartStorage?.restore?.();
 
@@ -154,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       if (error.name === "AbortError" || controller !== request) return;
       status.textContent = "Không tải được danh sách.";
-      showMessage("Kết nối bị gián đoạn. Bạn có thể tải lại danh sách.", "Thử lại", load);
+      showMessage("Kết nối bị gián đoạn. Bạn có thể tải lại danh sách.", "Thử lại", categoriesLoaded ? load : initialize);
     } finally {
       if (controller === request) list.removeAttribute("aria-busy");
     }
@@ -214,15 +214,43 @@ document.addEventListener("DOMContentLoaded", () => {
     load();
   });
   window.addEventListener("resize", repositionPanel);
-  categories.forEach(item => item.addEventListener("click", () => {
+  categoryList.addEventListener("click", (event) => {
+    const item = event.target.closest("[data-filter]");
+    if (!item || item.dataset.filter === activeCategory) return;
     activeCategory = item.dataset.filter;
     syncCatalogLocation();
     load();
-  }));
+  });
   sort.addEventListener("change", load);
   searchForm.addEventListener("submit", event => { event.preventDefault(); submitSearch(); });
   search.addEventListener("input", () => { clearSearch.hidden = !search.value; });
   clearSearch.addEventListener("click", () => { search.value = ""; submitSearch(); search.focus(); });
   clearSearch.hidden = !search.value;
-  load();
+  async function initialize() {
+    list.setAttribute("aria-busy", "true");
+    status.textContent = "Đang tải sản phẩm…";
+    showLoading();
+    try {
+      const choices = await api.categories();
+      for (const { code, name } of choices) {
+        const item = document.createElement("button");
+        item.className = "category-btn";
+        item.type = "button";
+        item.dataset.filter = code;
+        item.textContent = name;
+        item.setAttribute("aria-controls", "product-list");
+        categoryList.append(item);
+      }
+      categoriesLoaded = true;
+      if (choices.some(({ code }) => code === requestedCategory)) activeCategory = requestedCategory;
+      syncCatalogLocation();
+    } catch {
+      status.textContent = "Không tải được danh sách.";
+      list.removeAttribute("aria-busy");
+      showMessage("Chưa tải được danh mục sản phẩm.", "Thử lại", initialize);
+      return;
+    }
+    load();
+  }
+  initialize();
 });

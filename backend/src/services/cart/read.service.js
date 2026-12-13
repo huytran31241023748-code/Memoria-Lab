@@ -56,7 +56,7 @@ function describeLine(row, optionIndex, components, userId) {
     });
     surcharges.push(value.surcharge);
   }
-  const amounts = calculateLineAmounts({ basePrice: row.base_price, surcharges, quantity: row.quantity });
+  const amounts = calculateLineAmounts({ basePrice: row.sale_price ?? row.base_price, surcharges, quantity: row.quantity });
   const state = classifyLine({ row, components, unavailableReason, userId });
   return {
     cart_item_id: row.cart_item_id,
@@ -66,6 +66,7 @@ function describeLine(row, optionIndex, components, userId) {
     options,
     quantity: row.quantity,
     unit_price: amounts.unitPrice,
+    ...(row.campaign_id != null ? { original_unit_price: Number(row.base_price), promotion_id: row.campaign_id } : {}),
     surcharge_per_unit: amounts.surchargePerUnit,
     line_total: amounts.lineTotal,
     design_id: row.design_id,

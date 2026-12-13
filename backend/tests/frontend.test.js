@@ -182,6 +182,12 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
       heroImage.setAttribute("alt", "Bộ sưu tập photostrip, scrapbook và thiệp kỷ niệm Memoria Lab");
     }
 
+    if (["index.html", "products.html", "product-detail.html", "cart.html"].includes(file)) {
+      const pricesCss = document.querySelector('link[rel="stylesheet"][href="css/product-prices.css"]');
+      assert.ok(pricesCss, file + ": thiếu CSS hiển thị giá khuyến mãi");
+      pricesCss.remove();
+    }
+
     // Loại script khỏi baseline vì dependency được kiểm tra riêng.
     document.querySelectorAll("script").forEach((node) => node.remove());
 
@@ -362,6 +368,13 @@ async function openPage(file, query = "", storedCart) {
   // Mock product API để các test frontend không cần backend thật.
   window.fetch = async (input) => {
     const url = new URL(String(input), window.location.href);
+    if (url.pathname === "/api/products/categories") {
+      const data = [
+        { code: "photostrip", name: "Dải ảnh" }, { code: "cards", name: "Thiệp & Postcard" },
+        { code: "frames", name: "Khung tranh & Scrapbook" }, { code: "combo", name: "Combo" },
+      ];
+      return { ok: true, json: async () => ({ success: true, data }) };
+    }
     const match = url.pathname.match(/^\/api\/products\/(\d+)$/);
     const category = url.searchParams.get("category");
 

@@ -29,13 +29,16 @@ export function mountAccountOrders(document) {
       else detail.replaceChildren(views.detail({order, shipment: order.currentShipment, shippingUnavailable: order.shippingUnavailable}));
     }});
   }, {
-    async onPay(order) {
+    async requestPayUrl(orderId) {
       const sessionUser = userId;
-      const fresh = await apiRequest(`orders/${order.order_id}`, {cache:'no-store'});
-      if (!fresh?.success || fresh.data?.order_id !== order.order_id || fresh.data?.can_pay !== true || userId !== sessionUser) throw new Error('ORDER_NOT_PAYABLE');
-      const url = await requestVnpayUrl(order.order_id);
-      if (userId !== sessionUser) throw new Error('SESSION_CHANGED');
-      view.location.assign(url);
+      const active = () => userId === sessionUser && view.location.hash === `#orders/${orderId}`;
+      const fresh = await apiRequest(`orders/${orderId}`, { cache: 'no-store' });
+      if (!fresh?.success || fresh.data?.order_id !== orderId || fresh.data?.can_pay !== true || !active()) {
+        throw Object.assign(new Error('Đơn không còn ở trạng thái có thể thanh toán.'), { code: 'ORDER_NOT_PAYABLE' });
+      }
+      const url = await requestVnpayUrl(orderId);
+      if (!active()) throw Object.assign(new Error('Phiên hoặc trang đơn đã thay đổi.'), { code: 'ORDER_NOT_PAYABLE' });
+      return url;
     },
     async onCancel(order, reason) {
       const sessionUser = userId;

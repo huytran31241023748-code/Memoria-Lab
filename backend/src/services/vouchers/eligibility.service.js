@@ -71,7 +71,13 @@ async function getEligibleSubtotal(transaction, voucher, items, subtotal) {
   return eligibleSubtotal;
 }
 
-async function evaluateVoucher(transaction, { voucherCode, userId, items, subtotal }) {
+function voucherBasket(items, subtotal) {
+  if (!items.some((item) => item.promotionId != null)) return { items, subtotal };
+  const regular = items.filter((item) => item.promotionId == null);
+  return { items: regular, subtotal: regular.reduce((sum, item) => sum + item.lineTotal, 0) };
+}
+
+async function evaluateVoucher(transaction, { voucherCode, userId, items = [], subtotal }) {
   const code = typeof voucherCode === "string" ? voucherCode.trim() : "";
 
   if (!code || code.length > 64) {
@@ -94,7 +100,11 @@ async function evaluateVoucher(transaction, { voucherCode, userId, items, subtot
 
   assertVoucherAvailable(voucher);
 
-  if (subtotal < voucher.min_order) {
+  const basket = voucherBasket(items, subtotal);
+  if (items.length && !basket.items.length) {
+    throw new AppError(400, "VOUCHER_PROMOTION_EXCLUDED", "Voucher chỉ áp dụng cho sản phẩm chưa giảm giá.");
+  }
+  if (basket.subtotal < voucher.min_order) {
     throw new AppError(
       400,
       "VOUCHER_MIN_ORDER_NOT_MET",
@@ -102,7 +112,7 @@ async function evaluateVoucher(transaction, { voucherCode, userId, items, subtot
     );
   }
 
-  const eligibleSubtotal = await getEligibleSubtotal(transaction, voucher, items, subtotal);
+  const eligibleSubtotal = await getEligibleSubtotal(transaction, voucher, basket.items, basket.subtotal);
   await assertVoucherUsageAvailable(transaction, voucher, userId);
 
   let discount = voucher.value;
@@ -123,6 +133,7 @@ async function evaluateVoucher(transaction, { voucherCode, userId, items, subtot
 
 module.exports = {
   evaluateVoucher,
+  voucherBasket,
   assertVoucherAvailable,
   assertVoucherUsageAvailable
 };

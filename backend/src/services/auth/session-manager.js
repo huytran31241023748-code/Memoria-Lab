@@ -49,7 +49,7 @@ function createSessionManager({ store = sessionStore, now = Date.now } = {}) {
       user: { id: row.user_id, role: row.role },
       profile: {
         id: row.user_id, email: row.email, role: row.role, display_name: row.display_name, phone: row.phone,
-        birth_date: row.birth_date ?? null, gender: row.gender ?? null,
+        birth_date: row.birth_date ?? null, gender: row.gender ?? null, created_at: row.account_created_at ?? null,
       },
       session: { tokenHash, expiresAt: row.expires_at, absoluteExpiresAt: row.absolute_expires_at },
     };

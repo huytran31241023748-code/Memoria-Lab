@@ -7,8 +7,8 @@ async function getProfile(command) {
   if (!command.auth || command.auth.profile.id !== command.user?.id) {
     throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');
   }
-  const { id, email, role, display_name, phone, birth_date = null, gender = null } = command.auth.profile;
-  return { id, email, role, display_name, phone, birth_date, gender };
+  const { id, email, role, display_name, phone, birth_date = null, gender = null, created_at = null } = command.auth.profile;
+  return { id, email, role, display_name, phone, birth_date, gender, created_at };
 }
 async function updateProfile(command) {
   const profile = validator.updateProfile(command.body);
