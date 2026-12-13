@@ -81,6 +81,9 @@ function string(value, name, maxLength) {
   }
 }
 
+// Cạnh ngắn của vùng QR trong template in SP7 hiện hành.
+const SP7_MIN_QR_SIDE = 296;
+
 function validateSp7QrZone(zone) {
   const qr = object(zone, "qr_zone");
   exactKeys(qr, ["enabled", "x", "y", "width", "height", "locked"], "qr_zone");
@@ -89,7 +92,7 @@ function validateSp7QrZone(zone) {
   }
   for (const key of ["x", "y"]) finite(qr[key], `qr_zone.${key}`);
   for (const key of ["width", "height"]) finite(qr[key], `qr_zone.${key}`, { min: 0, inclusiveMin: false });
-  if (qr.x < 0 || qr.y < 0 || qr.width < 32 || qr.height < 32 || qr.x + qr.width > 591 || qr.y + qr.height > 1772) {
+  if (qr.x < 0 || qr.y < 0 || qr.width < SP7_MIN_QR_SIDE || qr.height < SP7_MIN_QR_SIDE || qr.x + qr.width > 591 || qr.y + qr.height > 1772) {
     throw invalid("Vùng QR SP7 nằm ngoài khổ in hoặc quá nhỏ.");
   }
 }
@@ -293,4 +296,5 @@ module.exports = {
   getDesignAsset,
   validateCanvasConfig,
   validateSp7QrZone,
+  SP7_MIN_QR_SIDE,
 };
