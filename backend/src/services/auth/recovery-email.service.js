@@ -13,8 +13,10 @@ async function sendAccepted(message, eventKey) {
     if (receipt?.accepted !== true && !(Array.isArray(receipt?.accepted) && receipt.accepted.includes(message.to))) {
       throw new Error('Email transport did not accept recipient');
     }
-  } catch {
-    throw new AppError(503, 'EMAIL_SERVICE_UNAVAILABLE', 'Chưa thể gửi email lúc này. Vui lòng thử lại sau.');
+  } catch (cause) {
+    const error = new AppError(503, 'EMAIL_SERVICE_UNAVAILABLE', 'Chưa thể gửi email lúc này. Vui lòng thử lại sau.');
+    error.deliveryRejected = cause?.code === 'EMAIL_PROVIDER_ERROR' && cause.status >= 400 && cause.status < 500 && ![408, 409, 429].includes(cause.status);
+    throw error;
   }
 }
 async function sendResetLink(email, token, eventKey) {
@@ -31,7 +33,7 @@ async function deliverRecoveryNotification(eventKey) {
 async function deliverLockedNotification(eventKey) {
   let claimed = false;
   let tokenHash = null;
-  let accepted = false;
+
   try {
     const row = await notifications.claimNotification(eventKey);
     if (!row) return false;
@@ -39,17 +41,16 @@ async function deliverLockedNotification(eventKey) {
     if (row.kind === 'password_reset') {
       const token = createSessionToken();
       tokenHash = hashSessionToken(token);
-      await tokens.insertResetToken({ userId: row.user_id, tokenHash });
+      await tokens.insertResetToken({ userId: row.user_id, tokenHash, ...(row.attempts > 1 ? { preserveExisting: true } : {}) });
       await sendResetLink(row.email, token, eventKey);
     } else if (row.kind === 'password_changed') {
       await sendAccepted({ to: row.email, subject: 'Memoria Lab — Mật khẩu đã được thay đổi',
         text: `Mật khẩu tài khoản Memoria Lab của bạn đã được thay đổi lúc ${row.created_at.toISOString()} (UTC).\n\nCác phiên đăng nhập cũ đã được thu hồi. Bạn có thể đăng nhập lại bằng mật khẩu mới. Nếu không thực hiện thay đổi này, hãy liên hệ bộ phận hỗ trợ Memoria Lab.` }, eventKey);
     } else throw new Error('Unsupported auth email kind');
-    accepted = true;
     await notifications.markSent(eventKey);
     return true;
-  } catch {
-    if (tokenHash && !accepted) await tokens.invalidateResetToken(tokenHash).catch(() => {});
+  } catch (error) {
+    if (tokenHash && error.deliveryRejected) await tokens.invalidateResetToken(tokenHash).catch(() => {});
     if (claimed) await notifications.releaseNotification(eventKey).catch(() => {});
     return false; // Công việc vẫn giữ event_key; không rollback mật khẩu đã commit.
   }
