@@ -41,7 +41,7 @@ async function getOrderItemPrint(command) {
     if (claimed.print_file_id) {
       await transaction.commit();
       const fileRequest = pool.request().input("fileId", database.sql.Int, claimed.print_file_id).input("userId", database.sql.Int, userId);
-      const file = (await fileRequest.query("SELECT file_id,storage_key,size_bytes,mime_type FROM dbo.files WHERE file_id=@fileId AND user_id=@userId AND purpose='print' AND status='ready' AND deleted_at IS NULL")).recordset[0];
+      const file = (await fileRequest.query("SELECT file_id,storage_key,size_bytes,mime_type,status FROM dbo.files WHERE file_id=@fileId AND user_id=@userId AND purpose='print' AND status IN ('ready','unavailable') AND deleted_at IS NULL")).recordset[0];
       if (!file) {
         await pool.request().input("itemId", database.sql.Int, itemId).input("fileId", database.sql.Int, claimed.print_file_id)
           .query("UPDATE dbo.order_items SET print_file_id=NULL,print_file_status='failed' WHERE order_item_id=@itemId AND print_file_id=@fileId");
@@ -53,8 +53,12 @@ async function getOrderItemPrint(command) {
           stream.body.destroy?.();
           throw new AppError(422, "ORDER_PRINT_METADATA_INVALID", "Kích thước file thành phẩm không khớp metadata.");
         }
+        if (file.status === "unavailable") {
+          await fileModel.transitionFile({ fileId: file.file_id, userId, purpose: "print", from: "unavailable", to: "ready" });
+        }
         return { ...stream, mimeType: file.mime_type };
       } catch (error) {
+        if (!storage.isConfirmedObjectFailure(error)) throw new AppError(503, "FILE_UNAVAILABLE", "Kho file tạm thời không truy cập được.");
         await fileModel.transitionFile({ fileId: file.file_id, userId, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
         await pool.request().input("itemId", database.sql.Int, itemId).input("fileId", database.sql.Int, file.file_id)
           .query("UPDATE dbo.order_items SET print_file_id=NULL,print_file_status='failed' WHERE order_item_id=@itemId AND print_file_id=@fileId").catch(() => {});
@@ -117,7 +121,7 @@ async function getOrderItemPrint(command) {
       BEGIN TRANSACTION;
       INSERT INTO dbo.files(user_id,purpose,storage_key,mime_type,size_bytes,width,height,status)
       OUTPUT INSERTED.file_id VALUES(@userId,'print',@storageKey,'image/png',@size,@width,@height,'ready');
-      UPDATE dbo.order_items SET print_file_id=SCOPE_IDENTITY(),print_file_status='ready'
+      UPDATE dbo.order_items SET print_file_id=SCOPE_IDENTITY(),print_file_status='ready',print_file_claimed_at=NULL,print_file_claim_token=NULL
         WHERE order_item_id=@itemId AND print_file_claim_token=@claimToken;
       IF @@ROWCOUNT=0
       BEGIN
@@ -144,13 +148,18 @@ async function getOrderItemPrint(command) {
       if (confirmedBroken) {
         await fileModel.transitionFile({ fileId: claimed.source_file_id, userId, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
       }
-    } else if ((stage === "save_metadata" || stage === "read_output") && generatedFileId) {
+    } else if (stage === "read_output" && generatedFileId && storage.isConfirmedObjectFailure(error)) {
       await fileModel.transitionFile({ fileId: generatedFileId, userId, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
     }
 
-    if (outputKey && !generatedFileId) await storage.deleteObject({ storageKey: outputKey }).catch(() => {});
+    if (outputKey && stage === "write_output") await storage.deleteObject({ storageKey: outputKey }).catch(() => {});
+    const retryable = !storage.isConfirmedObjectFailure(error) && (stage !== "compose" || !(error instanceof AppError));
     await pool.request().input("itemId", database.sql.Int, itemId)
-      .query("UPDATE dbo.order_items SET print_file_id=NULL,print_file_status='failed' WHERE order_item_id=@itemId").catch(() => {});
+      .input("claimToken", database.sql.UniqueIdentifier, claimToken)
+      .input("retryable", database.sql.Bit, retryable)
+      .query(`UPDATE dbo.order_items SET print_file_status=CASE WHEN @retryable=1 THEN 'pending' ELSE 'failed' END,
+        print_file_claim_token=NULL,print_file_claimed_at=NULL
+        WHERE order_item_id=@itemId AND print_file_claim_token=@claimToken AND print_file_id IS NULL`).catch(() => {});
 
     if (error instanceof AppError) throw error;
     throw new AppError(503, "ORDER_PRINT_UNAVAILABLE", "Chưa thể tạo file in lúc này. Hãy thử lại sau.");
