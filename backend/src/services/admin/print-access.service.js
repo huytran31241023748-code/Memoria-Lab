@@ -17,7 +17,7 @@ async function listOrderPrintFiles(command) {
       CASE WHEN i.product_id=7 THEN i.print_file_id WHEN i.product_id=8 THEN NULL ELSE v.print_file_id END AS file_id,
       CASE WHEN f.status IS NOT NULL THEN f.status
         WHEN i.product_id=7 THEN COALESCE(i.print_file_status,'pending') ELSE 'pending' END AS status,
-      f.mime_type, f.size_bytes
+      f.mime_type, f.size_bytes, f.status
     FROM dbo.orders o
     JOIN dbo.order_items i ON i.order_id=o.order_id
     LEFT JOIN dbo.design_versions v ON v.design_id=i.design_id AND v.version_id=i.version_id
@@ -25,7 +25,7 @@ async function listOrderPrintFiles(command) {
       AND f.user_id=o.user_id AND f.purpose='print' AND f.deleted_at IS NULL
     WHERE o.order_id=@orderId AND o.payment_status='paid' AND o.order_status<>'cancelled' AND i.product_id<>8
     UNION ALL
-    SELECT i.order_item_id, c.component_no, v.print_file_id, COALESCE(f.status,'pending'), f.mime_type, f.size_bytes
+    SELECT i.order_item_id, c.component_no, v.print_file_id, COALESCE(f.status,'pending'), f.mime_type, f.size_bytes, f.status
     FROM dbo.orders o
     JOIN dbo.order_items i ON i.order_id=o.order_id
     JOIN dbo.order_item_components c ON c.order_item_id=i.order_item_id
@@ -52,22 +52,22 @@ async function readOrderPrintFile(command) {
   const request = (await database.getPool()).request()
     .input("orderId", database.sql.Int, orderId).input("fileId", database.sql.Int, fileId);
   const result = await request.query(`
-    SELECT TOP (1) f.file_id, o.user_id, f.storage_key, f.mime_type, f.size_bytes
+    SELECT TOP (1) f.file_id, o.user_id, f.storage_key, f.mime_type, f.size_bytes, f.status
     FROM dbo.orders o
     JOIN dbo.order_items i ON i.order_id=o.order_id
     LEFT JOIN dbo.design_versions v ON v.design_id=i.design_id AND v.version_id=i.version_id
     JOIN dbo.files f ON f.file_id=@fileId AND f.user_id=o.user_id AND f.purpose='print'
-      AND f.status='ready' AND f.deleted_at IS NULL
+      AND f.status IN ('ready','unavailable') AND f.deleted_at IS NULL
     WHERE o.order_id=@orderId AND o.payment_status='paid' AND o.order_status<>'cancelled'
       AND ((i.product_id=7 AND i.print_file_id=@fileId) OR (i.product_id NOT IN (7,8) AND v.print_file_id=@fileId))
     UNION ALL
-    SELECT TOP (1) f.file_id, o.user_id, f.storage_key, f.mime_type, f.size_bytes
+    SELECT TOP (1) f.file_id, o.user_id, f.storage_key, f.mime_type, f.size_bytes, f.status
     FROM dbo.orders o
     JOIN dbo.order_items i ON i.order_id=o.order_id
     JOIN dbo.order_item_components c ON c.order_item_id=i.order_item_id
     JOIN dbo.design_versions v ON v.design_id=c.design_id AND v.version_id=c.version_id
     JOIN dbo.files f ON f.file_id=@fileId AND f.user_id=o.user_id AND f.purpose='print'
-      AND f.status='ready' AND f.deleted_at IS NULL AND v.print_file_id=f.file_id
+      AND f.status IN ('ready','unavailable') AND f.deleted_at IS NULL AND v.print_file_id=f.file_id
     WHERE o.order_id=@orderId AND o.payment_status='paid' AND o.order_status<>'cancelled';
   `);
   const file = result.recordset[0];
@@ -80,10 +80,11 @@ async function readOrderPrintFile(command) {
       throw new AppError(422, "ORDER_PRINT_METADATA_INVALID", "Kích thước file in không khớp metadata.");
     }
   } catch (error) {
-    await fileModel.transitionFile({ fileId, userId: file.user_id, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
+    if (storage.isConfirmedObjectFailure(error)) await fileModel.transitionFile({ fileId, userId: file.user_id, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
     if (error instanceof AppError) throw error;
     throw new AppError(503, "FILE_UNAVAILABLE", "File in hiện không truy cập được.");
   }
+  if (file.status === "unavailable") await fileModel.transitionFile({ fileId: file.file_id, userId: file.user_id, purpose: "print", from: "unavailable", to: "ready" });
   return { ...image, mimeType: file.mime_type };
 }
 
@@ -91,30 +92,31 @@ async function readApprovedPrint(command) {
   const orderId = requireOrderId(command?.params);
   const request = (await database.getPool()).request().input("orderId", database.sql.Int, orderId);
   const result = await request.query(`
-    SELECT TOP (1) f.file_id, o.user_id, f.storage_key, f.mime_type, f.size_bytes FROM dbo.orders o
+    SELECT TOP (1) f.file_id, o.user_id, f.storage_key, f.mime_type, f.size_bytes, f.status FROM dbo.orders o
     JOIN dbo.order_items i ON i.order_id=o.order_id
     JOIN dbo.design_versions v ON v.design_id=i.design_id AND v.version_id=i.version_id
     JOIN dbo.files f ON f.file_id=CASE WHEN i.product_id=7 THEN i.print_file_id ELSE v.print_file_id END AND f.user_id=o.user_id
     WHERE o.order_id=@orderId AND o.payment_status='paid' AND o.order_status<>'cancelled'
-      AND f.purpose='print' AND f.status='ready' AND f.deleted_at IS NULL
+      AND f.purpose='print' AND f.status IN ('ready','unavailable') AND f.deleted_at IS NULL
     UNION ALL
-    SELECT TOP (1) f.file_id, o.user_id, f.storage_key, f.mime_type, f.size_bytes FROM dbo.orders o
+    SELECT TOP (1) f.file_id, o.user_id, f.storage_key, f.mime_type, f.size_bytes, f.status FROM dbo.orders o
     JOIN dbo.order_items i ON i.order_id=o.order_id
     JOIN dbo.order_item_components c ON c.order_item_id=i.order_item_id
     JOIN dbo.design_versions v ON v.design_id=c.design_id AND v.version_id=c.version_id
     JOIN dbo.files f ON f.file_id=v.print_file_id AND f.user_id=o.user_id
     WHERE o.order_id=@orderId AND o.payment_status='paid' AND o.order_status<>'cancelled'
-      AND f.purpose='print' AND f.status='ready' AND f.deleted_at IS NULL`);
+      AND f.purpose='print' AND f.status IN ('ready','unavailable') AND f.deleted_at IS NULL`);
   const file = result.recordset[0];
   if (!file) throw new AppError(404, "ORDER_PRINT_NOT_FOUND", "Không tìm thấy file in sẵn sàng của đơn hàng.");
   let image;
   try {
     image = await storage.readObjectStream({ storageKey: file.storage_key, maxBytes: 20_971_520 });
-  } catch {
-    await fileModel.transitionFile({ fileId: file.file_id, userId: file.user_id, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
-    throw new AppError(503, "FILE_UNAVAILABLE", "File in hiá»‡n khÃ´ng truy cáº­p Ä‘Æ°á»£c.");
+  } catch (error) {
+    if (storage.isConfirmedObjectFailure(error)) await fileModel.transitionFile({ fileId: file.file_id, userId: file.user_id, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
+    throw new AppError(503, "FILE_UNAVAILABLE", "File in hiện không truy cập được.");
   }
   if (image.contentLength !== Number(file.size_bytes)) { image.body.destroy?.(); throw new AppError(422, "ORDER_PRINT_METADATA_INVALID", "Kích thước file in không khớp metadata."); }
+  if (file.status === "unavailable") await fileModel.transitionFile({ fileId: file.file_id, userId: file.user_id, purpose: "print", from: "unavailable", to: "ready" });
   return { ...image, mimeType: file.mime_type };
 }
 module.exports = { listOrderPrintFiles, readOrderPrintFile, readApprovedPrint };
