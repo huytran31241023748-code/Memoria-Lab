@@ -586,3 +586,6 @@
   box-shadow: 0 0 0 2px #b4233914;
 }
 .checkout-field__error { color: #a41f36; line-height: 1.45; }
+
+/* Quyên 14/12: nhắc đánh dấu ô xác nhận trước khi đặt hàng. */
+.checkout-review__hint { margin: -4px 0 10px; font-size: .85rem; color: var(--accent, #9b4a67); }

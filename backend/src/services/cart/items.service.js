@@ -83,7 +83,7 @@ async function addCartItem(command) {
       }
       line = await cartItemModel.addQuantity(
         { userId: input.userId, cartItemId: same.cart_item_id, add: input.quantity }, transaction);
-      if (!line) throw new AppError(400, "CART_QUANTITY_TOO_LARGE", "Số lượng quá lớn.");
+      if (!line) throw new AppError(400, "CART_QUANTITY_TOO_LARGE", "Mỗi sản phẩm tối đa 99 trong một dòng giỏ.");
       merged = true;
     } else {
       line = await cartItemModel.insertCartItem({
@@ -209,7 +209,7 @@ async function mergeGuestCart(command) {
         saved = await cartItemModel.addQuantity(
           { userId: input.userId, cartItemId: same.cart_item_id, add: item.quantity }, transaction);
         if (!saved) {
-          skipped.push({ index: item.index, code: "CART_QUANTITY_TOO_LARGE", message: "Số lượng quá lớn." });
+          skipped.push({ index: item.index, code: "CART_QUANTITY_TOO_LARGE", message: "Mỗi sản phẩm tối đa 99 trong một dòng giỏ." });
           continue;
         }
       } else {

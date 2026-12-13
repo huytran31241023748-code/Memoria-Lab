@@ -50,7 +50,7 @@ test("đã đăng nhập: giỏ lấy từ server, giá do server tính, có nú
     assert.equal(page.calls[0].url, "/api/cart");
     assert.equal(document.querySelectorAll("li[data-server-item-id]").length, 1);
     assert.match(document.querySelector("#summary-total-price").textContent, /178\.000/);
-    assert.equal(document.querySelector("#header-cart-count").textContent, "2");
+    assert.equal(document.querySelector("#header-cart-count").textContent, "1", "icon giỏ đếm số dòng");
     assert.equal(document.querySelector(".cart-summary__checkout").getAttribute("href"), "checkout.html");
     assert.equal(document.querySelector(".cart-item__note b"), null, "ghi chú được escape");
     assert.deepEqual(page.errors, []);
@@ -78,7 +78,7 @@ test("đã đăng nhập: tăng số lượng và xóa dòng gọi API giỏ", a
     document.querySelector('[data-server-action="increase"]').click();
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.deepEqual(page.calls.at(-1), { url: "/api/cart/items/1001", method: "PATCH", body: '{"quantity":3}' });
-    assert.equal(document.querySelector("#header-cart-count").textContent, "3");
+    assert.equal(document.querySelector("#header-cart-count").textContent, "1", "icon giỏ đếm số dòng, không theo số lượng");
     document.querySelector('[data-server-action="remove"]').click();
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.equal(page.calls.at(-1).method, "DELETE");
@@ -278,7 +278,11 @@ test("GĐ3: sau đăng nhập chuyển giỏ trình duyệt vào tài khoản v�
     const kept = JSON.parse(window.localStorage.getItem("memoria_cart") || "[]");
     assert.deepEqual(kept.map((item) => item.productId), [2], "dòng không chuyển được vẫn giữ trên thiết bị");
     assert.match(window.document.querySelector("#cart-server-notice").textContent, /1 sản phẩm chưa chuyển được vào giỏ/);
-    assert.equal(window.document.querySelectorAll("li[data-server-item-id]").length, 1);
+    // Dòng không chuyển được vẫn hiện trong giỏ (bị chặn thanh toán, có nút Xóa) thay vì bị giấu.
+    assert.equal(window.document.querySelectorAll("li[data-server-item-id]").length, 2);
+    const leftover = window.document.querySelector('li[data-server-item-id^="local:"]');
+    assert.match(leftover.querySelector(".cart-row__status").textContent, /không còn bán/i);
+    assert.ok(leftover.querySelector("[data-select-item]").disabled, "dòng còn trên thiết bị không được chọn thanh toán");
     assert.deepEqual(errors, []);
   } finally {
     window.close();
@@ -336,7 +340,13 @@ test("đăng nhập: chuyển các dòng giỏ khách thành công, giữ nguyê
     assert.equal(mergeCalls, 1);
     assert.equal(window.getCart().length, 1, "chỉ dòng chuyển thành công mới bị xóa khỏi trình duyệt");
     assert.equal(window.getCart()[0].productId, 2);
-    assert.match(document.querySelector("#cart-server-notice").textContent, /1 sản phẩm chưa chuyển được vào giỏ/);
+    // Lỗi do lựa chọn: không hiện dòng thông báo vàng nữa, dòng hiện ngay trong giỏ với lý do và nút Đổi lựa chọn.
+    assert.ok(!document.querySelector("#cart-server-notice")?.textContent);
+    const leftover = document.querySelector('li[data-server-item-id^="local:"]');
+    assert.ok(leftover, "dòng bị từ chối hiện trong giỏ");
+    assert.match(leftover.querySelector(".cart-row__status").textContent, /Lựa chọn không còn áp dụng/);
+    assert.match(leftover.querySelector(".cart-row__action").textContent, /Đổi lựa chọn/);
+    assert.match(leftover.querySelector(".cart-row__action").getAttribute("href"), /guest_cart_item_id=/);
     assert.deepEqual(page.errors, []);
   } finally {
     page.close();

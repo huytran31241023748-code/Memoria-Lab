@@ -795,9 +795,10 @@ test("giỏ giữ dòng khác cấu hình; sự kiện tăng/xóa và tổng đ�
       2,
     );
 
+    // Quyên 14/12: icon giỏ đếm số dòng (2 cấu hình khác nhau = 2 dòng), không cộng số lượng.
     assert.equal(
       document.querySelector("#header-cart-count").textContent,
-      "5",
+      "2",
     );
 
     document.querySelector(".js-qty-increase").click();

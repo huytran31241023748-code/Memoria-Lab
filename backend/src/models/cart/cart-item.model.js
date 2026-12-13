@@ -122,11 +122,13 @@ async function addQuantity(data, transaction) {
   request.input("userId", sql.Int, data.userId);
   request.input("cartItemId", sql.Int, data.cartItemId);
   request.input("add", sql.Int, data.add);
+  // Không cộng vượt mức tối đa của một dòng (mặc định 99); vượt thì trả null để service báo lỗi.
+  request.input("max", sql.Int, data.max ?? 99);
   const result = await request.query(`
     UPDATE cart_items
     SET quantity = quantity + @add, updated_at = SYSUTCDATETIME()
     OUTPUT INSERTED.cart_item_id, INSERTED.quantity
-    WHERE cart_item_id = @cartItemId AND user_id = @userId AND quantity <= 2147483647 - @add`);
+    WHERE cart_item_id = @cartItemId AND user_id = @userId AND quantity <= @max - @add`);
   return result.recordset[0] || null;
 }
 

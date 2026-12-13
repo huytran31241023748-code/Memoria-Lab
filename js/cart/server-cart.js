@@ -20,9 +20,13 @@
   // Ở giỏ chỉ để nhắc khách; phí chính thức do backend tính khi tạo đơn.
   const FREE_SHIP_THRESHOLD = 300000;
   const SELECTION_KEY = "memoria_checkout_selection";
+  const STUDIO_PRODUCTS = new Set([1, 2, 3, 5]); // cùng danh sách với js/product-detail/photo-upload.js
+  const MAX_QTY = 99; // mỗi dòng giỏ tối đa 99, cùng giới hạn với server
+  const MAX_QTY_TEXT = `Mỗi sản phẩm tối đa ${MAX_QTY} trong một dòng giỏ.`;
   // Mã giảm giá đã áp ở giỏ, chuyển sang trang thanh toán (checkout vẫn đổi/bỏ được, backend tính lại khi đặt).
   const VOUCHER_KEY = "memoria_checkout_voucher"; // trang thanh toán đọc khóa này (js/checkout/selection.js)
-  const state = { mode: "unknown", cart: null, busy: false, selected: new Set(), touched: false, pendingRemove: null };
+  // skipReasons: lý do server từ chối từng dòng giỏ trình duyệt khi chuyển vào tài khoản (theo mã dòng trên thiết bị).
+  const state = { mode: "unknown", cart: null, busy: false, selected: new Set(), touched: false, pendingRemove: null, skipReasons: new Map() };
 
   async function callApi(path, options = {}) {
     const response = await fetch(`/api/${path}`, {
@@ -121,10 +125,17 @@
   // Dòng đã gắn thiết kế mở trực tiếp bộ chỉnh sửa.
   function actionHref(item) {
     const productId = Number(item.product_id);
-    if (state.mode === "guest") {
-      return `product-detail.html?id=${encodeURIComponent(productId)}&guest_cart_item_id=${encodeURIComponent(item.cart_item_id)}`;
+    if (state.mode === "guest" || item.local) {
+      const guestId = item.local ? item.local_id : item.cart_item_id;
+      return `product-detail.html?id=${encodeURIComponent(productId)}&guest_cart_item_id=${encodeURIComponent(guestId)}`;
     }
     const id = Number(item.cart_item_id);
+    // SP1/2/3/5 có Studio: "Thêm ảnh"/"Bổ sung ảnh" mở thẳng Studio của đúng mẫu và đúng dòng giỏ (Quyên chốt 14/12).
+    // SP4/6/7/8 không có Studio nên vẫn tải ảnh ở trang chi tiết (phạm vi nhóm).
+    if (STUDIO_PRODUCTS.has(productId) && !Number.isSafeInteger(item.design_id)) {
+      const params = new URLSearchParams({ product_id: String(productId), source: "cart", cart_item_id: String(id) });
+      return `studio.html?${params.toString()}`;
+    }
     if (Number.isSafeInteger(item.design_id) || item.components?.length) {
       const params = new URLSearchParams({ product_id: String(productId), source: "cart", cart_item_id: String(id) });
       return `studio.html?${params.toString()}`;
@@ -151,6 +162,7 @@
   const SHORT_LABEL = {
     no_photos: "Chưa có ảnh", missing_photos: "Thiếu ảnh", processing: "Đang xử lý ảnh", not_finalized: "Chưa hoàn thiện",
     invalid: "Cần kiểm tra lại", unavailable: "Không còn bán", ready: "Đã hoàn thiện",
+    needs_options: "Cần chọn tùy chọn",
   };
   const SHORT_ACTION = { "Đổi lựa chọn hoặc Xóa": "Đổi lựa chọn" };
 
@@ -180,7 +192,7 @@
   }
 
   function renderServerItem(item) {
-    const guest = state.mode === "guest";
+    const guest = state.mode === "guest" || item.local === true;
     const id = guest ? escape(item.cart_item_id) : Number(item.cart_item_id);
     const productId = Number(item.product_id);
     const surcharge = Number(item.surcharge_per_unit ?? 0);
@@ -195,8 +207,9 @@
     const ok = eligible(item);
     // Khóa ô chọn khi dòng chưa đủ điều kiện, vẫn giữ nút bổ sung ảnh hoặc chỉnh sửa.
     // Chỉ ghi chữ khi dòng không thể tiếp tục bình thường (không còn bán, thiết kế cần kiểm tra lại).
-    const blocked = item.available === false || item.status === "unavailable" || item.status === "invalid";
-    const statusLabel = SHORT_LABEL[item.status] || item.status_label || (ok ? "Đã hoàn thiện" : "Chưa thể thanh toán");
+    const blocked = item.available === false || item.status === "unavailable" || item.status === "invalid"
+      || item.status === "needs_options";
+    const statusLabel = (item.local && item.status_label) || SHORT_LABEL[item.status] || item.status_label || (ok ? "Đã hoàn thiện" : "Chưa thể thanh toán");
     // SP8: tóm tắt cả hai thành phần (QUY TẮC 8.1).
     const combo = Number(item.product_id) === 8 && !guest ? (() => {
       const has = new Set((item.components || []).map((c) => Number(c.component_no)));
@@ -234,9 +247,9 @@
         <div class="cart-row__unit"><span class="cart-row__label">Đơn giá</span>${unitLabel}</div>
         <div class="cart-row__qty">
           <div class="qty-control" role="group" aria-label="Số lượng của ${name}">
-            <button type="button" class="qty-btn" data-server-action="decrease" data-server-item-id="${id}" aria-label="Giảm số lượng ${name}" ${item.quantity <= 1 ? "disabled" : ""}>−</button>
-            <input type="number" class="qty-input" data-server-item-id="${id}" value="${Number(item.quantity)}" min="1" step="1" inputmode="numeric" aria-label="Số lượng ${name}">
-            <button type="button" class="qty-btn" data-server-action="increase" data-server-item-id="${id}" aria-label="Tăng số lượng ${name}">+</button>
+            <button type="button" class="qty-btn" data-server-action="decrease" data-server-item-id="${id}" aria-label="Giảm số lượng ${name}" ${item.quantity <= 1 || item.local ? "disabled" : ""}>−</button>
+            <input type="number" class="qty-input" data-server-item-id="${id}" value="${Number(item.quantity)}" min="1" max="${MAX_QTY}" step="1" inputmode="numeric" aria-label="Số lượng ${name}"${item.local ? " readonly" : ""}>
+            <button type="button" class="qty-btn" data-server-action="increase" data-server-item-id="${id}" aria-label="Tăng số lượng ${name}" ${item.quantity >= MAX_QTY || item.local ? "disabled" : ""}>+</button>
           </div>
         </div>
         <div class="cart-row__total">${money(item.line_total)}</div>
@@ -417,6 +430,35 @@
       </ul>`;
   }
 
+  // Thêm từ gợi ý: sản phẩm có lựa chọn bắt buộc (chất liệu, phong bì…) tự chọn sẵn giá trị không thêm tiền
+  // của từng nhóm (không có thì lấy giá trị đầu), để dòng chuyển được vào giỏ tài khoản (QUY TẮC 8.5).
+  function defaultOptions(product) {
+    const chosen = {};
+    for (const option of Array.isArray(product.options) ? product.options : []) {
+      const label = option.optionLabel;
+      if (!label) continue;
+      if (!(label in chosen) || (Number(option.surcharge) === 0 && Number(chosen[label].surcharge) !== 0)) chosen[label] = option;
+    }
+    return Object.fromEntries(Object.entries(chosen).map(([label, option]) => [label, option.label]));
+  }
+
+  // Dòng còn ở giỏ trình duyệt sau khi chuyển vào tài khoản (thường do thiếu lựa chọn). Hiện thành dòng bị chặn
+  // "Cần chọn tùy chọn" với nút Đổi lựa chọn và Xóa, không giấu đi (Bảng 6, QUY TẮC 8.3).
+  function localLeftovers() {
+    if (state.mode !== "server") return [];
+    return guestCart().items.map((item) => ({
+      ...item,
+      local: true,
+      local_id: item.cart_item_id,
+      cart_item_id: `local:${item.cart_item_id}`,
+      status: "needs_options",
+      status_label: state.skipReasons.get(String(item.cart_item_id)) || "Cần chọn tùy chọn",
+      action: "Đổi lựa chọn",
+      checkout_eligible: false,
+    }));
+  }
+  const viewItems = () => [...(state.cart?.items || []), ...localLeftovers()];
+
   function setHeaderCount(total) {
     const badge = document.getElementById("header-cart-count");
     if (!badge) return;
@@ -465,11 +507,13 @@
     const empty = document.getElementById("cart-empty");
     const list = document.getElementById("cart-items-list");
     if (!content || !empty || !list || !cart) return;
-    setHeaderCount(cart.total_quantity);
+    const items = viewItems();
+    // Số trên icon giỏ = số dòng đang có trong giỏ (không theo số lượng, không theo dòng đã chọn).
+    setHeaderCount(items.length);
     syncSelection();
     if (state.mode === "server") saveSelection();
     document.querySelector(".cart-page")?.setAttribute("data-cart-mode", state.mode);
-    if (!cart.items.length) {
+    if (!items.length) {
       content.hidden = true;
       empty.hidden = false;
       list.replaceChildren();
@@ -479,7 +523,7 @@
     }
     empty.hidden = true;
     content.hidden = false;
-    list.innerHTML = cart.items.map(renderServerItem).join("");
+    list.innerHTML = items.map(renderServerItem).join("");
     loadPreviews();
     renderSuggestions();
     renderSelectAll();
@@ -522,14 +566,21 @@
   function removeGuestItem(id) {
     if (typeof window.removeCartItem === "function") window.removeCartItem(id);
   }
-  const findItem = (rawId) => state.cart?.items.find((entry) => String(entry.cart_item_id) === String(rawId));
+  const findItem = (rawId) => viewItems().find((entry) => String(entry.cart_item_id) === String(rawId));
+  // Xóa một dòng: dòng còn ở giỏ trình duyệt thì xóa ở trình duyệt rồi vẽ lại; còn lại theo chế độ giỏ.
+  function removeAny(pending) {
+    if (pending.local) {
+      removeGuestItem(pending.local);
+      renderServerCart();
+    } else if (state.mode === "guest") removeGuestItem(pending.id);
+    else removeItem(pending.id);
+  }
 
   // Hộp thoại xác nhận xóa (mẫu "Xác nhận xóa" của Figma). Trình duyệt không hỗ trợ <dialog> thì dùng confirm.
   function confirmRemove(item) {
     if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) {
       if (window.confirm("Bạn chắc chắn muốn bỏ sản phẩm này?")) {
-        if (state.mode === "guest") removeGuestItem(item.cart_item_id);
-        else removeItem(item.cart_item_id);
+        removeAny({ id: item.cart_item_id, local: item.local ? item.local_id : null });
       }
       return;
     }
@@ -552,14 +603,11 @@
       dialog.addEventListener("close", () => {
         const pending = state.pendingRemove;
         state.pendingRemove = null;
-        if (dialog.returnValue === "remove" && pending) {
-          if (state.mode === "guest") removeGuestItem(pending.id);
-          else removeItem(pending.id);
-        }
+        if (dialog.returnValue === "remove" && pending) removeAny(pending);
         pending?.opener?.focus();
       });
     }
-    state.pendingRemove = { id: item.cart_item_id, opener: document.activeElement };
+    state.pendingRemove = { id: item.cart_item_id, local: item.local ? item.local_id : null, opener: document.activeElement };
     dialog.querySelector("[data-remove-text]").textContent = item.product_name;
     dialog.returnValue = "";
     dialog.showModal();
@@ -573,7 +621,7 @@
       const product = (window.products || []).find((p) => String(p.id) === button.dataset.suggestAdd);
       if (!product || typeof window.addToCartWithFeedback !== "function") return;
       button.disabled = true;
-      const ok = window.addToCartWithFeedback(product, 1, button);
+      const ok = window.addToCartWithFeedback(product, 1, button, { options: defaultOptions(product) });
       if (ok && state.mode === "server") {
         await mergeGuestCart();
         renderServerCart();
@@ -612,6 +660,14 @@
       const id = item.cart_item_id;
       const change = state.mode === "guest" ? updateGuestQuantity : updateQuantity;
       const action = button.dataset.serverAction;
+      if (item.local) {
+        if (action === "remove") confirmRemove(item);
+        return;
+      }
+      if (action === "increase" && item.quantity >= MAX_QTY) {
+        toast(MAX_QTY_TEXT, "error");
+        return;
+      }
       if (action === "reload") {
         runAction(async () => ({ cart: await callApi("cart") }));
         return;
@@ -640,15 +696,17 @@
         const input = event.target.closest("input.qty-input[data-server-item-id]");
         const item = input && findItem(input.dataset.serverItemId);
         const quantity = Number(input?.value);
-        if (item && Number.isSafeInteger(quantity) && quantity >= 1) updateGuestQuantity(item.cart_item_id, quantity);
+        if (item && quantity > MAX_QTY) toast(MAX_QTY_TEXT, "error");
+        if (item && Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= MAX_QTY) updateGuestQuantity(item.cart_item_id, quantity);
         else if (item) renderServerCart();
         return;
       }
       if (state.mode !== "server") return;
       const input = event.target.closest("input.qty-input[data-server-item-id]");
-      if (!input) return;
+      if (!input || findItem(input.dataset.serverItemId)?.local) return;
       const quantity = Number(input.value);
-      if (!Number.isSafeInteger(quantity) || quantity < 1) {
+      if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
+        if (quantity > MAX_QTY) toast(MAX_QTY_TEXT, "error");
         renderServerCart();
         return;
       }
@@ -691,7 +749,13 @@
 
   // Sau đăng nhập: chuyển giỏ trình duyệt vào giỏ tài khoản theo đợt 50 dòng.
   // Chỉ xóa khỏi trình duyệt những dòng đã chuyển được; dòng bị từ chối vẫn giữ trên thiết bị (QUY TẮC 8.3).
-  async function mergeGuestCart() {
+  // Một lần chuyển giỏ tại một thời điểm: hai lần chạy chồng nhau có thể cộng trùng số lượng.
+  let merging = null;
+  function mergeGuestCart() {
+    merging ||= mergeGuestCartOnce().finally(() => { merging = null; });
+    return merging;
+  }
+  async function mergeGuestCartOnce() {
     const guest = typeof window.getCart === "function" ? window.getCart() : readGuestCart();
     if (!guest.length) return;
     const mergedIndexes = new Set();
@@ -711,7 +775,11 @@
           }),
         });
         (result.merged || []).forEach((row) => mergedIndexes.add(offset + row.index));
-        (result.skipped || []).forEach((row) => skipped.push({ ...row, index: offset + row.index }));
+        (result.skipped || []).forEach((row) => {
+          skipped.push({ ...row, index: offset + row.index });
+          const local = guest[offset + row.index];
+          if (local?.cartItemId != null && row.message) state.skipReasons.set(String(local.cartItemId), row.message);
+        });
         if (result.cart) state.cart = result.cart;
       }
     } catch (error) {
@@ -724,10 +792,42 @@
       }
     }
     // Chuyển được hết: không báo (khách thấy ngay trong giỏ). Có dòng chưa chuyển được: một câu ngắn (QUY TẮC 8.3).
-    if (skipped.length) {
-      const optionOnly = skipped.every((row) => /chọn/i.test(row.message || ""));
-      showNotice(`${skipped.length} sản phẩm chưa chuyển được vào giỏ${optionOnly ? " vì thiếu lựa chọn" : ""}.`, "warn");
-    }
+    // Dòng thiếu lựa chọn đã hiện ngay trong giỏ (nhãn "Cần chọn tùy chọn"), không cần thêm dòng thông báo vàng.
+    const optionOnly = skipped.every((row) => /chọn/i.test(row.message || ""));
+    if (skipped.length && !optionOnly) {
+      showNotice(`${skipped.length} sản phẩm chưa chuyển được vào giỏ: ${escape(skipped[0].message || "")}`, "warn");
+    } else showNotice("");
+  }
+
+  // Đọc lại giỏ tài khoản (và chuyển dòng giỏ trình duyệt mới thêm ở tab khác) rồi vẽ lại.
+  // Gom các lần gọi dồn dập (nhiều sự kiện cùng lúc) thành một lần.
+  let refreshing = null;
+  function refreshFromServer() {
+    if (state.mode !== "server") return refreshing;
+    refreshing ||= (async () => {
+      try {
+        state.cart = await callApi("cart");
+        await mergeGuestCart();
+      } catch (error) {
+        if (error.status === 401) { window.location.href = LOGIN_URL; return; }
+      } finally {
+        refreshing = null;
+      }
+      renderServerCart();
+    })();
+    return refreshing;
+  }
+
+  // Khôi phục các dòng khách đã chọn khi quay lại giỏ (ví dụ bấm Back từ trang thanh toán), không tự chọn lại tất cả.
+  function restoreSelection() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SELECTION_KEY) || "null");
+      if (!Array.isArray(saved)) return;
+      const ids = eligibleItems().map((item) => item.cart_item_id);
+      state.selected = new Set(ids.filter((id) => saved.map(String).includes(String(id))));
+      state.seen = new Set(ids);
+      state.touched = true;
+    } catch { /* không đọc được thì giữ mặc định chọn tất cả */ }
   }
 
   async function start() {
@@ -735,7 +835,11 @@
     try {
       state.cart = await callApi("cart");
       state.mode = "server";
-      ui.syncHeaderCartIcon = () => setHeaderCount(state.cart?.total_quantity || 0);
+      ui.syncHeaderCartIcon = () => setHeaderCount(viewItems().length);
+      // Giỏ đổi ở tab khác (thêm sản phẩm, sửa giỏ): không vẽ bằng bộ hiển thị giỏ trình duyệt cũ mà đọc lại giỏ tài khoản.
+      ui.renderCartPage = () => renderServerCart();
+      ui.onExternalCartChange = () => { refreshFromServer(); };
+      restoreSelection();
       await mergeGuestCart();
       renderServerCart();
     } catch (error) {
@@ -746,6 +850,8 @@
           if (products) guestCatalog = new Map(products.map((product) => [Number(product.id), product]));
         } catch { /* Giữ giá đã lưu khi mất kết nối. */ }
         state.cart = guestCart();
+        // Tab khác đổi giỏ trình duyệt: vẽ lại theo kiểu mới, không dùng bộ hiển thị cũ.
+        ui.renderCartPage = ui.onExternalCartChange = () => { state.cart = guestCart(); renderServerCart(); };
         renderServerCart();
         return;
       }
@@ -754,6 +860,10 @@
     }
   }
 
+  // Quay lại tab giỏ: đọc lại giỏ tài khoản để khớp với thay đổi ở tab khác trước khi khách bấm Thanh toán.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshFromServer();
+  });
   // Giỏ khách đổi (thêm/xóa/đổi số lượng): vẽ lại theo kiểu mới sau bộ hiển thị cũ.
   window.addEventListener("cartUpdated", () => {
     if (state.mode !== "guest") return;
