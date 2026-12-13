@@ -178,6 +178,12 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
       heroImage.setAttribute("alt", "Bộ sưu tập photostrip, scrapbook và thiệp kỷ niệm Memoria Lab");
     }
 
+    if (["index.html", "products.html", "product-detail.html", "cart.html"].includes(file)) {
+      const pricesCss = document.querySelector('link[rel="stylesheet"][href="css/product-prices.css"]');
+      assert.ok(pricesCss, file + ": thiếu CSS hiển thị giá khuyến mãi");
+      pricesCss.remove();
+    }
+
     // Loại script khỏi baseline vì dependency được kiểm tra riêng.
     document.querySelectorAll("script").forEach((node) => node.remove());
 

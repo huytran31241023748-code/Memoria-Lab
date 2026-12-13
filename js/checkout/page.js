@@ -278,6 +278,15 @@ export async function mountCheckout(document) {
         document.defaultView.location.href = LOGIN_URL;
         return;
       }
+      if (String(error.code).startsWith("VOUCHER_")) {
+        state.voucher = null;
+        state.voucherError = error.message;
+        state.serverTotals = null;
+        try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* bỏ qua */ }
+        await loadCart();
+        if (select.value) state.quote = await quoteCheckoutShipping(select.value).catch(() => null);
+        refresh();
+      }
       if (["PRICE_CHANGED", "CART_EMPTY", "ORDER_ITEM_UNAVAILABLE", "CART_SELECTION_CHANGED", "CART_DESIGN_NOT_READY"].includes(error.code)) {
         // Giá hoặc giỏ đã đổi: tải lại giỏ; với PRICE_CHANGED hiện đúng bảng tiền server vừa tính để khách xác nhận.
         await loadCart();

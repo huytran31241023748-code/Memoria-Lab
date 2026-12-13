@@ -23,6 +23,11 @@
     return element;
   }
 
+  function showPrice(element, product) {
+    if (window.MemoriaProductApi?.renderPrice) window.MemoriaProductApi.renderPrice(element, product, money.format);
+    else element.textContent = money.format(Number(product.price));
+  }
+
   function showEmptyState(container, message) {
     container.replaceChildren();
     const notice = makeElement("p", "product-render-message", message);
@@ -78,7 +83,8 @@
       body.appendChild(makeElement("p", "product-card__summary", product.description));
     }
 
-    const price = makeElement("p", "product-card__price", money.format(Number(product.price)));
+    const price = makeElement("p", "product-card__price");
+    showPrice(price, product);
     const actions = makeElement("div", featured ? "product-card__purchase" : "product-card__actions");
     actions.appendChild(price);
 
@@ -122,15 +128,33 @@
   window.renderProducts = renderProducts;
   window.createProductCard = createProductCard;
 
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
     const featuredContainer = document.getElementById("featured-product-list");
-
-    if (featuredContainer) renderProducts(products.slice(0, 4), featuredContainer, { featured: true });
-
     const spotlight = document.querySelector("[data-spotlight-product]");
+    if (!featuredContainer && !spotlight) return;
+    let visible = products;
+    const featuredIds = products.slice(0, 4).map((product) => String(product.id));
+    if (window.MemoriaProductApi?.list) {
+      try {
+        const catalog = await window.MemoriaProductApi.list();
+        const live = new Map(catalog.map((product) => [String(product.id), product]));
+        visible = products.filter((product) => live.has(String(product.id))).map((product) => ({
+          ...product, originalPrice: null, promotion: null, ...live.get(String(product.id)),
+        }));
+        products.splice(0, products.length, ...visible);
+      } catch {
+        // Trang chủ giữ ảnh và danh mục tĩnh khi API tạm thời gián đoạn.
+      }
+    }
+    if (featuredContainer) {
+      renderProducts(visible.filter((product) => featuredIds.includes(String(product.id))), featuredContainer, { featured: true });
+    }
     if (!spotlight) return;
-    const product = products.find((item) => String(item.id) === spotlight.dataset.spotlightProduct);
-    if (!product) return;
+    const product = visible.find((item) => String(item.id) === spotlight.dataset.spotlightProduct);
+    if (!product) {
+      spotlight.hidden = true;
+      return;
+    }
 
     const spec = product.specs?.["Kích thước / quy cách"];
     if (spec) {
@@ -140,7 +164,7 @@
     }
 
     const priceElement = spotlight.querySelector("[data-spotlight-price]");
-    priceElement.textContent = money.format(Number(product.price));
+    showPrice(priceElement, product);
     priceElement.hidden = false;
   });
 
