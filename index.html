@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="css/style.css?v=ux-20261112">
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
-  <link rel="stylesheet" href="css/home.css?v=gallery">
+  <link rel="stylesheet" href="css/home.css?v=process-15">
+  <link rel="stylesheet" href="css/home-festive.css?v=11">
+  <script type="module" src="js/home-festive.js?v=11"></script>
   <script src="js/products.js?v=gallery-2" defer></script>
   <script src="js/cart/identity.js?v=modules-20261202" defer></script>
   <script src="js/cart/persistence.js?v=modules-20261202" defer></script>
@@ -27,7 +29,8 @@
   <script src="js/render-products.js?v=cart-feedback" defer></script>
   <link rel="stylesheet" href="css/brand-footer.css?v=3">
 </head>
-<body>
+<body class="home-page">
+  <p class="home-announcement">Bộ sưu tập quà tặng Giáng Sinh 2026 <span aria-hidden="true">·</span> Lưu giữ khoảnh khắc mùa lễ hội</p>
 
   <!-- HEADER DÙNG CHUNG CHO 4 TRANG -->
   <header class="site-header">
@@ -37,7 +40,7 @@
       </a>
 
       <nav class="site-nav" aria-label="Điều hướng chính">
-        <a class="nav-link nav-link--active" href="index.html">Trang chủ</a>
+        <a class="nav-link nav-link--active" href="index.html" aria-current="page">Trang chủ</a>
         <a class="nav-link" href="products.html">Sản phẩm</a>
         <a class="nav-link" href="studio-select.html">Sáng tạo</a>
         <a class="nav-link" href="about.html">Về chúng tôi</a>
@@ -60,10 +63,11 @@
   </header>
 
   <main>
-    <!-- HERO -->
     <section class="hero home-hero" aria-labelledby="home-title">
+      <div class="home-hero__garland" aria-hidden="true"></div>
       <div class="container hero__grid">
         <div class="hero__content">
+          <p class="eyebrow">Mùa lễ hội Giáng Sinh</p>
           <h1 id="home-title">Biến ảnh của bạn thành <em>món quà kỷ niệm</em></h1>
           <p class="hero__text">
             Chọn ảnh và lời nhắn của riêng bạn để tạo dải ảnh, thiệp hoặc
@@ -75,17 +79,26 @@
           </div>
         </div>
 
-        <div class="hero__image">
-          <img
-            class="home-hero-photo"
-            src="images/hero-memoria.jpg"
-            alt="Khung ảnh để bàn, dải ảnh và scrapbook lưu lại những khoảnh khắc cùng bạn bè"
-            width="1672"
-            height="941"
-            fetchpriority="high"
-            decoding="async"
-          >
+        <div class="home-tree" data-home-tree role="group" aria-label="Cây thông kỷ niệm">
+          <span class="home-tree__ground" aria-hidden="true"></span>
+          <img class="home-tree__fir" src="images/home-christmas-fir.webp" width="780" height="1040"
+               alt="" fetchpriority="high" decoding="async">
+          <button class="home-decoration home-tree__gift" type="button" data-home-decoration="gift" aria-label="Lắc chồng quà">
+            <img src="images/product-christmas/gifts.webp" alt="" decoding="async">
+          </button>
+          <button class="home-decoration home-tree__snowman" type="button" data-home-decoration="snowman" aria-label="Cho người tuyết nhảy">
+            <img src="images/product-christmas/snowman.webp" alt="" decoding="async">
+          </button>
         </div>
+        <dialog class="home-photo-dialog" id="home-photo-dialog" aria-labelledby="home-photo-caption">
+          <form method="dialog">
+            <button type="submit" class="home-photo-dialog__close" aria-label="Đóng ảnh" autofocus>×</button>
+          </form>
+          <figure>
+            <img class="home-photo-dialog__image" alt="">
+            <figcaption id="home-photo-caption"></figcaption>
+          </figure>
+        </dialog>
       </div>
     </section>
 
@@ -114,21 +127,21 @@
           <h2 id="home-categories-title">Khám phá theo danh mục</h2>
         </div>
         <div class="home-category-grid">
-          <a class="home-category" href="products.html?category=photostrip">
+          <a class="home-category" href="products.html?category=photostrip#danh-sach-san-pham">
             <img src="images/products/gallery/photostrip-overview.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
-            <span>Dải ảnh<span aria-hidden="true">→</span></span>
+            <span>Dải ảnh</span>
           </a>
-          <a class="home-category" href="products.html?category=cards">
+          <a class="home-category" href="products.html?category=cards#danh-sach-san-pham">
             <img src="images/products/gallery/card-overview.webp" alt="" width="1024" height="506" loading="lazy" decoding="async">
-            <span>Thiệp &amp; Postcard<span aria-hidden="true">→</span></span>
+            <span>Thiệp &amp; Postcard</span>
           </a>
-          <a class="home-category" href="products.html?category=frames">
+          <a class="home-category" href="products.html?category=frames#danh-sach-san-pham">
             <img src="images/products/gallery/frame-overview.webp" alt="" width="1024" height="510" loading="lazy" decoding="async">
-            <span>Khung &amp; Scrapbook<span aria-hidden="true">→</span></span>
+            <span>Khung &amp; Scrapbook</span>
           </a>
-          <a class="home-category" href="products.html?category=combo">
+          <a class="home-category" href="products.html?category=combo#danh-sach-san-pham">
             <img src="images/products/gallery/combo-overview.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
-            <span>Combo<span aria-hidden="true">→</span></span>
+            <span>Combo</span>
           </a>
         </div>
       </div>
@@ -149,9 +162,6 @@
           </div>
           <a class="featured-products__all" href="products.html">
             <span>Khám phá tất cả sản phẩm</span>
-            <svg class="featured-products__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                  <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
           </a>
         </div>
 
@@ -163,48 +173,74 @@
     </section>
     <!-- THUY: KET THUC KHU VUC SAN PHAM NOI BAT -->
 
-    <!-- HOW IT WORKS -->
-    <section class="section home-process" id="how-it-works" aria-labelledby="home-process-title">
-      <div class="container">
-        <div class="section-heading">
-          <p class="eyebrow">QUY TRÌNH THIẾT KẾ</p>
-          <h2 id="home-process-title">Từ khoảnh khắc đến món quà</h2>
-          <p>Bốn bước để tạo món quà từ ảnh và lời nhắn của bạn. Hình ảnh minh họa cách sử dụng Photobooth và Custom Studio trong quy trình thiết kế.</p>
+    <section class="home-process" id="how-it-works" aria-labelledby="home-process-title">
+      <div class="home-process__layout">
+        <div class="home-process__visual">
+          <div class="home-printer" aria-hidden="true">
+            <span class="home-printer__orbit"></span>
+            <span class="home-printer__spark home-printer__spark--one"></span>
+            <span class="home-printer__spark home-printer__spark--two"></span>
+            <span class="home-printer__spark home-printer__spark--three"></span>
+            <div class="home-printer__machine">
+              <img class="home-printer__device" src="images/home-photo-printer.webp?v=3" width="960" height="324" alt="" loading="lazy" decoding="async">
+              <img class="home-printer__wordmark" src="images/logo-memoria-header.png" width="1503" height="305" alt="" loading="lazy" decoding="async">
+              <div class="home-printer__output">
+                <div class="home-printer__print" data-home-paper>
+                  <div class="home-printer__photos">
+                    <img src="images/products/gallery/photostrip-detail.webp" alt="" loading="lazy" decoding="async">
+                    <img src="images/products/gallery/vintage-detail.webp" alt="" loading="lazy" decoding="async">
+                    <img src="images/products/gallery/postcard-detail.webp" alt="" loading="lazy" decoding="async">
+                  </div>
+                  <span class="home-printer__print-mark">Memoria Lab</span>
+                  <span class="home-printer__print-heart">♡</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="home-process__print-action" data-home-print-action hidden>
+            <button class="home-process__print-button" type="button" data-home-print aria-describedby="home-print-tip">In thử dải ảnh</button>
+            <span class="home-process__print-tip" id="home-print-tip" role="tooltip">Xem mô phỏng máy nhả ảnh</span>
+          </div>
+          <span class="home-process__print-status" role="status" data-home-print-status></span>
         </div>
+        <div class="home-process__content">
+          <h2 id="home-process-title">Từ khoảnh khắc <em>đến món quà.</em></h2>
 
-        <div class="steps-grid">
-          <article class="step-card">
-            <img src="images/photobooth-preview.jpg" alt="Xem trước bố cục dải ảnh khi chụp Photobooth" loading="lazy" decoding="async">
-            <div class="home-process__content">
-              <span class="step-card__number">01</span>
-              <h3>Chụp hoặc tải ảnh</h3>
-              <p>Chụp bằng Web Photobooth hoặc tải những bức ảnh bạn muốn lưu giữ.</p>
+          <fieldset class="home-process__steps" aria-label="Quy trình thiết kế">
+            <div class="home-process__options">
+              <input type="radio" class="home-process__radio" name="home-process-step" id="home-step-product" value="product" aria-describedby="home-step-product-note">
+              <label for="home-step-product"><span class="home-process__number" aria-hidden="true">01</span> Chọn sản phẩm</label>
+              <input type="radio" class="home-process__radio" name="home-process-step" id="home-step-photo" value="photo" aria-describedby="home-step-photo-note" checked>
+              <label for="home-step-photo"><span class="home-process__number" aria-hidden="true">02</span> Chụp hoặc tải ảnh</label>
+              <input type="radio" class="home-process__radio" name="home-process-step" id="home-step-design" value="design" aria-describedby="home-step-design-note">
+              <label for="home-step-design"><span class="home-process__number" aria-hidden="true">03</span> Hoàn thiện thiết kế</label>
+              <input type="radio" class="home-process__radio" name="home-process-step" id="home-step-print" value="print" aria-describedby="home-step-print-note">
+              <label for="home-step-print"><span class="home-process__number" aria-hidden="true">04</span> Đặt in</label>
             </div>
-          </article>
-          <article class="step-card">
-            <img src="images/studio-preview.jpg" alt="Sắp xếp ảnh và hình trang trí trong Custom Studio" loading="lazy" decoding="async">
-            <div class="home-process__content">
-              <span class="step-card__number">02</span>
-              <h3>Thiết kế</h3>
-              <p>Sắp xếp ảnh, thêm lời nhắn và chọn khung trang trí theo phong cách của bạn.</p>
+            <div class="home-process__notes">
+              <div class="home-process__note" id="home-step-product-note">
+                <img src="images/products/gallery/combo-overview.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
+                <p>Chọn dải ảnh, thiệp, khung ảnh hoặc bộ quà phù hợp với dịp của bạn.</p>
+              </div>
+              <div class="home-process__note" id="home-step-photo-note">
+                <img src="images/home-step-photobooth.webp" alt="" width="192" height="108" loading="lazy" decoding="async">
+                <p>Chụp bằng Photobooth trong mục Sáng tạo hoặc tải ảnh có sẵn theo yêu cầu của sản phẩm.</p>
+              </div>
+              <div class="home-process__note" id="home-step-design-note">
+                <img src="images/home-step-studio.webp" alt="" width="192" height="108" loading="lazy" decoding="async">
+                <p>Sắp xếp ảnh trong Studio, thêm lời nhắn và xem trước thiết kế.</p>
+              </div>
+              <div class="home-process__note" id="home-step-print-note">
+                <img src="images/products/gallery/scrapbook-lifestyle.webp" alt="" width="1024" height="512" loading="lazy" decoding="async">
+                <p>Thêm thiết kế vào giỏ hàng rồi đặt in để lưu giữ hoặc gửi tặng.</p>
+              </div>
             </div>
-          </article>
-          <article class="step-card">
-            <img src="images/21572.png" alt="Mã QR dùng để mở trang kỷ niệm" loading="lazy" decoding="async">
-            <div class="home-process__content">
-              <span class="step-card__number">03</span>
-              <h3>Gắn mã QR</h3>
-              <p>Dùng mã QR để kết nối món quà với trang kỷ niệm số.</p>
-            </div>
-          </article>
-          <article class="step-card">
-            <img src="images/bd7de513cc42206d8eb39cbd60e7bbb6.jpg" alt="Các ảnh in được sắp xếp thành một trang scrapbook" loading="lazy" decoding="async">
-            <div class="home-process__content">
-              <span class="step-card__number">04</span>
-              <h3>Đặt in</h3>
-              <p>In thiết kế đã hoàn thiện để lưu giữ hoặc trao tặng.</p>
-            </div>
-          </article>
+          </fieldset>
+
+          <a class="btn btn--primary home-process__cta" href="studio-select.html">
+            <span class="home-process__camera" aria-hidden="true"></span>
+            Chụp ảnh sáng tạo
+          </a>
         </div>
       </div>
     </section>
