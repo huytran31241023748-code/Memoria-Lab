@@ -39,7 +39,7 @@ Các trường liên quan đến sáng tạo:
 | `image`, `gallery` | string / string[] | Đường dẫn ảnh sản phẩm |
 | `specs` | object | Kích thước vật lý, chất liệu, bố cục và mô tả |
 | `options` | array | `code`, `group`, `optionLabel`, `label`, `surcharge` |
-| `photoUploadGroups` | array | `label`, `count`, `layout`, `allowMore`, `maxCount`, `hasQr`; mỗi phần tử là một thành phần vật lý |
+| `photoUploadGroups` | array | `componentNo`, `physicalSize`, `label`, `count`, `layout`, `allowMore`, `maxCount`, `hasQr`; mỗi phần tử là một thành phần vật lý |
 | `studioTemplates` | array | Template gắn với thành phần: `templateCode`, `templateVersion`, `name`, `physicalSize`, `componentNo`, `config` |
 
 `studioTemplates[].config` là JSON cấu hình template từ `templates.config_json`, gồm vùng ảnh, tọa độ, nền, vùng khóa và vùng QR nếu có. Không tự dựng lại tọa độ từ số ảnh nếu API đã trả cấu hình template.
@@ -124,7 +124,7 @@ const templateForComponent = (componentNo) =>
 ## 6. Trạng thái và giới hạn bàn giao
 
 - API danh sách/chi tiết sản phẩm đã có code. Unit/service tests dùng mock không chứng minh SQL Server/Azure đã được kiểm thử; kiểm thử SQL tích hợp cần cấu hình môi trường riêng.
-- `studioTemplates` được đọc từ `template_products` + `templates` đang active. Nếu DB chưa chạy seed/migration template tương ứng, mảng có thể rỗng; không tự bịa template hoặc tự chuyển sang template khác khổ.
+- `studioTemplates` được đọc từ `template_products` + phiên bản active mới nhất của `templates`. Nếu DB chưa chạy seed/migration template tương ứng, mảng có thể rỗng; không tự bịa template hoặc tự chuyển sang template khác khổ.
 - API hiện tại không trả template trong endpoint danh sách; gọi endpoint chi tiết sau khi chọn sản phẩm.
 - Bàn giao này cung cấp hợp đồng dữ liệu. Engine Studio, camera/Photobooth, upload/R2, crop/export và quản lý tài nguyên Admin vẫn do thành viên phụ trách các module đó thực hiện.
 - Tài liệu nguồn: `docs/api/README.md`, `backend/database/seed.sql`, `backend/database/migrations/007-studio-template-seed.sql`, `backend/database/migrations/012-product-photo-scope.sql`, `assets/studio/templates/README.md`, `js/studio/state.js`.
