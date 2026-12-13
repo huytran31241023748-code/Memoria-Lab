@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-13",
+  "branch": "feature/admin-dashboard-gd3",
+  "main": "5ff4833",
+  "localMerge": "605b6b7",
+  "node": "24.24.0",
+  "sql": {
+    "instance": "PhuCuong\\SQLEXPRESS02",
+    "version": "16.0.1000.6",
+    "engineEdition": 4,
+    "database": "MemoriaLab_CuongGD3_AdminDashboard",
+    "appliedLocalMigrations": [
+      "015",
+      "019",
+      "021",
+      "017"
+    ],
+    "migration022": "Not applied: baseline has CK_files_1..7, expected CK_files_status missing; no constraints removed"
+  },
+  "npmTest": {
+    "tests": 640,
+    "pass": 634,
+    "fail": 0,
+    "skip": 4,
+    "todo": 2
+  },
+  "localIntegration": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "authentication": "Simulated Admin session; real SQL/model/service/HTTP API/DOM renderer",
+    "matchedCounts": {
+      "failedPrintFiles": 1,
+      "paidOrdersMissingReadyFiles": 5
+    }
+  },
+  "check": {
+    "passed": true
+  },
+  "build": {
+    "passed": true,
+    "publicFiles": 373
+  },
+  "diffCheck": {
+    "passed": true
+  },
+  "cleanup": {
+    "remainingFixtureOrders": 0,
+    "remainingFixtureFiles": 0
+  },
+  "limits": [
+    "No new real-browser capture",
+    "No Azure/Vercel/R2 validation"
+  ],
+  "implementationCommitted": false,
+  "pushed": false
+}
