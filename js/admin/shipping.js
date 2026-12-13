@@ -1,4 +1,5 @@
 import { apiRequest } from "../core/api-client.js";
+import { bindPanelRefresh, describeAdminError, notifySessionExpired } from "./payment-shipping-common.js";
 // Vũ Huy: màn Admin Vận chuyển, gắn vào khung Admin của Cường tại #admin-shipping-content.
 // Cập nhật trạng thái theo thứ tự cho phép và nhập mã vận đơn. Không đổi trạng thái thanh toán.
 // API: GET /api/shipping/admin, PATCH /api/shipping/admin/:orderId.
@@ -15,6 +16,9 @@ export const SHIPMENT_STATUS_LABELS = {
 };
 const PAYMENT_LABELS = { unpaid: "Chưa thanh toán", paid: "Đã thanh toán", needs_review: "Cần đối soát" };
 const TONES = { delivered: "success", delivery_failed: "error", shipping: "pending", ready_to_ship: "neutral", not_ready: "neutral" };
+
+// Lỗi cho thấy dữ liệu trên màn hình đã cũ (lô/đơn vừa đổi ở nơi khác): đóng hộp thoại và tải lại danh sách.
+const STALE_ERRORS = new Set(["SHIPMENT_CHANGED", "SHIPMENT_STATUS_UNCHANGED", "SHIPMENT_TRANSITION_INVALID", "ORDER_CANCELLED", "ORDER_NOT_FOUND", "SHIPMENT_NOT_FOUND"]);
 
 const when = (value) => (value ? dateTime.format(new Date(value)) : "—");
 
@@ -51,6 +55,7 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
       <button type="submit" class="btn btn--primary">Lọc</button>
     </form>
     <p class="admin-ps-message" data-ship-message role="status"></p>
+    <button type="button" class="btn btn--secondary admin-ps-retry" data-ship-retry hidden>Thử lại</button>
     <div class="admin-ps-table-scroll">
       <table class="admin-ps-table" data-ship-table hidden>
         <caption>Vận chuyển</caption>
@@ -121,6 +126,7 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
   `;
 
   const filters = root.querySelector("[data-ship-filters]");
+  const retry = root.querySelector("[data-ship-retry]");
   const message = root.querySelector("[data-ship-message]");
   const table = root.querySelector("[data-ship-table]");
   const tbody = table.querySelector("tbody");
@@ -145,22 +151,47 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
   let loading = false;
   let saving = false;
   let editing = null;
+  let items = [];
   let opener = null;
+  let lastLoadError = null;
+
+  // Sau khi lưu/bị từ chối, GET tải lại không thành công:
+  // - 401/403: giữ nguyên thông báo hết phiên/thiếu quyền mà load() đã hiển thị (401 đã báo khung Admin);
+  // - lỗi máy chủ, mất mạng hoặc chưa tải được: nói rõ chưa tải lại được và mở nút Thử lại.
+  function reportReloadFailure(prefix) {
+    const status = lastLoadError?.status;
+    if (status === 401 || status === 403) return;
+    const cause = lastLoadError ? ` ${errorText(lastLoadError)}` : "";
+    report(message, `${prefix} nhưng chưa tải lại được danh sách.${cause} Bấm Thử lại để xem trạng thái mới.`, true);
+    retry.hidden = false;
+  }
 
   function report(target, text, isError = false) {
     target.setAttribute("role", isError ? "alert" : "status");
     target.textContent = text;
   }
 
+  // Lý do PATCH bị từ chối vì dữ liệu trên màn hình đã cũ. Câu "đã tải lại" chỉ thêm khi GET tải lại thật sự thành công.
+  function staleReason(error) {
+    if (error.code === "SHIPMENT_CHANGED") return "Thông tin vận chuyển vừa được cập nhật ở nơi khác.";
+    if (error.code === "SHIPMENT_STATUS_UNCHANGED" || error.code === "SHIPMENT_TRANSITION_INVALID") {
+      return "Trạng thái giao của đơn đã thay đổi nên bước chuyển này không còn hợp lệ.";
+    }
+    if (error.code === "ORDER_CANCELLED") return "Đơn đã hủy nên không cập nhật giao hàng.";
+    return "Không tìm thấy đơn hoặc lô vận chuyển.";
+  }
+
   function errorText(error) {
-    if (error.status === 401) return "Vui lòng đăng nhập bằng tài khoản Admin.";
-    if (error.status === 403 && error.code === "CSRF_REJECTED") return "Không xác nhận được yêu cầu. Hãy tải lại trang Admin rồi thử lại.";
-    if (error.status === 403) return "Tài khoản này không có quyền quản lý vận chuyển.";
+    notifySessionExpired(doc, error);
     // Điều kiện do backend kiểm tra trên dữ liệu đơn thật; giao diện chỉ hiển thị lý do.
     if (error.code === "ORDER_NOT_PAID") return "Không thể chuyển sang Sẵn sàng giao: đơn VNPay chưa được xác nhận thanh toán.";
     if (error.code === "PAYMENT_UNDER_REVIEW") return "Không thể chuyển sang Sẵn sàng giao: thanh toán của đơn đang chờ đối soát.";
     if (error.code === "ORDER_NOT_IN_PRODUCTION") return "Không thể chuyển sang Sẵn sàng giao: đơn chưa vào sản xuất.";
-    return error.message || "Không kết nối được dữ liệu vận chuyển.";
+    if (STALE_ERRORS.has(error.code)) return staleReason(error);
+    return describeAdminError(error, {
+      forbidden: "Tài khoản này không có quyền quản lý vận chuyển.",
+      fallback: "Không kết nối được dữ liệu vận chuyển.",
+    });
   }
 
   function setLoading(value) {
@@ -249,8 +280,10 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
   }
 
   async function load() {
-    if (loading) return;
+    if (loading) return false;
+    lastLoadError = null;
     setLoading(true);
+    retry.hidden = true;
     report(message, "Đang tải danh sách vận chuyển…");
     const params = new URLSearchParams();
     for (const name of ["status", "search"]) {
@@ -261,15 +294,22 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
     try {
       const { data } = await request(`shipping/admin?${params}`);
       totalPages = data.total_pages || 1;
-      renderRows(data.items || []);
+      items = data.items || [];
+      renderRows(items);
       table.hidden = false;
       pager.hidden = data.total <= data.page_size;
       pageInfo.textContent = `Trang ${data.page}/${totalPages} · ${data.total} đơn`;
       report(message, data.total ? "" : "Không có đơn phù hợp bộ lọc.");
+      return true;
     } catch (error) {
       table.hidden = true;
       pager.hidden = true;
+      items = [];
+      lastLoadError = error;
+      tbody.replaceChildren(); // không giữ trạng thái cũ khi chưa tải được bản mới từ backend
       report(message, errorText(error), true);
+      retry.hidden = error.status === 401 || error.status === 403;
+      return false;
     } finally {
       setLoading(false);
     }
@@ -367,17 +407,33 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
     }
     setSaving(true);
     report(formMessage, "Đang lưu…");
+    const orderId = editing.order_id;
+    const code = editing.order_code;
     try {
-      await request(`shipping/admin/${encodeURIComponent(editing.order_id)}`, { method: "PATCH", body: JSON.stringify(body) });
-      const code = editing.order_code;
-      setSaving(false);
-      closeForm();
-      await load();
-      report(message, `Đã cập nhật vận chuyển đơn ${code}.`);
+      await request(`shipping/admin/${encodeURIComponent(orderId)}`, { method: "PATCH", body: JSON.stringify(body) });
     } catch (error) {
       setSaving(false);
-      report(formMessage, errorText(error), true);
+      if (STALE_ERRORS.has(error.code)) {
+        // Dữ liệu trên màn hình đã cũ: không giữ hộp thoại với bước chuyển không còn đúng.
+        closeForm();
+        const reason = staleReason(error);
+        if (await load()) report(message, `${reason} Danh sách đã được tải lại, vui lòng kiểm tra rồi thao tác lại.`, true);
+        else reportReloadFailure(reason.replace(/\.$/, ""));
+      } else {
+        report(formMessage, errorText(error), true);
+      }
+      return;
     }
+    setSaving(false);
+    closeForm();
+    // Kết quả hiển thị lấy từ lần đọc lại backend, không suy ra từ dữ liệu vừa gửi.
+    if (!(await load())) {
+      reportReloadFailure(`Đã lưu vận chuyển đơn ${code}`);
+      return;
+    }
+    const saved = items.find((item) => String(item.order_id) === String(orderId));
+    if (!saved) report(message, `Đã cập nhật vận chuyển đơn ${code}. Đơn không còn nằm trong bộ lọc hiện tại.`);
+    else report(message, `Đã cập nhật vận chuyển đơn ${code}: ${SHIPMENT_STATUS_LABELS[saved.status] || saved.status}${saved.tracking_code ? `, mã vận đơn ${saved.tracking_code}` : ""}.`);
   });
   field("to_status").addEventListener("change", syncFailure);
   cancelButton.addEventListener("click", closeForm);
@@ -402,8 +458,9 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
     page = Math.min(totalPages, Math.max(1, page + (target.dataset.page === "next" ? 1 : -1)));
     load();
   });
+  retry.addEventListener("click", () => load());
 
-  return load();
+  return bindPanelRefresh(root, load);
 }
 
 if (typeof document !== "undefined") manageAdminShipping(document.querySelector("#admin-shipping-content"));
