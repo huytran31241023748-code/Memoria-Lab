@@ -105,6 +105,7 @@ Mỗi sản phẩm trả về `id`, `name`, `price` (giá gốc VND), `category`
 - ID phải là số nguyên dương an toàn; sai định dạng trả `400 INVALID_PRODUCT_ID`.
 - Không tìm thấy hoặc sản phẩm ngừng hoạt động trả `404 PRODUCT_NOT_FOUND`.
 - Ngoài các trường catalog, chi tiết có `detailDescription`, `previewOptions`, `options` (mã lựa chọn, nhóm, nhãn, phụ thu), và `photoUploadGroups` lấy từ `product_components`.
+- Chi tiết còn trả `studioTemplates` lấy từ `template_products` + `templates` đang active; mỗi phần tử có `templateCode`, `templateVersion`, `name`, `physicalSize`, `componentNo`, `config` (JSON cấu hình canvas). Studio gọi endpoint chi tiết sau khi chọn sản phẩm; endpoint danh sách không trả cấu hình template.
 
 Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như dữ liệu tham khảo theo lựa chọn. Không dùng giá hay tổng tiền do trình duyệt gửi làm giá chuẩn của đơn hàng; checkout phải đọc lại sản phẩm/biến thể và tính tiền trong transaction phía server. Checkout hiện chưa triển khai nên chưa được xem là luồng đặt hàng đã sẵn sàng.
 
@@ -116,6 +117,10 @@ Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như d�
 - Dùng [SQL kiểm tra danh mục](../../backend/database/verify-product-discovery.sql) và [hướng dẫn chạy theo môi trường](../../backend/database/migrations/products-handoff-kim-anh.md#giai-đoạn-3--tìm-kiếm-và-bộ-lọc-danh-mục) trước khi kiểm thử API trên database đích. Bộ lọc QR dùng cột hiện có từ baseline.
 - Chưa có bằng chứng lần chạy tích hợp SQL Server thật trong PR này. Cần người phụ trách hạ tầng xác nhận baseline/seed tương thích và kết nối SQL Server dùng chung trước khi chạy test tích hợp.
 - Checkout/pricing service chưa triển khai tính lại giá và phụ thu trong transaction; giá từ trình duyệt chỉ phục vụ hiển thị, không được dùng làm giá chuẩn cho đơn hàng.
+
+## Bàn giao API sản phẩm → Sáng tạo (Kim Anh → Vanh)
+
+Bảng 8 sản phẩm, giá, số ảnh theo thành phần, template/version, quy cách canvas và lựa chọn/phụ thu được ghi tại [hợp đồng API sản phẩm–Studio](../ban-giao/api-san-pham-studio-kim-anh.md). Không nhân bản catalog tĩnh trong Studio; dùng `GET /api/products/:productId` để lấy `studioTemplates` và `photoUploadGroups`.
 
 ## Upload file (Yến)
 
