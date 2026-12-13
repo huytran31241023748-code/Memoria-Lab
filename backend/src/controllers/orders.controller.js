@@ -8,4 +8,5 @@ module.exports = {
   ...require("./orders/state.controller"),
   ...require("./orders/snapshot.controller"),
   ...require("./orders/confirmation-email.controller"),
+  ...require("./orders/print-file.controller"),
 };

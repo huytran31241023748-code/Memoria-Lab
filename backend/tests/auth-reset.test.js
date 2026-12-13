@@ -33,8 +33,8 @@ before(async () => {
     if (user) pending.set(eventKey, { event_key: eventKey, kind: 'password_reset', user_id: user.user_id,
       email: user.email, created_at: new Date(clock), sent: false, claimed: false });
   });
-  insertSpy = mock.method(tokens, 'insertResetToken', async ({ userId, tokenHash }) => {
-    for (const row of rows.values()) if (row.userId === userId) row.used = true;
+  insertSpy = mock.method(tokens, 'insertResetToken', async ({ userId, tokenHash, preserveExisting }) => {
+    if (!preserveExisting) for (const row of rows.values()) if (row.userId === userId) row.used = true;
     rows.set(tokenHash.toString('hex'), { userId, expires: clock + 1800000, used: false });
   });
   mock.method(tokens, 'invalidateResetToken', async hash => { const row = rows.get(hash.toString('hex')); if (row) row.used = true; });
@@ -59,6 +59,7 @@ before(async () => {
     const row = pending.get(id);
     if (!row || row.sent || row.claimed) return null;
     row.claimed = true;
+    row.attempts = (row.attempts || 0) + 1;
     return row;
   });
   mock.method(notices, 'markSent', async id => { pending.get(id).sent = true; });
@@ -149,7 +150,7 @@ test('lỗi Brevo giữ công việc để gửi lại cùng event_key; phản h
   const key = [...pending.keys()][0];
   const env = { NODE_ENV: 'development', SQL_DATABASE: 'Test', AUTH_NOTIFICATION_DATABASE_CONFIRM: 'Test' };
   assert.deepEqual(await retryNotifications(env), { examined: 1, accepted: 0, pending: 1 });
-  assert.ok([...rows.values()].every(row => row.used));
+  assert.ok([...rows.values()].every(row => !row.used));
   providerFailure = false;
   rejectRecipient = true;
   assert.deepEqual(await retryNotifications(env), { examined: 1, accepted: 0, pending: 1 });
@@ -157,6 +158,19 @@ test('lỗi Brevo giữ công việc để gửi lại cùng event_key; phản h
   assert.deepEqual(await retryNotifications(env), { examined: 1, accepted: 1, pending: 0 });
   assert.equal(pending.size, 1);
   assert.equal([...pending.keys()][0], key);
+});
+
+test('mất phản hồi rồi gửi lại giữ liên kết đầu tiên dùng được', async () => {
+  receiptOverride = { accepted: false };
+  await post('', { email: account.email });
+  const env = { NODE_ENV: 'development', SQL_DATABASE: 'Test', AUTH_NOTIFICATION_DATABASE_CONFIRM: 'Test' };
+  await retryNotifications(env);
+  const first = messages[0].text.match(/token=([A-Za-z0-9_-]+)/)[1];
+  receiptOverride = undefined;
+  await retryNotifications(env);
+  assert.equal(messages[0].eventKey, messages[1].eventKey);
+  assert.equal(rowFor(first).used, false);
+  assert.equal((await complete(first)).status, 200);
 });
 
 test('auth từ chối receipt chỉ có messageId hoặc accepted=false; vẫn nhận danh sách accepted tương thích', async () => {

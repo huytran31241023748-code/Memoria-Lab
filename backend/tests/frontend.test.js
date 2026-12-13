@@ -156,6 +156,20 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
 
     // Ảnh giới thiệu đã được thay theo yêu cầu; vẫn giữ baseline cho phần còn lại.
     if (file === "about.html") {
+      assert.ok(document.body.hasAttribute("data-catalog-snow"));
+      document.body.removeAttribute("data-catalog-snow");
+      assert.ok(document.body.hasAttribute("data-snow-white"));
+      document.body.removeAttribute("data-snow-white");
+      const bells = document.querySelector(".about-festive-bells");
+      assert.equal(bells?.getAttribute("src"), "images/product-christmas/bells.webp");
+      for (const selector of [".about-garland", ".about-train"]) {
+        const decoration = document.querySelector(selector);
+        assert.ok(decoration, `about.html: ${selector}`);
+        decoration.remove();
+      }
+      const editorialCss = document.querySelector('link[href="css/about-editorial.css"]');
+      assert.ok(editorialCss, "about.html: CSS giới thiệu");
+      editorialCss.remove();
       const heroImage = document.querySelector(".about-hero__image img");
       assert.ok(heroImage, "about.html: ảnh giới thiệu");
       assert.equal(heroImage.getAttribute("src"), "images/banner-about-us-updated.png");
@@ -345,6 +359,7 @@ async function openPage(file, query = "", storedCart) {
   window.fetch = async (input) => {
     const url = new URL(String(input), window.location.href);
     const match = url.pathname.match(/^\/api\/products\/(\d+)$/);
+    const category = url.searchParams.get("category");
 
     const toApiProduct = (product) => ({
       ...product,
@@ -371,7 +386,7 @@ async function openPage(file, query = "", storedCart) {
       ? product
         ? toApiProduct(product)
         : null
-      : products.map(toApiProduct);
+      : products.filter((item) => !category || item.category === category).map(toApiProduct);
 
     return {
       ok: match ? Boolean(data) : true,
@@ -448,6 +463,42 @@ async function openPage(file, query = "", storedCart) {
     close: () => dom.window.close(),
   };
 }
+
+test("trang chủ mở đúng danh mục sản phẩm và bước chọn mẫu Sáng tạo", async (t) => {
+  const home = await openPage("index.html");
+  t.after(home.close);
+
+  const creativeLinks = home.document.querySelectorAll(
+    '.home-process__cta, .site-nav a[href="studio-select.html"], .footer-links a[href="studio-select.html"]',
+  );
+  assert.equal(creativeLinks.length, 3);
+  assert.ok([...creativeLinks].every((link) => link.getAttribute("href") === "studio-select.html"));
+
+  const categoryLinks = [...home.document.querySelectorAll(".home-category-grid a")];
+  assert.equal(categoryLinks.length, 4);
+  for (const link of categoryLinks) {
+    const destination = new URL(link.href);
+    const category = destination.searchParams.get("category");
+    assert.equal(destination.pathname, "/products.html");
+    assert.equal(destination.hash, "#danh-sach-san-pham");
+
+    const catalog = await openPage("products.html", destination.search + destination.hash);
+    try {
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(catalog.document.querySelector('[data-product-filters] [aria-pressed="true"]').dataset.filter, category);
+      const actual = [...catalog.document.querySelectorAll("#product-list .product-card__title-link")].map((item) => item.textContent);
+      const expected = catalog.window.products.filter((item) => item.category === category).map((item) => item.name);
+      assert.ok(expected.length > 0);
+      assert.deepEqual(actual, [...expected]);
+
+      catalog.document.querySelector('[data-filter="all"]').click();
+      await new Promise((resolve) => setImmediate(resolve));
+      assert.equal(new URL(catalog.window.location.href).searchParams.get("category"), null);
+    } finally {
+      catalog.close();
+    }
+  }
+});
 
 
 for (let id = 1; id <= 8; id += 1) {

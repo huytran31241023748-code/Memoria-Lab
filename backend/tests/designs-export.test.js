@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { createExportService } = require("../src/services/designs/export.service");
 
 const canvasConfig = {
-  source_images: [{ file_id: 31 }, { file_id: 32 }],
+  source_images: [{ file_id: 31, slot_index: 1 }, { file_id: 32, slot_index: 2 }],
 };
 
 function fixture({ orderReference = false, versionOverrides = {}, fileOverrides = {} } = {}) {
@@ -29,6 +29,10 @@ function fixture({ orderReference = false, versionOverrides = {}, fileOverrides 
       print_file_id: null,
       ...versionOverrides,
     },
+    sourceFiles: [
+      { slot_index: 1, file_id: 31, filter_name: "none" },
+      { slot_index: 2, file_id: 32, filter_name: "none" },
+    ],
   };
   class Transaction {
     async begin() {}
@@ -61,6 +65,9 @@ function fixture({ orderReference = false, versionOverrides = {}, fileOverrides 
       designId === 17 && versionId === 42 ? { ...state.version } : null
     ),
     findOrderReferences: async () => orderReference,
+    listVersionSourceFiles: async ({ designId, versionId, userId }) => (
+      designId === 17 && versionId === 42 && userId === 2 ? state.sourceFiles : []
+    ),
     attachExportFiles: async (data) => {
       if (state.version.preview_file_id !== null || state.version.print_file_id !== null) return null;
       state.attached = data;
@@ -156,6 +163,18 @@ test("export requires owned source files and rejects versions already referenced
     (error) => error.status === 409 && error.code === "DESIGN_VERSION_ORDERED",
   );
   assert.equal(ordered.state.attached, null);
+});
+
+test("export uses the SQL version-file links as the source of truth", async () => {
+  const mismatchedConfig = {
+    source_images: [{ file_id: 999, slot_index: 1 }, { file_id: 998, slot_index: 2 }],
+  };
+  const { service, state } = fixture({
+    versionOverrides: { canvas_config_json: JSON.stringify(mismatchedConfig) },
+  });
+  const result = await service.exportDesign(command());
+  assert.equal(state.committed, 1);
+  assert.equal(result.version_id, 42);
 });
 
 test("export cannot replace files already attached to a version", async () => {
