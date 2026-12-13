@@ -234,7 +234,6 @@ export function mountProductDetail(root, { request, categories, currency, timest
     const current = { id, isEdit: editing, request: new AbortController() };
     screen = current;
     title.textContent = editing ? "Chỉnh sửa sản phẩm" : "Chi tiết sản phẩm";
-    find("crumb").textContent = title.textContent;
     find("back").href = editing && id ? `#products/${id}` : "#products";
     find("back").lastChild.textContent = editing && id ? " Quay lại chi tiết" : " Quay lại danh sách";
     find("error").hidden = find("read").hidden = find("actions").hidden = find("code").hidden = form.hidden = find("notice").hidden = true;

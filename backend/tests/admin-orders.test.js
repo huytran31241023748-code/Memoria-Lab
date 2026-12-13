@@ -73,7 +73,7 @@ test("Chỉ tải khi mở mục Đơn hàng, thoát HTML và đọc đúng đơ
   assert.equal(button.textContent.trim(), "Xem chi tiết");
   button.click();
   await tick();
-  assert.deepEqual(urls[1], ["/api/orders/8", "GET"]);
+  assert.deepEqual(urls[1], ["/api/admin/orders/8", "GET"]);
   const dialog = root.querySelector("dialog");
   assert.ok(dialog.open);
   assert.equal(root.querySelector("[data-order-list]").hidden, true);
@@ -114,7 +114,7 @@ test("Lỗi kết nối cho thử lại và đóng hộp thoại trước khi c�
   let finish;
   let count = 0;
   const { root } = await setup(t, url => {
-    if (url === "/api/orders/8") return new Promise(resolve => { finish = resolve; });
+    if (url === "/api/admin/orders/8") return new Promise(resolve => { finish = resolve; });
     if (count++ === 0) throw new Error("offline");
     return ok(list);
   });
@@ -211,4 +211,46 @@ test("Khoảng ngày sai ẩn kết quả cũ và không cho xuất", async t =>
   await tick();
   assert.equal(urls.length, 2);
   assert.equal(root.querySelector("table").hidden, false);
+});
+
+
+test('Admin order detail has its own guarded route and preserves Customer ownership', async t => {
+  const { once } = require('node:events');
+  const { createApp } = require('../src/app');
+  const sessions = require('../src/services/auth/session-manager');
+  const itemModel = require('../src/models/orders/order-item.model');
+  const historyModel = require('../src/models/orders/state-history.model');
+  const previousBase = process.env.APP_BASE_URL;
+  process.env.APP_BASE_URL = 'https://memoria.test';
+  let currentUser = { id: 25, role: 'customer' };
+  t.mock.method(sessions, 'resolve', async () => ({ user: currentUser }));
+  const reads = t.mock.method(model, 'findOrderById', async ({ orderId }) => orderId === 8 ? { ...row, user_id: 25, subtotal: 178000 } : null);
+  t.mock.method(itemModel, 'findItemsOfOrder', async () => []);
+  t.mock.method(itemModel, 'findComponentsOfOrder', async () => []);
+  t.mock.method(historyModel, 'findOrderHistory', async () => []);
+  const server = createApp({ serveFrontend: false }).listen(0, '127.0.0.1');
+  t.after(async () => {
+    await new Promise(resolve => server.close(resolve));
+    if (previousBase === undefined) delete process.env.APP_BASE_URL;
+    else process.env.APP_BASE_URL = previousBase;
+  });
+  await once(server, 'listening');
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const headers = { Cookie: '__Host-memoria_session=' + 'A'.repeat(43) };
+  assert.equal((await fetch(base + '/api/admin/orders/8')).status, 401);
+  assert.equal((await fetch(base + '/api/admin/orders/8', { headers })).status, 403);
+  assert.equal(reads.mock.callCount(), 0, 'Denied callers never read an order');
+  const own = await fetch(base + '/api/orders/8', { headers });
+  assert.equal(own.status, 200);
+  const ownerBody = await own.json();
+  currentUser = { id: 26, role: 'customer' };
+  assert.equal((await fetch(base + '/api/orders/8', { headers })).status, 404);
+  currentUser = { id: 1, role: 'admin' };
+  assert.equal((await fetch(base + '/api/orders/8', { headers })).status, 403);
+  const admin = await fetch(base + '/api/admin/orders/8', { headers });
+  assert.equal(admin.status, 200);
+  assert.deepEqual((await admin.json()).data, ownerBody.data);
+  const missing = await fetch(base + '/api/admin/orders/999', { headers });
+  assert.equal(missing.status, 404);
+  assert.equal((await missing.json()).error.code, 'ORDER_NOT_FOUND');
 });

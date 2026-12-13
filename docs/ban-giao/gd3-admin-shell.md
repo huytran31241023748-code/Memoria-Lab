@@ -193,3 +193,8 @@ khung không triển khai nghiệp vụ Dashboard, tài nguyên, xuất file hay
   nhập. Test backend kiểm tra validation/quyền truy cập bằng mock phiên; không
   kiểm chứng truy vấn hoặc dữ liệu SQL thật. Runtime Node v26.13.1 nằm ngoài
   `engines.node: 24.x`.
+
+
+## UI cuối và bản chuẩn bị commit — 13/12/2026
+
+URL nghiệm thu cuối: http://127.0.0.1:3119/admin.html#dashboard, dùng sidebar đến màn tương ứng. Giữ Voucher thuộc Bán hàng, nhãn Voucher/#vouchers, không breadcrumb; tiêu đề đồng bộ font/màu/cỡ/vị trí theo Voucher. Tài nguyên có thống kê gọn/cách mô tả; các nút Voucher và tiêu đề dialog dùng màu đậm đã duyệt. Bản sạch, cách tách PR phụ thuộc và bằng chứng cuối: [bàn giao tích hợp](gd3-admin-integration-ready.md). Chưa stage/commit/push.

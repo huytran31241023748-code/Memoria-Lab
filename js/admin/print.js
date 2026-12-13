@@ -40,7 +40,7 @@ const markup = `<div class="ap-heading"><div><h1 id="admin-print-heading" tabind
  <div data-print-results hidden></div><div class="ap-pager" data-print-pager hidden><span data-print-count></span><div><button type="button" data-print-page="prev">Trước</button><span data-print-page-label></span><button type="button" data-print-page="next">Sau</button></div></div></div>
  <section data-print-detail class="ap-detail" hidden aria-label="Chi tiết kỹ thuật"></section>
  <p data-print-notice role="status" aria-live="polite" hidden></p>
- <dialog data-print-dialog class="ap-quick" aria-labelledby="ap-quick-heading"><div class="ap-quick-heading"><h2 id="ap-quick-heading">Chi tiết nhanh công việc</h2><button type="button" data-print-close aria-label="Đóng">×</button></div><div data-print-quick-body></div><footer><button type="button" data-print-close>Đóng</button><button type="button" class="ap-primary" data-print-full>Xem chi tiết đầy đủ</button></footer></dialog>`;
+ <dialog data-print-dialog class="ap-quick" aria-labelledby="ap-quick-heading"><div class="ap-quick-heading"><h2 id="ap-quick-heading">Chi tiết nhanh công việc</h2></div><div data-print-quick-body></div><footer><button type="button" data-print-close>Đóng</button><button type="button" class="ap-primary" data-print-full>Xem chi tiết đầy đủ</button></footer></dialog>`;
 
 export function mountAdminPrint(doc = document, request = apiRequest, binaryFetch = fetch) {
   const panel = doc.querySelector('[data-admin-panel="print"]'), root = panel?.querySelector('#admin-print-content');

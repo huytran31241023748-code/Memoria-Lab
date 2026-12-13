@@ -100,7 +100,7 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
       <span data-page-info></span>
       <button type="button" class="btn btn--secondary" data-page="next">Trang sau</button>
     </nav>
-    <dialog class="admin-ps-dialog" aria-labelledby="admin-pay-detail-title">
+    <dialog class="admin-ps-dialog admin-pay-detail-dialog" aria-labelledby="admin-pay-detail-title">
       <div class="admin-ps-dialog-head">
         <h2 id="admin-pay-detail-title">Chi tiết thanh toán</h2>
         <button type="button" class="btn btn--secondary" data-pay-close>Đóng</button>
@@ -225,66 +225,81 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
 
   function renderDetail({ order, attempts, events }) {
     detail.replaceChildren();
-    const info = section(`Đơn ${order.order_code}`);
+    function text(tag, content, className) {
+      const el = doc.createElement(tag);
+      el.textContent = content;
+      if (className) el.className = className;
+      return el;
+    }
+    function block(className) {
+      const el = doc.createElement("div");
+      el.className = className;
+      return el;
+    }
+    function empty(parent, message) { parent.append(text("p", message, "apd-empty")); }
+    const summary = block("apd-summary");
+    const identity = block("apd-identity");
+    identity.append(text("p", "Thông tin thanh toán", "apd-eyebrow"), text("h3", "Đơn " + order.order_code),
+      badge(doc, label(PAYMENT_STATUS_LABELS, order.payment_status), paymentTone(order.payment_status)));
+    const total = block("apd-total");
+    total.append(text("span", "Tổng thanh toán"), text("strong", money(order.grand_total)));
+    summary.append(identity, total);
+
+    const overview = block("apd-overview");
+    const info = section("Thông tin đơn hàng");
     info.append(list([
       ["Người nhận", order.recipient_name || "—"],
-      ["Tiền hàng", money(order.subtotal)],
-      ["Giảm giá", money(order.discount_total)],
-      ["Phí giao", money(order.shipping_fee)],
-      ["Tổng thanh toán", money(order.grand_total)],
-      ["Trạng thái thanh toán", badge(doc, label(PAYMENT_STATUS_LABELS, order.payment_status), paymentTone(order.payment_status))],
       ["Cập nhật thanh toán", when(order.payment_status_updated_at)],
       ["Hạn thanh toán", when(order.payment_due_at)],
     ]));
+    const breakdown = section("Chi tiết số tiền");
+    breakdown.append(list([
+      ["Tiền hàng", money(order.subtotal)], ["Giảm giá", money(order.discount_total)], ["Phí giao", money(order.shipping_fee)],
+    ]));
+    overview.append(info, breakdown);
 
     const history = section("Các lần thử thanh toán");
-    if (!attempts.length) {
-      const p = doc.createElement("p");
-      p.textContent = "Đơn chưa có lần thử thanh toán.";
-      history.append(p);
-    } else {
-      const scroll = doc.createElement("div");
-      scroll.className = "admin-ps-table-scroll";
-      const t = doc.createElement("table");
-      t.className = "admin-ps-table";
-      t.innerHTML = `<caption>Lịch sử lần thử</caption><thead><tr>
-        <th scope="col">Lần</th><th scope="col">Mã giao dịch</th><th scope="col">Số tiền</th><th scope="col">Trạng thái</th>
-        <th scope="col">Mã phản hồi</th><th scope="col">Chữ ký / Số tiền</th><th scope="col">Tạo lúc</th><th scope="col">Phản hồi lúc</th>
-        <th scope="col">Đối soát</th></tr></thead><tbody></tbody>`;
+    if (!attempts.length) empty(history, "Đơn chưa có lần thử thanh toán.");
+    else {
+      const entries = doc.createElement("ol");
+      entries.className = "apd-attempts";
+      const reconciliation = { not_required: "Không cần đối soát", pending: "Chờ đối soát", matched: "Đã khớp", mismatch: "Không khớp" };
+      const check = v => v === true ? "Khớp" : v === false ? "Không khớp" : "Chưa có kết quả";
       for (const a of attempts) {
-        const row = doc.createElement("tr");
-        cell(row, String(a.attempt_no));
-        cell(row, a.txn_ref);
-        cell(row, money(a.amount));
-        cell(row, "").append(badge(doc, label(ATTEMPT_STATUS_LABELS, a.status), attemptTone(a.status)));
-        cell(row, a.response_code || "—");
-        const check = (v) => (v === true ? "khớp" : v === false ? "lệch" : "—");
-        cell(row, `${check(a.signature_valid)} / ${check(a.amount_matched)}`);
-        cell(row, when(a.created_at));
-        cell(row, when(a.responded_at));
-        cell(row, a.reconciliation_note ? `${a.reconciliation_status}: ${a.reconciliation_note}` : a.reconciliation_status || "—");
-        t.tBodies[0].append(row);
+        const entry = doc.createElement("li");
+        const head = block("apd-attempt-head");
+        const reference = block("apd-attempt-reference");
+        reference.append(text("h4", "Lần thử " + a.attempt_no), text("p", a.txn_ref || "—", "apd-reference"));
+        const outcome = block("apd-outcome");
+        outcome.append(text("strong", money(a.amount)), badge(doc, label(ATTEMPT_STATUS_LABELS, a.status), attemptTone(a.status)));
+        head.append(reference, outcome);
+        const fields = block("apd-attempt-fields");
+        fields.append(list([
+          ["Mã phản hồi", a.response_code || "—"], ["Chữ ký", check(a.signature_valid)], ["Số tiền đối chiếu", check(a.amount_matched)],
+        ]), list([
+          ["Tạo lúc", when(a.created_at)], ["Phản hồi lúc", when(a.responded_at)], ["Đối soát", label(reconciliation, a.reconciliation_status)],
+        ]));
+        entry.append(head, fields);
+        if (a.reconciliation_note) entry.append(text("p", "Ghi chú đối soát: " + a.reconciliation_note, "apd-note"));
+        entries.append(entry);
       }
-      scroll.append(t);
-      history.append(scroll);
+      history.append(entries);
     }
 
     const log = section("Nhật ký nhận kết quả");
-    if (!events.length) {
-      const p = doc.createElement("p");
-      p.textContent = "Chưa nhận kết quả nào từ VNPay.";
-      log.append(p);
-    } else {
+    if (!events.length) empty(log, "Chưa nhận kết quả nào từ VNPay.");
+    else {
       const ul = doc.createElement("ul");
-      ul.className = "admin-ps-events";
+      ul.className = "apd-events";
       for (const e of events) {
         const li = doc.createElement("li");
-        li.textContent = `${when(e.received_at)} · ${label(EVENT_SOURCE_LABELS, e.source)} · ${e.txn_ref} · ${label(EVENT_RESULT_LABELS, e.processing_result)}${e.note ? ` · ${e.note}` : ""}`;
+        const description = label(EVENT_SOURCE_LABELS, e.source) + " · " + e.txn_ref + " · " + label(EVENT_RESULT_LABELS, e.processing_result) + (e.note ? " · " + e.note : "");
+        li.append(text("strong", when(e.received_at)), text("p", description));
         ul.append(li);
       }
       log.append(ul);
     }
-    detail.append(info, history, log);
+    detail.append(summary, overview, history, log);
   }
 
   let opener = null;

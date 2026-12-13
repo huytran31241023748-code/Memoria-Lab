@@ -14,14 +14,20 @@
 .admin-vouchers :focus-visible{outline:2px solid var(--av-accent);outline-offset:3px}
 .admin-vouchers button.av-primary{background:var(--av-pink);border-color:var(--av-pink);color:#fff;font-weight:600}
 .admin-vouchers button.av-primary:hover:not(:disabled){background:#c85e87;border-color:#c85e87}
+.admin-vouchers button[data-voucher-create],.admin-vouchers button[data-voucher-detail-edit],.admin-vouchers button[data-voucher-save]{background:var(--accent,#a44366);border-color:var(--accent,#a44366);color:#fff;font-weight:700}
+.admin-vouchers button[data-voucher-create]:hover:not(:disabled),.admin-vouchers button[data-voucher-detail-edit]:hover:not(:disabled),.admin-vouchers button[data-voucher-save]:hover:not(:disabled){background:#8a3453;border-color:#8a3453}
+.admin-vouchers button[data-voucher-reset]{color:var(--accent,#a44366);border-color:var(--accent,#a44366);font-weight:700}
 .admin-vouchers .av-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:26px}
 .admin-vouchers .av-heading h1{font:700 clamp(28px,3vw,36px)/1.3 AdminVoucherDisplay,Georgia,serif;color:#33252c;margin:0 0 7px}
 .admin-vouchers .av-heading p{font-size:12px;line-height:1.7;margin:0;color:#6d535f}
 .admin-vouchers .av-heading>button{flex:none;min-width:146px}
 .admin-vouchers .av-filters{display:flex;flex-wrap:wrap;gap:10px;padding:18px;border:1px solid var(--av-border);border-radius:10px;background:#fff;margin-bottom:20px;align-items:center}
-.admin-vouchers .av-filters label{min-width:0;flex:1 1 150px}
-.admin-vouchers .av-filters .av-search{flex:2 1 230px;display:flex;align-items:center;gap:8px;border:1px solid var(--av-border);border-radius:7px;padding:0 12px;color:var(--av-muted)}
+.admin-vouchers .av-filters>label{min-width:0;flex:1 1 150px}
+.admin-vouchers .av-filters .av-search{flex:2 1 230px;display:flex;align-items:center;min-width:0;border:1px solid var(--av-border);border-radius:7px;padding:0 4px 0 12px;margin:0;color:var(--av-muted)}
+.admin-vouchers .av-search label{flex:1;min-width:0}
 .admin-vouchers .av-search input{border:0;padding-inline:0;background:transparent}
+.admin-vouchers .av-search button{display:grid;place-items:center;flex:0 0 40px;min-height:40px;padding:8px;border:0;border-left:1px solid var(--av-border);border-radius:0 5px 5px 0;color:var(--accent,#a44366)}
+.admin-vouchers .av-search button svg{width:19px;height:19px}
 .admin-vouchers input,.admin-vouchers select{width:100%;min-width:0;max-width:100%;border:1px solid var(--av-border);border-radius:6px;background:#fff;padding:9px 11px;color:#46303b;font-size:12px;min-height:40px}
 .admin-vouchers .av-filters>button{flex:none}
 .admin-vouchers .av-count{color:var(--av-muted);font-size:11px;margin:0 0 12px}
@@ -57,6 +63,7 @@
 .admin-vouchers .av-card[data-state="exhausted"] .av-progress>span{background:#c64a55}
 .admin-vouchers .av-card>footer{display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #f3e4ea}
 .admin-vouchers .av-card>footer>button{flex:1;min-width:0;font-weight:500}
+.admin-vouchers .av-card>footer>button[data-voucher-detail]{color:var(--accent,#a44366);border-color:var(--accent,#a44366);font-weight:700}
 .admin-vouchers .av-more{position:relative;flex:none}
 .admin-vouchers summary{display:grid;place-items:center;list-style:none;width:36px;padding:6px;font-size:20px;line-height:1}
 .admin-vouchers summary::-webkit-details-marker{display:none}
@@ -79,6 +86,7 @@
 .admin-vouchers .av-dialog::backdrop{background:#39263166}
 .admin-vouchers .av-dialog header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 22px;border-bottom:1px solid var(--av-border);background:#fff1f6}
 .admin-vouchers .av-dialog h2{font-size:17px;font-weight:600;font-family:inherit;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.admin-vouchers #av-detail-title,.admin-vouchers #av-form-title{color:var(--accent,#a44366);font-weight:700}
 .admin-vouchers .av-dialog header button{font-size:22px;line-height:1;min-width:36px;padding:4px;border-color:transparent;background:transparent}
 .admin-vouchers .av-dialog-body{padding:22px}
 .admin-vouchers .av-dialog footer{display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--av-border);padding:14px 22px;background:#fff7fa}
@@ -114,8 +122,8 @@
  .admin-vouchers .av-heading>button{width:100%}
  .admin-vouchers .av-cards,.admin-vouchers .av-skeletons{grid-template-columns:minmax(0,1fr)}
  .admin-vouchers .av-filters{padding:12px;gap:8px}
- .admin-vouchers .av-filters label{flex-basis:calc(50% - 8px)}
- .admin-vouchers .av-filters label:last-of-type{flex:1 1 100%}
+ .admin-vouchers .av-filters>label{flex-basis:calc(50% - 8px)}
+ .admin-vouchers .av-filters>label:last-of-type{flex:1 1 100%}
  .admin-vouchers .av-card{padding:18px}
  .admin-vouchers .av-card-top{margin-bottom:18px}
  .admin-vouchers .av-offer strong{font-size:22px}

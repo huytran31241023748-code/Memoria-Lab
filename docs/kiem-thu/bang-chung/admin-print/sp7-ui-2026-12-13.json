@@ -1,0 +1,207 @@
+{
+  "environment": "isolated SQL Express, real HTTP auth + R2 test reads, jsdom UI",
+  "database": "MemoriaLab_CuongGD3_PR49Print_3c834d40",
+  "syntheticPayments": true,
+  "cases": [
+    {
+      "name": "Guest401 and Customer403 on both unchanged APIs",
+      "outcome": "PASS"
+    },
+    {
+      "name": "SP7 positive: UI enables, downloads exact order QR PNG, QR decodes",
+      "outcome": "PASS",
+      "filename": "Memoria-QA-PRINT-e11504e9-SP7-dong-5-v1.png",
+      "bytes": 9561,
+      "sha256": "5f41dfb33a5a2ec844db045e44bf95baedf3871b427b4c2d1e82fb098a77fe9d",
+      "fileId": 11,
+      "width": 591,
+      "height": 1772,
+      "qrMatchesOrderMemory": true
+    },
+    {
+      "name": "SP7 DB negative: unpaid",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "Chỉ tải file khi đơn hàng đã thanh toán hợp lệ.",
+      "code": "PRINT_PAYMENT_REQUIRED"
+    },
+    {
+      "name": "SP7 DB negative: cancelled",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "Đơn hàng đã hủy.",
+      "code": "PRINT_ORDER_CANCELLED"
+    },
+    {
+      "name": "SP7 DB negative: QR link belongs to another user",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "Chưa có liên kết QR hợp lệ của dòng đơn.",
+      "code": "PRINT_QR_NOT_READY"
+    },
+    {
+      "name": "SP7 DB negative: pending",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "Chờ PNG đã ghép QR của đúng phiên bản đã mua và dòng đơn.",
+      "code": "PRINT_QR_NOT_READY"
+    },
+    {
+      "name": "SP7 DB negative: processing",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "File PNG có QR của dòng đơn đang được xử lý.",
+      "code": "PRINT_QR_NOT_READY"
+    },
+    {
+      "name": "SP7 DB negative: failed",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "Tạo file PNG có QR của dòng đơn gặp lỗi. Chưa thể tải file.",
+      "code": "PRINT_QR_NOT_READY"
+    },
+    {
+      "name": "SP7 DB negative: original pre-QR file",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "Chờ PNG đã ghép QR của đúng phiên bản đã mua và dòng đơn.",
+      "code": "PRINT_QR_NOT_READY"
+    },
+    {
+      "name": "SP7 DB negative: foreign snapshot owner",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "Chưa có phiên bản hợp lệ khớp bản đã mua.",
+      "code": "PRINT_SNAPSHOT_INVALID"
+    },
+    {
+      "name": "SP7 DB negative: foreign PNG owner",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "File PNG sản xuất chưa sẵn sàng hoặc metadata không hợp lệ.",
+      "code": "PRINT_FILE_NOT_READY"
+    },
+    {
+      "name": "SP7 UI fault injection: print-files API503",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "Chưa truy cập được file sản xuất của đơn hàng. Vui lòng thử lại sau."
+    },
+    {
+      "name": "SP7 UI fault injection: wrong file_id",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "File PNG sản xuất chưa sẵn sàng hoặc không khớp phiên bản đã mua."
+    },
+    {
+      "name": "SP7 UI fault injection: wrong item",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "Chưa có file sản xuất khớp dòng đơn và thành phần đã chọn."
+    },
+    {
+      "name": "SP7 UI fault injection: wrong component",
+      "outcome": "PASS",
+      "locked": true,
+      "reason": "Chưa có file sản xuất khớp dòng đơn và thành phần đã chọn."
+    },
+    {
+      "name": "SP7 real R2 size mismatch: server refuses, UI locks",
+      "outcome": "PASS",
+      "lockedAfterServerReject": true,
+      "reason": "Kích thước file in không khớp metadata."
+    },
+    {
+      "name": "READY component 0: UI download regression",
+      "outcome": "PASS",
+      "filename": "Memoria-QA-PRINT-e11504e9-READY-dong-1-v1.png",
+      "bytes": 9813,
+      "sha256": "9b71b12b839b5b9b3280614d1b620d536c4f57cef2ebfc823f9a37fdf65c70f5"
+    },
+    {
+      "name": "SP8 component 1: UI download regression",
+      "outcome": "PASS",
+      "filename": "Memoria-QA-PRINT-e11504e9-SP8-dong-2-tp1-v1.png",
+      "bytes": 9813,
+      "sha256": "d801713477f3abe1748aed057db34892416b011be24772b46f5d374a96bd341c"
+    },
+    {
+      "name": "SP8 component 2: UI download regression",
+      "outcome": "PASS",
+      "filename": "Memoria-QA-PRINT-e11504e9-SP8-dong-2-tp2-v1.png",
+      "bytes": 13887,
+      "sha256": "3d9d4f07cb3b8650c36abd0090161988e773f9bd3799264890544380efc14466"
+    },
+    {
+      "name": "SP7 restored: positive download and QR still pass",
+      "outcome": "PASS",
+      "filename": "Memoria-QA-PRINT-e11504e9-SP7-dong-5-v1.png",
+      "bytes": 9561,
+      "sha256": "5f41dfb33a5a2ec844db045e44bf95baedf3871b427b4c2d1e82fb098a77fe9d",
+      "fileId": 11,
+      "width": 591,
+      "height": 1772,
+      "qrMatchesOrderMemory": true
+    }
+  ],
+  "uiRequests": [
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/orders/5/print-files",
+    "/api/admin/orders/5/print-files/11",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/orders/5/print-files",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/orders/5/print-files",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/orders/5/print-files",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/orders/5/print-files",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/orders/5/print-files",
+    "/api/admin/orders/5/print-files/11",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/1/print/detail?item_id=1",
+    "admin/orders/1/print-files",
+    "/api/admin/orders/1/print-files/2",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/2/print/detail?item_id=2&component_no=1",
+    "admin/orders/2/print-files",
+    "/api/admin/orders/2/print-files/6",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/2/print/detail?item_id=2&component_no=2",
+    "admin/orders/2/print-files",
+    "/api/admin/orders/2/print-files/8",
+    "admin/print-jobs?page=1&page_size=10",
+    "admin/orders/5/print/detail?item_id=5",
+    "admin/orders/5/print-files",
+    "/api/admin/orders/5/print-files/11"
+  ],
+  "constraintsTrusted": true,
+  "fixtureRestored": true,
+  "qaSessionsLoggedOut": true,
+  "qaAccountsLocked": true
+}

@@ -17,17 +17,29 @@ function validFile(row, kind) {
 }
 function fileState(row) {
   if (!row.snapshot_valid) return 'invalid';
-  if (row.product_id === 7) return 'blocked';
+  if (row.product_id === 7 && !qrPrintReady(row)) {
+    if (row.order_print_status === 'processing') return 'processing';
+    if (row.order_print_status === 'failed') return 'failed';
+    return 'blocked';
+  }
   if (!row.print_file_id) return 'missing';
   if (['pending', 'verifying', 'processing'].includes(row.print_status)) return 'processing';
   if (row.print_status === 'failed') return 'failed';
   return validFile(row, 'print') ? 'ready' : 'invalid';
 }
+function qrPrintReady(row) {
+  return row.qr_linked && row.order_print_status === 'ready' &&
+    Boolean(row.print_file_id) && row.print_file_id !== row.design_print_file_id;
+}
 function blocked(row) {
   if (!row.snapshot_valid) return ['PRINT_SNAPSHOT_INVALID', 'Chưa có phiên bản hợp lệ khớp bản đã mua.'];
   if (row.order_status === 'cancelled') return ['PRINT_ORDER_CANCELLED', 'Đơn hàng đã hủy.'];
   if (row.payment_status !== 'paid') return ['PRINT_PAYMENT_REQUIRED', 'Chỉ tải file khi đơn hàng đã thanh toán hợp lệ.'];
-  if (row.product_id === 7) return ['PRINT_QR_NOT_READY', 'Chờ PNG đã ghép QR của đúng phiên bản đã mua. Liên kết QR chưa xác nhận QR nằm trên PNG.'];
+  if (row.product_id === 7 && !qrPrintReady(row)) return ['PRINT_QR_NOT_READY',
+    !row.qr_linked ? 'Chưa có liên kết QR hợp lệ của dòng đơn.' :
+      row.order_print_status === 'processing' ? 'File PNG có QR của dòng đơn đang được xử lý.' :
+        row.order_print_status === 'failed' ? 'Tạo file PNG có QR của dòng đơn gặp lỗi. Chưa thể tải file.' :
+          'Chờ PNG đã ghép QR của đúng phiên bản đã mua và dòng đơn.'];
   if (!validFile(row, 'print')) return ['PRINT_FILE_NOT_READY', 'File PNG sản xuất chưa sẵn sàng hoặc metadata không hợp lệ.'];
   return null;
 }
@@ -46,7 +58,7 @@ function project(row) {
     production_status: row.order_status, production_label: ORDER_STATUS_LABELS[row.order_status] || 'Chưa xác định',
     file_status: status, file_label: fileLabels[status], qr_linked: Boolean(row.qr_linked),
     updated_at: row.updated_at, preview_url: row.snapshot_valid && validFile(row, 'preview') ? resourceUrl(row, '/preview') : null,
-    print_file_id: row.product_id === 7 ? null : row.print_file_id, print_size_bytes: row.print_size_bytes,
+    print_file_id: row.print_file_id, print_size_bytes: row.print_size_bytes,
     download_eligible: !denied, download_enabled: false,
     download_reason: denied?.[1] || 'Đang chờ xác nhận file sản xuất của đơn hàng.',
     download_error: denied?.[0] || 'PRINT_FILES_CONFIRMATION_REQUIRED', download_url: null };

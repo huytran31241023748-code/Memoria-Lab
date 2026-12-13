@@ -101,7 +101,7 @@
 .admin-panel[data-admin-panel="orders"] { background: transparent; border: 0; padding: 0; }
 #admin-orders-heading, .ao-top h2 {
   color: var(--accent);
-  text-transform: uppercase;
+  text-transform: none;
   font-size: clamp(21px, 2vw, 28px); font-weight: 700; line-height: 1.35; font-family: "Playfair Display", Georgia, serif;
 }
 .ao-tools, .ao-columns section, .ao-info {

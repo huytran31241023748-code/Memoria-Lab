@@ -1,5 +1,6 @@
 const { Router, raw } = require("express");
 const controller = require("../controllers/admin.controller");
+const { getOrder } = require("../controllers/orders/query.controller");
 const { requireAuth } = require("../middlewares/auth.middleware");
 const { requireRole } = require("../middlewares/role.middleware");
 const { requireAuthOrigin } = require("../middlewares/auth-origin.middleware");
@@ -40,6 +41,7 @@ router.patch("/products/:productId/removal", requireAuthOrigin, products.setRemo
 router.get("/contacts", contacts.listContacts);
 router.patch("/contacts/:contactId/status", requireAuthOrigin, contacts.updateContactStatus);
 router.get("/orders", controller.listAdminOrders);
+router.get("/orders/:orderId", getOrder);
 router.get('/print-jobs', productionWorkspace.listPrintJobs);
 router.get('/orders/:orderId/print/detail', productionWorkspace.readPrintDetail);
 router.get('/orders/:orderId/print/preview', productionWorkspace.readPrintPreview);

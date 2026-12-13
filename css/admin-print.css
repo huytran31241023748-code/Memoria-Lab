@@ -105,9 +105,13 @@
  [data-admin-panel="print"] .ap-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  [data-admin-panel="print"] .ap-stats>div{padding:12px}[data-admin-panel="print"] .ap-stats strong{font-size:23px}
  [data-admin-panel="print"] .ap-table-wrap{display:none}[data-admin-panel="print"] .ap-cards{display:grid;gap:12px}
- [data-admin-panel="print"] .ap-card{background:#fff;border:1px solid var(--ap-border);border-radius:12px;padding:14px}
- [data-admin-panel="print"] .ap-card-top{display:flex;gap:12px;align-items:center}[data-admin-panel="print"] .ap-card p{font-size:12px;line-height:1.7}
- [data-admin-panel="print"] .ap-card footer{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+ [data-admin-panel="print"] .ap-card{display:grid;gap:12px;background:#fff;border:1px solid var(--ap-border);border-radius:12px;padding:16px}
+ [data-admin-panel="print"] .ap-card-top{display:flex;gap:14px;align-items:center}
+ [data-admin-panel="print"] .ap-card-top>div:last-child{min-width:0}
+ [data-admin-panel="print"] .ap-card-top strong{line-height:1.5;overflow-wrap:anywhere}
+ [data-admin-panel="print"] .ap-card p{margin:0;font-size:12px;line-height:1.8}
+ [data-admin-panel="print"] .ap-card .ap-badges{gap:8px}
+ [data-admin-panel="print"] .ap-card footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:0}
  [data-admin-panel="print"] .ap-tabs button{padding:7px 10px;font-size:11px}
  [data-admin-panel="print"] .ap-pager{flex-wrap:wrap}[data-admin-panel="print"] .ap-pager>div{margin-left:auto}
  [data-admin-panel="print"] .ap-detail{padding:14px}[data-admin-panel="print"] .ap-detail-grid,[data-admin-panel="print"] .ap-quick-grid{grid-template-columns:1fr}

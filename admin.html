@@ -11,9 +11,12 @@
   <link rel="stylesheet" href="./css/admin-product-detail.css?v=catalog-handoff">
   <link rel="stylesheet" href="./css/admin-assets.css?v=1">
   <link rel="stylesheet" href="./css/admin-print.css?v=1">
+  <link rel="stylesheet" href="./css/admin-reviews.css?v=1">
+  <link rel="stylesheet" href="./css/admin-users.css?v=1">
   <link rel="stylesheet" href="./css/admin-vouchers.css?v=1">
   <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="./css/admin-payments-shipping.css">
 </head>
 <body class="admin-page">
   <a class="admin-skip-link" href="#admin-main">Đến nội dung chính</a>
@@ -21,7 +24,6 @@
   <div class="admin-layout">
     <header class="admin-header">
       <div class="admin-header-brand" role="img" aria-label="Logo Memoria Lab - ADMIN PANEL">
-
         <span class="admin-header-brand-lockup">
           <img class="admin-brand-wordmark" src="./images/logo-memoria-header.png" alt="">
           <span class="admin-header-brand-label">ADMIN PANEL</span>
@@ -90,7 +92,7 @@
           </a>
           <a href="#vouchers" data-admin-link="vouchers" aria-current="page">
             <svg class="admin-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 8l-4 8"/></svg>
-            <span>Khuyến mãi</span>
+            <span>Voucher</span>
           </a>
         </div>
         <div class="admin-nav-group">
@@ -142,7 +144,8 @@
 
     <main id="admin-main" class="admin-main" tabindex="-1">
       <section class="admin-panel admin-panel--dashboard" data-admin-panel="dashboard" aria-labelledby="admin-dashboard-heading" hidden>
-        <h1 id="admin-dashboard-heading" tabindex="-1">DASHBOARD</h1>
+        <div class="admin-dashboard-heading"><h1 id="admin-dashboard-heading" tabindex="-1">Tổng quan vận hành</h1><span class="admin-dashboard-badge">VNPay Sandbox</span></div>
+        <p class="admin-dashboard-intro">Theo dõi đơn hàng, thanh toán và thành phẩm.</p>
         <div id="admin-dashboard-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
       </section>
 
@@ -200,7 +203,6 @@
 
       <section class="admin-panel admin-products" data-admin-panel="products" aria-labelledby="admin-products-heading" hidden>
         <header class="admin-products-heading" data-product-list-only>
-          <nav class="admin-products-crumb" aria-label="Đường dẫn"><a href="#dashboard">Admin</a> <span aria-hidden="true">›</span> <strong aria-current="page">Sản phẩm</strong></nav>
           <h1 id="admin-products-heading" tabindex="-1">Quản lý sản phẩm</h1>
           <p class="admin-products-intro">Theo dõi danh mục, giá bán và trạng thái kinh doanh trên Memoria Lab.</p>
         </header>
@@ -392,8 +394,6 @@
           </dialog>
         </div>
         <div class="admin-product-detail" data-product-detail hidden>
-          <nav class="admin-products-crumb" aria-label="Đường dẫn"><a href="#dashboard">Admin</a> <span aria-hidden="true">›</span> <a href="#products">Sản phẩm</a> <span aria-hidden="true">›</span> <strong data-detail-crumb aria-current="page">Chi tiết sản phẩm</strong></nav>
-          <a class="admin-product-back" href="#products" data-detail-back><span aria-hidden="true">‹</span> Quay lại danh sách</a>
           <header class="admin-product-detail-heading">
             <div class="admin-product-detail-identity">
               <h1 id="admin-product-detail-title" tabindex="-1">Chi tiết sản phẩm</h1>
@@ -406,6 +406,7 @@
               <a class="admin-products-button admin-products-primary" data-detail-edit>Chỉnh sửa sản phẩm</a>
             </div>
           </header>
+          <a class="admin-product-back" href="#products" data-detail-back><span aria-hidden="true">‹</span> Quay lại danh sách</a>
 
           <p class="admin-product-detail-notice" role="status" data-detail-notice hidden></p>
           <div class="admin-product-quick-loading admin-product-detail-grid" data-detail-loading aria-hidden="true"><span></span><div><span></span><span></span><span></span></div></div>
@@ -501,17 +502,17 @@
       </section>
 
       <section class="admin-panel" data-admin-panel="reviews" aria-labelledby="admin-reviews-heading" hidden>
-        <h1 id="admin-reviews-heading" tabindex="-1">Đánh giá</h1>
-        <div id="admin-reviews-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
+        <div class="admin-panel-heading"><h1 id="admin-reviews-heading" tabindex="-1">Đánh giá</h1><p>Xem và phản hồi đánh giá của khách hàng.</p></div>
+        <div id="admin-reviews-content"><p class="admin-state" role="status">Đang tải công cụ đánh giá…</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="users" aria-labelledby="admin-users-heading" hidden>
-        <h1 id="admin-users-heading" tabindex="-1">Người dùng</h1>
-        <div id="admin-users-content"><p class="admin-state" data-admin-state="pending" role="status">Chức năng đang được hoàn thiện.</p></div>
+        <div class="admin-users-heading"><h1 id="admin-users-heading" tabindex="-1">Quản lý người dùng</h1><p>Xem thông tin và quản lý trạng thái tài khoản Memoria Lab.</p></div>
+        <div id="admin-users-content"><p class="admin-state" role="status">Đang tải công cụ người dùng…</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="assets" aria-labelledby="admin-assets-heading" hidden>
-        <div id="admin-assets-content"><h1 id="admin-assets-heading" tabindex="-1">TÀI NGUYÊN</h1><p class="admin-state" role="status">Đang tải công cụ tài nguyên…</p></div>
+        <div id="admin-assets-content"><h1 id="admin-assets-heading" tabindex="-1">Tài nguyên</h1><p class="admin-state" role="status">Đang tải công cụ tài nguyên…</p></div>
       </section>
 
       <section class="admin-panel" data-admin-panel="print" aria-labelledby="admin-print-heading" hidden>
@@ -525,9 +526,14 @@
   <script type="module" src="./js/admin/account-header.js"></script>
   <script type="module" src="./js/admin/contacts.js"></script>
   <script defer src="./js/products.js"></script>
+  <script type="module" src="./js/admin/dashboard.js"></script>
   <script type="module" src="./js/admin/orders.js"></script>
   <script type="module" src="./js/admin/products.js?v=catalog-handoff"></script>
   <script type="module" src="./js/admin/assets.js?v=1"></script>
   <script type="module" src="./js/admin/print.js?v=1"></script>
+  <script type="module" src="./js/admin/reviews.js?v=1"></script>
+  <script type="module" src="./js/admin/users.js?v=1"></script>
+  <script type="module" src="./js/admin/payments.js"></script>
+  <script type="module" src="./js/admin/shipping.js"></script>
 </body>
 </html>

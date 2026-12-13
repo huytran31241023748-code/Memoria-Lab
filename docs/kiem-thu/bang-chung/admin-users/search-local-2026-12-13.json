@@ -1,0 +1,56 @@
+{
+  "environment": "real Admin/Customer auth, HTTP, isolated SQL, actual UI in jsdom",
+  "database": "MemoriaLab_CuongGD3_PR67Reviews_a01bebcd",
+  "cases": [
+    {
+      "name": "Empty/missing/whitespace q preserves full list, total and global total",
+      "outcome": "PASS",
+      "total": 23,
+      "firstPage": 20
+    },
+    {
+      "name": "Search ND003 finds a user originally outside page 1",
+      "outcome": "PASS",
+      "targetId": 3,
+      "matching": 1,
+      "global": 23
+    },
+    {
+      "name": "Name, accentless/case-insensitive name, email and phone search match target",
+      "outcome": "PASS",
+      "searchFields": [
+        "name",
+        "accentless name",
+        "email",
+        "phone"
+      ]
+    },
+    {
+      "name": "Filtered totals/pagination cover all 21 QA accounts, system total stays 23",
+      "outcome": "PASS",
+      "matching": 21,
+      "global": 23,
+      "pages": [
+        20,
+        1
+      ]
+    },
+    {
+      "name": "No matches and literal SQL/wildcard punctuation cannot expand results",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Search keeps Admin role enforcement and rejects malformed q",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Actual UI searches across pages, clears, paginates matches and preserves global metric",
+      "outcome": "PASS",
+      "clearReturnsFullList": true,
+      "searchResetsPage": true,
+      "matchingPagination": true,
+      "globalMetric": 23
+    }
+  ],
+  "automatedSessionsLoggedOut": true
+}

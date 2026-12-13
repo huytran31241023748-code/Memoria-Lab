@@ -1,0 +1,106 @@
+@font-face{font-family:AdminUsersDisplay;src:url('../assets/studio/fonts/PlayfairDisplay-Variable.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:AdminUsersText;src:url('../assets/studio/fonts/BeVietnamPro-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+[data-admin-panel="users"] .admin-users-heading p{margin:8px 0 24px;color:#78616b}
+.admin-users{--au-border:#e8cbd5;--au-accent:var(--accent,#a33f62);font:13px AdminUsersText,Arial,sans-serif;color:#35242c;min-width:0}
+.admin-users *{box-sizing:border-box}
+.admin-users [hidden]{display:none!important}
+.admin-users button{font:inherit;min-height:40px;padding:8px 12px;border:1px solid var(--au-border);border-radius:7px;color:#784459;background:#fff;cursor:pointer}
+.admin-users button:disabled{opacity:.5;cursor:default}
+.admin-users button:hover:not(:disabled){background:#fff0f5}
+.admin-users button:focus-visible{outline:2px solid var(--au-accent);outline-offset:3px}
+.admin-users .au-primary{background:var(--au-accent);border-color:var(--au-accent);color:#fff}
+.admin-users .au-primary:hover:not(:disabled){background:#84334f}
+.admin-users .au-toolbar{display:grid;grid-template-columns:240px minmax(0,520px);justify-content:space-between;align-items:stretch;gap:16px;margin-bottom:20px}
+.admin-users .au-stat{display:flex;align-items:baseline;justify-content:space-between;gap:16px;height:56px;padding:10px 16px;background:#fff;border:1px solid var(--au-border);border-radius:10px;color:#78616b}
+.admin-users .au-stat>span{color:var(--au-accent);font-weight:700}
+.admin-users .au-stat strong{flex-shrink:0;margin-inline-end:8px;font:700 24px/1.2 AdminUsersDisplay,Georgia,serif;color:#39242d}
+.admin-users .au-table-wrap{border:1px solid var(--au-border);border-radius:10px;overflow:auto;background:#fff}
+.admin-users table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;font-size:12px}
+.admin-users th{padding:15px 10px;background:#fff0f5;color:#745260;font-size:11px;font-weight:600;line-height:1.5;border-bottom:1px solid var(--au-border)}
+.admin-users td{padding:17px 10px;border-bottom:1px solid #efdee5;vertical-align:middle;line-height:1.7;overflow-wrap:anywhere}
+.admin-users tbody tr:last-child td{border-bottom:0}
+.admin-users th:nth-child(1){width:7%}.admin-users th:nth-child(2){width:16%}.admin-users th:nth-child(3){width:11%}.admin-users th:nth-child(4){width:18%}.admin-users th:nth-child(5){width:11%}.admin-users th:nth-child(6){width:10%}.admin-users th:nth-child(7){width:9%}.admin-users th:nth-child(8){width:18%}
+.admin-users .au-code{color:var(--au-accent);font-size:12px;font-weight:600;white-space:nowrap}
+.admin-users .au-name{display:flex;align-items:center;gap:10px;min-width:0}
+.admin-users .au-name>div{min-width:0}
+.admin-users .au-avatar{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:#fbe5ee;color:#973759;font-weight:600;font-size:15px}
+.admin-users .au-badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#fce1eb;color:#9a3e60;line-height:1.5;font-size:11px;white-space:nowrap}
+.admin-users .au-badge[data-role="admin"]{color:#6d459a;background:#efe3fb}
+.admin-users .au-badge[data-status="active"]{color:#396e39;background:#e9f3e3}
+.admin-users .au-badge[data-status="locked"]{color:#94465e;background:#f9e2e9}
+.admin-users .au-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.admin-users .au-actions button{padding:7px 10px;font-size:11px}
+.admin-users .au-status-action{color:var(--au-accent);background:#fff4f8}
+.admin-users .au-pagination{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 0;color:#78616b;font-size:12px}
+.admin-users .au-pagination>div,.admin-users [data-au-pages]{display:flex;align-items:center;gap:6px}
+.admin-users .au-pagination button{min-width:36px;padding:6px 10px}
+.admin-users .au-pagination [aria-current="page"]{background:var(--au-accent);border-color:var(--au-accent);color:#fff}
+.admin-users .au-cards{display:none}
+.admin-users .au-state{padding:56px 20px;border:1px solid var(--au-border);border-radius:10px;background:#fff;text-align:center;line-height:1.8}
+.admin-users .au-state h2{font:700 23px/1.5 AdminUsersDisplay,Georgia,serif;margin:0 0 12px}
+.admin-users .au-state p{margin:0 0 20px;color:#806575}
+.admin-users .au-notice{padding:14px 16px;margin:16px 0 0;border:1px solid var(--au-border);background:#fff0f5;color:#883d58;border-radius:8px;line-height:1.7}
+.admin-users .au-loading{padding:16px;border:1px solid var(--au-border);border-radius:10px;background:#fff}
+.admin-users .au-skeleton-row{display:grid;grid-template-columns:32px 1.5fr 2fr 1fr;gap:16px;align-items:center;padding:18px 8px;border-bottom:1px solid #f5e8ee}
+.admin-users .au-skeleton-row i,.admin-users .au-skeleton-row span{height:13px;border-radius:6px;background:linear-gradient(90deg,#f6e4eb,#fff2f7,#f6e4eb);background-size:200% 100%;animation:au-loading 1.6s ease-in-out infinite}
+.admin-users .au-skeleton-row i{height:32px;border-radius:50%}
+@keyframes au-loading{to{background-position:-200% 0}}
+.admin-users .au-dialog{width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;overflow:auto;border:1px solid var(--au-border);border-radius:12px;color:#35242c;font:14px/1.7 AdminUsersText,Arial,sans-serif;box-shadow:0 12px 40px #3e1e3526}
+.admin-users .au-dialog::backdrop{background:#30212c66}
+.admin-users .au-dialog header{padding:20px 24px;border-bottom:1px solid var(--au-border)}
+.admin-users .au-dialog h2{font:700 22px/1.5 AdminUsersDisplay,Georgia,serif;margin:0}
+.admin-users [data-au-detail-body]{padding:20px 24px}
+.admin-users .au-person{display:flex;align-items:center;gap:14px;border:1px solid var(--au-border);border-radius:10px;background:#fff7fa;padding:16px;margin-bottom:18px}
+.admin-users .au-person .au-avatar{flex-basis:48px;height:48px;font-size:23px}
+.admin-users .au-person h3{margin:0 0 8px;font-size:18px;line-height:1.6;overflow-wrap:anywhere}
+.admin-users .au-person-badges{display:flex;gap:8px;flex-wrap:wrap}
+.admin-users .au-detail-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.admin-users .au-detail-fields>div{padding:12px 14px;border:1px solid var(--au-border);border-radius:8px;background:#fffbfc;min-width:0}
+.admin-users .au-detail-fields dt{font-size:12px;color:#7b6570;margin-bottom:6px}
+.admin-users .au-detail-fields dd{margin:0;overflow-wrap:anywhere}
+.admin-users .au-dialog footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:18px 24px;border-top:1px solid var(--au-border);background:#fff8fb}
+.admin-users .au-confirm{max-width:460px}
+.admin-users .au-confirm-body{padding:20px 24px;overflow-wrap:anywhere}
+.admin-users .au-confirm p{margin:0 0 14px}
+.admin-users [data-au-confirm-account]{font-weight:600}
+.admin-users .au-error{color:#b13049;font-size:13px}
+.admin-users .au-error:empty{display:none}
+.admin-users .au-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:768px) and (max-width:1200px){
+ .admin-users .au-optional{display:none}
+ .admin-users th:nth-child(1){width:10%}.admin-users th:nth-child(2){width:22%}.admin-users th:nth-child(4){width:25%}.admin-users th:nth-child(5){width:15%}.admin-users th:nth-child(6){width:13%}.admin-users th:nth-child(8){width:15%}
+ .admin-users td{padding:14px 8px}
+ .admin-users .au-name strong{min-width:0}
+ .admin-users .au-badge{font-size:10px;padding:4px 7px;white-space:normal}
+}
+@media(max-width:767px){
+ .admin-users .au-toolbar{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:18px}
+ .admin-users .au-table-wrap{display:none}
+ .admin-users .au-cards{display:grid;gap:14px}
+ .admin-users .au-card{padding:18px 16px;border:1px solid var(--au-border);border-radius:12px;background:#fff}
+ .admin-users .au-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+ .admin-users .au-card h3{font-size:15px;line-height:1.65;margin:0 0 5px;overflow-wrap:anywhere}
+ .admin-users .au-card .au-email{font-size:12px;color:#806975;margin:0;overflow-wrap:anywhere}
+ .admin-users .au-card-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin:18px 0}
+ .admin-users .au-card-meta dt{font-size:11px;color:#89717d;margin-bottom:5px}
+ .admin-users .au-card-meta dd{margin:0;font-size:12px;overflow-wrap:anywhere}
+ .admin-users .au-card-meta>div:last-child{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+ .admin-users .au-card-meta>div:last-child dt{margin:0}
+ .admin-users .au-card footer{border-top:1px solid #efdee5;padding-top:14px;justify-content:flex-end}
+ .admin-users .au-pagination{justify-content:center;gap:14px}
+ .admin-users [data-au-count]{width:100%;text-align:center}
+ .admin-users .au-dialog header{padding:18px}
+ .admin-users [data-au-detail-body],.admin-users .au-confirm-body{padding:18px}
+ .admin-users .au-detail-fields{grid-template-columns:minmax(0,1fr)}
+ .admin-users .au-dialog footer{padding:16px 18px;flex-wrap:wrap}
+ .admin-users .au-skeleton-row{grid-template-columns:32px 1fr}
+ .admin-users .au-skeleton-row span:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){.admin-users .au-skeleton-row i,.admin-users .au-skeleton-row span{animation:none}}
+.admin-users .au-search{display:flex;align-items:center;height:56px;padding:5px;background:#fff;border:1px solid var(--au-border);border-radius:10px;margin:0;min-width:0}
+.admin-users .au-search label{flex:1;min-width:0}
+.admin-users .au-search input{width:100%;min-height:44px;font:inherit;padding:10px 12px;border:0;border-radius:7px;color:inherit;background:#fff}
+.admin-users .au-search:focus-within{outline:2px solid var(--au-accent);outline-offset:2px}
+.admin-users .au-search input:focus-visible{outline:none}
+.admin-users .au-search button{display:grid;place-items:center;flex:0 0 44px;height:44px;min-height:44px;padding:10px;border:0;border-left:1px solid var(--au-border);border-radius:0 7px 7px 0;color:var(--au-accent)}
+.admin-users .au-search button svg{stroke-width:2.4}

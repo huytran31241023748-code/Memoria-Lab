@@ -40,27 +40,20 @@ test("Admin mở đúng panel, mục hiện tại và giữ nội dung khi dùng
   assert.equal(document.querySelector('[data-admin-panel="orders"]').hidden, false);
 });
 
-test('Mọi panel có breadcrumb, không lặp khi mount lại và breadcrumb tồn tại sau khi nạp module', async t => {
+test('Admin bỏ breadcrumb ở mọi panel, giữ điều hướng và không tạo lại khi mount module', async t => {
   const { document, mountAdminShell } = await openAdmin(t);
   mountAdminShell(document);
   for (const panel of document.querySelectorAll('[data-admin-panel]')) {
-    const crumbs = panel.querySelectorAll('[aria-label="Đường dẫn"]');
-    assert.equal(crumbs.length, panel.dataset.adminPanel === 'products' ? 2 : 1);
-    for (const crumb of crumbs) {
-      assert.equal(crumb.querySelector('a').getAttribute('href'), '#dashboard');
-      assert.ok(crumb.querySelector('[aria-current="page"]'));
-    }
+    assert.equal(panel.querySelectorAll('[aria-label="Đường dẫn"]').length, 0);
   }
   const { manageAdminVouchers } = await import('../../js/admin/vouchers.js');
   manageAdminVouchers(document.querySelector('#admin-vouchers-content'), async () => ({ data: [] }));
   await tick();
-  assert.equal(document.querySelectorAll('[data-admin-panel="vouchers"] [aria-label="Đường dẫn"]').length, 1);
-  assert.equal(document.querySelector('[data-admin-panel="vouchers"] [aria-current="page"]').textContent, 'Khuyến mãi');
-  document.querySelector('[data-admin-panel="vouchers"] [data-admin-breadcrumb] a').click();
+  assert.equal(document.querySelectorAll('.admin-breadcrumb,.admin-products-crumb,[data-detail-crumb]').length, 0);
+  document.querySelector('[data-admin-link="dashboard"]').click();
   await tick(); await tick();
   assert.equal(document.querySelector('[data-admin-panel="dashboard"]').hidden, false);
 });
-
 test("Liên kết duyệt cũ chuyển sang file sản xuất và không còn mục duyệt trong menu", async (t) => {
   const { dom, document } = await openAdmin(t, { hash: "#approval" });
   assert.equal(dom.window.location.hash, "#print");
@@ -120,7 +113,7 @@ for (const mobile of [false, true]) {
     const { dom, document } = await openAdmin(t, { mobile });
     const voucher = document.querySelector('[data-admin-link="vouchers"]');
     assert.equal(voucher.getAttribute('href'), '#vouchers');
-    assert.equal(voucher.textContent.trim(), 'Khuyến mãi');
+    assert.equal(voucher.textContent.trim(), 'Voucher');
     assert.equal(voucher.closest('.admin-nav-group').querySelector('h2').textContent, 'Bán hàng');
     const catalog = document.querySelector('[data-admin-link="categories"]').closest('.admin-nav-group');
     assert.equal(catalog.querySelector('h2').textContent, 'Danh mục sản phẩm');
@@ -173,7 +166,7 @@ test("Thương hiệu tĩnh có mô tả truy cập, không điều hướng và
   sidebar.hidden = true;
   assert.equal(brand.isConnected, true);
   assert.equal(document.querySelector("[data-account-entry]").isConnected, true);
-  assert.equal(document.querySelector("#admin-dashboard-heading").textContent, "DASHBOARD");
+  assert.equal(document.querySelector("#admin-dashboard-heading").textContent, "Tổng quan vận hành");
 });
 
 test("Mobile giữ logo chữ trong header một hàng", async (t) => {
@@ -300,3 +293,28 @@ test("Đổi panel và khởi tạo lặp không gọi lại API hồ sơ hoặc
   assert.equal(document.querySelector('[data-account-name]').textContent, "Admin thử");
   assert.equal(document.querySelector('[data-avatar-image]').hidden, false);
 });
+
+// Regression for the temporary Dashboard/Payments/Shipping integration.
+test('Three integrated screens load each CSS/module exactly once', () => {
+  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  for (const file of ['css/admin-payments-shipping.css', 'js/admin/payments.js', 'js/admin/shipping.js', 'js/admin/dashboard.js']) {
+    assert.equal(html.split(file).length - 1, 1, file);
+  }
+  for (const id of ['dashboard', 'payments', 'shipping']) {
+    assert.equal((html.match(new RegExp('data-admin-panel="' + id + '"', 'g')) || []).length, 1);
+    assert.ok(html.includes('id="admin-' + id + '-content"'));
+  }
+});
+for (const mobile of [false, true]) {
+    test('Integrated screen navigation keeps one active panel: ' + (mobile ? 'mobile' : 'desktop'), async t => {
+    const { document } = await openAdmin(t, { hash: '#dashboard', mobile });
+    for (const id of ['payments', 'shipping', 'dashboard']) {
+      document.querySelector('[data-admin-link="' + id + '"]').click();
+      await tick(); await tick();
+      assert.equal(document.querySelector('[data-admin-panel="' + id + '"]').hidden, false);
+      assert.equal(document.querySelectorAll('[data-admin-panel]:not([hidden])').length, 1);
+      assert.equal(document.querySelector('[aria-current="page"]').dataset.adminLink, id);
+      assert.equal(document.querySelectorAll('.admin-breadcrumb').length, 0);
+    }
+  });
+}

@@ -131,3 +131,8 @@
   luôn hiện sidebar. `#contact-requests` được chuẩn hóa sang `#contacts`, panel
   hoạt động và chỉ một panel visible. API trả 401 do không có phiên Admin; không
   có dữ liệu phiên hoặc SQL thật được kiểm tra. Không commit/push.
+- Duyệt nhãn sidebar: đổi Khuyến mãi trong nhóm Bán hàng thành Voucher; giữ #vouchers/data-admin-link, breadcrumb tự lấy nhãn mới; không đổi Sản phẩm khuyến mãi. Đồng bộ worktree thử3117, cập nhật kỳ vọng test shell.
+- Duyệt điều hướng mới thay yêu cầu breadcrumb trước đó: bỏ breadcrumb ở toàn bộ màn Admin, gồm danh sách/xem/sửa sản phẩm; bỏ tham chiếu và CSS crumb không còn dùng. Màu chữ6nhóm menu đổi thành#9e365d, đúng màu chữ badge Voucher Đang hoạt động.37test shell/sản phẩm/Voucher đạt; Chrome1440/1024/390 xác nhận0breadcrumb,6nhóm trùng màu badge, không tràn ngang. Giữ URL/sidebar order và các chức năng cũ; đồng bộ3117, không stage/commit/push.
+
+
+Chuẩn bị commit sạch 13/12/2026: Codex đối chiếu từng file/hunk, giữ UI cuối, tách mã PR còn mở và delta phụ thuộc, chọn lại bằng chứng tích hợp 3119. Kiểm tra Node24 và HTTP/SQL/R2 QA được phân biệt với bản sạch còn thiếu API. Chi tiết tại docs/ban-giao/gd3-admin-integration-ready.md; chưa stage/commit/push.

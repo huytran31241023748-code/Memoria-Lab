@@ -320,7 +320,7 @@ export function loadAdminOrders(root) {
     dialog.scrollIntoView?.({ block: "start" });
     try {
       const id = button.dataset.openOrder;
-      const { data } = await apiRequest("orders/" + encodeURIComponent(id), { cache: "no-store", signal: current.signal });
+      const { data } = await apiRequest("admin/orders/" + encodeURIComponent(id), { cache: "no-store", signal: current.signal });
       if (current.signal.aborted) return;
       if (String(data.order_id) !== id) throw new Error("Sai mã đơn");
       find("#ao-title").innerHTML = `<b>Chi tiết đơn hàng</b> <span>${code(data)}</span>`;

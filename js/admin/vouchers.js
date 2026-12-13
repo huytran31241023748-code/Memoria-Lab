@@ -27,7 +27,7 @@ const markup = `
     <h1 id="admin-vouchers-heading" tabindex="-1">Voucher</h1><p>Quản lý mã giảm giá và điều kiện ưu đãi của Memoria Lab.</p></div>
     <button type="button" class="av-primary" data-voucher-create disabled><span aria-hidden="true">＋</span> Tạo voucher</button></div>
   <div class="av-filters" role="search" aria-label="Bộ lọc voucher">
-    <label class="av-search"><span class="av-sr">Tìm mã voucher</span><span aria-hidden="true">⌕</span><input type="search" data-voucher-search placeholder="Tìm kiếm mã voucher…" maxlength="64"></label>
+    <form class="av-search" data-voucher-search-form><label><span class="av-sr">Tìm mã voucher</span><input type="search" data-voucher-search placeholder="Tìm kiếm mã voucher…" maxlength="64"></label><button type="submit" data-voucher-search-apply aria-label="Áp dụng tìm kiếm voucher" title="Tìm kiếm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></form>
     <label><span class="av-sr">Trạng thái</span><select data-voucher-filter="status"><option value="">Tất cả trạng thái</option><option value="active">Đang hoạt động</option><option value="paused">Tạm ngừng</option><option value="scheduled">Chưa hiệu lực</option><option value="expired">Hết hạn</option><option value="exhausted">Đã hết lượt</option></select></label>
     <label><span class="av-sr">Loại giảm giá</span><select data-voucher-filter="type"><option value="">Loại giảm giá</option><option value="percent">Phần trăm (%)</option><option value="fixed">Số tiền cố định</option></select></label>
     <label><span class="av-sr">Thời gian hiệu lực</span><select data-voucher-filter="period"><option value="">Thời gian hiệu lực</option><option value="current">Trong thời gian áp dụng</option><option value="upcoming">Sắp bắt đầu</option><option value="ended">Đã kết thúc</option></select></label>
@@ -255,6 +255,9 @@ export function manageAdminVouchers(root, request = apiRequest, now = Date.now) 
     filters[el.dataset.voucherFilter] = el.value; if (loaded && !busy) render();
   }));
   $('[data-voucher-search]').addEventListener('input', () => { if (loaded && !busy) render(); });
+  $('[data-voucher-search-form]').addEventListener('submit', event => {
+    event.preventDefault(); if (loaded && !busy) render();
+  });
   form.addEventListener('input', event => event.target.removeAttribute('aria-invalid'));
   field('scope').addEventListener('change', syncFields); field('type').addEventListener('change', syncFields);
   form.addEventListener('submit', event => {

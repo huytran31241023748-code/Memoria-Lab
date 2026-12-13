@@ -53,3 +53,8 @@ Cốc Cốc với phiên Admin thật: 1366/768/390 px đều không tràn ngang
 Chưa thử thêm tài nguyên/file mới hay tạo phiên bản template mới qua UI vì local chưa có cấu hình R2. Cấu hình local và môi trường không có biến R2; không công khai bucket ảnh khách để thử Assets. Chưa áp dụng Azure.
 
 Kiểm tra cuối: verifier manifest đạt 7/29/9; 8/8 ca validator/nội dung file/catalog và 2/2 ca UI jsdom đạt. `npm run check` đạt (545 JS, 1038 liên kết), `npm run build` đạt (354 file), `git diff --check` exit 0. Suite chung có 616 ca: 610 pass, 4 skip, 2 TODO, exit 0. `studio-workflow.test.js:506` (`cart accepts Cart-ready designs from all four supported products`) ném `DB_NOT_CONFIGURED`; `:523` (`cart rejects drafts with CART_DESIGN_NOT_READY`) cũng nhận `DB_NOT_CONFIGURED` thay vì mã mong đợi. Cả hai đi qua `cart item service`; không coi hai ca này là đạt hoặc toàn suite đã sạch lỗi.
+
+
+## UI cuối và bản chuẩn bị commit — 13/12/2026
+
+URL nghiệm thu cuối: http://127.0.0.1:3119/admin.html#dashboard, dùng sidebar đến màn tương ứng. Giữ Voucher thuộc Bán hàng, nhãn Voucher/#vouchers, không breadcrumb; tiêu đề đồng bộ font/màu/cỡ/vị trí theo Voucher. Tài nguyên có thống kê gọn/cách mô tả; các nút Voucher và tiêu đề dialog dùng màu đậm đã duyệt. Bản sạch, cách tách PR phụ thuộc và bằng chứng cuối: [bàn giao tích hợp](gd3-admin-integration-ready.md). Chưa stage/commit/push.

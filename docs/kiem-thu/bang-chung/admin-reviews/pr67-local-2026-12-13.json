@@ -1,0 +1,63 @@
+{
+  "pr67": "5a061bb6192d8b57b786d66c3a8592d6387ffd6e",
+  "database": "MemoriaLab_CuongGD3_PR67Reviews_a01bebcd",
+  "environment": "real HTTP/auth, SQL Express, R2 test and jsdom UI",
+  "synthetic": true,
+  "cases": [
+    {
+      "name": "All four APIs reject Guest401 and Customer403",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Admin GET reviews filters product/status and paginates real rows",
+      "outcome": "PASS",
+      "total": 7,
+      "pages": 2
+    },
+    {
+      "name": "Admin PUT reply creates/edits and GET persists exact text",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Admin PATCH hidden/visible persists independently from reply",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Mutation Origin guard remains enforced",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Admin GET images reads two real QA R2 PNGs including hidden review",
+      "outcome": "PASS",
+      "files": [
+        {
+          "fileId": 13,
+          "bytes": 9813,
+          "sha256": "9b71b12b839b5b9b3280614d1b620d536c4f57cef2ebfc823f9a37fdf65c70f5"
+        },
+        {
+          "fileId": 14,
+          "bytes": 13887,
+          "sha256": "3d9d4f07cb3b8650c36abd0090161988e773f9bd3799264890544380efc14466"
+        }
+      ]
+    },
+    {
+      "name": "Actual Reviews UI saves reply and toggles via separate real API calls",
+      "outcome": "PASS",
+      "calls": [
+        {
+          "url": "admin/reviews/8/reply",
+          "method": "PUT"
+        },
+        {
+          "url": "admin/reviews/8/status",
+          "method": "PATCH"
+        }
+      ]
+    }
+  ],
+  "constraintsTrusted": true,
+  "fixtureRestored": true,
+  "qaLoggedOutAndLocked": true
+}

@@ -2,7 +2,7 @@ import {apiRequest} from '../core/api-client.js';
 
 const labels={template:'Mẫu / Khung',sticker:'Sticker',background:'Nền',font:'Font'};
 const stamp=new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Asia/Ho_Chi_Minh'});
-const markup=`<h1 id="admin-assets-heading" tabindex="-1">TÀI NGUYÊN</h1>
+const markup=`<h1 id="admin-assets-heading" tabindex="-1">Tài nguyên</h1>
  <p class="admin-assets-intro">Quản lý kho mẫu, sticker, nền và font dùng trong Studio.</p>
  <div class="admin-assets-stats"><div><span>Tổng tài nguyên</span><strong data-total>—</strong></div><div><span>Đang cung cấp</span><strong data-active>—</strong></div><div><span>Ngừng cung cấp</span><strong data-inactive>—</strong></div></div>
  <div class="admin-assets-toolbar"><div class="admin-assets-tabs" role="group" aria-label="Loại tài nguyên">

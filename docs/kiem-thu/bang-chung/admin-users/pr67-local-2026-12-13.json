@@ -1,0 +1,61 @@
+{
+  "pr67": "5a061bb6192d8b57b786d66c3a8592d6387ffd6e",
+  "database": "MemoriaLab_CuongGD3_PR67Reviews_a01bebcd",
+  "environment": "real HTTP/auth/SQL, actual Users module in jsdom",
+  "targetId": 3,
+  "cases": [
+    {
+      "name": "Admin list paginates 20 + 3 accounts with global total and no secrets",
+      "outcome": "PASS",
+      "total": 23,
+      "pageCounts": [
+        20,
+        3
+      ]
+    },
+    {
+      "name": "Users GET/PATCH reject Guest401 and Customer403",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Users status rejects bad Origin403 and invalid status400",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Actual Users UI pages, quick view and confirmation cancel use existing account data",
+      "outcome": "PASS",
+      "getRequests": [
+        "admin/users?page=1&limit=20",
+        "admin/users?page=2&limit=20"
+      ]
+    },
+    {
+      "name": "Customer session works before lock",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Confirmed UI lock succeeds, updates UI and revokes old customer session in SQL",
+      "outcome": "PASS",
+      "oldSessionHttp": 401,
+      "activeSessionsAfterLock": 0
+    },
+    {
+      "name": "Confirmed UI unlock allows fresh login; old session stays revoked",
+      "outcome": "PASS",
+      "freshSessionHttp": 200,
+      "oldSessionHttp": 401
+    }
+  ],
+  "uiMutations": [
+    {
+      "url": "admin/users/3/status",
+      "method": "PATCH"
+    },
+    {
+      "url": "admin/users/3/status",
+      "method": "PATCH"
+    }
+  ],
+  "targetRestoredActive": true,
+  "automatedSessionsRevoked": true
+}

@@ -167,3 +167,16 @@ test('status and period filters distinguish scheduled, expired, exhausted and pa
   period.value = 'upcoming'; period.dispatchEvent(new dom.window.Event('change'));
   assert.equal(root.querySelector('[data-voucher-card]').dataset.voucherCard, '3');
 });
+
+test('Voucher search icon and Enter apply the current keyword without reloading API data', async t => {
+  let requests = 0;
+  const {root,dom} = await setup(t, async () => { requests++; return {data:[voucher,{...voucher,voucher_id:9,code:'MEMORIA10'}]}; });
+  const input = root.querySelector('[data-voucher-search]');
+  input.value = 'VELVET'; root.querySelector('[data-voucher-search-apply]').click();
+  assert.equal(root.querySelectorAll('[data-voucher-card]').length,1);
+  assert.match(root.querySelector('[data-voucher-cards]').textContent,/VELVET20/);
+  input.value = 'MISSING'; root.querySelector('[data-voucher-search-form]').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));
+  assert.match(root.querySelector('[data-voucher-state]').textContent,/Không tìm thấy voucher phù hợp/);
+  input.value = ''; root.querySelector('[data-voucher-search-apply]').click();
+  assert.equal(root.querySelectorAll('[data-voucher-card]').length,2); assert.equal(requests,1);
+});

@@ -8,9 +8,6 @@
 .admin-layout:has(.admin-product-detail:not([hidden])) { background: #fff8f7; }
 
 .admin-product-detail { min-width: 0; max-width: 92rem; margin-inline: auto; }
-.admin-product-detail .admin-products-crumb a { color: inherit; text-decoration: none; }
-.admin-product-detail .admin-products-crumb a:hover { text-decoration: underline; }
-.admin-product-detail .admin-products-crumb { flex-wrap: wrap; }
 .admin-product-back {
   display: inline-flex;
   align-items: center;

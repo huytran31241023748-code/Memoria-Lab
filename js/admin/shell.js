@@ -15,27 +15,6 @@ export function mountAdminShell(root = document) {
   const panelsByPage = new Map(panels.map((panel) => [panel.dataset.adminPanel, panel]));
   const defaultPage = panelsByPage.get("vouchers") ?? panels[0];
 
-  for (const panel of panels) {
-    // Product list/detail already own their route-specific breadcrumbs.
-    if (panel.querySelector('[aria-label="Đường dẫn"]')) continue;
-    const doc = panel.ownerDocument;
-    const breadcrumb = doc.createElement("nav");
-    breadcrumb.className = "admin-breadcrumb";
-    breadcrumb.setAttribute("aria-label", "Đường dẫn");
-    breadcrumb.dataset.adminBreadcrumb = "";
-    const home = doc.createElement("a");
-    home.href = "#dashboard";
-    home.textContent = "Admin";
-    const separator = doc.createElement("span");
-    separator.textContent = "›";
-    separator.setAttribute("aria-hidden", "true");
-    const current = doc.createElement("span");
-    current.setAttribute("aria-current", "page");
-    current.textContent = links.find(link => link.dataset.adminLink === panel.dataset.adminPanel)?.textContent.trim() || "Admin";
-    breadcrumb.append(home, separator, current);
-    panel.prepend(breadcrumb);
-  }
-
   function setMenuOpen(open) {
     sidebar.hidden = compact() && !open;
     menuToggle.hidden = !compact();

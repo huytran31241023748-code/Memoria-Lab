@@ -1,7 +1,7 @@
 .admin-assets{color:#33252c;font-family:inherit;max-width:1440px;margin:auto}
 .admin-assets [hidden]{display:none!important}
 .admin-assets h1{font-family:Georgia,serif;color:#9b365d;font-size:1.75rem;margin:.25rem 0 .4rem}
-.admin-assets-intro{color:#765e68;margin:0 0 1.4rem}
+.admin-assets .admin-assets-intro{color:#765e68;margin:0 0 20px}
 .admin-assets button,.admin-assets input,.admin-assets select,.admin-assets textarea{font:inherit}
 .admin-assets button{cursor:pointer;border:1px solid #ead1d9;border-radius:7px;background:#fff;color:#51303e;padding:.55rem .8rem;transition:background .16s,transform .16s,box-shadow .16s}
 .admin-assets button:hover{background:#fff0f4;transform:translateY(-1px)}
@@ -9,9 +9,9 @@
 .admin-assets button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .admin-assets .admin-assets-primary{background:#993d61;color:#fff;border-color:#993d61}
 .admin-assets .admin-assets-primary:hover{background:#842e51}
-.admin-assets-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0 0 1rem}
-.admin-assets-stats>div{background:#fff;border:1px solid #ead6dd;border-radius:10px;padding:1rem 1.2rem;display:grid;gap:.45rem;box-shadow:0 2px 7px #6f334a09}
-.admin-assets-stats span{font-size:.84rem;color:#5f5055}.admin-assets-stats strong{font:700 1.45rem Georgia,serif;color:#31232a}
+.admin-assets-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.admin-assets-stats>div{background:#fff;border:1px solid #ead6dd;border-radius:10px;padding:12px 16px;display:grid;grid-template-rows:1fr auto;gap:4px;box-shadow:0 2px 7px #6f334a09}
+.admin-assets-stats span{font-size:.84rem;color:#5f5055}.admin-assets-stats strong{font:700 1.25rem/1.35 Georgia,serif;color:#31232a}
 .admin-assets-stats>div:first-child strong{color:#a23d63}
 .admin-assets-toolbar{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin-bottom:.75rem}
 .admin-assets-tabs{display:flex;gap:.25rem;flex-wrap:wrap;margin-right:auto}.admin-assets-tabs button{border-radius:20px;padding:.46rem .8rem;font-size:.84rem}

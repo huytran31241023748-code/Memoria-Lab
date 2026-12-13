@@ -54,3 +54,8 @@ Kiểm tra tích hợp phát hiện js/admin/index.js vẫn re-export downloadAp
 Sau sửa:230ca gồm228đạt/0lỗi/2TODO sẵn có ở studio-workflow (ca giỏ hàng cần môi trường/phụ thuộc SQL, không nạp cấu hình thật để chạy). Phạm vi: Admin Voucher/shell/header/Orders/products/assets/print; Studio page/workflow/scope/prototype/assets; designs persistence/export; product handoff/account designs/frontend. Check568JS/1048liên kết đạt; build367file; diff/cached whitespace check đạt.14file local/cấu hình đã so SHA-256 trước và sau merge, không đổi. Chưa chạy toàn suite hoặc SQL/Azure/R2/thiết bị thật.
 
 PR49 được kiểm tra lại qua GitHub API công khai sau fetch:open, merged=false, head07879035cc6b1e924d56c09e85bd1e2b7f185eaa. origin/main và nhánh local chưa có route print-files; tải PNG sản xuất vẫn chờ PR49. Không lấy preview hay đọc object R2 thay cho nghiệm thu tải file. SP7 vẫn chờ PNG có QR; chưa API bắt đầu sản xuất/retry. Không push/mở PR trong lượt này.
+
+
+## UI cuối và bản chuẩn bị commit — 13/12/2026
+
+URL nghiệm thu cuối: http://127.0.0.1:3119/admin.html#dashboard, dùng sidebar đến màn tương ứng. Giữ Voucher thuộc Bán hàng, nhãn Voucher/#vouchers, không breadcrumb; tiêu đề đồng bộ font/màu/cỡ/vị trí theo Voucher. Tài nguyên có thống kê gọn/cách mô tả; các nút Voucher và tiêu đề dialog dùng màu đậm đã duyệt. Bản sạch, cách tách PR phụ thuộc và bằng chứng cuối: [bàn giao tích hợp](gd3-admin-integration-ready.md). Chưa stage/commit/push.
