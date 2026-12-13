@@ -196,3 +196,34 @@ test("Thêm ảnh ở giỏ: SP1/2/3/5 mở Studio đúng dòng, SP4/6/7/8 mở 
     page.window.close();
   }
 });
+
+
+test("Bổ sung ảnh tải dở: SP1/2/3/5 về trang sản phẩm đúng dòng và giữ dữ liệu ảnh", async () => {
+  for (const productId of [1, 2, 3, 5]) {
+    const id = 700 + productId;
+    const pending = { cart_item_id: id, product_id: productId, groups: [{ file_ids: productId === 5 ? [71] : productId === 1 ? [71, null, null] : [71, null, null, null] }] };
+    const line = { ...LINE, cart_item_id: id, product_id: productId, quantity: 1,
+      checkout_eligible: false, status: "no_photos", action: "Thêm ảnh", design_id: null };
+    const key = `memoria:product-pending-uploads:${id}`;
+    const page = await openCart(() => reply(200, { success: true, data: cartOf([line]) }),
+      window => window.sessionStorage.setItem(key, JSON.stringify(pending)));
+    try {
+      assert.equal(page.document.querySelector(".cart-row__action").getAttribute("href"),
+        `product-detail.html?id=${productId}&cart_item_id=${id}`);
+      assert.deepEqual(JSON.parse(page.window.sessionStorage.getItem(key)), pending);
+      assert.ok(page.document.querySelector("[data-select-item]").disabled);
+    } finally { page.window.close(); }
+  }
+});
+
+test("Dòng đã có thiết kế vẫn mở Studio dù phiên còn ảnh tải dở", async () => {
+  const line = { ...LINE, cart_item_id: 72, product_id: 1, design_id: 90, version_id: 91, action: "Chỉnh sửa" };
+  const page = await openCart(() => reply(200, { success: true, data: cartOf([line]) }),
+    window => window.sessionStorage.setItem("memoria:product-pending-uploads:72", JSON.stringify({
+      cart_item_id: 72, product_id: 1, groups: [{ file_ids: [71, null, null] }],
+    })));
+  try {
+    assert.equal(page.document.querySelector(".cart-row__action").getAttribute("href"),
+      "studio.html?product_id=1&source=cart&cart_item_id=72");
+  } finally { page.window.close(); }
+});

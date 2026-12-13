@@ -133,6 +133,10 @@
     // SP1/2/3/5 có Studio: "Thêm ảnh"/"Bổ sung ảnh" mở thẳng Studio của đúng mẫu và đúng dòng giỏ (Quyên chốt 14/12).
     // SP4/6/7/8 không có Studio nên vẫn tải ảnh ở trang chi tiết (phạm vi nhóm).
     if (STUDIO_PRODUCTS.has(productId) && !Number.isSafeInteger(item.design_id)) {
+      // Trang sản phẩm khôi phục ảnh đã xác minh theo đúng ô; Studio chưa đọc kho ảnh tải dở.
+      if (pendingPhotoNote(id, productId)) {
+        return `product-detail.html?id=${productId}&cart_item_id=${encodeURIComponent(id)}`;
+      }
       const params = new URLSearchParams({ product_id: String(productId), source: "cart", cart_item_id: String(id) });
       return `studio.html?${params.toString()}`;
     }
