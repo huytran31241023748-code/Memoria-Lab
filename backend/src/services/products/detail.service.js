@@ -21,15 +21,29 @@ function mapProduct(row, variants) {
   const detailDescription = parseJson(row.detail_description_json, []);
   const images = parseJson(row.images_json, []);
   const components = parseJson(row.components_json, []);
-  const studioTemplates = parseJson(row.studio_templates_json, []).map((template) => ({
-    templateId: Number(template.templateId),
-    templateCode: template.templateCode,
-    templateVersion: Number(template.templateVersion),
-    name: template.name,
-    physicalSize: template.physicalSize,
-    componentNo: Number(template.componentNo),
-    config: template.config || {},
-  }));
+  const studioTemplatesByComponent = new Map();
+  for (const template of parseJson(row.studio_templates_json, [])) {
+    const mapped = {
+      templateId: Number(template.templateId ?? template.template_id),
+      templateCode: template.templateCode ?? template.template_code,
+      templateVersion: Number(template.templateVersion ?? template.template_version),
+      componentNo: Number(template.componentNo ?? template.component_no),
+      physicalSize: template.physicalSize ?? template.physical_size,
+      config: Object.hasOwn(template, "config")
+        ? template.config
+        : parseJson(template.config_json, null),
+    };
+    if (template.name !== undefined) mapped.name = template.name;
+    const current = studioTemplatesByComponent.get(mapped.componentNo);
+    if (!current
+      || Number(mapped.templateVersion) > Number(current.templateVersion)
+      || (Number(mapped.templateVersion) === Number(current.templateVersion)
+        && Number(mapped.templateId) > Number(current.templateId))) {
+      studioTemplatesByComponent.set(mapped.componentNo, mapped);
+    }
+  }
+  const studioTemplates = [...studioTemplatesByComponent.values()]
+    .sort((a, b) => Number(a.componentNo) - Number(b.componentNo));
 
   const mainImage = images.find((image) => image.role === "main");
 

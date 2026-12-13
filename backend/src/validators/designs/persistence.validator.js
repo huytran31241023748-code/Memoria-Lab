@@ -97,7 +97,7 @@ function validateSp7QrZone(zone) {
   }
 }
 
-function validateCanvasConfig(value, productId) {
+function validateCanvasConfig(value, productId, savedSlotCount) {
   let serialized;
   if (typeof value === "string") {
     serialized = value;
@@ -157,7 +157,9 @@ function validateCanvasConfig(value, productId) {
     7: [3, 3],
     8: [1, 3],
   };
-  const [minimumImages, maximumImages] = imageCounts[productId] || [0, 0];
+  const [minimumImages, maximumImages] = savedSlotCount > 0
+    ? [savedSlotCount, savedSlotCount]
+    : imageCounts[productId] || [0, 0];
   if (config.source_images.length < minimumImages || config.source_images.length > maximumImages) {
     throw invalid(`Số ảnh nguồn không hợp lệ cho sản phẩm ${productId}.`);
   }
