@@ -10,7 +10,7 @@ const statusBadge = user => `<span class="au-badge" data-status="${user.status =
 const dateLabel = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.split('-').reverse().join('/') : '—';
 const actionText = user => user.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa';
 const errorText = (error, fallback) => error.status === 401 ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' : error.status === 403 ? 'Bạn không có quyền quản lý người dùng.' : fallback;
-const actions = user => `<button type="button" data-au-view="${user.user_id}">Xem</button><button type="button" class="au-status-action" data-au-status="${user.user_id}" ${['active','locked'].includes(user.status) ? '' : 'disabled'}>${actionText(user)}</button>`;
+const actions = user => `<button type="button" data-au-view="${user.user_id}">Xem</button><button type="button" class="au-status-action" data-au-status="${user.user_id}" ${user.isSelf ? 'title="Không thể tự khóa tài khoản đang đăng nhập"' : ""} ${!user.isSelf && ['active','locked'].includes(user.status) ? '' : 'disabled'}>${actionText(user)}</button>`;
 const markup = `<div class="au-toolbar"><div class="au-stat"><span>Tổng tài khoản</span><strong data-au-total>—</strong></div>
  <form class="au-search" data-au-search-form role="search" aria-label="Tìm kiếm người dùng"><label><span class="au-sr-only">Tìm kiếm người dùng</span><input type="search" data-au-search maxlength="200" autocomplete="off" placeholder="Tìm theo mã, họ tên, email, số điện thoại…"></label><button type="submit" data-au-search-apply aria-label="Áp dụng tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button></form></div>
  <div data-au-results></div><nav class="au-pagination" data-au-pagination hidden aria-label="Phân trang người dùng"><span data-au-count></span><div><button type="button" data-au-prev aria-label="Trang trước">‹</button><span data-au-pages></span><button type="button" data-au-next aria-label="Trang sau">›</button></div></nav>
@@ -45,7 +45,7 @@ export function manageAdminUsers({ root, request = apiRequest }) {
   let supportsGlobalSearch = false;
   function controls() {
     root.querySelectorAll('[data-au-view],[data-au-status],[data-au-page],[data-au-prev],[data-au-next],[data-au-cancel],[data-au-confirm-save],[data-au-search],[data-au-search-apply]').forEach(button => {
-      button.disabled = busy || ('auStatus' in button.dataset && !['active','locked'].includes(find(button.dataset.auStatus)?.status));
+      button.disabled = busy || ('auStatus' in button.dataset && (find(button.dataset.auStatus)?.isSelf || !['active','locked'].includes(find(button.dataset.auStatus)?.status)));
     });
     $('[data-au-search]').disabled = busy || !supportsGlobalSearch;
     $('[data-au-search-apply]').disabled = busy || !supportsGlobalSearch;
@@ -94,7 +94,7 @@ export function manageAdminUsers({ root, request = apiRequest }) {
       systemTotal = globalTotal;
       total = data.total; limit = data.limit;
       if (page > Math.max(1,Math.ceil(total/limit))) { page = Math.max(1,Math.ceil(total/limit)); return load(); }
-      rows = data.users.map(user => ({...user})); $('[data-au-total]').textContent = new Intl.NumberFormat('vi-VN').format(systemTotal);
+      rows = data.users.map(user => ({...user, isSelf:user.user_id===data.current_user_id})); $('[data-au-total]').textContent = new Intl.NumberFormat('vi-VN').format(systemTotal);
       if (!rows.length) $('[data-au-results]').innerHTML = `<div class="au-state" role="status"><h2>${term ? 'Không tìm thấy người dùng phù hợp' : 'Chưa có tài khoản'}</h2><p>${term ? 'Thử từ khóa khác hoặc xóa từ khóa để xem toàn bộ danh sách.' : 'Danh sách người dùng hiện chưa có dữ liệu.'}</p></div>`;
       else render();
     } catch (error) {
@@ -104,7 +104,7 @@ export function manageAdminUsers({ root, request = apiRequest }) {
     } finally { if (version === generation) { root.removeAttribute('aria-busy'); controls(); } }
   }
   function ask(user, opener) {
-    if (!user || busy || !['active','locked'].includes(user.status)) return;
+    if (!user || user.isSelf || busy || !['active','locked'].includes(user.status)) return;
     confirmation = {userId:user.user_id,status:user.status === 'active' ? 'locked' : 'active'}; confirmOpener = opener;
     $('#au-confirm-title').textContent = confirmation.status === 'locked' ? 'Khóa tài khoản?' : 'Mở khóa tài khoản?';
     $('[data-au-confirm-account]').textContent = `${accountCode(user)} · ${user.display_name || 'Chưa có họ tên'} · ${user.email || '—'}`;

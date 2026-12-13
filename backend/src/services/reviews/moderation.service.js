@@ -20,4 +20,10 @@ async function listAdminReviews(command) {
     reviews: result.reviews,
   };
 }
-module.exports = { moderateReview, listAdminReviews };
+async function replyToReview(command) {
+  const input = validator.replyToReview(command);
+  const review = await reviewModel.updateReviewReply(input);
+  if (!review) throw new AppError(404, 'REVIEW_NOT_FOUND', 'Không tìm thấy đánh giá.');
+  return review;
+}
+module.exports = { moderateReview, listAdminReviews, replyToReview };

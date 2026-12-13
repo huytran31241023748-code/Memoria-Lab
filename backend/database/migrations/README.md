@@ -265,3 +265,64 @@ Trên bản sao SQL Server có dữ liệu cũ và đã áp dụng schema chính
 ## Bộ Tài nguyên đề xuất sau review PR #69
 
 023-admin-studio-assets.sql → 024-admin-studio-asset-media.sql; Huy rà số và thứ tự trước áp dụng chung. Hai script đã thử trên DB local riêng, không chạy Azure; license chưa xác minh giữ pending. Danh sách phụ thuộc, đối chiếu Studio và các draft/local không triển khai nằm trong [hướng dẫn triển khai Tài nguyên](admin-studio-assets-deployment.md).
+## Trạng thái Azure — xác nhận ngày 13/12/2026 (Huy)
+
+**Database:** `MemoriaLab_Dev`. **Người thực hiện:** Trần Lâm Huy, chạy bằng Azure Query editor; trợ lý đối chiếu kết quả/ảnh do Huy cung cấp, không kết nối trực tiếp Azure. Nguồn script: các file trên main trong đợt cập nhật ngày 13/12; chưa ghi nhận SHA chính xác của từng file tại thời điểm sao chép. Ghi nhận này cập nhật trạng thái “chưa áp dụng Azure” trong phần bàn giao PR #49 phía trên, không sửa kết quả lịch sử ngày 12/12.
+
+### Các script đã áp dụng và xác minh
+
+Thứ tự thực hiện: **014 → 021 → 022 → 015 → 016 → 017 → 018 → 019 → 020**.
+
+| Script | Bằng chứng đối chiếu trên Azure |
+| --- | --- |
+| 014-admin-product-catalog.sql | Trước chạy thiếu cả ba cột quản trị products. Sau chạy, verify hoàn tất; kết quả cuối removed = 0. Chỉ mục UX_products_admin_create_request và CHECK CK_products_admin_removed_inactive đạt ở lượt kiểm tra cuối. |
+| 021-design-version-source-files.sql | Bảng dbo.design_version_files tồn tại, đủ năm cột design_id/version_id/file_id/slot_index/filter_name. Khóa ngoại tới phiên bản/file và CHECK slot đều đạt. |
+| 022-file-processing-statuses.sql | CK_files_status có verifying, unavailable, processing; kiểm tra định nghĩa trả Đạt, CHECK bật và trusted. |
+| 015-order-print-files.sql | order_items.print_file_id INT (4 byte), print_file_status VARCHAR(16); FK_order_items_print_file và CK_order_items_print_file_status đạt. |
+| 016-email-outbox-retry-lease.sql | email_outbox.last_attempt_at DATETIME2 (8 byte). |
+| 017-design-version-file-ownership.sql | Hai cột user_id ở design_versions/design_version_files có kiểu INT (4 byte); năm FK quyền sở hữu và ba unique index liên quan có mặt, bật; các FK trusted. |
+| 018-email-idempotency-window.sql | email_outbox.first_attempt_at DATETIME2 (8 byte). |
+| 019-order-print-file-lease.sql | print_file_claimed_at 8 byte, print_file_claim_token 16 byte, print_file_attempts 4 byte; IX_order_items_print_claim có và bật. |
+| 020-file-verification-lease.sql | files.verification_token 16 byte, verification_until 8 byte. |
+
+Lượt đối chiếu cuối trả **17/17 dòng Đạt**: bốn CHECK, tám FK và năm chỉ mục. Các kiểm tra này xác nhận sự tồn tại/trạng thái bật và trusted của các ràng buộc được liệt kê; không phải so sánh toàn bộ định nghĩa schema hay kiểm thử ghi dữ liệu. Không cần chạy lại các migration trên chỉ vì database thành viên còn thiếu.
+
+### Phần đã có và phần còn chờ
+
+- Truy vấn trước cập nhật xác nhận đã có users.birth_date, users.gender, users.avatar_file_id và addresses.street_address. Không chạy lại migration Auth chỉ để thêm các cột này; lượt này không nghiệm thu toàn bộ ràng buộc Auth.
+- Cột reviews.admin_reply còn thiếu ở lượt kiểm tra đầu. Chưa có bằng chứng đã chạy migration phản hồi đánh giá; áp dụng đúng migration của phiên bản PR #67 khi triển khai phần đó.
+- cart_items.design_id, version_id và combo_group_id cho phép NULL. Chưa đối chiếu đủ CHECK để kết luận toàn bộ migration 009 đã hoàn chỉnh.
+- Giữ nguyên kết quả ngày 12/12 cho 007/008/010/011/012/013, Wishlist, Review Images và biểu phí approved; không chạy lại baseline, seed hoặc seed-local trên Azure.
+- PR #65 Dashboard không có migration nghiệp vụ riêng. Không chạy fixture Dashboard lên database chung.
+- Chưa nghiệm thu lưu/đọc lại thiết kế, backfill ảnh nguồn đầy đủ, xử lý đồng thời, tạo/tải PNG có QR SP7, hai file SP8, R2 và gửi/retry email thật qua kết quả metadata này. Chủ module tiếp tục kiểm thử tích hợp sau cập nhật.
+- Chưa ghi nhận số lượng file/phiên bản/đơn trước và sau đợt chạy; không tuyên bố đã đối chiếu bảo toàn toàn bộ dữ liệu nghiệp vụ chỉ từ ảnh schema.
+
+## 023 · Danh mục sản phẩm
+
+1. Trong database Memoria Lab đã có migration 014, chạy [023-product-categories.sql](023-product-categories.sql) một lần trước khi triển khai mã của PR. Script có thể chạy lại và giữ tên, mô tả, trạng thái đã lưu. Nếu báo mã danh mục cũ chưa ánh xạ, đối chiếu `dbo.products.category_code` với `dbo.product_categories.category_code` trước khi triển khai.
+2. Chạy [023-product-categories-verify.sql](023-product-categories-verify.sql). Đối chiếu database, bốn mã danh mục gốc, số sản phẩm theo danh mục và khóa ngoại. Lượt này đã chạy trên SQL Server local riêng. Azure dùng chung chờ quản trị áp dụng script.
+3. Sau khi triển khai, đăng nhập Admin, vào `admin.html#categories` và kiểm tra đọc danh sách, thêm danh mục, đổi tên, lọc và bật/ngừng hoạt động. Nút tên sản phẩm trong chi tiết dẫn tới trang quản lý sản phẩm. Chạy lại trang Sản phẩm công khai để kiểm tra nhãn và bộ lọc.
+
+API quản trị dùng `GET/POST /api/admin/product-categories`, `GET/PATCH /api/admin/product-categories/:code` và `PATCH /api/admin/product-categories/:code/status`. Yêu cầu tạo dùng `request_id` UUID để gửi lại an toàn. Yêu cầu sửa gửi `updated_at` vừa đọc để phát hiện thay đổi đồng thời. Dữ liệu cho cửa hàng lấy từ `GET /api/products/categories`. Giá, giỏ, Studio và lịch sử đơn vẫn theo sản phẩm. Khi tắt một danh mục, chỉ đường dẫn từ bộ lọc và mục danh mục trên trang chủ bị ẩn. Sản phẩm đang bán vẫn xuất hiện ở danh sách chung và mở được qua đường dẫn trực tiếp.
+
+
+## 024 · Khuyến mãi trực tiếp trên sản phẩm
+
+1. Trên database Memoria Lab đã áp dụng 014 và 023, chạy `024-product-promotions.sql` trước khi triển khai mã. Migration tạo hai bảng quản lý chương trình và hàm SQL tính giá. Các bản ghi cũ có lịch hợp lệ và giá sale dương, thấp hơn giá gốc được chuyển thành chương trình giảm tiền cố định. Bảng cũ được giữ để đối chiếu.
+2. Chạy `024-product-promotions-verify.sql`. Kiểm tra đúng tên database, số chương trình, số liên kết và giá hiện hành của từng sản phẩm. Nếu `legacy_rows_not_imported` lớn hơn 0, đối chiếu các bản ghi cũ trước khi triển khai.
+3. Triển khai backend Render cùng phiên bản mã với frontend Vercel, ưu tiên backend sẵn sàng trước. Tài khoản SQL của ứng dụng cần đọc hai bảng và hàm mới, thêm/sửa chương trình và thêm/xóa liên kết sản phẩm. Nếu đang dùng `db_datareader` và `db_datawriter` thì các quyền này có sẵn. Không cần thêm biến môi trường hay seed.
+4. Mở `admin.html#promotions` bằng tài khoản Admin. Tạo chương trình cho sản phẩm đã chọn, kiểm tra giá gốc và giá sale ở cửa hàng, giỏ và checkout, rồi thử tạm dừng để xác nhận giá trở về giá gốc.
+
+Khuyến mãi có hiệu lực từ thời điểm bắt đầu tới trước thời điểm kết thúc. Form hiển thị giờ Việt Nam, API lưu UTC. Giảm phần trăm làm tròn đến đồng. Phụ thu cộng sau giá sale. Voucher chỉ tính trên dòng chưa giảm trực tiếp, kể cả khi giỏ có cả hai loại. Ngưỡng miễn phí giao hàng xét sau voucher. Checkout tính lại tổng và yêu cầu xác nhận nếu giá đã đổi. Đơn đã tạo lưu đơn giá đã bán và VNPay đọc tổng đã lưu.
+
+API Admin dùng `GET/POST /api/admin/promotions`, `GET /api/admin/promotions/products`, `GET/PUT /api/admin/promotions/:id` và `PATCH /api/admin/promotions/:id/status`. Form gửi `request_id` khi tạo và `updated_at` khi sửa hoặc đổi trạng thái. Luồng dùng lại kết nối SQL Server và đơn hàng hiện có.
+
+### PR69 — đối chiếu số trùng, chỉ QA local 13/12
+
+Không sắp xếp mù theo số. Có hai nhánh phụ thuộc độc lập:
+- 014-admin-product-catalog.sql → 023-product-categories.sql → 023-product-categories-verify.sql → 024-product-promotions.sql → 024-product-promotions-verify.sql. Khuyến mãi còn cần bảng product_promotions baseline; migration nhập dữ liệu cũ vào campaign và không thay lịch sử đơn.
+- Baseline/auth/uploads/Studio theo admin-studio-assets-deployment.md → 023-admin-studio-assets.sql → 024-admin-studio-asset-media.sql; kiểm chứng schema/license bằng bộ test local và ma trận triển khai Tài nguyên.
+
+023-product-categories.sql trùng số với 023-admin-studio-assets.sql; 024-product-promotions.sql trùng số với 024-admin-studio-asset-media.sql. Huy/người quản lý schema cần chốt số chính thức và lịch triển khai chung, đối chiếu database trước khi áp; chưa tự đổi tên migration trong bản thử. SQL Server QA riêng đã có Studio metadata/media từ các lượt trước; lượt Danh mục áp023-product-categories, lượt Khuyến mãi áp024-product-promotions và verify bằng tên đầy đủ. Không có bằng chứng đã áp hai migration sản phẩm này lên Azure. Dùng sqlcmd -f 65001 cho script UTF8. Không thay license/pending.
+
+Bản chuẩn bị push PR69: migration024-product-promotions và mã#78 chưa nhập vào nhánh thật vì#78 chưa vào main; các ghi chú thử ở trên là lịch sử DB QA3143, không phải xác nhận triển khai từ nhánh này.

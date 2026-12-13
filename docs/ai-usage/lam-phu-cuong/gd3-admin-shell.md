@@ -142,3 +142,5 @@ Chuẩn bị commit sạch 13/12/2026: Codex đối chiếu từng file/hunk, gi
 Codex đổi Sản phẩm khuyến mãi thành Khuyến mãi và chuyển lên trước Voucher trong Bán hàng; nhóm Danh mục sản phẩm thành Danh mục; trang Danh mục thành Danh mục sản phẩm. Vẽ lại icon SVG inline theo ảnh, giữ URL và trạng thái chưa hoàn thành. Kiểm chứng Node 24: 40/40 test shell/frontend và git diff --check đạt; chưa commit/push.
 
 Codex hỗ trợ bổ sung hiệu ứng sidebar, Dashboard và các điều khiển Admin. Kiểm tra bằng test frontend trên DOM giả lập; phần cảm nhận chuyển động, focus và bố cục theo kích thước màn hình dành cho kiểm tra trực tiếp.
+
+Chuẩn bị PR69: Codex đối chiếu3worktree/index, commit Dashboard local, hòa giải main#67/#77 theo từngfile trên nhánh thật; giữ#76/#78 ở bản thử. HTTP QA3144 xác minh Users/Reviews/Dashboard/Danh mục, ảnh200; fixture phục hồi. Test SQL opt-in schema bị ELOGIN, không thay quyền. Kiểm tra cuối và giới hạn ghi tại bàn giao; người dùng tự nghiệm thu và push.

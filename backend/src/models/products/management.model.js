@@ -1,9 +1,10 @@
 const { AppError } = require("../../utils/app-error");
 const db = require("../payments/db-session.model");
+const { choicesQuery, groupOrder } = require("./categories.model");
 
 const PAGE_SIZE = 8;
 const columns = `
-  p.product_id, p.category_code, p.name, p.base_price, p.is_active,
+  p.product_id, p.category_code, c.name AS category_name, p.name, p.base_price, p.is_active,
   p.admin_updated_at AS updated_at,
   CAST(CASE WHEN p.admin_removed_at IS NOT NULL THEN 1 ELSE 0 END AS BIT) AS is_removed,
   CAST(CASE WHEN p.admin_create_request_id IS NOT NULL AND p.is_active = 0 THEN 1 ELSE 0 END AS BIT) AS is_draft,
@@ -49,7 +50,7 @@ async function list({ page, search, category, isActive, isRemoved, sort, hasQr }
   `;
   const { recordsets } = await request.query(`
     SELECT ${columns}
-    FROM dbo.products p ${filters}
+    FROM dbo.products p INNER JOIN dbo.product_categories c ON c.category_code = p.category_code ${filters}
     ORDER BY
       CASE WHEN @sort = 'updated_desc' THEN p.admin_updated_at END DESC,
       CASE WHEN @sort = 'name_asc' THEN p.name END ASC,
@@ -58,8 +59,9 @@ async function list({ page, search, category, isActive, isRemoved, sort, hasQr }
       p.product_id
     OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY;
     SELECT COUNT(*) AS total FROM dbo.products p ${filters};
+    ${choicesQuery} ${groupOrder};
   `);
-  return { items: recordsets[0], page, page_size: PAGE_SIZE, total: recordsets[1][0].total };
+  return { items: recordsets[0], page, page_size: PAGE_SIZE, total: recordsets[1][0].total, categories: recordsets[2] };
 }
 
 async function quickView(productId) {
@@ -67,14 +69,15 @@ async function quickView(productId) {
   request.input("productId", db.sql.Int, productId);
   const { recordsets } = await request.query(`
     SELECT ${columns}, p.description
-    FROM dbo.products p WHERE p.product_id = @productId;
+    FROM dbo.products p INNER JOIN dbo.product_categories c ON c.category_code = p.category_code WHERE p.product_id = @productId;
     SELECT image_path, role FROM dbo.product_images WHERE product_id = @productId
     ORDER BY CASE WHEN role = 'main' THEN 0 ELSE 1 END, sort_no;
     SELECT component_no, name, physical_size, layout, min_photos, max_photos, has_qr
     FROM dbo.product_components WHERE product_id = @productId ORDER BY component_no;
+    ${choicesQuery} ${groupOrder};
   `);
   const [product] = recordsets[0];
-  return product ? { ...product, images: recordsets[1], components: recordsets[2] } : null;
+  return product ? { ...product, images: recordsets[1], components: recordsets[2], categories: recordsets[3] } : null;
 }
 
 function create(product) {
@@ -90,6 +93,8 @@ function create(product) {
 
       IF @id IS NULL AND (ISNULL(@lastId, 8) < 2147483647)
       BEGIN
+        IF NOT EXISTS (SELECT 1 FROM dbo.product_categories WHERE category_code = @category)
+          THROW 52305, N'Danh mục sản phẩm không tồn tại.', 1;
         SET @id = CASE WHEN @lastId >= 8 THEN @lastId + 1 ELSE 9 END;
         INSERT INTO dbo.products (
           product_id, category_code, name, base_price, description, specs_json,
@@ -118,6 +123,8 @@ function update(product) {
     request.input("hasStudio", db.sql.Bit, product.hasStudio);
     request.input("components", db.sql.NVarChar(db.sql.MAX), product.components === null ? null : JSON.stringify(product.components));
     const { recordset } = await request.query(`
+      IF NOT EXISTS (SELECT 1 FROM dbo.product_categories WHERE category_code = @category)
+        THROW 52305, N'Danh mục sản phẩm không tồn tại.', 1;
       DECLARE @now DATETIME2(3) = SYSUTCDATETIME();
       UPDATE dbo.products
       SET name = @name, category_code = @category, base_price = @price, description = @description, is_active = @active,

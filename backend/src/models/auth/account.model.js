@@ -37,7 +37,8 @@ async function updateOwnProfile(userId, profile) {
         gender = CASE WHEN @has_gender = 1 THEN @gender ELSE gender END,
         updated_at = SYSUTCDATETIME()
     OUTPUT INSERTED.user_id AS id, INSERTED.email, INSERTED.role, INSERTED.display_name, INSERTED.phone,
-           CONVERT(CHAR(10), INSERTED.birth_date, 23) AS birth_date, INSERTED.gender
+           CONVERT(CHAR(10), INSERTED.birth_date, 23) AS birth_date, INSERTED.gender,
+           CONVERT(CHAR(10), INSERTED.created_at, 23) AS created_at
     WHERE user_id = @user_id AND status = 'active';
   `);
   return result.recordset[0] ?? null;

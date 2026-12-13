@@ -1,4 +1,4 @@
-import { catalogImageUrl, productStatus, renderProductGallery } from "./product-dialogs.js";
+import { catalogImageUrl, productStatus, renderProductGallery, setProductCategoryOptions } from "./product-dialogs.js";
 
 const layouts = [
   ["single-frame", "Một ảnh · 10 × 15 cm", "single", "10x15cm"],
@@ -40,18 +40,11 @@ export function mountProductDetail(root, { request, categories, currency, timest
     return node;
   }
 
-  for (const [value, label] of categories) {
-    if (!value) continue;
-    const option = element("option", label);
-    option.value = value;
-    form.elements.category_code.append(option);
-  }
-
   function renderRead(product) {
     renderProductGallery(product, { hero: find("hero"), noImage: find("no-image"), thumbs: find("thumbs") });
     find("fact-code").textContent = `SP${product.product_id}`;
     find("name").textContent = product.name;
-    find("category").textContent = categories.get(product.category_code) || product.category_code;
+    find("category").textContent = product.category_name || categories.get(product.category_code) || product.category_code;
     find("price").textContent = currency.format(product.base_price);
     const status = find("status");
     status.textContent = productStatus(product.is_active, product.is_draft, product.is_removed);
@@ -208,6 +201,8 @@ export function mountProductDetail(root, { request, categories, currency, timest
       saving: false,
     };
     state.editing = editing;
+    setProductCategoryOptions(form.elements.category_code,
+      product.categories?.map(({ code, name }) => [code, name]) ?? categories);
     form.reset();
     form.elements.name.value = product.name;
     form.elements.category_code.value = product.category_code;

@@ -1,5 +1,5 @@
 import { apiRequest } from "../core/api-client.js";
-import { catalogImageUrl, mountProductCreate, mountProductDialogs, productStatus } from "./product-dialogs.js";
+import { catalogImageUrl, mountProductCreate, mountProductDialogs, productStatus, setProductCategoryOptions } from "./product-dialogs.js";
 import { mountProductDetail } from "./product-detail.js";
 
 const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
@@ -102,7 +102,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     chips.append(element("span", "Đang lọc"));
     for (const [key, value] of selected) {
       const option = [...filters.elements[key].options].find((item) => item.value === value);
-      const label = `${filterLabels[key]}: ${option.text}`;
+      const label = `${filterLabels[key]}: ${option?.text ?? value}`;
       const chip = element("button", `${label} ×`, "admin-products-chip");
       chip.type = "button";
       chip.setAttribute("aria-label", `Bỏ bộ lọc ${label}`);
@@ -148,7 +148,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     name.href = `#products/${product.product_id}`;
     cell("name", name);
     cell("code", `SP${product.product_id}`);
-    cell("category", element("span", categories.get(product.category_code) || product.category_code, "admin-products-category-label"));
+    cell("category", element("span", product.category_name || categories.get(product.category_code) || product.category_code, "admin-products-category-label"));
     cell("price", currency.format(product.base_price));
     cell("components", `${product.component_count} thành phần`);
     const badge = element("span", productStatus(product.is_active, product.is_draft, product.is_removed), "admin-products-status-label");
@@ -234,6 +234,12 @@ export function manageAdminProducts(root, request = apiRequest) {
       const { data } = await request(`admin/products?${query}`, { cache: "no-store", signal: controller.signal });
       if (controller.signal.aborted) return;
       const { items, total, page_size: size } = data;
+      if (Array.isArray(data.categories)) {
+        categories.clear();
+        for (const { code, name } of data.categories) categories.set(code, name);
+        setProductCategoryOptions(filters.elements.category, categories);
+        renderChips();
+      }
       const last = Math.max(1, Math.ceil(total / size));
       if (page > last) {
         page = last;

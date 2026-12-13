@@ -2,8 +2,16 @@ const model = require("../../models/products/management.model");
 const validation = require("../../validators/products/management.validator");
 const { AppError } = require("../../utils/app-error");
 // Màn quản lý danh sách dùng chung dữ liệu sản phẩm với cửa hàng.
+async function writeProduct(action) {
+  try {
+    return await action();
+  } catch (error) {
+    if (error.number === 52305) throw new AppError(400, "VALIDATION_ERROR", "Danh mục sản phẩm không tồn tại.");
+    throw error;
+  }
+}
 async function createProduct(command) {
-  return model.create(validation.createProduct(command));
+  return writeProduct(() => model.create(validation.createProduct(command)));
 }
 async function updateProduct(command) {
   const changes = validation.updateProduct(command);
@@ -19,7 +27,7 @@ async function updateProduct(command) {
   if (changes.isActive && !product.is_active && product.components.length !== (changes.productId === 8 ? 2 : 1)) {
     throw new AppError(409, "PRODUCT_COMPONENTS_REQUIRED", "Sản phẩm cần đủ thành phần Studio trước khi mở bán.");
   }
-  const updated = await model.update(changes);
+  const updated = await writeProduct(() => model.update(changes));
   if (!updated) throw new AppError(409, "PRODUCT_CHANGED", "Sản phẩm vừa được cập nhật. Hãy mở lại để xem bản mới nhất.");
   return updated;
 }

@@ -451,7 +451,7 @@ SELECT ranked.*, lifetime.used_count
 FROM Ranked AS ranked JOIN Lifetime AS lifetime ON lifetime.voucher_id = ranked.voucher_id
 ORDER BY ranked.uses DESC, ranked.code;
 
-SELECT rating, COUNT(*) AS reviews
+SELECT rating, COUNT(*) AS reviews, SUM(CASE WHEN NULLIF(LTRIM(RTRIM(admin_reply)), N'') IS NULL THEN 1 ELSE 0 END) AS unanswered
 FROM dbo.reviews
 WHERE created_at >= @fromUtc AND created_at < @toUtc AND status = 'visible'
 GROUP BY rating;

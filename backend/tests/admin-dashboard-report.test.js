@@ -20,3 +20,11 @@ test("report quotes delimiters, neutralizes spreadsheet formulas and preserves i
   assert.equal(csv.charCodeAt(0),0xfeff);assert.ok(csv.includes("'  =SUM("));
   assert.ok(csv.includes('""x""'));assert.ok(csv.includes('"9007199254740993"'));
 });
+
+test("unanswered review metric distinguishes zero from absent data",async()=>{
+ const {reportCards}=await import("../../js/admin/dashboard-report.js");
+ const base={reviewRatings:[]};
+ assert.ok(!reportCards(base).includes("data-unanswered-reviews"));
+ assert.match(reportCards({...base,unansweredReviews:0}),/0 đánh giá chưa phản hồi/);
+ assert.match(reportCards({...base,unansweredReviews:2}),/2 đánh giá chưa phản hồi/);
+});

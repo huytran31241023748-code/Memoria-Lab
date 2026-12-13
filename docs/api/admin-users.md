@@ -23,3 +23,24 @@ Không migration mới cho tìm kiếm. Nền Users của PR67 cần schema auth
 ## Tương thích và phụ thuộc sau review PR #69
 
 #67 còn mở, patch tìm kiếm chỉ được thử trong worktree tích hợp. UI chỉ bật q sau phản hồi có total_all hợp lệ; API cũ thiếu total_all vẫn hiện danh sách/phân trang và tổng từ total, khóa search và không gửi q. Phản hồi malformed bị từ chối; backend chưa có route thì UI hiện lỗi/thử lại. Tổng độc lập từ total_all và tìm kiếm toàn danh sách chỉ được xác nhận trên #67 + patch, không tuyên bố có trên main. Xem [review PR69](../ban-giao/gd3-admin-pr69-review.md).
+# Danh sách người dùng trong Admin
+
+`GET /api/admin/users?page=1&limit=20` yêu cầu phiên Admin, mỗi trang tối đa 50 tài khoản. Trả `data` gồm `page`, `limit`, `total`, `users`; mỗi dòng có `user_id`, `display_name`, `email`, `phone`, `birth_date`, `gender`, `role`, `status`, `created_at`. Ngày tạo là ngày UTC `YYYY-MM-DD` từ `users.created_at`, cùng dữ liệu API hồ sơ. Không trả mật khẩu băm, token, phiên hoặc ảnh đại diện.
+
+Dữ liệu lấy trực tiếp từ `dbo.users`, cùng nguồn cập nhật hồ sơ; cần schema `users` có các cột hồ sơ đã bàn giao, gồm `birth_date` và `gender`. Không thêm migration hay tự sửa database. Module `js/admin/users.js` tải dữ liệu khi mở mục Người dùng trong shell hiện tại; thay đổi của chủ shell cần đối chiếu khi tích hợp.
+
+`PATCH /api/admin/users/:userId/status` yêu cầu phiên Admin và Origin hợp lệ, nhận duy nhất `{ "status": "locked" }` hoặc `{ "status": "active" }`. Khi khóa, backend cập nhật trạng thái và thu hồi các phiên hiện hành trong cùng transaction; mở khóa không khôi phục phiên đã thu hồi. Tài khoản không tồn tại trả 404. Không đổi mật khẩu hoặc vai trò.
+
+Chưa thử SQL thật trong lượt này; kiểm thử mô phỏng quyền, dữ liệu đầu vào và giao dịch. Việc đổi vai trò chưa được triển khai.
+
+## Bảo vệ tài khoản quản trị — bản sửa review PR #67
+
+Danh sách bổ sung `data.current_user_id` lấy từ phiên, để giao diện vô hiệu hóa thao tác khóa chính Admin đang đăng nhập. Không thay ý nghĩa `total` hoặc thêm chức năng đổi vai trò.
+
+Backend từ chối tự khóa bằng 409 `ADMIN_SELF_LOCK` trước khi gọi model và kiểm tra lại trong transaction. Các cập nhật trạng thái dùng `sys.sp_getapplock` Exclusive/Transaction trên resource `memorialab:admin-user-status`, kiểm tra lại người thao tác còn là Admin active sau khi nhận khóa, giữ ít nhất một Admin active (409 `ADMIN_LAST_ACTIVE`), rồi cập nhật trạng thái/thu hồi phiên. Khi chờ khóa không thành công, transaction rollback; không tiếp tục cập nhật. Không thêm schema hoặc migration cho bản sửa này. Các ca mới dùng DB mock; chưa chạy SQL/Azure để xác minh khóa đồng thời thực tế.
+
+PR có chức năng phản hồi đánh giá và migration riêng `review-admin-reply.sql` (xem admin-reviews.md). Trên Azure, lần đối chiếu ngày 13/12 của Huy ghi nhận `reviews.admin_reply` còn thiếu; không triển khai truy vấn review mới trước khi áp dụng migration này. Chưa xác nhận SQL/R2 thật của phản hồi đánh giá trong lượt sửa.
+
+### Tìm kiếm sau tích hợp PR #69
+
+GET /api/admin/users nhận q tối đa 200 ký tự, tìm mã ND, họ tên, email và điện thoại trước phân trang bằng CHARINDEX tham số hóa. total là số khớp, total_all là tổng tài khoản, current_user_id là ID phiên Admin. Khi q rỗng hai tổng bằng nhau.

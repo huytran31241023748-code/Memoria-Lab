@@ -12,7 +12,7 @@ for (const width of [390, 768, 1366]) {
     });
     t.after(() => dom.window.close());
     dom.window.matchMedia = query => ({
-      matches: width <= Number(query.match(/\d+/)[0]), addEventListener() {},
+      matches: query.includes("max-width") && width <= Number(query.match(/\d+/)[0]), addEventListener() {},
     });
     const doc = dom.window.document;
     doc.querySelector('[data-account-name]').textContent = 'Tên quản trị thử';

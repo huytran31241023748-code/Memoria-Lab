@@ -129,7 +129,7 @@ for (const mobile of [false, true]) {
       assert.equal(document.querySelectorAll('[data-admin-link][aria-current="page"]').length, 1);
       assert.equal(link.getAttribute('aria-current'), 'page');
       assert.equal(document.querySelector('#admin-sidebar').hidden, mobile);
-      if (['categories', 'promotions'].includes(page)) assert.equal(document.querySelector(`[data-admin-panel="${page}"] [role="status"]`).textContent, 'Chức năng đang được hoàn thiện.');
+
     }
     for (const page of ['users', 'reviews']) assert.equal(document.querySelector(`[data-admin-link="${page}"]`).closest('.admin-nav-group').querySelector('h2').textContent, 'Khách hàng');
   });

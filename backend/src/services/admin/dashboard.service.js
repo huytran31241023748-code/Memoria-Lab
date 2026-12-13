@@ -174,6 +174,7 @@ async function calculateDashboard(command) {
         uses: safeCount(row.uses, "voucherUsage.top"),
       })),
     },
+    unansweredReviews: result.reviews?.reduce((sum, row) => sum + safeCount(row.unanswered ?? 0, "unansweredReviews"), 0),
     reviewRatings: result.reviews?.map(row => ({ stars: row.rating, count: safeCount(row.reviews, "reviews") })),
     productSales,
     productSalesTotalVnd: productSalesTotalVnd.toString(),

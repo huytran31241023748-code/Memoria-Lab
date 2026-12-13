@@ -83,7 +83,7 @@ export function reportCards(data) {
       '<div class="review-body"><div class="review-score"><strong>'+(total?number.format(sum/total):'—')+'</strong><span class="review-stars" aria-hidden="true" style="--score:'+(total?sum/total*20:0)+'%">★★★★★</span><br>'+total+' đánh giá</div><div class="review-bars">'+
       [5,4,3,2,1].map(star=>{const count=data.reviewRatings.find(r=>r.stars===star)?.count??0;
         return '<div class="dash-rating">'+star+' ★ <progress aria-label="'+star+' sao" value="'+count+'" max="'+(total||1)+'"></progress> '+count+' · '+number.format(total?100*count/total:0)+'%</div>';}).join("")+
-      '</div></div><a href="#reviews">Xem đánh giá ›</a>');
+      '</div></div>'+ (Number.isSafeInteger(data.unansweredReviews) ? '<p data-unanswered-reviews>'+number.format(data.unansweredReviews)+' đánh giá chưa phản hồi</p>' : '') +'<a href="#reviews">Xem đánh giá ›</a>');
   }
   return '<div class="dash-pair">'+card("Khung giờ đặt hàng","Đơn chưa hủy trong kỳ · giờ Việt Nam",heat)+
     card("Đơn hàng gần đây","5 đơn mới nhất · mọi thời điểm",'<div data-dash-recent></div><a href="#orders">Xem tất cả ›</a>')+

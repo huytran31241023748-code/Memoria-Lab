@@ -20,7 +20,7 @@ CI GitHub của commit đã push a23c36d: check và Vercel/Vercel Preview Commen
 
 ### Còn chờ
 
-#65 đã xử lý: ghép patch Dashboard cuối sau main 297eeba; giữ CSS/shell #69, nhãn approved Chờ sản xuất và đánh dấu trạng thái cũ. Hòa giải admin.html/CSS/hai CSV không làm mất bàn giao. Patch test cũ cần điều chỉnh vì #65 thêm ca nhãn; giữ cả ca đó và tooltip donut. Cốc Cốc headless đo 1366/1180/1024/768/390 px: tỷ lệ 2:1 và 1:1 đúng ở desktop, cùng chiều cao từng cặp, màn nhỏ một cột, không tràn. 8 KPI hoạt động; SQL → API → KPI khớp gross 804000 VND, 6 đơn tạo và 6 đơn thanh toán trên fixture. Phần còn chờ #67: backend Users/search patch, API ảnh/phản hồi Reviews và migration tương ứng. Không nhận code phụ thuộc vào nhánh PR69 khi PR còn mở. License: cả bảy mẫu ở ma trận còn pending; chủ mẫu/Vanh cung cấp bằng chứng, nhóm chỉ định người duyệt quyền, Cường ghi nhận quyết định, Huy triển khai SQL. Danh mục, Sản phẩm khuyến mãi, Bắt đầu sản xuất và retry vẫn chưa hoàn thành.
+#65 đã xử lý: ghép patch Dashboard cuối sau main 297eeba; giữ CSS/shell #69, nhãn approved Chờ sản xuất và đánh dấu trạng thái cũ. Hòa giải admin.html/CSS/hai CSV không làm mất bàn giao. Patch test cũ cần điều chỉnh vì #65 thêm ca nhãn; giữ cả ca đó và tooltip donut. Cốc Cốc headless đo 1366/1180/1024/768/390 px: tỷ lệ 2:1 và 1:1 đúng ở desktop, cùng chiều cao từng cặp, màn nhỏ một cột, không tràn. 8 KPI hoạt động; SQL → API → KPI khớp gross 804000 VND, 6 đơn tạo và 6 đơn thanh toán trên fixture. Phần còn chờ #67: backend Users/search patch, API ảnh/phản hồi Reviews và migration tương ứng. Không nhận code phụ thuộc vào nhánh PR69 khi PR còn mở. License: cả bảy mẫu ở ma trận còn pending; chủ mẫu/Vanh cung cấp bằng chứng, nhóm chỉ định người duyệt quyền, Cường ghi nhận quyết định, Huy triển khai SQL. Danh mục đã tích hợp #77 (xem cập nhật cuối); Khuyến mãi đã tích hợp thử #78; retry vẫn chưa hoàn thành.
 
 URL local lượt rà: http://127.0.0.1:3140/admin.html#reviews và #print. Không sửa server nghiệm thu 3119 hoặc cấu hình/worktree QA cũ. Credential, fixture, log ở ngoài Git; chỉ source test và kết quả tổng hợp được bàn giao. Lịch sử lượt trước được giữ bên dưới.
 
@@ -29,7 +29,7 @@ URL local lượt rà: http://127.0.0.1:3140/admin.html#reviews và #print. Khô
 
 Checkout D:\Temp\Memoria-Lab-admin-commit-ready, nhánh feature/admin-commit-ready. Trước sửa: 038be08, index/worktree sạch. Đã fetch origin; main 5ff4833 có PR #49 c0bfb13. Merge local **02caf65** hòa giải một conflict version.model.js, giữ cả ảnh nguồn và sticker. Không push. Các sửa review tiếp theo còn unstaged; không sửa workspace chính hoặc server nghiệm thu 3119.
 
-Giữ giao diện, Voucher, Tài nguyên, Thành phẩm, Reviews/Users, shell và chi tiết đơn đã bàn giao. **Danh mục, Sản phẩm khuyến mãi và Bắt đầu sản xuất/retry vẫn chưa hoàn thành**; không bật worker hay giả thành công.
+Giữ giao diện, Voucher, Tài nguyên, Thành phẩm, Reviews/Users, shell và chi tiết đơn đã bàn giao. **Danh mục đã tích hợp #77; Sản phẩm khuyến mãi/retry vẫn chưa hoàn thành**; không bật worker hay giả thành công.
 
 ## Lưu phiên bản và PNG
 
@@ -70,4 +70,101 @@ Bằng chứng: [admin-pr69-review-2026-12-13.json](../kiem-thu/bang-chung/admin
 - docs/api/admin-assets-handoff.md; docs/api/admin-users.md; docs/ban-giao/gd3-admin-integration-ready.md; tài liệu này; evidence JSON; docs/kiem-thu/ket-qua.csv; docs/kiem-thu/loi-va-kiem-tra-lai.csv.
 - docs/ai-usage/lam-phu-cuong/gd3-admin-assets.md; gd3-admin-users.md; gd3-admin-print.md.
 
-Chờ trước merge/release: #67 và patch tìm kiếm; #65 và patch bố cục; Huy rà 023/024; người phụ trách xác nhận license từng template. Danh mục/Sản phẩm khuyến mãi/Bắt đầu sản xuất giữ trạng thái chưa hoàn thành.
+Trạng thái trước đợt tích hợp c5ae102 (lịch sử): #67 và patch tìm kiếm; #65 và patch bố cục; Huy rà 023/024; người phụ trách xác nhận license từng template. Danh mục đã tích hợp #77; Khuyến mãi đã tích hợp thử #78 (xem cuối); retry vẫn chưa hoàn thành.
+
+## Tích hợp feedback sau PR #67
+
+Bản kiểm tra nằm tại D:/Temp/Memoria-Lab-pr69-feedback-integration, HEAD 12d9a72, MERGE_HEAD c5ae102. Nhánh thật còn năm file UI chưa commit, được sao chép sang bản tạm. Bảy file xung đột đã hòa giải. Users tìm kiếm trước phân trang, total_all độc lập từ khóa và current_user_id được giữ. UI chặn tự khóa ở danh sách, xem nhanh và bước xác nhận. Backend giữ transaction bảo vệ Admin cuối và thu hồi phiên từ #67.
+
+Dashboard đã nhận #65. Chỉ số unansweredReviews đếm phản hồi NULL hoặc chuỗi trắng trên cùng tập visible trong khoảng ngày của card. API thật QA thử gửi/sửa phản hồi, ẩn/hiện và khôi phục bản ghi. Số giảm một lần khi phản hồi đầu tiên. DB QA đã có admin_reply nên không cần chạy migration.
+
+023 → 024 và ma trận bảy mẫu tiếp tục áp dụng. Chủ mẫu/Vanh cung cấp nguồn và bằng chứng quyền toàn mẫu, nhóm chỉ định người xác nhận, Cường ghi nhận quyết định, Huy áp migration. Các mẫu vẫn pending. Danh mục sản phẩm đã tích hợp #77; Khuyến mãi đã tích hợp thử #78 (xem cuối); retry vẫn chưa hoàn thành.
+
+Kiểm tra cuối trên bản tạm: npm test có 827 ca, 821 pass, 0 fail, 4 skip, 2 TODO có sẵn thuộc Studio/cart. Check/build và hai diff-check đạt. HTTP/SQL thật xác nhận 26 tài khoản, tìm ID/email/điện thoại từ trang 2, không khớp và xóa tìm kiếm; guest 401, Customer 403. Reviews gửi/sửa, ẩn/hiện, đọc lại phản hồi và loại khỏi API public đạt. Hai ảnh QA trả 200. Dashboard giảm đúng một khi phản hồi lần đầu và không giảm thêm khi sửa. Khôi phục phản hồi, trạng thái và updated_at sau thử.
+
+Khác biệt môi trường cần nhóm đối chiếu: DB QA MemoriaLab_CuongGD3_PR69Integration_8a12c69e hiện đã có 7 phiên bản confirmed và 1 pending (TPL-SB-01 lịch sử) từ trước lượt này. Ma trận nguồn/bằng chứng vẫn chưa có xác nhận license mới. Lượt này chỉ đọc các trạng thái đó, chưa chứng nhận quyền sử dụng và chưa đổi trạng thái license.
+
+Toàn bộ phần tích hợp vẫn ở worktree tạm, chưa đưa về feature/admin-commit-ready vì nhánh thật còn UI chưa commit. URL thử http://127.0.0.1:3142/admin.html. Bản 3140 phục vụ nhánh thật. Kiểm tra trực tiếp Users tìm/đổi trang/xóa từ khóa và nút khóa của tài khoản hiện tại; Reviews ảnh/lưu sửa phản hồi/ẩn hiện; Dashboard số chưa phản hồi theo kỳ.
+
+
+## Tích hợp Đơn hàng — 13/12/2026
+
+Bản thử mới: D:/Temp/Memoria-Lab-pr69-orders-integration, detached HEAD 12d9a72, http://127.0.0.1:3143/admin.html#orders. Bản 3142 được giữ nguyên: HEAD 12d9a72, MERGE_HEAD c5ae102; không kết thúc merge. Nhánh thật feature/admin-commit-ready vẫn có đúng 5 file Dashboard chưa commit. Chưa commit/push.
+
+Bản thử ghép snapshot đã nghiệm thu #67, Dashboard mới và main 7a6151a theo hunk. API Đơn hàng c8c3c1f chưa vào main; chỉ áp patch backend liên quan, không nhập nhánh About/Customer toàn bộ. Các patch/helper QA ở D:/Temp/pr69-review ngoài repository.
+
+Đơn hàng: nhãn Chờ duyệt hủy, bộ lọc cancel_requested=1; Khách đã hủy và thời điểm trên danh sách; chi tiết Admin, thanh toán, lý do, vận chuyển từ GET /api/shipping/:id (lỗi không chặn trang); hành động tuần tự PATCH status và POST cancel/approve. Xác nhận có mã đơn/lý do/hệ quả, khóa gửi trùng, tải lại danh sách/chi tiết giữ trang và bộ lọc, hiển thị lỗi backend/409. Hủy đã trả ghi cần hoàn tiền thủ công, không tuyên bố đã hoàn tiền.
+
+HTTP thật trên SQL Server Express local riêng MemoriaLab_CuongGD3_PR69Integration_8a12c69e: guest401/customer403, list/detail200; READY approved→in_production; thao tác lặp409; NOFILE409 CART_DESIGN_NOT_READY; SP7 approved bị409 DESIGN_QR_PRINT_NOT_READY dù có file QR; yêu cầu hủy chặn sản xuất; duyệt hủy200 refund_manual=true và payment_status=paid giữ nguyên; duyệt lặp409; shipping chưa đủ409; shipping→handed_over, chưa delivered chặn completed, delivered→completed200; Customer hủy UNPAID200 và Admin thấy customer_cancelled_at. Đã khôi phục trạng thái/lý do/updated_at đơn, vận chuyển và dọn đúng lịch sử QA sinh thêm. Không dùng Azure, không gọi giao dịch thật hay ghi R2.
+
+Test mô phỏng: chống gửi trùng PATCH và tải lại khi409; Orders/API 21 ca, hồi quy UI Orders/Users/Reviews/Dashboard 30 ca đạt, test Orders mới 12 ca đạt. Full suite trước sửa kỳ vọng Danh mục: 851 ca,843 đạt,2 lỗi kỳ vọng placeholder,4skip,2TODO Studio/cart thiếuSQL. Đã cập nhật kỳ vọng Danh mục theo main, cần đọc kết quả lượt kiểm tra cuối. Check613JS/1120links đạt; build391 file đạt trước chỉnh cuối.
+
+Để test thủ công tìm QA-PRINT-e11504e9-: READY/SP7/SP8 ban đầu in_production, NOFILE approved, UNPAID awaiting_payment, COMPLETED completed, CANCELLED cancelled. NOFILE thử Bắt đầu sản xuất phải báo thiếu file; READY thử bàn giao khi not_ready phải báo điều kiện vận chuyển; UNPAID không có thao tác sản xuất; COMPLETED/CANCELLED không có bước tiếp. Các ca ghi thành công đã tự động thử rồi khôi phục, cần chuẩn bị lại điều kiện QA nếu muốn lặp bằng UI.
+
+Danh mục đã có mã thật từ main #77, chưa nghiệm thu UI/DB Danh mục trong lượt này. Khuyến mãi và retry thành phẩm còn placeholder/chưa có luồng thật. Bắt đầu sản xuất đã nối API trong bản thử; SP7 còn bị giới hạn backend nêu trên. License không thay đổi, theo ma trận pending/thiếu bằng chứng hiện có.
+
+Trước push cuối: đưa kết quả merge #67 đã nghiệm thu, các sửa Users/search/Reviews/unanswered Dashboard, 5 file Dashboard mới nhất và main mới về feature/admin-commit-ready; sau đó áp riêng frontend Orders js/admin/orders.js và test liên quan. Backend API thử chỉ đi theo nhánh chính thức khi được merge main. admin.html và admin.routes.js cần giữ cả Danh mục, #67 và thành phẩm #49 khi hòa giải. Chưa có commit mới trong bản thử.
+
+Kiểm tra lại sau hòa giải Danh mục: 29 test Orders/Shell đạt, bao gồm hai ca trước đó thất bại. Full suite có 2 TODO Studio/cart và 4 skip vẫn cần môi trường/test nền riêng; không ghi các ca này là đã chạy đạt.
+
+Kiểm tra HTTP bổ sung: cả PATCH status và POST cancel/approve đều chặn guest401, Customer403. Giao diện3143 trả200. Patch Orders riêng tại D:/Temp/pr69-review/orders-frontend.patch; phụ thuộc API nêu trên. Diff whitespace đã sửa và git diff --check đạt.
+
+
+## Danh mục sản phẩm #77 — bản chờ nghiệm thu giao diện
+
+URL chính xác: http://127.0.0.1:3143/admin.html#categories. Worktree: D:/Temp/Memoria-Lab-pr69-orders-integration (detached HEAD 12d9a72, không MERGE_HEAD/index conflict). Đích cuối vẫn feature/admin-commit-ready tại D:/Temp/Memoria-Lab-admin-commit-ready; chưa chuyển thay đổi về nhánh thật, chưa commit/push. Origin/main sau fetch vẫn 7a6151a, chứa #77.
+
+Dùng panel thật #categories, css/admin-categories.css, js/admin/categories.js và đủ 5 route GET list/GET detail/POST create/PATCH rename/PATCH status từ main. Một stylesheet và một module khởi tạo. Menu nhóm Danh mục: Danh mục sản phẩm → Sản phẩm; nhóm Bán hàng giữ Khuyến mãi và Voucher riêng. Bổ sung guard categoriesMounted: test khởi tạo hai lần trước sửa gửi2request, sau sửa phải gửi1request trên desktop/mobile. Không đổi luồng API hay schema #77.
+
+Đã áp backend/database/migrations/023-product-categories.sql từ #77 vào SQL Express DB riêng MemoriaLab_CuongGD3_PR69Integration_8a12c69e, sau kiểm tra DB/EngineEdition. Đây là file product-categories, khác migration023 Tài nguyên; không suy ra thứ tự triển khai từ số023 trùng. Chưa áp Azure. HTTP thật:4 danh mục nền, chi tiết/sản phẩm, tạo danh mục QA UUID riêng, đổi tên có updated_at, đổi trạng thái inactive, đọc lại; Admin products.categories khớp code/name, public products/categories loại inactive. Đã xóa đúng danh mục QA vừa tạo (không gắn sản phẩm), giữ4 danh mục nền.
+
+Bản3142 giữ nguyên HEAD12d9a72/MERGE_HEADc5ae102, index không còn conflict; không kết thúc merge vì yêu cầu giữ làm mốc nghiệm thu và chưa commit. Bản chính HEAD12d9a72, không MERGE_HEAD, vẫn đúng5file UI Dashboard chưa commit. Bản gom3143 không đang merge nên không mở thêm merge/sync chồng lên. Cần đưa snapshot #67/Dashboard, main chứa #77 và các thay đổi Orders được chọn về nhánh thật trước push cuối; không đưa patch backend thử Orders vào PR69 thay cho merge API chính thức.
+
+Desktop/mobile kiểm tra tự động qua JSDOM/menu (không mở trình duyệt). Giao diện thực tế chờ người dùng nghiệm thu tại URL trên; không tuyên bố đã kiểm tra hình ảnh trên thiết bị thật.
+
+Kết quả cuối Danh mục:24/24 test Categories/Shell/Products đạt; Node24.24.0; check613JS/1120links; build391file; git diff --check đạt. Server3143 xác minh HTTP200 với1panel/1CSS/1module và guard mount. Verify SQL đạt4danh mục/8sản phẩm. Lần seed QA qua sqlcmd mặc định phát sinh sai encoding; đã sửa đúng4nhãn/mô tả mới theo sourceUTF8 bằng parameter SQL và chạy lại HTTP CRUD đạt. Khi chạy SQL từ fileUTF8 cần sqlcmd -f 65001; chưa ghi Azure.
+
+Tinh chỉnh Danh mục: bỏ breadcrumb, dùng admin-panel và tiêu đề chung AdminPageTitle/Playfair 28–36px, màu accent chung; căn đầu trang/header theo các panel khác. Bản3143 chờ nghiệm thu UI, chưa commit/push.
+
+
+## Khuyến mãi #78 — chờ nghiệm thu UI
+
+URL: http://127.0.0.1:3143/admin.html#promotions. Worktree D:/Temp/Memoria-Lab-pr69-orders-integration, detached12d9a72, không MERGE_HEAD/conflict. Bản thật feature/admin-commit-ready giữ5file Dashboard; bản3142 giữ kết quả nghiệm thu. Chưa commit/push. Fetch thấy main7a6151a và nhánh origin/feature/admin-product-promotions593e5e7; commit#78 chưa thuộc main. Không có gh CLI để đọc metadata PR; trạng thái tích hợp xác minh bằng Git ancestry.
+
+Ghép thử #78 theo patch riêng D:/Temp/pr69-review/promotions78.patch, hòa giải admin.html và admin.routes.js theo hunk. Panel thật promotions cùng CSS/module1lần, Bán hàng: Đơn hàng/Thanh toán/Vận chuyển/Khuyến mãi/Voucher. Các panel khác ngang cấp trong main, không bị lồng trong dialog. Giữ sửa#69 riêng: bỏ breadcrumb, dùng admin-panel/tiêu đề chung, guard promotionsMounted, test menu/hash desktop/mobile. Không đổi API#78. Khi #78 vào main dùng bản merge và chỉ áp lại phần hòa giải#69, không nhập nhánh trùng lần nữa. API Orders thử vẫn là phụ thuộc riêng chưa vào main.
+
+HTTP thật qua Admin: GET list/products/detail; POST tạo; PUT sửa; PATCH trạng thái đều đạt. Sản phẩm QA SP1 Photostrip 1×3 – Hàn Quốc:89000→71200(20%)→89000; API sản phẩm, giỏ và quote checkout khớp. Quote thử không tạo đơn/không gọi VNPay. Giỏ sale-only +QAACC10 trả VOUCHER_PROMOTION_EXCLUDED; hỗn hợp sale/regular kiểm bằng unit test voucherBasket. Dashboard voucherUsage trước/sau bằng nhau; SQL chỉ cộng voucher_redemptions consumed và orders.discount_total, không cộng giảm giá sản phẩm.
+
+DB riêng MemoriaLab_CuongGD3_PR69Integration_8a12c69e/SQL Express đã xác minh tên và EngineEdition4. Khuyến mãi/giỏ QA đã xóa đúng ID; giá gốc không sửa. Để thử quote, biểu phí demo-v1 vùng của tỉnh79 được tạo điều kiện approved có approved_by/approved_at tạm trên QA, cuối thử khôi phục draft/NULL/NULL. Đây là fixture kiểm thử, không phải phê duyệt biểu phí thật. DB hiện vẫn draft nên người dùng thử checkout có thể gặp SHIPPING_RATE_NOT_APPROVED; UI Admin Khuyến mãi không phụ thuộc điều kiện này. Không ghi Azure/R2, không sửa license.
+
+Checklist UI desktop/iPad/điện thoại: mở trực tiếp hash, sidebar Khuyến mãi trên Voucher; lọc/tìm danh sách; tạo chương trình QA với SP1, thời gian hiện tại và mức20%; xem chi tiết, sửa, tạm ngưng/kích hoạt; kiểm giá trên cửa hàng. Dữ liệu chương trình fixture tự động đã dọn, người dùng tự tạo qua UI nếu muốn kiểm tương tác. Không bật chương trình thật lên môi trường chung.
+
+Kiểm thử:90test Promotions/Shell/Checkout/Cart/VoucherUI/ProductsModel đạt,5test Promotions mới gồm hash/menu/mount desktop/mobile đạt. UI là JSDOM, chưa kiểm hình ảnh bằng trình duyệt/thiết bị; chờ người dùng nghiệm thu. Migration đầy đủ và số trùng ghi trong migrations/README.md. Nhóm quản lý schema còn phải chốt số023/024 trước Azure. Kết quả chỉ đang bản thử3143, cần gom #67/Dashboard/main#77 và các chỉnh#69 lên nhánh thật sau nghiệm thu, theo trạng thái merge#78 thực tế. Retry thành phẩm chưa hoàn thành; SP7 vẫn bị API Orders chặn bắt đầu sản xuất.
+
+Patch phần chỉnh#69 riêng so với593e5e7: D:/Temp/pr69-review/promotions69-ui.patch (CSS/module/test; panel admin.html hòa giải bằng hunk thêm admin-panel/bỏ crumb, route giữ một bản từ#78). Không dùng patch tổng nhánh khi#78 đã vào main. Server3143 xác minh1panel/1CSS/1module; bản chính vẫn đúng5file Dashboard và3142 giữ MERGE_HEADc5ae102.
+
+Kết quả cuối Khuyến mãi: check619JS/1122links đạt, build394file đạt; whitespace HTML đã sửa, git diff --check đạt. Verify024-product-promotions:0campaign/0link/0legacy chưa nhập sau dọn fixture;8sản phẩm giá gốc, không còn sale QA.
+
+
+## Chuẩn bị commit/push PR69 — nhánh thật (cập nhật ưu tiên)
+
+Worktree chuẩn bị push: D:/Temp/Memoria-Lab-admin-commit-ready, feature/admin-commit-ready. URL chính bản này http://127.0.0.1:3144/admin.html. Dashboard5file đã tạo commit16720cd style(admin): refine dashboard layout and chart interactions. Nhận origin/main7a6151a bằng merge local, hòa giải8file giữ UI#69/API#67/Danh mục#77. Bản3142 và3143 giữ nguyên index/workingtree để đối chiếu.
+
+Đã đưa vào nhánh thật: Dashboard cuối (badge KPI, donut hover, tooltip, bố cục), tìm kiếm Users toàn danh sách q/total/total_all/current_user_id và chặn tự khóa/lastAdmin; Reviews ảnh/phản hồi/sửa/ẩn hiện, Dashboard chưa phản hồi; Danh mục panel thật/CSS/module/routes#77, bỏ breadcrumb/tiêu đề chung/chặn mount trùng. Assets/file sản xuất/Voucher/version.model.js giữ các commit hiện có, không sửa schema hay license. Main#71/#75/#77 chính thức được giữ.
+
+Chưa đủ để push toàn bộ yêu cầu cuối: #76/#78 vẫn ngoài main. Nhánh thật giữ Khuyến mãi placeholder, Đơn hàng đọc danh sách/chi tiết nhưng chưa đưa nút status/duyệt hủy từ bản thử vào. Bản3143 vẫn có đầy đủ UI/API thử và CSS form giãn mới nhất. Cần nghiệm thu/main merge API rồi đưa riêng các hunk#69 về nhánh thật, không nhập toàn bộ nhánh người khác.
+
+Các phần riêng đã bảo toàn:
+- D:/Temp/pr69-review/orders-frontend.patch: UI Orders và test phụ thuộc; D:/Temp/pr69-review/orders-api.patch: patch backend thử#76, không nhập nguyên patch này vào#69. Source thật mới nhất ở3143/js/admin/orders.js và css/admin-orders.css; đối chiếu source khi áp vì patch được xuất trước một số lượt cập nhật tài liệu.
+- D:/Temp/pr69-review/promotions78.patch: nền thử#78; D:/Temp/pr69-review/promotions69-ui.patch: chỉnh CSS/module/test riêng#69. Khoảng cách form mới nhất ở3143/css/admin-promotions.css được sửa sau khi xuất patch, nên phải ghép thêm hunk này. Panel admin.html dùng admin-panel/bỏ crumb; sidebar đã có Khuyến mãi trên Voucher; chỉ thêm panel thật/CSS/script một lần khi đủ nền. Giữ route#78 một bản và không làm mất routes#49/#67/#77.
+- Bản3142 HEAD12d9a72 MERGE_HEADc5ae102 không conflict index; vẫn có kết quả merge staged và fix nghiệm thu unstaged. Snapshot có ích đã đưa theo từng file về nhánh thật, không cần commit bản3142 hoặc chép cả thư mục.
+
+HTTP mới trên nhánh thật3144/DB local riêng:26Users, tìm mã/email/phone ngoài trang1, total/total_all đối chiếu SQL; guest401/customer403; reply/edit/hide/show và delta Dashboard khớp;2ảnh QA HTTP200; danh mục4mẫu/CRUD/đọc lại và products.categories khớp. Fixture Reviews/Danh mục được khôi phục/dọn. Chưa kiểm ảnh UI bằng trình duyệt, người dùng kiểm lại Dashboard/Users/Reviews/#categories tại3144 sau ghép. Bằng chứng R2/PNG#49 trước đây tái sử dụng vì model không đổi; không phát sinh upload R2 lượt này.
+
+SQL rollback ảnh nguồn/sticker trên DB PR69Schema thử lại bị ELOGIN do credential hiện dùng không truy cập DB schema đó; chưa đổi quyền/mật khẩu. Không tuyên bố3ca SQL này đạt ở lượt hiện tại. Test mock ownership/link/rollback trong npm test và bằng chứng SQL cũ còn nguyên; cần đúng credential schema riêng nếu muốn chạy lại SQL opt-in. Không dùng Azure thay thế.
+
+Migration: nhánh thật có023-product-categories.sql/verify và023-admin-studio-assets.sql→024-admin-studio-asset-media.sql. File024-product-promotions.sql/verify ở3143 chưa nhập. Cặp023/024 trùng số chờ Huy/người quản lý schema chốt cho môi trường chung, dùng tên đầy đủ/điều kiện schema, không auto-run. License7mẫu vẫn bàn giao riêng, nguồn/bằng chứng/người duyệt còn chờ, không đổi confirmed/pending.
+
+PR69 hiện có tiêu đề feat(admin): tích hợp các màn quản trị và chi tiết đơn hàng (không chứa tên giai đoạn). Đề xuất tiêu đề cuối: feat(admin): integrate management screens, dashboard and production files. Người dùng tự đổi bằng gh pr edit69, tự push. Không đổi lịch sử commit/tên nhánh/đường dẫn tài liệu.
+
+Kiểm tra cuối trên nhánh thật Node24.24.0: npm test839ca,833pass/0fail/4skip/2TODO (Studio/cart thiếu SQL trong testTODO);53test tập trung đạt. npm run check611JS/1120links đạt; npm run build391file đạt. Log riêng D:/Temp/pr69-review/final-npm-test.log, final-focused.log. SQL opt-in3ca bị ELOGIN ghi riêng, không tính vào npm test. Không nói toàn bộ phạm vi Đơn hàng/Khuyến mãi đã sẵn sàng push; phần này vẫn3143/chờ#76/#78.
