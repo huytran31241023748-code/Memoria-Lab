@@ -21,12 +21,13 @@ async function insertOrderItem(data, transaction) {
   request.input("memoryId", sql.Int, data.memoryId);
   request.input("personalNote", sql.NVarChar(1000), data.personalNote);
   request.input("designStatus", sql.VarChar(24), data.designStatus);
+  request.input("printFileStatus", sql.VarChar(16), data.productId === 7 ? "pending" : null);
   const result = await request.query(`
     INSERT INTO order_items (order_id, product_id, product_name_snapshot, spec_snapshot, options_snapshot, unit_price,
-      surcharge_per_unit, quantity, line_total, design_id, version_id, combo_group_id, memory_id, personal_note, design_status)
+      surcharge_per_unit, quantity, line_total, design_id, version_id, combo_group_id, memory_id, personal_note, design_status, print_file_status)
     OUTPUT INSERTED.order_item_id
     VALUES (@orderId, @productId, @productName, @specSnapshot, @optionsSnapshot, @unitPrice,
-      @surcharge, @quantity, @lineTotal, @designId, @versionId, @comboGroupId, @memoryId, @personalNote, @designStatus)`);
+      @surcharge, @quantity, @lineTotal, @designId, @versionId, @comboGroupId, @memoryId, @personalNote, @designStatus, @printFileStatus)`);
   return result.recordset[0];
 }
 
@@ -48,9 +49,17 @@ async function findItemsOfOrder({ orderId }, transaction) {
   const result = await request.query(`
     SELECT i.order_item_id, i.product_id, i.product_name_snapshot, i.spec_snapshot, i.options_snapshot, i.unit_price,
            i.surcharge_per_unit, i.quantity, i.line_total, i.design_id, i.version_id, i.combo_group_id, i.memory_id,
-           i.personal_note, i.design_status, i.admin_feedback, v.preview_file_id
+           i.personal_note, i.design_status, i.admin_feedback, v.preview_file_id,
+           CASE WHEN i.product_id<>7 THEN NULL
+             WHEN i.print_file_status='processing' THEN 'processing'
+             WHEN i.print_file_status='failed' THEN 'failed'
+             WHEN pf.status='unavailable' THEN 'unavailable'
+             WHEN i.print_file_status='ready' AND pf.status='ready' THEN 'ready'
+             ELSE 'pending' END AS print_file_status
     FROM order_items i
     LEFT JOIN design_versions v ON v.design_id = i.design_id AND v.version_id = i.version_id
+    LEFT JOIN orders o ON o.order_id=i.order_id
+    LEFT JOIN files pf ON pf.file_id=i.print_file_id AND pf.user_id=o.user_id
     WHERE i.order_id = @orderId
     ORDER BY i.order_item_id`);
   return result.recordset;

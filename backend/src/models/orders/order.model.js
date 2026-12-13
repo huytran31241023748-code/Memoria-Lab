@@ -115,12 +115,52 @@ async function findConfirmationOutbox({ eventKey }, transaction) {
   return result.recordset[0] || null;
 }
 
+async function claimConfirmation({ eventKey }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("eventKey", sql.VarChar(128), eventKey);
+  const result = await request.query(`
+    UPDATE email_outbox SET status='sending', attempts=attempts+1,
+      first_attempt_at=COALESCE(first_attempt_at,SYSUTCDATETIME()),
+      last_attempt_at=SYSUTCDATETIME(), last_error=NULL
+    OUTPUT INSERTED.user_id, INSERTED.email_id, INSERTED.event_key, INSERTED.status, INSERTED.attempts
+    WHERE event_key=@eventKey AND kind='order_confirmation' AND status IN ('pending','failed')
+      AND attempts<8 AND (first_attempt_at IS NULL OR first_attempt_at>=DATEADD(minute,-14,SYSUTCDATETIME()))`);
+  const claimed = result.recordset[0];
+  if (!claimed) return null;
+  const recipient = await db.createRequest(transaction);
+  recipient.input("userId", sql.Int, claimed.user_id);
+  const user = await recipient.query("SELECT email, display_name FROM users WHERE user_id=@userId");
+  return { ...claimed, ...(user.recordset[0] || {}) };
+}
+
+async function listPendingConfirmations() {
+  const request = await db.createRequest();
+  await request.query(`UPDATE email_outbox SET status='failed', last_error=N'EMAIL_IDEMPOTENCY_WINDOW_EXPIRED'
+    WHERE kind='order_confirmation' AND status IN ('pending','failed','sending')
+      AND first_attempt_at < DATEADD(minute,-14,SYSUTCDATETIME())`);
+  await request.query(`UPDATE email_outbox SET status='failed', last_error=N'EMAIL_RETRY_LEASE_EXPIRED'
+    WHERE kind='order_confirmation' AND status='sending' AND last_attempt_at < DATEADD(minute,-5,SYSUTCDATETIME())`);
+  const result = await request.query(`SELECT TOP (20) event_key, order_id FROM email_outbox
+    WHERE kind='order_confirmation' AND status IN ('pending','failed') AND attempts<8
+      AND (first_attempt_at IS NULL OR first_attempt_at>=DATEADD(minute,-14,SYSUTCDATETIME()))
+    ORDER BY created_at,email_id`);
+  return result.recordset;
+}
+
 async function markConfirmationSent({ eventKey }, transaction) {
   const request = await db.createRequest(transaction);
   request.input("eventKey", sql.VarChar(128), eventKey);
   await request.query(`
-    UPDATE email_outbox SET status = 'sent', attempts = attempts + 1, sent_at = SYSUTCDATETIME(), last_error = NULL
-    WHERE event_key = @eventKey AND kind = 'order_confirmation' AND status IN ('pending', 'failed')`);
+    UPDATE email_outbox SET status = 'sent', sent_at = SYSUTCDATETIME(), last_error = NULL
+    WHERE event_key = @eventKey AND kind = 'order_confirmation' AND status = 'sending'`);
+}
+
+async function markConfirmationFailed({ eventKey, errorCode }, transaction) {
+  const request = await db.createRequest(transaction);
+  request.input("eventKey", sql.VarChar(128), eventKey);
+  request.input("errorCode", sql.NVarChar(1024), String(errorCode || "EMAIL_ERROR").slice(0, 100));
+  await request.query(`UPDATE email_outbox SET status='failed', last_error=@errorCode
+    WHERE event_key=@eventKey AND kind='order_confirmation' AND status='sending'`);
 }
 
 async function findOrdersForAdmin({ start, end, payment, status, cancelRequested, keyword, limit = 50, offset = 0 }, transaction) {
@@ -173,5 +213,8 @@ module.exports = {
   findOrderById,
   insertConfirmationOutbox,
   findConfirmationOutbox,
+  claimConfirmation,
+  listPendingConfirmations,
   markConfirmationSent,
+  markConfirmationFailed,
 };

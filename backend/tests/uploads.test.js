@@ -95,6 +95,8 @@ test("complete upload chỉ đánh dấu ready sau khi kiểm tra nội dung th�
       size_bytes: png.length,
       status: "pending",
     }),
+    claimFileVerification: async () => true,
+    transitionFile: async () => true,
     markFileReady: async (data) => {
       markedReady = data;
       return {
@@ -187,8 +189,11 @@ test("complete upload đánh dấu failed và xóa object vượt giới hạn",
       size_bytes: 10_000_001,
       status: "pending",
     }),
+    claimFileVerification: async () => true,
+    transitionFile: async () => true,
     markFileFailed: async () => {
       markedFailed += 1;
+      return true;
     },
   });
   const restoreStorage = replace(storage, {
@@ -245,9 +250,64 @@ test("đọc file yêu cầu owner, trạng thái ready và purpose riêng tư",
       fileId: 7,
       userId: 2,
       purposes: ["source", "preview"],
-      statuses: ["ready"],
+      statuses: ["ready", "unavailable"],
     });
     assert.equal(readUrlCalls, 0);
+  } finally {
+    restoreModel();
+    restoreStorage();
+  }
+});
+
+test("đọc file không ký URL khi object R2 timeout và giữ nguyên metadata", async () => {
+  let transition;
+  let signed = false;
+  const restoreModel = replace(fileModel, {
+    findOwnedFile: async () => ({ file_id: 7, user_id: 2, purpose: "source", storage_key: "source/7", status: "ready" }),
+    transitionFile: async (change) => { transition = change; return true; },
+  });
+  const restoreStorage = replace(storage, {
+    headObject: async () => { throw new Error("R2 unavailable"); },
+    createReadUrl: async () => { signed = true; return { url: "https://signed.invalid", expiresAt: new Date(0) }; },
+  });
+  try {
+    await assert.rejects(
+      accessService.readPrivateFile({ user: { id: 2 }, params: { fileId: "7" } }),
+      (error) => error.status === 503 && error.code === "FILE_UNAVAILABLE",
+    );
+    assert.equal(transition, undefined);
+    assert.equal(signed, false);
+  } finally {
+    restoreModel();
+    restoreStorage();
+  }
+});
+
+test("preview 12 MiB phục hồi sau timeout và qua giới hạn theo loại file", async () => {
+  const size = 12 * 1024 * 1024;
+  const row = { file_id: 7, user_id: 2, purpose: "preview", width: 591,
+    size_bytes: size, storage_key: "preview/7", status: "ready" };
+  let timeout = true;
+  const restoreModel = replace(fileModel, {
+    findOwnedFile: async () => row,
+    transitionFile: async ({ to }) => { row.status = to; return true; },
+  });
+  const restoreStorage = replace(storage, {
+    headObject: async ({ maxBytes }) => {
+      assert.ok(maxBytes >= size);
+      if (timeout) throw new Error("timeout");
+      return { contentLength: size };
+    },
+    createReadUrl: async () => ({ url: "https://signed.invalid", expiresAt: new Date(0) }),
+  });
+  const command = { user: { id: 2 }, params: { fileId: "7" } };
+  try {
+    await assert.rejects(accessService.readPrivateFile(command), /không truy cập/);
+    assert.equal(row.status, "ready");
+    timeout = false;
+    row.status = "unavailable";
+    assert.equal((await accessService.readPrivateFile(command)).size_bytes, size);
+    assert.equal(row.status, "ready");
   } finally {
     restoreModel();
     restoreStorage();

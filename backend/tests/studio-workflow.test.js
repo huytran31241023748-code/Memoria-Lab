@@ -161,6 +161,14 @@ function createWorkflow({ fileOverrides = {} } = {}) {
       const version = findVersion(designId, versionId);
       return version ? { ...version } : null;
     },
+    listVersionSourceFiles: async ({ designId, versionId, userId }) => {
+      const design = state.designs.get(designId);
+      const version = findVersion(designId, versionId);
+      if (!design || design.user_id !== userId || !version) return [];
+      return JSON.parse(version.canvas_config_json).source_images
+        .filter((image) => image.file_id !== null)
+        .map((image) => ({ slot_index: image.slot_index, file_id: image.file_id, filter_name: image.filter }));
+    },
     findOrderReferences: async () => false,
     attachExportFiles: async ({ designId, versionId, previewFileId, printFileId }) => {
       const version = findVersion(designId, versionId);

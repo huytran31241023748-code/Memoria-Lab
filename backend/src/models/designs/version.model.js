@@ -19,6 +19,7 @@ async function queryVersion(bind, text, transaction) {
 
 async function insertVersion({
   designId,
+  userId,
   versionNo,
   templateId,
   physicalSize,
@@ -28,6 +29,7 @@ async function insertVersion({
 }, transaction) {
   const result = await queryVersion((request) => {
     request.input("design_id", database.sql.Int, designId);
+    request.input("user_id", database.sql.Int, userId);
     request.input("version_no", database.sql.Int, versionNo);
     request.input("template_id", database.sql.Int, templateId);
     request.input("physical_size", database.sql.VarChar(20), physicalSize);
@@ -36,15 +38,27 @@ async function insertVersion({
     request.input("print_file_id", database.sql.Int, printFileId);
   }, `
     INSERT INTO dbo.design_versions (
-      design_id, version_no, template_id, physical_size,
+      design_id, user_id, version_no, template_id, physical_size,
       canvas_config_json, preview_file_id, print_file_id
     )
     OUTPUT INSERTED.version_id, INSERTED.created_at
     VALUES (
-      @design_id, @version_no, @template_id, @physical_size,
+      @design_id, @user_id, @version_no, @template_id, @physical_size,
       @canvas_config_json, @preview_file_id, @print_file_id
     );
   `, transaction);
+  const versionId = result.recordset[0].version_id;
+  for (const source of JSON.parse(canvasConfigJson).source_images.filter((image) => image.file_id !== null)) {
+    await queryVersion((request) => {
+      request.input("design_id", database.sql.Int, designId);
+      request.input("user_id", database.sql.Int, userId);
+      request.input("version_id", database.sql.Int, versionId);
+      request.input("file_id", database.sql.Int, source.file_id);
+      request.input("slot_index", database.sql.Int, source.slot_index);
+      request.input("filter_name", database.sql.VarChar(30), source.filter);
+    }, `INSERT INTO dbo.design_version_files(design_id,version_id,user_id,file_id,slot_index,filter_name)
+      VALUES(@design_id,@version_id,@user_id,@file_id,@slot_index,@filter_name)`, transaction);
+  }
   return result.recordset[0];
 }
 
@@ -72,6 +86,22 @@ async function findVersionByPair({ designId, versionId }, transaction) {
     WHERE design_id = @design_id AND version_id = @version_id;
   `, transaction);
   return result.recordset[0] || null;
+}
+
+async function listVersionSourceFiles({ designId, versionId, userId }, transaction) {
+  const result = await queryVersion((request) => {
+    request.input("design_id", database.sql.Int, designId);
+    request.input("version_id", database.sql.Int, versionId);
+    request.input("user_id", database.sql.Int, userId);
+  }, `
+    SELECT svf.slot_index, svf.file_id, svf.filter_name
+    FROM dbo.design_version_files AS svf
+    JOIN dbo.files AS f ON f.file_id = svf.file_id AND f.user_id = @user_id
+    WHERE svf.design_id = @design_id AND svf.version_id = @version_id
+      AND svf.user_id = @user_id AND f.purpose = 'source' AND f.deleted_at IS NULL
+    ORDER BY svf.slot_index;
+  `, transaction);
+  return result.recordset;
 }
 
 async function findOrderReferences({ designId, versionId }, transaction) {
@@ -141,6 +171,7 @@ module.exports = {
   insertVersion,
   findLatestVersion,
   findVersionByPair,
+  listVersionSourceFiles,
   findOrderReferences,
   attachExportFiles,
 };

@@ -40,9 +40,9 @@ const canvasConfig = {
   sticker_layers: [],
   background: { type: "color", value: "#F7EEE8" },
   locked_zones: [
-    { id: "qr", x: 80, y: 780, width: 240, height: 240, locked: true },
+    { id: "qr", x: 259, y: 1440, width: 296, height: 296, locked: true },
   ],
-  qr_zone: { enabled: true, x: 80, y: 780, width: 240, height: 240, locked: true },
+  qr_zone: { enabled: true, x: 259, y: 1440, width: 296, height: 296, locked: true },
 };
 
 function fakeDependencies(overrides = {}) {

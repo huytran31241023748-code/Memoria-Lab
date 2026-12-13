@@ -1,3 +1,4 @@
+const { isConfirmedObjectFailure } = require("../uploads/r2-storage.service");
 const database = require("../../config/database");
 const designModel = require("../../models/designs/design.model");
 const versionModel = require("../../models/designs/version.model");
@@ -110,6 +111,7 @@ function createPersistenceService({
       const versionNo = 1;
       const version = await versions.insertVersion({
         designId: design.design_id,
+        userId,
         versionNo,
         templateId: template.template_id,
         physicalSize: template.physical_size,
@@ -195,6 +197,7 @@ function createPersistenceService({
       const versionNo = latest.version_no + 1;
       const version = await versions.insertVersion({
         designId: input.designId,
+        userId,
         versionNo,
         templateId: template.template_id,
         physicalSize: template.physical_size,
@@ -274,10 +277,10 @@ function createPersistenceService({
       fileId,
       userId,
       purposes: [input.kind],
-      statuses: ["ready"],
+      statuses: ["ready", "unavailable"],
     });
     if (!file || file.file_id !== fileId || file.user_id !== userId
-      || file.purpose !== input.kind || file.status !== "ready" || file.deleted_at !== null
+      || file.purpose !== input.kind || !["ready", "unavailable"].includes(file.status) || file.deleted_at !== null
       || file.mime_type !== "image/png"
       || !Number.isSafeInteger(file.width) || file.width < 1
       || !Number.isSafeInteger(file.height) || file.height < 1
@@ -285,13 +288,24 @@ function createPersistenceService({
       || Number(file.size_bytes) < 1 || Number(file.size_bytes) > 20_971_520) {
       throw new AppError(404, "DESIGN_FILE_NOT_FOUND", "Không tìm thấy file thiết kế.");
     }
-    const stream = await fileStorage.readObjectStream({
-      storageKey: file.storage_key,
-      maxBytes: 20_971_520,
-    });
+    let stream;
+    try {
+      stream = await fileStorage.readObjectStream({
+        storageKey: file.storage_key,
+        maxBytes: 20_971_520,
+      });
+    } catch (error) {
+      if (isConfirmedObjectFailure(error) && files.transitionFile) {
+        await files.transitionFile({ fileId: file.file_id, userId, purpose: file.purpose, from: "ready", to: "unavailable" }).catch(() => {});
+      }
+      throw new AppError(503, "FILE_UNAVAILABLE", "File hiện không truy cập được. Vui lòng thử lại sau.");
+    }
     if (stream.contentLength !== Number(file.size_bytes)) {
       stream.body.destroy?.();
       throw new AppError(422, "DESIGN_FILE_METADATA_INVALID", "Kích thước file lưu trữ không khớp metadata.");
+    }
+    if (file.status === "unavailable" && files.transitionFile) {
+      await files.transitionFile({ fileId, userId, purpose: input.kind, from: "unavailable", to: "ready" });
     }
     return {
       body: stream.body,

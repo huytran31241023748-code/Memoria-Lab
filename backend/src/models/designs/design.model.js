@@ -132,7 +132,27 @@ async function getOwnedDesign({ designId, userId, versionId = null }) {
     ) AS v
     WHERE d.design_id = @design_id AND d.user_id = @user_id;
   `);
-  return result.recordset[0] || null;
+  const design = result.recordset[0];
+  if (!design || !design.version_id) return design || null;
+  const sourceRows = await queryDesign((request) => {
+    request.input("design_id", database.sql.Int, design.design_id);
+    request.input("version_id", database.sql.Int, design.version_id);
+    request.input("user_id", database.sql.Int, userId);
+  }, `SELECT svf.slot_index, svf.file_id, svf.filter_name
+      FROM dbo.design_version_files AS svf
+      JOIN dbo.files AS f ON f.file_id = svf.file_id AND f.user_id = @user_id
+      WHERE svf.design_id = @design_id AND svf.version_id = @version_id
+        AND svf.user_id = @user_id AND f.purpose = 'source'
+        AND f.deleted_at IS NULL
+      ORDER BY svf.slot_index`);
+  const config = JSON.parse(design.canvas_config_json);
+  const bySlot = new Map(sourceRows.recordset.map((row) => [row.slot_index, row]));
+  config.source_images = config.source_images.map((image) => {
+    const row = bySlot.get(image.slot_index);
+    return { ...image, file_id: row?.file_id ?? null, filter: row?.filter_name ?? image.filter };
+  });
+  design.canvas_config_json = JSON.stringify(config);
+  return design;
 }
 
 async function listOwnedDesigns({ userId }) {

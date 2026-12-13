@@ -1,0 +1,14 @@
+SET XACT_ABORT ON;
+SET NOCOUNT ON;
+IF OBJECT_ID(N'dbo.files', N'U') IS NULL
+  THROW 52201, N'Run the approved files schema first.', 1;
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.files') AND name=N'CK_files_status')
+  THROW 52202, N'Expected dbo.files.CK_files_status was not found; inspect schema before continuing.', 1;
+IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.files') AND name=N'CK_files_status'
+  AND (definition NOT LIKE N'%verifying%' OR definition NOT LIKE N'%unavailable%' OR definition NOT LIKE N'%processing%'))
+BEGIN
+  ALTER TABLE dbo.files DROP CONSTRAINT CK_files_status;
+  ALTER TABLE dbo.files WITH CHECK ADD CONSTRAINT CK_files_status
+    CHECK (status IN ('pending','verifying','unavailable','processing','ready','failed','deleted'));
+END;
+ALTER TABLE dbo.files WITH CHECK CHECK CONSTRAINT CK_files_status;
