@@ -2,6 +2,7 @@ const database = require("../../config/database");
 const designModel = require("../../models/designs/design.model");
 const versionModel = require("../../models/designs/version.model");
 const fileModel = require("../../models/uploads/file.model");
+const { validateSp7QrZone } = require("../../validators/designs/persistence.validator");
 const validator = require("../../validators/designs/export.validator");
 const { AppError } = require("../../utils/app-error");
 
@@ -97,6 +98,7 @@ function createExportService({
       } catch {
         throw new AppError(409, "DESIGN_CONFIG_INVALID", "Cấu hình phiên bản không thể dùng để xuất.");
       }
+      if (design.product_id === 7) validateSp7QrZone(config?.qr_zone);
       const sourceFiles = await versions.listVersionSourceFiles({
         designId: input.designId,
         versionId: input.versionId,
