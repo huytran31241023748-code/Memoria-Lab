@@ -8,9 +8,9 @@
 
 | Tệp | Người phụ trách | Trách nhiệm | Trạng thái |
 | --- | --- | --- | --- |
-| [backend/src/services/admin/dashboard.service.js](../../../backend/src/services/admin/dashboard.service.js) | Cường | chỉ số theo trạng thái/thời gian, tách Sandbox và tiền thu | `not_implemented` |
-| [backend/src/controllers/admin/dashboard.controller.js](../../../backend/src/controllers/admin/dashboard.controller.js) | Cường | HTTP cho chỉ số theo trạng thái/thời gian, tách Sandbox và tiền thu | `not_implemented` |
-| [backend/src/validators/admin/dashboard.validator.js](../../../backend/src/validators/admin/dashboard.validator.js) | Cường | Đầu vào cho chỉ số theo trạng thái/thời gian, tách Sandbox và tiền thu | `not_implemented` |
+| [backend/src/services/admin/dashboard.service.js](../../../backend/src/services/admin/dashboard.service.js) | Cường | 8 KPI, trạng thái đơn, action hiện tại, tách Sandbox và tiền thu | `implemented_local_sql_verified_unit_tested` |
+| [backend/src/controllers/admin/dashboard.controller.js](../../../backend/src/controllers/admin/dashboard.controller.js) | Cường | HTTP cho chỉ số theo trạng thái/thời gian, tách Sandbox và tiền thu | Đã kiểm tra trên Cốc Cốc với SQL local: Customer 403, Admin 200 |
+| [backend/src/validators/admin/dashboard.validator.js](../../../backend/src/validators/admin/dashboard.validator.js) | Cường | Đầu vào cho chỉ số theo trạng thái/thời gian, tách Sandbox và tiền thu | `implemented` |
 | [backend/src/services/admin/order-list.service.js](../../../backend/src/services/admin/order-list.service.js) | Cường | danh sách đơn quản trị | `not_implemented` |
 | [backend/src/controllers/admin/order-list.controller.js](../../../backend/src/controllers/admin/order-list.controller.js) | Cường | HTTP cho danh sách đơn quản trị | `not_implemented` |
 | [backend/src/validators/admin/order-list.validator.js](../../../backend/src/validators/admin/order-list.validator.js) | Cường | Đầu vào cho danh sách đơn quản trị | `not_implemented` |
@@ -23,11 +23,11 @@
 | [backend/src/controllers/admin.controller.js](../../../backend/src/controllers/admin.controller.js) | Cường | Điểm nối các phần controllers | `adapter` |
 | [backend/src/services/admin.service.js](../../../backend/src/services/admin.service.js) | Cường | Điểm nối các phần services | `adapter` |
 | [backend/src/validators/admin.validator.js](../../../backend/src/validators/admin.validator.js) | Cường | Điểm nối các phần validators | `adapter` |
-| [backend/src/models/admin/metrics.model.js](../../../backend/src/models/admin/metrics.model.js) | Cường | Truy vấn metrics | `not_implemented` |
+| [backend/src/models/admin/metrics.model.js](../../../backend/src/models/admin/metrics.model.js) | Cường | 7 resultsets dashboard từ SQL đã có | Đã đối chiếu truy vấn fixture qua sqlcmd và Node mssql trên SQL local |
 | [backend/src/models/admin.model.js](../../../backend/src/models/admin.model.js) | Cường | Điểm nối truy vấn | `adapter` |
 | [backend/src/routes/admin.routes.js](../../../backend/src/routes/admin.routes.js) | Cường | Định tuyến theo thao tác và chốt quyền | `adapter` |
 | [js/admin/shell.js](../../../js/admin/shell.js) | Cường | khung điều hướng và vị trí các màn hình | `not_implemented` |
-| [js/admin/dashboard.js](../../../js/admin/dashboard.js) | Cường | chỉ số với nguồn và khoảng thời gian rõ | `not_implemented` |
+| [js/admin/dashboard.js](../../../js/admin/dashboard.js) | Cường | Dashboard 8 KPI, biểu đồ chọn chuỗi, trạng thái đơn, top seller và action queue | Đã có test giao diện; xem kết quả trình duyệt tại [bàn giao Dashboard](../../ban-giao/gd3-admin-dashboard.md) |
 | [js/admin/products.js](../../../js/admin/products.js) | Kim Anh | Kim Anh cung cấp màn hình quản lý sản phẩm | `not_implemented` |
 | [js/admin/users.js](../../../js/admin/users.js) | Quang | Quang cung cấp màn hình quản lý người dùng | `not_implemented` |
 | [js/admin/assets.js](../../../js/admin/assets.js) | Cường | mẫu, sticker, nền, font và nguồn tài nguyên | `not_implemented` |

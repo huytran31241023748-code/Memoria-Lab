@@ -128,13 +128,13 @@ test('SQL-02: hai Customer và Admin login qua mssql, danh tính /me từ DB, kh
   }
 });
 
-test('SQL-03: chưa login 401; Customer vào Admin 403; Admin qua middleware tới service còn khung 501', async () => {
+test('SQL-03: chưa login 401; Customer vào Admin 403; Admin qua middleware tới validator Dashboard', async () => {
   const url = base + '/api/admin/dashboard';
   assert.equal((await fetch(url)).status, 401);
   const customer = cookieOf(await login(fixtures[0]));
   assert.equal((await fetch(url, { headers: { Cookie: customer } })).status, 403);
   const admin = cookieOf(await login(fixtures[2]));
-  assert.equal((await fetch(url, { headers: { Cookie: admin } })).status, 501);
+  assert.equal((await fetch(url, { headers: { Cookie: admin } })).status, 400);
 });
 
 test('SQL-04: đăng ký lưu SQL/hash và email chuẩn hóa, chưa tạo phiên', async () => {

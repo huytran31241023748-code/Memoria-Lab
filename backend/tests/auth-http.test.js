@@ -143,7 +143,7 @@ test('hai Customer và Admin login được, quyền lấy từ SQL và không l
     assert.doesNotMatch(JSON.stringify(payload), /password|hash|token/);
     assert.equal((await (await me(cookie)).json()).data.id, id);
     const admin = await fetch(base + '/api/admin/dashboard', { headers: { Cookie: cookie, 'x-role': 'admin' } });
-    assert.equal(admin.status, role === 'admin' ? 501 : 403);
+    assert.equal(admin.status, role === 'admin' ? 400 : 403);
   }
 });
 

@@ -8,6 +8,7 @@ const { readSessionCookieConfig, readSessionCookie, setSessionCookie, clearSessi
 const { createApp } = require('../src/app');
 const database = require('../src/config/database');
 const sessionStore = require('../src/models/auth/session.model');
+const adminMetrics = require('../src/models/admin/metrics.model');
 
 afterEach(() => mock.restoreAll());
 const NOW = Date.UTC(2026, 11, 8, 8);
@@ -122,6 +123,27 @@ test('HTTP đọc danh tính từ phiên, chặn Customer gọi Admin và không
     async resolveAndRenewSession(hash) { return rows.get(hash.toString('hex')) || null; },
   } });
   const resolveMock = mock.method(sessions, 'resolve', manager.resolve);
+  mock.method(adminMetrics, 'readDashboardMetrics', async () => ({
+    summary: {
+      gross_revenue_vnd: '0',
+      successful_payment_orders: '0',
+      total_orders: '0',
+      new_customers: '0',
+      sold_products_quantity: '0',
+      unpaid_orders: '0',
+    },
+    daily: [],
+    bestSellers: [],
+    waitingSummary: { total_quantity: '0' },
+    waitingProducts: [],
+    orderStatuses: [],
+    actionItems: [
+      { action_key: 'failedPrintFiles', available: 1, item_count: '0' },
+      { action_key: 'paidOrdersMissingReadyFiles', available: 1, item_count: '0' },
+      { action_key: 'paymentsNeedingReconciliation', available: 1, item_count: '0' },
+      { action_key: 'newContactRequests', available: 0, item_count: null },
+    ],
+  }));
   mock.method(sessionStore, 'revokeSession', async hash => {
     const row = rows.get(hash.toString('hex'));
     if (row) row.revoked_at = new Date(NOW);
@@ -145,7 +167,7 @@ test('HTTP đọc danh tính từ phiên, chặn Customer gọi Admin và không
       assert.equal(Object.keys(data.data).length, 7);
     }
     assert.equal((await fetch(base + '/api/admin/dashboard', { headers: headers(tokenA) })).status, 403);
-    assert.equal((await fetch(base + '/api/admin/dashboard', { headers: headers(tokenAdmin) })).status, 501);
+    assert.equal((await fetch(base + '/api/admin/dashboard?from=2026-12-10&to=2026-12-10', { headers: headers(tokenAdmin) })).status, 200);
     const resolvesBeforeCsrf = resolveMock.mock.callCount();
     for (const source of [undefined, 'null', 'https://memoria.example.test.attacker.test']) {
       const bad = { ...headers(tokenB) };
