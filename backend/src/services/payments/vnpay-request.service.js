@@ -71,6 +71,7 @@ async function createVnpayPayment(command) {
     if (order.payment_status === "paid") throw new AppError(409, "ORDER_ALREADY_PAID", "Đơn đã được thanh toán.");
     if (order.payment_status !== "unpaid") throw new AppError(409, "PAYMENT_UNDER_REVIEW", "Thanh toán của đơn đang được kiểm tra.");
     if (order.order_status !== "awaiting_payment") throw new AppError(409, "ORDER_NOT_PAYABLE", "Đơn không còn ở trạng thái chờ thanh toán.");
+    if (order.cancel_reason) throw new AppError(409,'CANCEL_REQUEST_PENDING','Đơn đang có yêu cầu hủy.');
     const deadline = paymentDeadline(order);
     if (deadline && now >= deadline) throw new AppError(409, "PAYMENT_WINDOW_EXPIRED", "Đơn đã quá thời hạn chờ thanh toán 24 giờ.");
 

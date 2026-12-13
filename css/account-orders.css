@@ -125,3 +125,14 @@
   .order-file { align-items: start; flex-direction: column; }
   .order-file strong, .order-file details[open] { flex-basis: auto; }
 }
+.order-cancel-dialog {
+  width: min(460px, calc(100% - 32px));
+  border: 1px solid #e8cbd2;
+  border-radius: 12px;
+  padding: clamp(16px, 4vw, 24px);
+  color: #35292c;
+  box-shadow: 0 12px 40px #0003;
+}
+.order-cancel-dialog h2 { margin-top: 0; }
+.order-cancel-dialog label, .order-cancel-dialog textarea { display: block; width: 100%; }
+.order-cancel-dialog__buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 16px; }

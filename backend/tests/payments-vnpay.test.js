@@ -99,6 +99,10 @@ test("ngày VNPay định dạng yyyyMMddHHmmss theo GMT+7", () => {
 });
 
 // ---------- Tạo yêu cầu ----------
+test('đơn đang yêu cầu hủy không tạo URL VNPay mới',async()=>{
+  order(1203).cancel_reason='Đặt nhầm';
+  await assert.rejects(create(),{code:'CANCEL_REQUEST_PENDING',status:409});
+});
 test("tạo yêu cầu: số tiền từ grand_total ×100, txn_ref riêng, hết hạn 15 phút, URL có chữ ký hợp lệ", async () => {
   const data = await create(1203, CUSTOMER, { amount: 1000 });
   assert.equal(data.amount, 278000);
@@ -342,6 +346,19 @@ test("P9 thành công sau khi đơn đã hủy: đối soát, giữ trạng thá
   assert.match(attemptOf(txn_ref).reconciliation_note, /đã hủy/);
   assert.equal(order(1203).order_status, "cancelled");
   assert.notEqual(order(1203).payment_status, "paid");
+});
+
+test('khách hủy đơn tại tài khoản rồi IPN thành công đến muộn thì đối soát', async () => {
+  const { cancelUnpaid } = require('../src/services/orders/cancellation.service');
+  const voucherUsage = require('../src/services/vouchers/usage.service');
+  mock.method(voucherUsage,'releaseVoucherUsage',async()=>{});
+  const {txn_ref}=await create();
+  const result=await cancelUnpaid({user:CUSTOMER,params:{orderId:'1203'},body:{}});
+  assert.equal(result.order_status,'cancelled');
+  await ipn(callback(attemptOf(txn_ref)));
+  assert.equal(order(1203).order_status,'cancelled');
+  assert.equal(attemptOf(txn_ref).status,'needs_review');
+  assert.notEqual(order(1203).payment_status,'paid');
 });
 
 test("P10 hai lần thử cùng thành công: lần đầu succeeded, lần sau needs_review, đơn paid một lần", async () => {

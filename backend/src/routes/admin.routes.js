@@ -11,6 +11,9 @@ const products = require("../controllers/products/management.controller");
 const categories = require("../services/products/categories.service");
 const promotions = require("../services/products/promotions.service");
 const productMedia = require("../controllers/products/media.controller");
+const orderState = require('../controllers/orders/state.controller');
+const orderQuery = require('../controllers/orders/query.controller');
+const cancellation = require('../controllers/orders/cancellation.controller');
 const managedUsers = require("../controllers/auth/users-management.controller");
 const { adminReviewImage } = require("../controllers/reviews/image.controller");
 
@@ -46,6 +49,10 @@ router.patch("/products/:productId/removal", requireAuthOrigin, products.setRemo
 router.get("/contacts", contacts.listContacts);
 router.patch("/contacts/:contactId/status", requireAuthOrigin, contacts.updateContactStatus);
 router.get("/orders", controller.listAdminOrders);
+router.get('/orders/:orderId', orderQuery.getOrder);
+router.patch('/orders/:orderId/status', requireAuthOrigin, orderState.transitionOrder);
+router.post('/orders/:orderId/cancel/approve', requireAuthOrigin, cancellation.approveCancel);
+router.post('/orders/:orderId/cancel/reject', requireAuthOrigin, cancellation.rejectCancel);
 router.post("/orders/:orderId/approve", controller.approveDesign);
 router.post("/orders/:orderId/request-revision", controller.requestDesignRevision);
 router.get("/orders/:orderId/print", controller.readApprovedPrint);

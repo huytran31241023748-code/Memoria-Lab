@@ -60,6 +60,9 @@ async function findItemsOfOrder({ orderId }, transaction) {
     LEFT JOIN design_versions v ON v.design_id = i.design_id AND v.version_id = i.version_id
     LEFT JOIN orders o ON o.order_id=i.order_id
     LEFT JOIN files pf ON pf.file_id=i.print_file_id AND pf.user_id=o.user_id
+      AND pf.purpose='print' AND pf.deleted_at IS NULL AND pf.mime_type='image/png' AND pf.size_bytes > 0
+      AND pf.storage_key LIKE CONCAT('print/order-items/', i.order_item_id, '/%.png')
+      AND (v.print_file_id IS NULL OR pf.file_id <> v.print_file_id)
     WHERE i.order_id = @orderId
     ORDER BY i.order_item_id`);
   return result.recordset;
