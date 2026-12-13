@@ -5,7 +5,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '../..');
-const user = { id: 1, email: 'a@example.test', display_name: '<img src=x onerror=alert(1)>', role: 'customer', phone: null };
+const user = { id: 1, email: 'a@example.test', display_name: '<img src=x onerror=alert(1)>', role: 'customer', phone: null, created_at: '2026-12-10' };
 const moduleUrl = pathToFileURL(path.join(root, 'js/account/header.js')).href;
 const tick = async () => { for (let i = 0; i < 12; i++) await new Promise(resolve => setImmediate(resolve)); };
 const guest = () => Response.json({ success: false, error: { code: 'AUTH_REQUIRED' } }, { status: 401 });
@@ -292,6 +292,7 @@ test('hồ sơ hiển thị thông tin từ phiên và cập nhật giao diện 
   assert.equal(document.querySelector('[data-profile-name] img'), null);
   assert.equal(document.querySelector('[data-profile-birth-date]').textContent, '');
   assert.equal(document.querySelector('[data-profile-gender]').textContent, '');
+  assert.equal(document.querySelector('[data-profile-created-at]').textContent, '10/12/2026');
   document.querySelector('[data-profile-edit]').click();
   const form = document.querySelector('[data-profile-form]');
   assert.equal(form.hidden, false);
@@ -304,6 +305,7 @@ test('hồ sơ hiển thị thông tin từ phiên và cập nhật giao diện 
   assert.deepEqual(patch, { display_name: 'Tên mới', phone: '0912345678', birth_date: '2000-02-29', gender: 'female' });
   assert.equal(form.hidden, true);
   assert.equal(document.querySelector('[data-profile-name]').textContent, 'Tên mới');
+  assert.equal(document.querySelector('[data-profile-created-at]').textContent, '10/12/2026');
   assert.equal(document.querySelector('[data-profile-birth-date]').textContent, '29/02/2000');
   assert.equal(document.querySelector('[data-profile-gender]').textContent, 'Nữ');
   assert.equal(document.querySelector('[data-profile-status]').textContent, 'Đã lưu thông tin tài khoản.');

@@ -44,4 +44,12 @@ function listAdminReviews(input = {}) {
   return { productId, status, page, limit, offset };
 }
 
-module.exports = { moderateReview, listAdminReviews };
+function replyToReview(input = {}) {
+  const rawId = input.params?.reviewId;
+  const reviewId = typeof rawId === 'string' && /^\d+$/.test(rawId.trim()) ? Number(rawId.trim()) : rawId;
+  if (!Number.isSafeInteger(reviewId) || reviewId < 1 || reviewId > 2147483647) throw new AppError(400, 'REVIEW_ID_INVALID', 'Mã đánh giá không hợp lệ.');
+  const reply = typeof input.body?.reply === 'string' ? input.body.reply.trim() : '';
+  if (!reply || reply.length > 1000 || Object.keys(input.body || {}).some(key => key !== 'reply')) throw new AppError(400, 'REVIEW_REPLY_INVALID', 'Phản hồi phải có từ 1 đến 1000 ký tự.');
+  return { reviewId, reply };
+}
+module.exports = { moderateReview, listAdminReviews, replyToReview };

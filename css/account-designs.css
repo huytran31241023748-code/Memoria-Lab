@@ -67,6 +67,9 @@
   .account-design-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
+  .account-layout .account-mobile-menu { display: inline-flex; }
+  .account-layout .account-mobile-menu[aria-expanded="false"] + #account-sidebar-content { display: none; }
+  .account-layout #account-sidebar-content { margin-top: 10px; }
   [data-active-section="designs"] .account-mobile-menu { display: inline-flex; }
   [data-active-section="designs"] .account-mobile-menu[aria-expanded="false"] + #account-sidebar-content { display: none; }
   [data-active-section="designs"] #account-sidebar-content { margin-top: 10px; }

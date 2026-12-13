@@ -9,12 +9,16 @@ const reviews = require("../services/reviews/moderation.service");
 const contacts = require("../controllers/contact.controller");
 const products = require("../controllers/products/management.controller");
 const productMedia = require("../controllers/products/media.controller");
+const managedUsers = require("../controllers/auth/users-management.controller");
+const { adminReviewImage } = require("../controllers/reviews/image.controller");
 
 const router = Router();
 
 router.use(requireAuth, requireRole("admin"));
 
 router.get("/dashboard", controller.calculateDashboard);
+router.get("/users", managedUsers.listManagedUsers);
+router.patch("/users/:userId/status", requireAuthOrigin, managedUsers.updateManagedUser);
 router.get("/products", products.listAdminProducts);
 router.post("/products", requireAuthOrigin, products.createProduct);
 router.get("/products/summary", products.readSummary);
@@ -43,6 +47,8 @@ router.delete("/vouchers/:voucherId", requireAuthOrigin, createController(vouche
 
 module.exports = router;
 router.get("/reviews", createController(reviews.listAdminReviews));
+router.get("/reviews/images/:fileId", adminReviewImage);
+router.put("/reviews/:reviewId/reply", requireAuthOrigin, createController(reviews.replyToReview));
 router.patch("/reviews/:reviewId/status", requireAuthOrigin, createController(reviews.moderateReview));
 
 module.exports = router;
