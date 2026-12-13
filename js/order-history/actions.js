@@ -2,7 +2,7 @@ import { apiRequest } from '../core/api-client.js';
 import { requestVnpayUrl } from '../checkout/payment.js';
 import { canPayAgain, listFinalAssets, listMemoryLinks } from '../payment-result/result.js';
 
-export function orderActions(doc, order) {
+export function orderActions(doc, order, { requestPayUrl = requestVnpayUrl } = {}) {
   const node = (tag, text, css = '') => {
     const el = doc.createElement(tag);
     el.className = css;
@@ -28,12 +28,18 @@ export function orderActions(doc, order) {
       pay.disabled = true;
       message.textContent = 'Đang kết nối VNPay…';
       try {
-        const url = await requestVnpayUrl(order.order_id);
+        const url = await requestPayUrl(order.order_id);
         if (panel.isConnected) doc.defaultView.location.assign(url);
       } catch (error) {
-        message.textContent = error.message;
+        const terminal = ['ORDER_ALREADY_PAID', 'PAYMENT_WINDOW_EXPIRED', 'ORDER_NOT_PAYABLE',
+          'PAYMENT_UNDER_REVIEW', 'ORDER_NOT_FOUND', 'PAYMENT_METHOD_MISMATCH'].includes(error?.code)
+          || error?.status === 401 || error?.status === 403;
+        message.textContent = error?.status === 401 ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+          : error?.status === 403 ? 'Bạn không còn quyền thanh toán đơn này.'
+            : error?.message || 'Chưa kết nối được VNPay. Vui lòng thử lại.';
+        if (terminal) message.textContent += ' Hãy tải lại chi tiết đơn để xem trạng thái mới.';
         busy = false;
-        pay.disabled = false;
+        pay.disabled = terminal;
       }
     });
   }
@@ -45,9 +51,28 @@ export function orderActions(doc, order) {
       box.append(node('strong', asset.label), state);
       panel.append(box);
       if (!asset.url || !doc.defaultView?.fetch) continue;
-      doc.defaultView.fetch(asset.url, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' })
+      const retry = node('button', 'Kiểm tra lại ảnh', 'order-link');
+      retry.type = 'button'; retry.hidden = true; box.append(retry);
+      let probing = false;
+      const check = () => {
+        if (probing) return;
+        probing = true; retry.disabled = true;
+        return doc.defaultView.fetch(asset.url, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(10000) })
         .then(response => {
-          if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) return;
+          if (!response.ok) {
+            state.textContent = response.status === 401 ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+              : response.status === 403 ? 'Bạn không có quyền tải thành phẩm này.'
+                : response.status === 409 ? 'Đang chuẩn bị ảnh thành phẩm'
+                  : response.status === 404 ? 'Chưa tìm thấy file thành phẩm. Vui lòng kiểm tra lại.'
+                    : 'Chưa kiểm tra được ảnh do lỗi máy chủ. Vui lòng thử lại.';
+            retry.hidden = response.status === 401 || response.status === 403;
+            return;
+          }
+          if (!response.headers.get('content-type')?.startsWith('image/')) {
+            state.textContent = 'Phản hồi ảnh không hợp lệ. Vui lòng kiểm tra lại.';
+            retry.hidden = false;
+            return;
+          }
           const preview = node('details');
           const img = node('img');
           img.alt = asset.label;
@@ -59,7 +84,14 @@ export function orderActions(doc, order) {
           download.download = '';
           img.onerror = () => box.replaceChildren(node('span', 'Không tải được ảnh. Vui lòng tải lại trang.'));
           state.replaceWith(preview, download);
-        }).catch(() => { state.textContent = 'Chưa kiểm tra được ảnh. Vui lòng tải lại trang.'; });
+          retry.hidden = true;
+        }).catch(() => {
+          state.textContent = 'Chưa kiểm tra được ảnh. Vui lòng thử lại.';
+          retry.hidden = false;
+        }).finally(() => { probing = false; retry.disabled = false; });
+      };
+      retry.addEventListener('click', check);
+      check();
     }
     for (const memory of listMemoryLinks(order)) {
       const box = node('div', '', 'order-file');
