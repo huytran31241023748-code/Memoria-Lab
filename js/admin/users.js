@@ -151,6 +151,7 @@ export function manageAdminUsers({ root, request = apiRequest }) {
     page = 1; load();
   }
   root.addEventListener('click',click); root.addEventListener('input',search); root.addEventListener('submit',applySearch); $('[data-au-confirm]').addEventListener('cancel',cancelConfirm); $('[data-au-detail]').addEventListener('cancel',cancelDetail);
+  controls();
   return {load,dispose() { disposed = true; generation++; view.clearTimeout(searchTimer); controller?.abort(); close($('[data-au-confirm]')); close($('[data-au-detail]')); root.removeEventListener('click',click); root.removeEventListener('input',search); root.removeEventListener('submit',applySearch); root.replaceChildren(); }};
 }
 export function mountAdminUsers(doc = document, request = apiRequest) {

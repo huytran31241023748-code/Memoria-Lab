@@ -1,5 +1,30 @@
 # Xử lý review PR #69 — 13/12/2026
 
+## Cập nhật tiếp sau a23c36d — 13/12/2026
+
+Đầu lượt: đúng feature/admin-commit-ready, HEAD/local/origin a23c36d, worktree sạch. Fetch thấy main 394a658 (#73 Studio); đã merge tại **ea7f1a7**, không conflict. File giao nhau js/studio/page.js giữ loadStudioCatalog/registerHistoricalStickers của #69 và luồng Studio mới. version.model.js không đổi, tiếp tục giữ ownership/ảnh nguồn/sticker cùng transaction.
+
+CI GitHub của commit đã push a23c36d: check và Vercel/Vercel Preview Comments đều success. Kết quả này không phải CI của commit local mới chưa push. #65 ban đầu OPEN, sau đó được merge vào main 297eeba ngay trong lượt rà; đã đồng bộ lần hai tại 9d02b95. #67 vẫn OPEN tại 5a061bb6, chưa vào main. Patch Users giữ riêng; các worktree QA cũ giữ nguyên.
+
+### Đã làm ngay
+
+- Users: tái hiện API cũ chỉ total (mock contract); danh sách, phân trang và tổng vẫn hoạt động, không gửi q. Sửa ô tìm kiếm bị bật trước khi biết khả năng backend; giờ khóa ngay khi mount, chỉ bật sau total_all hợp lệ. API Users chưa có trên main vẫn chờ #67, không báo đã có tìm kiếm toàn hệ thống.
+- Reviews: API hiện tại không trả admin_reply; trước sửa form vẫn bật. Giờ khóa phản hồi và nêu rõ chưa khả dụng, giữ danh sách/Ẩn/Hiện. Nếu endpoint phản hồi trả 404/405/501, giữ bản nháp, khóa phản hồi và tiếp tục các thao tác khác. Ảnh lỗi có thông báo riêng, không làm hỏng trang. Test cả contract có/không API mở rộng.
+- UI/API/SQL thật trên server 3140, DB PR69Integration: danh sách Reviews, ảnh endpoint 404 và Ẩn/Hiện đều kiểm chứng; trạng thái review khôi phục. Tải PNG bằng handler nút UI cho SP7 và hai thành phần SP8; Blob tải xuống khớp byte/hash HTTP/R2 và PNG signature. UI dùng jsdom, không phải nghiệm thu trực quan trên browser thật.
+- Studio: template QA tự tạo có nguồn rõ chỉ map SP1 xuất hiện ở đúng SP, Customer lưu/mở lại đúng canvas/template/version. Template QA pending bị chặn; không chuyển license TPL-* có sẵn. Fixture đã dọn. Nguồn hiện có và thiếu gì/ai cần xác nhận được bổ sung vào [hướng dẫn migration](../../backend/database/migrations/admin-studio-assets-deployment.md).
+- 023 → 024 cùng rollback nguồn/sticker được chạy hồi quy SQL thật: 4/4. Không thay code file thành phẩm vì chưa tìm thấy lỗi hồi quy; không chạy Azure.
+
+### Phân biệt bằng chứng
+
+38/38 test UI dùng mock API + jsdom. Test admin-pr69-compat-local.integration.js dùng session HTTP thật, SQL local thật, đọc PNG R2 thật, renderer jsdom; năm nhóm ca đạt. Mẫu Studio positive là dữ liệu QA tự tạo, không phải xác nhận license mẫu production. Sau nhận #65 và áp patch: Node 24.24.0 chạy 801 ca, 795 pass, 0 fail, 4 skip, 2 TODO có sẵn. Dashboard/API/shell và nhãn Chờ sản xuất đều được kiểm tra lại. Check/build/diff ghi kết quả cuối ở evidence. [Evidence của lượt tiếp theo](../kiem-thu/bang-chung/admin-pr69-followup-2026-12-13.json).
+
+### Còn chờ
+
+#65 đã xử lý: ghép patch Dashboard cuối sau main 297eeba; giữ CSS/shell #69, nhãn approved Chờ sản xuất và đánh dấu trạng thái cũ. Hòa giải admin.html/CSS/hai CSV không làm mất bàn giao. Patch test cũ cần điều chỉnh vì #65 thêm ca nhãn; giữ cả ca đó và tooltip donut. Cốc Cốc headless đo 1366/1180/1024/768/390 px: tỷ lệ 2:1 và 1:1 đúng ở desktop, cùng chiều cao từng cặp, màn nhỏ một cột, không tràn. 8 KPI hoạt động; SQL → API → KPI khớp gross 804000 VND, 6 đơn tạo và 6 đơn thanh toán trên fixture. Phần còn chờ #67: backend Users/search patch, API ảnh/phản hồi Reviews và migration tương ứng. Không nhận code phụ thuộc vào nhánh PR69 khi PR còn mở. License: cả bảy mẫu ở ma trận còn pending; chủ mẫu/Vanh cung cấp bằng chứng, nhóm chỉ định người duyệt quyền, Cường ghi nhận quyết định, Huy triển khai SQL. Danh mục, Sản phẩm khuyến mãi, Bắt đầu sản xuất và retry vẫn chưa hoàn thành.
+
+URL local lượt rà: http://127.0.0.1:3140/admin.html#reviews và #print. Không sửa server nghiệm thu 3119 hoặc cấu hình/worktree QA cũ. Credential, fixture, log ở ngoài Git; chỉ source test và kết quả tổng hợp được bàn giao. Lịch sử lượt trước được giữ bên dưới.
+
+
 ## Git và phạm vi giữ lại
 
 Checkout D:\Temp\Memoria-Lab-admin-commit-ready, nhánh feature/admin-commit-ready. Trước sửa: 038be08, index/worktree sạch. Đã fetch origin; main 5ff4833 có PR #49 c0bfb13. Merge local **02caf65** hòa giải một conflict version.model.js, giữ cả ảnh nguồn và sticker. Không push. Các sửa review tiếp theo còn unstaged; không sửa workspace chính hoặc server nghiệm thu 3119.

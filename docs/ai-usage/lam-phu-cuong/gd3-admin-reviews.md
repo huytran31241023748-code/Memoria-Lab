@@ -9,3 +9,7 @@
 
 
 Chuẩn bị commit sạch 13/12/2026: Codex đối chiếu từng file/hunk, giữ UI cuối, tách mã PR còn mở và delta phụ thuộc, chọn lại bằng chứng tích hợp 3119. Kiểm tra Node24 và HTTP/SQL/R2 QA được phân biệt với bản sạch còn thiếu API. Chi tiết tại docs/ban-giao/gd3-admin-integration-ready.md; chưa stage/commit/push.
+
+### Tiếp tục review sau a23c36d
+
+Codex hỗ trợ đồng bộ main #73, sửa trạng thái khả dụng Users/Reviews, kiểm tra UI tải PNG và Studio với mẫu QA đủ điều kiện. Node 24; phân biệt mock/jsdom và HTTP/SQL/R2 thật trong [bàn giao PR69](../../ban-giao/gd3-admin-pr69-review.md). Không xác nhận license thay nhóm, không chạy Azure hoặc push; các phụ thuộc/chức năng chưa hoàn thành được giữ rõ.

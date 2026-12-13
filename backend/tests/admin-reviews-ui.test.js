@@ -69,3 +69,20 @@ test('Reviews status change removes a row excluded by the active filter',async t
 test('Reviews clamps to the last available page when the dataset shrinks',async t=>{
  let shrunk=false;const {root,app}=await setup(t,async path=>{const q=new URLSearchParams(path.split('?')[1]);if(q.get('limit')==='50')return envelope();if(q.get('page')==='2'){shrunk=true;return envelope([],{total:1});}return envelope([fixture],{total:shrunk?1:12});});await app.load();root.querySelector('[data-review-next]').click();await tick();assert.match(root.querySelector('[data-review-count]').textContent,/Trang 1\/1/);assert.ok(root.querySelector('[data-review-select]'));
 });
+
+test('Legacy Reviews without reply support keeps list and status usable',async t=>{
+ const legacy={...fixture};delete legacy.admin_reply;const calls=[];
+ const {root,app}=await setup(t,async(path,options)=>{if(options?.method){calls.push(path);return {success:true,data:{review_id:4,status:'hidden'}};}return envelope([legacy]);});
+ await app.load();assert.ok(root.querySelector('[data-review-select]'));
+ assert.equal(root.querySelector('[data-review-save]').disabled,true);assert.equal(root.querySelector('textarea').disabled,true);
+ assert.match(root.textContent,/Phản hồi.*chưa/);assert.equal(root.querySelector('[data-review-toggle]').disabled,false);
+ root.querySelector('[data-review-toggle]').click();await tick();assert.deepEqual(calls,['admin/reviews/4/status']);assert.match(root.textContent,/Đã ẩn/);
+});
+for(const status of [404,501])test('Unavailable reply '+status+' keeps drafts and hide/show usable',async t=>{
+ const {root,dom,app}=await setup(t,async(path,options)=>{if(options?.method==='PUT')throw Object.assign(Error('missing endpoint'),{status});if(options?.method==='PATCH')return {success:true,data:{review_id:4,status:'hidden'}};return envelope();});
+ await app.load();root.querySelector('textarea').value='Bản nháp vẫn giữ';root.querySelector('[data-review-reply]').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));await tick();
+ assert.match(root.textContent,/Phản hồi.*chưa/);assert.equal(root.querySelector('[data-review-save]').disabled,true);
+ assert.equal(root.querySelector('[data-review-toggle]').disabled,false);root.querySelector('[data-review-toggle]').click();await tick();
+ assert.match(root.textContent,/Đã ẩn/);assert.equal(root.querySelector('textarea').value,'Bản nháp vẫn giữ');
+ root.querySelector('img').dispatchEvent(new dom.window.Event('error'));assert.match(root.textContent,/Không tải được ảnh/);assert.equal(root.querySelector('[data-review-toggle]').disabled,false);
+});

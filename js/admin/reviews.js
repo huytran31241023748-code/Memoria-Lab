@@ -20,6 +20,8 @@ export function manageAdminReviews({ root, request = apiRequest }) {
   const doc = root.ownerDocument, view = doc.defaultView, $ = selector => root.querySelector(selector);
   root.classList.add('admin-reviews'); root.innerHTML = layout;
   let page = 1, total = 0, limit = 6, rows = [], selectedId = null, generation = 0, controller, busy = false, disposed = false;
+  let replyUnavailable = false;
+  const replySupported = review => Boolean(review && Object.hasOwn(review,'admin_reply') && !replyUnavailable);
   let productsLoaded = false, productPromise;
   const products = new Map(), drafts = new Map();
   const current = () => rows.find(row => row.review_id === selectedId);
@@ -53,6 +55,7 @@ export function manageAdminReviews({ root, request = apiRequest }) {
   }
   function controls() {
     root.querySelectorAll('.ar-filters select,.ar-filters button,.ar-pagination button,[data-review-select],[data-review-save],[data-review-toggle],textarea').forEach(node => { node.disabled = busy; });
+    root.querySelectorAll('textarea,[data-review-save]').forEach(node => { node.disabled = busy || !replySupported(current()); });
     if (!busy) { $('[data-review-prev]').disabled = page <= 1; $('[data-review-next]').disabled = page * limit >= total; }
     $('[data-review-detail]').setAttribute('aria-busy', String(busy));
   }
@@ -75,9 +78,9 @@ export function manageAdminReviews({ root, request = apiRequest }) {
       <p class="ar-product">Sản phẩm: <strong>${esc(review.product_name)}</strong></p><p class="ar-comment">${esc(review.comment || 'Không có nhận xét.')}</p>
       ${ids.length ? `<div class="ar-images" data-review-images>${ids.map(id => `<img src="/api/admin/reviews/images/${id}" alt="Ảnh khách gửi kèm đánh giá" loading="lazy">`).join('')}</div>` : ''}
       <form class="ar-reply" data-review-reply><label for="ar-reply-input">Phản hồi của cửa hàng</label><textarea id="ar-reply-input" name="reply" rows="4" maxlength="1000" aria-describedby="ar-reply-hint ar-review-feedback" placeholder="Nhập phản hồi…">${esc(drafts.get(review.review_id) ?? review.admin_reply ?? '')}</textarea>
-      <p id="ar-reply-hint" class="ar-hint">Tối đa 1.000 ký tự.</p><p id="ar-review-feedback" class="ar-feedback" role="status" aria-live="polite">${esc(message)}</p>
+      <p id="ar-reply-hint" class="ar-hint">${replySupported(review) ? 'Tối đa 1.000 ký tự.' : 'Phản hồi hiện chưa khả dụng. Bạn vẫn có thể ẩn hoặc hiện đánh giá.'}</p><p id="ar-review-feedback" class="ar-feedback" role="status" aria-live="polite">${esc(message)}</p>
       <div class="ar-actions"><button type="button" class="ar-toggle" data-review-toggle>${review.status === 'visible' ? 'Ẩn đánh giá' : 'Hiện đánh giá'}</button><button type="submit" class="ar-primary" data-review-save>Lưu phản hồi</button></div></form>`;
-    box.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { const failed = doc.createElement('p'); failed.className = 'ar-image-error'; failed.textContent = 'Không tải được ảnh đánh giá.'; img.replaceWith(failed); }, {once:true}));
+    box.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { const failed = doc.createElement('p'); failed.className = 'ar-image-error'; failed.textContent = 'Không tải được ảnh đánh giá. Ảnh hiện chưa khả dụng; các thao tác khác vẫn sử dụng được.'; img.replaceWith(failed); }, {once:true}));
     controls();
   }
   function state(message, retry = false) {
@@ -107,6 +110,7 @@ export function manageAdminReviews({ root, request = apiRequest }) {
   }
   async function mutate(kind) {
     const review = current(); if (!review || busy) return;
+    if (kind === 'reply' && !replySupported(review)) return;
     const reply = $('textarea').value.trim(); drafts.set(review.review_id,$('textarea').value);
     const feedback = $('.ar-feedback');
     if (kind === 'reply' && (!reply || reply.length > 1000)) { feedback.textContent = 'Phản hồi phải có từ 1 đến 1.000 ký tự.'; $('textarea').setAttribute('aria-invalid','true'); $('textarea').focus(); return; }
@@ -122,7 +126,9 @@ export function manageAdminReviews({ root, request = apiRequest }) {
       busy = false;
       if (kind === 'status' && $('[data-review-status]').value && $('[data-review-status]').value !== status) await load();
     } catch (error) {
-      if (!disposed) feedback.textContent = errorText(error,kind === 'reply' ? 'Không lưu được phản hồi. Nội dung đã nhập được giữ lại. Vui lòng thử lại.' : 'Không cập nhật được trạng thái. Vui lòng thử lại.');
+      if (!disposed && kind === 'reply' && [404,405,501].includes(error.status)) {
+        replyUnavailable = true; detail('Phản hồi hiện chưa khả dụng. Nội dung đã nhập được giữ lại.');
+      } else if (!disposed) feedback.textContent = errorText(error,kind === 'reply' ? 'Không lưu được phản hồi. Nội dung đã nhập được giữ lại. Vui lòng thử lại.' : 'Không cập nhật được trạng thái. Vui lòng thử lại.');
     } finally { busy = false; if (!disposed) controls(); }
   }
   function click(event) {

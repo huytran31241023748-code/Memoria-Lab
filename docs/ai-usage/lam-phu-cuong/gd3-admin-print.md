@@ -17,3 +17,7 @@ Chuẩn bị commit sạch 13/12/2026: Codex đối chiếu từng file/hunk, gi
 ### Review PR #69 — 13/12/2026
 
 Codex hỗ trợ hòa giải main, kiểm tra giao tiếp nguồn/sticker, chuẩn bị migration/giữ license pending và tương thích phụ thuộc Users/Reviews/Dashboard theo yêu cầu. Node 24.24.0; đã kiểm chứng unit, SQL local và HTTP/R2 tổng hợp theo [bàn giao review](../../ban-giao/gd3-admin-pr69-review.md). Chưa kiểm tra Azure hoặc bổ sung ảnh browser thật; license template và hai PR phụ thuộc còn chờ. Không push, giữ các chức năng chưa hoàn thành.
+
+### Tiếp tục review sau a23c36d
+
+Codex hỗ trợ đồng bộ main #73, sửa trạng thái khả dụng Users/Reviews, kiểm tra UI tải PNG và Studio với mẫu QA đủ điều kiện. Node 24; phân biệt mock/jsdom và HTTP/SQL/R2 thật trong [bàn giao PR69](../../ban-giao/gd3-admin-pr69-review.md). Không xác nhận license thay nhóm, không chạy Azure hoặc push; các phụ thuộc/chức năng chưa hoàn thành được giữ rõ.

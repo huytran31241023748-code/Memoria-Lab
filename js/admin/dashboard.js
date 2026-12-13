@@ -115,88 +115,61 @@ function metricValue(metric, value) {
 }
 
 function renderDailyChart(points, metric, width, height) {
-  if (!points.length) return '<p class="admin-dashboard-empty">Chưa có sản phẩm bán trong khoảng ngày này.</p>';
-  if (points.every(point => point.value === null)) {
-    return '<p class="admin-dashboard-empty">Không phát sinh đơn đóng góp doanh thu trong khoảng ngày này.</p>';
+  const grouped = metric === KPIS.orders || metric === KPIS.paid;
+  const lineMode = metric === KPIS.revenue || metric === KPIS.average;
+  const series = grouped ? [
+    { key: 'orders', label: 'Đơn đã tạo · theo ngày tạo đơn', values: points.map(p => p.orders), tone: 'created' },
+    { key: 'paid', label: 'Đơn đã thanh toán · theo ngày thanh toán', values: points.map(p => p.paid), tone: 'paid' },
+  ] : [{ key: Object.keys(KPIS).find(key => KPIS[key] === metric), label: metric.label, values: points.map(p => p.value), tone: 'primary' }];
+  const values = series.flatMap(s => s.values).map(v => BigInt(v ?? 0));
+  const highest = values.reduce((a, b) => b > a ? b : a, 0n);
+  if (!points.length || (metric === KPIS.average ? points.every(p => p.value === null) : highest === 0n)) {
+    return '<p class="admin-dashboard-empty">Không có dữ liệu cho chỉ số này trong khoảng ngày đã chọn.</p>';
   }
-
-  const left = 86;
-  const right = 22;
-  const top = 16;
-  const bottom = 30;
-  const plotWidth = width - left - right;
-  const plotHeight = height - top - bottom;
-  const values = points.map(point => BigInt(point.value ?? 0));
-  const highest = values.reduce((maximum, value) => value > maximum ? value : maximum, 0n);
+  const left = width < 450 ? 72 : 76, right = 16, top = 16, bottom = 30;
+  const plotWidth = width - left - right, plotHeight = height - top - bottom;
   const rawStep = (highest + 3n) / 4n || 1n;
   const magnitude = 10n ** BigInt(rawStep.toString().length - 1);
-  const interval = [10n, 20n, 25n, 50n, 100n]
-    .map(step => step * magnitude / 10n).find(step => step >= rawStep);
-  const tickCount = Math.max(1, Number((highest + interval - 1n) / interval));
-  const maxValue = interval * BigInt(tickCount);
+  const interval = [10n, 20n, 25n, 50n, 100n].map(s => s * magnitude / 10n).find(s => s >= rawStep);
+  const tickCount = Math.max(1, Number((highest + interval - 1n) / interval)), maximum = interval * BigInt(tickCount);
   const step = plotWidth / points.length;
-  const barWidth = Math.min(metric === KPIS.paid ? 24 : 104, step * 0.65);
-  const ticks = Array.from({ length: tickCount + 1 }, (_, index) => {
-    const y = top + index * plotHeight / tickCount;
-    const value = interval * BigInt(tickCount - index);
-    const label = value >= 1000000n
-      ? formatter.format(Number(value) / 1000000) + " triệu"
-      : value >= 1000n ? formatter.format(Number(value) / 1000) + " nghìn" : formatter.format(value);
-    return `<line class="admin-dashboard-chart-grid" x1="${left}" y1="${y}" x2="${width - right}" y2="${y}"/>
-      <text class="admin-dashboard-chart-axis-label" x="${left - 8}" y="${y + 4}" text-anchor="end">${h(label)}</text>`;
-  }).join("");
-  const lineMode = [KPIS.revenue, KPIS.average, KPIS.customers].includes(metric);
-  const coordinates = points.map((point, index) => ({
-    x: left + index * step + step / 2,
-    y: top + plotHeight - Number(values[index] * 10000n / maxValue) / 10000 * plotHeight,
-    point,
-  }));
-  let path = "";
-  let previous = null;
-  for (const entry of coordinates) {
-    if (entry.point.value === null) { previous = null; continue; }
-    path += previous
-      ? metric === KPIS.customers ? ` H${entry.x} V${entry.y}` : ` L${entry.x} ${entry.y}`
-      : ` M${entry.x} ${entry.y}`;
-    previous = entry;
+  const y = value => top + plotHeight - Number(BigInt(value ?? 0) * 10000n / maximum) / 10000 * plotHeight;
+  const ticks = Array.from({length:tickCount+1},(_,i)=>{
+    const value=interval*BigInt(tickCount-i),pos=top+i*plotHeight/tickCount;
+    const text=value>=1000000n?formatter.format(Number(value)/1000000)+' triệu':value>=1000n?formatter.format(Number(value)/1000)+' nghìn':formatter.format(value);
+    return `<line class="admin-dashboard-chart-grid" x1="${left}" y1="${pos}" x2="${width-right}" y2="${pos}"/><text class="admin-dashboard-chart-axis-label" x="${left-8}" y="${pos+4}" text-anchor="end">${h(text)}</text>`;
+  }).join('');
+  let artwork='';
+  if(lineMode){
+    let path='',previous=false;
+    for(const [i,p]of points.entries()){
+      if(p.value===null){previous=false;continue;}
+      path+=`${previous?' L':' M'}${left+(i+.5)*step} ${y(p.value)}`;previous=true;
+    }
+    artwork=`<path class="admin-dashboard-line" d="${path}"/>`;
+    if(metric===KPIS.revenue)artwork=`<path class="admin-dashboard-area" d="${path} L${left+(points.length-.5)*step} ${top+plotHeight} L${left+.5*step} ${top+plotHeight} Z"/>`+artwork;
+    artwork+=points.map((p,i)=>p.value===null?'':`<circle tabindex="0" role="img" data-chart-tooltip="${h(p.label+' · '+metricValue(metric,p.value))}" aria-label="${h(p.label+' · '+metricValue(metric,p.value))}" cx="${left+(i+.5)*step}" cy="${y(p.value)}" r="4"><title>${h(p.label+' · '+metricValue(metric,p.value))}</title></circle>`).join('');
+  }else{
+    const barWidth=Math.min(grouped?28:60,step*(grouped ? 0.32 : 0.65));
+    artwork=series.map((s,index)=>`<g data-series="${s.key}" class="admin-dashboard-series-${s.tone}">${points.map((p,i)=>{
+      const value=s.values[i],barHeight=value>0?Math.max(2,top+plotHeight-y(value)):0;
+      const x=left+(i+.5)*step+(grouped?(index===0?-barWidth-1:1):-barWidth/2);
+      const label=p.label+' · '+s.label+' · '+metricValue(metric,value);
+      return `<rect tabindex="0" role="img" aria-label="${h(label)}" data-chart-tooltip="${h(label)}" x="${x}" y="${top+plotHeight-barHeight}" width="${barWidth}" height="${barHeight}" rx="2"><title>${h(label)}</title></rect>`;
+    }).join('')}</g>`).join('');
   }
-  const line = lineMode ? `<path class="admin-dashboard-line" d="${path}"/>
-    ${metric === KPIS.revenue ? `<path class="admin-dashboard-area" d="${path} L${coordinates.at(-1).x} ${top + plotHeight} L${coordinates[0].x} ${top + plotHeight} Z"/>` : ""}` : "";
-  const bars = points.map((point, index) => {
-    if (point.value === null) return "";
-    const value = values[index];
-    const barHeight = value > 0n ? Math.max(2, Number(value * 10000n / maxValue) / 10000 * plotHeight) : 0;
-    const x = left + index * step + (step - barWidth) / 2;
-    const tooltip = `${point.label} · ${metricValue(metric, point.value)}`;
-    if (lineMode) return `<circle tabindex="0" role="img" aria-label="${h(tooltip)}"
-      data-chart-tooltip="${h(tooltip)}" cx="${coordinates[index].x}" cy="${coordinates[index].y}" r="4"><title>${h(tooltip)}</title></circle>`;
-    return `<rect tabindex="0" role="img" aria-label="${h(point.label)} · ${h(metricValue(metric, point.value))}" data-chart-tooltip="${h(point.label)} · ${h(metricValue(metric, point.value))}" x="${x}" y="${top + plotHeight - barHeight}" width="${barWidth}" height="${barHeight}" rx="${Math.min(4, barWidth / 2)}">
-      <title>${h(point.label)} · ${h(metricValue(metric, point.value))}</title>
-    </rect>`;
-  }).join("");
-  const gap = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor(plotWidth / 55))));
-  const last = points.length - 1;
-  const labels = points.map((point, index) => index === last || (index % gap === 0 && last - index >= gap)
-    ? `<text x="${left + index * step + step / 2}" y="${height - 8}" text-anchor="middle">${metric.product ? "SP" + point.productId : point.label.slice(8) + "/" + point.label.slice(5, 7)}</text>`
-    : "").join("");
-
-  return `<svg class="admin-dashboard-chart" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="admin-dashboard-chart-title">
-    <g>${ticks}</g>
-    <g class="admin-dashboard-chart-bars" data-series="${Object.keys(KPIS).find(key => KPIS[key] === metric)}">${line}${bars}</g>
-    <g class="admin-dashboard-chart-labels">${labels}</g>
-  </svg>`;
+  const gap=Math.max(1,Math.ceil(points.length/Math.max(2,Math.floor(plotWidth/55)))),last=points.length-1;
+  const labels=points.map((p,i)=>i===last||(i%gap===0&&last-i>=gap)?`<text x="${left+(i+.5)*step}" y="${height-8}" text-anchor="middle">${h(p.label.slice(8)+'/'+p.label.slice(5,7))}</text>`:'').join('');
+  return `<svg class="admin-dashboard-chart" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="admin-dashboard-chart-title"><g>${ticks}</g><g class="admin-dashboard-chart-bars">${artwork}</g><g class="admin-dashboard-chart-labels">${labels}</g></svg>`;
 }
 
-function renderProductChart(points) {
-  if (!points.length) return '<p class="admin-dashboard-empty">Chưa có sản phẩm chờ giao trong khoảng ngày này.</p>';
-  const maximum = Math.max(1, ...points.map(point => point.value));
-  return `<ul class="admin-dashboard-product-chart" aria-label="Số lượng hiện chờ giao theo sản phẩm">
-    ${points.map(point => `<li>
-      <span>${h(point.label)} <small>SP${formatter.format(point.productId)}</small></span>
-      <progress tabindex="0" data-chart-tooltip="${h(point.label)} · ${formatter.format(point.value)}" max="${maximum}" value="${point.value}" aria-label="${h(point.label)}, ${formatter.format(point.value)}, SP${point.productId}"></progress>
-      <strong>${formatter.format(point.value)}</strong>
-    </li>`).join("")}
-  </ul>`;
+function renderProductChart(points, metric) {
+  if (!points.length || points.every(p => p.value === 0)) return '<p class="admin-dashboard-empty">Chưa có sản phẩm cho chỉ số này trong khoảng ngày đã chọn.</p>';
+  const maximum = Math.max(1, ...points.map(p => p.value));
+  return `<ul class="admin-dashboard-product-chart" aria-label="${h(metric.label)} theo sản phẩm">${points.map(p=>{
+    const unit=p.productId===8?'combo':'sản phẩm',label=p.label+' · '+formatter.format(p.value)+' '+unit;
+    return `<li><span>${h(p.label)} <small>SP${p.productId}</small></span><strong>${formatter.format(p.value)} ${unit}</strong><progress tabindex="0" data-chart-tooltip="${h(label)}" max="${maximum}" value="${p.value}" aria-label="${h(label)}"></progress></li>`;
+  }).join('')}</ul>`;
 }
 
 function renderKpis(data, mode) {
@@ -215,32 +188,31 @@ function chartPoints(data, metric) {
     label: product.productName, value: product.quantity, productId: product.productId,
   }));
   return metric.field
-    ? data.daily.map(day => ({ label: day.date, value: day[metric.field] }))
+    ? data.daily.map(day => ({ label: day.date, value: day[metric.field], orders: day.orderCount, paid: day.paidOrderCount }))
     : data.readyToShip.products.map(product => ({
       label: product.productName, value: product.quantity, productId: product.productId,
     }));
 }
 
 function renderMetricTable(points, metric) {
-  if (!points.length) return '<p class="admin-dashboard-empty">Chưa có sản phẩm chờ giao trong khoảng ngày này.</p>';
-  return `<table class="admin-dashboard-table">
-    <thead><tr><th scope="col">${metric.field ? "Ngày (Hồ Chí Minh)" : "Sản phẩm"}</th>
-      <th scope="col">Giá trị (${h(metric.unit)})</th></tr></thead>
-    <tbody>${points.map(point => `<tr><th scope="row">${h(point.label)}${metric.field ? "" : ` (SP${point.productId})`}</th>
-      <td>${h(metricValue(metric, point.value))}</td></tr>`).join("")}</tbody>
-  </table>`;
+  if (!points.length) return '<p class="admin-dashboard-empty">Chưa có sản phẩm trong khoảng ngày này.</p>';
+  if (metric === KPIS.orders || metric === KPIS.paid) return `<table class="admin-dashboard-table"><thead><tr><th scope="col">Ngày (Hồ Chí Minh)</th><th scope="col">Đơn đã tạo (ngày tạo đơn)</th><th scope="col">Đơn đã thanh toán (ngày thanh toán)</th></tr></thead><tbody>${points.map(p=>`<tr><th scope="row">${h(p.label)}</th><td>${formatter.format(p.orders)}</td><td>${formatter.format(p.paid)}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="admin-dashboard-table"><thead><tr><th scope="col">${metric.field?'Ngày (Hồ Chí Minh)':'Sản phẩm'}</th><th scope="col">Giá trị (${h(metric.unit)})</th></tr></thead><tbody>${points.map(p=>`<tr><th scope="row">${h(p.label)}${metric.field?'':` (SP${p.productId})`}</th><td>${h(metricValue(metric,p.value))}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function renderOrderStatuses(statuses) {
-  if (!statuses.length) return '<p class="admin-dashboard-empty">Chưa có đơn trong khoảng ngày này.</p>';
-  const maximum = Math.max(1, statuses.reduce((sum, item) => sum + item.count, 0));
-  return `<ul class="admin-dashboard-status-list">${statuses.map(item => `<li class="admin-dashboard-order-status" data-status="${h(item.status)}">
-    <span>${h(item.label)}</span>
-    <progress max="${maximum}" value="${item.count}" aria-label="${h(item.label)}: ${formatter.format(item.count)} đơn"></progress>
-    <strong>${formatter.format(item.count)} đơn · ${formatter.format(Math.round(item.count / maximum * 1000) / 10)}%</strong>
-  </li>`).join("")}</ul>`;
+  const total=statuses.reduce((sum,item)=>sum+item.count,0);
+  if(!total)return '<p class="admin-dashboard-empty">Chưa có đơn trong khoảng ngày này.</p>';
+  const colors={awaiting_payment:'#c28a21',pending_review:'#7584b6',needs_revision:'#cc704d',approved:'#bf7794',in_production:'#a84868',handed_over:'#5d91b2',completed:'#459576'};
+  let offset=0;
+  const segments=statuses.filter(item=>item.count>0).map(item=>{
+    const percentage=item.count/total*100;
+    const segment=`<circle data-status="${item.status}" cx="80" cy="80" r="55" pathLength="100" fill="none" stroke="${colors[item.status]}" stroke-width="18" stroke-dasharray="${percentage} ${100-percentage}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)"><title>${h(item.label)}: ${formatter.format(item.count)} đơn</title></circle>`;
+    offset+=percentage;return segment;
+  }).join('');
+  return `<div class="admin-dashboard-donut"><svg data-status-ring viewBox="0 0 160 160" role="img" aria-label="Phân bố ${formatter.format(total)} đơn không hủy"><circle cx="80" cy="80" r="55" fill="none" stroke="#f4edf1" stroke-width="18"/>${segments}</svg><div class="admin-dashboard-donut-total" aria-hidden="true"><strong data-status-total>${formatter.format(total)}</strong><span>đơn hàng</span></div></div>
+    <ul class="admin-dashboard-status-list">${statuses.map(item=>`<li class="admin-dashboard-order-status" data-status="${h(item.status)}"><i style="background:${colors[item.status]}" aria-hidden="true"></i><span>${h(item.label)}</span><strong>${formatter.format(item.count)} đơn · ${formatter.format(Math.round(item.count/total*1000)/10)}%</strong></li>`).join('')}</ul>`;
 }
-
 
 function sortedSales(data, sort) {
   return [...data.productSales].sort((a, b) => {
@@ -251,25 +223,27 @@ function sortedSales(data, sort) {
 }
 
 function renderSales(data, sort) {
-  const total = BigInt(data.productSalesTotalVnd);
-  const items = sortedSales(data, sort).slice(0, 4);
+  const total = BigInt(data.productSalesTotalVnd), items = sortedSales(data, sort).slice(0, 4);
   if (!items.length) return '<p class="admin-dashboard-empty">Chưa có sản phẩm bán trong khoảng ngày này.</p>';
-  return `<ol class="admin-dashboard-sales">${items.map((item, index) => {
-    const share = total > 0n ? Number(BigInt(item.valueVnd) * 10000n / total) / 100 : 0;
-    return `<li tabindex="0">
-      <span class="admin-dashboard-rank">${String(index + 1).padStart(2, "0")}</span>
-      ${item.imagePath ? `<img class="admin-dashboard-product-image" src="/${h(item.imagePath)}" alt="" width="44" height="44">`
-        : '<span class="admin-dashboard-product-placeholder" aria-hidden="true"></span>'}
-      <span class="admin-dashboard-sale-name"><strong>${h(item.productName)}</strong>
-        <small>SP${item.productId} · Đã bán: ${formatter.format(item.quantity)} ${item.productId === 8 ? "combo" : "sản phẩm"}</small></span>
-      <span class="admin-dashboard-sale-value"><strong>${money(item.valueVnd)}</strong>
-        <small>${formatter.format(share)}% tổng giá trị sản phẩm</small></span>
-    </li>`;
-  }).join("")}</ol>`;
+  const maximum = items.reduce((max,item)=>{const value=BigInt(sort==='value'?item.valueVnd:item.quantity);return value>max?value:max;},1n);
+  return `<ol class="admin-dashboard-sales">${items.map((item,index)=>{
+    const share=total>0n?Number(BigInt(item.valueVnd)*10000n/total)/100:0;
+    const metric=sort==='value'?money(item.valueVnd):formatter.format(item.quantity)+(item.productId===8?' combo':' sản phẩm');
+    const ratio=Number(BigInt(sort==='value'?item.valueVnd:item.quantity)*10000n/maximum)/100;
+    return `<li tabindex="0"><span class="admin-dashboard-rank">${String(index+1).padStart(2,'0')}</span>
+      ${item.imagePath?`<img class="admin-dashboard-product-image" src="/${h(item.imagePath)}" alt="" width="36" height="36">`:'<span class="admin-dashboard-product-placeholder" aria-hidden="true"></span>'}
+      <span class="admin-dashboard-sale-name"><strong>${h(item.productName)}</strong><small>SP${item.productId} · Đã bán: ${formatter.format(item.quantity)} ${item.productId===8?'combo':'sản phẩm'}</small></span>
+      <span class="admin-dashboard-sale-value"><strong>${money(item.valueVnd)}</strong><small>${formatter.format(share)}% tổng giá trị sản phẩm</small></span>
+      <progress data-sales-bar tabindex="0" max="100" value="${ratio}" aria-label="${h(item.productName)}" aria-valuetext="${h(metric)}" data-chart-tooltip="${h(metric)}"></progress></li>`;
+  }).join('')}</ol>`;
+}
+
+function renderSeriesLegend(mode) {
+  return ['orders','paid'].includes(mode)?'<span class="is-created">Đơn đã tạo · theo ngày tạo đơn</span><span class="is-paid">Đơn đã thanh toán · theo ngày thanh toán VNPay Sandbox</span>':'';
 }
 
 function renderActions(actions) {
-  return `<ul class="admin-dashboard-action-list">${actions.map(action => {
+  return `<ul class="admin-dashboard-action-list">${[...actions].sort((a,b)=>(b.available?b.count:-1)-(a.available?a.count:-1)).map(action => {
     const presentation = ACTION_PRESENTATION[action.key];
     const count = action.available ? formatter.format(action.count) : "Chưa kết nối dữ liệu";
     return `<li><a class="admin-dashboard-action" data-action-key="${h(action.key)}" href="${presentation.href}">
@@ -283,43 +257,28 @@ function renderActions(actions) {
 
 
 function renderResults(data, mode, salesSort) {
-  const formatDate = date => date.split("-").reverse().join("/");
-  return `${renderKpis(data, mode)}
-  <section class="admin-dashboard-section" id="admin-dashboard-chart-panel" aria-labelledby="admin-dashboard-chart-title">
-    <div class="admin-dashboard-section-heading">
-      <div>
-        <h2 id="admin-dashboard-chart-title" class="admin-dashboard-chart-title"></h2>
+  const formatDate=date=>date.split('-').reverse().join('/');
+  return `${renderKpis(data,mode)}<div class="admin-dashboard-overview"><div class="admin-dashboard-row admin-dashboard-row--primary">
+    <section class="admin-dashboard-section" id="admin-dashboard-chart-panel" aria-labelledby="admin-dashboard-chart-title">
+      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-chart-title" class="admin-dashboard-chart-title"></h2>
         <p data-dashboard-description class="admin-visually-hidden"></p>
-        <p><span data-dashboard-range>${formatDate(data.filter.from)} – ${formatDate(data.filter.to)} · Giờ Việt Nam</span><span data-dashboard-unit></span></p>
-      </div>
-      <button type="button" class="btn btn--secondary admin-dashboard-table-button" aria-haspopup="dialog" data-dashboard-open-table>Xem bảng số liệu</button>
-    </div>
-    <div class="admin-dashboard-chart-frame" data-dashboard-chart></div>
-  </section>
-  <div class="admin-dashboard-lists">
-    <section class="admin-dashboard-section admin-dashboard-best" aria-labelledby="admin-dashboard-best-heading">
-      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-best-heading">Sản phẩm bán chạy</h2>
-        <p>Tổng sản phẩm đã bán của đơn không hủy. SP8 tính theo combo.</p></div></div>
-      <label class="admin-dashboard-sort">Xếp theo <select data-sales-sort>
-        <option value="quantity" ${salesSort === "quantity" ? "selected" : ""}>Số lượng</option>
-        <option value="value" ${salesSort === "value" ? "selected" : ""}>Giá trị bán</option>
-      </select></label>
-      <p class="admin-dashboard-sale-note">Giá trị sản phẩm trước voucher · tỷ trọng trên tất cả sản phẩm đủ điều kiện</p>
-      <div data-sales-list>${renderSales(data, salesSort)}</div>
+        <p><span data-dashboard-range>${formatDate(data.filter.from)} – ${formatDate(data.filter.to)} · Giờ Việt Nam</span><span data-dashboard-unit></span></p></div>
+        <button type="button" class="btn btn--secondary admin-dashboard-table-button" aria-haspopup="dialog" data-dashboard-open-table>Xem bảng số liệu</button></div>
+      <div data-dashboard-series-legend class="admin-dashboard-series-legend"></div><div class="admin-dashboard-chart-frame" data-dashboard-chart></div>
     </section>
-    <div class="admin-dashboard-side">
     <section aria-labelledby="admin-dashboard-status-heading" class="admin-dashboard-section admin-dashboard-status">
-      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-status-heading">Trạng thái đơn hàng</h2>
-        <p>Trạng thái hiện tại của đơn không hủy tạo trong khoảng chọn.</p></div></div>
+      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-status-heading">Trạng thái đơn hàng</h2><p>Đơn không hủy tạo trong khoảng chọn · trạng thái hiện tại.</p></div></div>
       ${renderOrderStatuses(data.orderStatuses)}
     </section>
-    <section class="admin-dashboard-section admin-dashboard-actions" aria-labelledby="admin-dashboard-actions-heading">
-      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-actions-heading">Cần xử lý</h2>
-        <p>Hiện tại · Không phụ thuộc bộ lọc ngày</p></div></div>
-      ${renderActions(data.actionItems)}
+    </div><div class="admin-dashboard-row admin-dashboard-row--secondary">
+    <section class="admin-dashboard-section admin-dashboard-best" aria-labelledby="admin-dashboard-best-heading">
+      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-best-heading">Sản phẩm bán chạy</h2><p>Đơn không hủy đã thanh toán hợp lệ. SP8 tính theo combo.</p></div></div>
+      <label class="admin-dashboard-sort">Xếp theo <select data-sales-sort><option value="quantity" ${salesSort==='quantity'?'selected':''}>Số lượng</option><option value="value" ${salesSort==='value'?'selected':''}>Giá trị bán</option></select></label>
+      <p class="admin-dashboard-sale-note">Thanh ngang theo lựa chọn xếp hạng · giá trị sản phẩm trước voucher</p><div data-sales-list>${renderSales(data,salesSort)}</div>
     </section>
-    </div>
-  </div>`;
+    <section class="admin-dashboard-section admin-dashboard-actions" aria-labelledby="admin-dashboard-actions-heading">
+      <div class="admin-dashboard-section-heading"><div><h2 id="admin-dashboard-actions-heading">Cần xử lý</h2><p>Hiện tại · Không phụ thuộc bộ lọc ngày</p></div></div>${renderActions(data.actionItems)}
+    </section></div></div>`;
 }
 
 function validResponse(data, from, to) {
@@ -462,9 +421,9 @@ export function loadAdminDashboard(root = document) {
     const frame = chartFrame();
     if (!frame || results.hidden) return;
     const metric = KPIS[chartMode];
-    frame.innerHTML = metric.field || metric.product
+    frame.innerHTML = metric.field
       ? renderDailyChart(points, metric, Math.max(220, frame.clientWidth || 800), frame.clientHeight || 260)
-      : renderProductChart(points);
+      : renderProductChart(points, metric);
   }
 
   function renderDialog() {
@@ -490,6 +449,7 @@ export function loadAdminDashboard(root = document) {
     for (const card of results.querySelectorAll("[data-dashboard-kpi]")) {
       card.setAttribute("aria-pressed", String(card.dataset.dashboardKpi === chartMode));
     }
+    results.querySelector("[data-dashboard-series-legend]").innerHTML = renderSeriesLegend(chartMode);
     drawChart();
     if (!content.ownerDocument.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       chartFrame().animate?.([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200 });

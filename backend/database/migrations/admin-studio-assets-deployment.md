@@ -26,15 +26,15 @@ Lưu thiết kế sau #49 cần migration 021 → 017 (ownership ảnh nguồn/p
 
 Clone MemoriaLab_CuongGD3_StudioVerify thành MemoriaLab_CuongGD3_PR69Schema_8a12c69e. 023/024 chạy rồi chạy lại, giữ **8 phiên bản template, 10 mapping**, ID/name/config_json/is_active và toàn bộ mapping giống trước. 21 CHECK liên quan đều trusted/enabled. Test chèn template thiếu license nhận pending rồi rollback. Không thay DB nguồn.
 
-| Template hiện hành | Sản phẩm | Sau migration | Thông tin còn thiếu |
-| --- | --- | --- | --- |
-| TPL-PS-01 v1 | SP1; SP8 thành phần 1 | pending, bị chặn chọn mới | Xác nhận quyền sử dụng toàn mẫu và người xác nhận; license_source riêng |
-| TPL-PS-02 v1 | SP2 | pending, bị chặn chọn mới | Như trên |
-| TPL-PC-01 v1 | SP3 | pending, bị chặn chọn mới | Như trên |
-| TPL-FR-01 v1 | SP4; SP8 thành phần 2 | pending, bị chặn chọn mới | Như trên |
-| TPL-CD-01 v1 | SP5 | pending, bị chặn chọn mới | Như trên |
-| TPL-SB-01 v2 | SP6 | pending, bị chặn chọn mới | Như trên |
-| TPL-QR-01 v1 | SP7 | pending, bị chặn chọn mới | Như trên |
+| Mã mẫu | Phiên bản | Sản phẩm | Nguồn hiện có (provenance) | Trạng thái và còn thiếu |
+| --- | --- | --- | --- | --- |
+| TPL-PS-01 | 1 | SP1; SP8 thành phần 1 | https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js | pending: thiếu xác nhận tác giả/quyền sử dụng toàn mẫu, người duyệt và license_source |
+| TPL-PS-02 | 1 | SP2 | https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js | pending: thiếu xác nhận tác giả/quyền sử dụng toàn mẫu, người duyệt và license_source |
+| TPL-PC-01 | 1 | SP3 | https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js | pending: thiếu xác nhận tác giả/quyền sử dụng toàn mẫu, người duyệt và license_source |
+| TPL-FR-01 | 1 | SP4; SP8 thành phần 2 | https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js | pending: thiếu xác nhận tác giả/quyền sử dụng toàn mẫu, người duyệt và license_source |
+| TPL-CD-01 | 1 | SP5 | https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js | pending: thiếu xác nhận tác giả/quyền sử dụng toàn mẫu, người duyệt và license_source |
+| TPL-SB-01 | 2 | SP6 | https://github.com/huytran31241023748-code/Memoria-Lab/blob/066a3d302f90e978bf18cdd27d5f3954302fe7d1/backend/database/migrations/012-product-photo-scope.sql | pending: thiếu xác nhận tác giả/quyền sử dụng toàn mẫu, người duyệt và license_source |
+| TPL-QR-01 | 1 | SP7 | https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/state.js | pending: thiếu xác nhận tác giả/quyền sử dụng toàn mẫu, người duyệt và license_source |
 
 TPL-SB-01 v1 lịch sử vẫn còn, pending; không xóa hoặc chuyển thiết kế cũ sang mẫu khác. Các README sticker/font/nền có căn cứ riêng cho asset nhưng chưa thay thế xác nhận license toàn template. Không suy ra đã đủ license từ việc PNG cũ tải được.
 
@@ -43,3 +43,11 @@ TPL-SB-01 v1 lịch sử vẫn còn, pending; không xóa hoặc chuyển thiế
 Test opt-in [admin-assets-migrations-local.integration.js](../../tests/admin-assets-migrations-local.integration.js) chỉ nhận DB PR69Schema local. Sau môi trường/credential ngoài repo: node --test --test-concurrency=1 backend/tests/admin-assets-migrations-local.integration.js. Các phép thử nguồn/sticker nằm trong designs-version-links-local.integration.js, cùng guard local. Cả bốn ca SQL thật đạt.
 
 Nếu script lỗi: transaction rollback; lưu lỗi và kiểm tra dữ liệu/định nghĩa CHECK thực tế trước khi chạy lại. Không NOCHECK, không xóa dòng vi phạm. Schema thêm cột/mapping nên không có down script tự xóa; khi có dữ liệu phải lập phương án rollback riêng. SQL rollback không xóa object R2.
+
+## Bằng chứng cần cung cấp trước khi xác nhận license
+
+- Nếu nhóm tự tạo: Vanh/chủ mẫu Studio cần chỉ rõ người tạo, tệp/commit gốc và xác nhận toàn bộ bố cục/đồ họa là tự tạo; liệt kê thành phần lấy từ ngoài cùng giấy phép của chúng. Không dùng riêng URL repository làm xác nhận quyền.
+- Nếu dùng nguồn bên ngoài: cung cấp URL gốc, tên tác giả/chủ sở hữu, bản giấy phép hoặc văn bản cho phép chỉnh sửa, in và sử dụng thương mại; ghi điều kiện ghi công, hạn chế phân phối lại và bằng chứng mua/cho phép nếu có.
+- Nhóm cần chỉ định người chịu trách nhiệm duyệt quyền; chủ mẫu xác nhận nguồn/tác giả, Cường ghi license_source và quyết định đã được duyệt vào catalog, Huy chỉ rà/áp migration. Không tự coi người triển khai DB là người xác nhận license. Chưa có xác nhận mới nên cả bảy mẫu tiếp tục pending.
+
+Lượt tiếp theo đã thử trên PR69Integration: tạo template QA với hình học mới do test tự sinh, chỉ map SP1; catalog công khai thấy ở SP1 nhưng không ở SP2. Customer lưu/mở lại đúng template/version/canvas. Mẫu QA pending bị chặn tạo thiết kế; trạng thái license của toàn bộ TPL-* có sẵn giữ nguyên. Hai mẫu và thiết kế QA được dọn. Ca này xác nhận code chọn/lưu/mở mẫu đủ điều kiện; không chứng nhận license bảy mẫu thực tế.

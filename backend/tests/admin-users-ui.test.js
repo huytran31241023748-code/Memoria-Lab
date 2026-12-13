@@ -57,3 +57,8 @@ test('Legacy Users API without total_all keeps list and pages usable and does no
  root.querySelector('[data-au-next]').click();await tick();assert.match(calls.at(-1),/page=2/);assert.doesNotMatch(calls.at(-1),/[?&]q=/);
  assert.equal(root.querySelector('[data-au-total]').textContent,'41');
 });
+
+test('Users does not enable global search before backend capability is known',async t=>{
+ const {root,app}=await setup(t,async()=>envelope());assert.equal(root.querySelector('[data-au-search]').disabled,true);
+ await app.load();assert.equal(root.querySelector('[data-au-search]').disabled,true);
+});

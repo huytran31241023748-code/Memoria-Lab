@@ -53,3 +53,7 @@ Liên quan FR-PRD-09 (review/rating), NFR-SEC-01 và phạm vi quản trị đã
 ## Bản UI cuối và chuẩn bị commit — 13/12/2026
 
 URL nghiệm thu hiện tại: http://127.0.0.1:3119/admin.html#dashboard (chọn màn tương ứng từ sidebar). Các URL 3116/3117 và Node26 phía trên là bằng chứng lịch sử của lần thử trước. Bản sạch, Node24, phần chờ PR, các patch điều kiện và bằng chứng UI cuối được mô tả tại [bàn giao tích hợp](gd3-admin-integration-ready.md). Không tự lấy backend thử vào commit UI.
+
+## Tương thích khi #67 chưa merge
+
+Lượt sau a23c36d: thiếu admin_reply thì khóa phản hồi, 404/405/501 giữ bản nháp và không chặn Ẩn/Hiện. Ảnh chưa tải được hiện thông báo riêng. Danh sách/Ẩn/Hiện đã thử qua API/SQL thật trên bản main chưa có #67; form phản hồi thành công vẫn còn chờ API mở rộng. Xem [cập nhật PR69](gd3-admin-pr69-review.md).

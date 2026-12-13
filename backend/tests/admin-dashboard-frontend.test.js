@@ -113,6 +113,7 @@ test("Dashboard chọn cả tám KPI, giữ lựa chọn qua lọc ngày và kh�
     paidOrderCount: 5,
     averageOrderValueVnd: "264200",
     totalOrders: 4,
+    daily: [{ ...emptyDay, date: "2026-12-10", revenueVnd: "1000", paidOrderCount: 1, averageOrderValueVnd: "1000", newCustomers: 2 }],
     newCustomers: 2,
     soldProductsQuantity: 10,
     unpaidOrders: 2,
@@ -136,7 +137,7 @@ test("Dashboard chọn cả tám KPI, giữ lựa chọn qua lọc ngày và kh�
   await tick();
   const root = view.document.querySelector("#admin-dashboard-content");
   assert.equal(root.querySelectorAll(".admin-dashboard-order-status").length, 2);
-  assert.equal(root.querySelector(".admin-dashboard-order-status progress").max, 4);
+  assert.equal(root.querySelector("[data-status-total]").textContent, "4");
   assert.equal(root.querySelector(".admin-dashboard-product-image").getAttribute("src"),
     "/images/products/gallery/photostrip-overview.webp");
   assert.match(root.querySelector(".admin-dashboard-action[data-action-key='newContactRequests']").textContent, /4/);
@@ -157,9 +158,10 @@ test("Dashboard chọn cả tám KPI, giữ lựa chọn qua lọc ngày và kh�
   modes[0].click();
   assert.ok(root.querySelector(".admin-dashboard-line"));
   modes[4].click();
-  assert.ok(root.querySelector(".admin-dashboard-line").getAttribute("d").includes(" H"));
+  assert.equal(root.querySelector("[data-dashboard-chart] .admin-dashboard-line"), null);
+  assert.ok(root.querySelector("[data-dashboard-chart] rect"));
   modes[5].click();
-  assert.equal(root.querySelectorAll("[data-dashboard-chart] rect").length, 1);
+  assert.equal(root.querySelectorAll("[data-dashboard-chart] progress").length, 1);
   assert.match(root.querySelector("[data-dashboard-chart]").textContent, /Photostrip/);
   const sorting = root.querySelector("[data-sales-sort]");
   sorting.value = "value";
@@ -222,6 +224,7 @@ test("Top 4 dùng tổng tất cả sản phẩm, đổi xếp hạng tại ch�
   assert.equal(root.querySelectorAll(".admin-dashboard-sales li").length, 4);
   assert.match(root.querySelector(".admin-dashboard-sale-name").textContent, /Hàng 1/);
   assert.match(root.querySelector(".admin-dashboard-sale-value small").textContent, /4,76%/);
+  assert.ok([...root.querySelectorAll("[data-sales-bar]")].every(x=>x.value===100));
   const sort = root.querySelector("[data-sales-sort]");
   sort.value = "value";
   sort.dispatchEvent(new root.defaultView.Event("change", { bubbles: true }));
@@ -309,6 +312,70 @@ test("Ngày sai thứ tự không gửi request; hết phiên và thiếu quyề
   assert.match(root.querySelector("[data-dashboard-state]").textContent, /không có quyền/);
 });
 
+test('Dashboard switches grouped orders, daily columns and horizontal product series without extra requests', async t => {
+  const data = { ...emptyData, totalOrders: 4, paidOrderCount: 2, newCustomers: 2,
+    revenue: { ...emptyData.revenue, grossVnd: '3000' }, averageOrderValueVnd: '1500',
+    daily: [
+      { ...emptyDay, date: '2026-12-10', revenueVnd: '1000', orderCount: 2, paidOrderCount: 1, averageOrderValueVnd: '1000' },
+      { ...emptyDay, date: '2026-12-11', newCustomers: 2 },
+      { ...emptyDay, date: '2026-12-12', revenueVnd: '2000', orderCount: 2, paidOrderCount: 1, averageOrderValueVnd: '2000' },
+    ], productSales: [{ productId: 8, productName: 'Combo QA', imagePath: null, quantity: 3, valueVnd: '30000' }],
+    productSalesTotalVnd: '30000', soldProductsQuantity: 3,
+    readyToShip: { ...emptyData.readyToShip, totalQuantity: 2, products: [{productId:8,productName:'Combo QA',quantity:2}] },
+    orderStatuses: [{status:'awaiting_payment',label:'Chờ thanh toán',count:1},{status:'in_production',label:'Đang sản xuất',count:3}],
+    actionItems: emptyData.actionItems.map(a=>a.key==='paidOrdersMissingReadyFiles'?{...a,count:2}:a),
+  };
+  const view = await setup(t, async ({url})=>ok(data,url));await tick();
+  const doc=view.document, form=doc.querySelector('.admin-dashboard-filter');
+  form.elements.from.value='2026-12-10';form.elements.to.value='2026-12-12';form.requestSubmit();await tick();
+  const before=view.requests.length, chart=()=>doc.querySelector('[data-dashboard-chart]');
+  for(const key of ['orders','paid']){
+    doc.querySelector('[data-dashboard-kpi="'+key+'"]').click();
+    assert.equal(chart().querySelectorAll('[data-series="orders"] rect').length,3);
+    assert.equal(chart().querySelectorAll('[data-series="paid"] rect').length,3);
+    assert.match(doc.querySelector('[data-dashboard-series-legend]').textContent,/ngày tạo/);
+    assert.match(doc.querySelector('[data-dashboard-series-legend]').textContent,/ngày thanh toán/);
+  }
+  doc.querySelector('[data-dashboard-kpi="customers"]').click();
+  assert.equal(chart().querySelectorAll('rect').length,3);assert.equal(chart().querySelector('.admin-dashboard-line'),null);
+  doc.querySelector('[data-dashboard-kpi="average"]').click();
+  assert.equal(chart().querySelectorAll('circle').length,2);
+  assert.equal((chart().querySelector('.admin-dashboard-line').getAttribute('d').match(/M/g)||[]).length,2,'AOV line must not bridge a no-payment day');
+  for(const key of ['sold','waiting']){doc.querySelector('[data-dashboard-kpi="'+key+'"]').click();assert.equal(chart().querySelectorAll('progress').length,1);assert.match(chart().textContent,/combo/);}
+  const modal=doc.querySelector(".admin-dashboard-dialog");modal.showModal=()=>{modal.open=true;};modal.close=()=>{modal.open=false;};doc.querySelector('[data-dashboard-kpi="orders"]').click();doc.querySelector("[data-dashboard-open-table]").click();assert.equal(modal.querySelectorAll("thead th").length,3);assert.deepEqual([...modal.querySelectorAll("tbody tr:first-child td")].map(x=>x.textContent),["2","1"]);modal.close();assert.equal(view.requests.length,before);
+  assert.equal(doc.querySelector('[data-status-total]').textContent,'4');
+  const segments=doc.querySelectorAll('[data-status-ring] circle[data-status]');assert.equal(segments.length,2);
+  assert.equal(Number(segments[0].getAttribute('stroke-dasharray').split(' ')[0]),25);
+  assert.equal(Number(segments[1].getAttribute('stroke-dasharray').split(' ')[0]),75);
+  assert.match(doc.querySelector('.admin-dashboard-status-list').textContent,/25%/);
+  assert.equal(doc.querySelector('.admin-dashboard-action').dataset.actionKey,'paidOrdersMissingReadyFiles');
+  assert.equal(doc.querySelector('[data-sales-bar]').value,100);
+});
+
+test('Dashboard date filter refreshes donut and sales while retaining selected KPI; zero series stays empty', async t=>{
+  let filtered=false;
+  const populated={...emptyData,totalOrders:2,orderStatuses:[{status:'completed',label:'Hoàn thành',count:2}],
+    productSales:[{productId:1,productName:'QA period product',imagePath:null,quantity:1,valueVnd:'10000'}],productSalesTotalVnd:'10000'};
+  const view=await setup(t,async({url})=>ok(filtered?populated:emptyData,url));await tick();
+  assert.ok(view.document.querySelector('[data-dashboard-chart] .admin-dashboard-empty'));
+  assert.equal(view.document.querySelector('[data-status-ring]'),null);
+  view.document.querySelector('[data-dashboard-kpi="customers"]').click();
+  filtered=true;const form=view.document.querySelector('.admin-dashboard-filter');form.elements.from.value='2026-12-10';form.elements.to.value='2026-12-11';form.requestSubmit();await tick();
+  assert.equal(view.document.querySelector('[data-status-total]').textContent,'2');
+  assert.match(view.document.querySelector('[data-sales-list]').textContent,/QA period product/);
+  assert.equal(view.document.querySelector('[data-dashboard-kpi="customers"]').getAttribute('aria-pressed'),'true');
+  assert.ok(view.document.querySelector('[data-dashboard-chart] .admin-dashboard-empty'));
+});
+test('Dashboard pairs chart/status and sales/actions in two independent row containers', async t => {
+  const view=await setup(t,async({url})=>ok(emptyData,url));await tick();
+  const doc=view.document,chart=doc.querySelector('#admin-dashboard-chart-panel'),status=doc.querySelector('.admin-dashboard-status'),sales=doc.querySelector('.admin-dashboard-best'),actions=doc.querySelector('.admin-dashboard-actions');
+  assert.equal(chart.parentElement,status.parentElement);
+  assert.equal(sales.parentElement,actions.parentElement);
+  assert.notEqual(chart.parentElement,sales.parentElement);
+  assert.equal(chart.parentElement.querySelectorAll(':scope > section').length,2);
+  assert.equal(sales.parentElement.querySelectorAll(':scope > section').length,2);
+});
+
 test("Nhãn trạng thái mới/cũ thống nhất trên giao diện và mô tả trợ năng", async t => {
   const orderStatuses = [
     { status: "approved", label: "Chờ sản xuất", count: 1 },
@@ -318,10 +385,10 @@ test("Nhãn trạng thái mới/cũ thống nhất trên giao diện và mô t�
   const view = await setup(t, async ({ url }) => ok({ ...emptyData, totalOrders: 3, orderStatuses }, url));
   await tick();
   for (const row of orderStatuses) {
-    const item = view.document.querySelector('[data-status="' + row.status + '"]');
+    const item = view.document.querySelector('.admin-dashboard-order-status[data-status="' + row.status + '"]');
     assert.ok(item);
     assert.match(item.textContent, new RegExp(row.label.replace(/[()]/g, "\\$&")));
-    assert.equal(item.querySelector("progress").getAttribute("aria-label"), row.label + ": 1 đơn");
+    assert.equal(view.document.querySelector('circle[data-status="' + row.status + '"] title').textContent, row.label + ": 1 đơn");
   }
   const action = view.document.querySelector('[data-action-key="failedPrintFiles"]');
   assert.match(action.textContent, /Dòng đơn có thành phẩm lỗi/);
