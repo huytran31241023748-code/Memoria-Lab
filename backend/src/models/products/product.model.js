@@ -145,6 +145,7 @@ async function findProductById({ productId }, transaction) {
       ) AS components_json,
       (
         SELECT
+          t.template_id AS templateId,
           t.template_code AS templateCode,
           t.template_version AS templateVersion,
           t.name,
@@ -159,6 +160,10 @@ async function findProductById({ productId }, transaction) {
           AND NOT EXISTS (
             SELECT 1
             FROM dbo.templates newer
+            INNER JOIN dbo.template_products newer_mapping
+              ON newer_mapping.template_id = newer.template_id
+              AND newer_mapping.product_id = tp.product_id
+              AND newer_mapping.component_no = tp.component_no
             WHERE newer.template_code = t.template_code
               AND newer.is_active = 1
               AND newer.template_version > t.template_version

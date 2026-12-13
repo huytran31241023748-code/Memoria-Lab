@@ -105,7 +105,7 @@ Mỗi sản phẩm trả về `id`, `name`, `price` (giá gốc VND), `category`
 - ID phải là số nguyên dương an toàn; sai định dạng trả `400 INVALID_PRODUCT_ID`.
 - Không tìm thấy hoặc sản phẩm ngừng hoạt động trả `404 PRODUCT_NOT_FOUND`.
 - Ngoài các trường catalog, chi tiết có `detailDescription`, `previewOptions`, `options` (mã lựa chọn, nhóm, nhãn, phụ thu), và `photoUploadGroups` lấy từ `product_components`.
-- Chi tiết còn trả `studioTemplates` lấy từ `template_products` + phiên bản active mới nhất của `templates`; mỗi phần tử có `templateCode`, `templateVersion`, `name`, `physicalSize`, `componentNo`, `config` (JSON cấu hình canvas). `photoUploadGroups` trả thêm `componentNo` và `physicalSize` để phân biệt các thành phần combo. Studio gọi endpoint chi tiết sau khi chọn sản phẩm; endpoint danh sách không trả cấu hình template.
+- Chi tiết còn trả `studioTemplates` lấy từ `template_products` + phiên bản active mới nhất của `templates` theo đúng sản phẩm/thành phần; mỗi phần tử có `templateId`, `templateCode`, `templateVersion`, `name`, `physicalSize`, `componentNo`, `config` (JSON cấu hình canvas). `photoUploadGroups` trả thêm `componentNo` và `physicalSize` để phân biệt các thành phần combo. Studio gọi endpoint chi tiết sau khi chọn sản phẩm; endpoint danh sách không trả cấu hình template.
 
 Giá trong catalog/chi tiết là `base_price`. Phụ thu được trả như dữ liệu tham khảo theo lựa chọn. Không dùng giá hay tổng tiền do trình duyệt gửi làm giá chuẩn của đơn hàng; checkout phải đọc lại sản phẩm/biến thể và tính tiền trong transaction phía server. Checkout hiện chưa triển khai nên chưa được xem là luồng đặt hàng đã sẵn sàng.
 

@@ -84,6 +84,9 @@ test("findProductById binds ID instead of interpolating it into SQL", async () =
   assert.match(calls[1].sql, /p\.product_id = @productId/);
   assert.doesNotMatch(calls[1].sql, /42/);
   assert.match(calls[1].sql, /components_json/);
+  assert.match(calls[1].sql, /t\.template_id AS templateId/);
+  assert.match(calls[1].sql, /newer_mapping\.product_id = tp\.product_id/);
+  assert.match(calls[1].sql, /newer_mapping\.component_no = tp\.component_no/);
   assert.match(calls[1].sql, /studio_templates_json/);
   assert.match(calls[1].sql, /dbo\.template_products/);
   assert.match(calls[1].sql, /dbo\.templates/);

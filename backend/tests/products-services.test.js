@@ -96,6 +96,7 @@ test("detail service maps options, surcharge and photo components", async () => 
       layout: "single", min_photos: 1, max_photos: 1, has_qr: false,
     }]),
     studio_templates_json: JSON.stringify([{
+      templateId: 105,
       templateCode: "TPL-CD-01",
       templateVersion: 1,
       name: "Thiệp kỷ niệm",
@@ -124,6 +125,7 @@ test("detail service maps options, surcharge and photo components", async () => 
   assert.equal(product.photoUploadGroups[0].count, 1);
   assert.equal(product.photoUploadGroups[0].maxCount, 1);
   assert.deepEqual(product.studioTemplates, [{
+    templateId: 105,
     templateCode: "TPL-CD-01",
     templateVersion: 1,
     name: "Thiệp kỷ niệm",

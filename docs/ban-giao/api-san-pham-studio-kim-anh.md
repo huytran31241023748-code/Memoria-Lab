@@ -40,7 +40,7 @@ Các trường liên quan đến sáng tạo:
 | `specs` | object | Kích thước vật lý, chất liệu, bố cục và mô tả |
 | `options` | array | `code`, `group`, `optionLabel`, `label`, `surcharge` |
 | `photoUploadGroups` | array | `componentNo`, `physicalSize`, `label`, `count`, `layout`, `allowMore`, `maxCount`, `hasQr`; mỗi phần tử là một thành phần vật lý |
-| `studioTemplates` | array | Template gắn với thành phần: `templateCode`, `templateVersion`, `name`, `physicalSize`, `componentNo`, `config` |
+| `studioTemplates` | array | Template gắn với thành phần: `templateId`, `templateCode`, `templateVersion`, `name`, `physicalSize`, `componentNo`, `config` |
 
 `studioTemplates[].config` là JSON cấu hình template từ `templates.config_json`, gồm vùng ảnh, tọa độ, nền, vùng khóa và vùng QR nếu có. Không tự dựng lại tọa độ từ số ảnh nếu API đã trả cấu hình template.
 
@@ -106,7 +106,7 @@ Studio/preview cần giữ cả mã lựa chọn và nhãn hiển thị. Khi lư
 
 1. Nạp `js/core/products-api.js`; gọi `MemoriaProductApi.list()` để lấy catalog và hiển thị danh sách sản phẩm phù hợp với luồng.
 2. Khi người dùng chọn sản phẩm, gọi `MemoriaProductApi.detail(productId)`; không copy tên, giá, ảnh, options hoặc photo count vào một catalog tĩnh thứ hai.
-3. Với sản phẩm Studio (1, 2, 3, 5), lấy template phù hợp từ `studioTemplates` theo `componentNo`; dùng `config` làm cấu hình canvas và giữ `templateCode` + `templateVersion` khi lưu thiết kế.
+3. Với sản phẩm Studio (1, 2, 3, 5), lấy template phù hợp từ `studioTemplates` theo `componentNo`; dùng `config` làm cấu hình canvas và giữ `templateId` của mẫu đã chọn và gửi `template_id` khi lưu thiết kế. `templateCode` + `templateVersion` dùng hiển thị/đối chiếu, không thay thế ID khi lưu.
 4. Với sản phẩm upload riêng (4, 6, 7, 8), dùng `photoUploadGroups` để dựng đúng số nhóm/ô ảnh. SP8 phải xử lý cả hai component.
 5. Với SP7, vùng QR phải lấy từ cấu hình template và giữ khóa; QR cuối cùng phải được tạo theo luồng trang kỷ niệm, không lấy một ảnh người dùng làm QR.
 6. Giá và lựa chọn hiển thị lấy từ API. Không thay đổi giá gốc hoặc phụ thu ở Studio; checkout server xác thực lại.
@@ -124,7 +124,14 @@ const templateForComponent = (componentNo) =>
 ## 6. Trạng thái và giới hạn bàn giao
 
 - API danh sách/chi tiết sản phẩm đã có code. Unit/service tests dùng mock không chứng minh SQL Server/Azure đã được kiểm thử; kiểm thử SQL tích hợp cần cấu hình môi trường riêng.
-- `studioTemplates` được đọc từ `template_products` + phiên bản active mới nhất của `templates`. Nếu DB chưa chạy seed/migration template tương ứng, mảng có thể rỗng; không tự bịa template hoặc tự chuyển sang template khác khổ.
+- `studioTemplates` được đọc từ `template_products` + phiên bản active mới nhất của `templates` được liên kết đúng sản phẩm và thành phần. Nếu DB chưa chạy seed/migration template tương ứng, mảng có thể rỗng; không tự bịa template hoặc tự chuyển sang template khác khổ.
 - API hiện tại không trả template trong endpoint danh sách; gọi endpoint chi tiết sau khi chọn sản phẩm.
 - Bàn giao này cung cấp hợp đồng dữ liệu. Engine Studio, camera/Photobooth, upload/R2, crop/export và quản lý tài nguyên Admin vẫn do thành viên phụ trách các module đó thực hiện.
 - Tài liệu nguồn: `docs/api/README.md`, `backend/database/seed.sql`, `backend/database/migrations/007-studio-template-seed.sql`, `backend/database/migrations/012-product-photo-scope.sql`, `assets/studio/templates/README.md`, `js/studio/state.js`.
+
+## 7. Sửa sau review PR #71
+
+- Chọn bản active mới nhất theo cùng template_code **và cùng product_id/component_no**. Một bản mới gắn sản phẩm khác hoặc thành phần khác không được loại mẫu hợp lệ của thành phần hiện tại. Ví dụ mã TPL-FR-01 v2 chỉ gắn SP4 không làm mất v1 vẫn gắn SP8 thành phần 2.
+- API trả thêm templateId (INT từ templates.template_id). Studio giữ ID từ lúc chọn đến lúc lưu; API thiết kế hiện nhận template_id và tự kiểm tra mapping. Không gửi template_version như một trường body mới; API hiện không nhận trường này. Nếu mẫu đã ngừng active khi đang chỉnh, backend có thể từ chối và UI cần yêu cầu chọn lại, không tự chuyển sang bản mới.
+- Trên main đối chiếu ngày 13/12, Studio hiện vẫn đọc window.products và STUDIO_PRODUCTS trong state.js; chưa có consumer studioTemplates. PR này bàn giao dữ liệu, không tự chuyển Studio sang nguồn mới hoặc tuyên bố đã nối. Vanh cần bàn điểm tích hợp trước khi thay catalog/layout; giữ config và templateId đi cùng nhau, không chỉ thay ID trên cấu hình tĩnh cũ.
+- Không thêm schema/migration. Unit tests dùng mock xác minh truy vấn có scope mapping và response giữ ID. Chưa thử truy vấn trên Azure/SQL Server thật hoặc luồng Studio đọc API mới.
