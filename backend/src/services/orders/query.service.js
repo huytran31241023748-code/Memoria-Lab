@@ -106,6 +106,7 @@ async function buildOrderView(orderId, transaction) {
       specs: parseJson(item.spec_snapshot, {}),
       options: parseJson(item.options_snapshot, []),
       unit_price: money(item.unit_price),
+      ...(item.additional_copy_unit_price == null ? {} : { additional_copy_unit_price: money(item.additional_copy_unit_price) }),
       surcharge_per_unit: money(item.surcharge_per_unit),
       quantity: item.quantity,
       line_total: money(item.line_total),

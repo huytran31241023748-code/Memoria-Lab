@@ -368,6 +368,9 @@ async function openPage(file, query = "", storedCart) {
   // Mock product API để các test frontend không cần backend thật.
   window.fetch = async (input) => {
     const url = new URL(String(input), window.location.href);
+    if (url.pathname === "/api/cart/items") {
+      return { ok: false, status: 401 };
+    }
     if (url.pathname === "/api/products/categories") {
       const data = [
         { code: "photostrip", name: "Dải ảnh" }, { code: "cards", name: "Thiệp & Postcard" },
@@ -605,6 +608,7 @@ for (let id = 1; id <= 8; id += 1) {
       );
 
       document.querySelector("#detail-add-to-cart").click();
+      await new Promise(resolve => setImmediate(resolve));
 
       assert.equal(
         window.getCartSummary().totalQuantity,

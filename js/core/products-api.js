@@ -32,6 +32,9 @@
   function categories(options = {}) {
     return request(base + "/categories", options.signal);
   }
+  function printLineTotal(firstPrice, additionalCopyPrice, quantity, surcharge = 0) {
+    return Number(firstPrice) + Number(additionalCopyPrice ?? firstPrice) * (quantity - 1) + surcharge * quantity;
+  }
   function renderPrice(element, product, format, surcharge = 0) {
     const price = Number(product.price);
     const original = Number(product.originalPrice);
@@ -49,5 +52,5 @@
     current.setAttribute("aria-label", "Giá khuyến mãi " + current.textContent);
     element.replaceChildren(previous, " ", current);
   }
-  window.MemoriaProductApi = Object.freeze({ list, detail, categories, renderPrice });
+  window.MemoriaProductApi = Object.freeze({ list, detail, categories, renderPrice, printLineTotal });
 })();

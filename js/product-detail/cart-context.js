@@ -5,6 +5,8 @@ export async function restoreProductCartContext({ product, documentRef = documen
   const rawId = params.get("cart_item_id");
   const guestId = params.get("guest_cart_item_id");
   if (rawId === null && guestId === null) return null;
+  const customize = documentRef.querySelector("#detail-customize");
+  if (customize && params.get("edit_options") === "1") customize.hidden = true;
 
   if (rawId === null && guestId !== null) {
     const guestItems = typeof guestCartApi.getCart === "function" ? guestCartApi.getCart() : [];
@@ -20,14 +22,18 @@ export async function restoreProductCartContext({ product, documentRef = documen
       const selectedValue = guestLine.options?.[select.dataset.optionLabel || select.id];
       if (selectedValue === undefined) continue;
       const matching = Array.from(select.options).find(candidate => candidate.value === selectedValue);
-      if (!matching) throw new Error("Lựa chọn trong giỏ khách không còn khả dụng.");
+      if (!matching) continue;
       select.value = matching.value;
       select.dispatchEvent(new Event("change", { bubbles: true }));
     }
     documentRef.querySelector("#purchase-note")?.replaceChildren(
       documentRef.createTextNode("Đang tiếp tục dòng giỏ khách. Sau khi đăng nhập, dòng này sẽ được chuyển vào giỏ tài khoản và cập nhật thiết kế."),
     );
-    documentRef.querySelector("#detail-add-to-cart")?.setAttribute("data-guest-cart-item-id", String(guestLine.cartItemId));
+    const add = documentRef.querySelector("#detail-add-to-cart");
+    if (add) {
+      add.dataset.guestCartItemId = String(guestLine.cartItemId);
+      add.textContent = "Cập nhật giỏ hàng";
+    }
     return guestLine;
   }
   if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(Number(rawId)) || Number(rawId) < 1) {
@@ -49,16 +55,21 @@ export async function restoreProductCartContext({ product, documentRef = documen
       item.option_label === (select.dataset.optionLabel || select.id));
     if (!option) continue;
     const matching = Array.from(select.options).find(candidate => candidate.value === option.value_label);
-    if (!matching) {
-      throw new Error(`Lựa chọn ${option.option_label} trong dòng giỏ không còn khả dụng.`);
-    }
+    if (!matching) continue;
     select.value = matching.value;
     select.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
   documentRef.querySelector("#purchase-note")?.replaceChildren(
-    documentRef.createTextNode(`Đang tiếp tục dòng giỏ #${line.cart_item_id}. Ảnh và thiết kế mới sẽ được cập nhật vào đúng dòng này.`),
+    documentRef.createTextNode(line.available === false
+      ? "Hãy kiểm tra lựa chọn hiện có rồi bấm Cập nhật giỏ hàng."
+      : "Thay đổi sẽ được lưu vào đúng dòng trong giỏ của bạn."),
   );
-  documentRef.querySelector("#detail-add-to-cart")?.setAttribute("data-edit-cart-item-id", String(line.cart_item_id));
+  const add = documentRef.querySelector("#detail-add-to-cart");
+  if (add) {
+    add.dataset.editCartItemId = String(line.cart_item_id);
+    add.textContent = "Cập nhật giỏ hàng";
+  }
+  if (customize && line.available === false) customize.disabled = true;
   return line;
 }

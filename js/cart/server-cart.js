@@ -126,6 +126,9 @@
   // Dòng đã gắn thiết kế mở trực tiếp bộ chỉnh sửa.
   function actionHref(item) {
     const productId = Number(item.product_id);
+    if (state.mode === "server" && !item.local && item.status === "unavailable") {
+      return `product-detail.html?id=${productId}&cart_item_id=${encodeURIComponent(item.cart_item_id)}&edit_options=1`;
+    }
     if (FIXED_UPLOAD_PRODUCTS.has(productId) && !item.local && item.available !== false
       && !["needs_options", "invalid", "unavailable"].includes(item.status)) {
       const params = new URLSearchParams({ product_id: String(productId), source: "upload", layout: "fixed" });
@@ -134,7 +137,8 @@
     }
     if (state.mode === "guest" || item.local) {
       const guestId = item.local ? item.local_id : item.cart_item_id;
-      return `product-detail.html?id=${encodeURIComponent(productId)}&guest_cart_item_id=${encodeURIComponent(guestId)}`;
+      const edit = item.status === "needs_options" ? "&edit_options=1" : "";
+      return `product-detail.html?id=${encodeURIComponent(productId)}&guest_cart_item_id=${encodeURIComponent(guestId)}${edit}`;
     }
     const id = Number(item.cart_item_id);
     // SP1/2/3/5 có Studio: "Thêm ảnh"/"Bổ sung ảnh" mở thẳng Studio của đúng mẫu và đúng dòng giỏ (Quyên chốt 14/12).
@@ -206,6 +210,7 @@
     const guest = state.mode === "guest" || item.local === true;
     const id = guest ? escape(item.cart_item_id) : Number(item.cart_item_id);
     const productId = Number(item.product_id);
+    const printCopies = Number(item.quantity);
     const surcharge = Number(item.surcharge_per_unit ?? 0);
     const unitPrice = item.unit_price == null
       ? Math.round(Number(item.line_total) / Math.max(1, Number(item.quantity)))
@@ -213,14 +218,17 @@
     const unitLabel = item.original_unit_price == null
       ? money(unitPrice)
       : `<del class="product-price-original">${money(Number(item.original_unit_price) + surcharge)}</del> <span class="product-price-sale">${money(unitPrice)}</span>`;
+    const copyPrice = item.additional_copy_unit_price == null ? null : Number(item.additional_copy_unit_price) + surcharge;
+    const copyPriceLabel = copyPrice === null ? unitLabel
+      : `Bản đầu ${unitLabel}<small class="cart-row__copy-price">Bản thêm ${money(copyPrice)}/bản</small>`;
     const name = escape(item.product_name);
     const spec = (item.options || []).map((o) => escape(o.value_label)).join(" · ");
     const ok = eligible(item);
     // Khóa ô chọn khi dòng chưa đủ điều kiện, vẫn giữ nút bổ sung ảnh hoặc chỉnh sửa.
     // Chỉ ghi chữ khi dòng không thể tiếp tục bình thường (không còn bán, thiết kế cần kiểm tra lại).
     const blocked = item.available === false || item.status === "unavailable" || item.status === "invalid"
-      || item.status === "needs_options";
-    const statusLabel = (item.local && item.status_label) || SHORT_LABEL[item.status] || item.status_label || (ok ? "Đã hoàn thiện" : "Chưa thể thanh toán");
+      || item.status === "needs_options" || item.status === "pending_sync";
+    const statusLabel = item.unavailable_reason || (item.local && item.status_label) || SHORT_LABEL[item.status] || item.status_label || (ok ? "Đã hoàn thiện" : "Chưa thể thanh toán");
     // SP8: tóm tắt cả hai thành phần (QUY TẮC 8.1).
     const combo = Number(item.product_id) === 8 && !guest ? (() => {
       const has = new Set((item.components || []).map((c) => Number(c.component_no)));
@@ -232,10 +240,15 @@
       ? `<img class="cart-row__thumb" src="${escape(item.image_path)}" alt="${name}" width="80" height="80" loading="lazy" decoding="async"${previewId(item) ? ` data-preview-file="${previewId(item)}"` : ""}>`
       : '<span class="cart-row__thumb" aria-hidden="true"></span>';
     const href = actionHref(item);
+    const editOptionsHref = item.has_product_options && item.available !== false && !item.local
+      ? `product-detail.html?id=${productId}&${guest ? "guest_cart_item_id" : "cart_item_id"}=${encodeURIComponent(item.cart_item_id)}&edit_options=1`
+      : "";
     const pending = guest ? "" : pendingPhotoNote(Number(item.cart_item_id), productId);
     const action = item.action
-      ? `<a class="cart-row__action" href="${href}"${href.includes("layout=fixed") ? ` data-cart-upload="${id}"` : ""}>${escape(SHORT_ACTION[item.action] || item.action)}</a>`
-      : (item.status === "processing"
+      ? `<a class="cart-row__action" href="${href}"${href.startsWith("studio.html?") ? ` data-cart-upload="${id}"` : ""}>${escape(SHORT_ACTION[item.action] || item.action)}</a>`
+      : (item.status === "pending_sync"
+        ? '<button type="button" class="cart-row__retry" data-retry-cart-merge>Thử chuyển vào giỏ lại</button>'
+        : item.status === "processing"
         ? '<span class="cart-row__progress">Đang xử lý ảnh…</span> <button type="button" class="cart-row__retry" data-server-action="reload">Tải lại</button>'
         : "");
     const done = ok ? '<p class="cart-row__done">✓ Đã hoàn thiện</p>' : "";
@@ -249,18 +262,20 @@
           <div class="cart-row__info">
             <h3 class="cart-row__name"><a href="product-detail.html?id=${productId}">${name}</a></h3>
             ${spec ? `<p class="cart-row__spec">${spec}</p>` : ""}
-            <p class="cart-row__unit-m">${unitLabel}</p>
+            <p class="cart-row__unit-m">${copyPriceLabel}</p>
             ${blocked ? `<p class="cart-row__status" id="cart-status-${id}">${escape(statusLabel)}</p>` : `<span class="sr-only" id="cart-status-${id}">${escape(statusLabel)}</span>`}
             ${combo ? `<div class="cart-row__parts">${combo}</div>` : ""}${note}${pending}${done}
-            ${action ? `<div class="cart-row__actions">${action}</div>` : ""}
+            ${action || editOptionsHref ? `<div class="cart-row__actions">${action}${editOptionsHref ? ` <a class="cart-row__action" href="${editOptionsHref}">Sửa tùy chọn</a>` : ""}</div>` : ""}
+            ${!blocked && printCopies > 1 ? `<p class="cart-row__copy-note">Dùng cùng một thiết kế cho ${printCopies} bản in.</p>` : ""}
           </div>
         </div>
-        <div class="cart-row__unit"><span class="cart-row__label">Đơn giá</span>${unitLabel}</div>
+        <div class="cart-row__unit"><span class="cart-row__label">Đơn giá</span>${copyPriceLabel}</div>
         <div class="cart-row__qty">
-          <div class="qty-control" role="group" aria-label="Số lượng của ${name}">
-            <button type="button" class="qty-btn" data-server-action="decrease" data-server-item-id="${id}" aria-label="Giảm số lượng ${name}" ${item.quantity <= 1 || item.local ? "disabled" : ""}>−</button>
-            <input type="number" class="qty-input" data-server-item-id="${id}" value="${Number(item.quantity)}" min="1" max="${MAX_QTY}" step="1" inputmode="numeric" aria-label="Số lượng ${name}"${item.local ? " readonly" : ""}>
-            <button type="button" class="qty-btn" data-server-action="increase" data-server-item-id="${id}" aria-label="Tăng số lượng ${name}" ${item.quantity >= MAX_QTY || item.local ? "disabled" : ""}>+</button>
+          <span class="cart-row__copy-label" aria-hidden="true">Số bản in</span>
+          <div class="qty-control" role="group" aria-label="Số bản in của ${name}">
+            <button type="button" class="qty-btn" data-server-action="decrease" data-server-item-id="${id}" aria-label="Giảm số bản in ${name}" ${item.quantity <= 1 || item.local ? "disabled" : ""}>−</button>
+            <input type="number" class="qty-input" data-server-item-id="${id}" value="${printCopies}" min="1" max="${MAX_QTY}" step="1" inputmode="numeric" aria-label="Số bản in ${name}"${item.local ? " readonly" : ""}>
+            <button type="button" class="qty-btn" data-server-action="increase" data-server-item-id="${id}" aria-label="Tăng số bản in ${name}" ${item.quantity >= MAX_QTY || item.local ? "disabled" : ""}>+</button>
           </div>
         </div>
         <div class="cart-row__total">${money(item.line_total)}</div>
@@ -289,7 +304,7 @@
       <div class="cart-row__check"><input type="checkbox" data-select-all ${all ? "checked" : ""} ${total ? "" : "disabled"} aria-label="Chọn tất cả sản phẩm đủ điều kiện (${total})"></div>
       <div class="cart-table-head__product">Chọn tất cả (${total})</div>
       <div class="cart-row__unit">Đơn giá</div>
-      <div class="cart-row__qty">Số lượng</div>
+      <div class="cart-row__qty">Số bản in</div>
       <div class="cart-row__total">Thành tiền</div>`;
     document.querySelectorAll("input[data-select-all]").forEach((input) => {
       input.checked = all;
@@ -457,16 +472,20 @@
   // "Cần chọn tùy chọn" với nút Đổi lựa chọn và Xóa, không giấu đi (Bảng 6, QUY TẮC 8.3).
   function localLeftovers() {
     if (state.mode !== "server") return [];
-    return guestCart().items.map((item) => ({
-      ...item,
-      local: true,
-      local_id: item.cart_item_id,
-      cart_item_id: `local:${item.cart_item_id}`,
-      status: "needs_options",
-      status_label: state.skipReasons.get(String(item.cart_item_id)) || "Cần chọn tùy chọn",
-      action: "Đổi lựa chọn",
-      checkout_eligible: false,
-    }));
+    return guestCart().items.map((item) => {
+      const issue = state.skipReasons.get(String(item.cart_item_id));
+      const product = guestCatalog?.get(Number(item.product_id))
+        ?? (window.products || []).find(entry => Number(entry.id) === Number(item.product_id));
+      const action = issue?.code === "CART_PRODUCT_INACTIVE" ? null
+        : issue ? (issue.code === "CART_QUANTITY_TOO_LARGE" ? "Sửa số bản in"
+          : product?.options?.length ? "Cập nhật tùy chọn" : "Cập nhật sản phẩm") : null;
+      return {
+        ...item, local: true, local_id: item.cart_item_id, cart_item_id: `local:${item.cart_item_id}`,
+        status: issue ? "needs_options" : "pending_sync",
+        status_label: issue?.message || "Chưa chuyển được sản phẩm từ giỏ trên thiết bị.",
+        action, checkout_eligible: false,
+      };
+    });
   }
   const viewItems = () => [...(state.cart?.items || []), ...localLeftovers()];
 
@@ -481,6 +500,12 @@
   // Giỏ khách chưa đăng nhập: lấy từ giỏ trình duyệt (js/cart.js) rồi vẽ cùng một kiểu với giỏ tài khoản.
   // Dòng giỏ khách chưa có ảnh nên chưa chọn thanh toán được; nút "Thêm ảnh" dẫn tới đăng nhập (QUY TẮC 8.3).
   let guestCatalog = null;
+  async function loadGuestCatalog() {
+    try {
+      const products = await window.MemoriaProductApi?.list();
+      if (Array.isArray(products)) guestCatalog = new Map(products.map(product => [Number(product.id), product]));
+    } catch { /* Vẫn giữ dòng giỏ trên thiết bị khi danh mục chưa tải được. */ }
+  }
   function guestCart() {
     const summary = typeof window.getCartSummary === "function" ? window.getCartSummary() : { items: [] };
     const items = (summary.items || []).map((item) => ({
@@ -506,8 +531,13 @@
       if (options.some((option) => !option)) continue;
       item.unit_price = product.price;
       item.original_unit_price = product.originalPrice;
+      item.has_product_options = product.options?.some(option =>
+        product.options.some(other => other !== option && other.group === option.group));
+      item.additional_copy_unit_price = product.additionalCopyUnitPrice;
       item.surcharge_per_unit = options.reduce((total, option) => total + option.surcharge, 0);
-      item.line_total = (item.unit_price + item.surcharge_per_unit) * item.quantity;
+      item.line_total = window.MemoriaProductApi.printLineTotal(
+        item.unit_price, item.additional_copy_unit_price, item.quantity, item.surcharge_per_unit,
+      );
     }
     return { items, total_quantity: items.reduce((sum, item) => sum + item.quantity, 0) };
   }
@@ -625,6 +655,13 @@
   }
 
   function bindServerEvents() {
+    document.addEventListener("click", async event => {
+      const button = event.target.closest?.("[data-retry-cart-merge]");
+      if (!button || button.disabled) return;
+      button.disabled = true;
+      try { await mergeGuestCart(); }
+      finally { renderServerCart(); }
+    });
     document.addEventListener("click", (event) => {
       const link = event.target.closest?.("[data-cart-upload]");
       if (!link) return;
@@ -651,13 +688,8 @@
       if (!button) return;
       const product = (window.products || []).find((p) => String(p.id) === button.dataset.suggestAdd);
       if (!product || typeof window.addToCartWithFeedback !== "function") return;
-      button.disabled = true;
-      const ok = window.addToCartWithFeedback(product, 1, button, { options: defaultOptions(product) });
-      if (ok && state.mode === "server") {
-        await mergeGuestCart();
-        renderServerCart();
-      }
-      button.disabled = false;
+      const ok = await window.addToCartWithFeedback(product, 1, button, { options: defaultOptions(product) });
+      if (ok && state.mode === "server") await refreshFromServer();
     });
     const list = document.getElementById("cart-items-list");
     document.addEventListener("input", (event) => {
@@ -809,7 +841,7 @@
         (result.skipped || []).forEach((row) => {
           skipped.push({ ...row, index: offset + row.index });
           const local = guest[offset + row.index];
-          if (local?.cartItemId != null && row.message) state.skipReasons.set(String(local.cartItemId), row.message);
+          if (local?.cartItemId != null) state.skipReasons.set(String(local.cartItemId), row);
         });
         if (result.cart) state.cart = result.cart;
       }
@@ -872,14 +904,12 @@
       ui.onExternalCartChange = () => { refreshFromServer(); };
       restoreSelection();
       await mergeGuestCart();
+      if (localLeftovers().length) await loadGuestCatalog();
       renderServerCart();
     } catch (error) {
       if (error.status === 401) {
         state.mode = "guest";
-        try {
-          const products = await window.MemoriaProductApi?.list();
-          if (products) guestCatalog = new Map(products.map((product) => [Number(product.id), product]));
-        } catch { /* Giữ giá đã lưu khi mất kết nối. */ }
+        await loadGuestCatalog();
         state.cart = guestCart();
         // Tab khác đổi giỏ trình duyệt: vẽ lại theo kiểu mới, không dùng bộ hiển thị cũ.
         ui.renderCartPage = ui.onExternalCartChange = () => { state.cart = guestCart(); renderServerCart(); };

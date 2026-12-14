@@ -69,7 +69,13 @@ export function createOrderViews(document, onReview = () => {}, actions = {}) {
       }
       if (item.personal_note) content.append(note(item.personal_note));
       const price = node('div', 'order-product-price');
-      price.append(node('strong', '', moneyLabel(item.line_total)), note(`${moneyLabel(item.unit_price)} × ${item.quantity}`));
+      const surcharge = Number(item.surcharge_per_unit ?? 0);
+      const unitPrice = moneyLabel(Number(item.unit_price) + surcharge);
+      const quantity = Number(item.quantity);
+      const priceDetails = quantity > 1 && item.additional_copy_unit_price != null
+        ? `${unitPrice} + ${quantity - 1} × ${moneyLabel(Number(item.additional_copy_unit_price) + surcharge)}`
+        : `${unitPrice} × ${quantity}`;
+      price.append(node('strong', '', moneyLabel(item.line_total)), note(priceDetails));
       if (detailed) {
         for (const [index, version] of versions.entries()) {
           if (version.preview_file_id && version.design_id && version.version_id) {

@@ -8,10 +8,10 @@ function checkOptions(chosen, rows) {
   const active = {};
   const labels = {};
   for (const row of rows) {
-    if (!row.option_active) continue;
+    if (!row.option_active || !row.value_code || !row.value_active) continue;
     labels[row.option_code] = row.option_label;
     const option = (active[row.option_code] ||= new Set());
-    if (row.value_code && row.value_active) option.add(row.value_code);
+    option.add(row.value_code);
   }
   for (const [optionCode, valueCode] of Object.entries(chosen)) {
     if (!active[optionCode] || !active[optionCode].has(valueCode)) {

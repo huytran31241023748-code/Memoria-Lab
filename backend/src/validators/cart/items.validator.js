@@ -173,13 +173,18 @@ function updateCartItem(input) {
   }
   const designFields = ["design_id", "version_id", "combo_group_id", "components", "memory_id"];
   const wantsDesign = designFields.some((field) => hasValue(body[field]));
-  if (!hasValue(body.quantity) && !wantsDesign) {
+  const options = Object.hasOwn(body, "options") ? normalizeOptions(body.options) : null;
+  const personalNote = Object.hasOwn(body, "personal_note") ? normalizeNote(body.personal_note) : null;
+  if (wantsDesign && (options !== null || personalNote !== null)) {
+    throw invalid("CART_INPUT_INVALID", "Vui lòng lưu tùy chọn trước khi cập nhật thiết kế.");
+  }
+  if (!hasValue(body.quantity) && !wantsDesign && options === null && personalNote === null) {
     throw invalid("CART_QUANTITY_INVALID", "Số lượng phải là số nguyên lớn hơn 0.");
   }
   const quantity = hasValue(body.quantity)
     ? lineQuantity(body.quantity)
     : null;
-  return { userId, itemId, quantity, wantsDesign, body };
+  return { userId, itemId, quantity, options, personalNote, wantsDesign, body };
 }
 
 // DELETE /api/cart/items/:itemId

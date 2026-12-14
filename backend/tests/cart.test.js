@@ -166,10 +166,13 @@ function fakeModels() {
     row.quantity += add;
     return { cart_item_id: row.cart_item_id, quantity: row.quantity };
   });
-  mock.method(cartItemModel, "updateOwnedCartItem", async ({ userId, cartItemId, quantity }) => {
+  mock.method(cartItemModel, "updateOwnedCartItem", async ({ userId, cartItemId, quantity, optionsJson, customizationHash, personalNote }) => {
     const row = store.items.find((i) => i.cart_item_id === cartItemId && i.user_id === userId);
     if (!row) return null;
-    row.quantity = quantity;
+    if (quantity !== null) row.quantity = quantity;
+    if (optionsJson != null) row.options_json = optionsJson;
+    if (customizationHash != null) row.customization_hash = customizationHash;
+    if (personalNote != null) row.personal_note = personalNote;
     return { cart_item_id: row.cart_item_id, quantity };
   });
   mock.method(cartItemModel, "deleteOwnedCartItem", async ({ userId, cartItemId }) => {
@@ -216,9 +219,10 @@ test("thêm SP1 tạo dòng mới, lấy giá từ bảng sản phẩm, preview 
   assert.equal(result.cart.items.length, 1);
   const line = result.cart.items[0];
   assert.equal(line.unit_price, 89000);
-  assert.equal(line.line_total, 178000);
+  assert.equal(line.additional_copy_unit_price, 30000);
+  assert.equal(line.line_total, 119000);
   assert.equal(line.preview_file_id, 9001);
-  assert.equal(result.cart.subtotal, 178000);
+  assert.equal(result.cart.subtotal, 119000);
   assert.ok(calls.every((c) => c.tx === TX || c.tx === undefined), "mọi truy vấn chạy trên transaction được truyền vào");
 });
 
@@ -262,7 +266,7 @@ test("phụ thu phong bì kraft SP5 cộng 5.000đ mỗi thiệp", async () => {
   const line = result.cart.items[0];
   assert.equal(line.unit_price, 69000);
   assert.equal(line.surcharge_per_unit, 5000);
-  assert.equal(line.line_total, 148000);
+  assert.equal(line.line_total, 109000);
 });
 
 test("thiếu lựa chọn bắt buộc hoặc lựa chọn không có trong bảng sản phẩm bị từ chối", async () => {
@@ -433,6 +437,38 @@ test("Cập nhật vào giỏ: thiết kế đã nằm ở dòng khác thì báo
   const { cart_item_id: itemId } = await add(KHACH_A, { product_id: 1, quantity: 1, options: { material: "MATERIAL_GLOSSY" } });
   await rejectsWith(updateCartItem({ user: KHACH_A, params: { itemId: String(itemId) }, body: { design_id: 101, version_id: 501 }, transaction: TX }), 409, "CART_LINE_DUPLICATE");
   assert.equal(store.items.length, 2);
+});
+
+test("đổi tùy chọn trên dòng giỏ đang có thiết kế và tính lại phụ thu", async () => {
+  const { cart_item_id: itemId } = await add(KHACH_A, {
+    product_id: 5, quantity: 2, options: { envelope: "CARD_ENVELOPE_NONE" }, design_id: 102, version_id: 505,
+  });
+  const result = await updateCartItem({
+    user: KHACH_A, params: { itemId: String(itemId) }, transaction: TX,
+    body: { options: { envelope: "CARD_ENVELOPE_KRAFT" }, personal_note: "Tặng mẹ" },
+  });
+  assert.equal(result.cart.items.length, 1);
+  const [line] = result.cart.items;
+  assert.equal(line.cart_item_id, itemId);
+  assert.equal(line.design_id, 102);
+  assert.equal(line.version_id, 505);
+  assert.equal(line.quantity, 2);
+  assert.equal(line.surcharge_per_unit, 5000);
+  assert.equal(line.line_total, 109000);
+  assert.equal(line.personal_note, "Tặng mẹ");
+});
+
+test("dòng không có tùy chọn mở đúng bước Thêm ảnh còn dòng thiếu lựa chọn thật được chặn", async () => {
+  await add(KHACH_A, { product_id: 7, quantity: 1 });
+  const { cart_item_id: itemId } = await add(KHACH_A, sp1());
+  store.items.find(row => row.cart_item_id === itemId).options_json = "{}";
+  const cart = await getCart({ user: KHACH_A, transaction: TX });
+  const noOptions = cart.items.find(row => row.product_id === 7);
+  assert.equal(noOptions.action, "Thêm ảnh");
+  assert.equal(noOptions.has_product_options, false);
+  const missing = cart.items.find(row => row.cart_item_id === itemId);
+  assert.equal(missing.action, "Cập nhật tùy chọn");
+  assert.equal(missing.checkout_eligible, false);
 });
 
 test("combo: cập nhật đủ 2 thành phần cho dòng đang thiếu thì thành 'Đã hoàn thiện'", async () => {

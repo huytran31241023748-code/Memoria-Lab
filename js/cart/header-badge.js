@@ -89,6 +89,7 @@
   }
 
   window.addEventListener("cartUpdated", sync);
+  window.addEventListener("pageshow", (event) => { if (event.persisted) sync(); });
   window.addEventListener("storage", (event) => { if (event.key === KEY() || event.key === null) sync(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync, { once: true });

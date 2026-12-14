@@ -101,6 +101,7 @@ async function createOrder(command) {
         specSnapshot: line.specsJson,
         optionsSnapshot: JSON.stringify(line.options),
         unitPrice: line.unitPrice,
+        additionalCopyUnitPrice: line.additionalCopyUnitPrice,
         surchargePerUnit: line.surchargePerUnit,
         quantity: line.quantity,
         lineTotal: line.lineTotal,

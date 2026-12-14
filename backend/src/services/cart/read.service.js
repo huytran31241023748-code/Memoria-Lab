@@ -56,7 +56,14 @@ function describeLine(row, optionIndex, components, userId) {
     });
     surcharges.push(value.surcharge);
   }
-  const amounts = calculateLineAmounts({ basePrice: row.sale_price ?? row.base_price, surcharges, quantity: row.quantity });
+  const amounts = calculateLineAmounts({
+    productId: row.product_id, basePrice: row.sale_price ?? row.base_price, surcharges, quantity: row.quantity,
+  });
+  const choices = Object.entries(productOptions).filter(([, option]) =>
+    option.active && Object.values(option.values).some(value => value.active));
+  const missingChoice = choices.find(([code]) => !Object.hasOwn(chosen, code));
+  if (missingChoice) unavailableReason ||= `Vui lòng chọn ${missingChoice[1].label.toLowerCase()}.`;
+  const canChooseOptions = choices.length > 0;
   const state = classifyLine({ row, components, unavailableReason, userId });
   return {
     cart_item_id: row.cart_item_id,
@@ -64,8 +71,10 @@ function describeLine(row, optionIndex, components, userId) {
     product_name: row.product_name,
     image_path: row.image_path || null,
     options,
+    has_product_options: choices.some(([, option]) => Object.values(option.values).filter(value => value.active).length > 1),
     quantity: row.quantity,
     unit_price: amounts.unitPrice,
+    ...(amounts.additionalCopyUnitPrice === null ? {} : { additional_copy_unit_price: amounts.additionalCopyUnitPrice }),
     ...(row.campaign_id != null ? { original_unit_price: Number(row.base_price), promotion_id: row.campaign_id } : {}),
     surcharge_per_unit: amounts.surchargePerUnit,
     line_total: amounts.lineTotal,
@@ -84,8 +93,10 @@ function describeLine(row, optionIndex, components, userId) {
     available: !unavailableReason,
     unavailable_reason: unavailableReason,
     status: state.status,
-    status_label: state.status_label,
-    action: state.action,
+    status_label: unavailableReason || state.status_label,
+    action: unavailableReason
+      ? (row.product_active ? (canChooseOptions ? "Cập nhật tùy chọn" : "Cập nhật sản phẩm") : null)
+      : state.action,
     checkout_eligible: state.checkout_eligible,
     updated_at: row.updated_at,
   };

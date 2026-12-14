@@ -169,12 +169,16 @@ export async function finalizeStudioExport(
   files,
   { uploadArtifact = uploadStudioArtifact, request = apiRequest } = {},
 ) {
-  const preview = await uploadArtifact(files.preview, "preview");
-  const print = await uploadArtifact(files.print, "print");
+  const [preview, print] = await Promise.allSettled([
+    uploadArtifact(files.preview, "preview"),
+    uploadArtifact(files.print, "print"),
+  ]);
+  if (preview.status === "rejected") throw preview.reason;
+  if (print.status === "rejected") throw print.reason;
   return attachStudioExportFiles(state, {
     versionId,
-    previewFileId: preview.file_id,
-    printFileId: print.file_id,
+    previewFileId: preview.value.file_id,
+    printFileId: print.value.file_id,
   }, request);
 }
 

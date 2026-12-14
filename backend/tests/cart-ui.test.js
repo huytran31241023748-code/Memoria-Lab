@@ -59,6 +59,33 @@ test("đã đăng nhập: giỏ lấy từ server, giá do server tính, có nú
   }
 });
 
+test("thêm ảnh từ giỏ giữ số bản in và mở đúng dòng Studio", async (t) => {
+  const cart = structuredClone(SERVER_CART);
+  Object.assign(cart.items[0], {
+    quantity: 10, line_total: 890000, checkout_eligible: false, action: "Thêm ảnh", status: "missing_photos",
+  });
+  cart.items.push({
+    ...cart.items[0], cart_item_id: 1002, product_id: 7, product_name: "Dải ảnh QR",
+    quantity: 2, line_total: 238000,
+  });
+  const page = await openCart(() => reply(200, { success: true, data: cart }));
+  t.after(page.close);
+  const storage = page.window.sessionStorage;
+  for (const [id, productId, quantity] of [[1001, 1, "10"], [1002, 7, "2"]]) {
+    const link = page.document.querySelector(`li[data-server-item-id="${id}"] .cart-row__action`);
+    const target = new URL(link.href);
+    assert.equal(target.pathname, "/studio.html");
+    assert.equal(target.searchParams.get("product_id"), String(productId));
+    assert.equal(target.searchParams.get("cart_item_id"), String(id));
+    link.addEventListener("click", event => event.preventDefault(), { once: true });
+    link.click();
+    assert.equal(storage.getItem("memoria_studio_preview_quantity"), quantity);
+    assert.equal(JSON.parse(storage.getItem("memoria:customization-entry")).cart_item_id, String(id));
+  }
+  assert.match(page.document.querySelector(".cart-row__copy-note").textContent, /cùng một thiết kế cho 10 bản in/);
+  assert.ok(page.calls.every(call => call.method === "GET"), "mở Studio chưa sửa giỏ hàng");
+});
+
 test("đã đăng nhập: tăng số lượng và xóa dòng gọi API giỏ", async () => {
   let cart = structuredClone(SERVER_CART);
   const page = await openCart((url, options) => {
@@ -298,7 +325,7 @@ test('chọn thanh toán dòng hoàn thiện, giữ dòng lỗi và tổng theo 
   try {
     const choices = page.document.querySelectorAll('[data-select-item]');
     assert.equal(choices.length,2);
-    assert.match(page.document.querySelector('[data-server-item-id="1002"] .cart-row__status').textContent,/Không còn bán/);
+    assert.match(page.document.querySelector('[data-server-item-id="1002"] .cart-row__status').textContent,/Ngừng bán/);
     assert.ok(choices[1].disabled && !choices[1].checked, 'dòng ngừng bán không được chọn');
     choices[1].click();
     assert.equal(page.document.querySelector('.cart-summary__checkout').getAttribute('aria-disabled'),null);
@@ -345,7 +372,7 @@ test("đăng nhập: chuyển các dòng giỏ khách thành công, giữ nguyê
     const leftover = document.querySelector('li[data-server-item-id^="local:"]');
     assert.ok(leftover, "dòng bị từ chối hiện trong giỏ");
     assert.match(leftover.querySelector(".cart-row__status").textContent, /Lựa chọn không còn áp dụng/);
-    assert.match(leftover.querySelector(".cart-row__action").textContent, /Đổi lựa chọn/);
+    assert.match(leftover.querySelector(".cart-row__action").textContent, /Cập nhật sản phẩm/);
     assert.match(leftover.querySelector(".cart-row__action").getAttribute("href"), /guest_cart_item_id=/);
     assert.deepEqual(page.errors, []);
   } finally {

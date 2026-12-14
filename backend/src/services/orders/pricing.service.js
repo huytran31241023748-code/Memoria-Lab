@@ -4,6 +4,7 @@ const cartModel = require("../../models/cart/cart.model");
 const rateModel = require("../../models/shipping/rate.model");
 const shippingQuote = require("../shipping/quote.service");
 const voucherEligibility = require("../vouchers/eligibility.service");
+const { additionalCopyUnitPrice } = require("../products/price.service");
 const lineCheck = require("../cart/line-check.service");
 const validator = require("../../validators/orders/pricing.validator");
 // Quyên: công thức tiền duy nhất tại server (đặc tả GĐ1 mục 3; docs/api/README.md bước 1–6).
@@ -21,18 +22,19 @@ function toVnd(value, label) {
   return number;
 }
 
-// Thành tiền một dòng: (đơn giá + phụ thu mỗi sản phẩm) × số lượng. Tiền VND nguyên, không số lẻ.
-function calculateLineAmounts({ basePrice, surcharges = [], quantity }) {
+// Giá bản đầu và bản in thêm được tính riêng. Phụ thu phụ kiện vẫn tính trên mỗi bản.
+function calculateLineAmounts({ productId, basePrice, surcharges = [], quantity }) {
   const unitPrice = toVnd(basePrice, "đơn giá");
   const surchargePerUnit = surcharges.reduce((sum, value) => sum + toVnd(value, "phụ thu"), 0);
   if (!Number.isSafeInteger(quantity) || quantity <= 0) {
     throw new AppError(500, "PRICE_DATA_INVALID", "Dữ liệu giá không hợp lệ: số lượng.");
   }
-  const lineTotal = (unitPrice + surchargePerUnit) * quantity;
+  const copyPrice = additionalCopyUnitPrice(productId);
+  const lineTotal = unitPrice + (copyPrice ?? unitPrice) * (quantity - 1) + surchargePerUnit * quantity;
   if (!Number.isSafeInteger(lineTotal)) {
     throw new AppError(400, "CART_QUANTITY_TOO_LARGE", "Số lượng quá lớn.");
   }
-  return { unitPrice, surchargePerUnit, quantity, lineTotal };
+  return { unitPrice, surchargePerUnit, additionalCopyUnitPrice: copyPrice, quantity, lineTotal };
 }
 
 function parseOptions(optionsJson) {
@@ -119,6 +121,7 @@ async function priceCartLines(userId, transaction, { lock, cartItemIds }) {
     }
 
     const amounts = calculateLineAmounts({
+      productId: row.product_id,
       basePrice: row.sale_price ?? row.base_price,
       surcharges: options.map((option) => option.surcharge),
       quantity: row.quantity,
@@ -205,6 +208,7 @@ async function calculateOrderTotal(command) {
         product_name: line.productName,
         quantity: line.quantity,
         unit_price: line.unitPrice,
+        ...(line.additionalCopyUnitPrice === null ? {} : { additional_copy_unit_price: line.additionalCopyUnitPrice }),
         ...(line.promotionId != null ? { original_unit_price: line.originalUnitPrice, promotion_id: line.promotionId } : {}),
         surcharge_per_unit: line.surchargePerUnit,
         line_total: line.lineTotal,

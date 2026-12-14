@@ -34,14 +34,14 @@
     const title = toast.querySelector(".cart-toast__title");
     const message = toast.querySelector(".cart-toast__message");
     const link = toast.querySelector(".cart-toast__link");
-    return (success, productName, quantity, button) => {
+    return (success, productName, quantity, button, errorMessage) => {
       trigger = button;
       title.textContent = success
         ? "Đã thêm vào giỏ hàng"
         : "Chưa thể thêm vào giỏ";
       message.textContent = success
         ? `Đã thêm ${quantity} × ${productName} vào giỏ hàng.`
-        : "Vui lòng thử lại.";
+        : errorMessage || "Vui lòng thử lại.";
       link.hidden = !success;
       toast.dataset.state = success ? "success" : "error";
       toast.hidden = false;
@@ -49,22 +49,41 @@
     };
   }
 
-  window.addToCartWithFeedback = (
+  window.addToCartWithFeedback = async (
     product,
     quantity,
     button,
     customization = {},
   ) => {
+    if (button?.disabled) return false;
+    if (button) button.disabled = true;
     let success = false;
+    let errorMessage;
     try {
-      success =
-        typeof window.addToCart === "function" &&
-        window.addToCart(product.id, quantity, customization) === true;
+      const { optionCodes, optionLabels } = window.MemoriaCartOptions;
+      const options = optionCodes(product, customization.options || {});
+      const response = await fetch("/api/cart/items", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product_id: product.id, quantity, options, personal_note: customization.personalNote || "" }),
+      });
+      if (response.status === 401) {
+        success = window.addToCart(product.id, quantity, { ...customization, options: optionLabels(product, options) });
+      } else {
+        const payload = await response.json().catch(() => null);
+        if (!response.ok || payload?.success !== true) {
+          throw new Error(payload?.error?.message || "Giỏ hàng chưa xác nhận đã lưu. Vui lòng thử lại.");
+        }
+        success = true;
+      }
     } catch (error) {
-      console.error("Memoria Lab: lỗi khi thêm sản phẩm vào giỏ.", error);
+      errorMessage = error.message;
+    } finally {
+      if (button) button.disabled = false;
     }
     showCartFeedback ||= initCartFeedback();
-    showCartFeedback(success, product.name, quantity, button);
+    showCartFeedback(success, product.name, quantity, button, errorMessage);
     return success;
   };
 
