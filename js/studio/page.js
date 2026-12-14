@@ -415,6 +415,7 @@ async function startStudio() {
   const initialProductId = isSupportedStudioProduct(requestedProductId)
     ? requestedProductId
     : (isSupportedStudioProduct(previewState?.productId) ? Number(previewState.productId) : STUDIO_PRODUCT_IDS[0]);
+  const cartProductId = requestedCartItemId || params.get("guest_cart_item_id") ? initialProductId : null;
   const isPhotoboothFlow = !isUploadFlow && !STUDIO_PRODUCTS[initialProductId].fixedLayout && params.get("flow") === "photobooth";
   const frameParam = params.get("frame");
   const cameraFrameId = isPhotoboothFlow && frameParam
@@ -577,15 +578,14 @@ async function startStudio() {
   };
   syncSelectionUI();
 
-  if (productSelect) productSelect.value = String(initialProductId);
-  if (unsupportedProductId !== null && productSelect) {
-  productSelect.dataset.cartLocked = String(Number.isSafeInteger(requestedCartItemId));
-  if (Number.isSafeInteger(requestedCartItemId)) productSelect.disabled = true;
-  productSelect.value = String(initialProductId);
-  if (unsupportedProductId !== null) {
-    productSelect.add(new Option(unsupportedProductMessage(unsupportedProductId), String(unsupportedProductId)));
+  if (productSelect) {
+    productSelect.dataset.cartLocked = String(cartProductId !== null);
+    if (cartProductId !== null) productSelect.disabled = true;
+    productSelect.value = String(initialProductId);
+    if (unsupportedProductId !== null) {
+      productSelect.add(new Option(unsupportedProductMessage(unsupportedProductId), String(unsupportedProductId)));
       productSelect.value = String(unsupportedProductId);
-  }
+    }
   }
 
   function captureSnapshot() {
@@ -1134,6 +1134,10 @@ async function startStudio() {
   }
 
   on("#product-select", "change", async (event) => {
+    if (cartProductId !== null) {
+      event.target.value = String(cartProductId);
+      return;
+    }
     if (product.fixedLayout) return;
     const productId = Number(event.target.value);
     if (!isSupportedStudioProduct(productId)) {
@@ -1646,6 +1650,9 @@ async function startStudio() {
 
   async function openDesign(designId, { initial = false } = {}) {
     let design = await loadStudioDesign(designId);
+    if (cartProductId !== null && design.product_id !== cartProductId) {
+      throw new Error("Hãy chọn thiết kế đã lưu của đúng sản phẩm trong giỏ.");
+    }
     if (design.product_id === 8) {
       const list = await loadStudioDesigns();
       design = await loadStudioCombo(design.combo_group_id, list.filter((item) => item.combo_group_id === design.combo_group_id));
@@ -1691,12 +1698,16 @@ async function startStudio() {
     try {
       const designs = await loadStudioDesigns();
       savedDesigns.replaceChildren(new Option("Chọn thiết kế đã lưu…", ""));
+      const savedDesignProductId = cartProductId ?? (product.fixedLayout ? state.productId : null);
       for (const design of designs) {
-        if (product.fixedLayout && design.product_id !== state.productId) continue;
+        if (savedDesignProductId !== null && design.product_id !== savedDesignProductId) continue;
         savedDesigns.add(new Option(
           `#${design.design_id} · SP${design.product_id} · v${design.version_no} · ${design.cart_ready ? "Sẵn sàng cho giỏ" : "Bản nháp"} · ${design.physical_size || "Studio"}`,
           String(design.design_id),
         ));
+      }
+      if (cartProductId !== null && savedDesigns.options.length === 1) {
+        savedDesigns.options[0].textContent = "Chưa có thiết kế đã lưu cho sản phẩm này.";
       }
       savedDesigns.disabled = false;
       savedDesigns.dataset.available = "true";
