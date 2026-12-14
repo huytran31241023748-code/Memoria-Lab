@@ -163,6 +163,29 @@
   background: var(--surface);
 }
 
+@media (min-width: 768px) {
+  .admin-layout {
+    --admin-header-height: 64px;
+    grid-template-rows: var(--admin-header-height) minmax(calc(100vh - var(--admin-header-height)), auto);
+  }
+
+  .admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .admin-sidebar {
+    position: sticky;
+    top: var(--admin-header-height);
+    align-self: start;
+    height: calc(100vh - var(--admin-header-height));
+    height: calc(100dvh - var(--admin-header-height));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}
+
 .admin-header-brand-lockup {
   display: grid;
   min-width: 0;
