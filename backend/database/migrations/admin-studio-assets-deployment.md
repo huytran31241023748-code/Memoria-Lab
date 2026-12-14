@@ -60,8 +60,19 @@ Lượt tiếp theo đã thử trên PR69Integration: tạo template QA với h�
 
 ## Nạp danh mục tài nguyên đóng gói
 
-Sau migration 026 và khi bản web chứa đủ file của manifest, chạy [seed-studio-catalog-assets.sql](../seed-studio-catalog-assets.sql) trên DB thử riêng trước khi bàn giao Huy. Mở bằng SSMS, chọn đúng database và chạy toàn bộ file. Trên DB chưa có mã nào trong manifest, kết quả dự kiến là 29 dòng mới (24 sticker, 3 nền, 2 font). Chạy lần hai phải trả `inserted_assets = 0`. Đặt `@verify_only = 1` để đối chiếu riêng mà không ghi bảng. Kiểm tra ID, loại, đường dẫn, trạng thái và mở thử file từ bản web được triển khai.
+Sau migration 026–028 và khi bản web chứa đủ file của manifest, chạy [seed-studio-catalog-assets.sql](../seed-studio-catalog-assets.sql) trên DB thử riêng trước khi bàn giao Huy. Mở bằng SSMS, chọn đúng database và chạy toàn bộ file. Trên DB chưa có mã nào trong manifest, kết quả dự kiến là 29 dòng mới (24 sticker, 3 nền, 2 font). Chạy lần hai phải trả `inserted_assets = 0`. Đặt `@verify_only = 1` để đối chiếu riêng mà không ghi bảng. Kiểm tra ID, loại, đường dẫn, trạng thái và mở thử file từ bản web được triển khai.
 
-Mã trùng khác loại hoặc thiếu mã khi verify sẽ báo lỗi. Các dòng đã được Admin đổi tên, nguồn, file, quyền hoặc trạng thái được giữ và hiện kết quả khác biệt để đối chiếu. Seed sử dụng đường dẫn tĩnh theo manifest và giữ nguyên mapping, template, lịch sử thiết kế và dữ liệu upload.
+Mã trùng khác loại hoặc thiếu mã khi verify sẽ báo lỗi. Các dòng đã được Admin đổi tên, nguồn, file, quyền hoặc trạng thái được giữ và hiện kết quả khác biệt để đối chiếu. Seed sử dụng đường dẫn tĩnh theo manifest, giữ nguyên mapping, cấu hình/phiên bản template, lịch sử thiết kế và dữ liệu upload; phần bổ sung preview còn thiếu được mô tả ngay dưới đây.
 
 Kết quả SQL Server local ngày 14/12/2026 và thứ tự dựng DB thử được ghi tại [bàn giao tài nguyên Admin](../../../docs/ban-giao/gd3-admin-assets.md).
+
+
+### Bổ sung preview mẫu và đối chiếu — 14/12/2026
+
+Bản sửa theo yêu cầu Huy cập nhật ngay `seed-studio-catalog-assets.sql`, sau 026–028. Ngoài 29 asset, script chỉ điền preview_path đang NULL/rỗng của bảy phiên bản bootstrap khi chưa có preview_file_id, license confirmed, đúng khổ và SHA-256 cấu hình đã duyệt ở 028. Không tạo template, không đổi config_json, ID, phiên bản, mapping, license hoặc thiết kế; TPL-SB-01 v1 không nằm trong danh sách bổ sung.
+
+Giữ nguyên preview/file đã có hoặc mẫu khác cấu hình. Bảng đối chiếu thứ hai trả `matches_manifest_preview`, `uploaded_preview`, `preview_changed`, `config_changed`, `publication_changed`, `missing_template` hoặc `missing_preview`; các dòng khác bản đóng gói cần rà riêng, không tự ghi đè. Kết quả cuối thêm `updated_template_previews`: với dữ liệu như ảnh Huy gửi (bảy mẫu confirmed đúng 028 và toàn bộ preview NULL) dự kiến 7; chạy lại phải bằng 0. Số này là kỳ vọng, chưa phải kết quả Azure.
+
+Trước khi chạy, kiểm tra đúng database và bản sao lưu theo quy trình nhóm; mở file UTF-8. Có thể đặt `@verify_only = 1` để chỉ đọc cả assets lẫn templates. Chế độ mặc định `@verify_only = 0` ghi phần thiếu. Sau chạy, đổi sang 1 và đối chiếu lại; mở thử URL tài nguyên trên bản web cùng phiên bản. Không chạy lại baseline hoặc seed local. Script đã bật QUOTED_IDENTIFIER/ANSI_NULLS và sửa việc license_source NULL bị báo khớp.
+
+Kiểm thử bổ sung là kiểm tra tự động dữ liệu manifest/file và các điều kiện bảo toàn trong SQL; chưa thực thi bản SQL bổ sung preview trên SQL Server/Azure trong lượt sửa này. Kết quả SQL local của bản seed gốc phía trên được giữ nguyên, không dùng làm kết quả của bản mới.

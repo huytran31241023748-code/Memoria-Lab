@@ -1,9 +1,12 @@
-﻿-- Run after migration 026 with the repository's assets/studio files published.
+﻿-- Run after migrations 026-028 with the repository's assets/studio files published.
 -- First run on a private test DB. Set @verify_only to 1 for read-only verification.
 SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
 SET XACT_ABORT ON;
 DECLARE @verify_only bit = 0;
 DECLARE @inserted int = 0;
+DECLARE @updated_previews int = 0;
 DECLARE @catalog TABLE (
     code varchar(64) PRIMARY KEY,
     type varchar(20) NOT NULL,
@@ -47,6 +50,31 @@ VALUES
     (N'FNT-01', N'font', N'Playfair Display', N'assets/studio/fonts/PlayfairDisplay-Variable.ttf', N'https://github.com/google/fonts/tree/main/ofl/playfairdisplay', N'https://github.com/google/fonts/blob/main/ofl/playfairdisplay/OFL.txt', N'confirmed'),
     (N'FNT-02', N'font', N'Be Vietnam Pro', N'assets/studio/fonts/BeVietnamPro-Regular.ttf', N'https://github.com/google/fonts/tree/main/ofl/bevietnampro', N'https://github.com/google/fonts/blob/main/ofl/bevietnampro/OFL.txt', N'confirmed');
 
+-- Preview paths apply only to the exact bootstrap versions approved by 028.
+-- Do not create templates or change their geometry, license, mapping or historical versions.
+DECLARE @template_previews TABLE (
+    template_code varchar(64) NOT NULL,
+    template_version int NOT NULL,
+    physical_size varchar(20) NOT NULL,
+    preview_path nvarchar(512) NOT NULL,
+    config_hash binary(32) NOT NULL,
+    PRIMARY KEY (template_code, template_version)
+);
+INSERT INTO @template_previews VALUES
+    ('TPL-PS-01', 1, '5x15', N'assets/studio/templates/ps-01.preview.png', 0x04439166ED2F56369D17DA22E41E1B55EAFB947BF63F04AC3F2D65239974F686),
+    ('TPL-PS-02', 1, '5x15', N'assets/studio/templates/ps-02.preview.png', 0x3538BD62823D34B267922D293B046F9188F71D01DA5F3337ABB8B13CEA520906),
+    ('TPL-PC-01', 1, '10x15', N'assets/studio/templates/pc-01.preview.png', 0xACE855F209D4ADFBC6FE88B7E62ACE20E6757673D9FBF36C303073FFE9DBA230),
+    ('TPL-FR-01', 1, '10x15', N'assets/studio/templates/fr-01.preview.png', 0x283AE701631785C6D3478AD279E8A902BB8046F749A7F185231AA07CB08F76F4),
+    ('TPL-CD-01', 1, 'A5', N'assets/studio/templates/cd-01.preview.png', 0x55C09038F958B0986E542008F5C781F77B7EEE3527068202DBF2A250D6D230D7),
+    ('TPL-SB-01', 2, 'A5', N'assets/studio/templates/sb-01-v2.preview.svg', 0xD265EA369BA34F351980A3ADFE3D82BBDE0252EF90EBFEF2C5A63E6617A2FA11),
+    ('TPL-QR-01', 1, '5x15', N'assets/studio/templates/qr-01.preview.png', 0xE0254B5A7AB5449B97244332872AAC72496C91C56C0601A2FB677FCB0A5E7296);
+
+IF OBJECT_ID(N'dbo.assets', N'U') IS NULL
+    OR COL_LENGTH(N'dbo.assets', N'public_path') IS NULL
+    OR COL_LENGTH(N'dbo.templates', N'preview_path') IS NULL
+    OR COL_LENGTH(N'dbo.templates', N'license_status') IS NULL
+    THROW 51822, N'Thiếu cấu trúc tài nguyên Studio. Đối chiếu migration 026-028 trước khi chạy.', 1;
+
 BEGIN TRY
     BEGIN TRANSACTION;
     IF @verify_only = 0
@@ -60,6 +88,17 @@ BEGIN TRY
             SELECT 1 FROM dbo.assets AS a WITH (UPDLOCK, HOLDLOCK) WHERE a.code = c.code
         );
         SET @inserted = @@ROWCOUNT;
+
+        UPDATE t SET preview_path = p.preview_path, updated_at = SYSUTCDATETIME()
+        FROM dbo.templates AS t WITH (UPDLOCK, HOLDLOCK)
+        JOIN @template_previews AS p
+          ON t.template_code = p.template_code AND t.template_version = p.template_version
+        WHERE t.preview_file_id IS NULL
+          AND NULLIF(LTRIM(RTRIM(t.preview_path)), N'') IS NULL
+          AND t.license_status = 'confirmed'
+          AND t.physical_size = p.physical_size
+          AND HASHBYTES('SHA2_256', t.config_json) = p.config_hash;
+        SET @updated_previews = @@ROWCOUNT;
     END;
 
     -- Show actual IDs and any catalog differences before returning success or error.
@@ -71,7 +110,7 @@ BEGIN TRY
                 WHEN a.is_active = 0 OR a.license_status <> c.license_status
                     THEN 'publication_changed'
                 WHEN a.name <> c.name OR a.source_url IS NULL OR a.source_url <> c.source_url
-                     OR a.license_source <> c.license_source THEN 'metadata_changed'
+                     OR a.license_source IS NULL OR a.license_source <> c.license_source THEN 'metadata_changed'
                 ELSE 'matches_manifest' END AS verification
     FROM @catalog AS c
     LEFT JOIN dbo.assets AS a ON a.code = c.code
@@ -83,8 +122,25 @@ BEGIN TRY
     )
         THROW 51821, 'Studio catalog code missing or associated with another asset type.', 1;
 
+    SELECT p.template_code, p.template_version, t.template_id,
+           t.preview_path, t.preview_file_id, t.is_active, t.license_status,
+           CASE WHEN t.template_id IS NULL THEN 'missing_template'
+                WHEN t.preview_file_id IS NOT NULL THEN 'uploaded_preview'
+                WHEN t.physical_size <> p.physical_size OR t.config_json IS NULL
+                  OR HASHBYTES('SHA2_256', t.config_json) <> p.config_hash THEN 'config_changed'
+                WHEN t.license_status <> 'confirmed' THEN 'publication_changed'
+                WHEN NULLIF(LTRIM(RTRIM(t.preview_path)), N'') IS NULL THEN 'missing_preview'
+                WHEN t.preview_path COLLATE Latin1_General_100_BIN2
+                  <> p.preview_path COLLATE Latin1_General_100_BIN2 THEN 'preview_changed'
+                ELSE 'matches_manifest_preview' END AS verification
+    FROM @template_previews AS p
+    LEFT JOIN dbo.templates AS t ON t.template_code = p.template_code
+      AND t.template_version = p.template_version
+    ORDER BY p.template_code, p.template_version;
+
     COMMIT TRANSACTION;
-    SELECT DB_NAME() AS database_name, @inserted AS inserted_assets;
+    SELECT DB_NAME() AS database_name, @inserted AS inserted_assets,
+           @updated_previews AS updated_template_previews;
 END TRY
 BEGIN CATCH
     IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
