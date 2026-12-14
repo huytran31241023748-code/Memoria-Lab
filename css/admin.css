@@ -25,6 +25,8 @@
 }
 
 .admin-skip-link:focus {
+  /* Keep keyboard navigation above the desktop header (2) and mobile header (46). */
+  z-index: 47;
   transform: translateY(0);
 }
 
@@ -161,6 +163,29 @@
   padding: 12px 4px 1.5rem;
   border-right: 1px solid var(--border);
   background: var(--surface);
+}
+
+@media (min-width: 768px) {
+  .admin-layout {
+    --admin-header-height: 64px;
+    grid-template-rows: var(--admin-header-height) minmax(calc(100vh - var(--admin-header-height)), auto);
+  }
+
+  .admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .admin-sidebar {
+    position: sticky;
+    top: var(--admin-header-height);
+    align-self: start;
+    height: calc(100vh - var(--admin-header-height));
+    height: calc(100dvh - var(--admin-header-height));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
 }
 
 .admin-header-brand-lockup {

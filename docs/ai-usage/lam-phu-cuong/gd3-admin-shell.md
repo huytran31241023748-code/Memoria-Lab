@@ -163,3 +163,13 @@ Kếtquảchốt: fullnpmtest cóSQLQA882pass/0fail/0skip/0TODO;check/build/diff
 - Codex đồng bộ số migration Studio 026–028 và tham chiếu sau khi main dùng 025 cho địa giới. Đã đối chiếu nội dung SQL ngoài dòng chú thích đầu file.
 
 - 14/12/2026 · Codex hỗ trợ lưu tham chiếu font tải lên, kiểm tra file lịch sử và chờ font trước khi dựng chữ, xuất PNG. Đã kiểm tra SQL Express riêng với file TTF, mô phỏng kho tệp và lỗi tải font. Chưa kiểm tra R2 hoặc ảnh xuất trên trình duyệt thật.
+
+
+### Menu khi cuộn trang trên iPad và desktop
+
+Codex hỗ trợ sửa CSS theo yêu cầu giữ menu quản trị trong tầm nhìn từ 768 px. Đã đo vị trí header và menu bằng Edge headless trên HTML/CSS Admin với nội dung giả lập đủ dài để cuộn. Ca QA-GD3-ADMIN-MENU-SCROLL ghi kích thước và kết quả. Chưa thử trên Safari iPad thật.
+
+
+### Liên kết chuyển tới nội dung chính — 14/12/2026
+
+Theo yêu cầu Huy sau review PR #93, ChatGPT bổ sung z-index cho skip link khi focus để nằm trên header desktop (2) và mobile (46). Giữ nguyên điều hướng, trạng thái menu và breakpoint. Kiểm tra bằng đọc CSS và bộ test Admin shell; chưa xác nhận hiển thị trên trình duyệt/Safari iPad thật trong lượt bổ sung này.
