@@ -25,6 +25,16 @@ Mở `http://localhost:3000`. Sao chép `backend/.env.example` thành `backend/.
 `npm run check` kiểm tra cấu trúc/cú pháp; `npm test` kiểm tra nền tảng; `npm run db:check` thử SQL thật.
 [Hướng dẫn backend](backend/README.md) giải thích cấu hình, SSMS, từng lớp và giới hạn.
 
+## Mốc SQL đã chạy trên database chung — 14/12/2026
+
+Database `MemoriaLab_Dev`: xem [nhật ký SQL đã áp dụng và kết quả đối chiếu](backend/database/migrations/README.md) trước khi chạy thêm. Đây là mốc triển khai mới hơn các ghi chú bàn giao lịch sử bên dưới.
+
+- Đã ghi nhận baseline, các bộ Auth/Studio/đơn hàng trước đó và các bộ 023 (danh mục), 024 (khuyến mãi), 025 (địa giới), 026–028 (tài nguyên/mẫu Studio); chi tiết và giới hạn bằng chứng nằm trong nhật ký. Không chạy lại các phần đã xác nhận chỉ vì PR vừa merge.
+- Đã chạy 029 và verify: **17 dòng đơn, 0 dòng có giá bản in thêm, 0 dòng sai công thức tiền** tại thời điểm Huy gửi kết quả. Chưa thay bằng chứng thử tạo đơn mới.
+- Backfill liên kết nền chạy `@apply = 0`, trả 0 ứng viên; không cần chuyển sang ghi dữ liệu từ kết quả đó.
+- Seed 29 tài nguyên Studio và phần bổ sung preview: **chưa có kết quả Azure xác nhận đã chạy** trong các bằng chứng Huy gửi. Bản bổ sung đang ở [PR #94](https://github.com/huytran31241023748-code/Memoria-Lab/pull/94), chưa merge tại thời điểm cập nhật.
+- Đã mở được sơ đồ bảng trong SSMS; chưa xác nhận đã lưu/xuất file bàn giao. Không chia sẻ mật khẩu quản trị trong repository.
+
 ## Hiện trạng
 
 - Giữ nguyên bản giao diện tĩnh hiện có: trang chủ, sản phẩm/chi tiết, giỏ localStorage, giới thiệu và liên hệ.
