@@ -147,9 +147,27 @@ async function updateCartItem(command) {
         }
       }
     }
-    if (input.quantity) {
+    let customization;
+    if (input.options !== null || input.personalNote !== null) {
+      const product = await cartModel.findProduct({ productId }, transaction);
+      if (!product?.is_active) throw new AppError(409, "CART_PRODUCT_INACTIVE", "Sản phẩm đã ngừng bán.");
+      const options = input.options ?? JSON.parse(line.options_json || "{}");
+      const personalNote = input.personalNote ?? line.personal_note;
+      checkOptions(options, await cartModel.findProductOptions({ productId }, transaction));
+      const hash = customizationHash(options, personalNote);
+      const same = await cartItemModel.findSameCartLine({
+        userId: input.userId, productId, customizationHash: hash,
+        designId: line.design_id, versionId: line.version_id, comboGroupId: line.combo_group_id,
+      }, transaction);
+      if (same && same.cart_item_id !== line.cart_item_id) {
+        throw new AppError(409, "CART_LINE_DUPLICATE",
+          "Lựa chọn và thiết kế này đã có ở một dòng khác. Vui lòng cập nhật số bản in ở dòng đó.");
+      }
+      customization = { optionsJson: JSON.stringify(options), customizationHash: hash, personalNote };
+    }
+    if (input.quantity || customization) {
       line = await cartItemModel.updateOwnedCartItem(
-        { userId: input.userId, cartItemId: input.itemId, quantity: input.quantity }, transaction);
+        { userId: input.userId, cartItemId: input.itemId, quantity: input.quantity, ...customization }, transaction);
       if (!line) throw notFound();
     }
     const cart = await buildCartView(input.userId, transaction);

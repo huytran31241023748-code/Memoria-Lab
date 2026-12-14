@@ -364,3 +364,9 @@ Cập nhật sau push da66204: #78 đã merge vào main a4d9e3a. Migration024-pr
 Sau khi có metadata Studio và bảng design_version_assets, rà [script bổ sung liên kết nền](studio-background-links-backfill.sql) trước khi cho phép thay file trong Admin. Tạm ngừng thao tác ghi thiết kế và thay file khi đối chiếu. Script mặc định @apply = 0 chỉ liệt kê phiên bản thiếu liên kết nền. Huy kiểm tra báo cáo và bản sao lưu, đối chiếu ID, đường dẫn và lịch sử file. Chỉ khi đã xác nhận các dòng eligible mới chạy bản có @apply = 1, rồi chạy lại chế độ đọc để xác nhận. Script chỉ chèn liên kết, không sửa canvas hoặc file.
 
 Các dòng unresolved, review_history, review_file và review_mapping cần đối chiếu thủ công với bản sao lưu, lịch sử object và cấu hình gốc. Giữ nguyên dữ liệu và tạm khóa thao tác đổi file liên quan cho tới khi xác định được chính xác. Nếu file đã bị thay trước đó, liên kết hiện tại không đủ để phục dựng ảnh cũ. Không đổi nội dung file tĩnh tại cùng đường dẫn.
+
+## 029 · Giá bản in thêm theo dòng đơn
+
+1. Trên database đã có bảng đơn hàng, chạy [029-order-print-copy-pricing.sql](029-order-print-copy-pricing.sql) trước khi triển khai backend. Script chạy lặp được và thay ràng buộc tiền dòng trong một transaction.
+2. Chạy [029-order-print-copy-pricing-verify.sql](029-order-print-copy-pricing-verify.sql) và xác nhận `inconsistent_amounts = 0`. Cột `additional_copy_unit_price` để trống cho các đơn đã lưu và các sản phẩm nhân nguyên đơn giá. Giá và số lượng đơn cũ được giữ nguyên.
+3. Phát hành backend rồi frontend cùng phiên bản. SP1, SP2, SP3, SP5 và SP7 dùng giá hiện hành cho bản đầu, 30.000đ cho từng bản tiếp theo của cùng dòng thiết kế. SP4, SP6 và SP8 giữ đơn giá cho từng sản phẩm. Phụ kiện vẫn tính trên mỗi bản. Không chạy lại baseline/seed trên Azure.

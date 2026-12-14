@@ -21,6 +21,7 @@
   <script type="module" src="js/account/header.js"></script>
   <script type="module" src="js/pages/studio-preview.js"></script>
   <link rel="stylesheet" href="css/brand-footer.css?v=4">
+  <script src="js/cart/header-badge.js" defer></script>
 </head>
 <body class="studio-preview-page">
   <header class="site-header">
@@ -42,7 +43,7 @@
         <a class="icon-button account-entry" href="account.html" aria-label="Tài khoản" data-account-entry hidden>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21v-3a7 7 0 0 1 14 0v3Z"/></svg>
         </a>
-        <button class="icon-button" type="button" aria-label="Giỏ hàng">🛒</button>
+        <a class="icon-button" href="cart.html" aria-label="Giỏ hàng">🛒</a>
       </div>
     </div>
   </header>
@@ -94,10 +95,22 @@
           <div><dt>Kích thước</dt><dd id="summary-size">—</dd></div>
           <div><dt>Lựa chọn / phụ kiện</dt><dd id="summary-options">Không có</dd></div>
         </dl>
-        <div class="preview-quantity"><span>Số lượng</span><div><button type="button" id="quantity-decrease" aria-label="Giảm số lượng">−</button><output id="quantity-value">1</output><button type="button" id="quantity-increase" aria-label="Tăng số lượng">+</button></div></div>
+        <div class="preview-quantity">
+          <div>
+            <strong id="print-copies-label">Số bản in</strong>
+            <p id="print-copies-note">In 1 bản theo mẫu đang xem.</p>
+          </div>
+          <div class="preview-quantity__control" role="group" aria-labelledby="print-copies-label" aria-describedby="print-copies-note">
+            <button type="button" id="quantity-decrease" aria-label="Giảm số bản in">−</button>
+            <output id="quantity-value">1</output>
+            <button type="button" id="quantity-increase" aria-label="Tăng số bản in">+</button>
+          </div>
+        </div>
         <div class="preview-price-row"><span>Thành tiền</span><strong id="preview-price">—</strong></div>
+        <p class="preview-copy-price" id="preview-copy-price" hidden></p>
         <p class="preview-validation" id="preview-validation" role="alert" hidden></p>
         <label class="preview-confirm"><input id="preview-confirm-checkbox" type="checkbox"><span>Tôi đã kiểm tra kỹ ảnh và chữ trước khi in</span></label>
+        <p class="preview-copy-price" id="preview-cart-progress" role="status" hidden></p>
         <div class="preview-actions studio-flow-action-row"><button class="preview-button preview-button--quiet" id="back-to-studio-button" type="button">Chỉnh sửa</button><button class="preview-button preview-button--outline" id="save-draft-preview-button" type="button">Lưu nháp</button><button class="preview-button preview-button--primary" id="add-to-cart-button" type="button" disabled>Thêm vào giỏ</button></div>
         <p class="preview-private-note">Ảnh và thiết kế của bạn chỉ được dùng để xử lý đơn hàng, luôn riêng tư và thuộc về bạn.</p>
         <div class="preview-success" id="preview-success" role="status" hidden><strong>Đã thêm vào giỏ hàng.</strong><span>Thiết kế của bạn đã sẵn sàng.</span><div><a class="preview-button preview-button--primary" href="cart.html">Xem giỏ hàng</a><a class="preview-button preview-button--outline" href="products.html">Tiếp tục mua sắm</a></div></div>
@@ -119,9 +132,14 @@
           <h2 id="cart-success-title">Đã thêm vào giỏ hàng</h2>
           <div class="cart-success-modal__summary">
             <img id="cart-success-thumbnail" alt="Ảnh bản in vừa thêm">
-            <div><strong id="cart-success-product">Sản phẩm</strong><span id="cart-success-style">Mẫu khung</span><span id="cart-success-quantity">Số lượng · 1</span></div>
+            <div><strong id="cart-success-product">Sản phẩm</strong><span id="cart-success-style">Mẫu khung</span><span id="cart-success-quantity">1 bản in</span></div>
           </div>
-          <div class="cart-success-modal__actions"><a class="preview-button preview-button--primary" href="cart.html">Xem giỏ hàng</a><a class="preview-button preview-button--outline" href="products.html">Tiếp tục mua sắm</a></div>
+          <p class="preview-copy-price" id="cart-success-readiness" hidden></p>
+          <div class="cart-success-modal__actions">
+            <a class="preview-button preview-button--primary" href="cart.html">Xem giỏ hàng</a>
+            <button class="preview-button preview-button--outline" id="cart-success-new-design" type="button">Tạo mẫu khác cùng sản phẩm</button>
+            <a class="preview-button preview-button--quiet cart-success-modal__continue" href="products.html">Tiếp tục mua sắm</a>
+          </div>
         </dialog>
       </aside>
     </section>

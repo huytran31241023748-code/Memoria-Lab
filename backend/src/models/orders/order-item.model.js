@@ -12,6 +12,7 @@ async function insertOrderItem(data, transaction) {
   request.input("specSnapshot", sql.NVarChar(sql.MAX), data.specSnapshot);
   request.input("optionsSnapshot", sql.NVarChar(sql.MAX), data.optionsSnapshot);
   request.input("unitPrice", sql.Decimal(19, 0), data.unitPrice);
+  request.input("additionalCopyUnitPrice", sql.Decimal(19, 0), data.additionalCopyUnitPrice ?? null);
   request.input("surcharge", sql.Decimal(19, 0), data.surchargePerUnit);
   request.input("quantity", sql.Int, data.quantity);
   request.input("lineTotal", sql.Decimal(19, 0), data.lineTotal);
@@ -24,10 +25,10 @@ async function insertOrderItem(data, transaction) {
   request.input("printFileStatus", sql.VarChar(16), data.productId === 7 ? "pending" : null);
   const result = await request.query(`
     INSERT INTO order_items (order_id, product_id, product_name_snapshot, spec_snapshot, options_snapshot, unit_price,
-      surcharge_per_unit, quantity, line_total, design_id, version_id, combo_group_id, memory_id, personal_note, design_status, print_file_status)
+      additional_copy_unit_price, surcharge_per_unit, quantity, line_total, design_id, version_id, combo_group_id, memory_id, personal_note, design_status, print_file_status)
     OUTPUT INSERTED.order_item_id
     VALUES (@orderId, @productId, @productName, @specSnapshot, @optionsSnapshot, @unitPrice,
-      @surcharge, @quantity, @lineTotal, @designId, @versionId, @comboGroupId, @memoryId, @personalNote, @designStatus, @printFileStatus)`);
+      @additionalCopyUnitPrice, @surcharge, @quantity, @lineTotal, @designId, @versionId, @comboGroupId, @memoryId, @personalNote, @designStatus, @printFileStatus)`);
   return result.recordset[0];
 }
 
@@ -48,7 +49,7 @@ async function findItemsOfOrder({ orderId }, transaction) {
   request.input("orderId", sql.Int, orderId);
   const result = await request.query(`
     SELECT i.order_item_id, i.product_id, i.product_name_snapshot, i.spec_snapshot, i.options_snapshot, i.unit_price,
-           i.surcharge_per_unit, i.quantity, i.line_total, i.design_id, i.version_id, i.combo_group_id, i.memory_id,
+           i.additional_copy_unit_price, i.surcharge_per_unit, i.quantity, i.line_total, i.design_id, i.version_id, i.combo_group_id, i.memory_id,
            i.personal_note, i.design_status, i.admin_feedback, v.preview_file_id,
            CASE WHEN i.product_id<>7 THEN NULL
              WHEN i.print_file_status='processing' THEN 'processing'

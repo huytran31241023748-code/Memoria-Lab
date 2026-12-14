@@ -11,9 +11,6 @@ export function editComboDesigns(context) {
 }
 
 async function saveDraftRemote(product, data, comboGroupId = null) {
-  const authResponse = await fetch("/api/auth/me", { credentials: "include", headers: { Accept: "application/json" } });
-  if (authResponse.status === 401) return { unauthorized: true };
-  if (!authResponse.ok) throw new Error("AUTH_" + authResponse.status);
   const designId = Number(data.designId);
   const hasDesign = Number.isSafeInteger(designId) && designId > 0;
   const response = await fetch(hasDesign ? "/api/designs/" + designId : "/api/designs", {

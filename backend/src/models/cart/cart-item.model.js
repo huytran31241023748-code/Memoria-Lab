@@ -138,9 +138,16 @@ async function updateOwnedCartItem(data, transaction) {
   request.input("userId", sql.Int, data.userId);
   request.input("cartItemId", sql.Int, data.cartItemId);
   request.input("quantity", sql.Int, data.quantity);
+  request.input("optionsJson", sql.NVarChar(sql.MAX), data.optionsJson ?? null);
+  request.input("customizationHash", sql.Binary(32), data.customizationHash ?? null);
+  request.input("personalNote", sql.NVarChar(1000), data.personalNote ?? null);
   const result = await request.query(`
     UPDATE cart_items
-    SET quantity = @quantity, updated_at = SYSUTCDATETIME()
+    SET quantity = COALESCE(@quantity, quantity),
+        options_json = COALESCE(@optionsJson, options_json),
+        customization_hash = COALESCE(@customizationHash, customization_hash),
+        personal_note = COALESCE(@personalNote, personal_note),
+        updated_at = SYSUTCDATETIME()
     OUTPUT INSERTED.cart_item_id, INSERTED.quantity
     WHERE cart_item_id = @cartItemId AND user_id = @userId`);
   return result.recordset[0] || null;

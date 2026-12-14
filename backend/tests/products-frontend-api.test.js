@@ -217,7 +217,12 @@ test("product listing sends category, search, applied price and QR filters, and 
 });
 
 test("product detail uses API options and keeps surcharge price after cart reload", async () => {
-  const fetchImpl = async (url) => {
+  const cartWrites = [];
+  const fetchImpl = async (url, request) => {
+    if (url === "/api/cart/items" && request?.method === "POST") {
+      cartWrites.push(JSON.parse(request.body));
+      return { ok: false, status: 401 };
+    }
     if (String(url).endsWith("/api/products/5")) {
       return response(envelopeProduct);
     }
@@ -253,11 +258,15 @@ test("product detail uses API options and keeps surcharge price after cart reloa
     assert.match(document.querySelector(".product-price").textContent, /74\.000/);
 
     document.getElementById("detail-add-to-cart").click();
+    await waitFor(() => window.getCart().length === 1);
 
     const cart = window.getCart();
 
     assert.equal(cart.length, 1);
     assert.equal(cart[0].price, 74000);
+    assert.deepEqual(cartWrites, [{
+      product_id: 5, quantity: 1, options: { envelope: "CARD_ENVELOPE_KRAFT" }, personal_note: "",
+    }]);
 
     // A stale or tampered option must not silently fall back to the base price.
     assert.equal(

@@ -73,10 +73,16 @@ function product(item) {
   const catalog = globalThis.products?.find(entry => item.product_id
     ? entry.id === Number(item.product_id) : entry.name === item.product_name);
   const thumb = catalog?.image ? `<img src="${esc(catalog.image)}" alt="" width="64" height="64">` : "";
+  const quantity = Number(item.quantity);
+  const surcharge = Number(item.surcharge_per_unit ?? 0);
+  const unitPrice = item.unit_price == null ? "" : money(Number(item.unit_price) + surcharge);
+  const priceDetails = quantity > 1 && item.additional_copy_unit_price != null
+    ? `${unitPrice} + ${quantity - 1} × ${money(Number(item.additional_copy_unit_price) + surcharge)}`
+    : `${unitPrice} × ${quantity}`;
   return `<li><div class="ao-item">${thumb}<div>${item.product_id ? `<b class="ao-sku">SP${Number(item.product_id)}</b>` : ""}<strong>${esc(item.product_name)}</strong>
     ${meta.map(value => `<small>${esc(value)}</small>`).join("")}</div></div>
     <div class="ao-price"><strong>${money(item.line_total)}</strong>
-      <small>${item.unit_price != null ? money(item.unit_price) : ""} × ${Number(item.quantity)}</small></div></li>`;
+      <small>${priceDetails}</small></div></li>`;
 }
 
 const nextActions = { approved: ["in_production", "Bắt đầu sản xuất"], in_production: ["handed_over", "Xác nhận bàn giao vận chuyển"], handed_over: ["completed", "Hoàn thành đơn"] };

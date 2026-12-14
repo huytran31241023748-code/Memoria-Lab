@@ -142,6 +142,7 @@ function setup() {
       order_item_id: db.nextItem++, order_id: data.orderId, product_id: data.productId,
       product_name_snapshot: data.productNameSnapshot, spec_snapshot: data.specSnapshot,
       options_snapshot: data.optionsSnapshot, unit_price: data.unitPrice, surcharge_per_unit: data.surchargePerUnit,
+      additional_copy_unit_price: data.additionalCopyUnitPrice,
       quantity: data.quantity, line_total: data.lineTotal, design_id: data.designId, version_id: data.versionId,
       combo_group_id: data.comboGroupId, memory_id: data.memoryId, personal_note: data.personalNote,
       design_status: data.designStatus,
@@ -192,17 +193,18 @@ async function rejectsWith(promise, status, code) {
 
 test("tạo đơn VNPay: tính lại tiền ở server, chờ thanh toán 24 giờ, không có bước duyệt, xóa dòng đã đặt, có thư chờ gửi", async () => {
   db.cart.push(cartLine(1, 25, 1, { quantity: 2, options_json: '{"material":"MATERIAL_GLOSSY"}' }));
-  // 89.000 × 2 = 178.000; TP.HCM Z1 phí 20.000 → 198.000
-  const result = await order(A, address({ expected_total: 198000, price: 1, subtotal: 1, grand_total: 1 }));
-  assert.equal(result.subtotal, 178000);
+  // 89.000 + 30.000 = 119.000; TP.HCM Z1 phí 20.000 → 139.000
+  const result = await order(A, address({ expected_total: 139000, price: 1, subtotal: 1, grand_total: 1 }));
+  assert.equal(result.subtotal, 119000);
   assert.equal(result.shipping_fee, 20000);
-  assert.equal(result.grand_total, 198000);
+  assert.equal(result.grand_total, 139000);
   assert.equal(result.order_status, "awaiting_payment");
   assert.equal(result.payment_status, "unpaid");
   assert.ok(result.payment_due_at instanceof Date);
   assert.equal(result.province, "TP. Hồ Chí Minh");
   assert.match(result.order_code, /^ML20261209-001203$/);
   assert.equal(result.items[0].design_status, null);
+  assert.equal(result.items[0].additional_copy_unit_price, 30000);
   assert.deepEqual(result.items[0].options.map((o) => o.value_code), ["MATERIAL_GLOSSY"]);
   assert.equal(result.history[0].to_status, "awaiting_payment");
   assert.equal(db.cart.length, 0, "giỏ đã được xóa");
@@ -224,8 +226,8 @@ test("giá sale và phụ thu khớp giữa quote và đơn; từ chối tổng 
   assert.equal(quote.items[0].unit_price, 59000);
   assert.equal(quote.items[0].original_unit_price, 69000);
   assert.equal(quote.items[0].surcharge_per_unit, 5000);
-  assert.equal(quote.items[0].line_total, 128000);
-  assert.equal(quote.grand_total, 148000);
+  assert.equal(quote.items[0].line_total, 99000);
+  assert.equal(quote.grand_total, 119000);
 
   delete line.campaign_id;
   delete line.sale_price;
@@ -234,9 +236,9 @@ test("giá sale và phụ thu khớp giữa quote và đơn; từ chối tổng 
   line.campaign_id = 22;
   line.sale_price = 59000;
   const result = await order(A, address({ expected_total: quote.grand_total }));
-  assert.equal(result.grand_total, 148000);
+  assert.equal(result.grand_total, 119000);
   assert.equal(db.items[0].unit_price, 59000);
-  assert.equal(db.items[0].line_total, 128000);
+  assert.equal(db.items[0].line_total, 99000);
 });
 
 test("tiền hàng sau giảm từ 300.000đ được miễn phí giao", async () => {
@@ -250,6 +252,26 @@ test("tiền hàng sau giảm từ 300.000đ được miễn phí giao", async (
   const combo = result.items.find((i) => i.product_id === 8);
   assert.equal(combo.design_status, null, "combo duyệt theo từng thành phần");
   assert.deepEqual(combo.components.map((c) => [c.component_no, c.design_status]), [[1, null], [2, null]]);
+});
+
+test("chỉ tính giá bản in thêm trong cùng dòng thiết kế và xét miễn ship theo giá mới", async () => {
+  const quote = () => calculateOrderTotal({
+    user: A, body: { province_code: "79", cart_item_ids: allLinesOfA() }, transaction: TX,
+  });
+  const options_json = '{"material":"MATERIAL_GLOSSY"}';
+  db.cart.push(cartLine(1, A.id, 1, { quantity: 8, options_json }));
+  const eight = await quote();
+  assert.equal(eight.subtotal, 299000);
+  assert.equal(eight.shipping_fee, 20000);
+  db.cart[0].quantity = 9;
+  const nine = await quote();
+  assert.equal(nine.subtotal, 329000);
+  assert.equal(nine.shipping_fee, 0);
+
+  db.cart.splice(0, 1, cartLine(1, A.id, 1, { options_json }), cartLine(2, A.id, 1, { options_json }));
+  const differentDesigns = await quote();
+  assert.equal(differentDesigns.items.length, 2);
+  assert.equal(differentDesigns.subtotal, 178000);
 });
 
 test("giỏ trống thì không tạo đơn (400 CART_EMPTY)", async () => {
@@ -297,14 +319,14 @@ test("mã voucher: dùng số giảm do Cường tính, giữ lượt cùng tran
   db.cart.push(cartLine(1, 25, 1, { quantity: 3, options_json: '{"material":"MATERIAL_GLOSSY"}' }));
   mock.method(voucherEligibility, "evaluateVoucher", async (tx, input) => {
     assert.equal(tx, TX);
-    assert.equal(input.subtotal, 267000);
-    return { voucherId: 1, voucherCode: "MEMORIA10", type: "percent", value: 10, discountTotal: 26700 };
+    assert.equal(input.subtotal, 149000);
+    return { voucherId: 1, voucherCode: "MEMORIA10", type: "percent", value: 10, discountTotal: 14900 };
   });
-  // 267.000 − 26.700 = 240.300 < 300.000 → phí 20.000 → 260.300
-  const result = await order(A, address({ voucher_code: "memoria10", expected_total: 260300 }));
-  assert.equal(result.discount_total, 26700);
+  // 149.000 − 14.900 = 134.100 < 300.000 → phí 20.000 → 154.100
+  const result = await order(A, address({ voucher_code: "memoria10", expected_total: 154100 }));
+  assert.equal(result.discount_total, 14900);
   assert.equal(result.voucher_code, "MEMORIA10");
-  assert.equal(result.grand_total, 260300);
+  assert.equal(result.grand_total, 154100);
   const reserve = calls.find((c) => c.name === "reserveInput").input;
   assert.equal(reserve.paymentMethod, "VNPAY");
   assert.equal(reserve.orderId, result.order_id);
@@ -328,9 +350,9 @@ test("nhóm đã bỏ COD: đơn COD bị từ chối, viết thường vnpay v�
 test("xem trước tổng tiền dùng cùng công thức, không ghi gì", async () => {
   db.cart.push(cartLine(1, 25, 5, { quantity: 2, options_json: '{"envelope":"CARD_ENVELOPE_KRAFT"}' }));
   const quote = await calculateOrderTotal({ user: A, body: { province_code: "01", cart_item_ids: allLinesOfA() }, transaction: TX });
-  assert.equal(quote.subtotal, 148000);
+  assert.equal(quote.subtotal, 109000);
   assert.equal(quote.shipping_fee, 40000);
-  assert.equal(quote.grand_total, 188000);
+  assert.equal(quote.grand_total, 149000);
   assert.equal(db.orders.length, 0);
 });
 
@@ -339,12 +361,12 @@ test("xem trước có mã giảm giá: trả số giảm do Cường tính, rou
   mock.method(voucherEligibility, "evaluateVoucher", async (tx, input) => {
     assert.equal(tx, TX);
     assert.equal(input.voucherCode, "MEMORIA10");
-    return { voucherId: 1, voucherCode: "MEMORIA10", type: "percent", value: 10, discountTotal: 26700 };
+    return { voucherId: 1, voucherCode: "MEMORIA10", type: "percent", value: 10, discountTotal: 14900 };
   });
   const quote = await calculateOrderTotal({ user: A, body: { province_code: "79", voucher_code: "memoria10", cart_item_ids: allLinesOfA() }, transaction: TX });
-  assert.equal(quote.discount_total, 26700);
+  assert.equal(quote.discount_total, 14900);
   assert.equal(quote.voucher_code, "MEMORIA10");
-  assert.equal(quote.grand_total, 260300);
+  assert.equal(quote.grand_total, 154100);
   assert.equal(db.orders.length, 0);
   const router = require("../src/routes/orders.routes");
   const layer = router.stack.find((l) => l.route?.path === "/quote" && l.route.methods.post);
@@ -419,8 +441,8 @@ test("qua route HTTP: PRICE_CHANGED trả 409 kèm bảng tiền mới; xác nh�
     const body = await first.json();
     assert.equal(body.error.code, "PRICE_CHANGED");
     assert.deepEqual(body.error.details, {
-      subtotal: 178000, voucher_code: null, discount_total: 0, free_shipping_applied: false,
-      shipping_fee: 20000, grand_total: 198000, currency: "VND",
+      subtotal: 119000, voucher_code: null, discount_total: 0, free_shipping_applied: false,
+      shipping_fee: 20000, grand_total: 139000, currency: "VND",
     });
     assert.equal(db.orders.length, 0, "không tạo đơn");
     assert.equal(db.cart.length, 1, "không xóa giỏ");
@@ -428,7 +450,7 @@ test("qua route HTTP: PRICE_CHANGED trả 409 kèm bảng tiền mới; xác nh�
     const second = await post(address({ expected_total: body.error.details.grand_total }));
     assert.equal(second.status, 200);
     const created = await second.json();
-    assert.equal(created.data.grand_total, 198000);
+    assert.equal(created.data.grand_total, 139000);
     assert.equal(db.cart.length, 0);
   } finally {
     server.close();
@@ -501,9 +523,9 @@ test("xem trước voucher chỉ tính dòng được chọn và đủ điều k
     print_file_id: 2, print_purpose: "print", print_status: "ready", print_owner: A.id,
   };
   db.cart.push(
-    cartLine(1, A.id, 1, readyFiles),
+    cartLine(1, A.id, 1, { ...readyFiles, options_json: '{"material":"MATERIAL_GLOSSY"}' }),
     cartLine(2, A.id, 8, { design_id: null, version_id: null, combo_group_id: 301 }),
-    cartLine(3, A.id, 5, readyFiles),
+    cartLine(3, A.id, 5, { ...readyFiles, options_json: '{"envelope":"CARD_ENVELOPE_KRAFT"}' }),
   );
   db.components.push({ cart_item_id: 2, component_no: 1, design_id: 202, version_id: 602 });
   const evaluate = mock.method(voucherEligibility, "evaluateVoucher", async (tx, input) => {

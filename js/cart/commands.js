@@ -144,6 +144,24 @@
     return true;
   }
 
+  function updateCartItemCustomization(cartItemId, newQuantity, customization) {
+    const quantity = normalizeQuantity(newQuantity);
+    if (!quantity) return false;
+    const cart = getCart();
+    const item = cart.find(entry => entry.cartItemId === cartItemId);
+    const product = (window.products || []).find(entry => normalizeProductId(entry.id) === normalizeProductId(item?.productId));
+    if (!item || !product) return false;
+    const clean = normalizeCustomization(customization);
+    const price = getProductUnitPrice(product, clean);
+    if (price === null || !isSafeLineTotal(price, quantity)) return false;
+    const id = createCartItemId(normalizeProductId(product.id), clean);
+    if (cart.some(entry => entry !== item && entry.cartItemId === id)) return false;
+    Object.assign(item, clean, { cartItemId: id, quantity, price });
+    if (!saveCart(cart)) return false;
+    notifyCartUpdated(getCart());
+    return true;
+  }
+
   // API tương thích ngược: chỉ cập nhật khi mã sản phẩm có đúng một dòng trong giỏ.
   function updateCartQuantity(productId, newQuantity) {
     const cleanId = normalizeProductId(productId);
@@ -204,6 +222,7 @@
 
   api.addToCart = addToCart;
   api.updateCartItemQuantity = updateCartItemQuantity;
+  api.updateCartItemCustomization = updateCartItemCustomization;
   api.updateCartQuantity = updateCartQuantity;
   api.removeCartItem = removeCartItem;
   api.removeFromCart = removeFromCart;

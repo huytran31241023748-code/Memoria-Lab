@@ -117,7 +117,7 @@ test("product cart context restores quantity, note and the existing option selec
     "#quantity": { value: "1" },
     "#personal-note": { value: "" },
     "#purchase-note": { replaceChildren(node) { this.textContent = node.textContent; } },
-    "#detail-add-to-cart": { setAttribute(key, value) { this[key] = value; } },
+    "#detail-add-to-cart": { dataset: {} },
   };
   const doc = {
     querySelector(selector) { return values[selector] || null; },
@@ -139,7 +139,9 @@ test("product cart context restores quantity, note and the existing option selec
   assert.equal(values["#personal-note"].value, "Giữ nguyên");
   assert.equal(select.value, "Giấy mỹ thuật nhám");
   assert.equal(changed, true);
-  assert.match(values["#purchase-note"].textContent, /dòng giỏ #72/);
+  assert.equal(values["#detail-add-to-cart"].dataset.editCartItemId, "72");
+  assert.equal(values["#detail-add-to-cart"].textContent, "Cập nhật giỏ hàng");
+  assert.match(values["#purchase-note"].textContent, /đúng dòng trong giỏ/);
 });
 
 

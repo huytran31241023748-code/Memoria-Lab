@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
 const validation = require("../src/validators/products/promotions.validator");
 const { productPriceView } = require("../src/services/products/price.service");
+const { calculateLineAmounts } = require("../src/services/orders/pricing.service");
 const { voucherBasket } = require("../src/services/vouchers/eligibility.service");
 
 test("khuyến mãi có mức giảm và thời gian hợp lệ, chọn mỗi sản phẩm một lần", () => {
@@ -22,6 +23,20 @@ test("giá công khai kèm giá gốc khi có chương trình hiệu lực", () 
   const end = new Date("2026-12-29T00:00:00.000Z");
   assert.deepEqual(productPriceView({ base_price: 89000, sale_price: 71200, campaign_id: 2, promotion_ends_at: end }),
     { price: 71200, originalPrice: 89000, promotion: { id: 2, endsAt: end } });
+});
+
+test("giá bản in thêm khớp danh mục, giá theo bộ và giá bản đầu của đủ 8 sản phẩm", () => {
+  const prices = [89000, 99000, 129000, 159000, 69000, 149000, 119000, 249000];
+  const totalsForTwo = [119000, 129000, 159000, 318000, 99000, 298000, 149000, 498000];
+  for (const [index, basePrice] of prices.entries()) {
+    const productId = index + 1;
+    const apiPrice = productPriceView({ product_id: productId, base_price: basePrice });
+    const line = quantity => calculateLineAmounts({ productId, basePrice, quantity });
+    assert.equal(line(1).lineTotal, basePrice);
+    assert.equal(line(2).lineTotal, totalsForTwo[index]);
+    assert.equal(line(2).additionalCopyUnitPrice, apiPrice.additionalCopyUnitPrice ?? null);
+    assert.equal(line(99).lineTotal, basePrice + (apiPrice.additionalCopyUnitPrice ?? basePrice) * 98);
+  }
 });
 
 test("voucher dùng tiền hàng của các dòng đủ điều kiện trong giỏ có sản phẩm sale", () => {

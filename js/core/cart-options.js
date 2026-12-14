@@ -10,7 +10,9 @@
     const result = {};
     for (const [code, values] of groups) {
       const selected = chosen[code] ?? chosen[values[0].optionLabel];
-      const option = selected == null ? values[0] : values.find(v => v.code === selected || v.label === selected);
+      const option = selected == null
+        ? values.reduce((best, value) => Number(value.surcharge || 0) < Number(best.surcharge || 0) ? value : best)
+        : values.find(v => v.code === selected || v.label === selected);
       if (!option) throw new Error(`Lựa chọn ${values[0].optionLabel} không còn áp dụng.`);
       result[code] = option.code;
     }

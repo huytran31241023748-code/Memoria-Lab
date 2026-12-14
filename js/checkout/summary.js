@@ -26,7 +26,13 @@ function thumbnails(item) {
 export function renderCheckoutSummary(cart, totals, voucherCode = "") {
   const items = (cart?.items || []).map((item) => {
     const options = (item.options || []).map((o) => `${escapeHtml(o.option_label)}: ${escapeHtml(o.value_label)}`).join(" · ");
-    const original = (Number(item.original_unit_price) + Number(item.surcharge_per_unit ?? 0)) * Number(item.quantity);
+    const quantity = Number(item.quantity);
+    const surcharge = Number(item.surcharge_per_unit ?? 0);
+    const originalUnitPrice = Number(item.original_unit_price);
+    const original = originalUnitPrice + Number(item.additional_copy_unit_price ?? originalUnitPrice) * (quantity - 1) + surcharge * quantity;
+    const copyPricing = quantity > 1 && item.additional_copy_unit_price != null
+      ? `<p class="checkout-line__meta">Bản đầu ${formatVnd(Number(item.unit_price) + surcharge)} + ${quantity - 1} bản thêm × ${formatVnd(Number(item.additional_copy_unit_price) + surcharge)}</p>`
+      : "";
     const linePrice = item.original_unit_price == null ? formatVnd(item.line_total)
       : `<del class="product-price-original">${formatVnd(original)}</del> <span class="product-price-sale">${formatVnd(item.line_total)}</span>`;
     return `
@@ -35,6 +41,7 @@ export function renderCheckoutSummary(cart, totals, voucherCode = "") {
         <div class="checkout-line__info">
           <p class="checkout-line__name">${escapeHtml(item.product_name)}</p>
           ${options ? `<p class="checkout-line__meta">${options}</p>` : ""}
+          ${copyPricing}
           ${item.components?.length ? '<p class="checkout-line__meta">Combo 2 thiết kế</p>' : ""}
         </div>
         <span class="checkout-line__qty">×${Number(item.quantity)}</span>
