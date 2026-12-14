@@ -183,14 +183,14 @@ test("Gợi ý mua kèm: mọi sản phẩm đều Thêm vào giỏ; sản phẩ
   }
 });
 
-test("Thêm ảnh ở giỏ: SP1/2/3/5 mở Studio đúng dòng, SP4/6/7/8 mở trang chi tiết", async () => {
+test("Thêm ảnh ở giỏ: SP1/2/3/5 mở Studio đúng dòng, SP4/6/7/8 mở upload cố định", async () => {
   const line = (id, productId) => ({ ...LINE, cart_item_id: id, product_id: productId, quantity: 1, checkout_eligible: false,
     status: "no_photos", action: "Thêm ảnh", design_id: null });
   const page = await openCart(() => reply(200, { success: true, data: cartOf([line(11, 1), line(12, 4)]) }));
   try {
     const links = [...page.document.querySelectorAll(".cart-row__action")].map((node) => node.getAttribute("href"));
     assert.equal(links[0], "studio.html?product_id=1&source=cart&cart_item_id=11");
-    assert.match(links[1], /^product-detail\.html\?id=4&cart_item_id=12$/);
+    assert.equal(links[1], "studio.html?product_id=4&source=upload&layout=fixed&cart_item_id=12");
     assert.equal(page.document.querySelector("#header-cart-count").textContent, "2", "icon đếm 2 dòng");
   } finally {
     page.window.close();
@@ -225,5 +225,74 @@ test("Dòng đã có thiết kế vẫn mở Studio dù phiên còn ảnh tải 
   try {
     assert.equal(page.document.querySelector(".cart-row__action").getAttribute("href"),
       "studio.html?product_id=1&source=cart&cart_item_id=72");
+  } finally { page.window.close(); }
+});
+
+
+test("Từ giỏ mở thẳng upload cố định SP4/6/7/8, giữ dòng và ngữ cảnh tùy chỉnh", async () => {
+  for (const productId of [4, 6, 7, 8]) {
+    const id = 800 + productId;
+    const line = { ...LINE, cart_item_id: id, product_id: productId, quantity: 3,
+      checkout_eligible: false, status: "no_photos", action: "Thêm ảnh", design_id: null,
+      personal_note: "Giữ ghi chú", options: [{ option_label: "Chất liệu", value_label: "Giấy mờ" }] };
+    const page = await openCart(() => reply(200, { success: true, data: cartOf([line]) }));
+    try {
+      const link = page.document.querySelector(".cart-row__action");
+      assert.equal(link.getAttribute("href"), `studio.html?product_id=${productId}&source=upload&layout=fixed&cart_item_id=${id}`);
+      // Không điều hướng thật trong JSDOM; vẫn cho handler bàn giao chạy trước.
+      page.document.addEventListener("click", e => e.preventDefault());
+      link.click();
+      const entry = JSON.parse(page.window.sessionStorage.getItem("memoria:customization-entry"));
+      assert.equal(entry.cart_item_id, String(id));
+      assert.equal(entry.product_id, productId);
+      assert.equal(entry.quantity, 3);
+      assert.equal(entry.personal_note, "Giữ ghi chú");
+      assert.deepEqual(entry.options, { "Chất liệu": "Giấy mờ" });
+      assert.equal(page.window.sessionStorage.getItem("memoria_studio_preview_quantity"), "3");
+    } finally { page.window.close(); }
+  }
+});
+
+
+test("Upload cố định khôi phục ảnh tải dở đúng ô, kể cả hai thành phần SP8", async () => {
+  const { restoreCartPendingPhotos } = await import("../../js/studio/persistence.js");
+  for (const [productId, groups, expected] of [
+    [4, [[71]], [[1, 71]]], [6, [[null, 72, null]], [[2, 72]]],
+    [7, [[71, null, 73]], [[1, 71], [3, 73]]], [8, [[null, 72, null], [74]], [[2, 72], [4, 74]]],
+  ]) {
+    const photos = [];
+    const storage = { getItem: () => JSON.stringify({ cart_item_id: 72, product_id: productId,
+      groups: groups.map(file_ids => ({ file_ids })) }) };
+    assert.equal(await restoreCartPendingPhotos({ storage, cartItemId: 72, productId,
+      canvas: { setImage: async (...args) => photos.push(args) } }), true);
+    assert.deepEqual(photos, expected);
+    assert.equal(await restoreCartPendingPhotos({ storage, cartItemId: 73, productId,
+      canvas: { setImage: () => assert.fail("Không được nhận ảnh từ dòng khác") } }), false);
+  }
+});
+
+
+test("Giỏ khách mở upload cố định theo mã dòng local, không tạo dòng server trước khi thêm ảnh", async () => {
+  const mutations = [];
+  const page = await openCart((url, options) => {
+    if (options.method && options.method !== "GET") mutations.push(url);
+    return reply(401, { success: false, error: { code: "AUTH_REQUIRED" } });
+  });
+  try {
+    assert.ok(page.window.addToCart(4, 2, { personalNote: "Ghi chú khách" }));
+    const id = page.window.getCart()[0].cartItemId;
+    const link = page.document.querySelector(".cart-row__action");
+    const destination = new URL(link.href);
+    assert.equal(destination.pathname, "/studio.html");
+    assert.equal(destination.searchParams.get("layout"), "fixed");
+    assert.equal(destination.searchParams.get("guest_cart_item_id"), id);
+    assert.equal(destination.searchParams.has("cart_item_id"), false);
+    page.document.addEventListener("click", e => e.preventDefault());
+    link.click();
+    const entry = JSON.parse(page.window.sessionStorage.getItem("memoria:customization-entry"));
+    assert.equal(entry.guest_cart_item_id, id);
+    assert.equal(entry.cart_item_id, null);
+    assert.equal(entry.quantity, 2);
+    assert.deepEqual(mutations, []);
   } finally { page.window.close(); }
 });

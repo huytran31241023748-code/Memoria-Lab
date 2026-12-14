@@ -181,3 +181,25 @@ export async function finalizeStudioExport(
 export function persistStudioDesign(context) {
   return saveStudioDesign(context.state, context.config, context.request);
 }
+
+
+// Ảnh tải dở của luồng cũ vẫn được giữ khi đi thẳng từ giỏ vào màn upload cố định.
+export async function restoreCartPendingPhotos({ storage, cartItemId, productId, canvas }) {
+  const counts = { 4: [1], 6: [3], 7: [3], 8: [3, 1] }[productId];
+  if (!counts) return false;
+  const raw = storage.getItem(`memoria:product-pending-uploads:${cartItemId}`);
+  if (!raw) return false;
+  const saved = JSON.parse(raw);
+  if (saved?.cart_item_id !== cartItemId || saved.product_id !== productId) return false;
+  if (!Array.isArray(saved.groups) || saved.groups.length !== counts.length
+    || saved.groups.some((group, index) => !Array.isArray(group.file_ids)
+      || group.file_ids.length !== counts[index]
+      || group.file_ids.some(id => id !== null && (!Number.isSafeInteger(id) || id < 1)))) {
+    throw new Error("Ảnh tải dở không khớp bố cục sản phẩm; dữ liệu cũ vẫn được giữ trong phiên.");
+  }
+  const ids = saved.groups.flatMap(group => group.file_ids);
+  for (const [index, id] of ids.entries()) {
+    if (id !== null) await canvas.setImage(index + 1, id);
+  }
+  return ids.some(id => id !== null);
+}

@@ -10,6 +10,7 @@ import { editStudioLayers } from "./layers.js";
 import {
   finalizeStudioExport,
   loadStudioDesign,
+  restoreCartPendingPhotos,
   loadStudioCombo,
   loadStudioDesigns,
   saveStudioDesign,
@@ -1715,6 +1716,13 @@ async function startStudio() {
         await restoreDesign(await loadStudioDesign(line.design_id, apiRequest, line.version_id));
       } else {
         await switchToProduct(line.product_id);
+        if (await restoreCartPendingPhotos({ storage: sessionStorage, cartItemId: requestedCartItemId,
+          productId: line.product_id, canvas })) {
+          state.config = canvas.getConfig();
+          state.dirty = true;
+          historyStack.push(captureSnapshot());
+          showToast("Đã khôi phục ảnh đã tải cho dòng giỏ này. Bạn có thể tiếp tục bổ sung ảnh.", "success");
+        }
       }
     } else if (requestedDesignId && !previewState && unsupportedProductId === null) {
       await openDesign(requestedDesignId, { initial: true });
