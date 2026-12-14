@@ -73,7 +73,7 @@ function savePendingCartState(data, payload) {
   sessionStorage.setItem("memoria_studio_cart_pending", JSON.stringify({ data, payload, returnUrl: location.href }));
 }
 
-async function addToRemoteCart(product, quantity, data, payload, progress) {
+async function prepareCartDesign(product, data, progress) {
   if (data.localImageSlots?.length) {
     progress("Đang tải ảnh nguồn lên…");
     const session = await fetch("/api/auth/me", { credentials: "include", headers: { Accept: "application/json" } });
@@ -82,16 +82,22 @@ async function addToRemoteCart(product, quantity, data, payload, progress) {
     await uploadLocalPreviewSources(data);
   }
   progress("Đang lưu thiết kế và chuẩn bị file in…");
-  const saved = await persistPreview(product, data, true, storePreview);
+  return persistPreview(product, data, true, storePreview);
+}
+
+async function addToRemoteCart(product, quantity, data, payload, progress) {
+  const recovery = data.cartRecoveryDesign;
+  const saved = recovery || await prepareCartDesign(product, data, progress);
   if (saved.unauthorized) return saved;
 
-  let cartItemId = data.cartItemId || data.query?.cart_item_id;
+  let cartItemId = recovery ? null : data.cartItemId || data.query?.cart_item_id;
   const browserId = data.query?.guest_cart_item_id;
-  if (!cartItemId && browserId) {
+  if (!recovery && !cartItemId && browserId) {
     const items = window.getCart();
     const targetIndex = items.findIndex((item) => item.cartItemId === browserId);
-    if (targetIndex < 0 || Number(items[targetIndex].productId) !== product.id) {
-      throw new Error("Không tìm thấy dòng giỏ khách cần cập nhật.");
+    if (targetIndex < 0) return { missingCartLine: true, saved };
+    if (Number(items[targetIndex].productId) !== product.id) {
+      throw new Error("Sản phẩm trong giỏ không khớp với bản xem trước.");
     }
     ({ cartItemId } = await mergeBrowserCart({ request: apiRequest, guestCartApi: window, targetIndex, quantity }));
     data.cartItemId = cartItemId;
@@ -107,6 +113,9 @@ async function addToRemoteCart(product, quantity, data, payload, progress) {
   const cartResponse = await fetch(cartUrl, { method: cartItemId ? "PATCH" : "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(cartBody) });
   if (cartResponse.status === 401) return { unauthorized: true };
   const cartEnvelope = await cartResponse.json().catch(() => null);
+  if (cartItemId && cartResponse.status === 404 && cartEnvelope?.error?.code === "CART_ITEM_NOT_FOUND") {
+    return { missingCartLine: true, saved };
+  }
   if (!cartResponse.ok) {
     throw Object.assign(new Error(cartEnvelope?.error?.message || "Không cập nhật được giỏ hàng."), { code: cartEnvelope?.error?.code });
   }
@@ -261,8 +270,14 @@ async function init() {
 
   const confirmed = $("#preview-confirm-checkbox");
   const addButton = $("#add-to-cart-button");
-  const idleLabel = updatingCart ? "Cập nhật vào giỏ" : "Thêm vào giỏ";
-  addButton.textContent = idleLabel;
+  const idleLabel = () => data.cartRecoveryDesign ? "Thêm lại vào giỏ" : updatingCart ? "Cập nhật vào giỏ" : "Thêm vào giỏ";
+  const explainMissingLine = () => {
+    const notice = $("#preview-validation");
+    notice.hidden = false;
+    notice.textContent = "Dòng cũ không còn trong giỏ. Thiết kế đã được giữ lại. Nếu vẫn muốn đặt in, hãy chọn Thêm lại vào giỏ.";
+  };
+  addButton.textContent = idleLabel();
+  if (data.cartRecoveryDesign && !selectionError) explainMissingLine();
   let adding = false;
   let completed = false;
   const progressNote = $("#preview-cart-progress");
@@ -299,6 +314,7 @@ async function init() {
   addButton.addEventListener("click", async () => {
     if (addButton.disabled) return;
     adding = true;
+    data.quantity = quantity;
     updateActionState();
     decrease.disabled = increase.disabled = true;
     addButton.textContent = "Đang lưu…";
@@ -317,6 +333,12 @@ async function init() {
         location.assign(`login.html?next=${encodeURIComponent(location.href)}`);
         return;
       }
+      if (remote.missingCartLine) {
+        data.cartRecoveryDesign = remote.saved;
+        storePreview(data);
+        explainMissingLine();
+        return;
+      }
       success = remote.success === true;
     } catch (error) {
       $("#preview-validation").textContent = error.code === "DESIGN_VERSION_CONFLICT"
@@ -327,7 +349,7 @@ async function init() {
       adding = false;
       completed = success;
       addButton.removeAttribute("aria-busy");
-      addButton.textContent = idleLabel;
+      addButton.textContent = idleLabel();
       setProgress();
       updateQuantity();
       updateActionState();
@@ -342,7 +364,7 @@ async function init() {
     $("#cart-success-thumbnail").src = previewImage;
     $("#cart-success-product").textContent = product.name;
     $("#cart-success-style").textContent = frameLabel(data.frameId, data.backgroundColor);
-    if (updatingCart) $("#cart-success-title").textContent = "Đã cập nhật giỏ hàng";
+    if (updatingCart && !data.cartRecoveryDesign) $("#cart-success-title").textContent = "Đã cập nhật giỏ hàng";
     $("#cart-success-quantity").textContent = `${quantity} bản in`;
     const readiness = $("#cart-success-readiness");
     readiness.hidden = complete;
