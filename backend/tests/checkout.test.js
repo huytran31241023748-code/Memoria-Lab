@@ -7,6 +7,7 @@ const atomic = require("../src/models/orders/atomic.model");
 const cartModel = require("../src/models/cart/cart.model");
 const cartItemModel = require("../src/models/cart/cart-item.model");
 const rateModel = require("../src/models/shipping/rate.model");
+const wardModel = require("../src/models/shipping/ward.model");
 const orderModel = require("../src/models/orders/order.model");
 const orderItemModel = require("../src/models/orders/order-item.model");
 const historyModel = require("../src/models/orders/state-history.model");
@@ -121,7 +122,7 @@ function setup() {
       ...data, order_id: db.nextOrder++, order_code: data.temporaryCode, user_id: data.userId,
       order_status: data.orderStatus, payment_method: data.paymentMethod, payment_status: "unpaid",
       payment_due_at: data.paymentDueAt, recipient_name: data.recipientName, recipient_phone: data.recipientPhone,
-      province_code: data.provinceCode, province: data.province, district: data.district, ward: data.ward,
+      province_code: data.provinceCode, province: data.province, district: data.district, ward: data.ward, ward_code: data.wardCode,
       address_detail: data.addressDetail, subtotal: data.subtotal, voucher_code: data.voucherCode,
       discount_total: data.discountTotal, shipping_zone: data.shippingZone, rate_version: data.rateVersion,
       shipping_fee: data.shippingFee, grand_total: data.grandTotal, created_at: new Date("2026-12-09T10:00:00Z"),
@@ -545,24 +546,44 @@ test("xem trước voucher chỉ tính dòng được chọn và đủ điều k
   assert.equal(evaluate.mock.callCount(), 1);
 });
 
-test("checkout kiểm tra tên, điện thoại, địa chỉ và phường nhập tay", () => {
+test("checkout kiểm tra tên, điện thoại, địa chỉ và mã phường đã chọn", () => {
   const { selectCheckoutAddress } = require("../../js/checkout/address.js");
   const validator = require("../src/validators/orders/checkout.validator");
-  const valid = address({ recipient_name: "Anne O’Neill", recipient_phone: "+84 901 234 567", expected_total: 109000 });
+  const valid = address({ recipient_name: "Anne O’Neill", recipient_phone: "+84 901 234 567", ward_code: "26743", expected_total: 109000 });
   const validate = body => validator.createOrder({ user: A, body });
   assert.equal(validate(valid).recipientPhone, "0901234567");
-  const manual = { ...valid, ward: "Phường nhập tay", district: "Huyện nhập tay" };
-  assert.deepEqual(selectCheckoutAddress(manual).errors, {});
-  assert.equal(validate(manual).ward, manual.ward);
+  assert.deepEqual(selectCheckoutAddress(valid).errors, {});
+  assert.equal(selectCheckoutAddress(valid).body.ward_code, "26743");
+  assert.equal(Object.hasOwn(selectCheckoutAddress(valid).body, "ward"), false);
+  assert.equal(validate(address({ expected_total: 109000 })).ward, "Phường Bến Thành");
   for (const recipient_name of ["An", "Nguyễn Thị Ánh", "李小明", "Jean-Luc Martin"]) {
     assert.deepEqual(selectCheckoutAddress({ ...valid, recipient_name }).errors, {});
     assert.equal(validate({ ...valid, recipient_name }).recipientName, recipient_name);
   }
   for (const [field, value] of Object.entries({
-    recipient_name: "An123", recipient_phone: "ÁDF", ward: "", address_detail: "ÁDFASDF",
+    recipient_name: "An123", recipient_phone: "ÁDF", ward_code: "", address_detail: "ÁDFASDF",
   })) {
     const bad = { ...valid, [field]: value };
     assert.ok(selectCheckoutAddress(bad).errors[field]);
     assert.throws(() => validate(bad), /./);
   }
+});
+
+test("đơn mới lưu mã và tên phường chính thức, chặn phường khác tỉnh trước khi tạo đơn", async () => {
+  db.cart.push(cartLine(1, A.id, 1, { options_json: '{"material":"MATERIAL_GLOSSY"}' }));
+  mock.method(wardModel, "findWard", async ({ wardCode }, transaction) => {
+    assert.equal(transaction, TX);
+    if (wardCode === "00004") return { ward_code: wardCode, province_code: "01", name: "Phường Ba Đình", is_active: true };
+    return { ward_code: wardCode, province_code: "79", name: "Phường Bến Thành", is_active: true };
+  });
+  const body = address({ ward: "Tên do trình duyệt gửi", district: "Quận cũ", expected_total: 109000 });
+  await rejectsWith(order(A, { ...body, ward_code: "00004" }), 400, "WARD_PROVINCE_MISMATCH");
+  assert.equal(db.orders.length, 0);
+  assert.equal(db.cart.length, 1);
+
+  const saved = await order(A, { ...body, ward_code: "26743" });
+  assert.equal(saved.ward_code, "26743");
+  assert.equal(saved.ward, "Phường Bến Thành");
+  assert.equal(saved.district, null);
+  assert.equal(saved.shipping_fee, 20000);
 });

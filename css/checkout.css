@@ -600,7 +600,7 @@
 }
 .checkout-grid { gap: 18px 16px; }
 .checkout-field { min-width: 0; gap: 8px; }
-.checkout-field > span:first-child { font-weight: 600; }
+.checkout-field > :is(span:first-child, label) { font-weight: 600; }
 .checkout-field b { color: #b53248; }
 .checkout-field :is(input, select, textarea) {
   min-height: 52px;
@@ -624,11 +624,18 @@
   background: white;
   border-radius: 12px;
 }
-@media (min-width: 768px) {
-  .checkout-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .checkout-field:not(.checkout-field--wide) { grid-column: span 3; }
-  .checkout-field.checkout-area { grid-column: span 2; }
-  .checkout-area > span { min-height: 1.5em; }
+.checkout-area select:disabled { cursor: default; background-color: #faf6f2; color: var(--muted); }
+.checkout-ward-status { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.checkout-ward-status[role="alert"] { color: #a41f36; }
+.checkout-ward-status .ward-select__retry {
+  padding: 3px 6px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .checkout-field [aria-invalid="true"] {

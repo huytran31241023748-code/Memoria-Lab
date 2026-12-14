@@ -147,7 +147,7 @@ export function mountWardSelect({ province, ward, search = null, status = null, 
   return {
     /** Promise của lượt tải gần nhất: true nếu đã có danh sách để chọn. */
     get ready() { return pending; },
-    reload() { pending = load(); return pending; },
+    reload() { cache.delete(province.value); pending = load(); return pending; },
     /** Mã và tên phường/xã đang chọn, hoặc null. Server vẫn đối chiếu lại mã. */
     selected() {
       const item = items.find((entry) => entry.ward_code === ward.value);

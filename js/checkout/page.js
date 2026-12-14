@@ -1,5 +1,6 @@
 import { editAccountAddresses } from "../account/addresses.js";
 import { apiRequest } from "../core/api-client.js";
+import { mountWardSelect } from "../shipping/ward-select.js";
 import { PROVINCES } from "./provinces.js";
 import { selectCheckoutAddress } from "./address.js";
 import { quoteCheckoutShipping, shippingFeeFor } from "./shipping.js";
@@ -44,7 +45,9 @@ export async function mountCheckout(document) {
     const key = slot.dataset.errorFor;
     slot.id = "checkout-error-" + key;
     slot.setAttribute("aria-live", "polite");
-    form.elements[key].setAttribute("aria-describedby", slot.id);
+    const field = form.elements[key];
+    const describedBy = field.getAttribute("aria-describedby");
+    field.setAttribute("aria-describedby", [describedBy, slot.id].filter(Boolean).join(" "));
   }
 
   function updateSubmitButton() {
@@ -131,6 +134,9 @@ export async function mountCheckout(document) {
   const select = form.elements.province_code;
   const sorted = [...PROVINCES].sort((a, b) => a.name.localeCompare(b.name, "vi"));
   select.insertAdjacentHTML("beforeend", sorted.map((p) => `<option value="${p.code}">${escapeHtml(p.name)}</option>`).join(""));
+  const wardSelect = mountWardSelect({
+    province: select, ward: form.elements.ward_code, status: form.querySelector("#checkout-ward-status"),
+  });
   root.querySelector("#payment-options").innerHTML = PAYMENT_METHODS.map((m, index) => `
     <label class="checkout-radio${m.enabled ? "" : " is-disabled"}">
       <input type="radio" name="payment_method" value="${m.value}" ${index === 0 ? "checked" : ""} ${m.enabled ? "" : "disabled"}>
@@ -151,17 +157,26 @@ export async function mountCheckout(document) {
     }
     saved.hidden = false;
     saved.nextElementSibling.hidden = true;
-    saved.addEventListener("change", () => {
+    saved.addEventListener("change", async () => {
       const address = data.addresses[saved.selectedIndex - 1];
       if (!address) return;
-      for (const key of ["recipient_name", "province_code", "district", "ward"]) {
+      for (const key of ["recipient_name", "province_code"]) {
         form.elements[key].value = address[key] || "";
       }
       form.elements.recipient_phone.value = address.phone;
       form.elements.address_detail.value = [address.street_address, address.detail].filter(Boolean).join(", ");
-      for (const field of form.querySelectorAll("[required], [name=district]")) touched.add(field.name);
+      touched.delete("ward_code");
+      for (const field of form.querySelectorAll("[required]:not([name=ward_code])")) touched.add(field.name);
       saved.value = "";
       select.dispatchEvent(new document.defaultView.Event("change", { bubbles: true }));
+      const loadingWards = wardSelect.ready;
+      if (!await loadingWards || loadingWards !== wardSelect.ready) return;
+      const found = address.ward_code
+        ? await wardSelect.select(address.ward_code)
+        : await wardSelect.selectByName(address.ward);
+      if (!found && loadingWards === wardSelect.ready) {
+        wardSelect.hint("Vui lòng chọn lại phường/xã theo danh mục hiện hành.");
+      }
     });
   }).catch(() => { saved.nextElementSibling.textContent = "Xem sổ địa chỉ"; });
 
@@ -303,6 +318,7 @@ export async function mountCheckout(document) {
         if (select.value) state.quote = await quoteCheckoutShipping(select.value).catch(() => null);
         refresh();
       }
+      if (["WARD_NOT_FOUND", "WARD_PROVINCE_MISMATCH"].includes(error.code)) await wardSelect.reload();
       if (["PRICE_CHANGED", "CART_EMPTY", "ORDER_ITEM_UNAVAILABLE", "CART_SELECTION_CHANGED", "CART_DESIGN_NOT_READY"].includes(error.code)) {
         // Giá hoặc giỏ đã đổi: tải lại giỏ; với PRICE_CHANGED hiện đúng bảng tiền server vừa tính để khách xác nhận.
         await loadCart();

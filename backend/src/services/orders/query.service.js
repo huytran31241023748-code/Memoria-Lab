@@ -85,6 +85,7 @@ async function buildOrderView(orderId, transaction) {
     province: order.province,
     district: order.district,
     ward: order.ward,
+    ward_code: order.ward_code ?? null,
     address_detail: order.address_detail,
     delivery_note: order.delivery_note,
     customer_note: order.customer_note,
