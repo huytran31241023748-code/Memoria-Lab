@@ -57,3 +57,11 @@ Nếu script lỗi: transaction rollback; lưu lỗi và kiểm tra dữ liệu/
 - Nhóm cần chỉ định người chịu trách nhiệm duyệt quyền; chủ mẫu xác nhận nguồn/tác giả, Cường ghi license_source và quyết định đã được duyệt vào catalog, Huy chỉ rà/áp migration. Không tự coi người triển khai DB là người xác nhận license. Trước xác nhận 13/12/2026, cả bảy mẫu được ghi pending; trạng thái hiện hành theo mục phê duyệt đầu tài liệu.
 
 Lượt tiếp theo đã thử trên PR69Integration: tạo template QA với hình học mới do test tự sinh, chỉ map SP1; catalog công khai thấy ở SP1 nhưng không ở SP2. Customer lưu/mở lại đúng template/version/canvas. Mẫu QA pending bị chặn tạo thiết kế; trạng thái license của toàn bộ TPL-* có sẵn giữ nguyên. Hai mẫu và thiết kế QA được dọn. Ca này xác nhận code chọn/lưu/mở mẫu đủ điều kiện; không chứng nhận license bảy mẫu thực tế.
+
+## Nạp danh mục tài nguyên đóng gói
+
+Sau migration 026 và khi bản web chứa đủ file của manifest, chạy [seed-studio-catalog-assets.sql](../seed-studio-catalog-assets.sql) trên DB thử riêng trước khi bàn giao Huy. Mở bằng SSMS, chọn đúng database và chạy toàn bộ file. Trên DB chưa có mã nào trong manifest, kết quả dự kiến là 29 dòng mới (24 sticker, 3 nền, 2 font). Chạy lần hai phải trả `inserted_assets = 0`. Đặt `@verify_only = 1` để đối chiếu riêng mà không ghi bảng. Kiểm tra ID, loại, đường dẫn, trạng thái và mở thử file từ bản web được triển khai.
+
+Mã trùng khác loại hoặc thiếu mã khi verify sẽ báo lỗi. Các dòng đã được Admin đổi tên, nguồn, file, quyền hoặc trạng thái được giữ và hiện kết quả khác biệt để đối chiếu. Seed sử dụng đường dẫn tĩnh theo manifest và giữ nguyên mapping, template, lịch sử thiết kế và dữ liệu upload.
+
+Kết quả SQL Server local ngày 14/12/2026 và thứ tự dựng DB thử được ghi tại [bàn giao tài nguyên Admin](../../../docs/ban-giao/gd3-admin-assets.md).
