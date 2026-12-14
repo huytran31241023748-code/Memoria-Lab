@@ -139,13 +139,14 @@ test("chưa đăng nhập: giữ giỏ trình duyệt, nhắc đăng nhập đ�
 test("trang thanh toán: kiểm tra thông tin nhận hàng giống server", async () => {
   const { selectCheckoutAddress } = await import(pathToFileURL(path.join(root, "js/checkout/address.js")).href);
   const bad = selectCheckoutAddress({ recipient_phone: "123" });
-  assert.deepEqual(Object.keys(bad.errors).sort(), ["address_detail", "province_code", "recipient_name", "recipient_phone", "ward"]);
+  assert.deepEqual(Object.keys(bad.errors).sort(), ["address_detail", "province_code", "recipient_name", "recipient_phone", "ward_code"]);
   const good = selectCheckoutAddress({
-    recipient_name: " Khách Thử ", recipient_phone: "0901 234 567", province_code: "79", ward: "Phường 1", address_detail: "12 Đường A",
+    recipient_name: " Khách Thử ", recipient_phone: "0901 234 567", province_code: "79", ward_code: "26743", address_detail: "12 Đường A",
   });
   assert.deepEqual(good.errors, {});
   assert.equal(good.body.recipient_phone, "0901234567");
   assert.equal(good.body.recipient_name, "Khách Thử");
+  assert.equal(good.body.ward_code, "26743");
   assert.ok(selectCheckoutAddress({ ...good.body, delivery_note: "x".repeat(256) }).errors.delivery_note);
 });
 

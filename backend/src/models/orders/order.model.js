@@ -5,7 +5,7 @@ const sql = db.sql;
 
 const ORDER_COLUMNS = `o.order_id, o.order_code, o.user_id, o.order_status, o.payment_method, o.payment_status,
   o.payment_status_updated_at, o.payment_due_at, o.recipient_name, o.recipient_phone, o.province_code, o.province,
-  o.district, o.ward, o.address_detail, o.delivery_note, o.customer_note, o.subtotal, o.voucher_id, o.voucher_code,
+  o.district, o.ward, o.ward_code, o.address_detail, o.delivery_note, o.customer_note, o.subtotal, o.voucher_id, o.voucher_code,
   o.voucher_type_snapshot, o.voucher_value_snapshot, o.discount_total, o.shipping_zone, o.rate_version,
   o.shipping_fee, o.grand_total, o.cancel_reason, o.created_at, o.updated_at`;
 
@@ -23,6 +23,7 @@ async function insertOrder(data, transaction) {
   request.input("province", sql.NVarChar(200), data.province);
   request.input("district", sql.NVarChar(200), data.district);
   request.input("ward", sql.NVarChar(200), data.ward);
+  request.input("wardCode", sql.VarChar(10), data.wardCode ?? null);
   request.input("addressDetail", sql.NVarChar(510), data.addressDetail);
   request.input("deliveryNote", sql.NVarChar(255), data.deliveryNote);
   request.input("customerNote", sql.NVarChar(500), data.customerNote);
@@ -38,12 +39,12 @@ async function insertOrder(data, transaction) {
   request.input("grandTotal", sql.Decimal(19, 0), data.grandTotal);
   const result = await request.query(`
     INSERT INTO orders (order_code, user_id, order_status, payment_method, payment_status, payment_due_at,
-      recipient_name, recipient_phone, province_code, province, district, ward, address_detail, delivery_note,
+      recipient_name, recipient_phone, province_code, province, district, ward, ward_code, address_detail, delivery_note,
       customer_note, subtotal, voucher_id, voucher_code, voucher_type_snapshot, voucher_value_snapshot,
       discount_total, shipping_zone, rate_version, shipping_fee, grand_total, created_at, updated_at)
     OUTPUT INSERTED.order_id, INSERTED.created_at
     VALUES (@orderCode, @userId, @orderStatus, @paymentMethod, 'unpaid', @paymentDueAt,
-      @recipientName, @recipientPhone, @provinceCode, @province, @district, @ward, @addressDetail, @deliveryNote,
+      @recipientName, @recipientPhone, @provinceCode, @province, @district, @ward, @wardCode, @addressDetail, @deliveryNote,
       @customerNote, @subtotal, @voucherId, @voucherCode, @voucherType, @voucherValue,
       @discountTotal, @shippingZone, @rateVersion, @shippingFee, @grandTotal, SYSUTCDATETIME(), SYSUTCDATETIME())`);
   return result.recordset[0];

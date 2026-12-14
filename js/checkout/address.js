@@ -2,10 +2,9 @@
 // Cùng giới hạn với server (backend/src/validators/orders/checkout.validator.js); server vẫn kiểm tra lại.
 import { PROVINCES } from "./provinces.js";
 export const PHONE = /^0[35789]\d{8}$/;
-const LIMITS = { recipient_name: 200, district: 200, ward: 200, address_detail: 510, delivery_note: 255, customer_note: 500 };
+const LIMITS = { recipient_name: 200, address_detail: 510, delivery_note: 255, customer_note: 500 };
 const REQUIRED = {
   recipient_name: "Vui lòng nhập họ tên người nhận.",
-  ward: "Vui lòng nhập phường/xã.",
   address_detail: "Vui lòng nhập số nhà, tên đường.",
 };
 
@@ -29,7 +28,7 @@ export function addressErrors(body) {
   return errors;
 }
 
-// values: { recipient_name, recipient_phone, province_code, district, ward, address_detail, delivery_note, customer_note }
+// values: { recipient_name, recipient_phone, province_code, ward_code, address_detail, delivery_note, customer_note }
 // Trả { body, errors } – errors là { tên trường: lời nhắc }.
 export function selectCheckoutAddress(values) {
   const errors = {};
@@ -46,6 +45,9 @@ export function selectCheckoutAddress(values) {
   const province = clean(values.province_code);
   if (!province) errors.province_code = "Vui lòng chọn tỉnh/thành.";
   body.province_code = province;
+  const ward = clean(values.ward_code);
+  if (!/^\d{5}$/.test(ward)) errors.ward_code = "Vui lòng chọn phường/xã/đặc khu.";
+  else body.ward_code = ward;
   Object.assign(errors, addressErrors(body));
   return { body, errors };
 }

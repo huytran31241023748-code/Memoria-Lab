@@ -88,16 +88,14 @@
                 </select>
                 <small class="checkout-field__error sr-only" data-error-for="province_code"></small>
               </label>
-              <label class="checkout-field checkout-area">
-                <span>Quận / Huyện (nếu có)</span>
-                <input name="district" type="text" maxlength="200">
-                <small class="checkout-field__error" data-error-for="district"></small>
-              </label>
-              <label class="checkout-field checkout-area">
-                <span>Phường / Xã <b aria-hidden="true">*</b></span>
-                <input name="ward" type="text" maxlength="200" required>
-                <small class="checkout-field__error sr-only" data-error-for="ward"></small>
-              </label>
+              <div class="checkout-field checkout-area">
+                <label for="checkout-ward">Phường / Xã <b aria-hidden="true">*</b></label>
+                <select id="checkout-ward" name="ward_code" aria-describedby="checkout-ward-status" required disabled>
+                  <option value="">Chọn tỉnh/thành phố trước</option>
+                </select>
+                <small class="checkout-field__error sr-only" data-error-for="ward_code"></small>
+                <div class="checkout-ward-status" id="checkout-ward-status" role="status" hidden></div>
+              </div>
               <label class="checkout-field checkout-field--wide">
                 <span>Địa chỉ cụ thể <b aria-hidden="true">*</b></span>
                 <input name="address_detail" type="text" maxlength="510" autocomplete="street-address" required>

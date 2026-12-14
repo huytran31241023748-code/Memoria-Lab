@@ -11,6 +11,7 @@ const confirmation = require("./confirmation-email.service");
 const query = require("./query.service");
 const voucherUsage = require("../vouchers/usage.service");
 const shippingTracking = require("../shipping/tracking.service");
+const { resolveWard } = require("../shipping/ward.service");
 const qr = require("./qr-link.service");
 // Quyên: điều phối tạo đơn bằng MỘT transaction (docs/api/README.md, mục "Quy định giao dịch khi tạo đơn").
 // Chỉ service này mở/commit/rollback. Hàm của Cường, Vũ Huy nhận transaction đang mở, không tự commit.
@@ -30,6 +31,7 @@ async function createOrder(command) {
   const input = validator.createOrder(command);
 
   const order = await atomic.runAtomic(command?.transaction, async (transaction) => {
+    const ward = input.wardCode ? await resolveWard(input, transaction) : null;
     // Bước 1–5: khóa và kiểm tra lại giỏ, tính tiền hàng, giảm voucher, phí giao (cùng công thức với xem trước).
     const prepared = await pricing.prepareOrder(transaction, {
       userId: input.userId,
@@ -71,7 +73,8 @@ async function createOrder(command) {
       provinceCode: input.provinceCode,
       province: prepared.province.province_name,
       district: input.district,
-      ward: input.ward,
+      wardCode: ward?.ward_code ?? null,
+      ward: ward?.ward_name ?? input.ward,
       addressDetail: input.addressDetail,
       deliveryNote: input.deliveryNote,
       customerNote: input.customerNote,

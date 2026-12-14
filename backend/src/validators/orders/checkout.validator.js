@@ -1,5 +1,6 @@
 const { AppError } = require("../../utils/app-error");
 const { requireUser } = require("../cart/items.validator");
+const { readWardCode } = require("../shipping/ward.validator");
 // Quyên: kiểm tra đầu vào POST /api/orders (docs/api/README.md, mục "Giỏ hàng và đơn hàng", bước 2).
 // Không nhận giá, tổng tiền, phí giao hay số giảm từ trình duyệt làm số chuẩn; expected_total chỉ để so sánh.
 
@@ -93,13 +94,16 @@ function createOrder(input) {
   if (!Number.isSafeInteger(expected) || expected < 0) {
     throw invalid("ORDER_EXPECTED_TOTAL_REQUIRED", "Thiếu tổng tiền khách đã xem để đối chiếu.");
   }
+  const wardCode = Object.hasOwn(body, "ward_code") ? readWardCode(body.ward_code) : null;
   const order = {
     userId,
     recipientName: text(body, "recipient_name", { required: true, max: 200, label: "họ tên người nhận" }),
     recipientPhone: phone,
     provinceCode: provinceCode(body),
-    district: text(body, "district", { max: 200, label: "quận/huyện" }),
-    ward: text(body, "ward", { required: true, max: 200, label: "phường/xã" }),
+    wardCode,
+    // Tương thích với checkout cũ trong lúc cập nhật frontend và backend.
+    district: wardCode ? null : text(body, "district", { max: 200, label: "quận/huyện" }),
+    ward: wardCode ? null : text(body, "ward", { required: true, max: 200, label: "phường/xã" }),
     addressDetail: text(body, "address_detail", { required: true, max: 510, label: "địa chỉ chi tiết" }),
     deliveryNote: note(body, "delivery_note", 255, "Ghi chú giao hàng"),
     customerNote: note(body, "customer_note", 500, "Ghi chú cho cửa hàng"),
