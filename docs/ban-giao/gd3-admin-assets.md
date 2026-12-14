@@ -58,3 +58,15 @@ Kiểm tra cuối: verifier manifest đạt 7/29/9; 8/8 ca validator/nội dung 
 ## UI cuối và bản chuẩn bị commit — 13/12/2026
 
 URL nghiệm thu cuối: http://127.0.0.1:3119/admin.html#dashboard, dùng sidebar đến màn tương ứng. Giữ Voucher thuộc Bán hàng, nhãn Voucher/#vouchers, không breadcrumb; tiêu đề đồng bộ font/màu/cỡ/vị trí theo Voucher. Tài nguyên có thống kê gọn/cách mô tả; các nút Voucher và tiêu đề dialog dùng màu đậm đã duyệt. Bản sạch, cách tách PR phụ thuộc và bằng chứng cuối: [bàn giao tích hợp](gd3-admin-integration-ready.md). Chưa stage/commit/push.
+
+## Seed danh mục Studio — 14/12/2026
+
+Đã thử [seed SQL](../../backend/database/seed-studio-catalog-assets.sql) trên SQL Server Express local 16.0.1000.6, instance SQLEXPRESS, DB mới `MemoriaLab_StudioSeed_9f45f51_QA`, từ mã nguồn `9f45f51`. Đã chạy create-tables → verify-schema → seed baseline → 006 → auth-avatar → 007 → 008 → 012 → 026. Trước khi nạp, `dbo.assets` có 0 dòng.
+
+| Lượt chạy | inserted_assets | Mã trả về khớp manifest |
+| --- | ---: | ---: |
+| Nạp lần đầu | 29 | 29/29 |
+| Nạp lần hai | 0 | 29/29 |
+| Kiểm tra với `@verify_only = 1` | 0 | 29/29 |
+
+Cả 29 mã trả về `matches_manifest`. Truy vấn đếm trên bảng sau cùng cho 24 sticker, 3 nền và 2 font. Đã đối chiếu từng mã, loại, tên, đường dẫn, nguồn và thông tin license trong SQL với manifest và kiểm tra file trong worktree. Verifier của repository đạt với 7 template, 29 asset và 9 mapping. Phạm vi kiểm thử là DB và file local.
