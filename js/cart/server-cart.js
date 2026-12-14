@@ -20,6 +20,7 @@
   // Ở giỏ chỉ để nhắc khách; phí chính thức do backend tính khi tạo đơn.
   const FREE_SHIP_THRESHOLD = 300000;
   const SELECTION_KEY = "memoria_checkout_selection";
+  const FIXED_UPLOAD_PRODUCTS = new Set([4, 6, 7, 8]);
   const STUDIO_PRODUCTS = new Set([1, 2, 3, 5]); // cùng danh sách với js/product-detail/photo-upload.js
   const MAX_QTY = 99; // mỗi dòng giỏ tối đa 99, cùng giới hạn với server
   const MAX_QTY_TEXT = `Mỗi sản phẩm tối đa ${MAX_QTY} trong một dòng giỏ.`;
@@ -125,13 +126,19 @@
   // Dòng đã gắn thiết kế mở trực tiếp bộ chỉnh sửa.
   function actionHref(item) {
     const productId = Number(item.product_id);
+    if (FIXED_UPLOAD_PRODUCTS.has(productId) && !item.local && item.available !== false
+      && !["needs_options", "invalid", "unavailable"].includes(item.status)) {
+      const params = new URLSearchParams({ product_id: String(productId), source: "upload", layout: "fixed" });
+      params.set(state.mode === "guest" ? "guest_cart_item_id" : "cart_item_id", String(item.cart_item_id));
+      return `studio.html?${params.toString()}`;
+    }
     if (state.mode === "guest" || item.local) {
       const guestId = item.local ? item.local_id : item.cart_item_id;
       return `product-detail.html?id=${encodeURIComponent(productId)}&guest_cart_item_id=${encodeURIComponent(guestId)}`;
     }
     const id = Number(item.cart_item_id);
     // SP1/2/3/5 có Studio: "Thêm ảnh"/"Bổ sung ảnh" mở thẳng Studio của đúng mẫu và đúng dòng giỏ (Quyên chốt 14/12).
-    // SP4/6/7/8 không có Studio nên vẫn tải ảnh ở trang chi tiết (phạm vi nhóm).
+    // SP4/6/7/8 dùng màn upload cố định ở trên; dòng cần đổi lựa chọn vẫn về trang sản phẩm.
     if (STUDIO_PRODUCTS.has(productId) && !Number.isSafeInteger(item.design_id)) {
       // Trang sản phẩm khôi phục ảnh đã xác minh theo đúng ô; Studio chưa đọc kho ảnh tải dở.
       if (pendingPhotoNote(id, productId)) {
@@ -227,7 +234,7 @@
     const href = actionHref(item);
     const pending = guest ? "" : pendingPhotoNote(Number(item.cart_item_id), productId);
     const action = item.action
-      ? `<a class="cart-row__action" href="${href}">${escape(SHORT_ACTION[item.action] || item.action)}</a>`
+      ? `<a class="cart-row__action" href="${href}"${href.includes("layout=fixed") ? ` data-cart-upload="${id}"` : ""}>${escape(SHORT_ACTION[item.action] || item.action)}</a>`
       : (item.status === "processing"
         ? '<span class="cart-row__progress">Đang xử lý ảnh…</span> <button type="button" class="cart-row__retry" data-server-action="reload">Tải lại</button>'
         : "");
@@ -618,6 +625,26 @@
   }
 
   function bindServerEvents() {
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest?.("[data-cart-upload]");
+      if (!link) return;
+      const item = findItem(link.dataset.cartUpload);
+      if (!item) { event.preventDefault(); return; }
+      try {
+        sessionStorage.setItem("memoria:customization-entry", JSON.stringify({
+          product_id: Number(item.product_id), quantity: item.quantity,
+          options: Object.fromEntries((item.options || []).map(option => [option.option_label, option.value_label])),
+          personal_note: item.personal_note || "",
+          cart_item_id: state.mode === "server" ? String(item.cart_item_id) : null,
+          guest_cart_item_id: state.mode === "guest" ? String(item.cart_item_id) : null,
+          source: "cart",
+        }));
+        sessionStorage.setItem("memoria_studio_preview_quantity", String(item.quantity));
+      } catch {
+        event.preventDefault();
+        toast("Không thể giữ thông tin dòng giỏ. Vui lòng cho phép lưu trữ trình duyệt rồi thử lại.", "error");
+      }
+    });
     // Nút "Thêm vào giỏ" ở phần gợi ý mua kèm.
     document.addEventListener("click", async (event) => {
       const button = event.target.closest?.("[data-suggest-add]");
