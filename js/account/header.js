@@ -3,6 +3,7 @@ import { postAuth, authErrorMessage } from './request.js';
 import { loginDestination, safeReturnPath } from './navigation.js';
 import { mountAccountMenu } from './header-menu.js';
 import { confirmLogout } from './confirm-logout.js';
+import { mountMobileNavigation } from './mobile-navigation.js';
 
 export function mountAccountHeader(document, location = document.defaultView.location) {
   const entry = document.querySelector('[data-account-entry]');
@@ -54,6 +55,7 @@ export function mountAccountHeader(document, location = document.defaultView.loc
     entry.replaceChildren(avatar, accountName, chevron);
     menu = mountAccountMenu(entry);
   }
+  if (!alwaysVisible) mountMobileNavigation(guestLinks);
   let avatarUserId = null;
   let avatarGeneration = 0;
 
