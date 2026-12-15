@@ -27,3 +27,8 @@
 - Công việc chỉ thuộc tài nguyên, metadata và verifier; engine/chụp/chỉnh ảnh vẫn thuộc Vanh. Vanh có thể dùng `TPL-SB-01` v2, `sb-01-v2.json`; SP8 gồm mapping component 1 → `TPL-PS-01` v1 và component 2 → `TPL-FR-01` v1. Chạy kiểm tra file bằng `node scripts/verify-studio-assets.cjs`; SQL verifier chỉ đọc nằm ở `backend/database/verify-studio-templates-assets.sql`.
 
 Bổ sung bằng Codex: đối chiếu schema 026 và manifest để viết seed SQL danh mục 29 tài nguyên cùng chế độ verify và hướng dẫn chạy lại. Đối chiếu tĩnh từng mã, metadata và đường dẫn. Ngày 14/12/2026, Codex đã chạy trên SQL Server Express local với DB thử mới sau migration 026. Hai lượt nạp thêm lần lượt 29 và 0 dòng. Lượt verify-only khớp 29/29 mã. Chi tiết tại docs/ban-giao/gd3-admin-assets.md.
+
+
+## 14/12/2026 · Bổ sung theo yêu cầu Huy
+
+ChatGPT hỗ trợ sửa ngay file seed của Cường: bật SET options, đối chiếu NULL license_source và bổ sung có điều kiện preview của bảy mẫu bootstrap theo manifest/hash 028. Không đổi tác giả/lịch sử commit gốc; đây là lượt hỗ trợ Huy rà triển khai chung. Kiểm thử cấu trúc SQL, dữ liệu manifest và file repo; chưa chạy bản bổ sung trên SQL Server/Azure, chưa ghi dữ liệu chung.
