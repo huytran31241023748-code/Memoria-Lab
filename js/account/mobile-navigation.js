@@ -8,7 +8,6 @@ export function mountMobileNavigation(guestLinks) {
   const narrow = document.defaultView.matchMedia?.('(max-width: 767px)');
   if (!narrow) return;
 
-  const guestPosition = guestLinks.nextElementSibling;
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'icon-button mobile-navigation-toggle';
@@ -28,10 +27,8 @@ export function mountMobileNavigation(guestLinks) {
   function updateLayout() {
     if (narrow.matches) {
       header.append(nav);
-      nav.append(guestLinks);
     } else {
       header.insertBefore(nav, actions);
-      actions.insertBefore(guestLinks, guestPosition);
     }
     setOpen(false);
   }
