@@ -24,33 +24,33 @@ Memoria Lab là website thương mại điện tử sản phẩm lưu niệm cá
 
 ## Ví dụ prompt và yêu cầu đã khai báo
 
-Các ví dụ dưới đây ghi lại đầu việc đã thực hiện. Nhãn “Yêu cầu ghi trong nhật ký” được dùng cho bản khai báo chỉ tóm tắt yêu cầu. “Prompt gốc” dùng cho đoạn có lưu lời nhắc cụ thể.
+Các prompt đại diện dưới đây minh họa cách giao việc cho AI Agent trong dự án. Prompt 1–4 được biên soạn từ bản khai báo của thành viên để trình bày đủ ngữ cảnh, việc cần làm và đầu ra. Prompt 5 được chép từ bản khai báo có lưu lời nhắc gốc. Đây là ví dụ để đối chiếu trong phụ lục.
 
-### Hoàn thiện luồng Sáng tạo
+### Prompt 1. Hoàn thiện luồng Sáng tạo
 
-Yêu cầu ghi trong nhật ký của Vương Thị Anh. [Bản ghi gốc](docs/ai-usage/vuong-thi-anh/gd3-studio_photobooth.md)
+> Hãy đọc mã hiện có của luồng Sáng tạo. Hoàn thiện bốn bước chọn sản phẩm, chụp ảnh bằng Photobooth, chỉnh thiết kế trong Studio và xem trước khi in cho SP1, SP2, SP3 và SP5. Đồng bộ lối vào Sáng tạo ở menu và chân trang. Kiểm tra bố cục trên điện thoại, máy tính bảng và máy tính. Khi bàn giao, liệt kê tệp đã sửa và ghi rõ ca nào chạy trên trình duyệt, ca nào dùng dữ liệu giả lập và phần nào chưa nối backend.
 
-> Hoàn thiện trải nghiệm 4 bước Sáng tạo (`Chọn sản phẩm → Chụp ảnh Photobooth → Chỉnh sửa Studio → Xem trước khi in`) cho SP1, SP2, SP3, SP5 theo scope nhóm; đồng bộ menu/footer `Sáng tạo` trên các trang chính; tối ưu responsive Mobile/Tablet/Laptop.
+Căn cứ biên soạn từ [Nhật ký của Vương Thị Anh](docs/ai-usage/vuong-thi-anh/gd3-studio_photobooth.md).
 
-### Nối chức năng sau mua
+### Prompt 2. Nối ba thao tác sau mua trong chi tiết đơn
 
-Yêu cầu ghi trong nhật ký của Nguyễn Ngọc Thuý Quyên. [Bản ghi gốc](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md)
+> Hãy rà trang chi tiết đơn hàng phía khách và các điểm nối đã có. Nối ba thao tác tiếp tục thanh toán, xem hoặc tải thành phẩm, và mở hoặc quản lý trang kỷ niệm của dòng SP7. Giữ phần yêu cầu hủy đơn ngoài phạm vi đầu việc này vì đã được giao riêng. Bổ sung ca kiểm tra giao diện với dữ liệu giả lập và báo riêng các ca cần VNPay Sandbox, R2 hoặc Azure để xác minh.
 
-> nối ba thao tác trong chi tiết đơn hàng gồm tiếp tục thanh toán, xem và tải thành phẩm, mở và quản lý trang kỷ niệm SP7.
+Căn cứ biên soạn từ [Nhật ký của Nguyễn Ngọc Thuý Quyên](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md).
 
-### Đối chiếu ERD với SQL
+### Prompt 3. Đối chiếu ERD với baseline SQL
 
-Yêu cầu ghi trong nhật ký của Trần Lâm Huy. [Bản ghi gốc](docs/ai-usage/tran-lam-huy/gd2-database-erd.md)
+> Hãy đọc tài liệu kiến trúc của Yến, create-tables.sql, verify-schema.sql và tệp ERD hiện có. Lấy baseline SQL làm căn cứ để đối chiếu bảng, cột, khóa chính, khóa ngoại và ràng buộc duy nhất. Cập nhật sơ đồ draw.io, giữ bản nháp gốc và lập danh sách sai khác cần nhóm xem lại. Giữ nguyên SQL và API. Báo kết quả kiểm tra cấu trúc XML và đối chiếu lược đồ trước khi bàn giao.
 
-> đọc tài liệu kiến trúc/CSDL Yến cung cấp, báo chỗ không khớp, hoàn thiện ERD dựa trên SQL hiện hành; không áp dụng các đề xuất lệch và không tự merge.
+Căn cứ biên soạn từ [Nhật ký của Trần Lâm Huy](docs/ai-usage/tran-lam-huy/gd2-database-erd.md).
 
-### Kiểm tra tài nguyên Studio
+### Prompt 4. Kiểm thử dữ liệu tài nguyên Studio
 
-Yêu cầu ghi trong nhật ký của Lâm Phú Cường. [Bản ghi gốc](docs/ai-usage/lam-phu-cuong/gd3-studio-asset-verify.md)
+> Hãy đối chiếu manifest tài nguyên Studio với migration 012 và cấu hình template. Kiểm tra SP6 v2 có ba vùng ảnh, SP6 v1 còn trong lịch sử và SP8 có đủ hai liên kết thành phần. Bổ sung hoặc cập nhật trình kiểm tra manifest, truy vấn SQL chỉ đọc và ca kiểm thử liên quan. Giữ nguyên engine Studio và dữ liệu dùng chung. Khi báo kết quả, phân biệt kiểm tra tệp với kiểm tra SQL trên cơ sở dữ liệu riêng.
 
-> đồng bộ tài nguyên Studio và xác minh cấu hình file/SQL; không sửa engine Studio, không seed 29 asset vào database dùng chung.
+Căn cứ biên soạn từ [Nhật ký của Lâm Phú Cường](docs/ai-usage/lam-phu-cuong/gd3-studio-asset-verify.md).
 
-### Tạo ảnh trang trí cho trang kỷ niệm
+### Prompt 5. Tạo ảnh trang trí cho trang kỷ niệm
 
 Prompt gốc đã khai báo cho ảnh winter-sprig.webp trong nhật ký của Trần Lâm Huy. [Bản ghi gốc](docs/ai-usage/tran-lam-huy/gd3-trang-tao-ky-niem.md)
 
