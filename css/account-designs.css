@@ -112,7 +112,18 @@
   list-style: none;
 }
 .account-design-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.account-design-card[hidden] { display: none; }
 .account-design-media {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-size: .85rem;
   display: grid;
   place-items: center;
   aspect-ratio: 4/3;
@@ -126,11 +137,16 @@
   border-radius: 5px;
   opacity: .55;
 }
-.account-design-preview { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+button.account-design-media { cursor: zoom-in; }
+.account-design-media .account-design-preview { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.account-design-viewer { width: min(92vw, 840px); border: 0; border-radius: 14px; padding: 14px; }
+.account-design-viewer::backdrop { background: #302329a8; }
+.account-design-viewer button { display: block; margin: 0 0 10px auto; cursor: pointer; }
+.account-design-viewer img { display: block; width: 100%; height: 72dvh; object-fit: contain; }
 .account-design-body { display: flex; flex: 1; flex-direction: column; padding: 12px; }
 .account-design-name { margin: 7px 0 4px; font-family: inherit; font-size: 1rem; overflow-wrap: anywhere; }
 .account-design-body p { margin: 4px 0; color: var(--muted); font-size: .8rem; }
-.account-design-badge { display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: .73rem; font-weight: 700; }
+.account-design-badge { pointer-events: none; align-self: flex-start; display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: .73rem; font-weight: 700; }
 .account-design-badge.is-draft { color: #743947; background: #f9e0e7; }
 .account-design-badge.is-ordered { color: #235b47; background: #e8f2eb; }
 @media (min-width: 721px) {

@@ -80,17 +80,22 @@ test('seed từ chối production, thiếu cấu hình hoặc xác nhận sai DB
 });
 const { saveAddress } = require('../src/validators/auth/addresses.validator');
 
-test('địa chỉ bắt buộc quận/huyện, phường/xã, số nhà/tên đường và ghép thông tin bổ sung', () => {
+test('sổ địa chỉ nhận mã xã, bỏ quận và ghép thông tin bổ sung theo checkout', () => {
   const address = {
     recipient_name: 'Test Name', phone: '0912345678', province_code: '79',
-    district: 'Test District', ward: 'Test Ward', street_address: '1 Test Street',
+    ward_code: '26740', street_address: '1 Test Street',
   };
   assert.equal(saveAddress(address).detail, '1 Test Street');
   assert.equal(saveAddress({ ...address, detail: 'Floor 2' }).detail, '1 Test Street, Floor 2');
-  for (const field of ['district', 'ward', 'street_address']) {
+  assert.equal(saveAddress({...address, phone:'+84 912 345 678'}).phone, '0912345678');
+  assert.equal(saveAddress({...address, province_code:'01', ward_code:'00004'}).ward_code, '00004');
+  for (const patch of [{ward_code:4}, {ward_code:'1234'}, {district:'Q1'}, {ward:'Tên tự khai'}, {phone:'0123456789'}]) {
+    assert.throws(() => saveAddress({...address,...patch}), error => error.status === 400);
+  }
+  for (const field of ['ward_code', 'street_address']) {
     for (const value of [undefined, null, '', '   ']) {
       assert.throws(() => saveAddress({ ...address, [field]: value }), error => error.status === 400);
     }
   }
-  assert.equal(saveAddress({ ...address, street_address: 'a'.repeat(255), detail: 'b'.repeat(253) }).detail.length, 510);
+  assert.equal(saveAddress({ ...address, street_address: '1'+'a'.repeat(254), detail: 'b'.repeat(253) }).detail.length, 510);
 });

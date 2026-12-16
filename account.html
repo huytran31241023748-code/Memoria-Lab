@@ -239,10 +239,16 @@
               <h2 id="address-form-title"></h2>
               <div class="account-profile-grid">
                 <label>Người nhận<input name="recipient_name" required maxlength="200"></label>
-                <label>Số điện thoại<input name="phone" type="tel" inputmode="tel" pattern="0[0-9]{9}" maxlength="10" required></label>
-                <label>Tỉnh/thành<select name="province_code" required></select></label>
-                <label>Quận/huyện<input name="district" maxlength="200" required></label>
-                <label>Phường/xã<input name="ward" maxlength="200" required></label>
+                <label>Số điện thoại<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+                <div>
+                  <label for="address-province">Tỉnh/thành phố</label>
+                  <select id="address-province" name="province_code" required></select>
+                </div>
+                <div>
+                  <label for="address-ward">Phường/xã/đặc khu</label>
+                  <select id="address-ward" name="ward_code" required disabled aria-describedby="address-ward-status"></select>
+                  <small id="address-ward-status" role="status"></small>
+                </div>
                 <label class="account-profile-wide">Số nhà và tên đường<input name="street_address" maxlength="255" required autocomplete="address-line1"></label>
                 <label class="account-profile-wide">Thông tin bổ sung (tùy chọn)<textarea name="detail" maxlength="253" rows="2" autocomplete="address-line2"></textarea></label>
               </div>

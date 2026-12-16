@@ -13,8 +13,64 @@ export function mountPasswordChange(document, location = document.defaultView.lo
   let generation = 0;
   let busy = false;
   const say = message => { status.textContent = message; status.hidden = !message; };
+  const inputs = [...form.querySelectorAll('input[required]')];
+  const confirmation = fields.namedItem('confirm_password');
+  const touched = new Set();
+  const hints = new Map();
+  form.noValidate = true;
+
+  function validateFields() {
+    const data = Object.fromEntries(new document.defaultView.FormData(form));
+    const errors = validateAuthForm('new-password', data);
+    if (!data.password) errors.password = 'Vui lòng nhập mật khẩu mới.';
+    if (!data.confirm_password) errors.confirm_password = 'Vui lòng xác nhận mật khẩu mới.';
+    if (!data.current_password) errors.current_password = 'Vui lòng nhập mật khẩu hiện tại.';
+    else if (data.current_password.length > 256 || !data.current_password.isWellFormed()) {
+      errors.current_password = 'Mật khẩu hiện tại không hợp lệ.';
+    }
+    return { data, errors };
+  }
+
+  function displayError(input, message) {
+    const hint = hints.get(input);
+    // Mật khẩu cũ có thể được tạo theo chính sách trước đây. Chỉ nhắc định dạng, để máy chủ xác thực.
+    const warn = input.name === 'current_password' && input.value && !message
+      && validateAuthForm('login', { password: input.value }).password;
+    hint.textContent = message || (warn ? 'Mật khẩu không theo định dạng hiện hành. Vui lòng kiểm tra lại.' : '');
+    hint.hidden = !hint.textContent;
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  for (const input of inputs) {
+    const hint = document.createElement('small');
+    hint.id = 'change-error-' + input.name;
+    hint.className = 'account-profile-status--error';
+    hint.setAttribute('aria-live', 'polite');
+    hint.hidden = true;
+    input.after(hint);
+    hints.set(input, hint);
+    input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), hint.id].filter(Boolean).join(' '));
+    input.addEventListener('blur', () => {
+      if (busy) return;
+      touched.add(input);
+      displayError(input, validateFields().errors[input.name]);
+    });
+    input.addEventListener('input', () => {
+      if (busy) return;
+      say('');
+      const { errors } = validateFields();
+      if (input === confirmation) touched.add(input);
+      if (touched.has(input)) displayError(input, errors[input.name]);
+      if (input.name === 'password' && (confirmation.value || touched.has(confirmation))) {
+        displayError(confirmation, errors.confirm_password);
+      }
+    });
+  }
   const reset = () => {
     form.reset();
+    touched.clear();
+    for (const input of inputs) displayError(input, '');
     for (const input of form.querySelectorAll('[autocomplete]')) input.type = 'password';
     say('');
   };
@@ -31,17 +87,15 @@ export function mountPasswordChange(document, location = document.defaultView.lo
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!userId || busy) return;
-    const data = Object.fromEntries(new document.defaultView.FormData(form));
-    if (!data.current_password) {
-      say('Vui lòng nhập mật khẩu hiện tại.');
-      fields.namedItem('current_password').focus();
-      return;
+    const { data, errors } = validateFields();
+    say('');
+    for (const input of inputs) {
+      touched.add(input);
+      displayError(input, errors[input.name]);
     }
-    const errors = validateAuthForm('new-password', data);
-    if (Object.keys(errors).length) {
-      const [name, message] = Object.entries(errors)[0];
-      say(message);
-      fields.namedItem(name).focus();
+    const firstError = inputs.find(input => errors[input.name]);
+    if (firstError) {
+      firstError.focus();
       return;
     }
     busy = true;

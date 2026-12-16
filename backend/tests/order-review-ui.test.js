@@ -4,6 +4,58 @@ const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {JSDOM} = require('jsdom');
 
+test('ảnh xem trước có thể xóa và camera được tắt khi đóng popup', async t => {
+  const {openReviewDialog} = await import(pathToFileURL(resolve(__dirname,'../../js/order-history/review-dialog.js')).href);
+  const dom = new JSDOM('<main/>', {url:'https://memoria.test'});
+  t.after(() => dom.window.close());
+  const {document, File, Event, URL} = dom.window;
+  let stopped = 0;
+  let revoked = 0;
+  URL.createObjectURL = () => 'blob:https://memoria.test/preview';
+  URL.revokeObjectURL = () => { revoked++; };
+  Object.defineProperty(dom.window.navigator, 'mediaDevices', {value:{
+    getUserMedia: async () => ({getTracks: () => [{stop: () => { stopped++; }}]}),
+  }});
+  dom.window.HTMLMediaElement.prototype.play = async function () {};
+  const dialog = openReviewDialog(document, {order_code:'M1'}, {product_name:'Ảnh', product_id:1, order_item_id:1});
+  const picker = document.querySelector('input[type=file]');
+  Object.defineProperty(picker, 'files', {value:[new File(['data'], 'anh.png', {type:'image/png'})], configurable:true});
+  picker.dispatchEvent(new Event('change'));
+  assert.equal(document.querySelectorAll('.review-image-preview img').length, 1);
+  document.querySelector('[aria-label="Xóa ảnh 1"]').click();
+  assert.equal(document.querySelectorAll('.review-image-preview img').length, 0);
+  assert.equal(revoked, 1);
+  [...document.querySelectorAll('button')].find(button => button.textContent === 'Chụp ảnh').click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(document.querySelector('.review-camera').hidden, false);
+  dialog.close();
+  assert.equal(stopped, 1);
+});
+
+test('cấp quyền camera muộn không mở lại nút khi đang gửi', async t => {
+  const {openReviewDialog} = await import('../../js/order-history/review-dialog.js');
+  const {window} = new JSDOM('<main/>', {url:'https://memoria.test'});
+  t.after(() => window.close());
+  const {document} = window;
+  const permission = Promise.withResolvers();
+  const request = Promise.withResolvers();
+  let stopped = false;
+  Object.defineProperty(window.navigator, 'mediaDevices', {value:{getUserMedia: () => permission.promise}});
+  openReviewDialog(document, {order_code:'M1'}, {product_name:'Ảnh', product_id:1, order_item_id:1},
+    {request: () => request.promise});
+  const button = [...document.querySelectorAll('button')].find(node => node.textContent === 'Chụp ảnh');
+  button.click();
+  document.querySelector('input[value="5"]').checked = true;
+  document.querySelector('form').dispatchEvent(new window.Event('submit', {cancelable:true}));
+  permission.resolve({getTracks: () => [{stop() { stopped = true; }}]});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(stopped, true);
+  assert.equal(button.disabled, true);
+  request.resolve({success:false});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(button.disabled, false);
+});
+
 test('gửi chỉ có sao, không nhập nhận xét hay ảnh', async t => {
   const {openReviewDialog} = await import(pathToFileURL(resolve(__dirname,'../../js/order-history/review-dialog.js')).href);
   const dom = new JSDOM('<main></main>',{url:'https://memoria.test/account.html#orders/4'});
@@ -38,6 +90,8 @@ test('popup gửi đúng sao và nhận xét theo dòng đơn, báo thành công
 test('popup tải ảnh qua upload hai bước trước khi gắn file vào review', async t => {
   const {openReviewDialog} = await import(pathToFileURL(resolve(__dirname,'../../js/order-history/review-dialog.js')).href);
   const dom=new JSDOM('<main></main>',{url:'https://memoria.test/account.html#orders/4'});
+  dom.window.URL.createObjectURL = () => 'blob:https://memoria.test/preview';
+  dom.window.URL.revokeObjectURL = () => {};
   t.after(()=>dom.window.close());
   const calls=[];
   const request=async(path,options)=>{
