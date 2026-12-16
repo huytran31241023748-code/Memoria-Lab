@@ -13,6 +13,7 @@
 }
 
 .home-announcement {
+  display: block;
   margin: 0;
   padding: .6rem 1rem;
   background: #2d5a3c;
@@ -21,6 +22,17 @@
   font-weight: 600;
   font-size: clamp(.68rem, 2.5vw, .85rem);
   line-height: 1.4;
+}
+
+.home-announcement:hover,
+.home-announcement:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.home-announcement:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
 }
 
 .home-announcement span { padding-inline: .3em; }

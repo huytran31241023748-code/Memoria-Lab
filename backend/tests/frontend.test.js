@@ -154,6 +154,20 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
       );
     }
 
+    // Banner được đổi thành liên kết; giữ phép so sánh nội dung nền.
+    if (file === "index.html") {
+      const festiveCss = document.querySelector('link[href^="css/home-festive.css?"]');
+      assert.ok(festiveCss, "index.html: CSS trang chủ lễ hội");
+      festiveCss.setAttribute("href", "css/home-festive.css?v=11");
+
+      const announcementLink = document.querySelector("a.home-announcement");
+      assert.ok(announcementLink, "index.html: liên kết thông báo");
+      const announcementText = document.createElement("p");
+      announcementText.className = announcementLink.className;
+      announcementText.replaceChildren(...announcementLink.childNodes);
+      announcementLink.replaceWith(announcementText);
+    }
+
     // Ảnh giới thiệu đã được thay theo yêu cầu; vẫn giữ baseline cho phần còn lại.
     if (file === "about.html") {
       const steps = [...document.querySelectorAll('.about-process-card')];
@@ -502,6 +516,10 @@ test("Creative navigation is consistent across the Product 7 flow", () => {
 test("trang chủ mở đúng danh mục sản phẩm và bước chọn mẫu Sáng tạo", async (t) => {
   const home = await openPage("index.html");
   t.after(home.close);
+
+  const announcement = home.document.querySelector("a.home-announcement");
+  assert.ok(announcement, "Dải thông báo phải là liên kết");
+  assert.equal(announcement.getAttribute("href"), "products.html");
 
   const creativeLinks = home.document.querySelectorAll(
     '.home-process__cta, .site-nav a[href="studio-select.html"], .footer-links a[href="studio-select.html"]',
