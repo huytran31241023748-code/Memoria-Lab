@@ -21,3 +21,37 @@ Memoria Lab là website thương mại điện tử sản phẩm lưu niệm cá
 - Kiểm tra loại tệp thực và giới hạn tải lên. Ảnh nguồn, thiết kế và thành phẩm có quyền riêng. QR chỉ mở nội dung được chia sẻ. Camera cần quyền của khách và dừng khi rời luồng sử dụng.
 - Bảo vệ secret và dữ liệu cá nhân. Dùng cấu hình môi trường, dữ liệu thử và tài nguyên có quyền sử dụng. Giữ lớp kiểm tra chữ ký, xác thực và phân quyền khi sửa lỗi.
 - Thử migration trên SQL Server riêng, kiểm tra đích kết nối trước khi chạy và bàn giao theo [sổ migration](backend/database/migrations/README.md). SQL và kho tệp có cơ chế hoàn tác riêng.
+
+## Ví dụ prompt và yêu cầu đã khai báo
+
+Các ví dụ dưới đây ghi lại đầu việc đã thực hiện. Nhãn “Yêu cầu ghi trong nhật ký” được dùng cho bản khai báo chỉ tóm tắt yêu cầu. “Prompt gốc” dùng cho đoạn có lưu lời nhắc cụ thể.
+
+### Hoàn thiện luồng Sáng tạo
+
+Yêu cầu ghi trong nhật ký của Vương Thị Anh. [Bản ghi gốc](docs/ai-usage/vuong-thi-anh/gd3-studio_photobooth.md)
+
+> Hoàn thiện trải nghiệm 4 bước Sáng tạo (`Chọn sản phẩm → Chụp ảnh Photobooth → Chỉnh sửa Studio → Xem trước khi in`) cho SP1, SP2, SP3, SP5 theo scope nhóm; đồng bộ menu/footer `Sáng tạo` trên các trang chính; tối ưu responsive Mobile/Tablet/Laptop.
+
+### Nối chức năng sau mua
+
+Yêu cầu ghi trong nhật ký của Nguyễn Ngọc Thuý Quyên. [Bản ghi gốc](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md)
+
+> nối ba thao tác trong chi tiết đơn hàng gồm tiếp tục thanh toán, xem và tải thành phẩm, mở và quản lý trang kỷ niệm SP7.
+
+### Đối chiếu ERD với SQL
+
+Yêu cầu ghi trong nhật ký của Trần Lâm Huy. [Bản ghi gốc](docs/ai-usage/tran-lam-huy/gd2-database-erd.md)
+
+> đọc tài liệu kiến trúc/CSDL Yến cung cấp, báo chỗ không khớp, hoàn thiện ERD dựa trên SQL hiện hành; không áp dụng các đề xuất lệch và không tự merge.
+
+### Kiểm tra tài nguyên Studio
+
+Yêu cầu ghi trong nhật ký của Lâm Phú Cường. [Bản ghi gốc](docs/ai-usage/lam-phu-cuong/gd3-studio-asset-verify.md)
+
+> đồng bộ tài nguyên Studio và xác minh cấu hình file/SQL; không sửa engine Studio, không seed 29 asset vào database dùng chung.
+
+### Tạo ảnh trang trí cho trang kỷ niệm
+
+Prompt gốc đã khai báo cho ảnh winter-sprig.webp trong nhật ký của Trần Lâm Huy. [Bản ghi gốc](docs/ai-usage/tran-lam-huy/gd3-trang-tao-ky-niem.md)
+
+> Transparent cutout botanical stationery decoration for the edge of a white love letter on a deep cranberry Christmas website. Create a single delicate evergreen and holly botanical embellishment, minimalist long curving silhouette, a few frosted forest-green slender needles and dusty olive holly leaves, muted red berry cluster and very fine warm gold strands, no bow or typography. Old-fashioned hand-painted winter postcard gouache, authentic botanical detail, elegant airy shape, soft cream highlights. Landscape format, flow gently upward in an arc, transparently cut out and centered, occupy 82% of image with clean margins. No paper, no ground, no backdrop, no other ornaments, no typography or watermark.
