@@ -22,9 +22,29 @@ Memoria Lab là website thương mại điện tử sản phẩm lưu niệm cá
 - Bảo vệ secret và dữ liệu cá nhân. Dùng cấu hình môi trường, dữ liệu thử và tài nguyên có quyền sử dụng. Giữ lớp kiểm tra chữ ký, xác thực và phân quyền khi sửa lỗi.
 - Thử migration trên SQL Server riêng, kiểm tra đích kết nối trước khi chạy và bàn giao theo [sổ migration](backend/database/migrations/README.md). SQL và kho tệp có cơ chế hoàn tác riêng.
 
+## Công cụ và phạm vi sử dụng
+
+| Công cụ | Cách dùng được ghi nhận | Bản khai báo |
+| --- | --- | --- |
+| Codex | Hỗ trợ sửa mã theo module, bổ sung kiểm thử, rà soát dữ liệu và tài liệu bàn giao. | [Wishlist và kiểm tra hồi quy](docs/ai-usage/pham-dinh-quang/gd3-wishlist.md) · [Metadata, tệp và QR SP7](docs/ai-usage/vu-ha-phi-yen/gd3-bo-sung-metada-upload-file-email-R2.md) |
+| Claude Code | Rà luồng VNPay Sandbox, trang kết quả, vận chuyển và viết ca kiểm thử theo trạng thái. | [Thanh toán và vận chuyển](docs/ai-usage/vu-trong-huy/gd3-thanh-toan-van-chuyen.md) |
+| GitHub Copilot (Agent Mode) | Hỗ trợ chuẩn hóa dữ liệu Studio, đối chiếu API lưu thiết kế và viết kiểm thử. | [Studio giai đoạn 2](docs/ai-usage/vuong-thi-anh/gd2-studio.md) |
+| ChatGPT và Gemini | ChatGPT hỗ trợ phân tích và nối các thao tác sau mua. Gemini hỗ trợ thiết kế luồng và rà giao diện Photobooth/Studio. | [Chi tiết đơn hàng](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md) · [Luồng Sáng tạo](docs/ai-usage/vuong-thi-anh/gd3-studio_photobooth.md) |
+
+Nhóm chuẩn bị [bộ 15 skill Superpowers](ai-development-skills/README.md) trong repo để dùng cùng công cụ tương thích. Thông tin phiên bản, nguồn và giấy phép nằm trong bộ skill. Phần tạo ảnh được khai báo cùng tệp ảnh và prompt tại [phụ lục hình ảnh AI](docs/ai-generated-images.md).
+
+## Cách giao việc và kiểm tra đầu ra
+
+| Giai đoạn | Thành viên cung cấp hoặc kiểm tra |
+| --- | --- |
+| Giao việc | Nêu chức năng cần sửa, đầu vào đang có, file hoặc API liên quan, phạm vi được phép và kết quả mong đợi. |
+| Rà phương án | Đối chiếu yêu cầu trước khi áp dụng đề xuất, nhất là thay đổi đối với giá, quyền, trạng thái thanh toán, dữ liệu và hợp đồng giữa các module. |
+| Kiểm tra kết quả | Đọc diff và kiểm tra luồng chính, trường hợp lỗi, quyền truy cập và phần bị ảnh hưởng. Ghi rõ ca dùng mock, ca chạy SQL local và ca chạy ở môi trường triển khai. |
+| Bàn giao | Ghi trong PR hoặc tài liệu bàn giao phần đã sửa, cách kiểm tra, phần còn thiếu và người cần phối hợp. Lưu khai báo theo thành viên trong [AI Usage Log](AI_USAGE_LOG.md). |
+
 ## Ví dụ prompt và yêu cầu đã khai báo
 
-Các prompt đại diện dưới đây minh họa cách giao việc cho AI Agent trong dự án. Prompt 1–4 được biên soạn từ bản khai báo của thành viên để trình bày đủ ngữ cảnh, việc cần làm và đầu ra. Prompt 5 được chép từ bản khai báo có lưu lời nhắc gốc. Đây là ví dụ để đối chiếu trong phụ lục.
+Các prompt đại diện dưới đây minh họa cách giao việc cho AI Agent trong dự án. Prompt 1–4 và 6–9 được biên soạn từ bản khai báo của tám thành viên để thể hiện ngữ cảnh, việc cần làm và đầu ra. Prompt 5 là lời nhắc gốc đã lưu. Các kết quả kiểm tra được ghi theo phiên bản và môi trường trong bản khai báo.
 
 ### Prompt 1. Hoàn thiện luồng Sáng tạo
 
@@ -55,3 +75,27 @@ Căn cứ biên soạn từ [Nhật ký của Lâm Phú Cường](docs/ai-usage/
 Prompt gốc đã khai báo cho ảnh winter-sprig.webp trong nhật ký của Trần Lâm Huy. [Bản ghi gốc](docs/ai-usage/tran-lam-huy/gd3-trang-tao-ky-niem.md)
 
 > Transparent cutout botanical stationery decoration for the edge of a white love letter on a deep cranberry Christmas website. Create a single delicate evergreen and holly botanical embellishment, minimalist long curving silhouette, a few frosted forest-green slender needles and dusty olive holly leaves, muted red berry cluster and very fine warm gold strands, no bow or typography. Old-fashioned hand-painted winter postcard gouache, authentic botanical detail, elegant airy shape, soft cream highlights. Landscape format, flow gently upward in an arc, transparently cut out and centered, occupy 82% of image with clean margins. No paper, no ground, no backdrop, no other ornaments, no typography or watermark.
+
+### Prompt 6. Rà luồng chuyển ảnh từ chi tiết sản phẩm
+
+> Hãy đối chiếu trang chi tiết sản phẩm với cấu hình tám sản phẩm và các màn chỉnh ảnh hiện có. SP1, SP2, SP3 và SP5 chuyển sang Studio, còn SP4, SP6, SP7 và SP8 vào luồng tải ảnh riêng. Kiểm tra SP4 nhận đúng một ảnh, SP6 đúng ba ảnh và dữ liệu sản phẩm, lựa chọn, số lượng, ảnh được giữ khi chuyển trang. Trả lại danh sách ca đã kiểm tra và điều kiện môi trường còn thiếu.
+
+Biên soạn từ [Nhật ký của Nguyễn Hoàng Kim Anh](docs/ai-usage/nguyen-hoang-kim-anh/gd3-tich-hop-va-kiem-thu.md). Nhật ký ghi 10/10 ca chuyển luồng đạt. Một số ca tích hợp giỏ và SQL chưa xác minh ở mốc đó.
+
+### Prompt 7. Kiểm tra lưu Wishlist sau đăng nhập
+
+> Hãy kiểm tra thao tác thêm sản phẩm yêu thích khi khách chưa đăng nhập và quá trình lưu sau đăng nhập. Chỉ hiển thị thông báo đã lưu khi API xác nhận đúng sản phẩm và trạng thái. Thêm ca phản hồi lỗi để kiểm tra giao diện và giữ nguyên hợp đồng API hiện có. Khi bàn giao, ghi rõ các ca dùng dữ liệu mô phỏng và phần cần kiểm tra lại với SQL thật.
+
+Biên soạn từ [Nhật ký của Phạm Đình Quang](docs/ai-usage/pham-dinh-quang/gd3-wishlist.md). Nhật ký ghi lượt rà bổ sung có 38 ca mô phỏng đạt, gồm Wishlist, Review và Admin.
+
+### Prompt 8. Kiểm tra quyền tải thành phẩm có QR
+
+> Hãy theo dõi luồng tạo và tải PNG thành phẩm từ dòng sản phẩm SP7. Đối chiếu mã QR trong PNG với trang kỷ niệm của đúng dòng đơn. Kiểm tra chủ đơn hoặc quyền Admin, tình trạng thanh toán, tình trạng hủy và trạng thái tệp trước khi cấp tải. Ghi đầu vào, đầu ra và mã lỗi cho bên tích hợp. Báo riêng các kiểm tra dùng dữ liệu giả lập và các ca cần R2 hoặc Azure.
+
+Biên soạn từ [Nhật ký của Vũ Hà Phi Yến](docs/ai-usage/vu-ha-phi-yen/gd3-bo-sung-metada-upload-file-email-R2.md). Bản ghi phân biệt kiểm thử xử lý tệp với lượt rà hợp đồng API để bàn giao.
+
+### Prompt 9. Rà kết quả thanh toán VNPay Sandbox
+
+> Hãy đối chiếu Return URL, IPN và API chi tiết đơn với màn hình kết quả thanh toán. Kiểm tra việc xác nhận đúng mã đơn, số tiền và trạng thái. Trang kết quả chỉ hiện thông tin sau khi API xác nhận quyền truy cập, và phải dọn dữ liệu cũ khi lần đọc mới thất bại. Bổ sung ca kiểm thử cho trường hợp 401, 403 và đơn được thanh toán từ lần thử khác. Ghi tách kiểm thử mô phỏng và giao dịch Sandbox thật.
+
+Biên soạn từ [Nhật ký của Vũ Trọng Huy](docs/ai-usage/vu-trong-huy/gd3-thanh-toan-van-chuyen.md). Kết quả phần này được ghi theo môi trường mock/unit và trình duyệt local dùng API giả.
