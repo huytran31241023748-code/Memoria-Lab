@@ -1,9 +1,11 @@
-const { bodyFields, invalid, phoneNumber } = require('./input-rules');
+const { bodyFields, invalid } = require('./input-rules');
+const { readWardCode, readProvinceCode } = require('../shipping/ward.validator');
+const { selectCheckoutAddress } = require('../../../../js/checkout/address.js');
 
 function addressText(value, label, limit, optional = false) {
   if (optional && (value == null || (typeof value === 'string' && !value.trim()))) return null;
   if (typeof value !== 'string' || !value.isWellFormed() || /\p{Cc}/u.test(value)) invalid(label + ' không hợp lệ.');
-  const text = value.trim();
+  const text = value.normalize('NFC').trim();
   if (!text || text.length > limit) invalid(label + ' phải có từ 1 đến ' + limit + ' ký tự.');
   return text;
 }
@@ -16,23 +18,27 @@ function addressId(value) {
 }
 
 function saveAddress(body) {
-  bodyFields(body, ['recipient_name', 'phone', 'province_code', 'district', 'ward', 'street_address', 'detail', 'is_default']);
-  const phone = phoneNumber(body.phone);
-  if (!phone) invalid('Vui lòng nhập số điện thoại người nhận.');
-  if (typeof body.province_code !== 'string' || !/^[a-zA-Z0-9]{1,10}$/.test(body.province_code)) {
-    invalid('Vui lòng chọn tỉnh/thành hợp lệ.');
-  }
+  bodyFields(body, ['recipient_name', 'phone', 'province_code', 'ward_code', 'street_address', 'detail', 'is_default']);
   if (body.is_default !== undefined && typeof body.is_default !== 'boolean') invalid('Giá trị địa chỉ mặc định không hợp lệ.');
   const street = addressText(body.street_address, 'Số nhà và tên đường', 255);
   const extra = addressText(body.detail, 'Thông tin bổ sung', 253, true);
-  return {
+  const detail = extra ? street + ', ' + extra : street;
+  const checked = selectCheckoutAddress({
     recipient_name: addressText(body.recipient_name, 'Tên người nhận', 200),
-    phone,
-    province_code: body.province_code,
-    district: addressText(body.district, 'Quận/huyện', 200),
-    ward: addressText(body.ward, 'Phường/xã', 200),
+    recipient_phone: addressText(body.phone, 'Số điện thoại', 32),
+    province_code: readProvinceCode(body.province_code),
+    ward_code: readWardCode(body.ward_code),
+    address_detail: detail,
+  });
+  const error = Object.values(checked.errors)[0];
+  if (error) invalid(error);
+  return {
+    recipient_name: checked.body.recipient_name,
+    phone: checked.body.recipient_phone,
+    province_code: checked.body.province_code,
+    ward_code: checked.body.ward_code,
     street_address: street,
-    detail: extra ? street + ', ' + extra : street,
+    detail,
     is_default: body.is_default ?? false,
   };
 }

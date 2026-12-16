@@ -3,6 +3,7 @@ const { authTransaction } = require('../../models/auth/transaction');
 const { AppError } = require('../../utils/app-error');
 const { bodyFields, invalid } = require('../../validators/auth/input-rules');
 const { addressId, saveAddress } = require('../../validators/auth/addresses.validator');
+const { resolveWard } = require('../shipping/ward.service');
 
 async function listAddresses(command) {
   return addresses.listOwnedAddresses(command.user.id);
@@ -20,7 +21,8 @@ function saveOwnedAddress(command, id) {
   const input = saveAddress(command.body);
   return forOwner(command, async (userId, transaction) => {
     if (id !== null) await addresses.readOwnedAddress(userId, id, transaction);
-    const saved = await addresses.saveOwnedAddress(userId, id, input, transaction);
+    const ward = await resolveWard({ provinceCode: input.province_code, wardCode: input.ward_code }, transaction);
+    const saved = await addresses.saveOwnedAddress(userId, id, { ...input, ward: ward.ward_name }, transaction);
     if (input.is_default) await addresses.setDefaultAddress(userId, saved.address_id, transaction);
     return saved;
   });

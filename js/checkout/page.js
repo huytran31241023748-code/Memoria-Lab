@@ -1,4 +1,4 @@
-import { editAccountAddresses } from "../account/addresses.js";
+import { editAccountAddresses, savedAddressDetail } from "../account/addresses.js";
 import { apiRequest } from "../core/api-client.js";
 import { mountWardSelect } from "../shipping/ward-select.js";
 import { PROVINCES } from "./provinces.js";
@@ -147,27 +147,31 @@ export async function mountCheckout(document) {
     </label>`).join("");
 
   const saved = form.querySelector("#saved-address");
-  editAccountAddresses().then(({ data }) => {
+  const addressFields = ["recipient_name", "recipient_phone", "address_detail", "province_code", "ward_code"];
+  form.addEventListener("input", (event) => {
+    if (addressFields.includes(event.target.name)) saved.value = "";
+  });
+  function showSavedAddresses({ data }) {
     if (!data.addresses.length) return;
     for (const address of data.addresses) {
       const option = document.createElement("option");
       option.value = address.address_id;
-      option.textContent = [address.recipient_name, address.phone, address.street_address, address.ward, address.province_name].filter(Boolean).join(" · ");
+      option.textContent = [address.is_default && "Mặc định", address.recipient_name, address.phone,
+        savedAddressDetail(address), address.ward, address.province_name].filter(Boolean).join(" · ");
       saved.append(option);
     }
     saved.hidden = false;
     saved.nextElementSibling.hidden = true;
-    saved.addEventListener("change", async () => {
-      const address = data.addresses[saved.selectedIndex - 1];
+    async function fillSavedAddress() {
+      const address = data.addresses.find(item => String(item.address_id) === saved.value);
       if (!address) return;
       for (const key of ["recipient_name", "province_code"]) {
         form.elements[key].value = address[key] || "";
       }
       form.elements.recipient_phone.value = address.phone;
-      form.elements.address_detail.value = [address.street_address, address.detail].filter(Boolean).join(", ");
+      form.elements.address_detail.value = savedAddressDetail(address);
       touched.delete("ward_code");
       for (const field of form.querySelectorAll("[required]:not([name=ward_code])")) touched.add(field.name);
-      saved.value = "";
       select.dispatchEvent(new document.defaultView.Event("change", { bubbles: true }));
       const loadingWards = wardSelect.ready;
       if (!await loadingWards || loadingWards !== wardSelect.ready) return;
@@ -177,8 +181,14 @@ export async function mountCheckout(document) {
       if (!found && loadingWards === wardSelect.ready) {
         wardSelect.hint("Vui lòng chọn lại phường/xã theo danh mục hiện hành.");
       }
-    });
-  }).catch(() => { saved.nextElementSibling.textContent = "Xem sổ địa chỉ"; });
+    }
+    saved.addEventListener("change", fillSavedAddress);
+    const preferred = data.addresses.find(address => address.is_default);
+    if (preferred && !addressFields.some(key => form.elements[key].value)) {
+      saved.value = String(preferred.address_id);
+      return fillSavedAddress();
+    }
+  }
 
   apiRequest("auth/me", { cache: "no-store" }).then(({ data }) => {
     if (!data?.email) return;
@@ -336,5 +346,12 @@ export async function mountCheckout(document) {
 
   try { state.voucherCode = sessionStorage.getItem(VOUCHER_KEY) || ""; } catch { state.voucherCode = ""; }
   restoreVoucher = Boolean(state.voucherCode);
-  if (await loadCart()) refresh();
+  const addressBook = editAccountAddresses().catch(() => null);
+  if (await loadCart()) {
+    refresh();
+    addressBook.then(result => {
+      if (result) return showSavedAddresses(result);
+      saved.nextElementSibling.textContent = "Xem sổ địa chỉ";
+    }).catch(() => { saved.nextElementSibling.textContent = "Xem sổ địa chỉ"; });
+  }
 }

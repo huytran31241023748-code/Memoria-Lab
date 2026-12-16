@@ -4,7 +4,7 @@ const { AppError } = require('../../utils/app-error');
 async function listOwnedAddresses(userId) {
   const result = await queryAuth(request => request.input('user_id', sql.Int, userId), `
     SELECT a.address_id, a.recipient_name, a.phone, a.province_code, p.name AS province_name,
-           a.district, a.ward, a.street_address, a.detail, a.is_default
+           a.district, a.ward_code, a.ward, a.street_address, a.detail, a.is_default
     FROM dbo.addresses AS a
     LEFT JOIN dbo.provinces AS p ON p.province_code = a.province_code
     WHERE a.user_id = @user_id
@@ -52,7 +52,7 @@ async function saveOwnedAddress(userId, addressId, data, transaction) {
     request.input('recipient_name', sql.NVarChar(200), data.recipient_name);
     request.input('phone', sql.VarChar(10), data.phone);
     request.input('province_code', sql.VarChar(10), data.province_code);
-    request.input('district', sql.NVarChar(200), data.district);
+    request.input('ward_code', sql.VarChar(10), data.ward_code);
     request.input('ward', sql.NVarChar(200), data.ward);
     request.input('street_address', sql.NVarChar(255), data.street_address);
     request.input('detail', sql.NVarChar(510), data.detail);
@@ -63,13 +63,13 @@ async function saveOwnedAddress(userId, addressId, data, transaction) {
       RETURN;
     END;
     IF @address_id IS NULL
-      INSERT INTO dbo.addresses (user_id, recipient_name, phone, province_code, district, ward, street_address, detail)
+      INSERT INTO dbo.addresses (user_id, recipient_name, phone, province_code, ward_code, ward, street_address, detail)
       OUTPUT INSERTED.address_id
-      VALUES (@user_id, @recipient_name, @phone, @province_code, @district, @ward, @street_address, @detail);
+      VALUES (@user_id, @recipient_name, @phone, @province_code, @ward_code, @ward, @street_address, @detail);
     ELSE
       UPDATE dbo.addresses
       SET recipient_name = @recipient_name, phone = @phone, province_code = @province_code,
-          district = @district, ward = @ward, street_address = @street_address, detail = @detail
+          district = NULL, ward_code = @ward_code, ward = @ward, street_address = @street_address, detail = @detail
       OUTPUT INSERTED.address_id
       WHERE user_id = @user_id AND address_id = @address_id;
   `, transaction);

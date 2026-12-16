@@ -1,4 +1,14 @@
 import { apiRequest } from '../core/api-client.js';
+import { mountWardSelect } from '../shipping/ward-select.js';
+import { selectCheckoutAddress } from '../checkout/address.js';
+import { mountAddressSearch } from './address-search.js';
+
+export function savedAddressDetail(address) {
+  const street = address.street_address || '';
+  const detail = address.detail || '';
+  if (!street || detail === street || detail.startsWith(street + ', ')) return detail;
+  return [street, detail].filter(Boolean).join(', ');
+}
 
 export function editAccountAddresses(suffix = '', method = 'GET', body) {
   return apiRequest('auth/addresses' + suffix, {
@@ -24,6 +34,12 @@ export function mountAccountAddresses(document) {
   const form = find('[data-address-form]');
   const removeForm = find('[data-address-delete-form]');
   const province = form.elements.namedItem('province_code');
+  const ward = form.elements.namedItem('ward_code');
+  const wards = mountWardSelect({ province, ward, status: find('#address-ward-status') });
+  if (!wards) return;
+  const citySearch = mountAddressSearch(province, 'tỉnh/thành phố');
+  const wardSearch = mountAddressSearch(ward, 'phường/xã/đặc khu');
+  province.addEventListener('change', wardSearch.sync);
   const replacement = removeForm.elements.namedItem('replacement_address_id');
   let addresses = [];
   let userId = null;
@@ -40,20 +56,23 @@ export function mountAccountAddresses(document) {
   function option(value, text) { return new view.Option(text, value); }
 
   function addressLine(address) {
-    return [address.detail, address.ward, address.district, address.province_name || address.province_code]
+    return [savedAddressDetail(address), address.ward, address.province_name || address.province_code]
       .filter(Boolean).join(', ');
   }
 
-  function fillDialog(address) {
+  async function fillDialog(address) {
     editId = address?.address_id ?? null;
     form.reset();
-    for (const field of ['recipient_name', 'phone', 'province_code', 'district', 'ward', 'street_address', 'detail']) {
+    for (const field of ['recipient_name', 'phone', 'province_code', 'street_address', 'detail']) {
       form.elements.namedItem(field).value = address?.[field] ?? '';
     }
-    if (address?.street_address) {
+    if (address && !address.street_address && address.detail?.length <= 255) {
+      form.elements.street_address.value = address.detail;
+      form.elements.detail.value = '';
+    } else if (address?.street_address) {
       const detail = form.elements.namedItem('detail');
       if (address.detail === address.street_address) detail.value = '';
-      else if (address.detail.startsWith(address.street_address + ', ')) {
+      else if (address.detail?.startsWith(address.street_address + ', ')) {
         detail.value = address.detail.slice(address.street_address.length + 2);
       }
     }
@@ -63,6 +82,12 @@ export function mountAccountAddresses(document) {
     find('#address-form-title').textContent = address ? 'Sửa địa chỉ' : 'Thêm địa chỉ';
     showFormError(form, '');
     dialog.showModal();
+    province.dispatchEvent(new view.Event('change'));
+    if (address && !province.value) citySearch.warn('Tỉnh/thành phố đã lưu không còn trong danh sách. Vui lòng chọn lại.');
+    const loading = wards.ready;
+    if (!address || !await loading || loading !== wards.ready || !dialog.open) return;
+    const found = address.ward_code ? await wards.select(address.ward_code) : await wards.selectByName(address.ward);
+    if (!found && loading === wards.ready) wardSearch.warn('Phường/xã đã lưu không có trong danh sách của tỉnh này. Vui lòng chọn lại.');
   }
 
   function confirmDelete(address) {
@@ -130,6 +155,7 @@ export function mountAccountAddresses(document) {
   async function mutate(target, suffix, method, body, message) {
     if (!userId || busy) return;
     busy = true;
+    let reloadWards = false;
     const version = generation;
     const controls = (target || section).querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)');
     for (const control of controls) control.disabled = true;
@@ -142,12 +168,14 @@ export function mountAccountAddresses(document) {
     } catch (error) {
       if (version !== generation) return;
       const message = error.status >= 400 && error.status < 500 ? error.message : 'Chưa thể cập nhật sổ địa chỉ. Vui lòng thử lại.';
+      reloadWards = target === form && ['WARD_NOT_FOUND', 'WARD_PROVINCE_MISMATCH'].includes(error.code);
       if (target) showFormError(target, message);
       else notice(message, true);
     } finally {
       for (const control of controls) if (control !== add) control.disabled = false;
       if (!target && version === generation) add.disabled = province.options.length <= 1;
       busy = false;
+      if (reloadWards) wards.reload();
     }
   }
 
@@ -190,6 +218,11 @@ export function mountAccountAddresses(document) {
   showSection();
   retry.addEventListener('click', () => load());
   add.addEventListener('click', () => fillDialog(null));
+  form.addEventListener('input', () => showFormError(form, ''));
+  ward.addEventListener('change', () => {
+    if (ward.value) wards.hint('');
+    showFormError(form, '');
+  });
   for (const button of section.querySelectorAll('[data-dialog-cancel]')) {
     button.addEventListener('click', () => button.closest('dialog').close());
   }
@@ -198,7 +231,16 @@ export function mountAccountAddresses(document) {
   }
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (!citySearch.validate() || !wardSearch.validate()) return;
+    if (wards.error()) return showFormError(form, wards.error());
     const { is_default: requestedDefault, ...body } = Object.fromEntries(new view.FormData(form));
+    const checked = selectCheckoutAddress({
+      recipient_name: body.recipient_name, recipient_phone: body.phone, province_code: body.province_code,
+      ward_code: body.ward_code, address_detail: savedAddressDetail({street_address:body.street_address.trim(),detail:body.detail.trim()}),
+    });
+    const error = Object.values(checked.errors)[0];
+    if (error) return showFormError(form, error);
+    body.phone = checked.body.recipient_phone;
     if (requestedDefault) body.is_default = true;
     mutate(form, editId === null ? '' : '/' + editId, editId === null ? 'POST' : 'PATCH', body, 'Đã lưu địa chỉ.');
   });

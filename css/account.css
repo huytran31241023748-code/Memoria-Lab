@@ -154,6 +154,9 @@
 .account-profile-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .account-profile-status { margin: 14px 0 0; }
 .account-profile-status--error { color: #9a244c; }
+[data-password-change-form] .account-profile-grid { align-items: start; }
+[data-password-change-form] input[aria-invalid="true"] { border-color: #b53050; }
+[data-password-change-form] small { font-size: .82rem; line-height: 1.5; font-weight: 500; }
 .account-dashboard :is(a, button, input, select, textarea):focus-visible { outline: 3px solid var(--lavender, #9e78c6); outline-offset: 3px; }
 .account-address-list { display: grid; gap: 12px; }
 .account-address-card { padding: clamp(14px, 2.5vw, 22px); background: #fdf6f7; border: 1px solid #f0dbdf; border-radius: 10px; overflow-wrap: anywhere; }
@@ -168,6 +171,20 @@
 .account-profile-form .account-address-checkbox { display: flex; align-items: center; margin-top: 14px; }
 .account-address-checkbox input { accent-color: var(--accent); }
 .account-dialog [role="alert"] { color: #9a244c; }
+.address-search { position: relative; margin-top: 5px; }
+.address-search [role="listbox"] {
+  position: absolute; z-index: 5; inset: calc(100% + 4px) 0 auto;
+  list-style: none; margin: 0; padding: 4px; max-height: min(210px, 32dvh);
+  overflow-y: auto; overscroll-behavior: contain; background: white;
+  border: 1px solid #e7cdd2; border-radius: 9px; box-shadow: 0 6px 18px #5c243b1a;
+}
+.address-search [role="option"] {
+  padding: 10px 12px; cursor: pointer; border-radius: 6px; overflow-wrap: anywhere;
+}
+.address-search [role="option"]:is(:hover, [aria-selected="true"]) { color: #963b5b; background: #fff0f4; }
+.address-search small, #address-ward-status[role="alert"] { color: #9a244c; }
+.account-profile-form .address-search input[aria-invalid="true"] { border-color: #b53050; }
+.address-search input:disabled { background: #f7f4f5; }
 @media (max-width: 720px) {
   .account-layout { grid-template-columns: minmax(0, 1fr); }
   .account-sidebar { padding: 14px 16px; }

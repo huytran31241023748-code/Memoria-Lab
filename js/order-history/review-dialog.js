@@ -22,9 +22,17 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
   const pickerLabel = make('label', 'Thêm hình ảnh thực tế (tùy chọn, tối đa 3 ảnh PNG/JPG)', 'review-image-note');
   const picker = make('input'); picker.type = 'file'; picker.accept = 'image/jpeg,image/png'; picker.multiple = true;
   pickerLabel.append(make('span', 'Tải ảnh lên (tối đa 3 ảnh, PNG/JPG)', 'review-upload-prompt'));
-  let chosen = []; let uploaded = [];
+  let chosen = []; let uploaded = []; let previewUrls = []; let stream = null; let cameraVersion = 0; let closed = false;
   pickerLabel.append(picker);
-  if (!review) imageArea.append(pickerLabel);
+  const preview = make('div', '', 'review-image-previews');
+  preview.setAttribute('aria-live', 'polite');
+  const cameraButton = make('button', 'Chụp ảnh', 'account-action'); cameraButton.type = 'button';
+  const cameraArea = make('div', '', 'review-camera'); cameraArea.hidden = true;
+  const video = make('video'); video.autoplay = true; video.playsInline = true; video.muted = true;
+  const capture = make('button', 'Chụp', 'btn btn--primary'); capture.type = 'button';
+  const stopCameraButton = make('button', 'Đóng camera', 'account-action'); stopCameraButton.type = 'button';
+  cameraArea.append(video, capture, stopCameraButton);
+  if (!review) imageArea.append(pickerLabel, cameraButton, cameraArea, preview);
   else for (const fileId of review.image_ids || []) {
     if (!Number.isSafeInteger(fileId) || fileId < 1) continue;
     const img = make('img'); img.src = `/api/reviews/images/${fileId}/mine`; img.alt = 'Ảnh đánh giá'; img.loading = 'lazy'; imageArea.append(img);
@@ -41,10 +49,61 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
     toast.setAttribute('role', 'status'); document.body.append(toast);
     document.defaultView.setTimeout(() => toast.remove(), 6000);
   };
-  const dismiss = () => { overlay.remove(); document.removeEventListener('keydown', escape); previousFocus?.focus?.(); };
+  const stopCamera = () => { cameraVersion++; stream?.getTracks().forEach(track => track.stop()); stream = null; video.srcObject = null; cameraArea.hidden = true; };
+  const clearPreview = () => { previewUrls.forEach(url => document.defaultView.URL.revokeObjectURL(url)); previewUrls = []; preview.replaceChildren(); };
+  const dismiss = () => { closed = true; stopCamera(); clearPreview(); overlay.remove(); document.removeEventListener('keydown', escape); previousFocus?.focus?.(); };
   const escape = event => { if (event.key === 'Escape' && !submit.disabled) dismiss(); };
   document.addEventListener('keydown', escape); close.addEventListener('click', dismiss); cancel.addEventListener('click', dismiss);
-  picker.addEventListener('change', () => { chosen = [...picker.files]; uploaded = []; error.textContent = ''; });
+  function renderPreview() {
+    clearPreview();
+    chosen.forEach((file, index) => {
+      const wrapper = make('div', '', 'review-image-preview');
+      const image = make('img'); image.alt = `Ảnh đã chọn ${index + 1}`;
+      image.src = document.defaultView.URL.createObjectURL(file); previewUrls.push(image.src);
+      const remove = make('button', '×', 'review-image-remove'); remove.type = 'button';
+      remove.setAttribute('aria-label', `Xóa ảnh ${index + 1}`);
+      remove.addEventListener('click', () => { chosen.splice(index, 1); uploaded = []; renderPreview(); });
+      wrapper.append(image, remove); preview.append(wrapper);
+    });
+  }
+  function addFiles(files) {
+    if (chosen.length + files.length > 3 || files.some(file => !['image/jpeg', 'image/png'].includes(file.type) || file.size < 1 || file.size > 10000000)) {
+      error.textContent = 'Chọn tối đa 3 ảnh PNG/JPG, mỗi ảnh không quá 10 MB.'; return;
+    }
+    chosen.push(...files); uploaded = []; error.textContent = ''; renderPreview();
+  }
+  picker.addEventListener('change', () => { addFiles([...picker.files]); picker.value = ''; });
+  cameraButton.addEventListener('click', async () => {
+    if (chosen.length >= 3) { error.textContent = 'Bạn đã chọn đủ 3 ảnh.'; return; }
+    if (!document.defaultView.navigator.mediaDevices?.getUserMedia) { error.textContent = 'Camera không khả dụng. Bạn có thể tải ảnh lên từ thiết bị.'; return; }
+    stopCamera();
+    const version = cameraVersion;
+    cameraButton.disabled = true;
+    try {
+      const next = await document.defaultView.navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      if (closed || version !== cameraVersion) { next.getTracks().forEach(track => track.stop()); return; }
+      stream = next; video.srcObject = stream; cameraArea.hidden = false; error.textContent = '';
+      await video.play();
+    } catch {
+      if (!closed && version === cameraVersion) { stopCamera(); error.textContent = 'Không mở được camera. Vui lòng cấp quyền hoặc tải ảnh từ thiết bị.'; }
+    } finally {
+      if (!closed) cameraButton.disabled = submit.disabled;
+    }
+  });
+  stopCameraButton.addEventListener('click', stopCamera);
+  capture.addEventListener('click', () => {
+    if (!stream || !video.videoWidth || !video.videoHeight) { error.textContent = 'Camera chưa sẵn sàng. Vui lòng thử lại.'; return; }
+    const canvas = document.createElement('canvas'); canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    const context = canvas.getContext('2d');
+    if (!context) { error.textContent = 'Không thể chụp ảnh trên thiết bị này.'; return; }
+    context.drawImage(video, 0, 0); capture.disabled = true;
+    canvas.toBlob(blob => {
+      capture.disabled = false;
+      if (closed || !stream) return;
+      if (!blob) { error.textContent = 'Không thể chụp ảnh. Vui lòng thử lại.'; return; }
+      addFiles([new document.defaultView.File([blob], 'anh-danh-gia.jpg', { type: 'image/jpeg' })]); stopCamera();
+    }, 'image/jpeg', .9);
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const checked = form.querySelector('input[name="rating"]:checked');
@@ -52,7 +111,8 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) { error.textContent = 'Vui lòng chọn từ 1 đến 5 sao.'; return; }
     if ([...text].length > 2000) { error.textContent = 'Nhận xét không vượt quá 2.000 ký tự.'; return; }
     if (chosen.length > 3 || chosen.some(file => !['image/jpeg','image/png'].includes(file.type) || file.size < 1 || file.size > 10000000)) { error.textContent = 'Chọn tối đa 3 ảnh PNG/JPG, mỗi ảnh không quá 10 MB.'; return; }
-    submit.disabled = true; close.disabled = true; cancel.disabled = true; picker.disabled = true; error.textContent = '';
+    stopCamera(); submit.disabled = true; close.disabled = true; cancel.disabled = true; picker.disabled = true; cameraButton.disabled = true;
+    preview.querySelectorAll('button').forEach(button => { button.disabled = true; }); error.textContent = '';
     try {
       while (uploaded.length < chosen.length) {
         const file = chosen[uploaded.length];
@@ -74,7 +134,7 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
     } catch (failure) {
       error.textContent = failure.code === 'REVIEW_ALREADY_EXISTS' ? 'Bạn đã đánh giá sản phẩm này. Vui lòng tải lại đơn hàng.' : 'Không thể gửi đánh giá. Vui lòng thử lại.';
       notify(error.textContent);
-    } finally { submit.disabled = false; close.disabled = false; cancel.disabled = false; picker.disabled = false; }
+    } finally { submit.disabled = false; close.disabled = false; cancel.disabled = false; picker.disabled = false; cameraButton.disabled = false; preview.querySelectorAll('button').forEach(button => { button.disabled = false; }); }
   });
   close.focus();
   return {close:dismiss};

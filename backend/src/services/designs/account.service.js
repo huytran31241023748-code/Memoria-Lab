@@ -13,6 +13,7 @@ function createAccountDesignService(list = listAccountDesigns) {
       if (!cards.has(key)) {
         cards.set(key, {
           status: ordered ? 'ordered' : 'draft',
+          ...(!ordered && { design_id: row.design_id, version_id: row.version_id }),
           product_name: row.product_name,
           product_id: row.product_id,
           physical_size: row.product_id === 8 ? null : row.physical_size,

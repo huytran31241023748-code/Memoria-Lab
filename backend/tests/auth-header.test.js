@@ -311,6 +311,43 @@ test('hồ sơ hiển thị thông tin từ phiên và cập nhật giao diện 
   assert.equal(document.querySelector('[data-profile-status]').textContent, 'Đã lưu thông tin tài khoản.');
 });
 
+for (const file of ['account.html', 'admin-account.html']) {
+  test(file + ' báo lỗi khi rời ô và đối chiếu xác nhận ngay khi nhập', async t => {
+    const { window } = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'));
+    t.after(() => window.close());
+    const { document } = window;
+    const { mountPasswordChange } = await import('../../js/account/profile.js');
+    mountPasswordChange(document);
+    const form = document.querySelector('[data-password-change-form]');
+    const [current, password, confirm] = form.querySelectorAll('input[type=password]');
+    const type = (field, value) => {
+      field.value = value;
+      field.dispatchEvent(new window.Event('input', { bubbles: true }));
+    };
+    current.dispatchEvent(new window.Event('blur'));
+    assert.equal(current.getAttribute('aria-invalid'), 'true');
+    type(current, 'abc');
+    current.dispatchEvent(new window.Event('blur'));
+    assert.match(current.nextElementSibling.textContent, /định dạng/);
+    type(current, 'Original!2Aa');
+    assert.ok(!current.hasAttribute('aria-invalid'));
+    type(password, 'abc');
+    password.dispatchEvent(new window.Event('blur'));
+    assert.match(password.nextElementSibling.textContent, /8–16/);
+    type(password, 'NextPass!3Aa');
+    assert.equal(password.nextElementSibling.hidden, true);
+    type(confirm, 'Next');
+    assert.match(confirm.nextElementSibling.textContent, /chưa khớp/);
+    type(confirm, password.value);
+    assert.equal(confirm.nextElementSibling.hidden, true);
+    type(password, 'NewPass!4Aa');
+    assert.equal(confirm.getAttribute('aria-invalid'), 'true');
+    window.dispatchEvent(new window.Event('hashchange'));
+    assert.equal(form.querySelector('[aria-invalid]'), null);
+    assert.equal(confirm.nextElementSibling.hidden, true);
+  });
+}
+
 test('đổi mật khẩu kiểm tra xác nhận trước API và chuyển về login sau thành công', async t => {
   let command;
   t.mock.method(globalThis, 'fetch', async (url, options) => {

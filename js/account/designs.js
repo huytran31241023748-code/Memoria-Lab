@@ -33,19 +33,113 @@ export function mountAccountDesigns(document) {
     return node;
   }
 
-  function designCard(card) {
+  let closePreview;
+  function showPreview(image, button) {
+    closePreview?.();
+    const dialog = element('dialog', 'account-design-viewer');
+    dialog.setAttribute('aria-label', image.alt);
+    const close = element('button', 'account-action', 'Đóng');
+    close.type = 'button';
+    const dismiss = () => {
+      button.append(image);
+      dialog.remove();
+      closePreview = null;
+      button.focus();
+    };
+    closePreview = dismiss;
+    close.addEventListener('click', dismiss);
+    dialog.addEventListener('cancel', dismiss);
+    dialog.addEventListener('click', event => { if (event.target === dialog) dismiss(); });
+    dialog.append(close, image);
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  const pending = new Map();
+  let active = 0;
+  async function nextDraft() {
+    if (active >= 2 || !pending.size) return;
+    const [media, draw] = pending.entries().next().value;
+    pending.delete(media);
+    active++;
+    try { await draw(); }
+    finally { active--; nextDraft(); }
+  }
+  const observer = view.IntersectionObserver && new view.IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const media = entry.target;
+      if (entry.isIntersecting && media.isConnected) {
+        pending.set(media, media.drawDraft);
+        nextDraft();
+      } else pending.delete(media);
+    }
+  }, {rootMargin:'120px'});
+
+  function designCard(card, index) {
     const ordered = card.status === 'ordered';
     const item = element('li', 'account-design-card');
-    const media = element('div', 'account-design-media');
     const preview = card.files.find(file => file.preview_url);
-    if (preview) {
+    const draft = card.status === 'draft';
+    const media = element(preview || draft ? 'button' : 'div', 'account-design-media');
+    if (preview || draft) {
+      media.type = 'button';
+      media.setAttribute('aria-label', `Xem ảnh ${card.product_name}`);
       const image = element('img', 'account-design-preview');
-      image.alt = '';
-      image.loading = 'lazy';
-      image.addEventListener('error', () => image.remove());
-      image.src = preview.preview_url;
-      media.append(image);
-    }
+      image.alt = card.product_name;
+      image.loading = index < 3 ? 'eager' : 'lazy';
+      image.decoding = 'async';
+      image.fetchPriority = index < 3 ? 'high' : 'auto';
+      const failed = () => {
+        if (image.closest('.account-design-viewer')) closePreview?.();
+        media.textContent = 'Tải lại ảnh';
+        media.setAttribute('aria-label', 'Tải lại ảnh');
+      };
+      let useFile = Boolean(preview);
+      image.addEventListener('error', () => {
+        if (draft && useFile && !signal.aborted) {
+          useFile = false;
+          if (image.closest('.account-design-viewer')) closePreview?.();
+          draw();
+        } else failed();
+      });
+      const signal = request.signal;
+      async function draw() {
+        if (signal.aborted || media.disabled) return;
+        observer?.unobserve(media);
+        pending.delete(media);
+        media.disabled = true;
+        media.textContent = 'Đang tải ảnh…';
+        try {
+          let url = useFile ? preview.preview_url : null;
+          if (!url) {
+            const { renderDraft } = await import('./draft-preview.js');
+            url = await renderDraft(card, signal);
+          }
+          if (signal.aborted) return;
+          media.replaceChildren(image);
+          media.setAttribute('aria-label', `Xem ảnh ${card.product_name}`);
+          image.src = url;
+        } catch {
+          if (!signal.aborted) failed();
+        } finally {
+          media.disabled = false;
+        }
+      }
+      media.addEventListener('click', () => {
+        if (media.contains(image)) showPreview(image, media);
+        else draw();
+      });
+      if (preview) draw();
+      else {
+        media.textContent = 'Xem bản nháp';
+        media.drawDraft = draw;
+        if (observer) observer.observe(media);
+        else {
+          pending.set(media, draw);
+          nextDraft();
+        }
+      }
+    } else media.textContent = 'Chưa có ảnh xem trước';
     const badge = element('span', `account-design-badge is-${card.status}`, ordered ? 'Đã đặt hàng' : 'Bản nháp');
     const body = element('div', 'account-design-body');
     body.append(badge, element('h2', 'account-design-name', card.product_name));
@@ -76,7 +170,15 @@ export function mountAccountDesigns(document) {
 
   function render() {
     const shown = filter === 'all' ? cards : cards.filter(card => card.status === filter);
-    list.replaceChildren(...shown.map(designCard));
+    if (state !== 'ready') {
+      observer?.disconnect();
+      pending.clear();
+      list.replaceChildren();
+    }
+    else if (!list.childElementCount) list.append(...cards.map(designCard));
+    cards.forEach((card, index) => {
+      list.children[index].hidden = filter !== 'all' && card.status !== filter;
+    });
     retry.hidden = state !== 'error';
     start.hidden = state !== 'ready' || cards.length > 0;
     status.textContent = state === 'loading' ? 'Đang tải thiết kế…'
@@ -95,6 +197,7 @@ export function mountAccountDesigns(document) {
 
   async function load() {
     if (!userId || view.location.hash !== '#designs') return;
+    closePreview?.();
     request?.abort();
     const current = new AbortController();
     request = current;
@@ -130,6 +233,7 @@ export function mountAccountDesigns(document) {
   document.addEventListener('memoria:account-profile', event => {
     const id = event.detail?.id ?? null;
     if (id === userId) return;
+    closePreview?.();
     userId = id;
     request?.abort();
     request = null;
@@ -142,6 +246,13 @@ export function mountAccountDesigns(document) {
   });
   retry.addEventListener('click', load);
   view.addEventListener('hashchange', () => {
+    closePreview?.();
+    if (view.location.hash !== '#designs') {
+      request?.abort();
+      request = null;
+      pending.clear();
+      observer?.disconnect();
+    }
     menu.setAttribute('aria-expanded', 'false');
     load();
   });
