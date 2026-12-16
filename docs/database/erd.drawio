@@ -4,10 +4,10 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="MEMORIA LAB — ERD theo SQL trên main e11b978" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=30;spacing=8;" vertex="1" parent="1">
+        <mxCell id="title" value="MEMORIA LAB — ERD baseline SQL (e11b978)" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=30;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="20" width="2450" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="sub" value="46 bảng · 377 cột · 89 FK vật lý | Kế thừa cách chia 7 nhóm trong tài liệu Yến. Chưa xác nhận đã chạy SQL/Azure." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;spacing=8;" vertex="1" parent="1">
+        <mxCell id="sub" value="46 bảng · 377 cột · 89 FK vật lý tại mốc baseline. Xem tài liệu đối chiếu ERD và sổ migration để tra các thay đổi sau mốc này." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=20;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="85" width="2450" height="65" as="geometry" />
         </mxCell>
         <mxCell id="h-A" value="A. Tài khoản và phiên — trang A" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=23;spacing=8;" vertex="1" parent="1">

@@ -1,4 +1,6 @@
-# ERD và đối chiếu tài liệu kiến trúc của Yến
+# ERD baseline và đối chiếu tài liệu kiến trúc của Yến
+
+Sơ đồ Draw.io mô tả cấu trúc ở commit e11b978. Các bảng và quan hệ trong sơ đồ giữ theo baseline để đối chiếu quá trình phát triển.
 
 ## Phạm vi và nguồn
 
@@ -6,7 +8,15 @@
 - Căn cứ vật lý: [create-tables.sql](../../backend/database/create-tables.sql), gồm batch migration 001 nhúng nguyên văn; đối chiếu độc lập với [verify-schema.sql](../../backend/database/verify-schema.sql). Mốc nguồn main: `e11b97859aae6f155fbd2230664c6e3ceb8a6ef6`.
 - Đầu vào tham khảo: `Memoria-Lab-Kien-truc-va-Co-so-du-lieu (1).docx` do trưởng nhóm cung cấp; sử dụng cách chia 7 khối tại mục 4.3. Không coi các đề xuất/mốc chờ trong file là quyết định mới.
 - Bảo toàn nội dung bản nháp draw.io cũ trong trang `08 - Bản nháp gốc của Yến`; không sửa Word, SQL, API, cấu hình dịch vụ hoặc dữ liệu nhóm trong đợt này.
-- 46 bảng, 377 cột, 46 PK và 89 ràng buộc FK. Đây là ERD của script hiện tại, chưa chứng minh script đã chạy trên SQL Server/Azure hoặc toàn bộ yêu cầu nghiệp vụ đã được cưỡng chế.
+- 46 bảng, 377 cột, 46 PK và 89 ràng buộc FK. Đây là số liệu tại mốc baseline. Xem phần đối chiếu sau migration bên dưới.
+
+## Đối chiếu sau migration
+
+Khi dựng SQL Server local từ đầu theo [Setup Guide](../SETUP_GUIDE.md), lượt kiểm tra ngày 16/12/2026 ghi nhận **55 bảng dbo, 464 cột và 109 khóa ngoại** sau khi áp dụng đầy đủ nhóm migration trong hướng dẫn. Đây là kết quả của database kiểm thử riêng. Tra bằng chứng của Azure SQL theo từng mốc ở [sổ migration](../../backend/database/migrations/README.md).
+
+Các phần bổ sung so với sơ đồ baseline gồm tài khoản yêu thích, ảnh đánh giá, hộp thư Liên hệ, quan hệ tệp nguồn với phiên bản thiết kế, danh mục sản phẩm, chương trình khuyến mãi, danh mục phường/xã và ánh xạ tài nguyên Studio. Migration cũng bổ sung dữ liệu thành phẩm SP7 và đơn giá bản in thêm trong dòng đơn. Các nhóm và tệp SQL tương ứng được liệt kê trong [từ điển dữ liệu](tu-dien-du-lieu.md).
+
+Các bảng đối chiếu bên dưới giữ thông tin tại thời điểm thiết kế baseline. Luồng thanh toán, QR và bàn giao thành phẩm hiện hành theo [đặc tả dự án](../../REQUIREMENTS.md) và [Change Log](../../CHANGELOG.md).
 
 ## Cách đọc và mức bảo đảm
 
@@ -29,7 +39,7 @@ Quyền sở hữu, SP7, đúng hai thành phần combo, bất biến thiết k�
 | physical_size dùng 5x15/10x15, kiểu VARCHAR(10) | Seed dùng 5x15cm/10x15cm/A5; cột VARCHAR(20) | Giữ dữ liệu và kiểu SQL, không đổi đơn vị bằng ERD. |
 | files.user_id NULL cho file hệ thống; purpose có asset; size_bytes INT | SQL: user_id NOT NULL; purpose không có asset; size_bytes BIGINT. PR upload có phần cần đối chiếu riêng | Không áp dụng thay đổi quyền/sở hữu hoặc thêm purpose từ file này. |
 | Khóa ghép memories(memory_id,owner_user_id) và FK ghép từ giỏ/đơn | SQL có FK memory_id đơn; order_items không có user_id để tạo cặp như Word mô tả | Chưa có cưỡng chế chủ sở hữu ở các FK này; vẽ FK thật và ghi khoảng trống, service vẫn phải kiểm tra đúng chủ. |
-| memories.music_asset_id → assets | Chưa có cột/FK này trong baseline, dù đặc tả QR có nhạc | Đây là khoảng trống cần xử lý ở phần QR bằng thay đổi schema/code riêng; không thêm đường nối giả. |
+| memories.music_asset_id → assets | Chưa có cột/FK này trong baseline | Nhạc nền thuộc đề xuất cũ đã đưa ra khỏi phạm vi triển khai. |
 | memory_photos PK(memory_id,file_id) | PK(memory_id,sort_no), UQ(memory_id,file_id) | Vẽ đúng PK và UQ; không đảo khóa. |
 | cart/order quantity tối đa 10 | SQL quantity > 0; quy ước hiện hành không áp trần 10 | Không mang giới hạn 10 cũ vào ERD/nghiệp vụ. |
 | Voucher scope=products; đoạn chung nói percent DECIMAL(5,2) | scope=product/all; vouchers.value và snapshot DECIMAL(19,2), fixed có CHECK số nguyên | Giữ enum/kiểu thống nhất; không tạo loại voucher thứ ba. |

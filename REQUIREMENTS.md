@@ -149,7 +149,7 @@ Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng 
 | FR-MEM-05 | Tải ảnh và video tạm | Đề xuất tách đường tải kết quả chụp tạm khỏi trang kỷ niệm; hết hạn tải tạm không tự xóa trang quà tặng. | Khách sở hữu phiên, Customer | Đề xuất chờ xác nhận Q05 | Sau khi được duyệt: hai loại link có vòng đời độc lập; hết hạn tải hiển thị đúng thông báo; không cấp quyền xem toàn bộ dữ liệu tài khoản qua link tải. |
 | FR-PHO-07 | Video quá trình chụp | Đề xuất ghi một đoạn video ngắn không âm thanh từ phiên camera để làm kỷ niệm; khách được chọn bật/tắt, không yêu cầu microphone. Chưa bổ sung tải video tùy ý. | Khách | Đề xuất chờ xác nhận Q05 | Sau khi được duyệt: chỉ ghi khi khách chủ động bật; tắt không tạo video; dừng ghi khi chụp xong/rời phiên; lỗi ghi không chặn chụp ảnh; thời lượng/định dạng/lưu trữ theo cấu hình đã duyệt. |
 
-**QR SP7.** Áp dụng [đặc tả QR của Huy](docs/giai-doan-1/huy-qr-trien-khai.md#13-quy-định-chia-sẻ-và-lưu-dữ-liệu-đã-chốt) cho quyền xem, kích hoạt và thời hạn. Video và link tải tạm theo Q05.
+**QR SP7.** Áp dụng FR-MEM-01–04 và Q06–Q07 cho quyền xem, kích hoạt và thời hạn. [Luồng QR hiện hành](docs/business-workflow.md#trang-kỷ-niệm-sp7) ghi trình tự cấp mã theo dòng đơn và chia sẻ sau thanh toán. Video và link tải tạm theo Q05.
 
 ### 4.5. Custom Studio và file in
 
@@ -272,7 +272,7 @@ Các luồng nghiệm thu chính gồm chụp hoặc tải ảnh, lưu và mở 
 
 ### 6.1. Nguồn lực và kỹ thuật
 
-- Nhóm có tám thành viên; tiến độ cụ thể theo PROJECT_PLAN được duyệt và lịch học phần, không tự ghi thời hạn chưa có nguồn.
+- Nhóm có tám thành viên. Tiến độ và phân công theo [kế hoạch dự án](PROJECT_PLAN.md) và lịch học phần. [Quy cách 8 sản phẩm](data/products/README.md) ghi số ảnh, khổ in và luồng cá nhân hóa hiện hành.
 - Công nghệ: HTML/CSS/JavaScript, Konva.js, Node.js/Express và SQL Server qua mssql. Frontend Vercel, backend Render, cơ sở dữ liệu Azure SQL, kho tệp riêng tư Cloudflare R2 và email Brevo API.
 - Chỉ sản phẩm phẳng một mặt, preview 2D, Admin kiểm tra trước in. Phát triển đủ chức năng TMĐT bắt buộc đồng thời quản lý phạm vi Photobooth/Studio/QR.
 - Giới hạn gói miễn phí, giá hosting, giấy phép và khả năng tích hợp bên ngoài phải kiểm tra theo nguồn thực tế trước khi chốt; không coi con số dự toán brainstorm là bảo đảm dịch vụ.
@@ -302,7 +302,7 @@ Giữ mã yêu cầu để các tài liệu khác cập nhật theo. Khi nhóm p
 | Q04 | Quy cách ảnh và công cụ chỉnh sửa. | Cá nhân hóa và kiểm tra file. | SP4 đúng 1 ảnh, SP6 đúng 3 ảnh. SP1/2/3/5 dùng Sáng tạo, SP4/6/7/8 dùng bố cục cố định. Mỗi sản phẩm dùng quy cách và giới hạn ảnh theo cấu hình hiện hành. |
 | Q05 | Có làm video quá trình chụp không; tự ghi hay tải lên; thời lượng/định dạng; có link tải tạm không. | FR-PHO-07, FR-MEM-05 và lưu trữ. | Video và link tải tạm không thuộc phạm vi bắt buộc bản đầu; không tự triển khai. |
 | Q06 | Quyền xem QR và bật chia sẻ. | FR-MEM-01–04 và quyền riêng tư. | Chủ dòng SP7 đã thanh toán có thể kích hoạt sau khi lưu nội dung. Người có link xem khi đang chia sẻ, còn hạn và đơn chưa hủy. Giữ mã liên kết khi cập nhật hoặc tạm tắt. |
-| Q07 | Thời hạn ảnh tạm, giỏ, đơn, trang QR, video; dọn file mồ côi; điều kiện xóa; duy trì link đến khi chấm xong. | Lưu trữ, riêng tư và trải nghiệm quà tặng. | Đã chốt phần QR SP7. Nháp chưa gắn đơn giữ 7 ngày từ lần cập nhật cuối. Trang giữ 180 ngày từ lần kích hoạt đầu. Hủy đơn hoặc hết hạn khóa chia sẻ ngay. Xem [đặc tả QR của Huy](docs/giai-doan-1/huy-qr-trien-khai.md#13-quy-định-chia-sẻ-và-lưu-dữ-liệu-đã-chốt). Thời hạn phiên, giỏ, đơn và file ngoài QR vẫn mở. |
+| Q07 | Thời hạn ảnh tạm, giỏ, đơn, trang QR, video; dọn file mồ côi; điều kiện xóa; duy trì link đến khi chấm xong. | Lưu trữ, riêng tư và trải nghiệm quà tặng. | Đã chốt phần QR SP7. Nháp chưa gắn đơn giữ 7 ngày từ lần cập nhật cuối. Trang giữ 180 ngày từ lần kích hoạt đầu. Hủy đơn hoặc hết hạn khóa chia sẻ ngay. Xem [luồng QR hiện hành](docs/business-workflow.md#trang-kỷ-niệm-sp7). Thời hạn phiên, giỏ, đơn và file ngoài QR vẫn mở. |
 | Q08 | Pixel/DPI mục tiêu cho từng khổ, độ phân giải ảnh đầu vào, vùng an toàn/bleed, quy tắc QR và tiêu chuẩn thử in. | FR-STU-10, FR-ADM-09. | Đã chốt quy cách bản đầu cho pixel, 300 ppi, lề 3 mm, dung lượng PNG và QR SP7. Thực hiện thử bản in theo [quy cách Studio của Vanh](docs/giai-doan-1/vanh-thiet-ke-studio.md#3-thông-số-mẫu-và-xuất-in). Bleed riêng của xưởng và ngưỡng pixel ảnh đầu vào còn cần đối chiếu. |
 | Q09 | Điều kiện voucher và khuyến mãi trực tiếp. | Giá, checkout và voucher. | Loại dòng đang sale khỏi phần tiền hàng xét voucher. Mức giảm, thời hạn và lượt sử dụng theo cấu hình. |
 | Q10 | Địa giới và bảng phí giao hàng. | FR-SHP-01/02. | Chọn phường/xã theo tỉnh/thành. Ba vùng áp dụng 20.000/30.000/40.000 đồng, miễn phí từ 300.000 đồng tiền hàng sau voucher. |
