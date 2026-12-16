@@ -44,7 +44,20 @@ Nhóm chuẩn bị [bộ 15 skill Superpowers](ai-development-skills/README.md) 
 
 ## Ví dụ prompt và yêu cầu đã khai báo
 
-Các prompt đại diện dưới đây minh họa cách giao việc cho AI Agent trong dự án. Prompt 1–4 và 6–9 được biên soạn từ bản khai báo của tám thành viên để thể hiện ngữ cảnh, việc cần làm và đầu ra. Prompt 5 là lời nhắc gốc đã lưu. Các kết quả kiểm tra được ghi theo phiên bản và môi trường trong bản khai báo.
+Các prompt đại diện dưới đây minh họa cách giao việc cho AI Agent trong dự án. Prompt 1–4 và 6–17 được biên soạn từ bản khai báo của tám thành viên để thể hiện ngữ cảnh, việc cần làm và đầu ra. Prompt 5 là lời nhắc gốc đã lưu. Các kết quả kiểm tra được ghi theo phiên bản và môi trường trong bản khai báo.
+
+### Tra prompt theo thành viên
+
+| Thành viên | Các prompt đại diện |
+| --- | --- |
+| Trần Lâm Huy | 3. ERD · 10. Giá bản in · 5. Tạo ảnh trang kỷ niệm |
+| Nguyễn Hoàng Kim Anh | 6. Chuyển ảnh sang luồng thiết kế · 11. API sản phẩm |
+| Vương Thị Anh | 1. Luồng Sáng tạo · 12. Lưu phiên bản Studio |
+| Nguyễn Ngọc Thuý Quyên | 2. Thao tác sau mua · 13. Checkout theo dòng giỏ |
+| Phạm Đình Quang | 7. Wishlist · 14. Khôi phục mật khẩu |
+| Vũ Hà Phi Yến | 8. Quyền tải thành phẩm QR · 15. Dịch vụ email |
+| Vũ Trọng Huy | 9. Kết quả VNPay · 16. Phí vận chuyển |
+| Lâm Phú Cường | 4. Tài nguyên Studio · 17. Dashboard |
 
 ### Prompt 1. Hoàn thiện luồng Sáng tạo
 
@@ -99,3 +112,51 @@ Biên soạn từ [Nhật ký của Vũ Hà Phi Yến](docs/ai-usage/vu-ha-phi-y
 > Hãy đối chiếu Return URL, IPN và API chi tiết đơn với màn hình kết quả thanh toán. Kiểm tra việc xác nhận đúng mã đơn, số tiền và trạng thái. Trang kết quả chỉ hiện thông tin sau khi API xác nhận quyền truy cập, và phải dọn dữ liệu cũ khi lần đọc mới thất bại. Bổ sung ca kiểm thử cho trường hợp 401, 403 và đơn được thanh toán từ lần thử khác. Ghi tách kiểm thử mô phỏng và giao dịch Sandbox thật.
 
 Biên soạn từ [Nhật ký của Vũ Trọng Huy](docs/ai-usage/vu-trong-huy/gd3-thanh-toan-van-chuyen.md). Kết quả phần này được ghi theo môi trường mock/unit và trình duyệt local dùng API giả.
+
+### Prompt 10. Tính giá theo số bản in
+
+> Hãy đối chiếu công thức giá giữa màn xem trước, giỏ và dòng đơn. SP1, SP2, SP3, SP5 và SP7 tính giá bản đầu rồi cộng 30.000 đồng cho mỗi bản thêm. SP4, SP6 và SP8 tính theo đơn giá nhân số bản. Kiểm tra cả tám sản phẩm ở số lượng một và hai. Khi đổi tùy chọn, ghi vào đúng dòng giỏ. Nếu dòng cũ đã mất, chỉ tạo dòng mới sau khi khách xác nhận. Ghi riêng kết quả mô phỏng và kết quả thử migration.
+
+Biên soạn từ [Nhật ký của Trần Lâm Huy](docs/ai-usage/tran-lam-huy/gd3-gio-hang-gia-ban-in.md). Nhật ký ghi đã kiểm tra giá một và hai bản cho tám sản phẩm, cùng ca khôi phục dòng SP1 trên trình duyệt với dữ liệu mô phỏng.
+
+### Prompt 11. Rà API danh mục và chi tiết sản phẩm
+
+> Hãy đọc cấu trúc dữ liệu của tám sản phẩm và danh sách lựa chọn đã chốt. Đối chiếu các trường dùng trong API danh mục và API chi tiết với phần hiển thị ở cửa hàng. Kiểm tra cách tra giá và phụ phí theo sản phẩm và lựa chọn. Bổ sung ca cho sản phẩm hoặc mã lựa chọn không tồn tại. Khi bàn giao, ghi rõ dữ liệu nào lấy từ API, trường nào cần thống nhất thêm và các ca đã kiểm tra.
+
+Biên soạn từ [Nhật ký của Nguyễn Hoàng Kim Anh](docs/ai-usage/nguyen-hoang-kim-anh/gd2-api-va-giao-dien-san-pham.md). Bản khai báo ghi AI hỗ trợ cấu trúc API, kết nối dữ liệu giao diện và rà soát trường hợp mã sản phẩm hoặc lựa chọn không hợp lệ.
+
+### Prompt 12. Lưu và mở lại phiên bản thiết kế Studio
+
+> Hãy rà luồng lưu và mở thiết kế qua API /api/designs. Đối chiếu dữ liệu với designs, design_versions, combo_groups và template_id. Giữ các trường ảnh nguồn, vị trí cắt, chữ, sticker, nền và vùng khóa đúng cấu trúc canvas_config_json. Kiểm tra quyền theo chủ thiết kế và từng phiên bản. Ghi rõ thao tác nào cần module quản lý tệp, bổ sung ca lưu/đọc lại và cập nhật hợp đồng API theo đầu ra đã kiểm tra.
+
+Biên soạn từ [Nhật ký của Vương Thị Anh](docs/ai-usage/vuong-thi-anh/gd2-studio.md). Nhật ký ghi 7/7 ca kiểm thử nhóm lưu thiết kế đạt tại thời điểm bàn giao.
+
+### Prompt 13. Checkout theo các dòng giỏ được chọn
+
+> Hãy cập nhật giỏ theo quy tắc cho phép thêm sản phẩm khi chưa có ảnh. Giữ giỏ trình duyệt khi khách đăng nhập. Ở checkout, nhận các mã dòng giỏ khách đã chọn, kiểm tra quyền và độ hoàn thiện từng dòng, rồi giữ lại các dòng chưa đặt. Cấp mã liên kết QR khi tạo dòng đơn SP7 và khóa phiên bản thiết kế sau khi thanh toán thành công. Rà các ràng buộc SQL liên quan và bổ sung ca cho giỏ thiếu ảnh, dòng chưa chọn và lỗi tạo đơn.
+
+Biên soạn từ [Nhật ký của Nguyễn Ngọc Thuý Quyên](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-gio-don-theo-quy-tac-moi.md). Nhật ký ghi các thay đổi ở migration 009, hợp đồng checkout, xử lý trạng thái sau thanh toán và điểm nối QR.
+
+### Prompt 14. Rà luồng đổi và khôi phục mật khẩu
+
+> Hãy rà thao tác đổi mật khẩu khi đã đăng nhập và luồng đặt lại mật khẩu qua email. Đối chiếu quyền của tài khoản, thời hạn và khả năng dùng một lần của token. Kiểm tra thu hồi các phiên theo quy tắc sau khi đổi mật khẩu. Bổ sung ca token hết hạn, token đã dùng, xác nhận đồng thời và lỗi gửi email. Tách kết quả kiểm thử SQL riêng, email giả lập và thao tác nhận thư thật.
+
+Biên soạn từ [Nhật ký của Phạm Đình Quang](docs/ai-usage/pham-dinh-quang/gd2-account-management.md). Bản ghi ghi nhận kiểm thử token, thu hồi phiên và xử lý gửi lại, đồng thời mô tả lần người dùng tự thử email khôi phục trên môi trường local.
+
+### Prompt 15. Bàn giao dịch vụ email Brevo dùng chung
+
+> Hãy rà cấu hình Brevo, dịch vụ gửi email dùng chung và script gửi thư thử. Xác định trường bắt buộc trong biến môi trường và cách module tài khoản gọi dịch vụ. Chuẩn bị hướng dẫn cấu hình và ca kiểm tra cho người tiếp nhận. Giữ API key trong cấu hình riêng. Ghi riêng trường hợp kiểm tra cấu hình, kiểm tra bằng dữ liệu giả lập và trường hợp đã xác nhận thư đến hộp thư thử.
+
+Biên soạn từ [Nhật ký của Vũ Hà Phi Yến](docs/ai-usage/vu-ha-phi-yen/gd2-shared-email-service.md). Nhật ký ghi commit bàn giao lớp email và cấu hình. Bản ghi yêu cầu xác minh với cấu hình hợp lệ trước khi kết luận đã gửi email tới người nhận.
+
+### Prompt 16. Tính phí vận chuyển và kiểm tra ngưỡng miễn phí
+
+> Hãy rà luồng báo phí theo vùng và luồng chốt phí khi tạo đơn. Tính phí một lần cho mỗi đơn. Xét ngưỡng miễn phí 300.000 đồng trên tiền hàng sau voucher. Báo phí tham khảo phải thể hiện nếu đang dùng biểu phí nháp. Khi tạo đơn, dùng biểu phí đã phê duyệt còn hiệu lực. Kiểm tra ba vùng, ngưỡng sát mốc miễn phí, biểu phí hết hiệu lực và tình huống chưa có biểu phí được duyệt.
+
+Biên soạn từ [Nhật ký của Vũ Trọng Huy](docs/ai-usage/vu-trong-huy/gd2-shipping-fee-cod-vnpay.md). Nhật ký ghi 46/46 ca vận chuyển dùng mock đạt tại mốc bàn giao. Lượt đó chưa thử SQL Server thật hoặc Render.
+
+### Prompt 17. Đối chiếu các chỉ số Dashboard Admin
+
+> Hãy đối chiếu các chỉ số Dashboard Admin với dữ liệu SQL của đơn hàng, lần thanh toán, khách hàng và giao hàng. Dùng truy vấn chỉ đọc cho phép lọc khoảng thời gian. Kiểm tra đơn thanh toán thành công, callback lặp, đơn hủy, khoảng ngày rỗng và SP8 được tính theo đơn vị combo. Bổ sung ca quyền Admin và ghi số liệu đối chiếu từ database thử riêng.
+
+Biên soạn từ [Nhật ký của Lâm Phú Cường](docs/ai-usage/lam-phu-cuong/gd3-admin-dashboard.md). Nhật ký ghi việc chạy fixture trên SQL Server local và đối chiếu kết quả API, giao diện và truy vấn SQL.
