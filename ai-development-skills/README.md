@@ -2,7 +2,7 @@
 
 Bộ skill AI dùng chung cho phát triển Memoria Lab. Nguồn chính dễ tìm nằm tại [superpowers/skills](superpowers/skills); không nằm trong mã chạy website.
 
-## Đã cài trong nhánh này
+## Bộ skill trong repository
 
 - 15 skill từ [obra/superpowers](https://github.com/obra/superpowers), phiên bản 7.0.2, commit `22f0b463e7a5e579904dd6211a520321035526f7`.
 - Toàn bộ tài nguyên đi cùng từng skill, README gốc và [giấy phép MIT](superpowers/LICENSE).
@@ -15,7 +15,7 @@ Bộ skill AI dùng chung cho phát triển Memoria Lab. Nguồn chính dễ tì
 ## Bắt đầu
 
 1. Clone hoặc checkout đúng nhánh chứa bộ này, mở Memoria-Lab làm workspace.
-2. Đọc [AGENTS.md](../AGENTS.md), [phạm vi hiện hành đã xác nhận](PROJECT-CONTEXT.md) và [hướng dẫn áp dụng](PROJECT-INTEGRATION.md).
+2. Đọc [AGENTS.md](../AGENTS.md), [phạm vi hiện hành](../REQUIREMENTS.md) và [hướng dẫn áp dụng](PROJECT-INTEGRATION.md).
 3. Mở phiên AI mới hoặc refresh danh sách skill theo công cụ; làm theo hướng dẫn kiểm tra riêng bên dưới.
 4. Yêu cầu AI nêu đúng đường dẫn skill nó đã đọc. Chỉ có link GitHub không bảo đảm chatbot đã đọc repository hoặc có native skill discovery.
 

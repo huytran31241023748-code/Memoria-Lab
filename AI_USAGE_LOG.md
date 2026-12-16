@@ -1,8 +1,25 @@
-# Nhật ký sửa PR #16 ngày 09/12/2026
+# Nhật ký sử dụng AI — Memoria Lab
+
+Tra nhật ký chi tiết từ giai đoạn 2 theo thành viên:
+
+- [Cường](docs/ai-usage/lam-phu-cuong/)
+- [Kim Anh](docs/ai-usage/nguyen-hoang-kim-anh/)
+- [Quyên](docs/ai-usage/nguyen-ngoc-thuy-quyen/)
+- [Quang](docs/ai-usage/pham-dinh-quang/)
+- [Huy](docs/ai-usage/tran-lam-huy/)
+- [Yến](docs/ai-usage/vu-ha-phi-yen/)
+- [Vũ Huy](docs/ai-usage/vu-trong-huy/)
+- [Vanh](docs/ai-usage/vuong-thi-anh/)
+
+Ghi theo đầu việc: công cụ, yêu cầu, phần AI hỗ trợ, kết quả kiểm chứng và giới hạn. Xem [AGENTS.md](AGENTS.md) để tra hướng dẫn dành cho AI.
+
+## Bản ghi chung theo các mốc trước đây
+
+### Nhật ký sửa PR #16 ngày 09/12/2026
 
 AI hỗ trợ chuẩn hóa ID mẫu, trường hình học/lớp/file, QR chỉ SP7, lề preview, lưu nháp v3 và bài kiểm thử prototype theo quy ước nhóm. Không nối API, chạy SQL, thay Studio chính thức hoặc thêm liên kết tới trang chưa có. Kiểm thử Canvas/QR giả lập không chứng minh quét/in thực tế. Giữ lịch sử thành viên; trưởng nhóm tự merge.
 
-# AI USAGE LOG – MEMORIA LAB
+### AI USAGE LOG – MEMORIA LAB
 **Dự án: Memoria Lab**
 
 ## Bổ sung 08/12/2026 — Chuẩn bị triển khai Vercel

@@ -1,20 +1,9 @@
 # Cách đóng góp
 
-1. Đọc đúng giai đoạn, bản đồ file và đầu vào cần nhận trước khi sửa.
-2. Cập nhật `main` rồi tạo nhánh theo chức năng/nội dung. Ví dụ: `feature/account-auth`,
-   `feature/studio-editor`, `fix/cart-design-identity`, `docs/order-specification`, `test/payment-callbacks`.
-3. Không đặt nhánh theo tên người, mã nhiệm vụ hoặc giai đoạn. Không sửa trực tiếp `main`.
-4. Trên nhánh có README ở gốc: thêm phần ngắn mục tiêu, file thay đổi, cách chạy, kiểm tra và phần còn thiếu.
-   Trước khi merge, chuyển hướng dẫn cần giữ vào tài liệu module và giữ README tổng quan phù hợp với `main`.
-5. Commit theo thay đổi có ý nghĩa, chạy `npm run check` và `npm test` khi chạm nền tảng/backend.
-6. Push nhánh, mở PR có base `main`; điền mẫu PR, gắn đầu vào và người nhận. Không đánh dấu kiểm tra chưa chạy.
-7. Nếu đổi trường dữ liệu/API/SQL, cập nhật bên gọi và báo chủ phần việc. Yến quản lý SQL, không tạo DB riêng lệch bản chung.
-8. Sau review và kiểm tra, người được giao quyền merge gộp PR. Thành viên khác cập nhật từ `main` trước khi làm tiếp.
+1. Đọc [yêu cầu hiện hành](REQUIREMENTS.md), [bản đồ file](docs/architecture/file-map.md) và phần bàn giao liên quan.
+2. Cập nhật bản `main`. Đặt tên nhánh theo chức năng khi sửa mã, cấu hình, SQL, test hoặc tài nguyên chạy. Tài liệu thuần nội dung áp dụng [quy trình nộp tài liệu](docs/branch-workflow.md) và quyền được giao.
+3. Ghi rõ mục tiêu, các module bị ảnh hưởng và cách kiểm tra. Khi thay đổi API hoặc SQL, cập nhật bên gọi, tài liệu và bàn giao người phụ trách theo [quy ước dự án](docs/QUY_UOC_DU_AN.md).
+4. Chạy kiểm tra phù hợp. Ghi kết quả và giới hạn. Với PR, chọn base `main`, điền mẫu và gắn người review. Sau khi hợp nhất, kiểm tra bản tích hợp theo phạm vi thay đổi.
+5. Cập nhật [Change Log](CHANGELOG.md) khi có thay đổi lớn so với phạm vi đã chốt. Ghi sử dụng AI qua [AI Usage Log](AI_USAGE_LOG.md).
 
-Giai đoạn này người dùng đã giao quyền tạo nhánh, mở PR và tự merge phần tổ chức nền tảng sau kiểm tra.
-Quyền đó không thay cho nghiệm thu các chức năng được phát triển về sau.
-
-Không tạo hàng loạt nhánh rỗng để thay cho nhiệm vụ; tạo nhánh khi thực sự làm chức năng đó.
-Nhánh lịch sử giữ nguyên. Ghi hỗ trợ AI theo `docs/ai-usage/<ten-thanh-vien>/<ten-phan-viec>.md`; không thay tác giả bằng tên thành viên không thực hiện.
-
-[Quy trình thao tác chi tiết](docs/branch-workflow.md) · [Cách bàn giao](docs/ban-giao/README.md)
+Đầu ra và trách nhiệm bàn giao được mô tả tại [docs/ban-giao](docs/ban-giao/README.md).

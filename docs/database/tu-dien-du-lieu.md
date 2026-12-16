@@ -1,5 +1,7 @@
 # Từ điển dữ liệu — Huy tiếp nhận từ Yến
 
+> Từ điển theo mốc thiết kế. Đối chiếu [ERD baseline](erd-doi-chieu.md), [sổ migration](../../backend/database/migrations/README.md) và kết quả Azure theo phiên bản trước khi sử dụng cấu trúc trong báo cáo hoặc code.
+
 Điều chỉnh 07/12: giữ nguyên nội dung và đóng góp Yến đã bàn ở GĐ1. Huy quản lý bản cấu trúc chung từ GĐ2; chủ module cung cấp trường, ràng buộc và script của mình theo [quy trình SQL](../../backend/database/migrations/README.md). ERD nháp ghi người xây ban đầu không tự chuyển thành ERD đã nghiệm thu. Yến chuẩn bị lớp kết nối mssql và phụ trách dữ liệu file của module upload. Huy cấu hình kết nối thực tế.
 
 **Loại:** Cả hai. **Giai đoạn 1:** Bản bàn giao dữ liệu dùng chung. Các bảng dưới đây ghi tên và quy tắc để các module đối chiếu trước khi viết SQL. ERD và bộ script được xác nhận riêng bằng kết quả chạy trên CSDL thử.

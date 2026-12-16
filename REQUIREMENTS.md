@@ -1,10 +1,6 @@
 # Requirements
 
-> Cập nhật triển khai 02/12: HTML/CSS/JavaScript + Node.js/Express + SQL Server, quản trị bằng SSMS đã được nhóm xác nhận. Lớp dữ liệu dùng `mssql`, Studio dùng Konva.js, triển khai ứng dụng trên Vercel. Đọc [quyết định kỹ thuật hiện hành](docs/quyet-dinh-ky-thuat.md); các ghi chú chọn canvas/hosting cũ không còn là quyết định mở cho hai phần này. Tám sản phẩm; QR chỉ sản phẩm 7 trong bản đầu; sản phẩm 1 không QR; Scrapbook A5 một mặt có đế; combo hai thiết kế. Không đưa video/link tải tạm vào phần bắt buộc. Đọc [quy ước hiện hành](docs/QUY_UOC_DU_AN.md) và [sáu giai đoạn](docs/ke-hoach/6-giai-doan.md). Các mức phí/giới hạn/chính sách chưa chốt vẫn để mở. Bộ khung không xác nhận chức năng đã xong.
-
-Memoria Lab là website thương mại điện tử quà tặng kỷ niệm cá nhân hóa, kết hợp Web Photobooth, Custom Studio, trang kỷ niệm truy cập qua mã QR và đặt in sản phẩm vật lý. Tài liệu là căn cứ phân tích, thiết kế, phát triển và kiểm thử hệ thống trong học phần Phát triển ứng dụng thương mại điện tử.
-
-Phạm vi chức năng được viết theo brainstorm của dự án. Phương thức thanh toán đã được xác nhận: **VNPay Sandbox và COD, trong đó COD áp dụng được cho cả hàng bán sẵn và hàng cá nhân hóa**. Các chính sách hoặc thông số chưa được xác nhận được dẫn tới bảng quyết định tại mục 6.3; không coi những mục này là cam kết đã được thông qua.
+Đặc tả hiện hành của Memoria Lab: Website thương mại điện tử sản phẩm lưu niệm cá nhân hóa. Các mã FR, NFR và Q được giữ để đối chiếu với báo cáo và ca kiểm thử. Xem [nhật ký thay đổi phạm vi](CHANGELOG.md) để tra quyết định mới và [hồ sơ kiểm thử](docs/kiem-thu/) để tra kết quả thực tế.
 
 ## 1. Mục tiêu dự án
 
@@ -19,7 +15,7 @@ Quà tặng vật lý cũng thường tách rời ảnh, lời nhắn và nội 
 - Phục vụ học sinh, sinh viên, các cặp đôi và nhóm bạn trẻ, chủ yếu trong độ tuổi 16–26, có nhu cầu lưu giữ kỷ niệm và tạo quà tặng cá nhân hóa.
 - Cho phép khách chụp Photobooth bằng webcam hoặc tải ảnh, tùy chỉnh thiết kế, xem trước và đặt mua trên cùng website.
 - Hỗ trợ cá nhân hóa bằng ảnh, văn bản, sticker và khung mẫu; khách có thể điều chỉnh bố cục trong vùng thiết kế được phép.
-- Kết nối sản phẩm vật lý với trang kỷ niệm có ảnh, lời nhắn và nhạc nền thông qua mã QR.
+- Kết nối sản phẩm vật lý với trang kỷ niệm có ảnh và lời nhắn thông qua mã QR của SP7.
 - Giúp đơn vị bán tiếp nhận cấu hình thiết kế có cấu trúc, kiểm tra phiên bản trước in và quản lý đơn hàng, thanh toán, vận chuyển tập trung.
 
 ### 1.3. Mục tiêu hệ thống và điểm khác biệt
@@ -51,13 +47,13 @@ Nhận ảnh từ Photobooth hoặc ảnh tải lên; sử dụng template; thê
 
 **QR và kỷ niệm số**
 
-Tạo QR liên kết trang kỷ niệm tối ưu cho điện thoại, hỗ trợ ảnh, lời nhắn và nhạc nền. QR là một thành phần có thể đặt trên thiết kế để in lên quà. QR kỷ niệm khác QR thanh toán.
+Mã QR trên thành phẩm SP7 mở trang kỷ niệm gồm ảnh và lời nhắn khi trang đang chia sẻ và còn đủ điều kiện truy cập.
 
 Phương án bổ sung được đề xuất ở mục 4.4: tách link tải ảnh/video tạm khỏi trang kỷ niệm gắn với sản phẩm; video ghi lại trải nghiệm chụp là tùy chọn cần xác nhận. Video và tải tạm theo Q05. Quyền xem, cách kích hoạt và thời hạn lưu trang QR SP7 theo Q06–Q07.
 
 **TMĐT và quản trị**
 
-Website khách hàng và khu vực Admin, có danh mục, sản phẩm, tìm kiếm/lọc/sắp xếp, tài khoản, giỏ hàng, đặt hàng, VNPay Sandbox, COD, vận chuyển, voucher, review/rating, gợi ý sản phẩm, quản lý template/sticker/khung, duyệt thiết kế, tải file in và thống kê.
+Website có danh mục, sản phẩm, tìm kiếm, lọc, sắp xếp, tài khoản, yêu thích, giỏ hàng, đặt hàng, thanh toán VNPay Sandbox, vận chuyển, voucher, khuyến mãi trực tiếp, đánh giá, quản lý đơn và thành phẩm. Trang Liên hệ tiếp nhận yêu cầu và cấp mã xác nhận. Admin tra cứu yêu cầu, quản lý tài nguyên và xem Dashboard.
 
 ### 2.2. Ngoài phạm vi
 
@@ -65,7 +61,7 @@ Website khách hàng và khu vực Admin, có danh mục, sản phẩm, tìm ki�
 - Ứng dụng di động native; chỉnh sửa đồng thời nhiều người; thiết kế album nhiều trang phức tạp.
 - Tự động kết nối hoặc điều khiển máy in, dây chuyền sản xuất; hệ thống quản lý nguyên vật liệu và kế toán chuyên sâu.
 - Nền tảng nhiều người bán hoặc sàn giao dịch; phiên bản đầu sử dụng một đơn vị vận hành với vai trò Admin.
-- Thu tiền thật bằng cấu hình VNPay production. Tích hợp được xác nhận cho đồ án là VNPay Sandbox; chế độ giao dịch thực và vận hành COD ngoài đời chưa được xác nhận.
+- Thanh toán khi nhận hàng (COD), thu tiền thật qua VNPay production và nhạc nền cho trang kỷ niệm nằm ngoài phạm vi phiên bản triển khai.
 - Lưu bản nháp dài hạn độc lập với giỏ/đơn và không giới hạn thời gian. Việc giữ thiết kế để sửa từ giỏ và lưu phiên bản đơn vẫn nằm trong phạm vi.
 
 ### 2.3. Nguyên tắc phạm vi
@@ -79,8 +75,8 @@ Không tự ý loại bỏ yêu cầu bắt buộc của học phần để bổ
 | Vai trò | Nhiệm vụ chính | Quyền hạn |
 |---|---|---|
 | Guest | Tìm hiểu sản phẩm, thử Photobooth và Custom Studio | Xem thông tin công khai; sử dụng webcam sau khi cho phép; thử thiết kế trong phiên. Phải đăng nhập để lưu vào giỏ và đặt hàng. |
-| Customer | Mua hàng, quản lý thiết kế và theo dõi đơn | Quản lý hồ sơ, giỏ, thiết kế, đơn và kỷ niệm của mình; thanh toán; gửi bản sửa khi được yêu cầu; đánh giá sản phẩm khi đủ điều kiện. |
-| Admin | Quản lý cửa hàng và xử lý đơn | Quản lý sản phẩm, biến thể, khung, sticker, template, tài khoản, khuyến mãi, đơn; duyệt/yêu cầu sửa; tải file phục vụ in; cập nhật trạng thái và xem Dashboard. |
+| Customer | Mua hàng, quản lý thiết kế và theo dõi đơn | Quản lý hồ sơ, giỏ, thiết kế, đơn hàng và kỷ niệm của mình. Thanh toán và đánh giá khi đủ điều kiện. |
+| Admin | Quản lý cửa hàng và xử lý đơn | Quản lý danh mục, sản phẩm, tài khoản, tài nguyên, khuyến mãi, yêu cầu liên hệ và đơn hàng. Tải thành phẩm, cập nhật xử lý đơn và xem Dashboard. |
 | Người nhận hoặc người xem kỷ niệm | Xem nội dung được chủ sở hữu chia sẻ qua QR | Đây là ngữ cảnh truy cập trang kỷ niệm, không nhất thiết là một tài khoản mới. Cách cấp quyền chia sẻ theo Q06; không được truy cập ảnh gốc riêng tư, thiết kế chỉnh sửa hay dữ liệu đơn. |
 
 VNPay và dịch vụ vận chuyển là hệ thống bên ngoài, không phải vai trò có tài khoản sử dụng website. Chưa tách nhân viên xử lý đơn thành vai trò riêng.
@@ -93,7 +89,7 @@ VNPay và dịch vụ vận chuyển là hệ thống bên ngoài, không phải
 | Thử Photobooth/Studio | Có | Có | Có thể xem như giao diện công khai | Không được mở thiết kế nguồn qua QR |
 | Lưu thiết kế vào giỏ, đặt hàng | Không | Của mình | Không thuộc nghiệp vụ Admin | Không |
 | Sửa thiết kế trong giỏ | Không | Của mình | Không sửa thay khách | Không |
-| Sửa thiết kế đơn khi được yêu cầu | Không | Của mình, đúng trạng thái | Yêu cầu sửa/duyệt | Không |
+| Sửa bản nháp và thiết kế trong giỏ | Theo điều kiện đăng nhập | Của mình, theo trạng thái | Không sửa thay khách | Không |
 | Xem đơn và ảnh riêng tư của đơn | Không | Của mình | Phục vụ vận hành được phân quyền | Không |
 | Xem trang kỷ niệm | Theo quyền chia sẻ Q06 | Của mình hoặc được chia sẻ | Theo quyền vận hành | Theo quyền chia sẻ Q06 |
 | Đánh giá sản phẩm | Không | Đã mua và đơn hoàn thành | Không đăng đánh giá thay khách | Không |
@@ -121,7 +117,7 @@ Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng 
 | FR-AUTH-03 | Hồ sơ và địa chỉ | Xem, sửa thông tin cá nhân và địa chỉ nhận hàng của chính mình. | Customer, Admin với hồ sơ của mình | Must | Lưu và đọc lại đúng thông tin; từ chối sửa hồ sơ người khác; địa chỉ của đơn đã đặt không bị thay đổi chỉ vì cập nhật hồ sơ. |
 | FR-AUTH-04 | Đổi và khôi phục mật khẩu | Đổi mật khẩu có kiểm tra quyền; khôi phục qua email. | Customer, Admin | Should | Đổi mật khẩu yêu cầu xác minh thích hợp; liên kết khôi phục chỉ có hiệu lực theo cấu hình được chốt và không dùng lại sau khi đã sử dụng; không trả mật khẩu cũ. |
 | FR-CUS-02 | Lịch sử xem, mua và đơn | Xem sản phẩm đã xem, đã mua và đơn hàng của mình. | Customer | Must | Danh sách mua/đơn đúng tài khoản; mở được chi tiết và trạng thái; lịch sử xem không hiển thị dữ liệu riêng của tài khoản khác. |
-| FR-CUS-04 | Sản phẩm yêu thích | Thêm hoặc bỏ sản phẩm khỏi danh sách yêu thích. | Customer | Should | Danh sách lưu theo tài khoản; thao tác không tạo mục trùng; tài khoản khác không sửa được. |
+| FR-CUS-04 | Sản phẩm yêu thích | Thêm hoặc bỏ sản phẩm khỏi danh sách yêu thích. | Khách | Should | Khách chưa đăng nhập lưu trên trình duyệt. Khách đã đăng nhập lưu theo tài khoản. Tránh mục trùng và kiểm tra quyền khi ghi vào tài khoản. |
 
 ### 4.3. Trang chủ, danh mục và sản phẩm
 
@@ -132,7 +128,7 @@ Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng 
 | FR-PRD-01 | Danh mục và chi tiết | Xem loại quà, ảnh, mô tả, quy cách, chất liệu, phụ kiện và khả năng cá nhân hóa. | Khách | Must | Mở đúng sản phẩm; chỉ chọn biến thể tồn tại; sản phẩm có template chỉ hiển thị template tương thích; khổ và đơn vị đo rõ ràng. |
 | FR-PRD-02 | Tìm kiếm và sắp xếp | Tìm theo từ khóa, duyệt danh mục, sắp xếp giá/mới nhất/bán chạy. | Khách | Must | Trả kết quả đúng bộ dữ liệu kiểm thử; đổi thứ tự cho kết quả tương ứng; có thông báo khi không có kết quả; cách tính bán chạy được xác nhận tại Q12. |
 | FR-PRD-04 | Lọc kết hợp | Tối thiểu năm thuộc tính: loại sản phẩm, kích thước, chất liệu, khoảng giá và chủ đề. | Khách | Must | Kết hợp nhiều điều kiện cho kết quả thỏa đồng thời; xóa bộ lọc khôi phục danh sách phù hợp; kiểm tra cả trường hợp không có kết quả và khoảng giá sai. |
-| FR-PRD-06 | Giá theo lựa chọn | Cập nhật giá dự kiến theo biến thể, số lượng và phụ kiện. | Khách | Must | Đổi từng lựa chọn làm giá thay đổi đúng cấu hình; số lượng không hợp lệ bị từ chối; tổng cuối cùng luôn được server tính lại theo FR-ORD-02. |
+| FR-PRD-06 | Giá theo lựa chọn và bản in | Tính giá theo sản phẩm, biến thể, phụ kiện và số bản của cùng thiết kế. | Khách | Must | SP1, SP2, SP3, SP5 và SP7 cộng 30.000 đồng cho mỗi bản thêm sau bản đầu. SP4, SP6 và SP8 tính theo đơn giá nhân số bản. Tổng cuối do backend tính theo FR-ORD-02. |
 | FR-PRD-07 | Sản phẩm liên quan | Gợi ý sản phẩm hoặc phụ kiện phù hợp với sản phẩm đang xem. | Khách | Must | Gợi ý có quan hệ xác định trong dữ liệu; mở đúng chi tiết; không gợi ý sản phẩm bị ẩn; không tuyên bố dùng AI khi chỉ dùng quy tắc. |
 | FR-PRD-09 | Review và rating | Hiển thị đánh giá và điểm trung bình; chỉ khách đã mua sản phẩm trong đơn hoàn thành được đánh giá. | Khách xem, Customer gửi | Must | Người chưa đủ điều kiện bị từ chối ở API; điểm ngoài thang đã chốt Q14 bị từ chối; điểm trung bình tính đúng các đánh giá hợp lệ. Số lượt/sửa đánh giá theo Q14. |
 
@@ -144,12 +140,12 @@ Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng 
 | FR-PHO-02 | Chọn khung và khổ | Chọn khổ tương thích sản phẩm và khung 1×3, 1×4 hoặc 2×2 theo tài nguyên đã có. | Khách | Must | Số ô và tỉ lệ khớp khung; lựa chọn không tương thích bị chặn; chuyển khung không âm thầm làm mất ảnh mà không thông báo. |
 | FR-PHO-03 | Bộ lọc màu | Chọn bộ lọc cho preview và ảnh chụp, theo các mẫu màu đã chuẩn bị. | Khách | Must | Bộ lọc lựa chọn xuất hiện trong ảnh kết quả; không chỉ áp hiệu ứng lên video xem trước; danh sách bộ lọc nghiệm thu thuộc Q03. |
 | FR-PHO-04 | Đếm ngược và chụp liên tiếp | Hiển thị đếm ngược trong khoảng lựa chọn 3–5 giây của brainstorm và chụp đủ ảnh theo khung; có hiệu ứng báo chụp. | Khách | Must | Chụp đúng số ô, không chụp trùng do bấm nhiều lần; đếm ngược và trạng thái rõ; lỗi camera giữa chừng không sinh kết quả giả hoàn tất. |
-| FR-PHO-05 | Xem lại, chụp lại và tải ảnh | Xem ảnh từng ô; chụp lại ô chưa phù hợp hoặc thay bằng ảnh từ máy. | Khách | Must | Thay ảnh đúng ô, không thay nhầm ảnh đã giữ; ảnh tải lên tuân thủ FR-STU-02; người không cấp camera vẫn tiếp tục thiết kế được. |
+| FR-PHO-05 | Xem lại và chụp lại | Xem ảnh theo từng ô và chụp lại ảnh chưa phù hợp. Ảnh có sẵn được tải từ trang chi tiết sản phẩm. | Khách | Must | Chụp lại đúng ô. Hướng khách tới luồng tải ảnh khi camera không khả dụng. |
 | FR-PHO-06 | Chuyển sang Studio | Chuyển các ảnh và khung đã chọn vào Custom Studio để chỉnh sửa tiếp. | Khách | Must | Ảnh giữ đúng thứ tự ô và khổ; không buộc chụp lại; ảnh có thể tiếp tục dùng trong thiết kế và giỏ của đúng khách. |
-| FR-MEM-01 | Nội dung trang kỷ niệm | Tạo nội dung ảnh, lời chúc và nhạc nền gắn với sản phẩm cá nhân hóa. | Customer; Guest chỉ thử trong phiên | Must, phụ thuộc Q05–Q07 | Lưu/đọc lại đúng nội dung của từng sản phẩm; hỗ trợ tiếng Việt; nhạc chỉ phát theo thao tác người xem; nội dung không hợp lệ bị từ chối theo cấu hình đã chốt. |
-| FR-MEM-02 | Tạo và chèn QR | Sinh QR trỏ tới trang kỷ niệm riêng; thêm QR vào thiết kế, gắn đúng dòng giỏ/đơn. | Customer; hệ thống tạo | Must, phụ thuộc Q06 | Quét QR mở đúng trang tương ứng; mã không dùng ID tuần tự để lộ dữ liệu đơn; bố cục/xuất ảnh giữ QR đọc được; thiết kế của hai sản phẩm không trỏ nhầm nội dung. |
-| FR-MEM-03 | Xem kỷ niệm trên điện thoại | Hiển thị ảnh, lời nhắn, nhạc của trang được phép chia sẻ, theo cơ chế quyền và kích hoạt được chốt. | Người xem QR, Customer | Must, phụ thuộc Q06–Q07 | Trang sử dụng được trên mobile; link không hợp lệ/hết hạn/đã tắt có thông báo; không lộ địa chỉ giao hàng, thanh toán, cấu hình thiết kế hay ảnh gốc không được chia sẻ. |
-| FR-MEM-04 | Gắn nội dung với đơn | Liên kết trang kỷ niệm và QR với đúng sản phẩm; không tự thay đổi nội dung đơn đã xác nhận bằng việc sửa giỏ. | Customer, Admin theo quyền | Must, phụ thuộc Q06 | Mỗi dòng đơn truy vết được QR và nội dung liên quan; kiểm tra hai đơn/tài khoản khác nhau không truy cập nhầm; chủ trang sửa nội dung chia sẻ sau đặt hàng theo Q06 và giữ nguyên tham chiếu dòng đơn. |
+| FR-MEM-01 | Nội dung trang kỷ niệm | Chủ dòng SP7 đã thanh toán quản lý tiêu đề, lời nhắn và ảnh của trang kỷ niệm. | Customer | Must | Lưu và mở lại đúng nội dung theo dòng đơn. Kiểm tra quyền, trạng thái đơn và dữ liệu trước khi ghi. |
+| FR-MEM-02 | Mã QR theo dòng sản phẩm | Cấp mã liên kết theo dòng SP7 khi tạo đơn. Sử dụng liên kết đó để tạo ảnh QR ghép vào thành phẩm. | Hệ thống | Must | Mỗi dòng có mã riêng. Giữ liên kết khi khách sửa nội dung hoặc thay đổi trạng thái chia sẻ. |
+| FR-MEM-03 | Xem kỷ niệm trên điện thoại | Hiển thị ảnh và lời nhắn đã được chia sẻ. | Người xem QR, Customer | Must | Kiểm tra mã, trạng thái chia sẻ, thời hạn và trạng thái đơn. Khi trang không khả dụng, hiển thị thông báo và bảo vệ dữ liệu riêng tư. |
+| FR-MEM-04 | Quản lý chia sẻ | Chủ dòng SP7 đã thanh toán có thể bật hoặc tắt chia sẻ nội dung đã lưu. | Customer | Must | Kiểm tra quyền và điều kiện tại backend. Ngày hết hạn tính từ lần kích hoạt đầu. Dùng lại liên kết khi bật lại trong thời hạn. |
 | FR-MEM-05 | Tải ảnh và video tạm | Đề xuất tách đường tải kết quả chụp tạm khỏi trang kỷ niệm; hết hạn tải tạm không tự xóa trang quà tặng. | Khách sở hữu phiên, Customer | Đề xuất chờ xác nhận Q05 | Sau khi được duyệt: hai loại link có vòng đời độc lập; hết hạn tải hiển thị đúng thông báo; không cấp quyền xem toàn bộ dữ liệu tài khoản qua link tải. |
 | FR-PHO-07 | Video quá trình chụp | Đề xuất ghi một đoạn video ngắn không âm thanh từ phiên camera để làm kỷ niệm; khách được chọn bật/tắt, không yêu cầu microphone. Chưa bổ sung tải video tùy ý. | Khách | Đề xuất chờ xác nhận Q05 | Sau khi được duyệt: chỉ ghi khi khách chủ động bật; tắt không tạo video; dừng ghi khi chụp xong/rời phiên; lỗi ghi không chặn chụp ảnh; thời lượng/định dạng/lưu trữ theo cấu hình đã duyệt. |
 
@@ -167,8 +163,8 @@ Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng 
 | FR-STU-06 | Preview 2D | Hiển thị thiết kế theo đúng tỉ lệ in; có thể ghép mockup phẳng để hình dung sản phẩm. | Khách | Must | Preview thể hiện đúng nội dung, thứ tự lớp và tỉ lệ; không dùng mockup làm file in; hiển thị phân biệt phần thiết kế với hình phối cảnh. |
 | FR-STU-07 | Sticker và thứ tự lớp | Chọn sticker theo chủ đề; thêm, kéo thả, đổi kích thước, xoay/lật/xóa; đưa đối tượng lên/xuống lớp phù hợp. | Khách | Must theo brainstorm | Chỉ sử dụng tài nguyên được phép; thao tác đúng đối tượng; thứ tự lớp giữ nguyên sau lưu/mở và xuất; khung khóa không bị phá vỡ. |
 | FR-STU-08 | Lưu và đóng băng thiết kế đơn | Lưu cấu hình đối tượng, tài nguyên và preview cho mỗi dòng giỏ; tạo bản lưu độc lập khi đặt hàng. | Customer | Must | Lưu/mở lại giữ ảnh, chữ, sticker, nền, lớp và QR; sửa giỏ không đổi đơn đã đặt; lưu tham chiếu phiên bản tài nguyên để mẫu cũ không bị thay bằng bản mới. |
-| FR-STU-09 | Mở lại và gửi sửa | Sửa thiết kế trong giỏ; với đơn Cần chỉnh sửa chỉ sửa nội dung theo yêu cầu, không đổi biến thể/số lượng/giá. | Customer | Must | Khách chỉ sửa thiết kế của mình đúng trạng thái; gửi sửa tạo phiên bản mới và chuyển chờ duyệt lại; Admin tải đúng bản được duyệt. |
-| FR-STU-10 | Xuất ảnh phục vụ in | Kết xuất ảnh PNG từ thiết kế đúng khổ, gồm ảnh, chữ, sticker và QR; tách ảnh in khỏi preview giao diện. | Hệ thống, Admin sử dụng kết quả | Must, phụ thuộc Q08 | File có kích thước pixel và chất lượng theo Q08; không thiếu font/ảnh/lớp; đúng bản duyệt; QR đọc được sau xuất và thử ở khổ dự kiến; lỗi xuất không báo thành công. |
+| FR-STU-09 | Mở lại và chỉnh sửa trước khi đặt | Mở và sửa bản nháp hoặc thiết kế trong giỏ thuộc tài khoản. | Customer | Must | Cập nhật đúng bản đang chỉnh. Phiên bản gắn với đơn đã thanh toán được khóa. |
+| FR-STU-10 | Xuất ảnh phục vụ in | Xuất ảnh PNG đúng khổ từ phiên bản thiết kế gắn với đơn và ghép QR cho SP7. | Hệ thống, Admin | Must | Xuất đúng dòng và phiên bản, đúng kích thước theo Q08. SP8 có hai tệp. Tệp lỗi không được đánh dấu sẵn sàng. |
 | FR-STU-11 | Giữ thiết kế khi đăng nhập | Guest chuyển đăng nhập để lưu giỏ mà không mất nội dung đang làm trong phiên hợp lệ. | Guest chuyển thành Customer | Must | Đăng nhập xong giữ đúng thiết kế; đăng nhập lỗi không tạo dòng giỏ; thiết kế tạm không bị chuyển cho người khác hoặc giữ trái chính sách Q07. |
 
 Ảnh in không được coi là đạt chỉ vì nhân kích thước canvas 2–3 lần. Nghiệm thu phải dựa trên khổ vật lý, kích thước pixel, chất lượng ảnh đầu vào, font và kết quả xuất thực tế theo Q08. Tài liệu không cam kết ảnh đầu vào mờ sẽ được tự động cải thiện thành ảnh in tốt.
@@ -177,33 +173,33 @@ Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng 
 
 | Mã | Tên chức năng | Mô tả | Người sử dụng | Mức độ ưu tiên | Tiêu chí nghiệm thu |
 |---|---|---|---|---|---|
-| FR-CART-01 | Giỏ hàng cá nhân hóa | Thêm hàng và thiết kế; các thiết kế khác nhau có dòng riêng, kèm preview. | Customer | Must | Hai sản phẩm cùng biến thể nhưng thiết kế khác không bị gộp; mỗi dòng giữ đúng cấu hình, ảnh và QR; Guest được yêu cầu đăng nhập. |
+| FR-CART-01 | Giỏ hàng cá nhân hóa | Thêm sản phẩm chưa có ảnh vào giỏ. Thêm hoặc cập nhật dòng có ảnh cần đăng nhập. | Khách | Must | Hai thiết kế khác nhau giữ dòng riêng. Lưu đúng cấu hình và ảnh theo dòng. Dòng thiếu ảnh hoặc chưa hoàn thiện không đủ điều kiện checkout. |
 | FR-CART-03 | Quản lý giỏ | Đổi số lượng, xóa, xem tùy chọn/tạm tính và giữ giỏ khi tải lại. | Customer | Must | Thay đổi đúng dòng và số tiền; từ chối số lượng không hợp lệ; tải lại giữ giỏ đúng tài khoản; xóa giỏ không xóa dữ liệu đơn đã tạo. |
 | FR-CART-05 | Gợi ý mua kèm | Gợi ý phụ kiện/sản phẩm bổ sung trong giỏ. | Customer | Must | Gợi ý phù hợp và đang được bán; khách phải chủ động thêm, không tự tăng tiền đơn bằng phụ kiện chưa chọn. |
-| FR-ORD-01 | Checkout và tạo đơn | Nhập thông tin nhận hàng, kiểm tra thiết kế/giá/phí/voucher, chọn phương thức và xác nhận. | Customer | Must | Thiếu trường bắt buộc hoặc thiết kế chưa hợp lệ không tạo đơn; đơn có mã, chi tiết, địa chỉ, giá chụp tại thời điểm đặt và phương thức; tạo lỗi thì hoàn tác dữ liệu DB liên quan. |
+| FR-ORD-01 | Checkout và tạo đơn | Tạo đơn từ các dòng hợp lệ được chọn, xác nhận địa chỉ và thanh toán bằng VNPay Sandbox. | Customer | Must | Các dòng còn lại được giữ trong giỏ. Đơn giữ địa chỉ, giá và phiên bản thiết kế theo thời điểm đặt. Hoàn tác các ghi DB liên quan nếu tạo đơn thất bại. |
 | FR-ORD-02 | Tính tiền tại server | Server tính lại giá, phụ kiện, giảm giá và phí giao hàng từ dữ liệu hợp lệ. | Customer; hệ thống xử lý | Must, phụ thuộc Q09–Q10 | Sửa giá ở trình duyệt không thay được tổng server; chênh giá so với khách đã xem phải được hiển thị để xác nhận; tiền không âm và tuân thủ quy tắc đã duyệt. |
-| FR-ORD-05 | Theo dõi xử lý và thanh toán | Hiển thị trạng thái đơn, thanh toán, kết quả duyệt và lý do cần sửa riêng biệt. | Customer, Admin | Must | Hiển thị đúng dữ liệu đã lưu; khách chỉ xem đơn mình; COD chưa thu tiền không bị hiển thị đã trả chỉ vì được sản xuất; lỗi payment không làm đơn tự hoàn thành. |
-| FR-ORD-06 | Hủy và theo dõi hoàn tiền | Tiếp nhận yêu cầu hủy, kiểm tra trạng thái và xử lý nghĩa vụ hoàn tiền nếu có theo chính sách được duyệt. | Customer, Admin | Must, phụ thuộc Q11 | Sau khi chốt Q11: chỉ cho hủy đúng điều kiện; lưu lý do/lịch sử; yêu cầu hoàn và hoàn tất hoàn được phân biệt; không ghi chuyển tiền thật từ kết quả thử nghiệm. |
-| FR-ORD-07 | Email xác nhận đơn | Gửi email xác nhận đơn kèm thông tin và preview được phép theo brainstorm; nội dung đơn cũng có trên tài khoản. | Customer; hệ thống gửi | Must theo brainstorm | Email xác nhận đúng mã đơn, thông tin và preview được phép; người nhận không nhận dữ liệu đơn khác; lỗi gửi có ghi nhận và gửi lại không tạo đơn mới. |
-| FR-ORD-08 | Email sự kiện xử lý | Gửi email yêu cầu sửa và các sự kiện khác trong danh sách được duyệt; thông báo trên tài khoản vẫn phải có theo FR-ORD-05. | Customer; hệ thống gửi | Should, phụ thuộc Q13 | Khi triển khai: đúng người nhận, mã đơn, sự kiện và lý do; link kiểm tra quyền; lỗi gửi được ghi nhận; gửi lại không tạo thêm yêu cầu sửa hoặc đổi trạng thái đơn lần nữa. |
+| FR-ORD-05 | Theo dõi xử lý và thanh toán | Hiển thị trạng thái đơn, thanh toán và thông tin xử lý theo quyền. | Customer, Admin | Must | Khách chỉ xem đơn của mình. Giao dịch lỗi hoặc bị hủy không tự xác nhận thanh toán hay hoàn thành đơn. |
+| FR-ORD-06 | Hủy và theo dõi hoàn tiền | Cho chủ đơn tự hủy đơn VNPay đủ điều kiện khi chưa thanh toán. Đơn đã thanh toán và đủ điều kiện trước sản xuất gửi yêu cầu đến Admin. | Customer, Admin | Must | Backend kiểm tra trạng thái, quyền sở hữu và lịch sử. Kết quả hủy đơn và hoàn tiền được ghi nhận riêng. |
+| FR-ORD-07 | Email xác nhận đơn | Gửi email xác nhận đơn theo sự kiện được cấu hình. | Customer, hệ thống | Must | Gửi đúng người nhận và đúng thông tin đơn. Gửi lại email không tạo đơn mới. |
+| FR-ORD-08 | Email sự kiện xử lý | Đề xuất cũ về email yêu cầu sửa thiết kế. | — | Ngoài phạm vi | Tra email xác nhận đơn tại FR-ORD-07. |
 
 ### 4.7. Thanh toán và vận chuyển
 
 | Mã | Tên chức năng | Mô tả | Người sử dụng | Mức độ ưu tiên | Tiêu chí nghiệm thu |
 |---|---|---|---|---|---|
-| FR-PAY-01 | COD | Cho chọn COD cho cả hàng bán sẵn và hàng cá nhân hóa, kể cả đơn gồm hai loại; ghi nhận chưa thu tiền đến khi có xác nhận thu. | Customer, Admin | Must, đã xác nhận phương thức | Đơn cá nhân hóa chọn được COD; không gửi sang VNPay khi chọn COD; đơn có thể đi tới duyệt/sản xuất nếu các điều kiện khác đạt dù chưa thu tiền; không tự ghi đã thu khi mới xác nhận đơn. Cách xác nhận thu và giao thất bại thuộc Q10–Q11. |
+| FR-PAY-01 | COD | Đã đưa ra khỏi phạm vi phiên bản triển khai. | — | Ngoài phạm vi | Giữ mã yêu cầu để đối chiếu lịch sử. Checkout phiên bản triển khai chỉ chọn VNPay Sandbox. |
 | FR-PAY-02 | VNPay Sandbox | Tạo yêu cầu thanh toán thử, chuyển tới VNPay, nhận kết quả thành công/thất bại/hủy; cho thanh toán lại khi hợp lệ. | Customer | Must, đã xác nhận cổng | Tích hợp sandbox có request/response thực; thành công cập nhật đúng đơn; thất bại/hủy không ghi đã trả; thông tin thử nghiệm được phân biệt với tiền thật; trả về từ trình duyệt không tự là bằng chứng thanh toán hợp lệ. |
 | FR-PAY-03 | Xác thực và chống ghi nhận trùng | Backend xác minh phản hồi theo tích hợp VNPay, mã đơn, số tiền và trạng thái; xử lý thông báo lặp. | Hệ thống, Admin tra cứu | Must | Chữ ký/dữ liệu/số tiền sai không ghi thành công; thông báo lặp không cộng tiền hay tạo đơn lần nữa; lưu lần giao dịch và kết quả; trường hợp callback đến sau hủy được đối soát theo Q11. |
-| FR-SHP-01 | Phí và thông tin vận chuyển | Nhập địa chỉ; tính và lưu phí; Admin cập nhật thông tin, mã vận đơn nếu có và trạng thái. | Customer, Admin | Must, phụ thuộc Q10 | Phí trong tổng tiền và đơn lưu khớp; thay địa chỉ trước đặt tính lại đúng; khách thấy thông tin giao; không tự coi giao thành công là đã thu COD khi chưa có xác nhận thu. |
+| FR-SHP-01 | Phí và thông tin vận chuyển | Chọn phường/xã theo tỉnh/thành. Hệ thống tính và lưu phí, Admin cập nhật mã vận đơn và trạng thái khi có dữ liệu. | Customer, Admin | Must | Đổi tỉnh/thành phải kiểm tra lại phường/xã. Phí theo Q10 và tổng tiền lưu phải khớp với đơn. |
 | FR-SHP-02 | Kết nối dịch vụ giao hàng | Đối chiếu hướng dùng API GHN được nêu trong brainstorm với khả năng đăng ký/tích hợp thực tế. Chưa tự khẳng định có sandbox hoặc chọn API/quy tắc thay nhóm. | Hệ thống, Admin | Đề xuất chờ xác nhận Q10 | Sau khi chốt API: có tài liệu nguồn, dữ liệu gửi/nhận, lỗi và cách lưu kết quả; sau khi chốt quy tắc: có bảng phí và test tương ứng. Không tuyên bố đã có tích hợp khi chỉ nhập tay. |
 
-Với VNPay, “đã thanh toán” trong môi trường demo là kết quả giao dịch sandbox đã xác thực. Với COD, đây là tình trạng đã thu tiền được ghi nhận theo quy trình vận hành được duyệt. Hai nguồn ghi nhận phải được phân biệt, không cộng thành doanh thu thực thu ngoài đời.
+Trạng thái “đã thanh toán” trong môi trường demo dựa trên kết quả VNPay Sandbox được backend xác thực. Số liệu Sandbox phục vụ kiểm thử và demo.
 
 ### 4.8. Voucher và khuyến mãi
 
 | Mã | Tên chức năng | Mô tả | Người sử dụng | Mức độ ưu tiên | Tiêu chí nghiệm thu |
 |---|---|---|---|---|---|
-| FR-VCH-01 | Kiểm tra và áp mã | Kiểm tra mã tồn tại, thời gian, điều kiện đơn, mức giảm, lượt dùng và đối tượng nếu áp dụng. | Customer | Must, phụ thuộc Q09 | Mã không tồn tại/hết hạn/sai điều kiện bị từ chối với lý do; mã hợp lệ giảm đúng tiền; đặt đồng thời không vượt số lượt; tổng được server tính lại. |
+| FR-VCH-01 | Kiểm tra và áp mã | Kiểm tra thời gian, điều kiện, mức giảm và giới hạn sử dụng. Chỉ xét tiền hàng của các dòng đủ điều kiện, loại dòng đang giảm giá trực tiếp. | Customer | Must | Từ chối mã sai điều kiện với lý do. Giỏ hỗn hợp tính giảm trên phần đủ điều kiện. Backend tính lại tổng và kiểm soát lượt dùng. |
 | FR-VCH-04 | Quản lý chương trình | Admin tạo, sửa, vô hiệu hóa voucher/khuyến mãi, thời hạn và điều kiện theo quy tắc đã chốt. | Admin | Must, phụ thuộc Q09 | Không nhận cấu hình giảm không hợp lệ; hiệu lực đúng thời gian; vô hiệu hóa ngăn dùng mới nhưng không sửa giá đã lưu ở đơn cũ; xử lý lượt sau hủy theo Q09/Q11. |
 
 ### 4.9. Quản trị và giao diện
@@ -212,47 +208,19 @@ Với VNPay, “đã thanh toán” trong môi trường demo là kết quả gi
 |---|---|---|---|---|---|
 | FR-ADM-01 | Quản lý dữ liệu sản phẩm | Quản lý danh mục, nhóm, sản phẩm, biến thể, phụ kiện và giá; ẩn/ngừng bán khi cần. | Admin | Must | Thêm/sửa/ẩn đúng dữ liệu; tài khoản khác không có quyền; thao tác xóa/ẩn không làm mất lịch sử đơn đã tham chiếu. |
 | FR-ADM-04 | Quản lý tài khoản | Xem, khóa/mở tài khoản theo phân quyền. | Admin | Must | Trạng thái lưu đúng; tài khoản bị khóa không tiếp tục truy cập nghiệp vụ cần xác thực; không hiển thị mật khẩu gốc hoặc secret. |
-| FR-ADM-05 | Duyệt thiết kế | Xem đơn và từng thiết kế; duyệt hoặc yêu cầu sửa kèm lý do, không tự sửa thay khách. | Admin | Must | Chỉ duyệt bản hợp lệ được gắn đúng dòng đơn; thiếu lý do không gửi yêu cầu sửa; bản sửa mới phải được duyệt lại; đơn COD cũng qua kiểm tra thiết kế. |
-| FR-ADM-06 | Cập nhật xử lý đơn | Chuyển trạng thái theo điều kiện đơn, thiết kế và phương thức thanh toán. | Admin, hệ thống | Must, phụ thuộc Q11 cho hủy/ngoại lệ | Không sản xuất thiết kế chưa duyệt; VNPay chưa thanh toán hợp lệ không tiếp tục sản xuất; COD không bị chặn chỉ vì chưa thu tiền; trạng thái sai thứ tự bị từ chối, có lịch sử. |
-| FR-ADM-07 | Dashboard | Có tổng doanh thu theo định nghĩa được chốt, số đơn/trạng thái, đơn chờ giao, số lượng sản phẩm chờ giao, số khách và sản phẩm bán chạy; có lọc thời gian. | Admin | Must, phụ thuộc Q12 | Đối chiếu khớp bộ đơn mẫu và công thức; một đơn nhiều sản phẩm cho số lượng đúng; phân biệt kết quả thử VNPay, COD và hoàn tiền; không gọi số liệu sandbox là doanh thu thật. |
+| FR-ADM-05 | Duyệt và yêu cầu sửa thiết kế | Đã đưa ra khỏi phạm vi phiên bản triển khai. | — | Ngoài phạm vi | Giữ mã yêu cầu để đối chiếu lịch sử. Quy trình sản xuất dùng phiên bản đã thanh toán theo FR-ADM-06 và FR-ADM-09. |
+| FR-ADM-06 | Cập nhật xử lý đơn | Chuyển trạng thái đơn theo điều kiện thanh toán, xử lý yêu cầu hủy, sản xuất và giao hàng. | Admin, hệ thống | Must | Chỉ xử lý sản xuất sau khi thanh toán hợp lệ. Kiểm tra chuyển trạng thái và ghi lịch sử. |
+| FR-ADM-07 | Dashboard | Có tổng doanh thu theo định nghĩa được chốt, số đơn/trạng thái, đơn chờ giao, số lượng sản phẩm chờ giao, số khách và sản phẩm bán chạy; có lọc thời gian. | Admin | Must, phụ thuộc Q12 | Đối chiếu khớp bộ đơn mẫu và công thức; một đơn nhiều sản phẩm cho số lượng đúng; phân biệt kết quả thử VNPay và hoàn tiền; không gọi số liệu sandbox là doanh thu thật. |
 | FR-ADM-08 | Biểu đồ | Trực quan hóa dữ liệu Dashboard. | Admin | Should | Biểu đồ và số tổng khớp cùng bộ lọc; dữ liệu rỗng hiển thị rõ; không tạo số liệu minh họa như dữ liệu thực. |
-| FR-ADM-09 | Tải file phục vụ in | Tải ảnh nguồn cần thiết, cấu hình và PNG của phiên bản thiết kế đã duyệt; Admin kiểm tra trước in. | Admin | Must, phụ thuộc Q08 | Đúng đơn/dòng/phiên bản; không lấy nhầm preview hoặc bản chưa duyệt; file đạt quy cách; đường tải kiểm tra quyền và không công khai dữ liệu riêng. |
+| FR-ADM-09 | Tải tệp phục vụ in | Tải thành phẩm sẵn sàng theo đúng phiên bản thiết kế gắn với dòng đơn đã thanh toán. | Admin | Must | Kiểm tra quyền, đúng dòng và tệp. Phân biệt tệp in với ảnh xem trước. |
 | FR-ADM-10 | Quản lý template | Thêm/sửa/ẩn template theo sản phẩm/khổ và tài nguyên; lưu phiên bản để giữ thiết kế cũ. | Admin | Must | Mẫu được khai báo vùng khóa và khổ; ẩn mẫu không làm mất thiết kế đã đặt; thay template không đổi bản in của đơn cũ. |
 | FR-ADM-11 | Quản lý sticker và khung | Quản lý tài nguyên theo chủ đề, thông tin nguồn/quyền sử dụng; ẩn tài nguyên không còn dùng. | Admin | Must theo brainstorm | Studio chỉ liệt kê tài nguyên đang cho phép; file/tài nguyên sai bị từ chối; tài nguyên gắn thiết kế cũ còn được truy vết và kết xuất đúng. |
 | FR-UX-01 | Tương tác có mục đích | Bố cục nhất quán; ít nhất ba tương tác phục vụ UX: cập nhật giá, preview thiết kế, phản hồi thêm giỏ. | Khách | Must | Ba tương tác hoạt động với dữ liệu đúng; có phản hồi thành công/lỗi; không chỉ là hiệu ứng trang trí và không gây thêm giỏ nhiều lần ngoài ý muốn. |
+| FR-CNT-01 | Tiếp nhận liên hệ | Khách gửi biểu mẫu và nhận mã xác nhận. Admin tra cứu yêu cầu theo quyền. | Khách, Admin | Must | Backend kiểm tra dữ liệu và lưu đúng nội dung. Nếu đã lưu cùng mã gửi và nội dung, trả lại mã yêu cầu trước đó. |
 
 ### 4.10. Quy trình nghiệp vụ chính
 
-**BW-01 — Tạo và đặt mua quà tặng cá nhân hóa**
-
-Điều kiện bắt đầu: website có sản phẩm, biến thể, template và tài nguyên hợp lệ. Khách có thể dùng Photobooth hoặc bắt đầu từ ảnh tải lên, không bắt buộc đi qua webcam cho mọi đơn.
-
-| Bước | Thao tác | Phản hồi và dữ liệu lưu | Yêu cầu liên quan |
-|---|---|---|---|
-| 1 | Chọn sản phẩm, quy cách và template. | Hiển thị giá dự kiến, khổ và tài nguyên tương thích. | FR-PRD-01/06, FR-STU-01 |
-| 2 | Chụp Photobooth hoặc tải ảnh. | Kiểm tra quyền camera/file; chụp, chọn lại ảnh theo khung. | FR-PHO-01–06, FR-STU-02 |
-| 3 | Thiết kế trong Studio. | Cập nhật ảnh, chữ, sticker, nền và lớp; giữ ranh giới/khung khóa; hiển thị 2D. | FR-STU-03–07 |
-| 4 | Chuẩn bị kỷ niệm số và QR nếu áp dụng cho sản phẩm. | Liên kết nội dung được phép và mã QR với thiết kế; cơ chế kích hoạt theo Q06. | FR-MEM-01–04 |
-| 5 | Đăng nhập để thêm giỏ. | Giữ thiết kế đang làm; lưu cấu hình và preview vào đúng dòng giỏ. | FR-AUTH-01, FR-STU-08/11, FR-CART-01 |
-| 6 | Kiểm tra giỏ, sửa thiết kế, số lượng và chọn phụ kiện. | Cập nhật giỏ; thiết kế khác nhau giữ dòng riêng. | FR-CART-03/05, FR-STU-09 |
-| 7 | Nhập địa chỉ, voucher, chọn VNPay Sandbox hoặc COD. | Server kiểm tra và tính lại tổng theo Q09/Q10; khách xác nhận nếu có chênh lệch. | FR-ORD-02, FR-VCH-01, FR-SHP-01 |
-| 8 | Xác nhận đặt hàng. | Tạo đơn, chi tiết và bản thiết kế độc lập trong giao dịch DB; lưu phương thức. | FR-ORD-01, FR-STU-08, NFR-REL-01 |
-| 9 | Thanh toán VNPay Sandbox hoặc ghi nhận COD. | VNPay xác thực kết quả; COD giữ chưa thu tiền và không yêu cầu giả lập thanh toán trước. | FR-PAY-01–03 |
-| 10 | Admin xác nhận và kiểm tra thiết kế. | Duyệt từng thiết kế hoặc yêu cầu sửa với lý do; lưu phiên bản/lịch sử. | FR-ADM-05, FR-STU-09 |
-| 11 | Khách gửi sửa nếu cần, Admin duyệt lại. | Chỉ thay nội dung; không đổi giá/biến thể/số lượng của đơn đã đặt. | FR-STU-09, FR-ADM-05 |
-| 12 | Đơn đủ điều kiện được chuẩn bị in. | Có bản được duyệt; VNPay đã xác thực thành công hoặc COD hợp lệ; tải đúng file và cập nhật xử lý. | FR-ADM-06/09, FR-STU-10 |
-| 13 | Cập nhật giao hàng, hoàn thành và kết quả thu tiền. | Khách xem trạng thái; thu COD chỉ được ghi nhận theo quy trình Q10/Q11, không suy ra từ việc đã in. | FR-SHP-01, FR-ORD-05 |
-
-**Các trạng thái và điều kiện đã xác định**
-
-Trạng thái xử lý đơn và trạng thái thanh toán là hai nhóm dữ liệu khác nhau. Cần biểu diễn được các mốc Chờ xác nhận, Chờ kiểm tra thiết kế, Cần chỉnh sửa, Đã duyệt, Đang sản xuất/in, Đang giao, Hoàn thành và các nhánh hủy/ngoại lệ sau khi Q11 được chốt.
-
-- VNPay chưa thành công: không đủ điều kiện sản xuất; thất bại/hủy một lần giao dịch không tự đồng nghĩa hủy đơn.
-- COD: đơn có thể được xác nhận, duyệt và sản xuất khi hợp lệ dù thanh toán vẫn Chưa thu tiền.
-- Thiết kế bị yêu cầu sửa: Cần chỉnh sửa → khách gửi phiên bản mới → Chờ kiểm tra thiết kế → Admin duyệt lại.
-- Đơn bán sẵn không cần duyệt thiết kế. Đơn gồm hàng bán sẵn và cá nhân hóa vẫn chọn được COD; quy tắc giao chung/tách đợt và chuyển trạng thái từng dòng cần chốt Q11.
-- Không đổi một đơn đã hủy thành đang sản xuất chỉ vì nhận callback tới muộn. Lưu và đối soát kết quả giao dịch theo chính sách Q11.
-- Hoàn tiền là luồng riêng khi chính sách có áp dụng; chưa chốt mốc hủy, điều kiện và cơ chế hoàn. Không tự đặt quy định “chỉ hủy trước khi duyệt” khi người dùng chưa thông qua.
+Tóm tắt luồng: chọn sản phẩm → chụp ảnh hoặc tải ảnh → chỉnh sửa theo cấu hình sản phẩm → chọn dòng giỏ đủ điều kiện → checkout → VNPay Sandbox → bàn giao thành phẩm → giao hàng. Đơn SP7 có thêm luồng quản lý và chia sẻ trang kỷ niệm sau thanh toán. Xem [luồng nghiệp vụ](docs/business-workflow.md) để tra từng bước và mã yêu cầu.
 
 **Ngoại lệ phải được kiểm tra**
 
@@ -264,17 +232,17 @@ Trạng thái xử lý đơn và trạng thái thanh toán là hai nhóm dữ li
 | E04 | Giá/địa chỉ/voucher thay đổi hoặc bị sửa từ client. | Server tính và kiểm tra lại; yêu cầu xác nhận phần thay đổi; không dùng giá giả. |
 | E05 | Lỗi tạo đơn sau khi đã tải file. | Rollback DB liên quan; không xác nhận đơn dở; file tạm được đánh dấu và dọn theo Q07, không coi rollback DB tự xóa được file cloud. |
 | E06 | VNPay thất bại/hủy/sai chữ ký/sai tiền/callback lặp. | Không ghi thành công sai hoặc trùng; hiển thị trạng thái và cho thử lại khi đơn hợp lệ. |
-| E07 | Admin yêu cầu sửa, khách sửa nhầm trạng thái/đơn người khác. | Chặn ở backend; đúng chủ sở hữu và đúng trạng thái mới tạo phiên bản sửa. |
+| E07 | Khách sửa bản thiết kế đã đặt hoặc thiết kế của tài khoản khác. | Backend kiểm tra quyền và trạng thái, bảo vệ phiên bản đã gắn vào đơn. |
 | E08 | Truy cập trực tiếp ảnh, thiết kế hoặc đơn không có quyền. | Từ chối; trang QR chỉ cấp nội dung được chia sẻ, không dẫn tới dữ liệu riêng. |
 | E09 | QR chưa kích hoạt, bị tắt, hết hạn hoặc sai liên kết. | Hiển thị thông báo phù hợp; không lộ thông tin đơn và không tự chuyển sang nội dung khác. |
 | E10 | File in lỗi, thiếu tài nguyên hoặc QR không đọc được. | Chặn xác nhận file đạt; ghi nhận lỗi và xử lý lại trước khi đưa vào in. |
-| E11 | Hủy, giao thất bại, khách không phản hồi hoặc callback sau hủy. | Xử lý theo chính sách Q11 sau khi chốt; không tự ghi hoàn tiền hoặc thu COD thành công. |
+| E11 | Yêu cầu hủy, giao thất bại hoặc callback VNPay đến sau hủy. | Xử lý theo trạng thái đơn. Giao dịch đến muộn được đối soát và đơn đã hủy giữ nguyên trạng thái. |
 
 ### 4.11. Điều kiện nghiệm thu chung
 
 Toàn bộ Must phải được kiểm thử theo tiêu chí từng dòng và Qxx liên quan phải có quyết định. Mỗi kết quả ghi mã yêu cầu, dữ liệu đầu vào, kỳ vọng, kết quả thực tế và bằng chứng; không dùng mô tả dự kiến làm minh chứng chạy thành công.
 
-Các luồng cần trình diễn gồm: chụp và tải ảnh dự phòng; chỉnh sửa và lưu/mở lại; hai thiết kế khác nhau trong cùng giỏ; đặt đơn VNPay thành công/thất bại/hủy; đặt đơn cá nhân hóa COD; Admin yêu cầu sửa/duyệt/tải đúng file; cập nhật giao và ghi nhận thu COD theo quy trình; áp voucher; truy cập QR theo chính sách được duyệt; chặn truy cập dữ liệu người khác. Các đề xuất chưa duyệt không được đánh dấu là đã đáp ứng.
+Các luồng nghiệm thu chính gồm chụp hoặc tải ảnh, lưu và mở thiết kế, đặt các dòng đã chọn, VNPay thành công/thất bại/hủy, yêu cầu hủy đơn, tải đúng thành phẩm, giao hàng, voucher với giỏ hỗn hợp, chia sẻ QR SP7 và phân quyền dữ liệu.
 
 ## 5. Yêu cầu phi chức năng
 
@@ -289,7 +257,7 @@ Các luồng cần trình diễn gồm: chụp và tải ảnh dự phòng; ch�
 | NFR-RES-01 | Trang chính và Studio dùng được trên desktop/mobile, kiểm tra 390 px và 1366 px. | Must | Không tràn ngang/che nút; thao tác chọn, chỉnh đối tượng và đặt hàng sử dụng được; thiết bị không có camera vẫn có đường tải ảnh. |
 | NFR-REL-01 | Giao dịch DB giữ nhất quán đơn, dòng đơn, bản lưu thiết kế và lượt voucher. | Must | Gây lỗi giữa quá trình không để đơn dở; đặt đồng thời không vượt lượt voucher; file ngoài DB được quản lý riêng. |
 | NFR-REL-02 | Tính tiền tại server và xử lý payment lặp an toàn. | Must | Can thiệp giá client không đổi tiền; callback lặp không ghi nhận trùng; trạng thái và số liệu Dashboard đối soát được. |
-| NFR-DATA-01 | Dữ liệu thiết kế đơn độc lập, có phiên bản và tài nguyên truy vết được. | Must | Sửa giỏ/template/sticker không đổi bản duyệt của đơn cũ; lưu và mở lại giữ bố cục; không tải nhầm phiên bản in. |
+| NFR-DATA-01 | Dữ liệu thiết kế đơn độc lập, có phiên bản và tài nguyên truy vết được. | Must | Sửa giỏ/template/sticker không đổi phiên bản đã gắn với đơn cũ; lưu và mở lại giữ bố cục; không tải nhầm phiên bản in. |
 | NFR-DATA-02 | Vòng đời dữ liệu và file được quản lý. | Must, phụ thuộc Q07 | Có cơ chế nhận diện file tạm/mồ côi, thời hạn lưu/xóa và dữ liệu cần giữ phục vụ chấm; không xóa nguồn khi đơn còn cần sản xuất. |
 | NFR-COMP-01 | Luồng chính chạy trên Chrome và Edge, ghi phiên bản kiểm thử. | Must | Có kết quả cho xem hàng, Photobooth/tải dự phòng, Studio, checkout, payment và QR trên các phiên bản đã ghi. |
 | NFR-COMP-02 | Mở rộng kiểm tra Firefox và Safari. | Should | Ghi nhận chức năng hỗ trợ và hạn chế thực tế; không tuyên bố hỗ trợ nếu chưa kiểm tra. |
@@ -305,7 +273,7 @@ Các luồng cần trình diễn gồm: chụp và tải ảnh dự phòng; ch�
 ### 6.1. Nguồn lực và kỹ thuật
 
 - Nhóm có tám thành viên; tiến độ cụ thể theo PROJECT_PLAN được duyệt và lịch học phần, không tự ghi thời hạn chưa có nguồn.
-- Công nghệ đã xác nhận: HTML/CSS/JavaScript, Node.js/Express và SQL Server, quản trị bằng SSMS. Konva.js, mssql và Vercel đã chọn; nhà cung cấp SQL Server, kho file, email và ngân sách cần thông tin vận hành tại Q02; không chuyển sang React hoặc SQLite theo ghi chú brainstorm cũ.
+- Công nghệ: HTML/CSS/JavaScript, Konva.js, Node.js/Express và SQL Server qua mssql. Frontend Vercel, backend Render, cơ sở dữ liệu Azure SQL, kho tệp riêng tư Cloudflare R2 và email Brevo API.
 - Chỉ sản phẩm phẳng một mặt, preview 2D, Admin kiểm tra trước in. Phát triển đủ chức năng TMĐT bắt buộc đồng thời quản lý phạm vi Photobooth/Studio/QR.
 - Giới hạn gói miễn phí, giá hosting, giấy phép và khả năng tích hợp bên ngoài phải kiểm tra theo nguồn thực tế trước khi chốt; không coi con số dự toán brainstorm là bảo đảm dịch vụ.
 - Không dùng hình/nhạc/sticker không có quyền sử dụng. Dữ liệu demo phải có nguồn hoặc cách tạo; không dùng tài khoản, ảnh hoặc thông tin cá nhân thật khi chưa được phép.
@@ -318,7 +286,7 @@ Các luồng cần trình diễn gồm: chụp và tải ảnh dự phòng; ch�
 | Tên Memoria Lab | Người dùng xác nhận tên thống nhất. |
 | Photobooth, Studio kéo thả/sticker/layer, QR, in PNG, Admin kiểm tra | Brainstorm được người dùng chỉ định làm căn cứ viết lại. |
 | Khổ 5×15 cm, 10×15 cm, A5; sản phẩm phẳng một mặt, 2D | Brainstorm. |
-| VNPay Sandbox; COD cho cả hàng cá nhân hóa | Người dùng xác nhận trực tiếp trong lần sửa này. |
+| VNPay Sandbox là phương thức của bản triển khai. | Xem thay đổi ngày 10/12 trong [Change Log](CHANGELOG.md). |
 | Các mức ảnh/chữ/video, in, ship, voucher, hủy/hoàn, lưu dữ liệu và số mẫu | Chưa chốt; người dùng yêu cầu giữ là các mục cần xác nhận. |
 | Tách tải tạm và trang kỷ niệm; video không âm thanh tùy chọn | Phương án bổ sung được đề xuất theo yêu cầu người dùng, chưa coi là đã duyệt. |
 
@@ -329,18 +297,18 @@ Giữ mã yêu cầu để các tài liệu khác cập nhật theo. Khi nhóm p
 | Mã | Nội dung cần xác nhận | Ảnh hưởng | Trạng thái |
 |---|---|---|---|
 | Q01 | Chức năng mở rộng trình giảng viên: Studio, Photobooth hay bộ tích hợp; cách ghi nhận Innovation nếu có. | Mục tiêu học phần, tiêu chí demo. | Cần xác nhận với giảng viên; không tự tuyên bố được chấp nhận. |
-| Q02 | Framework backend, canvas, CSDL/ORM, nơi lưu file, email, hosting/domain, ngân sách và người vận hành. | Kiến trúc, tích hợp, quyền ảnh, URL QR. | Đã chốt HTML/CSS/JavaScript, Node.js/Express, SQL Server và SSMS; Konva.js và Vercel đã chọn; nhà cung cấp SQL Server/kho file/email và ngân sách còn cần thông tin vận hành thực tế. |
+| Q02 | Kiến trúc và dịch vụ triển khai. | Ứng dụng, dữ liệu, tệp và email. | Frontend Vercel, backend Render, Azure SQL qua mssql, Cloudflare R2 và Brevo. Xem hướng dẫn triển khai. |
 | Q03 | Số sản phẩm/biến thể/template/khung/sticker/bộ lọc, chủ đề và chất liệu cần có khi demo. | Dữ liệu và độ bao phủ kiểm thử. | Đã chốt 8 sản phẩm; sản phẩm 1 không QR, sản phẩm 7 QR; Scrapbook kèm đế, combo hai thiết kế. Số template/sticker/bộ lọc màu và chất liệu cụ thể còn mở. |
-| Q04 | MB/ảnh, pixel tối thiểu/tối đa, số ảnh/đối tượng, số chữ/dòng, font/cỡ chữ, quy tắc crop và tràn vùng in. | Upload, Studio, chống quá tải và chất lượng. | Ảnh JPG/PNG/WebP tối đa 10 MB/ảnh và số ô từng sản phẩm theo [quy cách Studio của Vanh](docs/giai-doan-1/vanh-thiet-ke-studio.md#3-thông-số-mẫu-và-xuất-in). Các giới hạn khác tiếp tục theo dõi. |
+| Q04 | Quy cách ảnh và công cụ chỉnh sửa. | Cá nhân hóa và kiểm tra file. | SP4 đúng 1 ảnh, SP6 đúng 3 ảnh. SP1/2/3/5 dùng Sáng tạo, SP4/6/7/8 dùng bố cục cố định. Mỗi sản phẩm dùng quy cách và giới hạn ảnh theo cấu hình hiện hành. |
 | Q05 | Có làm video quá trình chụp không; tự ghi hay tải lên; thời lượng/định dạng; có link tải tạm không. | FR-PHO-07, FR-MEM-05 và lưu trữ. | Video và link tải tạm không thuộc phạm vi bắt buộc bản đầu; không tự triển khai. |
-| Q06 | Quyền xem QR; bật trang khi nào; có mã bảo vệ không; ai sửa/tắt trang, sửa đến khi nào; QR giữ cùng URL khi cập nhật ra sao. | FR-MEM-01–04 và quyền riêng tư. | Đã chốt cho SP7. Chủ trang chủ động bật khi thiết kế được duyệt và đơn đủ điều kiện sản xuất. Người có link xem khi trang đang bật và còn hạn. Giữ URL khi sửa hoặc tạm tắt, bật lại. Xem [đặc tả QR của Huy](docs/giai-doan-1/huy-qr-trien-khai.md#13-quy-định-chia-sẻ-và-lưu-dữ-liệu-đã-chốt). |
+| Q06 | Quyền xem QR và bật chia sẻ. | FR-MEM-01–04 và quyền riêng tư. | Chủ dòng SP7 đã thanh toán có thể kích hoạt sau khi lưu nội dung. Người có link xem khi đang chia sẻ, còn hạn và đơn chưa hủy. Giữ mã liên kết khi cập nhật hoặc tạm tắt. |
 | Q07 | Thời hạn ảnh tạm, giỏ, đơn, trang QR, video; dọn file mồ côi; điều kiện xóa; duy trì link đến khi chấm xong. | Lưu trữ, riêng tư và trải nghiệm quà tặng. | Đã chốt phần QR SP7. Nháp chưa gắn đơn giữ 7 ngày từ lần cập nhật cuối. Trang giữ 180 ngày từ lần kích hoạt đầu. Hủy đơn hoặc hết hạn khóa chia sẻ ngay. Xem [đặc tả QR của Huy](docs/giai-doan-1/huy-qr-trien-khai.md#13-quy-định-chia-sẻ-và-lưu-dữ-liệu-đã-chốt). Thời hạn phiên, giỏ, đơn và file ngoài QR vẫn mở. |
 | Q08 | Pixel/DPI mục tiêu cho từng khổ, độ phân giải ảnh đầu vào, vùng an toàn/bleed, quy tắc QR và tiêu chuẩn thử in. | FR-STU-10, FR-ADM-09. | Đã chốt quy cách bản đầu cho pixel, 300 ppi, lề 3 mm, dung lượng PNG và QR SP7. Thực hiện thử bản in theo [quy cách Studio của Vanh](docs/giai-doan-1/vanh-thiet-ke-studio.md#3-thông-số-mẫu-và-xuất-in). Bleed riêng của xưởng và ngưỡng pixel ảnh đầu vào còn cần đối chiếu. |
-| Q09 | Loại voucher, mức/trần giảm, đơn tối thiểu, cộng dồn sale, cách tính với ship, làm tròn, giới hạn/giữ/hoàn lượt. | Giá, checkout, voucher và đồng thời. | Cần xác nhận; không tự đặt mức tiền hoặc phần trăm. |
-| Q10 | API GHN hay quy tắc phí được duyệt; vùng/phí, địa chỉ, mã vận đơn; xác nhận thu COD, giao thất bại; vận hành demo hay giao thực. | FR-SHP-01/02, COD, trạng thái. | Bản đầu dùng bảng phí được nhóm duyệt, không bắt buộc API hãng vận chuyển. Mức phí/vùng/thu COD/giao thất bại còn cần chốt. |
-| Q11 | Mốc hủy; hoàn/đổi; không phản hồi bản sửa; đơn hỗn hợp; giao thất bại; thanh toán lại/đến muộn, đổi phương thức; bảng trạng thái đầy đủ. | Đơn, payment, sản xuất, hoàn tiền và workflow. | Cần xác nhận. Không tự hạn chế COD hàng cá nhân hóa hoặc tự quyết cutoff hủy. |
-| Q12 | Công thức doanh thu/bán chạy/sản phẩm chờ giao, khoảng thời gian, cách phân biệt giao dịch thử và COD/hoàn. | FR-PRD-02, FR-ADM-07/08. | Cần xác nhận; không trình bày tiền sandbox là tiền thật. |
-| Q13 | Email ngoài xác nhận đơn, nhà cung cấp, nội dung chứa link ảnh/QR và điều kiện gửi lại. | Thông báo và riêng tư. | Email xác nhận đơn có trong brainstorm; phần bổ sung cần xác nhận. |
+| Q09 | Điều kiện voucher và khuyến mãi trực tiếp. | Giá, checkout và voucher. | Loại dòng đang sale khỏi phần tiền hàng xét voucher. Mức giảm, thời hạn và lượt sử dụng theo cấu hình. |
+| Q10 | Địa giới và bảng phí giao hàng. | FR-SHP-01/02. | Chọn phường/xã theo tỉnh/thành. Ba vùng áp dụng 20.000/30.000/40.000 đồng, miễn phí từ 300.000 đồng tiền hàng sau voucher. |
+| Q11 | Hủy đơn, thanh toán lại và hoàn tiền. | Đơn, thanh toán và sản xuất. | Đơn chưa thanh toán đủ điều kiện có thể tự hủy. Đơn đã trả trong trạng thái cho phép gửi yêu cầu để Admin xử lý. Cho thanh toán lại trên đơn đủ điều kiện. Theo dõi hoàn tiền riêng. |
+| Q12 | Công thức doanh thu/bán chạy/sản phẩm chờ giao, khoảng thời gian, cách phân biệt giao dịch thử và hoàn tiền. | FR-PRD-02, FR-ADM-07/08. | Cần xác nhận; không trình bày tiền sandbox là tiền thật. |
+| Q13 | Email thông báo. | Đơn hàng và tài khoản. | Dùng Brevo API cho xác nhận đơn và luồng khôi phục mật khẩu. |
 | Q14 | Thang rating, số lượt/sửa review, kiểm duyệt; thời hạn token khôi phục và lựa chọn cấu hình liên quan tài khoản. | Review/tài khoản và kiểm thử. | Cần xác nhận; không tự đặt các con số. |
 
 Các mục Qxx không phải phần trống được phép bỏ qua khi nghiệm thu. Nhóm phải cập nhật kết quả xác nhận và điều chỉnh FR/NFR liên quan trước khi triển khai chính sách tương ứng. Có thể kiểm thử kỹ thuật bằng dữ liệu cấu hình thử được đánh dấu rõ, nhưng không được coi mức thử là chính sách kinh doanh đã thông qua.

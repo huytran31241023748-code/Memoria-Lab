@@ -1,5 +1,7 @@
 # Quyết định kỹ thuật và bàn giao dùng chung
 
+> Bảng phía dưới lưu quyết định và điểm nối theo giai đoạn lập kế hoạch. Dùng [đặc tả hiện hành](../REQUIREMENTS.md), [hướng dẫn triển khai](trien-khai/vercel.md) và [Change Log](../CHANGELOG.md) làm căn cứ cho các quyết định đã cập nhật.
+
 Căn cứ: quyết định của trưởng nhóm và thẻ GĐ1/GĐ2 đã cập nhật trong Docs ngày 07/12. Đây là phần bổ sung hướng dẫn; không thay kết quả đã ghi trong tệp thành viên, không xác nhận tính năng hoặc schema đã nghiệm thu.
 
 ## Công nghệ đã thống nhất

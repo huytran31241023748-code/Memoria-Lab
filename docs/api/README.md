@@ -1,5 +1,15 @@
 # API nền tảng và hợp đồng cần hoàn thiện
 
+## Tra hợp đồng hiện hành
+
+Đối chiếu [tuyến backend](../../backend/src/routes/) và [đặc tả nghiệp vụ](../../REQUIREMENTS.md) trước khi tích hợp. Các mô tả theo mốc bàn giao phía dưới lưu kết quả từng PR.
+
+- [Đơn và checkout](../../backend/src/routes/orders.routes.js), [hủy đơn](order-cancellation-request.md), [VNPay](../../backend/src/routes/payments.routes.js) và [vận chuyển](../../backend/src/routes/shipping.routes.js).
+- [Sản phẩm](../../backend/src/routes/products.routes.js), [giỏ hàng](../../backend/src/routes/cart.routes.js), [thiết kế](../../backend/src/routes/designs.routes.js) và [voucher](../../backend/src/routes/vouchers.routes.js).
+- [Kỷ niệm](../../backend/src/routes/memories.routes.js), [tải tệp](../../backend/src/routes/uploads.routes.js), [Liên hệ](../../backend/src/routes/contact.routes.js) và [Admin](../../backend/src/routes/admin.routes.js).
+
+## Hồ sơ API theo các mốc bàn giao
+
 > Cập nhật 11/12/2026: tài liệu hợp đồng tích hợp các PR nền #28/#32/#34/#43. Trạng thái code trên từng nhánh có thể khác bảng tổng hợp; chưa xác nhận đã triển khai hoặc nghiệm thu toàn luồng. GĐ3 tiếp tục nối camera/upload, Studio và giỏ. Giữ tên trường theo baseline; chỉ VNPay, bỏ duyệt thiết kế. File in chỉ tải khi đúng chủ, phiên bản đã thanh toán và file sẵn sàng.
 
 

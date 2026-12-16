@@ -1,5 +1,7 @@
 # Bản đồ file theo chức năng
 
+> Bản đồ phân công theo thời điểm lập tài liệu. Kiểm tra file thực trên nhánh đang làm và đối chiếu với [đặc tả hiện hành](../../REQUIREMENTS.md), [API](../api/README.md) và [bàn giao](../ban-giao/README.md) trước khi dùng nhãn tiến độ.
+
 Mỗi tệp có một trách nhiệm. Điểm vào cũ giữ vai trò kết nối; xử lý chuyển xuống thư mục chức năng.
 Không gom đăng ký/đăng nhập hoặc tạo/sửa/hủy đơn vào một hàm `handle`/`execute` chung.
 Không coi số lượng file hoặc chỗ giữ hàm là bằng chứng chức năng đã hoàn thành.

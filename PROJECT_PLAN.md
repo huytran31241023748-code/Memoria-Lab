@@ -1,5 +1,7 @@
 # Kế hoạch dự án cuối kỳ Memoria Lab
 
+> Hồ sơ kế hoạch và phân công theo giai đoạn. Xem [yêu cầu hiện hành](REQUIREMENTS.md), [thay đổi phạm vi](CHANGELOG.md) và [môi trường triển khai](docs/trien-khai/vercel.md) khi đối chiếu kết quả cuối.
+
 [Mục lục chính thức](docs/report-outline.md) · [Quyết định kỹ thuật](docs/quyet-dinh-ky-thuat.md).
 
 Kế hoạch hiện hành: [sáu giai đoạn 02–13/12](docs/ke-hoach/6-giai-doan.md).

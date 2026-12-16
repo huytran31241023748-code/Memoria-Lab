@@ -1,5 +1,7 @@
 # Nền tảng backend Memoria Lab
 
+> Backend hiện triển khai trên Render. Frontend Vercel chuyển tiếp API theo [hướng dẫn triển khai hiện hành](../docs/trien-khai/vercel.md). Các ghi chú kiểm thử và cấu hình thử theo giai đoạn được giữ bên dưới để đối chiếu.
+
 ## Cài và chạy
 
 1. Cài Node.js 24 trở lên. Từ thư mục gốc repository chạy `npm ci`.

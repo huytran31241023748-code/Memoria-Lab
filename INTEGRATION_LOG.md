@@ -1,5 +1,7 @@
 # Nhật ký tích hợp website Memoria Lab – Buổi 2
 
+> Nhật ký lịch sử tích hợp theo buổi và giai đoạn. Tra [bàn giao module](docs/ban-giao/README.md), [nhật ký triển khai](docs/trien-khai/phien-ban.md) và [kết quả kiểm thử](docs/kiem-thu/) để xác định phiên bản và kết quả tương ứng.
+
 - **Nhiệm vụ:** 9 – Tích hợp, kiểm thử và GitHub (phần của VHuy – Vũ Trọng Huy).
 - **Ngày thực hiện:** 03/11/2026.
 - **Người thực hiện:** VHuy, thực hiện có hỗ trợ AI (Claude Code).

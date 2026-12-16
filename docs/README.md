@@ -1,0 +1,12 @@
+# Tài liệu Memoria Lab
+
+| Cần tra cứu | Tài liệu |
+| --- | --- |
+| Phạm vi và thay đổi đã chốt | [Yêu cầu](../REQUIREMENTS.md), [luồng nghiệp vụ](business-workflow.md), [Change Log](../CHANGELOG.md) |
+| Kiến trúc, API và dữ liệu | [Bản đồ mã nguồn](architecture/file-map.md), [điểm nối](quyet-dinh-ky-thuat.md), [API](api/README.md), [ERD baseline](database/erd-doi-chieu.md), [sổ migration](../backend/database/migrations/README.md) |
+| Triển khai và kiểm thử | [Hướng dẫn triển khai](trien-khai/vercel.md), [nhật ký phiên bản](trien-khai/phien-ban.md), [kiểm thử](kiem-thu/), [minh chứng](minh-chung/README.md) |
+| Làm việc và bàn giao | [Quy ước](QUY_UOC_DU_AN.md), [đóng góp](../CONTRIBUTING.md), [bàn giao](ban-giao/README.md), [báo cáo](bao-cao/README.md) |
+| AI | [Hướng dẫn dành cho AI Agent](../AGENTS.md), [AI Usage Log](../AI_USAGE_LOG.md) |
+| Hồ sơ theo giai đoạn | [Kế hoạch](../PROJECT_PLAN.md), [đặc tả giai đoạn 1](giai-doan-1/README.md), [nhật ký tích hợp](../INTEGRATION_LOG.md), [lịch sử](lich-su/) |
+
+Hồ sơ bàn giao, ảnh, ca kiểm thử và kế hoạch được lưu theo mốc đã thực hiện. Khi sử dụng trong báo cáo, đối chiếu ngày, môi trường và phiên bản của từng minh chứng.

@@ -1,6 +1,6 @@
 # Phiên bản triển khai — Huy
 
-**Loại: Cả hai. Chưa có backend triển khai được xác nhận.** GitHub Pages hiện chỉ là giao diện tĩnh.
+Môi trường hiện hành sử dụng Vercel cho frontend và Render cho backend. Tra [hướng dẫn triển khai](vercel.md). Bảng dưới là kế hoạch theo mốc. Kết quả xác minh nằm tại các ghi chép có ngày và nguồn.
 
 | Mốc | URL | Commit ứng dụng | Phiên bản SQL | Dữ liệu thử | Nơi lưu file | Kiểm tra nhanh | Phần chưa sẵn sàng |
 | --- | --- | --- | --- | --- | --- | --- | --- |
