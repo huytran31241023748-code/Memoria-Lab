@@ -2,6 +2,8 @@
 
 > Dùng [báo cáo nhóm](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit) để đối chiếu mục lục cuối. CSV là bản phân công theo mốc lập kế hoạch. Phụ lục AI Agent dẫn một link tới [AGENTS.md](../../AGENTS.md). [AI Usage Log](../../AI_USAGE_LOG.md) là phụ lục nhật ký riêng.
 
+Phụ lục hướng dẫn cài đặt và khởi chạy hệ thống dẫn tới [Setup Guide](../SETUP_GUIDE.md).
+
 **Nơi viết:** [tài liệu nhóm](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit), đúng thẻ chương/mục. Không chuyển toàn bộ bài viết sang GitHub.
 Repository giữ mã, dữ liệu, hướng dẫn và minh chứng kỹ thuật; tệp này chỉ chỉ dẫn việc viết.
 

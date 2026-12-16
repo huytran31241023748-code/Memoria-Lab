@@ -1,5 +1,7 @@
 # Triển khai Memoria Lab trên Vercel và Render
 
+Để cài và chạy trên máy mới, dùng [Setup Guide](../SETUP_GUIDE.md). Tài liệu này hướng dẫn môi trường triển khai công khai.
+
 | Dịch vụ | Vai trò |
 | --- | --- |
 | Vercel | Tạo bản giao diện qua `npm run build`. `vercel.json` chuyển tiếp `/api/*` tới Render. |

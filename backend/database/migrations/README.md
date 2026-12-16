@@ -1,5 +1,7 @@
 # Cập nhật cơ sở dữ liệu
 
+Để dựng database SQL Server mới trên máy cá nhân, theo [Setup Guide](../../../docs/SETUP_GUIDE.md). Bảng và ghi chép dưới đây mô tả từng đợt thay đổi, kết quả đã áp dụng và quy trình đối chiếu database hiện có.
+
 ## Trạng thái SQL dùng chung — cập nhật 14/12/2026 (giờ Việt Nam)
 
 **Database: `MemoriaLab_Dev`.** Huy chạy bằng Azure Query editor/SSMS; trợ lý đối chiếu ảnh/kết quả Huy gửi, không trực tiếp chạy SQL trên Azure. Mục này cập nhật các ghi chú “chưa chạy Azure/chưa xác minh” ở phần bàn giao lịch sử bên dưới. Không dùng kết quả local của thành viên để thay bằng chứng Azure.
