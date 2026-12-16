@@ -1,18 +1,29 @@
-# Phiên bản triển khai — Huy
+# Nhật ký triển khai Memoria Lab
 
-Môi trường hiện hành sử dụng Vercel cho frontend và Render cho backend. Tra [hướng dẫn triển khai](vercel.md). Bảng dưới là kế hoạch theo mốc. Kết quả xác minh nằm tại các ghi chép có ngày và nguồn.
+Frontend chạy trên [Vercel](https://memorialab.vercel.app/), API chạy trên [Render](https://memoria-lab.onrender.com/api/health) và dữ liệu dùng chung nằm trên Azure SQL. Cloudflare R2 phục vụ tệp riêng tư và Brevo phục vụ email. Xem [hướng dẫn triển khai](vercel.md) để tra cấu hình từng dịch vụ.
 
-| Mốc | URL | Commit ứng dụng | Phiên bản SQL | Dữ liệu thử | Nơi lưu file | Kiểm tra nhanh | Phần chưa sẵn sàng |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Môi trường thử 04/12 | | | | | | | Chưa bàn giao |
-| Tích hợp 09/12 | | | | | | | Chưa bàn giao |
-| Kiểm tra 11/12 | | | | | | | Chưa bàn giao |
-| Ứng viên 12/12 | | | | | | | Chưa bàn giao |
-| Nghiệm thu 13/12 | | | | | | | Chưa bàn giao |
+## Các mốc có bằng chứng
 
-Không dùng URL localhost cho QR/demo ngoài máy. Cấu hình thật ở môi trường, không ghi vào bảng.
-Ghi hướng dẫn backup/restore tại [sao-luu-khoi-phuc.md](sao-luu-khoi-phuc.md).
-Trong báo cáo viết 3.11 theo môi trường thực và bằng chứng; chưa triển khai không ghi đã public backend.
+| Ngày | Hạng mục | Kết quả ghi nhận | Căn cứ |
+| --- | --- | --- | --- |
+| 08/12/2026 | Kết nối Azure SQL từ máy phát triển | Đã kết nối `MemoriaLab_Dev` bằng SSMS và có kết quả kiểm tra kết nối từ backend local. | [Bàn giao kết nối Azure SQL](#bàn-giao-kết-nối-azure-sql--08122026) |
+| 09–10/12/2026 | Tuyến API và backend Render | Ngày 09/12 có cấu hình chuyển tiếp API từ Vercel sang Render. Ngày 10/12 tài liệu ghi nhận backend đã triển khai trên Render. Ngày triển khai đầu tiên chưa xác định được. | [Commit cấu hình API](https://github.com/huytran31241023748-code/Memoria-Lab/commit/c7120d7) · [Commit ghi nhận Render](https://github.com/huytran31241023748-code/Memoria-Lab/commit/6ff9771) |
+| 12/12/2026 | Cập nhật dữ liệu và cấu trúc Azure SQL | Tại mốc kiểm tra, ghi nhận 49 bảng, 3 biểu phí giao hàng đã duyệt, cùng các cập nhật cho Studio, Liên hệ, Wishlist và ảnh đánh giá. | [Kết quả đối chiếu Azure SQL](#cập-nhật-database-dùng-chung--12122026) |
+| 13–14/12/2026 | Cập nhật nghiệp vụ và địa giới trên Azure SQL | Ghi nhận các đợt cập nhật file thành phẩm, danh mục, khuyến mãi, địa giới, tài nguyên Studio và cách tính giá bản in. Chi tiết và giới hạn đối chiếu ghi theo từng script. | [Sổ migration Azure SQL](../../backend/database/migrations/README.md) |
+| 16/12/2026 | Kiểm tra website và API công khai | Trang chủ, API qua Vercel, API trực tiếp trên Render và readiness đều trả HTTP 200. API danh mục trả 8 sản phẩm, API tài nguyên trả 7 mẫu Studio. | [Kết quả kiểm tra trực tuyến](#kiểm-tra-trực-tuyến--16122026) |
+
+## Kiểm tra trực tuyến — 16/12/2026
+
+| Điểm kiểm tra | Kết quả |
+| --- | --- |
+| [Trang chủ trên Vercel](https://memorialab.vercel.app/) | HTTP 200 |
+| [API qua Vercel](https://memorialab.vercel.app/api/health) | HTTP 200 |
+| [API trực tiếp trên Render](https://memoria-lab.onrender.com/api/health) | HTTP 200 |
+| [API readiness qua Vercel](https://memorialab.vercel.app/api/ready) | HTTP 200, truy vấn kiểm tra SQL thành công |
+| [API danh mục sản phẩm](https://memorialab.vercel.app/api/products) | HTTP 200, trả 8 sản phẩm |
+| [API mẫu Studio](https://memorialab.vercel.app/api/assets?type=template) | HTTP 200, trả 7 mẫu |
+
+Đây là lượt kiểm tra chỉ đọc. Commit trong bảng là căn cứ từ GitHub. SHA của bản đang chạy trên từng dịch vụ chưa được đối chiếu với lịch sử deploy. Kết quả trên xác nhận truy cập và đọc dữ liệu ở các điểm đã kiểm tra. Tra [hồ sơ kiểm thử](../kiem-thu/) để xem bằng chứng theo từng nghiệp vụ.
 
 ## Bàn giao kết nối Azure SQL — 08/12/2026
 
@@ -26,7 +37,7 @@ Trong báo cáo viết 3.11 theo môi trường thực và bằng chứng; chưa
 | Vercel | Chưa có URL/commit và bằng chứng backend trên Vercel kết nối Azure được bàn giao trong bảng phiên bản. Không dùng kết quả kết nối từ máy phát triển để xác nhận đã triển khai website. |
 | Báo cáo | Yến sử dụng bằng chứng kết nối để bổ sung 3.3.4; Huy tiếp tục 3.3.6 và phần triển khai 3.11 tại Google Docs. |
 
-Bàn giao này chỉ cập nhật hướng dẫn và trạng thái đã được Huy xác nhận trong cuộc trao đổi; không chạy migration, thay đổi quyền Azure hoặc triển khai Vercel. Các mốc kế hoạch phía trên giữ nguyên, không ghi hồi tố đã hoàn thành.
+Bàn giao này chỉ cập nhật hướng dẫn và trạng thái đã được Huy xác nhận trong cuộc trao đổi; không chạy migration, thay đổi quyền Azure hoặc triển khai Vercel. Đây là ghi chép lịch sử của mốc 08/12. Các mốc có bằng chứng bổ sung được ghi trong bảng tổng hợp.
 
 ## Cập nhật database dùng chung — 12/12/2026
 
