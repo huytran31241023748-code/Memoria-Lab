@@ -37,7 +37,7 @@
 [data-admin-panel="print"] caption{text-align:left;padding:18px;font-weight:600;caption-side:top}
 [data-admin-panel="print"] caption small{margin-left:8px;border-radius:14px;padding:3px 8px;background:#fff0f5;color:var(--ap-accent)}
 [data-admin-panel="print"] th,[data-admin-panel="print"] td{text-align:left;padding:13px 10px;border-bottom:1px solid #f1e0e7;vertical-align:middle}
-[data-admin-panel="print"] th{background:#fff3f7;color:#735760;font-size:11px;font-weight:500;white-space:nowrap}
+[data-admin-panel="print"] th{background:#fff3f7;color:#735760;font-size:11px;font-weight:700;white-space:nowrap}
 [data-admin-panel="print"] td strong{color:var(--ap-accent)}
 [data-admin-panel="print"] td small,[data-admin-panel="print"] .ap-card small{display:block;color:#7a6970;margin-top:5px}
 [data-admin-panel="print"] td:last-child{white-space:nowrap}

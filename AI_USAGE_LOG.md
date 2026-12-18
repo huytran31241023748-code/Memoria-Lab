@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Đậm chữ tiêu đề bảng sản xuất
+
+- Codex hỗ trợ tăng font-weight của hàng tên cột trong bảng công việc sản xuất từ 500 lên 700.
+- Tệp mã: `css/admin-print.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-print-stat-layout.md).
+
 ## 18/12/2026 — Thẻ thống kê thiết kế và sản xuất
 
 - Codex hỗ trợ đổi bốn thẻ thống kê sản xuất sang nền trắng, số màu đen cùng trang Tài nguyên, căn số bên phải và tăng nhẹ cỡ chữ; màn nhỏ dùng số căn phải trên dòng riêng.

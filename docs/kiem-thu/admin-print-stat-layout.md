@@ -8,3 +8,8 @@
 - Chưa kiểm tra trực quan trên trình duyệt.
 
 AI hỗ trợ: Codex sửa CSS, chạy kiểm tra và ghi hồ sơ theo yêu cầu người dùng. Thành viên phụ trách rà trước khi nghiệm thu.
+
+## Đậm chữ hàng tiêu đề
+
+- Tăng font-weight của `th` trong trang Thiết kế và file sản xuất từ 500 lên 700; giữ màu, cỡ chữ và bố cục.
+- Kiểm tra bằng rà CSS/diff; `git diff --check` đạt. Chưa kiểm tra trực quan trên trình duyệt.
