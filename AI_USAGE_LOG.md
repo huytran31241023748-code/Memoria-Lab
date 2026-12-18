@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Nền hover icon chi tiết thanh toán
+
+- Codex hỗ trợ sửa độ ưu tiên CSS của nút chi tiết thanh toán để hover/focus dùng nền hồng nhạt, giữ icon màu nhấn và không bị kiểu nút dùng chung ghi đè.
+- Tệp mã: `css/admin-payments-shipping.css`. Kiểm chứng và giới hạn tại [hồ sơ kiểm thử](docs/kiem-thu/admin-payment-filters.md).
+
 ## 18/12/2026 — Icon chi tiết thanh toán
 
 - Codex hỗ trợ thay chữ trên nút xem chi tiết thanh toán bằng icon mắt cùng hình và kích thước với bảng đơn hàng; giữ tên truy cập, tooltip và sự kiện mở chi tiết cũ.

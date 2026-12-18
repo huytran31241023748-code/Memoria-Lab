@@ -100,7 +100,11 @@
   box-shadow: none;
   color: var(--accent, #a44365);
 }
-[data-pay-table] .admin-pay-detail-button:hover { background: #fbeaf0; }
+#admin-payments-content .admin-pay-detail-button:not(:disabled):is(:hover, :focus-visible) {
+  background: #fbeaf0;
+  color: var(--accent, #a44365);
+  box-shadow: none;
+}
 .admin-ps-table small { color: #55606e; }
 .admin-ps-badge {
   display: inline-block;

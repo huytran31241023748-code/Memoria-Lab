@@ -35,3 +35,10 @@ AI hỗ trợ: Codex sửa giao diện và xử lý lọc, chạy kiểm tra, gh
 - Giữ `aria-label` theo mã đơn, thêm tooltip; sự kiện click tiếp tục gọi `openDetail` với đúng mã đơn và phần tử mở hộp thoại.
 - `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt trên Node.js v26.13.1 với JSDOM/API mock, gồm ca click nút mở đúng lịch sử thanh toán. Không gọi Azure. Đã rà `git status`, `git diff`; `git diff --check` đạt.
 - Chưa kiểm tra trực quan trên trình duyệt.
+
+## Nền hover của icon chi tiết
+
+- Kiểu `.admin-page .btn--secondary:not(:disabled):hover` trong `css/admin.css` có độ ưu tiên cao hơn kiểu hover cũ, khiến nền đậm và icon trắng.
+- Dùng selector giới hạn theo `#admin-payments-content` để hover/focus-visible có nền `#fbeaf0`, icon màu nhấn và không có bóng, giống nút chi tiết bảng đơn hàng. Không đổi xử lý click.
+- Chạy lại `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt trên Node.js v26.13.1, JSDOM/API mock. Đã rà diff và độ ưu tiên selector; `git diff --check` đạt.
+- Chưa kiểm tra trực quan trên trình duyệt.
