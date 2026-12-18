@@ -1,3 +1,4 @@
+// Kiểm tra chỉ bật tải sau khi danh sách file xác nhận đúng dòng và thành phần, không đoán URL dự phòng.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const item = { order_id: 9, order_item_id: 21, component_no: 2, print_file_id: 80, print_size_bytes: 100,

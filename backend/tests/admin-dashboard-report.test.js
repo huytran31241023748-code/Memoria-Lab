@@ -1,3 +1,4 @@
+// Kiểm tra kỳ so sánh, tính phần trăm và xuất CSV an toàn, giữ chính xác số tiền nguyên VND.
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 

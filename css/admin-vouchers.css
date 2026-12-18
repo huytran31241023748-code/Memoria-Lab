@@ -1,4 +1,4 @@
-/* Voucher workspace only; shared Admin shell and other panels retain their styles. */
+/* Chỉ định kiểu màn Voucher; giữ nguyên khung Admin và kiểu của các panel khác. */
 @font-face{font-family:AdminVoucherText;src:url('../assets/studio/fonts/BeVietnamPro-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:AdminVoucherDisplay;src:url('../assets/studio/fonts/PlayfairDisplay-Variable.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 [data-admin-panel="vouchers"]{background:#fff8fb}

@@ -1,3 +1,4 @@
+// Quản lý khuyến mãi qua API; giữ bản nháp, kiểm tra lịch sản phẩm và xử lý xung đột cập nhật.
 import { apiRequest } from "../core/api-client.js";
 import { catalogImageUrl } from "./product-dialogs.js";
 
@@ -293,6 +294,7 @@ export function mountAdminPromotions(root, request = apiRequest) {
     else input.removeAttribute("aria-invalid");
   }
 
+  // Hai lịch giao nhau khi bắt đầu lịch này trước kết thúc lịch kia và ngược lại; cận cuối không tính.
   function dateConflicts(productId, draft, excludedId = current?.id) {
     return promotions.some((program) => (
       program.id !== excludedId && program.active && program.products.includes(productId)
@@ -488,6 +490,7 @@ export function mountAdminPromotions(root, request = apiRequest) {
       const body = {
         name: draft.name, description: draft.description, type: draft.type, value: draft.value,
         start_at: new Date(draft.start).toISOString(), end_at: new Date(draft.end).toISOString(), product_ids: draft.products,
+        // Sửa gửi mốc phiên bản đã đọc; tạo gửi request_id để gửi lại không sinh chương trình trùng.
         ...(program ? { updated_at: program.updated_at } : { request_id: requestId }),
       };
       const saved = programView(await api(program ? "/" + program.id : "", program ? "PUT" : "POST", body));

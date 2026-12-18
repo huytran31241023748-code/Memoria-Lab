@@ -1,4 +1,4 @@
-// Opt-in: Node 24 --env-file=backend/.env.auth-local --test backend/tests/admin-dashboard-local.integration.js
+// Chạy riêng khi cần: Node 24 --env-file=backend/.env.auth-local --test backend/tests/admin-dashboard-local.integration.js
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -77,7 +77,7 @@ test('SQL SP7/SP8: đúng thành phẩm, quyền sở hữu, trạng thái, đơ
     await run(`UPDATE orders SET order_status='approved',payment_status='unpaid' WHERE order_id=${order}`);
     await expect('Đơn chưa thanh toán',0,0);
     const ownerColumn=(await run("SELECT COL_LENGTH('dbo.design_versions','user_id') AS size")).recordset[0].size !== null;
-    // A newer draft/version must not replace the version purchased by the item.
+    // Bản nháp/phiên bản mới không được thay thế phiên bản mà dòng đơn đã mua.
     const purchased=(await run("SELECT i.design_id,i.version_id FROM order_items i JOIN orders o ON o.order_id=i.order_id WHERE o.order_code='DASH-GD3-F'")).recordset[0];
     await run(`UPDATE design_versions SET print_file_id=${file} WHERE version_id=${purchased.version_id};
       INSERT design_versions(design_id,version_no,template_id,physical_size,canvas_config_json,print_file_id${ownerColumn?",user_id":""})
@@ -86,7 +86,7 @@ test('SQL SP7/SP8: đúng thành phẩm, quyền sở hữu, trạng thái, đơ
     await run(`UPDATE files SET deleted_at=NULL WHERE file_id=${ids.failed_file_id}; UPDATE design_versions SET print_file_id=${ids.failed_file_id} WHERE version_id=${purchased.version_id}`);
     await expect('SP3 bản đã mua lỗi',0,1);
     await run(`UPDATE design_versions SET print_file_id=NULL WHERE version_id=${purchased.version_id}`);
-    // Original fixture has one paid SP8 with two missing component files.
+    // Bộ dữ liệu thử ban đầu có một SP8 đã thanh toán nhưng thiếu file của cả hai thành phần.
     const combo = (await run("SELECT i.order_item_id FROM order_items i JOIN orders o ON o.order_id=i.order_id WHERE o.order_code='DASH-GD3-C'")).recordset[0].order_item_id;
     await run(`UPDATE v SET print_file_id=${file} FROM design_versions v JOIN order_item_components c ON c.design_id=v.design_id AND c.version_id=v.version_id WHERE c.order_item_id=${combo} AND c.component_no=1`);
     await expect('SP8 thiếu thành phần thứ hai',0,0);
@@ -111,7 +111,7 @@ test('Cùng fixture SP7 failed: SQL → API thật → DOM Dashboard, giữ link
   try {
     const expected = actions(await metrics(pool));
     const sessions = require('../src/services/auth/session-manager');
-    // Only authentication is simulated; model, service, controller and SQL are real.
+    // Chỉ giả lập xác thực; model, service, controller và SQL đều chạy thật.
     t.mock.method(sessions,'resolve',async () => ({user:{id:ids.owner_id,role:'admin'}}));
     process.env.APP_BASE_URL='http://127.0.0.1:3139';
     process.env.NODE_ENV='test';

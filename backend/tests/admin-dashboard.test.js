@@ -1,3 +1,4 @@
+// Kiểm tra công thức Dashboard, dữ liệu thiếu/sai và quyền API bằng model, phiên được giả lập.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");

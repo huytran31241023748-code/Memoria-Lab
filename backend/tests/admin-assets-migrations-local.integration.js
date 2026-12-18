@@ -1,4 +1,4 @@
-// Opt-in: isolated PR69Schema clone only; applies/reruns the proposed deployment migrations.
+// Chỉ chạy khi chủ động bật trên bản sao PR69Schema riêng; áp dụng/chạy lại migration triển khai đề xuất.
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');

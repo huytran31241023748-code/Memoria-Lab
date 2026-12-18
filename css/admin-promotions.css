@@ -1,3 +1,4 @@
+/* Định kiểu màn Khuyến mãi và hộp thoại; giới hạn selector để không ảnh hưởng panel Admin khác. */
 @font-face {
   font-family: "Promotion Playfair";
   src: url("../assets/studio/fonts/PlayfairDisplay-Variable.ttf") format("truetype");

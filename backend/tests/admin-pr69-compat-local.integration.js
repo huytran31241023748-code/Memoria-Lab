@@ -1,4 +1,4 @@
-// Opt-in: base PR69 server, isolated clone, externally supplied synthetic credentials/print fixture.
+// Chạy riêng trên server nền PR69 và bản sao riêng; nhận tài khoản giả lập/dữ liệu file in từ bên ngoài.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');const {createHash,randomUUID}=require('node:crypto');
 const {JSDOM}=require('jsdom');const db=require('../src/config/database');
@@ -31,7 +31,7 @@ async function wait(fn){const end=Date.now()+25000;while(!fn()){if(Date.now()>en
   }
   assert.ok(!requests.some(r=>r.method==='PUT'));report.cases.push({name:'Base Reviews API: list, disabled reply, unavailable image and hide/show through UI',passed:true,image404Checked:Boolean(image)});
  }finally{reviews.dispose();dom.window.close();}
- // Exercise the actual print UI handlers, including the HTTP file gate and Blob download.
+ // Chạy handler giao diện in thực, gồm kiểm tra file qua HTTP và tải Blob.
  for(const [tag,component]of [['SP7',null],['SP8',1],['SP8',2]]){
   const job=fixture.jobs.find(j=>j.tag===tag);assert.ok(job);
   const page=new JSDOM(fs.readFileSync(root+'/admin.html','utf8'),{url:base+'/admin.html#print'});
@@ -51,7 +51,7 @@ async function wait(fn){const end=Date.now()+25000;while(!fn()){if(Date.now()>en
    report.cases.push({name:tag+' UI download component '+(component??0),passed:true,fileId:file.file_id,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),filename});
   }finally{page.window.close();}
  }
- // A freshly authored synthetic template is the positive fixture; real pending templates are never promoted.
+ // Ca hợp lệ dùng mẫu giả lập mới tạo; không nâng trạng thái các mẫu thật đang chờ xác nhận.
  const code='PR69_SYN_'+randomUUID().replaceAll('-','');
  const canvas={source_images:[1,2,3].map(slot_index=>({slot_index,file_id:null,filter:'none'})),image_transforms:[1,2,3].map(slot_index=>({slot_index,x:10,y:slot_index*100,width:100,height:90,crop:{x:0,y:0,width:1,height:1},rotation:0,z_index:slot_index})),text_layers:[],sticker_layers:[],background:{type:'color',value:'#FFFFFF'},locked_zones:[],qr_zone:null};
  const pendingBefore=(await pool.request().query("SELECT template_id,license_status FROM templates WHERE template_code LIKE 'TPL-%' ORDER BY template_id")).recordset;

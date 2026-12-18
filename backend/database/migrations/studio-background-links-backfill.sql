@@ -1,4 +1,4 @@
--- Review on a private copy first. Set @apply to 1 only after reviewing candidates.
+-- Rà trên bản sao riêng trước; chỉ đặt @apply = 1 sau khi kiểm tra các bản ghi đề xuất.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET QUOTED_IDENTIFIER ON;

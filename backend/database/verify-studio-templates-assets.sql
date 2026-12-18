@@ -1,6 +1,6 @@
--- READ ONLY. Select the intended local/test database before running.
--- Expected current catalog is from manifest.json and migrations 007/008/012.
--- Historical SP6 v1 is reported separately; asset rows may be seeded in a later task.
+-- CHỈ ĐỌC. Chọn đúng database local/thử nghiệm trước khi chạy.
+-- Catalog hiện hành kỳ vọng dựa trên manifest.json và migration 007/008/012.
+-- Báo riêng SP6 v1 lịch sử; dữ liệu asset có thể được seed ở đầu việc sau.
 SET NOCOUNT ON;
 
 SELECT N'MISSING_TABLE' AS status, required.table_name

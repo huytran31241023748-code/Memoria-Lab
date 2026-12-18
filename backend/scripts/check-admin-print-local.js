@@ -1,4 +1,4 @@
-// Real HTTP/SQL/R2 check against an explicitly created QA fixture; never browser automation.
+// Kiểm tra HTTP/SQL/R2 thật với bộ dữ liệu QA được tạo riêng; không phải tự động hóa trình duyệt.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -84,7 +84,7 @@ async function main() {
       const image = await download(select(combo, component.componentNo, '/preview'), admin, component.assetName);
       checks.push({ check: 'SP8 independent component preview PNG (download blocked by PR49)', orderId: combo.orderId, itemId: combo.itemId, componentNo: component.componentNo, versionId: component.versionId, ...image });
     }
-    // Read-only storage proof is separate from an authorized print-files API download.
+    // Bằng chứng đọc kho file được tách khỏi việc tải qua API print-files có kiểm tra quyền.
     for (const assetName of ['bought', ...combo.components.map(component => component.assetName)]) {
       const asset = fixture.assets[assetName];
       const object = await storage.readObjectStream({ storageKey: asset.printKey, maxBytes: 20_971_520 });
@@ -113,7 +113,7 @@ async function main() {
       const logout = await fetch(base + '/api/auth/logout', { method: 'POST', headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' }, body: '{}' });
       assert.equal(logout.status, 200, 'QA session must be logged out');
     }
-    // Disable only the two throwaway QA accounts, never the user's real Admin account.
+    // Chỉ vô hiệu hóa hai tài khoản QA dùng tạm, không đụng tới tài khoản Admin thật của người dùng.
     for (const role of ['admin', 'customer']) {
       const account = fixture.accounts[role];
       await pool.request().input('id', sql.Int, account.id).input('email', sql.VarChar(254), account.email)

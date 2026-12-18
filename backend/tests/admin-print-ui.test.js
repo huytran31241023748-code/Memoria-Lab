@@ -1,3 +1,4 @@
+// Kiểm tra tải lười, chi tiết, bộ lọc và tải PNG bằng JSDOM/API giả; lỗi không được báo thành công.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');

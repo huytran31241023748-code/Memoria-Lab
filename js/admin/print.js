@@ -1,3 +1,4 @@
+// Điều phối danh sách và chi tiết sản xuất; chỉ bật tải khi hợp đồng file xác nhận đúng dòng/thành phần.
 import { apiRequest } from '../core/api-client.js';
 import { escapeHtml as esc } from '../checkout/summary.js';
 import { resolvePrintFile } from './print-files.js';
@@ -111,6 +112,7 @@ export function mountAdminPrint(doc = document, request = apiRequest, binaryFetc
     try {
       const response = await request(detailPath(item), { signal: detailRequest.signal, cache: 'no-store' });
       if (current !== detailGeneration || panel.hidden) return;
+      // Danh sách print-files xác nhận đúng item/component trước khi mở nút tải, kể cả khi workspace báo ready.
       const resolved = await resolvePrintFile(response.data, request, { signal: detailRequest.signal, cache: 'no-store' });
       if (current !== detailGeneration || panel.hidden) return;
       selected = resolved;
@@ -147,6 +149,7 @@ export function mountAdminPrint(doc = document, request = apiRequest, binaryFetc
         }
         throw Error(message);
       }
+      // Chỉ báo tải thành công sau khi nhận phản hồi PNG; không lưu JSON lỗi dưới tên file ảnh.
       if (!response.headers.get('content-type')?.startsWith('image/png')) throw Error('File trả về không phải PNG.');
       const url = view.URL.createObjectURL(await response.blob()), link = doc.createElement('a');
       link.href = url; link.download = `Memoria-${item.order_code}-dong-${item.order_item_id}${item.component_no ? `-tp${item.component_no}` : ''}-v${item.version_no}.png`;

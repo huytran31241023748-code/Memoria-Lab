@@ -13,7 +13,7 @@ const obsolete = [
 
 test('removed design approval endpoints fall through to API_NOT_FOUND, never 501 or success', async t => {
   const app = express();
-  // Test-only identity injection; no session, SQL, storage or payment service is called.
+  // Chỉ gắn danh tính trong test; không gọi dịch vụ phiên, SQL, kho file hoặc thanh toán.
   app.use((req, _res, next) => { req.user = { id: 7, role: req.get('x-test-role') }; next(); });
   app.use(createApp({ serveFrontend: false }));
   const server = app.listen(0, '127.0.0.1');

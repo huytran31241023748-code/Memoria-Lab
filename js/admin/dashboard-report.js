@@ -1,3 +1,4 @@
+// Tạo kỳ báo cáo, so sánh chỉ số và xuất CSV; giữ số tiền nguyên và phân biệt thiếu dữ liệu với số 0.
 export const escapeText = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;",
 })[ch]);
@@ -15,6 +16,7 @@ export function period(preset, today) {
   if (preset === "yesterday") return [shift(today,-1),shift(today,-1)];
   return [shift(today,1-Number(preset)),today];
 }
+// Kỳ trước có cùng số ngày tính cả hai đầu và kết thúc ngay trước ngày bắt đầu kỳ hiện tại.
 export function preceding(from,to) {
   return [shift(from,-1-(Date.parse(to)-Date.parse(from))/dayMs),shift(from,-1)];
 }
@@ -37,6 +39,7 @@ export function csvReport(data, metrics) {
   if (data.heatmap) rows.push([],["Thứ (Thứ 2 = 0)","Giờ bắt đầu","Số đơn"],...data.heatmap.map(r=>[r.weekday,r.slot*3,r.orders]));
   function field(value) {
     let text = String(value ?? "");
+    // Vô hiệu hóa tiền tố công thức trước khi escape CSV để mở bảng tính không thực thi nội dung người dùng.
     if (/^\s*[=@+\-]|^[\t\r\n]/.test(text)) text = "'"+text;
     return '"'+text.replaceAll('"','""')+'"';
   }

@@ -1,3 +1,4 @@
+// Các route quản trị dùng chung kiểm tra phiên và vai trò; thao tác ghi được gắn thêm kiểm tra Origin.
 const { Router, raw } = require("express");
 const controller = require("../controllers/admin.controller");
 const { getOrder } = require("../controllers/orders/query.controller");
@@ -22,6 +23,7 @@ const orderState = require("../controllers/orders/state.controller");
 const cancellation = require("../controllers/orders/cancellation.controller");
 const router = Router();
 
+// Áp dụng quyền Admin cho toàn router; duyệt yêu cầu hủy đơn không phải duyệt thiết kế đã bỏ.
 router.use(requireAuth, requireRole("admin"));
 
 router.get("/dashboard", controller.calculateDashboard);
@@ -36,6 +38,7 @@ router.get('/assets/:kind/:id',assetManagement.getAsset);
 router.post('/assets',requireAuthOrigin,assetManagement.saveAsset);
 router.put('/assets/:kind/:id',requireAuthOrigin,assetManagement.saveAsset);
 router.patch('/assets/:kind/:id/status',requireAuthOrigin,assetManagement.setStatus);
+// Đọc upload dưới dạng nhị phân với giới hạn dung lượng; controller còn kiểm tra nội dung file thực.
 router.post('/assets/upload',requireAuthOrigin,
   raw({type:['image/jpeg','image/png','image/webp','font/ttf','font/otf'],limit:assetMedia.maxBytes,inflate:false}),assetMedia.upload);
 router.get('/assets/:kind/:id/media',(req,res,next)=>{req.isAdminAssetMedia=true;next();},assetMedia.media);

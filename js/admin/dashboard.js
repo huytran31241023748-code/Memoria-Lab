@@ -1,3 +1,4 @@
+// Điều phối Dashboard từ dữ liệu API: bộ lọc ngày, biểu đồ, so sánh kỳ và các trạng thái tải/lỗi.
 import { period, preceding, changeLabel, csvReport,  reportCards, seriesFor, analysisChart, analysisTable } from "./dashboard-report.js";
 import { orderPreview } from "./orders.js";
 import { chartEntrance, dashboardEntrance, reveal } from "./motion.js";
@@ -289,6 +290,7 @@ function renderResults(data, mode, salesSort) {
     </section></div>${reportCards(data)}</div><dialog data-zoom-dialog aria-label="Biểu đồ phân tích phóng to"></dialog>`;
 }
 
+// Kiểm tra đủ cấu trúc và số liệu API trước khi vẽ; không biến phản hồi thiếu trường thành chỉ số 0.
 function validResponse(data, from, to) {
   const count = value => Number.isSafeInteger(value) && value >= 0;
   const moneyValue = value => typeof value === "string" && /^\d+$/.test(value);
@@ -635,12 +637,14 @@ export function loadAdminDashboard(root = document) {
     const key=form.elements.from.value+"/"+form.elements.to.value;
     if(content.hasAttribute("aria-busy") && requestKey===key)return;
     requestKey=key;
+    // Chỉ giữ dữ liệu cũ khi làm mới đúng khoảng ngày đang xem; đổi khoảng ngày phải dùng trạng thái tải riêng.
     const retain=refresh && latestData && !results.hidden && key===latestData.filter.from+"/"+latestData.filter.to;
     comparisonRequest?.abort();
     recentRequest?.abort();
     results.querySelector("[data-zoom-dialog][open]")?.close();
     form.querySelector("[data-export]").disabled=!retain;
     hideTooltip();
+    // Đánh số request cùng AbortController để kết quả cũ không cập nhật Dashboard sau khi đổi bộ lọc.
     const requestId = ++latestRequest;
     activeRequest?.abort();
     button.disabled = false;

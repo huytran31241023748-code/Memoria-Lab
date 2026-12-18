@@ -1,4 +1,4 @@
-/* Scoped to the report, including controls rendered after the API response. */
+/* Giới hạn kiểu trong báo cáo, gồm các điều khiển được tạo sau phản hồi API. */
 [data-admin-panel="dashboard"] {
   --dashboard-title-color:#802046; --ink:#26212a; --wine:#981d51; --edge:#e8e1e5; --soft:#fbf3f6;
   color:var(--ink); background:#fbf9fa;

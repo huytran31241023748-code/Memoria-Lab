@@ -1,3 +1,4 @@
+/* Định kiểu riêng workspace sản xuất, giữ nội dung dài co giãn và phân biệt trạng thái file. */
 @font-face{font-family:AdminPrintDisplay;src:url('../assets/studio/fonts/PlayfairDisplay-Variable.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 @font-face{font-family:AdminPrintText;src:url('../assets/studio/fonts/BeVietnamPro-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
 [data-admin-panel="print"] .admin-print{color:var(--text,#33252c);--ap-border:#ecd5dd;--ap-accent:#a44366;min-width:0}

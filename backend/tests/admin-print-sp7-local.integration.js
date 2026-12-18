@@ -1,6 +1,6 @@
-// Opt-in real HTTP/SQL/R2 test. Never loaded by the default *.test.js suite.
-// Supply isolated SQL env, APP_BASE_URL, ADMIN_PRINT_QA_MANIFEST, external QR/PNG
-// decoder module paths and ADMIN_PRINT_SP7_REPORT. See the SP7 local handoff.
+// Test HTTP/SQL/R2 thật chỉ chạy khi chủ động bật; bộ *.test.js mặc định không nạp tệp này.
+// Cung cấp môi trường SQL riêng, APP_BASE_URL, ADMIN_PRINT_QA_MANIFEST, đường dẫn module giải mã QR/PNG
+// bên ngoài và ADMIN_PRINT_SP7_REPORT; xem hướng dẫn bàn giao SP7 local.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

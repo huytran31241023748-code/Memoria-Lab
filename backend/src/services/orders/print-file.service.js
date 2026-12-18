@@ -1,3 +1,4 @@
+// Tạo và đọc PNG có QR của SP7 theo dòng đơn đã thanh toán; khóa lượt xử lý để tránh tạo trùng.
 const { randomUUID } = require("node:crypto");
 const database = require("../../config/database");
 const storage = require("../uploads/r2-storage.service");
@@ -38,6 +39,7 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
     claimed = result.recordset[0];
     if (!claimed) throw new AppError(404, "ORDER_PRINT_NOT_FOUND", "Không tìm thấy file in của dòng đơn.");
 
+    // Ưu tiên đọc thành phẩm đã tạo; không cần PNG nguồn nếu file của dòng đơn vẫn hợp lệ.
     if (claimed.print_file_id) {
       await transaction.commit();
       const fileRequest = pool.request().input("fileId", db.sql.Int, claimed.print_file_id).input("userId", db.sql.Int, userId);
@@ -67,6 +69,7 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
       }
     }
 
+    // Lease hết hạn cho phép nhận lại công việc bị bỏ dở; claimToken ngăn lượt cũ ghi đè kết quả của lượt mới.
     const leaseExpired = claimed.print_file_status === "processing"
       && (!claimed.print_file_claimed_at || Date.now() - new Date(claimed.print_file_claimed_at).getTime() > PRINT_LEASE_MINUTES * 60000);
 
@@ -120,6 +123,7 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
       .input("claimToken", db.sql.UniqueIdentifier, claimToken)
       .input("storageKey", db.sql.NVarChar(512), outputKey).input("size", db.sql.BigInt, output.length)
       .input("width", db.sql.Int, dimensions.width).input("height", db.sql.Int, dimensions.height);
+    // Chỉ gắn file thành phẩm khi claimToken còn khớp; mất quyền xử lý thì rollback metadata mới.
     const saved = await save.query(`
       SET XACT_ABORT ON;
       BEGIN TRANSACTION;
@@ -157,6 +161,7 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
     }
 
     if (outputKey && stage === "write_output") await fileStorage.deleteObject({ storageKey: outputKey }).catch(() => {});
+    // Lỗi kho tạm thời được thử lại trong giới hạn; lỗi dữ liệu/ghép QR xác định không được lặp vô hạn.
     const retryable = !fileStorage.isConfirmedObjectFailure(error) && (stage !== "compose" || !(error instanceof AppError));
     await pool.request().input("itemId", db.sql.Int, itemId)
       .input("claimToken", db.sql.UniqueIdentifier, claimToken)

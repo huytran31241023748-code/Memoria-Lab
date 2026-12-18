@@ -1,3 +1,4 @@
+// Đối chiếu seed với manifest, phiên bản mẫu và chế độ chỉ đọc; không thực thi seed lên database.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
