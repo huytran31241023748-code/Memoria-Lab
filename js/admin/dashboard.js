@@ -120,8 +120,7 @@ function metricValue(metric, value) {
 
 function renderDailyChart(points, metric, width, height) {
   const grouped = metric === KPIS.orders || metric === KPIS.paid;
-  // Mọi KPI có đơn vị tiền tệ đều dùng biểu đồ đường, không phụ thuộc identity của object metric.
-  const lineMode = Boolean(metric.currency);
+  const lineMode = metric === KPIS.revenue || metric === KPIS.average;
   const series = grouped ? [
     { key: 'orders', label: 'Đơn đã tạo · theo ngày tạo đơn', values: points.map(p => p.orders), tone: 'created' },
     { key: 'paid', label: 'Đơn đã thanh toán · theo ngày thanh toán', values: points.map(p => p.paid), tone: 'paid' },
