@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Icon tìm kiếm sản phẩm
+
+- Codex hỗ trợ chuyển icon tìm kiếm sản phẩm sang mép phải và đổi thành nút submit; click áp dụng tìm kiếm qua xử lý hiện có, về trang 1 và hủy lượt tìm đang chờ.
+- Tệp mã: `admin.html`, `css/admin-products.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-product-search-icon.md).
+
 ## 18/12/2026 — Viền focus ô tìm voucher
 
 - Codex hỗ trợ bỏ viền focus riêng của input và chuyển hiệu ứng sang toàn bộ ô tìm voucher bằng `:focus-within`, gồm phần icon; viền nằm trong đúng khung ô tìm kiếm.
