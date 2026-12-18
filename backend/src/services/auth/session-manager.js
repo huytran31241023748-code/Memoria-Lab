@@ -55,9 +55,9 @@ function createSessionManager({ store = sessionStore, now = Date.now } = {}) {
     };
   }
 
-  async function revoke(token) {
+  async function revoke(token, transaction) {
     const tokenHash = hashSessionToken(token);
-    return tokenHash ? store.revokeSession(tokenHash) : false;
+    return tokenHash ? store.revokeSession(tokenHash, transaction) : false;
   }
 
   return { issueForVerifiedAccount, resolve, revoke };
