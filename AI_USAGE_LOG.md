@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Tự lọc trạng thái giao
+
+- Codex hỗ trợ bỏ nút Lọc, áp dụng bộ lọc vận chuyển từ trang 1 ngay khi chọn trạng thái. Ô từ khóa tiếp tục tìm bằng Enter; tạm khóa lựa chọn trong lúc tải để tránh bỏ sót thao tác đổi trạng thái.
+- Tệp mã: `js/admin/shipping.js`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-shipping-filters.md).
+
 ## 18/12/2026 — Nhãn bộ lọc vận chuyển
 
 - Codex hỗ trợ thay “Tất cả” bằng “Trạng thái giao”, đưa hướng dẫn tìm kiếm vào placeholder mờ và giữ tên truy cập cho các ô. Giá trị lọc và xử lý tìm kiếm giữ nguyên.

@@ -52,7 +52,6 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
       <label class="admin-ship-search">
         <input name="search" maxlength="64" pattern="[A-Za-z0-9._\\-]*" autocomplete="off" aria-label="Tìm mã đơn, mã vận đơn hoặc số điện thoại" placeholder="Tìm mã đơn, mã vận đơn hoặc số điện thoại">
       </label>
-      <button type="submit" class="btn btn--primary">Lọc</button>
     </form>
     <p class="admin-ps-message" data-ship-message role="status"></p>
     <button type="button" class="btn btn--secondary admin-ps-retry" data-ship-retry hidden>Thử lại</button>
@@ -196,7 +195,7 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
   function setLoading(value) {
     loading = value;
     root.setAttribute("aria-busy", value ? "true" : "false");
-    filters.querySelector("[type='submit']").disabled = value;
+    filters.elements.namedItem("status").disabled = value;
     for (const button of tbody.querySelectorAll("button")) button.disabled = value || button.dataset.locked === "true";
     pager.querySelector("[data-page='prev']").disabled = value || page <= 1;
     pager.querySelector("[data-page='next']").disabled = value || page >= totalPages;
@@ -442,14 +441,18 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
     if (saving) event.preventDefault();
   });
 
-  filters.addEventListener("submit", (event) => {
-    event.preventDefault();
+  function applyFilters() {
     if (!filters.checkValidity()) {
       report(message, "Từ khóa chỉ gồm chữ, số và . _ -", true);
       return;
     }
     page = 1;
     load();
+  }
+  filters.elements.namedItem("status").addEventListener("change", applyFilters);
+  filters.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applyFilters();
   });
   pager.addEventListener("click", (event) => {
     const target = event.target.closest("[data-page]");

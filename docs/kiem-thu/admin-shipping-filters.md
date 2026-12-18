@@ -8,3 +8,10 @@
 - Chưa kiểm tra trực quan trên trình duyệt.
 
 AI hỗ trợ: Codex sửa giao diện, chạy kiểm tra và ghi hồ sơ theo yêu cầu người dùng. Thành viên phụ trách rà trước khi nghiệm thu.
+
+## Tự lọc khi chọn trạng thái giao
+
+- Theo yêu cầu bổ sung, bỏ nút Lọc. Chọn trạng thái sẽ kiểm tra từ khóa rồi tải trang 1 với bộ lọc mới; chọn lại “Trạng thái giao” bỏ điều kiện trạng thái.
+- Ô từ khóa tìm bằng Enter. Tạm khóa ô trạng thái khi tải và mở lại khi hoàn tất, kể cả lỗi. Giữ cơ chế tải lại sau cập nhật vận chuyển.
+- `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js backend/tests/admin-payments-shipping.test.js`: 38/38 đạt. Kiểm tra JSDOM bổ sung đạt: không có nút Lọc; chọn trạng thái từ trang 2 tự tải trang 1; khóa/mở lựa chọn khi tải; xóa điều kiện trạng thái; submit tìm từ khóa. API mock, không gọi Azure.
+- Chưa kiểm tra trực quan trên trình duyệt.
