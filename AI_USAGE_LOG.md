@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Đồng bộ nút quay lại danh sách sản phẩm
+
+- Codex hỗ trợ dùng chung kiểu nút đỏ theo màu tiêu đề, chữ trắng và khoảng cách dưới 1rem cho cả Quay lại danh sách và Quay lại chi tiết; bỏ dấu ‹ khỏi markup chung.
+- Tệp mã: `admin.html`, `js/admin/product-detail.js`, `css/admin-product-detail.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-product-edit-back-button.md).
+
 ## 18/12/2026 — Nút quay lại trên trang sửa sản phẩm
 
 - Codex hỗ trợ ẩn dấu ‹ trong trang sửa sản phẩm, đổi “Quay lại chi tiết” thành nút có nền/viền cùng biến màu tiêu đề, chữ trắng và cách nội dung bên dưới 1rem. Giữ đường dẫn quay lại đúng sản phẩm.

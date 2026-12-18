@@ -11,16 +11,9 @@
 .admin-product-back {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
   min-height: 2.75rem;
-  color: var(--catalog-ink);
   font-size: 0.8125rem;
   font-weight: 600;
-  text-decoration: none;
-}
-.admin-product-back:hover { color: var(--catalog-rose); text-decoration: underline; }
-.admin-product-back span { font-size: 1.35rem; line-height: 1; }
-.admin-product-back.admin-product-back--edit {
   justify-content: center;
   margin-bottom: 1rem;
   padding: 0.55rem 1rem;
@@ -30,6 +23,7 @@
   color: #fff;
   text-decoration: none;
 }
+.admin-product-back:hover { color: #fff; text-decoration: none; }
 .admin-product-detail-heading {
   display: flex;
   align-items: center;
