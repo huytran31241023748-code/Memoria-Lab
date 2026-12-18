@@ -273,7 +273,7 @@
         <div class="cart-row__qty">
           <span class="cart-row__copy-label" aria-hidden="true">Số bản in</span>
           <div class="qty-control" role="group" aria-label="Số bản in của ${name}">
-            <button type="button" class="qty-btn" data-server-action="decrease" data-server-item-id="${id}" aria-label="Giảm số bản in ${name}" ${item.quantity <= 1 || item.local ? "disabled" : ""}>−</button>
+            <button type="button" class="qty-btn" data-server-action="decrease" data-server-item-id="${id}" aria-label="${item.quantity <= 1 ? `Bỏ ${name} khỏi giỏ hàng` : `Giảm số bản in ${name}`}" ${item.local ? "disabled" : ""}>−</button>
             <input type="number" class="qty-input" data-server-item-id="${id}" value="${printCopies}" min="1" max="${MAX_QTY}" step="1" inputmode="numeric" aria-label="Số bản in ${name}"${item.local ? " readonly" : ""}>
             <button type="button" class="qty-btn" data-server-action="increase" data-server-item-id="${id}" aria-label="Tăng số bản in ${name}" ${item.quantity >= MAX_QTY || item.local ? "disabled" : ""}>+</button>
           </div>
@@ -631,16 +631,24 @@
       dialog.id = "cart-remove-dialog";
       dialog.className = "cart-dialog";
       dialog.setAttribute("aria-labelledby", "cart-remove-title");
+      // Nút ✕ ở góc có tác dụng như "Không"; bấm ra ngoài hộp thoại cũng đóng và giữ sản phẩm.
       dialog.innerHTML = `
         <form method="dialog" class="cart-dialog__body">
+          <button type="submit" value="keep" class="cart-dialog__close" aria-label="Đóng, giữ sản phẩm">✕</button>
           <h2 id="cart-remove-title">Bạn chắc chắn muốn bỏ sản phẩm này?</h2>
-          <p data-remove-text></p>
+          <div class="cart-dialog__product">
+            <img data-remove-image alt="" width="64" height="64" hidden>
+            <p data-remove-text></p>
+          </div>
           <div class="cart-dialog__actions">
             <button type="submit" value="keep" class="btn btn--secondary">Không</button>
             <button type="submit" value="remove" class="btn btn--primary">Đồng ý</button>
           </div>
         </form>`;
       document.body.appendChild(dialog);
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close("keep");
+      });
       dialog.addEventListener("close", () => {
         const pending = state.pendingRemove;
         state.pendingRemove = null;
@@ -650,6 +658,14 @@
     }
     state.pendingRemove = { id: item.cart_item_id, local: item.local ? item.local_id : null, opener: document.activeElement };
     dialog.querySelector("[data-remove-text]").textContent = item.product_name;
+    // Lấy ảnh của đúng dòng đang bỏ để khách nhận ra sản phẩm.
+    const row = [...document.querySelectorAll("li[data-server-item-id]")]
+      .find((entry) => entry.dataset.serverItemId === String(item.cart_item_id));
+    const thumb = row?.querySelector("img.cart-row__thumb");
+    const src = thumb?.currentSrc || thumb?.getAttribute("src") || item.image_path || "";
+    const image = dialog.querySelector("[data-remove-image]");
+    image.hidden = !src;
+    if (src) image.src = src; else image.removeAttribute("src");
     dialog.returnValue = "";
     dialog.showModal();
   }
@@ -737,6 +753,8 @@
       }
       if (action === "increase") change(id, item.quantity + 1);
       else if (action === "decrease" && item.quantity > 1) change(id, item.quantity - 1);
+      // Còn 1 bản mà bấm − thì hỏi bỏ sản phẩm, giống nút ✕.
+      else if (action === "decrease") confirmRemove(item);
       else if (action === "remove") confirmRemove(item);
     });
     list?.addEventListener("change", (event) => {
