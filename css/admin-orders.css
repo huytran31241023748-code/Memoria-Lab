@@ -11,7 +11,7 @@
 #admin-orders-content .btn { min-height: 42px; padding: 8px 18px; font-size: 13px; }
 .ao-tools {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px 175px auto;
+  grid-template-columns: minmax(0, 1fr) 180px 175px;
   gap: 14px;
   align-items: center;
 }
@@ -238,7 +238,6 @@
   .ao-pager { margin-top: 14px; }
   .ao-search { grid-column: 1/-1; }
   .ao-tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .ao-tools button[type=submit] { grid-column: 1/-1; }
 }
 @media (max-width: 572px) {
   .ao-range label { justify-content: space-between; width: 100%; }

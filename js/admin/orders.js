@@ -171,7 +171,6 @@ export function loadAdminOrders(root) {
         <option value="">Thanh toán</option>
         ${Object.entries(payments).map(([key, label]) => `<option value="${key}">${label}</option>`).join("")}
       </select>
-      <button type="submit" class="btn btn--primary">Tìm kiếm</button>
       <div class="ao-range">
         <label>Từ <input type="date" name="from" min="1900-01-01"></label>
         <label>Đến <input type="date" name="to" min="1900-01-01"></label>
@@ -273,7 +272,6 @@ export function loadAdminOrders(root) {
     page = next;
     const params = new URLSearchParams({ page: String(page), ...filters });
     root.setAttribute("aria-busy", "true");
-    form.querySelector("button").disabled = true;
     rows = [];
     syncSelection();
     reset.disabled = true;
@@ -312,7 +310,7 @@ export function loadAdminOrders(root) {
     } finally {
       if (current === listRequest) {
         root.setAttribute("aria-busy", "false");
-        form.querySelector("button").disabled = reset.disabled = false;
+        reset.disabled = false;
       }
     }
   }
@@ -439,7 +437,9 @@ export function loadAdminOrders(root) {
   for (const input of [form.elements.from, form.elements.to]) {
     input.addEventListener("focus", dateLimits);
   }
+  let searchTimer;
   function applyFilters() {
+    clearTimeout(searchTimer);
     const { q, status, cancel_requested, payment, from, to } = form.elements;
     const today = dateLimits();
     let message = "";
@@ -466,6 +466,10 @@ export function loadAdminOrders(root) {
     if (cancel_requested.checked) filters.cancel_requested = "1";
     list();
   }
+  form.elements.q.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applyFilters, 300);
+  });
   for (const name of ["status", "payment", "from", "to"]) form.elements[name].addEventListener("change", applyFilters);
   form.elements.cancel_requested.addEventListener("change", applyFilters);
   form.addEventListener("submit", event => {

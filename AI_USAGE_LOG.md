@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Điều chỉnh bộ lọc đơn hàng Admin
+
+- Codex hỗ trợ bỏ nút Tìm kiếm, căn hai ô trạng thái sang phải và cho ô từ khóa tự lọc sau 300 ms theo yêu cầu người dùng.
+- Tệp mã: `js/admin/orders.js`, `css/admin-orders.css`. Kết quả và giới hạn kiểm chứng: [hồ sơ kiểm thử](docs/kiem-thu/admin-order-filter-layout.md).
+
 Tổng hợp từ 64 bản khai báo của 8 thành viên tại [docs/ai-usage](docs/ai-usage/), gồm các giai đoạn đã nộp. Kết quả bên dưới phản ánh môi trường và thời điểm ghi trong từng bản khai báo. Link nguồn dẫn tới phần yêu cầu, công cụ, kết quả và giới hạn mà thành viên đã ghi.
 
 ## Tổng hợp theo thành viên
