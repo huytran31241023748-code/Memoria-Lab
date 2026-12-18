@@ -28,3 +28,10 @@ AI hỗ trợ: Codex sửa giao diện và xử lý lọc, chạy kiểm tra, gh
 - Đổi tên cột cuối từ “Thao tác” sang “Chi tiết”.
 - Nền các ô tiêu đề của riêng bảng thanh toán dùng hồng nhạt `#fcf2f4`, cùng màu bảng đơn hàng.
 - Chưa kiểm tra trực quan trên trình duyệt.
+
+## Icon xem chi tiết thanh toán
+
+- Thay chữ “Xem chi tiết” trên nút bằng icon mắt giống bảng đơn hàng (19 px, nút 38 px, màu nhấn và hover hồng nhạt).
+- Giữ `aria-label` theo mã đơn, thêm tooltip; sự kiện click tiếp tục gọi `openDetail` với đúng mã đơn và phần tử mở hộp thoại.
+- `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt trên Node.js v26.13.1 với JSDOM/API mock, gồm ca click nút mở đúng lịch sử thanh toán. Không gọi Azure. Đã rà `git status`, `git diff`; `git diff --check` đạt.
+- Chưa kiểm tra trực quan trên trình duyệt.

@@ -171,8 +171,9 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
       const actions = cell(row, "");
       const view = doc.createElement("button");
       view.type = "button";
-      view.className = "btn btn--secondary";
-      view.textContent = "Xem chi tiết";
+      view.className = "btn btn--secondary admin-pay-detail-button";
+      view.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      view.title = "Xem chi tiết";
       view.setAttribute("aria-label", `Xem chi tiết thanh toán đơn ${item.order_code}`);
       view.addEventListener("click", () => openDetail(item.order_id, view));
       actions.append(view);

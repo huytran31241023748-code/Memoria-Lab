@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Icon chi tiết thanh toán
+
+- Codex hỗ trợ thay chữ trên nút xem chi tiết thanh toán bằng icon mắt cùng hình và kích thước với bảng đơn hàng; giữ tên truy cập, tooltip và sự kiện mở chi tiết cũ.
+- Tệp mã: `js/admin/payments.js`, `css/admin-payments-shipping.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-payment-filters.md).
+
 ## 18/12/2026 — Hàng tiêu đề bảng thanh toán
 
 - Codex hỗ trợ đổi tên cột “Thao tác” thành “Chi tiết” và tô nền hồng nhạt `#fcf2f4` cho hàng tiêu đề bảng thanh toán, cùng màu bảng đơn hàng.

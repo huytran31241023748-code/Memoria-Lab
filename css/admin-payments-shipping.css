@@ -89,6 +89,18 @@
   vertical-align: top;
 }
 [data-pay-table] thead th { background: #fcf2f4; }
+[data-pay-table] .admin-pay-detail-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  color: var(--accent, #a44365);
+}
+[data-pay-table] .admin-pay-detail-button:hover { background: #fbeaf0; }
 .admin-ps-table small { color: #55606e; }
 .admin-ps-badge {
   display: inline-block;
