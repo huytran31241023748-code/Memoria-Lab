@@ -1,3 +1,4 @@
+// Định tuyến API sản phẩm công khai: danh sách, danh mục, ảnh và chi tiết; route tĩnh đặt trước route tham số.
 const { Router } = require("express");
 const controller = require("../controllers/products.controller");
 const { readProductImage } = require("../controllers/products/media.controller");

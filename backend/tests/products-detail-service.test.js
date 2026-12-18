@@ -1,3 +1,4 @@
+// Kiểm thử service chi tiết sản phẩm: ánh xạ dữ liệu model, biến thể, thành phần ảnh, template Studio và lỗi 404.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { mock } = require("node:test");
@@ -6,6 +7,7 @@ const productModel = require("../src/models/products/product.model");
 const variantModel = require("../src/models/products/variant.model");
 const productService = require("../src/services/products/detail.service");
 
+// Hàm hỗ trợ chuẩn bị dữ liệu hoặc xác nhận kết quả cho các test phía dưới.
 function productRow(productId, studioTemplates) {
   return {
     product_id: productId,
@@ -29,6 +31,7 @@ function productRow(productId, studioTemplates) {
   };
 }
 
+// Kịch bản "product detail maps SQL studio templates without changing existing fields": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("product detail maps SQL studio templates without changing existing fields", async () => {
   const config = {
     source_images: [{ slot_index: 1, file_id: null }],
@@ -72,6 +75,7 @@ test("product detail maps SQL studio templates without changing existing fields"
   }
 });
 
+// Kịch bản "product detail returns an empty studio template list when SQL has no active template link": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("product detail returns an empty studio template list when SQL has no active template link", async () => {
   const restoreProduct = mock.method(productModel, "findProductById", async () => productRow(5, []));
   const restoreVariants = mock.method(variantModel, "findProductVariants", async () => []);
@@ -87,6 +91,7 @@ test("product detail returns an empty studio template list when SQL has no activ
   }
 });
 
+// Kịch bản "product detail keeps only the newest active template for each component": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("product detail keeps only the newest active template for each component", async () => {
   const restoreProduct = mock.method(productModel, "findProductById", async () => productRow(1, [
     {

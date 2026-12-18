@@ -1,3 +1,4 @@
+// Kiểm tra query/payload Admin, preset thành phần, ảnh, khoảng thống kê UTC và điều kiện mở bán.
 const { AppError } = require("../../utils/app-error");
 const { categoryCode } = require("./categories.validator");
 const { getProduct } = require("./detail.validator");
@@ -15,10 +16,12 @@ const DRAFT_LAYOUTS = new Map([
   ["scrapbook", ["A5", "stack-3", 3]],
 ]);
 
+// invalid: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function invalid(message) {
   throw new AppError(400, "VALIDATION_ERROR", message);
 }
 
+// readText: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function readText(value, max, label) {
   if (typeof value !== "string" || value.length > max) {
     invalid(`${label} không hợp lệ.`);
@@ -26,11 +29,13 @@ function readText(value, max, label) {
   return value.trim();
 }
 
+// oneOf: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function oneOf(value, allowed, label) {
   if (!allowed.includes(value)) invalid(`${label} không hợp lệ.`);
   return value;
 }
 
+// listAdminProducts: chuẩn hóa bộ lọc/phân trang của màn hình Admin.
 function listAdminProducts({ query = {} } = {}) {
   const pageRaw = String(query.page ?? "1");
   if (!/^[1-9]\d{0,5}$/.test(pageRaw)) invalid("Số trang không hợp lệ.");
@@ -46,6 +51,7 @@ function listAdminProducts({ query = {} } = {}) {
   };
 }
 
+// utcDate: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function utcDate(raw) {
   if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) invalid("Ngày phải có định dạng YYYY-MM-DD.");
   const date = new Date(raw + "T00:00:00.000Z");
@@ -55,6 +61,7 @@ function utcDate(raw) {
   return date;
 }
 
+// summary: kiểm tra khoảng ngày UTC và giới hạn độ dài kỳ thống kê.
 function summary({ query = {} } = {}) {
   const today = new Date().toISOString().slice(0, 10);
   const end = utcDate(query.to ?? today);
@@ -65,18 +72,21 @@ function summary({ query = {} } = {}) {
   return { from: start, to: new Date(end.getTime() + DAY) };
 }
 
+// adminProductId: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function adminProductId(command) {
   const { productId } = getProduct(command);
   if (productId > 2147483647) invalid("Mã sản phẩm không hợp lệ.");
   return productId;
 }
 
+// removal: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function removal(command) {
   const productId = adminProductId(command);
   if (typeof command.body?.remove !== "boolean") invalid("Trạng thái xóa hoặc khôi phục không hợp lệ.");
   return { productId, remove: command.body.remove };
 }
 
+// readImage: chỉ chấp nhận đường dẫn ảnh nội bộ hoặc HTTPS hợp lệ.
 function readImage(value) {
   const path = readText(value, 512, "Đường dẫn ảnh");
   if (/^\/?images\/(?:[a-z0-9_-]+\/)*[a-z0-9._-]+\.(?:webp|jpe?g|png|avif)$/i.test(path)) {
@@ -90,6 +100,7 @@ function readImage(value) {
   return path;
 }
 
+// readProductFields: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function readProductFields(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) invalid("Dữ liệu sản phẩm không hợp lệ.");
   const name = readText(body.name, 200, "Tên sản phẩm");
@@ -103,11 +114,13 @@ function readProductFields(body) {
   return { name, category, price: Number(body.base_price), description };
 }
 
+// readImages: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function readImages(images) {
   if (!Array.isArray(images) || images.length > 5) invalid("Chỉ có thể thêm tối đa 5 ảnh.");
   return [...new Set(images.map(readImage))];
 }
 
+// createProduct: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function createProduct({ body } = {}) {
   const fields = readProductFields(body);
   const requestId = body.request_id;
@@ -117,6 +130,7 @@ function createProduct({ body } = {}) {
   return { requestId, ...fields, images: readImages(body.images ?? []) };
 }
 
+// readVersion: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function readVersion(value) {
   if (value === null) return null;
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) {
@@ -129,6 +143,7 @@ function readVersion(value) {
   return date;
 }
 
+// readComponents: kiểm tra số lượng và preset thành phần theo loại sản phẩm.
 function readComponents(items, hasStudio) {
   if (!Array.isArray(items) || items.length > 2) invalid("Sản phẩm có tối đa 2 thành phần.");
   const components = items.map((item, index) => {
@@ -149,6 +164,7 @@ function readComponents(items, hasStudio) {
   return components;
 }
 
+// updateProduct: kiểm tra payload cập nhật và điều kiện được phép mở bán.
 function updateProduct(command) {
   const { body } = command;
   const fields = readProductFields(body);
