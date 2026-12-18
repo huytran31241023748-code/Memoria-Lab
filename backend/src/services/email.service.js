@@ -45,7 +45,7 @@ function validateSendEmailInput({ to, subject, text }) {
   }
 }
 
-async function sendEmail({ to, subject, text, eventKey }, { fetchImpl = fetch } = {}) {
+async function sendEmail({ to, subject, text, html, eventKey }, { fetchImpl = fetch } = {}) {
   validateSendEmailInput({ to, subject, text });
   validateEmailConfig();
 
@@ -62,6 +62,7 @@ async function sendEmail({ to, subject, text, eventKey }, { fetchImpl = fetch } 
       subject: subject.trim(),
       textContent: text,
     };
+    if (typeof html === 'string' && html.trim()) body.htmlContent = html;
     if (idempotencyKey) body.headers = { IdempotencyKey: idempotencyKey };
     response = await fetchImpl(BREVO_API_URL, {
       method: 'POST',
