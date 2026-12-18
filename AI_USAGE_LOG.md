@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Viền focus ô tìm voucher
+
+- Codex hỗ trợ bỏ viền focus riêng của input và chuyển hiệu ứng sang toàn bộ ô tìm voucher bằng `:focus-within`, gồm phần icon; viền nằm trong đúng khung ô tìm kiếm.
+- Tệp mã: `css/admin-vouchers.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-voucher-search-focus.md).
+
 ## 18/12/2026 — Icon tìm kiếm danh mục
 
 - Codex hỗ trợ chuyển icon tìm kiếm danh mục sang mép phải, đổi thành nút submit để áp dụng từ khóa khi click hoặc Enter; giữ lọc khi nhập và tên truy cập của ô tìm kiếm.
