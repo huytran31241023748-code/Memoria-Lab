@@ -3,6 +3,7 @@ const { getSharedMemory: readCode, unavailable } = require("../../validators/mem
 const storage = require("../uploads/r2-storage.service");
 const { MAX_SOURCE_BYTES } = require("../uploads/upload-policy");
 
+// Chỉ trả dữ liệu công khai và tạo đường dẫn ảnh qua API kiểm tra chia sẻ.
 async function getSharedMemory(command) {
   const { shareCode } = readCode(command);
   const rows = await model.findSharedContent({ shareCode });
@@ -13,6 +14,7 @@ async function getSharedMemory(command) {
   })) };
 }
 
+// Kiểm tra ảnh thuộc đúng trang đang chia sẻ trước khi mở luồng đọc từ R2.
 async function getSharedPhoto(command) {
   const { shareCode } = readCode(command);
   const raw = command.params?.fileId;

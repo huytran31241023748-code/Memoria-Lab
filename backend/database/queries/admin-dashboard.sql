@@ -418,7 +418,7 @@ ORDER BY CASE action_key
     ELSE 5
 END;
 
--- Local weekday is ISO-like (Monday = 0), independent of SET DATEFIRST.
+-- Quy ước ngày trong tuần bắt đầu từ thứ Hai (0), độc lập với SET DATEFIRST.
 SELECT (DATEDIFF(DAY, '19000101', local_time) % 7) AS weekday,
        DATEPART(HOUR, local_time) / 3 AS slot, COUNT(*) AS orders
 FROM dbo.orders AS o
@@ -426,7 +426,7 @@ CROSS APPLY (VALUES (DATEADD(HOUR, 7, o.created_at))) AS t(local_time)
 WHERE o.created_at >= @fromUtc AND o.created_at < @toUtc AND o.order_status <> 'cancelled'
 GROUP BY DATEDIFF(DAY, '19000101', local_time) % 7, DATEPART(HOUR, local_time) / 3;
 
--- order_id is the redemption primary key. The booked discount is the order snapshot.
+-- order_id là khóa chính của lượt dùng. Tiền giảm lấy từ dữ liệu đã lưu lúc đặt hàng.
 ;WITH PeriodUsage AS (
     SELECT r.voucher_id, COUNT_BIG(*) AS uses, SUM(o.discount_total) AS discount
     FROM dbo.voucher_redemptions AS r

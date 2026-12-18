@@ -1,6 +1,6 @@
 const validator = require('../../validators/auth/users-management.validator');
 const model = require('../../models/auth/users-management.model');
-// Quang: quản lý người dùng cho Admin. Đầu vào/đầu ra theo đặc tả GĐ1; chưa thực hiện nghiệp vụ.
+// Kiểm tra tham số phân trang và tìm kiếm trước khi truy vấn danh sách tài khoản quản trị.
 async function listManagedUsers(command) {
   const {page, limit, offset, q} = validator.listManagedUsers(command);
   const result = await model.listUsers({offset, limit, q});

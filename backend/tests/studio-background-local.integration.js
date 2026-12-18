@@ -65,7 +65,7 @@ test('font upload, background references, history, mapping, rollback and legacy 
     assert.deepEqual(await history(),[row.assetId]);
     for(let pass=0;pass<2;pass++) await query(repair.replace('@apply bit = 0','@apply bit = 1'));
     assert.deepEqual(await history(),[row.assetId,row.staticId]);
-    // Keep Admin writes in the fixture transaction.
+    // Giữ các thao tác ghi của Admin trong giao dịch dữ liệu thử.
     t.mock.method(session,'runInTransaction',(_,work)=>work(tx));
     const old=await assets.detail('asset',row.assetId,tx);
     const input={kind:'asset',type:'background',code:row.code,id:row.assetId,expectedUpdatedAt:old.updated_at,
@@ -104,7 +104,7 @@ test('font upload, background references, history, mapping, rollback and legacy 
     const retired=await assets.detail('asset',row.assetId,tx);
     assert.ok(retired.in_history && !retired.is_active);
     assert.equal(retired.file_id,row.fileId);
-    // Exercise the upload handler with a real TTF. Keep storage in memory and SQL in this transaction.
+    // Kiểm tra bộ xử lý tải phông TTF thật. Lưu tệp trong bộ nhớ và giữ thao tác SQL trong giao dịch thử.
     const media = require('../src/controllers/assets/media.controller');
     const storage = require('../src/services/uploads/r2-storage.service');
     const bytes = fs.readFileSync(path.join(__dirname,'../../assets/studio/fonts/BeVietnamPro-Regular.ttf'));

@@ -1,4 +1,4 @@
-// Isolated browser check with synthetic responses. Never connects to SQL, R2 or real sessions.
+// Kiểm tra trình duyệt với phản hồi giả lập, tách khỏi SQL, R2 và phiên đăng nhập thật.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');

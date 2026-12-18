@@ -77,7 +77,7 @@ test('SQL SP7/SP8: đúng thành phẩm, quyền sở hữu, trạng thái, đơ
     await run(`UPDATE orders SET order_status='approved',payment_status='unpaid' WHERE order_id=${order}`);
     await expect('Đơn chưa thanh toán',0,0);
     const ownerColumn=(await run("SELECT COL_LENGTH('dbo.design_versions','user_id') AS size")).recordset[0].size !== null;
-    // A newer draft/version must not replace the version purchased by the item.
+    // Kiểm tra dòng đơn vẫn giữ phiên bản khách đã đặt khi có bản nháp hoặc phiên bản mới hơn.
     const purchased=(await run("SELECT i.design_id,i.version_id FROM order_items i JOIN orders o ON o.order_id=i.order_id WHERE o.order_code='DASH-GD3-F'")).recordset[0];
     await run(`UPDATE design_versions SET print_file_id=${file} WHERE version_id=${purchased.version_id};
       INSERT design_versions(design_id,version_no,template_id,physical_size,canvas_config_json,print_file_id${ownerColumn?",user_id":""})

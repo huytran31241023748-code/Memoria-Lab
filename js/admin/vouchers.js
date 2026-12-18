@@ -216,7 +216,7 @@ export function manageAdminVouchers(root, request = apiRequest, now = Date.now) 
     try {
       await request(resource, options);
       closeDialog(dialog, false); notice(successMessage);
-      // Refresh failures only retry reading; never repeat a successful write.
+      // Nếu làm mới danh sách thất bại, chỉ thử đọc lại để tránh gửi lặp thao tác ghi đã thành công.
       loaded = false; busy = false;
       if (!panel?.hidden) { await load(); (opener?.isConnected ? opener : $('[data-voucher-create]')).focus(); }
     } catch (error) {
