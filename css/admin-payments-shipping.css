@@ -20,6 +20,9 @@
 [data-pay-filters] :is(input, select) { min-width: 0; width: 100%; box-sizing: border-box; }
 .admin-pay-search input[name="search"] { padding-right: 46px; }
 [data-pay-filters] input::placeholder { color: #7a7470; opacity: 1; }
+[data-ship-filters] .admin-ship-search { width: min(100%, 400px); min-width: 0; }
+.admin-ship-search input { width: 100%; min-width: 0; box-sizing: border-box; }
+.admin-ship-search input::placeholder { color: #7a7470; opacity: 1; }
 .admin-pay-search-submit {
   position: absolute;
   right: 3px;

@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Nhãn bộ lọc vận chuyển
+
+- Codex hỗ trợ thay “Tất cả” bằng “Trạng thái giao”, đưa hướng dẫn tìm kiếm vào placeholder mờ và giữ tên truy cập cho các ô. Giá trị lọc và xử lý tìm kiếm giữ nguyên.
+- Tệp mã: `js/admin/shipping.js`, `css/admin-payments-shipping.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-shipping-filters.md).
+
 ## 18/12/2026 — Nền hover icon chi tiết thanh toán
 
 - Codex hỗ trợ sửa độ ưu tiên CSS của nút chi tiết thanh toán để hover/focus dùng nền hồng nhạt, giữ icon màu nhấn và không bị kiểu nút dùng chung ghi đè.
