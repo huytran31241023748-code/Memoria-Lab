@@ -1,5 +1,15 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Viền focus tìm kiếm sản xuất
+
+- Codex hỗ trợ bỏ khung focus riêng quanh phần nhập chữ và chuyển viền focus sang toàn bộ ô tìm kiếm sản xuất, gồm icon, bằng `:focus-within`.
+- Tệp mã: `css/admin-print.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-print-search-icon.md).
+
+## 18/12/2026 — Icon tìm kiếm công việc sản xuất
+
+- Codex hỗ trợ bỏ nút chữ Tìm kiếm, đặt icon kính lúp ở mép phải trong ô tìm kiếm sản xuất và dùng lại submit hiện có để áp dụng từ khóa khi click hoặc Enter.
+- Tệp mã: `js/admin/print.js`, `css/admin-print.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-print-search-icon.md).
+
 ## 18/12/2026 — Đậm chữ tiêu đề bảng sản xuất
 
 - Codex hỗ trợ tăng font-weight của hàng tên cột trong bảng công việc sản xuất từ 500 lên 700.
