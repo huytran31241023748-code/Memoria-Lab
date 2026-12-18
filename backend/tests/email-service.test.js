@@ -3,12 +3,14 @@ const assert = require("node:assert/strict");
 const { emailConfig } = require("../src/config/email");
 const { sendEmail } = require("../src/services/email.service");
 
+// Mô phỏng hai lần gửi cùng sự kiện để đối chiếu khóa chống gửi trùng của Brevo.
 test("Brevo requests use a stable idempotency key for a queued email event", async () => {
   const previous = { ...emailConfig };
   emailConfig.apiKey = "test-key";
   emailConfig.senderEmail = "sender@example.test";
   let request;
   try {
+    // Chặn yêu cầu ngay tại hàm gửi để xem nội dung mà không liên hệ dịch vụ thật.
     const fetchImpl = async (_url, options) => {
       request = options;
       return { ok: true, json: async () => ({ messageId: "message-1" }) };
@@ -26,6 +28,7 @@ test("Brevo requests use a stable idempotency key for a queued email event", asy
   }
 });
 
+// Dùng mã bắt đầu bằng số 0 để phát hiện lỗi chuyển mã sang kiểu số.
 test('Brevo gửi cùng mã OTP ở HTML và văn bản, giữ số 0 đầu', async () => {
   const { registrationMessage } = require('../src/services/auth/registration-code');
   const previous = { ...emailConfig };
@@ -38,6 +41,7 @@ test('Brevo gửi cùng mã OTP ở HTML và văn bản, giữ số 0 đầu', a
         return Response.json({ messageId: 'mock' });
       },
     });
+    // Đối chiếu mã và thời hạn trong cả hai phiên bản thư, đồng thời giữ mã ngoài tiêu đề.
     for (const content of [body.htmlContent, body.textContent]) {
       assert.match(content, /012345/);
       assert.match(content, /5 phút/);

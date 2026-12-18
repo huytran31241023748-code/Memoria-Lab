@@ -61,6 +61,7 @@
   <main class="auth-main" id="main-content">
     <div class="auth-garland" aria-hidden="true"></div>
     <div class="container auth-layout">
+      <!-- Tách phần giới thiệu quyền lợi khỏi các trường bắt buộc khi đăng ký. -->
       <section class="auth-intro" aria-labelledby="intro-title">
       <span class="auth-season"><span aria-hidden="true">✦</span> Mùa lễ hội Giáng sinh 2026</span>
       <h1 id="intro-title">Lưu giữ khoảnh khắc,<br>trao gửi yêu thương</h1>
@@ -78,6 +79,7 @@
         <p class="auth-description" data-auth-description>Tạo tài khoản Memoria Lab để lưu giữ những khoảnh khắc Giáng sinh ấm áp.</p>
         <p class="auth-status" data-form-status role="status" aria-live="polite" tabindex="-1" hidden></p>
         <noscript><p class="auth-status">Vui lòng bật JavaScript để sử dụng biểu mẫu tài khoản.</p></noscript>
+        <!-- Nhận thông tin hồ sơ và kiểm tra mật khẩu trước khi yêu cầu mã. -->
         <form data-auth-form="register" method="post" novalidate>
           <div class="auth-field">
           <div class="auth-field__heading"><label for="display_name">Họ và tên</label></div>
@@ -98,6 +100,7 @@
           
           <p class="auth-field-error" id="phone-error" hidden></p>
         </div><div class="auth-field">
+          <!-- Đặt quy tắc mật khẩu ngay cạnh trường nhập để khách đối chiếu trước khi xác nhận. -->
           <div class="auth-field__heading"><label for="password">Mật khẩu</label></div>
           <div class="auth-input-wrap"><input id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="password-error password-hint" spellcheck="false">
           <button class="auth-password-toggle" type="button" data-toggle-password="password" aria-controls="password" aria-label="Hiện mật khẩu" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
@@ -110,17 +113,21 @@
           
           <p class="auth-field-error" id="confirm_password-error" hidden></p>
         </div>
+          <!-- Chỉ hiện phần nhập mã dùng một lần khi cần xác minh email. -->
           <div class="access-code" data-code hidden>
             <label for="otp">Mã xác nhận email</label>
             <p data-recipient></p>
             <input id="otp" name="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" disabled>
+            <!-- Cho phép sửa địa chỉ nhận thư hoặc yêu cầu mã mới ngay tại bước xác minh. -->
             <div><button type="button" data-edit-email>Đổi email</button>
               <button type="button" data-resend>Gửi lại mã</button></div>
           </div>
           <button class="auth-submit" type="submit" disabled>Đăng ký</button>
         </form>
+        <!-- Thông báo kết quả đăng ký trong cùng khung biểu mẫu. -->
         <div class="auth-success" data-auth-success tabindex="-1" hidden><span class="auth-success__icon" aria-hidden="true">✓</span><p></p><a class="auth-submit" href="login.html" data-auth-link>Về trang đăng nhập</a></div>
         <div class="auth-divider"><span>hoặc</span></div>
+        <!-- Cung cấp lựa chọn đăng ký bằng tài khoản bên ngoài. -->
         <div data-social="register" hidden>
           <div class="access-buttons"></div>
           <p role="status" hidden></p>

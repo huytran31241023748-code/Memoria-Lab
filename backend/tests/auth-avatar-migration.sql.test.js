@@ -14,6 +14,7 @@ test('migration avatar: baseline, 006, hai CHECK cùng tồn tại và chạy l�
   assert.match(confirmed, /test/i);
   const pool = await getPool();
   t.after(closePool);
+  // Kiểm tra đích kết nối trước khi thử thay đổi cấu trúc bảng tệp.
   const info = (await pool.request().query("SELECT DB_NAME() AS name, CAST(SERVERPROPERTY('EngineEdition') AS INT) AS edition")).recordset[0];
   assert.equal(info.name, confirmed);
   assert.notEqual(info.edition, 5, 'Không chạy Azure.');
@@ -35,6 +36,7 @@ test('migration avatar: baseline, 006, hai CHECK cùng tồn tại và chạy l�
         `);
         await new sql.Request(tx).batch(migration);
         await new sql.Request(tx).batch(migration);
+        // Đọc lại các ràng buộc sau khi áp dụng thay đổi cho ảnh đại diện.
         const checks = (await new sql.Request(tx).query(`
           SELECT name,is_disabled,is_not_trusted FROM sys.check_constraints
           WHERE parent_object_id=OBJECT_ID(N'dbo.files') AND name IN ('CK_files_1','CK_files_purpose');
@@ -47,7 +49,7 @@ test('migration avatar: baseline, 006, hai CHECK cùng tồn tại và chạy l�
           INSERT dbo.users(email,password_hash,role,display_name,status)
           OUTPUT INSERTED.user_id VALUES(@email,'test-only-not-a-login-hash','customer',N'Avatar migration test','active');
         `)).recordset[0];
-        // Mỗi loại cũ vẫn dùng được; avatar không bị CHECK còn sót của 006 chặn.
+        // Thử cả các mục đích lưu tệp cũ và ảnh đại diện để phát hiện ràng buộc còn sót từ bản 006.
         for (const purpose of ['source','preview','print','share_copy','music','avatar']) {
           const insert = new sql.Request(tx);
           insert.input('owner', sql.Int, userId);
@@ -56,9 +58,9 @@ test('migration avatar: baseline, 006, hai CHECK cùng tồn tại và chạy l�
           await insert.query(`INSERT dbo.files(user_id,purpose,storage_key,mime_type,size_bytes,status)
             VALUES(@owner,@purpose,@key,'image/png',128,'pending');`);
         }
-        // Vi phạm CHECK phải trả lỗi 547, không tính lỗi cú pháp/kết nối là đạt.
-        // Tắt XACT_ABORT chỉ trong ca từ chối để còn thử được các ca sau cùng transaction.
-        // Thiết lập các tùy chọn SET trong cùng lô lệnh RPC với câu INSERT dự kiến bị từ chối.
+        // Chỉ lỗi 547 mới xác nhận dữ liệu bị ràng buộc từ chối. Lỗi cú pháp hoặc kết nối vẫn làm ca thử thất bại.
+        // Tạm tắt XACT_ABORT để có thể thử các dữ liệu không hợp lệ tiếp theo trong cùng giao dịch.
+        // Đặt tùy chọn SET trong cùng lô lệnh với câu INSERT dự kiến bị từ chối.
         for (const [purpose, mime, size] of [['unknown','image/png',128], ['avatar','text/html',128], ['avatar','image/png',10000001]]) {
           const invalid = new sql.Request(tx);
           invalid.input('owner', sql.Int, userId);

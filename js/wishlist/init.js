@@ -10,9 +10,11 @@ const dismiss=document.createElement('button');
 dismiss.type='button';dismiss.className='wishlist-notice__close';dismiss.setAttribute('aria-label','Đóng thông báo');dismiss.textContent='×';
 notice.append(noticeText,dismiss);
 document.body.append(notice);
+// Dùng cùng vùng thông báo cho kết quả thao tác và lỗi tải danh sách.
 const say=message=>{noticeText.textContent=message;notice.hidden=!message;};
 dismiss.addEventListener('click',()=>say(''));
 
+// Gắn nút yêu thích vào thẻ sản phẩm hoặc khu vực chi tiết.
 function attach(container,id,name,detail=false) {
   if (!Number.isSafeInteger(id)||id<1||container.querySelector(':scope > [data-wishlist-button]'))return;
   const button=document.createElement('button');button.type='button';button.className=detail?'wishlist-heart wishlist-heart--detail':'wishlist-heart';button.dataset.wishlistButton=String(id);
@@ -20,6 +22,7 @@ function attach(container,id,name,detail=false) {
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M20.8 4.8a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z');svg.append(path);button.append(svg);
   const label=detail?document.createElement('span'):null;
   if(label)button.append(label);
+  // Đồng bộ trạng thái trái tim với dữ liệu đã lưu của sản phẩm.
   const render=()=>{
     const active=store.has(id),state=store.state();
     const title=detail?document.querySelector('#product-title')?.textContent||name:name;
@@ -29,6 +32,7 @@ function attach(container,id,name,detail=false) {
     button.disabled=busy.has(id)||['loading','idle','forbidden'].includes(state);
   };
   button.updateWishlistState=render;render();
+  // Hỏi lại khi bỏ sản phẩm ngay trên trang danh sách yêu thích.
   button.addEventListener('click',async event=>{
     event.preventDefault();event.stopPropagation();
     if (busy.has(id))return;
@@ -42,6 +46,7 @@ function attach(container,id,name,detail=false) {
   });
   container.append(button);
 }
+// Tìm các vùng sản phẩm mới được dựng để bổ sung nút yêu thích.
 function scan(){
   for(const card of document.querySelectorAll('.product-card[data-product-id]')){
     const image=card.querySelector('.product-card__img-box');
@@ -60,6 +65,7 @@ store.subscribe(()=>{
   else if(store.state()==='ready'||store.state()==='guest')say('');
   document.dispatchEvent(new CustomEvent('memoria:wishlist-change'));
 });
+// Tải lại trạng thái khi phiên thay đổi hoặc khi khách quay lại trang.
 document.addEventListener('memoria:auth-changed',()=>store.load().catch(()=>{}));
 document.addEventListener('memoria:session-changed',()=>store.load().catch(()=>{}));
 view.addEventListener('pageshow',event=>{if(event.persisted)store.load().catch(()=>{});});
@@ -71,12 +77,14 @@ if(panel){
   const status=panel.querySelector('[data-wishlist-status]'),retry=panel.querySelector('[data-wishlist-retry]');
   let catalog=null,loading=false,sequence=0;
   const values=name=>filters.elements.namedItem(name).value;
+  // Lấy danh mục để ghép mã đã lưu với thông tin sản phẩm.
   async function loadCatalog(){
     const token=++sequence;loading=true;render();
     try{const result=await view.MemoriaProductApi.list({});if(token!==sequence)return;catalog=Array.isArray(result)?result:[];}
     catch{if(token!==sequence)return;catalog=null;}
     loading=false;render();
   }
+  // Áp dụng các bộ lọc rồi dựng thẻ từ những sản phẩm còn phù hợp.
   function render(){
     if(view.location.hash!=='#wishlist')return;
     list.replaceChildren();retry.hidden=true;
@@ -99,6 +107,7 @@ if(panel){
     view.products.splice(0,view.products.length,...catalog);
     list.replaceChildren(...filtered.map(product=>view.createProductCard(product)));
   }
+  // Cập nhật kết quả tại chỗ khi thay đổi hoặc đặt lại bộ lọc.
   filters.addEventListener('submit',event=>event.preventDefault());
   filters.addEventListener('input',render);filters.addEventListener('change',render);
   filters.addEventListener('reset',()=>view.setTimeout(render,0));

@@ -6,6 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
+// Mô phỏng xóa ảnh thất bại rồi thử lại ngay trong hộp xác nhận.
 test('Xóa avatar cần xác nhận, lỗi cho thử lại, thành công cập nhật header', async t => {
   let calls = 0, changes = 0;
   const { document, account, dialog } = await setup(t, async (url, options) => {
@@ -36,6 +37,7 @@ test('Xóa avatar cần xác nhận, lỗi cho thử lại, thành công cập n
   assert.equal(document.querySelector('[data-avatar-image]').hidden, true);
 });
 
+// Kiểm tra chủ ảnh bằng phiên để tránh xóa ảnh theo mã tài khoản do trình duyệt tự gửi.
 test('Xóa avatar chỉ lấy chủ tài khoản từ phiên', async t => {
   const model = require('../src/models/auth/avatar.model');
   const service = require('../src/services/auth/avatar.service');
@@ -45,6 +47,7 @@ test('Xóa avatar chỉ lấy chủ tài khoản từ phiên', async t => {
   await assert.rejects(service.removeAvatar({user:{id:4}}), {code:'AUTH_REQUIRED'});
 });
 
+// Chuẩn bị trang tài khoản và thay thế thao tác mạng cho từng ca kiểm thử.
 async function setup(t, handler) {
   const dom = new JSDOM(fs.readFileSync(path.join(__dirname,'../../account.html'),'utf8'),{url:'http://localhost:3001/account.html'});
   const {document}=dom.window;
@@ -66,6 +69,7 @@ async function setup(t, handler) {
   return {dom,document,dialog,account,choose};
 }
 
+// Dùng cùng quy tắc kiểm tra ảnh cho thao tác chọn tệp và kéo thả.
 test('avatar: file picker/drag drop kiểm tra ảnh và chỉ lưu sau upload + complete',async t=>{
   const calls=[];
   let linked=false;
@@ -97,6 +101,7 @@ test('avatar: file picker/drag drop kiểm tra ảnh và chỉ lưu sau upload +
   assert.equal(document.querySelector('.account-avatar svg').hasAttribute('hidden'), false);
 });
 
+// Đổi phiên giữa lúc tải ảnh để phát hiện ảnh cũ gắn nhầm sang tài khoản mới.
 test('avatar: đổi tài khoản trong khi upload không hoàn tất ảnh dưới phiên mới',async t=>{
   let release;
   const pending=new Promise(resolve=>{release=resolve;});
@@ -117,6 +122,7 @@ test('avatar: đổi tài khoản trong khi upload không hoàn tất ảnh dư�
   assert.equal(document.querySelector('[data-avatar-image]').hidden,true);
 });
 
+// Kiểm tra ảnh hiển thị theo hồ sơ mà trang vừa nhận.
 test('avatar chỉ hiển thị tải theo profile một lần và trở về fallback khi hết phiên', async t => {
   const calls = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => {

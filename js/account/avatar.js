@@ -1,6 +1,7 @@
 import { apiRequest } from '../core/api-client.js';
 import { authErrorMessage } from './request.js';
 
+// Hiển thị ảnh ở những vị trí chỉ cần đọc thông tin tài khoản.
 export function mountAccountAvatarDisplay(document) {
   const image = document.querySelector('[data-avatar-image]');
   const fallback = image?.parentElement?.querySelector('svg');
@@ -11,6 +12,7 @@ export function mountAccountAvatarDisplay(document) {
   const clearImage = () => { image.removeAttribute('src'); image.hidden = true; fallback.hidden = false; };
   image.addEventListener('error', clearImage);
 
+  // Bỏ qua ảnh trả về muộn nếu phiên trên trang đã thay đổi.
   async function refresh(version) {
     const response = await apiRequest('auth/avatar', { cache: 'no-store', signal: AbortSignal.timeout(120000) });
     if (version !== generation || !userId) return;
@@ -32,6 +34,7 @@ export function mountAccountAvatarDisplay(document) {
   });
 }
 
+// Khởi tạo hộp đổi ảnh riêng cho khu vực quản lý hồ sơ.
 export function mountAccountAvatar(document) {
   const dialog = document.querySelector('[data-avatar-dialog]');
   if (!dialog) return;
@@ -54,6 +57,7 @@ export function mountAccountAvatar(document) {
   let blobUrl = null;
   let busy = false;
   const say = text => { status.textContent = text; status.hidden = !text; };
+  // Dọn lựa chọn và ảnh xem trước để lần mở sau bắt đầu với dữ liệu mới.
   const reset = () => {
     confirming = false;
     dialog.removeAttribute('data-confirm-remove');
@@ -76,6 +80,7 @@ export function mountAccountAvatar(document) {
     image.src = url.href; image.hidden = false; fallback.setAttribute('hidden', '');
     if (dialog.open && !chosen) { preview.src = url.href; preview.hidden = false; }
   }
+  // Đồng bộ ảnh đang hiển thị khi tài khoản trên trang thay đổi.
   document.addEventListener('memoria:account-profile', event => {
     const id = event.detail?.id ?? null;
     if (id === userId) return;
@@ -84,6 +89,7 @@ export function mountAccountAvatar(document) {
     if (dialog.open) dialog.close();
     if (id) refresh(version).catch(() => { if (version === generation) clearImage(); });
   });
+  // Chuẩn bị hộp thoại theo tình trạng ảnh hiện có của tài khoản.
   open.addEventListener('click', () => {
     if (!userId || busy) return;
     reset();
@@ -94,6 +100,7 @@ export function mountAccountAvatar(document) {
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
   dialog.addEventListener('close', () => { reset(); open.focus(); });
   pick.addEventListener('click', () => input.click());
+  // Kiểm tra tệp từ cả hộp chọn ảnh và thao tác kéo thả.
   function choose(files) {
     if (busy) return;
     reset();
@@ -114,6 +121,7 @@ export function mountAccountAvatar(document) {
   drop.addEventListener('drop', event => {
     event.preventDefault(); drop.classList.remove('is-dragging'); choose([...event.dataTransfer.files]);
   });
+  // Yêu cầu xác nhận trước khi gửi lệnh xóa ảnh hiện tại.
   remove.addEventListener('click', () => {
     if (busy || remove.hidden || !userId) return;
     if (confirming) return update(true);
@@ -128,6 +136,7 @@ export function mountAccountAvatar(document) {
     say('Xóa ảnh đại diện hiện tại và dùng ảnh mặc định?');
   });
   save.addEventListener('click', () => update(false));
+  // Ghi nhớ lần mở hiện tại để bỏ qua kết quả cũ trong lúc chờ máy chủ.
   async function update(deleting) {
     if ((!deleting && !chosen) || !userId || busy) return;
     const file = chosen; const version = generation;
@@ -135,6 +144,7 @@ export function mountAccountAvatar(document) {
     for (const element of [save, cancel, pick, input, remove]) element.disabled = true;
     say(deleting ? 'Đang xóa ảnh đại diện…' : 'Đang tải ảnh đại diện…');
     try {
+      // Chỉ báo cho các khu vực khác xóa ảnh sau khi máy chủ xác nhận.
       if (deleting) {
         const result = await apiRequest('auth/avatar', { method: 'DELETE', signal: AbortSignal.timeout(15000) });
         if (version !== generation) return;
@@ -145,6 +155,7 @@ export function mountAccountAvatar(document) {
         dialog.close();
         return;
       }
+      // Xin địa chỉ tải lên và kiểm tra phương thức, giao thức cùng mã tệp được cấp.
       const result = await apiRequest('auth/avatar/uploads', {
         method: 'POST', body: JSON.stringify({ mime_type: file.type, size_bytes: file.size }),
         signal: AbortSignal.timeout(120000),
@@ -153,12 +164,14 @@ export function mountAccountAvatar(document) {
       const upload = result?.data;
       if (!Number.isSafeInteger(upload?.file_id) || upload.file_id < 1
         || new URL(upload.upload_url).protocol !== 'https:' || upload.upload_method !== 'PUT') throw new Error('INVALID_UPLOAD_RESPONSE');
+      // Gửi ảnh trực tiếp đến kho lưu trữ và loại cookie tài khoản khỏi yêu cầu.
       const sent = await view.fetch(upload.upload_url, {
         method: 'PUT', headers: upload.upload_headers, body: file, credentials: 'omit',
         signal: AbortSignal.timeout(120000),
       });
       if (!sent.ok) throw new Error('AVATAR_UPLOAD_FAILED');
       if (version !== generation) return;
+      // Yêu cầu máy chủ kiểm tra và gắn tệp đã tải vào hồ sơ trước khi báo đổi ảnh thành công.
       const completed = await apiRequest(`auth/avatar/uploads/${upload.file_id}/complete`, {
         method: 'POST', body: '{}', signal: AbortSignal.timeout(120000),
       });
@@ -169,6 +182,7 @@ export function mountAccountAvatar(document) {
       dialog.close();
     } catch (error) {
       if (version !== generation) return;
+      // Phân biệt lỗi cấu hình kho tệp với lỗi truyền ảnh để hướng dẫn khách thử lại.
       const messages = {
         FILE_STORAGE_NOT_CONFIGURED: 'Chưa thể tải ảnh lên lúc này. Vui lòng thử lại sau.',
         AVATAR_UPLOAD_FAILED: 'Không tải được ảnh lên. Vui lòng thử lại.',

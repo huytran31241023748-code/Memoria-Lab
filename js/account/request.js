@@ -1,5 +1,6 @@
 import { apiRequest } from '../core/api-client.js';
 
+// Dùng chung cách gửi dữ liệu cho các biểu mẫu xác thực.
 export async function postAuth(operation, body) {
   const response = await apiRequest(`auth/${operation}`, {
     method: 'POST', body: JSON.stringify(body), cache: 'no-store',
@@ -11,6 +12,7 @@ export async function postAuth(operation, body) {
   return response.data;
 }
 
+// Chuyển lỗi từ máy chủ thành thông báo phù hợp với người đang nhập biểu mẫu.
 export function authErrorMessage(error) {
   const messages = {
     OTP_INVALID: 'Mã không đúng, đã hết hạn hoặc đã nhập sai 5 lần. Hãy kiểm tra hoặc yêu cầu mã mới.',

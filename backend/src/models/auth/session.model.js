@@ -1,5 +1,6 @@
 const { sql, queryAuth } = require('./query');
 
+// Chỉ cấp phiên khi tài khoản vẫn hoạt động và mật khẩu chưa đổi từ lúc xác thực.
 async function createSession({ tokenHash, userId, passwordHash }, transaction) {
   const result = await queryAuth(request => {
     request.input('token_hash', sql.Binary(32), tokenHash);
@@ -19,6 +20,7 @@ async function createSession({ tokenHash, userId, passwordHash }, transaction) {
   return result.recordset[0] || null;
 }
 
+// Gia hạn phiên còn hiệu lực theo thời điểm truy cập, không vượt thời hạn tuyệt đối.
 async function resolveAndRenewSession(tokenHash) {
   const result = await queryAuth(request => {
     request.input('token_hash', sql.Binary(32), tokenHash);
@@ -41,6 +43,7 @@ async function resolveAndRenewSession(tokenHash) {
   return result.recordset[0] || null;
 }
 
+// Thu hồi theo giá trị băm của mã phiên để chỉ kết thúc lần đăng nhập tương ứng.
 async function revokeSession(tokenHash, transaction) {
   const result = await queryAuth(request => {
     request.input('token_hash', sql.Binary(32), tokenHash);

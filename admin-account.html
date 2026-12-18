@@ -14,6 +14,7 @@
 <body class="admin-page">
   <p class="container" data-admin-session-status role="status">Đang kiểm tra phiên quản trị…</p>
   <div data-admin-content hidden>
+    <!-- Phần đầu trang dự phòng vẫn dùng được nếu chưa tải được giao diện quản trị chung. -->
     <header class="admin-header" data-admin-account-header>
       <div class="admin-header-title">
         <span class="admin-brand"><img class="admin-brand-wordmark" src="./images/logo-memoria-header.png" alt="Memoria Lab"></span>
@@ -36,6 +37,7 @@
             <strong data-profile-name></strong>
             <span data-profile-email></span>
           </div>
+          <!-- Quản trị viên chỉ chuyển giữa hồ sơ và đổi mật khẩu hoặc trở về khung quản trị. -->
           <nav aria-label="Danh mục tài khoản Admin">
             <a class="account-section-link" href="#profile" aria-current="location">Thông tin tài khoản</a>
             <a class="account-section-link" href="#password">Đổi mật khẩu</a>
@@ -45,6 +47,7 @@
             <button class="admin-account-action" type="button" data-admin-logout>Đăng xuất</button>
           </div>
         </aside>
+        <!-- Hiển thị hồ sơ của quản trị viên đang đăng nhập. -->
         <section id="profile" class="account-panel" aria-labelledby="profile-title">
           <div class="account-panel-heading">
             <div><h1 id="profile-title">Thông tin tài khoản</h1><p>Quản lý thông tin cá nhân của bạn.</p></div>
@@ -57,6 +60,7 @@
             <div><dt>Ngày sinh</dt><dd data-profile-birth-date></dd></div>
             <div class="account-profile-wide"><dt>Email</dt><dd data-profile-email></dd></div>
           </dl>
+          <!-- Biểu mẫu chỉ cập nhật thông tin cá nhân, không cho tự đổi quyền. -->
           <form class="account-profile-form" data-profile-form hidden>
             <div class="account-profile-grid">
               <label>Họ và tên <input name="display_name" autocomplete="name" required></label>
@@ -78,6 +82,7 @@
           </form>
           <p class="account-profile-status" data-profile-status role="status" hidden></p>
         </section>
+        <!-- Xác thực mật khẩu hiện tại trước khi thay mật khẩu và yêu cầu đăng nhập lại. -->
         <section id="password" class="account-panel" aria-labelledby="password-title" hidden>
           <div class="account-panel-heading">
             <div><h1 id="password-title">Đổi mật khẩu</h1><p>Sau khi đổi mật khẩu, bạn sẽ đăng nhập lại trên các thiết bị.</p></div>
@@ -98,6 +103,7 @@
         </section>
       </div>
     </main>
+    <!-- Dùng chung thao tác chọn, xem trước và gỡ ảnh đại diện với tài khoản khách. -->
     <dialog class="account-avatar-dialog" data-avatar-dialog aria-labelledby="avatar-dialog-title">
       <h2 id="avatar-dialog-title">Thay đổi ảnh đại diện</h2>
       <p>Chọn ảnh JPEG, PNG hoặc WebP, tối đa 10 MB.</p>

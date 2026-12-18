@@ -58,9 +58,11 @@
       </div>
     </div>
   </header>
+  <!-- Khu vực đăng nhập gồm phần giới thiệu và các cách xác thực tài khoản. -->
   <main class="auth-main" id="main-content">
     <div class="auth-garland" aria-hidden="true"></div>
     <div class="container auth-layout">
+      <!-- Phần giới thiệu có thể ẩn trên màn hình hẹp để ưu tiên biểu mẫu. -->
       <section class="auth-intro" aria-labelledby="intro-title">
       <span class="auth-season"><span aria-hidden="true">✦</span> Mùa lễ hội Giáng sinh 2026</span>
       <h1 id="intro-title">Lưu giữ khoảnh khắc,<br>trao gửi yêu thương</h1>
@@ -78,6 +80,7 @@
         <p class="auth-description" data-auth-description>Chào mừng bạn trở lại Memoria Lab để tiếp tục lưu giữ những khoảnh khắc ấm áp.</p>
         <p class="auth-status" data-form-status role="status" aria-live="polite" tabindex="-1" hidden></p>
         <noscript><p class="auth-status">Vui lòng bật JavaScript để sử dụng biểu mẫu tài khoản.</p></noscript>
+        <!-- Gắn lỗi nhập liệu với từng trường email và mật khẩu. -->
         <form data-auth-form="login" method="post" novalidate>
           <div class="auth-field">
           <div class="auth-field__heading"><label for="email">Email</label></div>
@@ -86,6 +89,7 @@
           
           <p class="auth-field-error" id="email-error" hidden></p>
         </div><div class="auth-field">
+          <!-- Nút xem mật khẩu đổi cách hiển thị mà không gửi biểu mẫu. -->
           <div class="auth-field__heading"><label for="password">Mật khẩu</label><a href="password-reset.html" data-auth-link>Quên mật khẩu?</a></div>
           <div class="auth-input-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error" spellcheck="false">
           <button class="auth-password-toggle" type="button" data-toggle-password="password" aria-controls="password" aria-label="Hiện mật khẩu" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
@@ -94,8 +98,10 @@
         </div>
           <button class="auth-submit" type="submit" disabled>Đăng nhập</button>
         </form>
+        <!-- Dành vùng thông báo cho kết quả xác thực trước khi chuyển trang. -->
         <div class="auth-success" data-auth-success tabindex="-1" hidden><span class="auth-success__icon" aria-hidden="true">✓</span><p></p><a class="auth-submit" href="login.html" data-auth-link>Về trang đăng nhập</a></div>
         <div class="auth-divider"><span>hoặc</span></div>
+        <!-- Các nút đăng nhập nhanh dùng luồng xác thực của từng nhà cung cấp. -->
         <div data-social="login" hidden>
           <div class="access-buttons"></div>
           <p role="status" hidden></p>

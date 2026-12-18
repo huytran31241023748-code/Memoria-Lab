@@ -3,18 +3,22 @@ const store = require('../../models/auth/identity.model');
 const mail = require('../email.service');
 const { AppError } = require('../../utils/app-error');
 
+// Dùng HMAC gắn mã với email và mục đích đăng ký để cơ sở dữ liệu không cần lưu mã gốc.
 function digest(email, code) {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32) throw new AppError(503, 'AUTH_CONFIG_REQUIRED', 'Chưa cấu hình xác thực.');
   return createHmac('sha256', secret).update('register:' + email + ':' + code).digest();
 }
 
+// Chỉ nhận chuỗi sáu chữ số trước khi chèn mã vào nội dung thư.
 function registrationMessage(code) {
   if (!/^[0-9]{6}$/.test(code)) throw new Error('INVALID_REGISTRATION_CODE');
+  // Dùng tên thương hiệu thay cho ảnh nếu trang chưa có địa chỉ HTTPS hợp lệ.
   const base = URL.canParse(process.env.APP_BASE_URL) ? new URL(process.env.APP_BASE_URL) : null;
   const logo = base?.protocol === 'https:'
     ? `<img src="${base.origin}/images/logo-memoria-header.png" width="176" alt="Memoria Lab" style="display:block;margin:auto;width:176px;height:auto;color:#9d3455;font: bold 24px Georgia,serif">`
     : '<strong style="color:#9d3455;font:bold 28px Georgia,serif">Memoria Lab</strong>';
+  // Dùng cùng mã và thời hạn cho thư văn bản thuần và thư HTML.
   return {
     subject: 'Xác nhận đăng ký Memoria Lab',
     text: `Mã xác nhận đăng ký của bạn là ${code}. Mã có hiệu lực 5 phút. Không chia sẻ mã này với bất kỳ ai. Nếu bạn không yêu cầu đăng ký, hãy bỏ qua email này.`,
@@ -44,11 +48,14 @@ function registrationMessage(code) {
   };
 }
 
+// Bù số 0 ở đầu để mọi mã ngẫu nhiên đều có đủ sáu chữ số.
 async function send(email) {
   const code = String(randomInt(1000000)).padStart(6, '0');
+  // Kiểm tra khoảng chờ gửi lại trước khi gọi dịch vụ email.
   if (!await store.reserve(email, digest(email, code))) {
     throw new AppError(429, 'OTP_COOLDOWN', 'Vui lòng đợi một phút trước khi gửi lại.');
   }
+  // Trả thông báo chung nếu không gửi được thư qua Brevo.
   try {
     await mail.sendEmail({ to: email, ...registrationMessage(code) });
   } catch {

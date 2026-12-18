@@ -4,6 +4,7 @@ const {resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {JSDOM} = require('jsdom');
 
+// Kiểm tra dọn ảnh xem trước và giải phóng camera khi đóng hộp thoại.
 test('ảnh xem trước có thể xóa và camera được tắt khi đóng popup', async t => {
   const {openReviewDialog} = await import(pathToFileURL(resolve(__dirname,'../../js/order-history/review-dialog.js')).href);
   const dom = new JSDOM('<main/>', {url:'https://memoria.test'});
@@ -32,6 +33,7 @@ test('ảnh xem trước có thể xóa và camera được tắt khi đóng pop
   assert.equal(stopped, 1);
 });
 
+// Trì hoãn cấp quyền camera đến lúc đang gửi để kiểm tra trạng thái nút chụp.
 test('cấp quyền camera muộn không mở lại nút khi đang gửi', async t => {
   const {openReviewDialog} = await import('../../js/order-history/review-dialog.js');
   const {window} = new JSDOM('<main/>', {url:'https://memoria.test'});
@@ -56,6 +58,7 @@ test('cấp quyền camera muộn không mở lại nút khi đang gửi', async
   assert.equal(button.disabled, false);
 });
 
+// Thử mức dữ liệu tối thiểu khi khách chỉ chọn số sao.
 test('gửi chỉ có sao, không nhập nhận xét hay ảnh', async t => {
   const {openReviewDialog} = await import(pathToFileURL(resolve(__dirname,'../../js/order-history/review-dialog.js')).href);
   const dom = new JSDOM('<main></main>',{url:'https://memoria.test/account.html#orders/4'});
@@ -70,6 +73,7 @@ test('gửi chỉ có sao, không nhập nhận xét hay ảnh', async t => {
   assert.deepEqual(body,{order_item_id:9,rating:5,comment:''});
 });
 
+// Đối chiếu nội dung gửi với dòng sản phẩm đang được đánh giá.
 test('popup gửi đúng sao và nhận xét theo dòng đơn, báo thành công sau phản hồi', async t => {
   const {openReviewDialog} = await import(pathToFileURL(resolve(__dirname,'../../js/order-history/review-dialog.js')).href);
   const dom = new JSDOM('<main></main>',{url:'https://memoria.test/account.html#orders/4'});
@@ -87,6 +91,7 @@ test('popup gửi đúng sao và nhận xét theo dòng đơn, báo thành công
   assert.match(dom.window.document.body.textContent,/đánh giá đã được ghi nhận/i);
 });
 
+// Theo dõi thứ tự tải ảnh và gửi mã tệp kèm đánh giá.
 test('popup tải ảnh qua upload hai bước trước khi gắn file vào review', async t => {
   const {openReviewDialog} = await import(pathToFileURL(resolve(__dirname,'../../js/order-history/review-dialog.js')).href);
   const dom=new JSDOM('<main></main>',{url:'https://memoria.test/account.html#orders/4'});
