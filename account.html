@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="css/style.css?v=ux-20261112">
   <link rel="stylesheet" href="css/account-entry.css">
   <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/account-access.css">
+  <script type="module" src="js/account/social.js"></script>
   <link rel="stylesheet" href="css/account-designs.css">
   <link rel="stylesheet" href="css/account-orders.css">
   <link rel="stylesheet" href="css/products.css">
@@ -187,6 +189,12 @@
             </div>
           </form>
           <p class="account-profile-status" data-profile-status role="status" aria-live="polite" hidden></p>
+          <section class="access-panel" data-social="link" hidden>
+            <h2>Đăng nhập nhanh</h2>
+            <p>Liên kết tài khoản để lần sau bạn có thể đăng nhập chỉ với một nút bấm.</p>
+            <div class="access-buttons"></div>
+            <p role="status" hidden></p>
+          </section>
         </section>
         <section id="password" class="account-panel" aria-labelledby="password-title" hidden>
           <div class="account-panel-heading">
@@ -287,8 +295,9 @@
     </div>
     <p class="account-profile-status" data-avatar-status role="status" aria-live="polite" hidden></p>
     <div class="account-profile-actions">
+      <button class="avatar-remove" type="button" data-avatar-remove hidden>Xóa avatar</button>
       <button class="account-action" type="button" data-avatar-cancel>Hủy</button>
-      <button class="btn btn--primary" type="button" data-avatar-save disabled>Lưu ảnh đại diện</button>
+      <button class="btn btn--primary" type="button" data-avatar-save disabled>Lưu ảnh</button>
     </div>
   </dialog>
   <footer class="site-footer">

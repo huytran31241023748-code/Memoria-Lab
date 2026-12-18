@@ -42,6 +42,8 @@ export function mountAccountAvatar(document) {
   const drop = dialog.querySelector('[data-avatar-drop]');
   const preview = dialog.querySelector('[data-avatar-preview]');
   const save = dialog.querySelector('[data-avatar-save]');
+  const remove = dialog.querySelector('[data-avatar-remove]');
+  let confirming = false;
   const cancel = dialog.querySelector('[data-avatar-cancel]');
   const status = dialog.querySelector('[data-avatar-status]');
   const image = document.querySelector('[data-avatar-image]');
@@ -53,6 +55,11 @@ export function mountAccountAvatar(document) {
   let busy = false;
   const say = text => { status.textContent = text; status.hidden = !text; };
   const reset = () => {
+    confirming = false;
+    dialog.removeAttribute('data-confirm-remove');
+    remove.classList.remove('account-action');
+    if (remove.previousElementSibling === cancel) cancel.before(remove);
+    remove.textContent = 'Xóa avatar';
     if (blobUrl) view.URL.revokeObjectURL(blobUrl);
     blobUrl = null; chosen = null; input.value = '';
     preview.removeAttribute('src'); preview.hidden = true; save.disabled = true; say('');
@@ -62,22 +69,26 @@ export function mountAccountAvatar(document) {
   async function refresh(version) {
     const response = await apiRequest('auth/avatar', { cache: 'no-store', signal: AbortSignal.timeout(120000) });
     if (version !== generation || !userId) return;
+    remove.hidden = !response?.data?.url;
     if (!response?.data?.url) { clearImage(); return; }
     const url = new URL(response.data.url);
     if (url.protocol !== 'https:') throw new Error('INVALID_AVATAR_URL');
     image.src = url.href; image.hidden = false; fallback.setAttribute('hidden', '');
+    if (dialog.open && !chosen) { preview.src = url.href; preview.hidden = false; }
   }
   document.addEventListener('memoria:account-profile', event => {
     const id = event.detail?.id ?? null;
     if (id === userId) return;
     userId = id; const version = ++generation;
-    clearImage(); reset();
+    remove.hidden = true; clearImage(); reset();
     if (dialog.open) dialog.close();
     if (id) refresh(version).catch(() => { if (version === generation) clearImage(); });
   });
   open.addEventListener('click', () => {
     if (!userId || busy) return;
-    reset(); dialog.showModal();
+    reset();
+    if (!image.hidden) { preview.src = image.src; preview.hidden = false; }
+    dialog.showModal();
   });
   cancel.addEventListener('click', () => { if (!busy) dialog.close(); });
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
@@ -103,13 +114,37 @@ export function mountAccountAvatar(document) {
   drop.addEventListener('drop', event => {
     event.preventDefault(); drop.classList.remove('is-dragging'); choose([...event.dataTransfer.files]);
   });
-  save.addEventListener('click', async () => {
-    if (!chosen || !userId || busy) return;
+  remove.addEventListener('click', () => {
+    if (busy || remove.hidden || !userId) return;
+    if (confirming) return update(true);
+    reset();
+    confirming = true;
+    dialog.setAttribute('data-confirm-remove', '');
+    remove.classList.add('account-action');
+    cancel.after(remove);
+    cancel.focus();
+    if (!image.hidden) { preview.src = image.src; preview.hidden = false; }
+    remove.textContent = 'Xác nhận xóa';
+    say('Xóa ảnh đại diện hiện tại và dùng ảnh mặc định?');
+  });
+  save.addEventListener('click', () => update(false));
+  async function update(deleting) {
+    if ((!deleting && !chosen) || !userId || busy) return;
     const file = chosen; const version = generation;
     busy = true; dialog.setAttribute('aria-busy', 'true');
-    for (const element of [save, cancel, pick, input]) element.disabled = true;
-    say('Đang tải ảnh đại diện…');
+    for (const element of [save, cancel, pick, input, remove]) element.disabled = true;
+    say(deleting ? 'Đang xóa ảnh đại diện…' : 'Đang tải ảnh đại diện…');
     try {
+      if (deleting) {
+        const result = await apiRequest('auth/avatar', { method: 'DELETE', signal: AbortSignal.timeout(15000) });
+        if (version !== generation) return;
+        if (!result?.success || result.data?.file_id !== null) throw new Error('INVALID_RESPONSE');
+        remove.hidden = true;
+        clearImage();
+        document.dispatchEvent(new view.CustomEvent('memoria:avatar-changed'));
+        dialog.close();
+        return;
+      }
       const result = await apiRequest('auth/avatar/uploads', {
         method: 'POST', body: JSON.stringify({ mime_type: file.type, size_bytes: file.size }),
         signal: AbortSignal.timeout(120000),
@@ -141,8 +176,8 @@ export function mountAccountAvatar(document) {
       say(messages[error.code || error.message] || authErrorMessage(error));
     } finally {
       busy = false; dialog.removeAttribute('aria-busy');
-      for (const element of [cancel, pick, input]) element.disabled = false;
+      for (const element of [cancel, pick, input, remove]) element.disabled = false;
       save.disabled = !chosen;
     }
-  });
+  }
 }
