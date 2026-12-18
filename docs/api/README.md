@@ -7,6 +7,7 @@
 - [Đơn và checkout](../../backend/src/routes/orders.routes.js), [hủy đơn](order-cancellation-request.md), [VNPay](../../backend/src/routes/payments.routes.js) và [vận chuyển](../../backend/src/routes/shipping.routes.js).
 - [Sản phẩm](../../backend/src/routes/products.routes.js), [giỏ hàng](../../backend/src/routes/cart.routes.js), [thiết kế](../../backend/src/routes/designs.routes.js) và [voucher](../../backend/src/routes/vouchers.routes.js).
 - [Kỷ niệm](../../backend/src/routes/memories.routes.js), [tải tệp](../../backend/src/routes/uploads.routes.js), [Liên hệ](../../backend/src/routes/contact.routes.js) và [Admin](../../backend/src/routes/admin.routes.js).
+- [Đề xuất sản phẩm cá nhân hóa trên trang chủ](../recommendation/api-documentation.md) (Vũ Huy; bộ tài liệu đầy đủ ở [docs/recommendation](../recommendation/README.md)).
 
 ## Hồ sơ API theo các mốc bàn giao
 
