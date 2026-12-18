@@ -10,7 +10,7 @@
 .admin-users button:focus-visible{outline:2px solid var(--au-accent);outline-offset:3px}
 .admin-users .au-primary{background:var(--au-accent);border-color:var(--au-accent);color:#fff}
 .admin-users .au-primary:hover:not(:disabled){background:#84334f}
-.admin-users .au-toolbar{display:grid;grid-template-columns:240px minmax(0,520px);justify-content:space-between;align-items:stretch;gap:16px;margin-bottom:20px}
+.admin-users .au-toolbar{display:grid;grid-template-columns:minmax(0,520px) 240px;justify-content:space-between;align-items:stretch;gap:16px;margin-bottom:20px}
 .admin-users .au-stat{display:flex;align-items:baseline;justify-content:space-between;gap:16px;height:56px;padding:10px 16px;background:#fff;border:1px solid var(--au-border);border-radius:10px;color:#78616b}
 .admin-users .au-stat>span{color:var(--au-accent);font-weight:700}
 .admin-users .au-stat strong{flex-shrink:0;margin-inline-end:8px}

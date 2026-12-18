@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Vị trí tìm kiếm và tổng tài khoản
+
+- Codex hỗ trợ đưa ô tìm kiếm người dùng sang mép trái và ô Tổng tài khoản sang mép phải, giữ kích thước hiện có và thứ tự tìm kiếm trước thống kê trên màn nhỏ.
+- Tệp mã: `js/admin/users.js`, `css/admin-users.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-user-toolbar-layout.md).
+
 ## 18/12/2026 — Đồng bộ nút quay lại danh sách sản phẩm
 
 - Codex hỗ trợ dùng chung kiểu nút đỏ theo màu tiêu đề, chữ trắng và khoảng cách dưới 1rem cho cả Quay lại danh sách và Quay lại chi tiết; bỏ dấu ‹ khỏi markup chung.
