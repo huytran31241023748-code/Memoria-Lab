@@ -36,8 +36,8 @@ export function manageAdminReviews({ root, request = apiRequest }) {
     if (!response?.success || !Array.isArray(data?.reviews) || !Number.isSafeInteger(data.total) || data.total < 0 || data.reviews.some(row => !Number.isSafeInteger(row.review_id) || row.review_id < 1 || !['visible','hidden'].includes(row.status))) throw Error('INVALID_REVIEW_RESPONSE');
     return data;
   }
-  // Index only product IDs/names from the same Admin API, including inactive products
-  // that have reviews. No extra dependency on the catalog or a hardcoded product list.
+  // Lập chỉ mục ID và tên từ cùng API quản trị, kể cả sản phẩm đã ẩn nhưng còn đánh giá.
+  // Nhờ đó bộ lọc dùng đúng dữ liệu quản trị hiện có.
   async function loadProducts() {
     if (productsLoaded) return;
     if (!productPromise) productPromise = (async () => {

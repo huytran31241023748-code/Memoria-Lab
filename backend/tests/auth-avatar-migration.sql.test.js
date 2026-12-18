@@ -58,7 +58,7 @@ test('migration avatar: baseline, 006, hai CHECK cùng tồn tại và chạy l�
         }
         // Vi phạm CHECK phải trả lỗi 547, không tính lỗi cú pháp/kết nối là đạt.
         // Tắt XACT_ABORT chỉ trong ca từ chối để còn thử được các ca sau cùng transaction.
-        // SET options inside an RPC must be applied in the same batch as the rejected INSERT.
+        // Thiết lập các tùy chọn SET trong cùng lô lệnh RPC với câu INSERT dự kiến bị từ chối.
         for (const [purpose, mime, size] of [['unknown','image/png',128], ['avatar','text/html',128], ['avatar','image/png',10000001]]) {
           const invalid = new sql.Request(tx);
           invalid.input('owner', sql.Int, userId);

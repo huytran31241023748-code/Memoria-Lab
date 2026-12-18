@@ -894,7 +894,7 @@ async function mountStudioCanvasInternal({
   let pendingRender;
   function render(nextConfig) {
     const snapshot = structuredClone(nextConfig);
-    // A delayed font from an earlier render must never overwrite a newer design.
+    // Bỏ qua phông chữ tải về muộn nếu đã có lượt dựng thiết kế mới hơn.
     const draw = () => drawConfig(snapshot);
     pendingRender = pendingRender ? pendingRender.then(draw, draw) : draw();
     return pendingRender;

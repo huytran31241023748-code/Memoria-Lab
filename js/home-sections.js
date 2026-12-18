@@ -206,7 +206,7 @@ function placeRail(anchor, placement, names, container = false) {
   const rail = document.createElement("div");
   rail.className = "home-ornament-rail";
   if (container) rail.classList.add("container", "home-ornament-rail--spotlight");
-  // Vary placements inside separate lanes so they never crowd the same corner.
+  // Chia vị trí theo các luồng riêng để các phần trang trí tránh dồn vào cùng một góc.
   const lanes = names.length === 1 ? [[2, 3, 5, 6]] : [[1, 2], [5, 6]];
   const staggered = Math.random() < .5 ? names : [...names].reverse();
   staggered.forEach((name, index) => {

@@ -268,7 +268,7 @@ test("product detail uses API options and keeps surcharge price after cart reloa
       product_id: 5, quantity: 1, options: { envelope: "CARD_ENVELOPE_KRAFT" }, personal_note: "",
     }]);
 
-    // A stale or tampered option must not silently fall back to the base price.
+    // Kiểm tra lựa chọn đã cũ hoặc bị sửa được báo lỗi, tránh tính nhầm theo giá gốc.
     assert.equal(
       window.MemoriaCart.addToCart(5, 1, {
         options: { "Phong bì": "Giá trị không tồn tại" },

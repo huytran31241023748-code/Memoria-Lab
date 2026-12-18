@@ -57,7 +57,7 @@
   .brand__wordmark--footer { width: 220px; }
 }
 
-/* Shared chrome: the same spacing for public pages and the Studio steps. */
+/* Dùng cùng khoảng cách chân trang cho các trang công khai và các bước của Studio. */
 .site-header__inner > .brand { flex: 0 0 auto; }
 .site-header__inner .site-nav { flex: 1; justify-content: center; gap: clamp(12px, 2vw, 28px); }
 .site-header__inner .nav-link { white-space: nowrap; }

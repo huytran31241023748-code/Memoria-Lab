@@ -1,4 +1,4 @@
-// The original locomotive and three wagon styles from the team's Figma asset.
+// Đầu máy và ba kiểu toa lấy từ tài nguyên Figma của nhóm.
 const sprites = [
   { x: 0, y: 446, width: 107, height: 98 },
   { x: 108, y: 480, width: 61, height: 64 },
@@ -153,7 +153,7 @@ export function mountMemoryFestiveEffects(document) {
     ready = true;
     sync();
   }).catch(() => {
-    // Keep snowfall and the editor available if the decoration cannot load.
+    // Giữ hiệu ứng tuyết và trình chỉnh sửa hoạt động nếu phần trang trí tải lỗi.
   });
   prepareSnow();
 }

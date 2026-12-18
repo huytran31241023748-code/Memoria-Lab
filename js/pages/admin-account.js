@@ -3,6 +3,7 @@ import { mountAccountAvatar } from '../account/avatar.js';
 import { syncAdminAccountHeader } from '../account/admin-header.js';
 import { mountAdminSession } from '../admin/session.js';
 
+// Dùng lại phần xử lý hồ sơ, đổi mật khẩu và ảnh đại diện của tài khoản cho trang Admin.
 export function mountAdminAccount(document, location = document.defaultView.location) {
   mountAccountProfile(document);
   mountPasswordChange(document, location);

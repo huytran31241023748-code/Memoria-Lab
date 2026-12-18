@@ -1,6 +1,6 @@
--- Local Assets only. Exact old names captured from SQL before repair, 12/12/2026.
+-- Chỉ dùng cho Assets local. Tên cũ được lấy nguyên văn từ SQL trước đợt sửa ngày 12/12/2026.
 -- Sources: 007-studio-template-seed.sql, 012-product-photo-scope.sql and GĐ1 catalog.
--- Read this file as UTF-8; use the paired Node runner, never an ANSI shell pipeline.
+-- Đọc bằng UTF-8 và dùng trình chạy Node đi kèm để tránh làm sai dấu khi truyền mã qua shell ANSI.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 IF DB_NAME() <> N'MemoriaLab_CuongGD3_AdminAssets'

@@ -194,7 +194,7 @@
   .admin-pay-detail-dialog .apd-outcome { justify-items: start; }
 }
 
-/* Compact, spaced actions in the shipping list only. */
+/* Dùng bố cục nút gọn và có khoảng cách riêng cho danh sách vận chuyển. */
 #admin-shipping-content [data-ship-table] td:last-child .btn {
   display: block;
   width: max-content;

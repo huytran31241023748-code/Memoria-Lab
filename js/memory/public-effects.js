@@ -76,7 +76,7 @@ function mountAlbum(view, track, dialog, reducedMotion) {
     function tick(now) {
       startTime ??= now;
       const progress = Math.min(1, (now - startTime) / duration);
-      // Ease into and out of the initial glide, then leave the scroll position with the reader.
+      // Tăng giảm tốc ở đầu và cuối hiệu ứng rồi trả quyền cuộn cho người đọc.
       track.scrollLeft = distance * (1 - Math.cos(Math.PI * progress)) / 2;
       if (progress < 1) frame = view.requestAnimationFrame(tick);
       else stop();

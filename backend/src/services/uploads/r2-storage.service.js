@@ -37,6 +37,7 @@ function getClient(config) {
   return client;
 }
 
+// Ký URL tải lên theo khóa tệp và kiểu nội dung để trình duyệt gửi trực tiếp tới R2 trong thời hạn được cấp.
 async function createUploadUrl({ storageKey, contentType }) {
   const config = getStorageConfig();
   const expiresAt = new Date(Date.now() + config.uploadUrlTtlSeconds * 1000);
@@ -108,6 +109,7 @@ async function readObject({ storageKey, maxBytes }) {
   return Buffer.concat(chunks, length);
 }
 
+// Kiểm tra metadata và giới hạn dung lượng trước khi mở luồng đọc tệp.
 async function readObjectStream({ storageKey, maxBytes }) {
   const config = getStorageConfig();
   const storage = getClient(config);
@@ -154,6 +156,7 @@ async function headObject({ storageKey, maxBytes }) {
   return { contentLength: head.ContentLength };
 }
 
+// Sao chép tệp trong R2 để đưa tệp từ khóa nguồn sang khóa đích mà không tải qua máy chủ ứng dụng.
 async function promoteObject({ sourceKey, destinationKey }) {
   const config = getStorageConfig();
   const storage = getClient(config);
@@ -172,6 +175,7 @@ async function writeObject({ storageKey, body, contentType }) {
 
 async function createReadUrl({ storageKey }) {
   const config = getStorageConfig();
+  // Giới hạn URL đọc đã ký tối đa 5 phút, kể cả khi thời hạn URL tải lên dài hơn.
   const expiresIn = Math.min(config.uploadUrlTtlSeconds, 300);
   const command = new GetObjectCommand({
     Bucket: config.bucket,

@@ -321,7 +321,7 @@
 .home-spotlight__visual:hover img,
 .home-category:is(:hover, :focus-visible) img { transform: scale(1.045); }
 
-/* Keep the same theme as the shop footer. */
+/* Dùng cùng màu nền với chân trang Sản phẩm. */
 .home-page .site-footer { background-color: var(--text); }
 
 
@@ -386,7 +386,7 @@
 }
 
 
-/* Resting snow stays on the outer edge above the photos and the button text. */
+/* Giữ tuyết đọng ở viền ngoài để ảnh và chữ trên nút vẫn rõ. */
 :is(
   .home-hero .btn--primary,
   .home-spotlight__actions .btn,
@@ -501,7 +501,7 @@
 }
 
 
-/* Keep interactive decorations beside the links instead of nesting buttons in them. */
+/* Đặt nút trang trí cạnh liên kết để tránh lồng hai vùng tương tác. */
 .home-category-frame,
 .featured-products__grid .product-card {
   position: relative;
@@ -589,7 +589,7 @@
   filter: brightness(1.36) drop-shadow(0 0 10px #ffd380) drop-shadow(0 0 16px #f9a33192);
 }
 
-/* The artwork straddles the border so its opaque middle hides the line. */
+/* Đặt ảnh trang trí chồng lên viền để phần giữa ảnh che đường kẻ. */
 .home-snow-cap {
   --snow-patch: url("../images/product-christmas/snowcap-ridge.webp");
   --snow-inset: 6% 10%;

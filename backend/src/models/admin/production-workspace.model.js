@@ -1,6 +1,6 @@
 const db = require('../payments/db-session.model');
 
-// Purchased IDs only: never TOP latest version or current product/catalog metadata.
+// Dùng ID của phiên bản khách đã đặt để tránh lấy nhầm bản mới nhất hoặc danh mục hiện tại.
 // Generate both SP8 slots so an absent component is visible as a locked job.
 const purchased = hasOrderPrint => `WITH purchased AS (
  SELECT i.order_id,i.order_item_id,i.product_id,i.product_name_snapshot,i.spec_snapshot,i.memory_id,
@@ -39,8 +39,8 @@ const purchased = hasOrderPrint => `WITH purchased AS (
 )`;
 
 async function purchasedQuery(request) {
-  // Keep the existing workspace usable before PR49 migrations arrive on the primary branch.
-  // Never bind optional columns in SQL until the database confirms both exist.
+  // Cho phép khu vực sản xuất hoạt động cả khi cơ sở dữ liệu chưa có các migration của PR49.
+  // Chỉ tham chiếu cột tùy chọn trong truy vấn khi cơ sở dữ liệu xác nhận cả hai cột đã tồn tại.
   const { recordset } = await request.query(`SELECT CAST(CASE WHEN
     COL_LENGTH(N'dbo.order_items',N'print_file_id') IS NOT NULL AND
     COL_LENGTH(N'dbo.order_items',N'print_file_status') IS NOT NULL

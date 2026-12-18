@@ -1,4 +1,4 @@
--- Migration 027: run after 026-admin-studio-assets.sql. Preserves file security and validates existing rows.
+-- Migration 027 chạy sau 026-admin-studio-assets.sql. Giữ quyền truy cập tệp và kiểm tra dữ liệu đã có.
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;
