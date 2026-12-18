@@ -15,3 +15,10 @@ AI hỗ trợ: Codex sửa giao diện, chạy kiểm tra và ghi hồ sơ theo 
 - Ô từ khóa tìm bằng Enter. Tạm khóa ô trạng thái khi tải và mở lại khi hoàn tất, kể cả lỗi. Giữ cơ chế tải lại sau cập nhật vận chuyển.
 - `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js backend/tests/admin-payments-shipping.test.js`: 38/38 đạt. Kiểm tra JSDOM bổ sung đạt: không có nút Lọc; chọn trạng thái từ trang 2 tự tải trang 1; khóa/mở lựa chọn khi tải; xóa điều kiện trạng thái; submit tìm từ khóa. API mock, không gọi Azure.
 - Chưa kiểm tra trực quan trên trình duyệt.
+
+## Vị trí bộ lọc
+
+- Đưa ô tìm kiếm lên trước ô trạng thái trong DOM để thứ tự bàn phím khớp bố cục.
+- Dùng `justify-content: space-between` cho riêng bộ lọc vận chuyển: từ khóa ở mép trái, trạng thái giao ở mép phải. Giữ cách xếp cột trên màn nhỏ và xử lý lọc hiện hành.
+- `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt trên Node.js v26.13.1, API mock/JSDOM. Đã rà `git status`, `git diff`; `git diff --check` đạt.
+- Chưa kiểm tra trực quan trên trình duyệt.

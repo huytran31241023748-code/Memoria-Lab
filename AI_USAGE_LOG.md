@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Vị trí bộ lọc vận chuyển
+
+- Codex hỗ trợ đưa ô từ khóa sang mép trái và ô trạng thái giao sang mép phải, đồng bộ thứ tự DOM/bàn phím với bố cục. Giữ cơ chế lọc hiện có.
+- Tệp mã: `js/admin/shipping.js`, `css/admin-payments-shipping.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-shipping-filters.md).
+
 ## 18/12/2026 — Tự lọc trạng thái giao
 
 - Codex hỗ trợ bỏ nút Lọc, áp dụng bộ lọc vận chuyển từ trang 1 ngay khi chọn trạng thái. Ô từ khóa tiếp tục tìm bằng Enter; tạm khóa lựa chọn trong lúc tải để tránh bỏ sót thao tác đổi trạng thái.

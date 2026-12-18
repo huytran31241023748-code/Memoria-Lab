@@ -43,14 +43,14 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
 
   root.innerHTML = `
     <form class="admin-ps-filters" data-ship-filters role="search" aria-label="Lọc vận chuyển">
+      <label class="admin-ship-search">
+        <input name="search" maxlength="64" pattern="[A-Za-z0-9._\\-]*" autocomplete="off" aria-label="Tìm mã đơn, mã vận đơn hoặc số điện thoại" placeholder="Tìm mã đơn, mã vận đơn hoặc số điện thoại">
+      </label>
       <label>
         <select name="status" aria-label="Trạng thái giao">
           <option value="">Trạng thái giao</option>
           ${Object.entries(SHIPMENT_STATUS_LABELS).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}
         </select>
-      </label>
-      <label class="admin-ship-search">
-        <input name="search" maxlength="64" pattern="[A-Za-z0-9._\\-]*" autocomplete="off" aria-label="Tìm mã đơn, mã vận đơn hoặc số điện thoại" placeholder="Tìm mã đơn, mã vận đơn hoặc số điện thoại">
       </label>
     </form>
     <p class="admin-ps-message" data-ship-message role="status"></p>
