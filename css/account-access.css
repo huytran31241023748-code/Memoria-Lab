@@ -1,0 +1,55 @@
+[data-social] [role=status]:not([hidden]) {
+  background: #fff4f6;
+  border-left: 3px solid #ad4065;
+  border-radius: 8px;
+  padding: 12px 16px;
+  text-align: left;
+}
+[data-social] [role=status] a { display: block; color: #932e50; font-weight: 600; margin-top: 6px; text-decoration: underline; }
+.access-panel, .access-code {
+  margin-top: 24px;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid #efd2da;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #fff6f7, #fffbf8);
+}
+.access-panel h2 { font: 700 1.35rem/1.3 var(--font-heading, Georgia, serif); margin: 0; }
+.access-panel p, .access-code p, [data-social] [role=status] {
+  margin: 8px 0; font-size: .9rem; line-height: 1.6; color: #694753; overflow-wrap: anywhere;
+}
+.access-buttons { display: grid; gap: 10px; margin: 14px 0 20px; }
+.access-panel .access-buttons { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); margin-bottom: 0; }
+.access-provider {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 12px; border: 1px solid #decbd0; border-radius: 12px;
+  background: white; color: #37292e; font-size: .92rem; line-height: 1.4;
+  font-family: inherit; font-weight: 600; min-height: 48px; cursor: pointer;
+  transition: background .2s, border-color .2s, box-shadow .2s;
+}
+.access-provider::before { content: ''; flex: 0 0 21px; height: 21px; font: 700 20px/1 Arial; }
+.access-provider.google::before { background: url('../images/google-g.svg') center / contain no-repeat; }
+@media (max-width: 760px) {
+  .auth-main .auth-intro { display: none; }
+}
+.access-provider.facebook::before { content: 'f'; background: #1877f2; border-radius: 50%; width: 21px; color: white; }
+.access-provider:enabled:hover { background: #fff8fa; border-color: #b45473; box-shadow: 0 4px 12px #99385413; }
+.access-provider:disabled { color: #376950; cursor: default; }
+.access-provider:focus-visible, .access-code :focus-visible { outline: 3px solid #ae4165; outline-offset: 3px; }
+.access-code label { font-weight: 700; }
+.access-code input {
+  display: block; width: 100%; min-width: 0; padding: 12px 4px; border: 1px solid #d59cad;
+  border-radius: 12px; background: white; text-align: center; color: #87304d;
+  font: 600 clamp(20px, 5vw, 28px)/1.4 monospace; letter-spacing: .35em;
+}
+.access-code div { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+.access-code button { background: none; border: 0; padding: 12px 0; font: inherit; font-size: .88rem; color: #952e52; cursor: pointer; }
+.access-code button:disabled { color: #795e67; cursor: default; }
+.auth-card:has([data-social]), .account-layout #profile { border-radius: 20px; box-shadow: 0 12px 36px #7d254510; }
+.auth-card:has(.access-code:not([hidden])) :is(.auth-divider, [data-social], .auth-field[hidden]) { display: none; }
+#profile .account-profile-grid > div { border-radius: 16px; background: #fff8f9; }
+#profile .account-profile-grid dt { color: #785964; }
+#profile .account-profile-grid dd { font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .access-panel, .access-code { padding: 14px; }
+  .access-provider { font-size: .88rem; }
+}
