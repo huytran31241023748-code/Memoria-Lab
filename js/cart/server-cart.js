@@ -252,8 +252,10 @@
         ? '<span class="cart-row__progress">Đang xử lý ảnh…</span> <button type="button" class="cart-row__retry" data-server-action="reload">Tải lại</button>'
         : "");
     const done = ok ? '<p class="cart-row__done">✓ Đã hoàn thiện</p>' : "";
+    // Ô chọn của dòng chưa hoàn thiện vẫn khóa; nút trong suốt phủ lên ô để mở hộp thoại giải thích lý do.
     const check = `
-          <input type="checkbox" data-select-item="${id}" ${ok ? "" : "disabled"} ${state.selected.has(item.cart_item_id) ? "checked" : ""} aria-label="Chọn ${name}">`;
+          <input type="checkbox" data-select-item="${id}" ${ok ? "" : "disabled"} ${state.selected.has(item.cart_item_id) ? "checked" : ""} aria-label="Chọn ${name}">${ok ? "" : `
+          <button type="button" class="cart-row__why" data-why="${id}" aria-label="Vì sao chưa chọn được ${name}"></button>`}`;
     return `
       <li class="cart-item cart-row${guest ? " cart-row--guest" : ""}${ok ? "" : " cart-row--blocked"}${item.available === false ? " cart-item--unavailable" : ""}" data-server-item-id="${id}">
         <div class="cart-row__check">${check}</div>
@@ -301,8 +303,11 @@
     const total = eligibleItems().length;
     const all = total > 0 && state.selected.size === total;
     bar.innerHTML = `
-      <div class="cart-row__check"><input type="checkbox" data-select-all ${all ? "checked" : ""} ${total ? "" : "disabled"} aria-label="Chọn tất cả sản phẩm đủ điều kiện (${total})"></div>
-      <div class="cart-table-head__product">Chọn tất cả (${total})</div>
+      <div class="cart-row__check">
+        <input id="cart-all-input" type="checkbox" data-select-all ${all ? "checked" : ""} ${total ? "" : "disabled"} aria-label="Chọn tất cả sản phẩm đủ điều kiện (${total})">
+        ${total ? "" : '<button type="button" id="cart-all-why" class="cart-row__why" aria-label="Vì sao chưa chọn được tất cả"></button>'}
+      </div>
+      <label for="${total ? "cart-all-input" : "cart-all-why"}" class="cart-table-head__product">Chọn tất cả (${total})</label>
       <div class="cart-row__unit">Đơn giá</div>
       <div class="cart-row__qty">Số bản in</div>
       <div class="cart-row__total">Thành tiền</div>`;
@@ -702,6 +707,85 @@
     dialog.showModal();
   }
 
+  // Lý do và việc cần làm theo đúng tình trạng của dòng giỏ.
+  function blockedReason(item) {
+    const href = actionHref(item);
+    const action = item.action ? (SHORT_ACTION[item.action] || item.action) : "";
+    if (state.mode === "guest") {
+      return { title: "Đăng nhập để thanh toán", text: "Giỏ hàng khi chưa đăng nhập chỉ lưu sản phẩm. Hãy đăng nhập để thêm ảnh, hoàn thiện thiết kế và thanh toán.",
+        link: { href: LOGIN_URL, label: "Đăng nhập" } };
+    }
+    if (item.available === false || item.status === "unavailable") {
+      return { title: "Sản phẩm không còn bán", text: item.unavailable_reason || "Sản phẩm này đã ngừng bán nên không thể thanh toán. Bạn có thể bỏ sản phẩm khỏi giỏ.",
+        remove: true };
+    }
+    if (item.local) {
+      return item.status === "pending_sync"
+        ? { title: "Sản phẩm chưa vào giỏ tài khoản", text: "Sản phẩm này vẫn nằm trên thiết bị, chưa chuyển được vào giỏ tài khoản. Hãy thử chuyển lại.", retryMerge: true }
+        : { title: "Cần cập nhật sản phẩm", text: item.status_label || "Hãy chọn đủ tùy chọn cho sản phẩm rồi thêm lại vào giỏ.",
+          link: action ? { href, label: action } : null, remove: !action };
+    }
+    const byStatus = {
+      needs_options: ["Cần chọn tùy chọn", "Sản phẩm còn thiếu lựa chọn (ví dụ chất liệu). Chọn đủ tùy chọn để hoàn thiện sản phẩm.", "Chọn tùy chọn"],
+      no_photos: ["Sản phẩm chưa có ảnh", "Thêm ảnh của bạn để hoàn thiện thiết kế. Sản phẩm đã hoàn thiện mới chọn thanh toán được.", "Thêm ảnh"],
+      missing_photos: ["Thiết kế còn thiếu ảnh", "Một vài ô ảnh trong thiết kế còn trống. Bổ sung đủ ảnh để hoàn thiện sản phẩm.", "Bổ sung ảnh"],
+      not_finalized: ["Thiết kế chưa hoàn thiện", "Hãy mở thiết kế của bạn, kiểm tra lại ảnh và nội dung rồi bấm hoàn tất để chọn thanh toán.", "Hoàn thiện thiết kế"],
+      invalid: ["Thiết kế cần kiểm tra lại", "Một số ảnh trong thiết kế không còn hợp lệ. Mở thiết kế để thay ảnh.", "Kiểm tra thiết kế"],
+      processing: ["Ảnh đang được xử lý", "Ảnh của bạn đang được xử lý, thường chỉ mất vài giây. Bấm Tải lại để cập nhật.", ""],
+    };
+    const [title, text, label] = byStatus[item.status] || ["Sản phẩm chưa hoàn thiện", item.status_label || "Hoàn thiện sản phẩm để chọn thanh toán.", action];
+    if (item.status === "processing") return { title, text, reload: true };
+    return { title, text, link: action || label ? { href, label: action || label } : null };
+  }
+
+  function explainBlocked(item = null) {
+    const reason = item ? blockedReason(item) : {
+      title: "Vui lòng hoàn thiện sản phẩm để thêm vào giỏ hàng."
+    };
+    let dialog = document.getElementById("cart-why-dialog");
+    if (!dialog || typeof dialog.showModal !== "function") {
+      if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) {
+        toast(reason.text ? `${reason.title}. ${reason.text}` : reason.title, "error");
+        return;
+      }
+      dialog = document.createElement("dialog");
+      dialog.id = "cart-why-dialog";
+      dialog.className = "cart-dialog cart-dialog--why";
+      dialog.setAttribute("aria-labelledby", "cart-why-title");
+      document.body.appendChild(dialog);
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+        const remove = event.target.closest?.("[data-why-remove]");
+        const reload = event.target.closest?.("[data-why-reload]");
+        const retry = event.target.closest?.("[data-why-retry]");
+        const target = state.whyItem;
+        if (remove && target) { dialog.close(); confirmRemove(target); }
+        if (reload) { dialog.close(); runAction(async () => ({ cart: await callApi("cart") })); }
+        if (retry) { dialog.close(); mergeGuestCart().finally(renderServerCart); }
+      });
+      dialog.addEventListener("close", () => { state.whyOpener?.focus?.(); });
+    }
+    dialog.classList.toggle("cart-dialog--select-all", !item);
+    state.whyItem = item;
+    state.whyOpener = document.activeElement;
+    const primary = reason.link
+      ? `<a class="btn btn--primary" href="${reason.link.href}">${escape(reason.link.label)}</a>`
+      : reason.remove ? '<button type="button" class="btn btn--primary" data-why-remove>Bỏ khỏi giỏ</button>'
+        : reason.reload ? '<button type="button" class="btn btn--primary" data-why-reload>Tải lại</button>'
+          : reason.retryMerge ? '<button type="button" class="btn btn--primary" data-why-retry>Thử chuyển lại</button>' : "";
+    dialog.innerHTML = `
+      <form method="dialog" class="cart-dialog__body">
+        <button type="submit" class="cart-dialog__close" aria-label="Đóng">✕</button>
+        ${item ? `<p class="cart-dialog__eyebrow">${escape(item.product_name)}</p>` : ""}
+        <h2 id="cart-why-title">${escape(reason.title)}</h2>
+        ${reason.text ? `<p>${escape(reason.text)}</p>` : ""}
+        <div class="cart-dialog__actions">
+          <button type="submit" class="btn btn--secondary">Đóng</button>${primary}
+        </div>
+      </form>`;
+    dialog.showModal();
+  }
+
   function bindServerEvents() {
     document.addEventListener("click", async event => {
       const button = event.target.closest?.("[data-retry-cart-merge]");
@@ -763,6 +847,12 @@
       renderSummary();
     });
     list?.addEventListener("click", (event) => {
+      const why = event.target.closest?.("button[data-why]");
+      if (why) {
+        const item = findItem(why.dataset.why);
+        if (item) explainBlocked(item);
+        return;
+      }
       if (state.mode !== "server" && state.mode !== "guest") return;
       const button = event.target.closest("button[data-server-action]");
       if (!button) return;
@@ -821,6 +911,9 @@
         return;
       }
       updateQuantity(Number(input.dataset.serverItemId), quantity);
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("#cart-all-why")) explainBlocked();
     });
     document.addEventListener("change", (event) => {
       if ((state.mode !== "server" && state.mode !== "guest") || !event.target.matches("input[data-select-all]")) return;
