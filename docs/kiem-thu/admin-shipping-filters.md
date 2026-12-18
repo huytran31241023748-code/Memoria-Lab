@@ -29,3 +29,9 @@ AI hỗ trợ: Codex sửa giao diện, chạy kiểm tra và ghi hồ sơ theo 
 - Bấm icon hoặc Enter dùng xử lý tìm kiếm hiện hành; giữ tự lọc trạng thái. Tạm khóa icon trong lúc tải, cùng ô trạng thái.
 - `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt (Node.js v26.13.1, JSDOM/API mock). Kiểm tra JSDOM bổ sung đạt: click icon gửi từ khóa, khóa/mở nút khi tải, tìm rỗng, chặn từ khóa sai và tự lọc trạng thái. Không gọi Azure. Đã rà `git status`, `git diff`; `git diff --check` đạt.
 - Chưa kiểm tra trực quan trên trình duyệt.
+
+## Căn đều nút Cập nhật và Lịch sử
+
+- Hai nút trong cột thao tác vận chuyển dùng cùng chiều rộng 88 px (gồm padding và border), căn giữa nội dung theo hai chiều. Giữ khoảng cách dọc 8 px và sự kiện click hiện có.
+- `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt trên Node.js v26.13.1, JSDOM/API mock; gồm cập nhật và xem lịch sử vận chuyển. Đã rà `git status`, `git diff`; `git diff --check` đạt.
+- Chưa kiểm tra trực quan trên trình duyệt.

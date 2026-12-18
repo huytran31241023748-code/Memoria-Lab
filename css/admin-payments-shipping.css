@@ -247,8 +247,12 @@
 
 /* Compact, spaced actions in the shipping list only. */
 #admin-shipping-content [data-ship-table] td:last-child .btn {
-  display: block;
-  width: max-content;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  box-sizing: border-box;
+  text-align: center;
   min-width: 0;
   min-height: 34px;
   padding: 6px 12px;
