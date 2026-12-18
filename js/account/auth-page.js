@@ -22,7 +22,7 @@ export function mountAuthPage(document, location = document.defaultView.location
     document.querySelector('#auth-title').textContent = 'Đặt lại mật khẩu';
     document.querySelector('[data-auth-description]').textContent = 'Tạo mật khẩu mới để tiếp tục lưu giữ những khoảnh khắc của bạn.';
     document.title = 'Đặt lại mật khẩu | Memoria Lab';
-    form.querySelector('[type="submit"]').textContent = 'Cập nhật mật khẩu →';
+    form.querySelector('[type="submit"]').textContent = 'Cập nhật mật khẩu';
     // Không giữ token trong URL/referrer khi người dùng điều hướng khỏi trang.
     if (params.has('token')) {
       const clean = new URL(location.href);
@@ -33,7 +33,45 @@ export function mountAuthPage(document, location = document.defaultView.location
   }
   const next = mountAuthNavigation(document, location);
   const button = form.querySelector('[type="submit"]');
-  const label = button.textContent;
+  let label = button.textContent;
+  const code = form.querySelector('[data-code]');
+  const resend = code?.querySelector('[data-resend]');
+  const otp = code?.querySelector('input');
+  let timer;
+  function verification(active, email) {
+    view.clearInterval(timer);
+    code.hidden = !active;
+    otp.disabled = !active;
+    otp.value = '';
+    for (const field of form.querySelectorAll('.auth-field')) field.hidden = active;
+    label = active ? 'Xác nhận đăng ký' : 'Đăng ký';
+    button.textContent = label;
+    if (!active) {
+      status.hidden = true;
+      form.elements.email.focus();
+      return;
+    }
+    code.querySelector('[data-recipient]').textContent = 'Nhập 6 số đã gửi đến ' + email + '. Mã có hiệu lực 5 phút.';
+    const until = Date.now() + 60000;
+    function countdown() {
+      const seconds = Math.ceil((until - Date.now()) / 1000);
+      resend.disabled = seconds > 0;
+      resend.textContent = seconds > 0 ? 'Gửi lại sau ' + seconds + 's' : 'Gửi lại mã';
+      if (seconds <= 0) view.clearInterval(timer);
+    }
+    timer = view.setInterval(countdown, 1000);
+    countdown();
+    otp.focus();
+  }
+  code?.querySelector('[data-edit-email]').addEventListener('click', () => {
+    if (!button.disabled) verification(false);
+  });
+  resend?.addEventListener('click', () => {
+    if (button.disabled) return;
+    form.dataset.resending = 'true';
+    form.requestSubmit(button);
+    delete form.dataset.resending;
+  });
   const status = document.querySelector('[data-form-status]');
   const success = document.querySelector('[data-auth-success]');
   const operations = { login: submitLogin, register: submitRegistration, 'password-reset': submitPasswordReset, 'new-password': completePasswordReset };
@@ -65,6 +103,14 @@ export function mountAuthPage(document, location = document.defaultView.location
     for (const input of form.querySelectorAll('input')) clearError(input);
     status.hidden = true;
     const body = Object.fromEntries(new view.FormData(form));
+    if (code && !code.hidden) {
+      if (form.dataset.resending) delete body.otp;
+      else if (!/^\d{6}$/.test(body.otp)) {
+        showStatus('Vui lòng nhập đủ 6 chữ số.');
+        otp.focus();
+        return;
+      }
+    }
     const errors = validateAuthForm(mode, body);
     for (const [field, message] of Object.entries(errors)) {
       const input = form.elements.namedItem(field);
@@ -92,6 +138,11 @@ export function mountAuthPage(document, location = document.defaultView.location
     try {
       const data = await operations[mode](body);
       if (mode === 'register') {
+        if (data.otp_required) {
+          verification(true, body.email.trim());
+          return;
+        }
+        view.clearInterval(timer);
         const url = new URL('login.html', location.href);
         url.searchParams.set('registered', '1');
         if (params.has('next')) url.searchParams.set('next', next);
@@ -111,7 +162,7 @@ export function mountAuthPage(document, location = document.defaultView.location
         const link = success.querySelector('a');
         const destination = loginDestination(data.user.role, params.get('next'), location.href);
         link.href = destination;
-        link.textContent = data.user.role === 'admin' ? 'Vào trang quản trị →' : 'Tiếp tục khám phá →';
+        link.textContent = data.user.role === 'admin' ? 'Vào trang quản trị' : 'Tiếp tục khám phá';
         if (data.user.role === 'admin') {
           form.reset();
           location.assign(destination);
