@@ -1442,3 +1442,15 @@ h3 {
   .cart-layout { grid-template-columns: minmax(0, 1fr); }
   .cart-items-panel, .cart-summary { min-width: 0; }
 }
+/* ===== Nâng cấp giao diện giỏ hàng (chỉ giao diện, không đổi logic) ===== */
+
+/* Laptop 1024–1279px: giữ đủ cột Đơn giá; thu hẹp khung Tổng kết, các cột số và khoảng cách
+   để tên sản phẩm đủ rộng, không gãy thành từng chữ. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cart-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+  .cart-table-head, .cart-row { grid-template-columns: 24px minmax(0, 1fr) 92px 108px 92px; gap: 12px; }
+  .cart-row__thumb { width: 72px; height: 72px; }
+  .cart-row__info { min-height: 72px; }
+  .cart-row__unit { font-size: 13px; }
+}
+.cart-row__name { overflow-wrap: break-word; word-break: normal; }
