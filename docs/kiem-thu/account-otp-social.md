@@ -8,3 +8,7 @@
 - 20 ca Node trong auth-avatar, account-access, auth-frontend và admin-account-access đạt. Có kiểm tra xóa lỗi rồi thử lại và lấy chủ ảnh từ phiên.
 - Chưa thử Azure, xóa avatar trên SQL thật, gửi thư Brevo thật hay xác thực Google và Facebook thật. Xem [hướng dẫn nghiệm thu](../api/account-otp-social.md).
 - Email OTP được xem trước trên Chrome ở 320, 390 và 640 px với logo local, không tràn ngang. 5/5 ca email-service và account-access đạt khi mô phỏng API, gồm mã có số 0 đầu trong cả hai định dạng. Chưa gửi thư thật hoặc kiểm tra trên Gmail và Outlook.
+
+## Kiểm tra hồi quy Dashboard ngày 18/12/2026
+
+GitHub Actions và local cùng lỗi tại ca chọn tám KPI vì ngày có doanh thu 10/12 nằm ngoài bộ lọc bảy ngày. Cố định ngày giả lập 11/12/2026 riêng cho ca này. Local đạt 15/15 ca Dashboard và npm run check. npm test đạt 981 ca, bỏ qua 3, không có lỗi. Chưa chạy lại GitHub Actions với bản sửa.
