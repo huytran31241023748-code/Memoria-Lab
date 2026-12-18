@@ -152,6 +152,7 @@ export function manageAdminVouchers(root, request = apiRequest, now = Date.now) 
     form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
     report($('[data-voucher-form-message]'), '');
     $('#av-form-title').textContent = voucher ? `Chỉnh sửa ${voucher.code}` : 'Tạo voucher mới';
+    form.querySelector('header [data-voucher-close]').hidden = Boolean(voucher);
     $('[data-voucher-save]').textContent = voucher ? 'Lưu thay đổi' : 'Tạo voucher';
     if (voucher) {
       for (const name of ['code', 'type', 'value', 'min_order', 'max_discount', 'scope', 'usage_limit', 'per_user_limit', 'status']) field(name).value = voucher[name] ?? '';

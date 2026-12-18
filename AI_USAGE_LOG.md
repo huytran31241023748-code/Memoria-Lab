@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Bỏ dấu đóng thẻ chỉnh sửa voucher
+
+- Codex hỗ trợ ẩn dấu × ở góc phải biểu mẫu khi chỉnh sửa voucher; giữ nút Hủy phía dưới và nút đóng khi tạo mới.
+- Tệp mã: `js/admin/vouchers.js`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-voucher-edit-close.md).
+
 ## 18/12/2026 — Nền hàng tiêu đề vận chuyển
 
 - Codex hỗ trợ tô nền hồng nhạt `#fcf2f4` cho hàng tiêu đề bảng vận chuyển, cùng màu bảng thanh toán và đơn hàng.
