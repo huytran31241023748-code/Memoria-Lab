@@ -39,7 +39,10 @@ const emptyData = {
   ],
 };
 
-async function setup(t, respond) {
+async function setup(t, respond, { now = "2026-12-11T05:00:00Z" } = {}) {
+  // Dữ liệu mẫu nằm ở 10/12/2026; cố định Date để khoảng 7 ngày không trôi theo ngày CI.
+  // Chỉ giả lập Date, giữ timer thật; t.mock tự khôi phục đồng hồ sau mỗi ca kiểm thử.
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse(now) });
   const dom = new JSDOM(fixture, { url: "https://memoria.test/admin.html#dashboard" });
   t.after(() => dom.window.close());
   dom.window.matchMedia = () => ({ matches: true });
@@ -83,6 +86,27 @@ function ok(data = emptyData, url) {
 
 function tick() {
   return new Promise(resolve => setImmediate(resolve));
+}
+
+// Mốc UTC có Z kiểm tra ngày Việt Nam độc lập múi giờ máy, kể cả ranh giới ngày/năm và năm nhuận.
+for (const { now, from, to } of [
+  { now: "2026-12-10T16:59:59Z", from: "2026-12-04", to: "2026-12-10" },
+  { now: "2026-12-10T17:00:00Z", from: "2026-12-05", to: "2026-12-11" },
+  { now: "2026-12-18T05:00:00Z", from: "2026-12-12", to: "2026-12-18" },
+  { now: "2026-12-31T17:00:00Z", from: "2026-12-26", to: "2027-01-01" },
+  { now: "2028-02-29T17:00:00Z", from: "2028-02-24", to: "2028-03-01" },
+]) {
+  test(`Dashboard mặc định đúng 7 ngày Việt Nam tại ${now}`, async t => {
+    const view = await setup(t, async ({ url }) => ok(emptyData, url), { now });
+    await tick();
+    assert.equal(view.requests.length, 1);
+    const query = new URL(view.requests[0].url, "https://memoria.test").searchParams;
+    const form = view.document.querySelector(".admin-dashboard-filter");
+    assert.equal(query.get("from"), from);
+    assert.equal(query.get("to"), to);
+    assert.equal(form.elements.from.value, from);
+    assert.equal(form.elements.to.value, to);
+  });
 }
 
 test("Dashboard hiển thị dữ liệu 0 hợp lệ và không tải lại khi quay lại panel", async t => {
@@ -179,6 +203,39 @@ test("Dashboard chọn cả tám KPI, giữ lựa chọn qua lọc ngày và kh�
   assert.equal(view.requests.length, 2);
   assert.equal(root.querySelector('[data-dashboard-kpi="waiting"]').getAttribute("aria-pressed"), "true");
   assert.match(root.querySelector("[data-dashboard-chart]").textContent, /Combo/);
+});
+
+test("Dashboard chuyển từ khoảng có doanh thu sang khoảng rỗng thì bỏ đường biểu đồ và hiển thị số 0", async t => {
+  const populated = {
+    ...emptyData,
+    revenue: { ...emptyData.revenue, grossVnd: "1000" },
+    totalOrders: 1, paidOrderCount: 1, averageOrderValueVnd: "1000",
+    orderStatuses: [{ status: "approved", label: "Chờ sản xuất", count: 1 }],
+    daily: [{ ...emptyDay, date: "2026-12-10", revenueVnd: "1000", orderCount: 1,
+      paidOrderCount: 1, averageOrderValueVnd: "1000" }],
+  };
+  const view = await setup(t, async ({ url }) => {
+    const query = new URL(url, "https://memoria.test").searchParams;
+    const includesFixture = query.get("from") <= "2026-12-10" && query.get("to") >= "2026-12-10";
+    return ok(includesFixture ? populated : emptyData, url);
+  });
+  await tick();
+  const root = view.document.querySelector("#admin-dashboard-content");
+  assert.ok(root.querySelector("[data-dashboard-chart] .admin-dashboard-line"));
+  assert.match(root.querySelector(".admin-dashboard-card--revenue").textContent, /1.000 ₫/);
+
+  const form = root.querySelector("form");
+  form.elements.from.value = "2026-12-12";
+  form.elements.to.value = "2026-12-18";
+  form.requestSubmit();
+  await tick();
+  assert.equal(view.requests.length, 2);
+  assert.equal(root.querySelector("[data-dashboard-results]").hidden, false);
+  assert.equal(root.querySelector("[data-dashboard-chart] .admin-dashboard-line"), null);
+  assert.match(root.querySelector("[data-dashboard-chart] .admin-dashboard-empty").textContent, /Không có dữ liệu/);
+  assert.match(root.querySelector(".admin-dashboard-card--revenue").textContent, /0 ₫/);
+  assert.match(root.querySelector("[data-dashboard-state]").textContent, /số 0 là kết quả hợp lệ/);
+  assert.match(root.querySelector("[data-dashboard-range]").textContent, /12\/12\/2026.*18\/12\/2026/);
 });
 
 test("Kết quả request cũ không ghi đè bộ lọc đã chọn sau", async t => {
