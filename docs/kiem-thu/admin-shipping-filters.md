@@ -41,3 +41,10 @@ AI hỗ trợ: Codex sửa giao diện, chạy kiểm tra và ghi hồ sơ theo 
 - Tô nền hồng nhạt `#fcf2f4` cho các ô trong `thead` của bảng vận chuyển, cùng màu bảng thanh toán và đơn hàng. Thay đổi chỉ áp dụng cho tiêu đề bảng.
 - `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt trên Node.js v26.13.1 với JSDOM/API mock. Đã rà `git status`, `git diff`; `git diff --check` đạt.
 - Chưa kiểm tra trực quan trên trình duyệt.
+
+## Tăng chiều cao hàng tiêu đề vận chuyển — 18/12/2026
+
+- Tăng padding dọc của ô tiêu đề từ 8px lên 12px, giúp hàng cao hơn 8px; chỉ áp dụng `thead` của bảng Vận chuyển. Giữ chữ, nền, padding ngang và các hàng dữ liệu.
+- Node.js 24.24.0; 25/25 test `admin-payments-shipping-ui.test.js` và `admin-payments-shipping-mount.test.js` đạt. `npm run check`, `npm run build` và `git diff --check` đạt; đã rà status/diff/cached, chưa stage.
+- Edge headless với fixture tại 1366, 768 và 390px xác nhận padding dọc tiêu đề Vận chuyển tăng 8px → 12px; kiểu chữ, nền, padding ngang, thân bảng và các bảng khác không đổi. Minh chứng: `D:/Temp/memoria-table-headers-kbU0IE/verification.json`. Không dùng phiên thật hoặc ghi SQL/Azure.
+- Codex hỗ trợ chỉnh CSS và kiểm tra; khai báo tại hồ sơ này để không trộn vào `AI_USAGE_LOG.md` đang có thay đổi riêng chưa commit. Người dùng tự stage/commit.

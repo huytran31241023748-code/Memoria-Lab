@@ -94,7 +94,7 @@
   vertical-align: top;
 }
 [data-pay-table] thead th { background: #fcf2f4; }
-[data-ship-table] thead th { background: #fcf2f4; }
+[data-ship-table] thead th { background: #fcf2f4; padding-block: 12px; }
 [data-pay-table] .admin-pay-detail-button {
   display: inline-flex;
   align-items: center;
