@@ -1454,3 +1454,21 @@ h3 {
   .cart-row__unit { font-size: 13px; }
 }
 .cart-row__name { overflow-wrap: break-word; word-break: normal; }
+
+/* Ảnh sản phẩm có viền trắng; to hơn ở màn hình rộng. */
+.cart-row__media { flex: 0 0 auto; align-self: flex-start; padding: 4px; border: 1px solid var(--border); border-radius: 10px;
+  background: #fff; box-shadow: 0 2px 6px rgba(51, 43, 46, .08); }
+.cart-row__thumb { border-radius: 6px; }
+@media (min-width: 1280px) {
+  .cart-row__thumb { width: 104px; height: 104px; }
+  .cart-row__info { min-height: 112px; }
+}
+@media (min-width: 601px) and (max-width: 1023px) {
+  .cart-row__thumb { width: 88px; height: 88px; }
+  .cart-row__info { min-height: 96px; }
+}
+@media (max-width: 600px) {
+  .cart-row__thumb { width: 76px; height: 76px; }
+  .cart-row__info { min-height: 84px; }
+  .cart-row__total { padding-left: 98px; }
+}
