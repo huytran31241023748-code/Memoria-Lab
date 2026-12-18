@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Rút ngắn ô tìm kiếm và tìm bằng icon
+
+- Codex hỗ trợ giới hạn chiều rộng ô tìm kiếm đơn hàng, chuyển icon sang mép phải và áp dụng tìm kiếm khi bấm icon hoặc Enter theo yêu cầu mới.
+- Bỏ tự tìm sau 300 ms; giữ lọc trạng thái/ngày khi thay đổi. Kiểm tra bằng API giả lập và JSDOM, kết quả tại [hồ sơ kiểm thử](docs/kiem-thu/admin-order-filter-layout.md#điều-chỉnh-tiếp-theo--tìm-bằng-icon).
+
 ## 18/12/2026 — Điều chỉnh bộ lọc đơn hàng Admin
 
 - Codex hỗ trợ bỏ nút Tìm kiếm, căn hai ô trạng thái sang phải và cho ô từ khóa tự lọc sau 300 ms theo yêu cầu người dùng.

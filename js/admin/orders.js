@@ -159,10 +159,12 @@ export function loadAdminOrders(root) {
   root.innerHTML = `
     <div data-order-list>
     <form class="ao-tools" novalidate role="search" aria-label="Lọc đơn hàng">
-      <label class="ao-search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <div class="ao-search">
         <input type="search" name="q" maxlength="100" aria-label="Tìm theo mã đơn, người nhận hoặc số điện thoại" placeholder="Tìm theo mã đơn, người nhận hoặc SĐT…">
-      </label>
+        <button type="submit" class="ao-search-submit" aria-label="Tìm kiếm đơn hàng" title="Tìm kiếm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        </button>
+      </div>
       <select name="status" aria-label="Trạng thái xử lý">
         <option value="">Trạng thái đơn</option>
         ${Object.entries(stages).map(([key, label]) => `<option value="${key}">${label}</option>`).join("")}
@@ -437,9 +439,7 @@ export function loadAdminOrders(root) {
   for (const input of [form.elements.from, form.elements.to]) {
     input.addEventListener("focus", dateLimits);
   }
-  let searchTimer;
   function applyFilters() {
-    clearTimeout(searchTimer);
     const { q, status, cancel_requested, payment, from, to } = form.elements;
     const today = dateLimits();
     let message = "";
@@ -466,10 +466,6 @@ export function loadAdminOrders(root) {
     if (cancel_requested.checked) filters.cancel_requested = "1";
     list();
   }
-  form.elements.q.addEventListener("input", () => {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(applyFilters, 300);
-  });
   for (const name of ["status", "payment", "from", "to"]) form.elements[name].addEventListener("change", applyFilters);
   form.elements.cancel_requested.addEventListener("change", applyFilters);
   form.addEventListener("submit", event => {
