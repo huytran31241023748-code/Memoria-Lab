@@ -374,11 +374,13 @@
           <button type="button" class="promotion-button promotion-primary" data-p="create" disabled=""><span aria-hidden="true">+</span> Tạo khuyến mãi</button>
         </header>
         <form class="promotion-filters" role="search" aria-label="Tìm khuyến mãi" data-p="filters">
-          <label class="promotion-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.9"></circle><path d="m15 15 4.5 4.5"></path></svg>
-            <span class="promotion-sr">Tên chương trình hoặc sản phẩm</span>
-            <input type="search" name="search" placeholder="Tìm chương trình hoặc sản phẩm…" autocomplete="off">
-          </label>
+          <div class="promotion-search">
+            <label class="promotion-sr" for="promotion-search">Tên chương trình hoặc sản phẩm</label>
+            <input id="promotion-search" type="search" name="search" placeholder="Tìm chương trình hoặc sản phẩm…" autocomplete="off">
+            <button type="submit" class="promotion-search-submit" aria-label="Tìm kiếm khuyến mãi" title="Tìm kiếm">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.9"></circle><path d="m15 15 4.5 4.5"></path></svg>
+            </button>
+          </div>
           <div class="promotion-filter-options">
             <button class="promotion-button promotion-all" type="reset" aria-label="Xóa bộ lọc" data-p="all">Tất cả</button>
             <select name="status" aria-label="Trạng thái">
