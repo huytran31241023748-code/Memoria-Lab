@@ -573,7 +573,34 @@
   }
 
   // ---------- Thao tác ----------
-  async function runAction(work, successText) {
+  function showRemovalToast(text) {
+    document.getElementById("cart-removal-toast")?.remove();
+    const card = document.createElement("aside");
+    card.id = "cart-removal-toast";
+    card.setAttribute("aria-label", "Thông báo giỏ hàng");
+    card.style.cssText = `
+      position:fixed; z-index:60; right:16px; bottom:max(16px, env(safe-area-inset-bottom));
+      width:min(370px, calc(100% - 32px)); display:grid; grid-template-columns:minmax(0, 1fr) auto;
+      gap:10px; padding:16px 12px 16px 18px; border:1px solid var(--border);
+      border-left:4px solid var(--accent); border-radius:14px; background:var(--surface);
+      color:var(--text); box-shadow:0 8px 30px rgb(67 35 48 / 18%); text-align:left;`;
+    card.innerHTML = `
+      <div>
+        <div role="status" aria-atomic="true">
+          <strong style="font-size:16px;font-weight:600">Đã bỏ khỏi giỏ hàng</strong>
+          <p style="margin:4px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere"></p>
+        </div>
+      </div>
+      <button type="button" aria-label="Đóng thông báo" style="width:44px;height:44px;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text);font-size:22px;cursor:pointer">×</button>`;
+    card.querySelector("button").addEventListener("click", () => card.remove());
+    document.body.appendChild(card);
+    card.querySelector("p").textContent = text + ".";
+    setTimeout(() => {
+      if (!card.contains(document.activeElement) && !card.matches(":hover")) card.remove();
+    }, 2000);
+  }
+
+  async function runAction(work, onSuccess) {
     if (state.busy) return;
     state.busy = true;
     document.getElementById("cart-content")?.setAttribute("aria-busy", "true");
@@ -582,7 +609,7 @@
       state.cart = result.cart;
       showNotice("");
       renderServerCart();
-      if (successText) toast(typeof successText === "function" ? successText() : successText);
+      onSuccess?.();
     } catch (error) {
       if (error.status === 401) {
         window.location.href = LOGIN_URL;
@@ -598,30 +625,35 @@
 
   const updateQuantity = (id, quantity) => runAction(() =>
     callApi(`cart/items/${id}`, { method: "PATCH", body: JSON.stringify({ quantity }) }));
-  const removeItem = (id) => runAction(() => callApi(`cart/items/${id}`, { method: "DELETE" }));
+  const removeItem = (id, done) => runAction(() => callApi(`cart/items/${id}`, { method: "DELETE" }), () => showRemovalToast(done));
 
   // Thao tác trên giỏ khách: dùng lệnh giỏ trình duyệt sẵn có; sự kiện cartUpdated sẽ vẽ lại.
   function updateGuestQuantity(id, quantity) {
     if (typeof window.updateCartItemQuantity === "function") window.updateCartItemQuantity(id, quantity);
   }
   function removeGuestItem(id) {
-    if (typeof window.removeCartItem === "function") window.removeCartItem(id);
+    return window.removeCartItem?.(id);
   }
   const findItem = (rawId) => viewItems().find((entry) => String(entry.cart_item_id) === String(rawId));
   // Xóa một dòng: dòng còn ở giỏ trình duyệt thì xóa ở trình duyệt rồi vẽ lại; còn lại theo chế độ giỏ.
+  // Báo nhanh "Đã bỏ … khỏi giỏ hàng" sau khi xóa xong.
   function removeAny(pending) {
-    if (pending.local) {
-      removeGuestItem(pending.local);
-      renderServerCart();
-    } else if (state.mode === "guest") removeGuestItem(pending.id);
-    else removeItem(pending.id);
+    const done = pending.name ? `Đã bỏ ${pending.name} khỏi giỏ hàng` : "Đã bỏ sản phẩm khỏi giỏ hàng";
+    if (pending.local || state.mode === "guest") {
+      if (!removeGuestItem(pending.local || pending.id)) {
+        toast("Chưa thể bỏ sản phẩm khỏi giỏ hàng. Vui lòng thử lại.", "error");
+        return;
+      }
+      if (pending.local) renderServerCart();
+      showRemovalToast(done);
+    } else removeItem(pending.id, done);
   }
 
   // Hộp thoại xác nhận xóa (mẫu "Xác nhận xóa" của Figma). Trình duyệt không hỗ trợ <dialog> thì dùng confirm.
   function confirmRemove(item) {
     if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) {
       if (window.confirm("Bạn chắc chắn muốn bỏ sản phẩm này?")) {
-        removeAny({ id: item.cart_item_id, local: item.local ? item.local_id : null });
+        removeAny({ id: item.cart_item_id, local: item.local ? item.local_id : null, name: item.product_name });
       }
       return;
     }
@@ -656,7 +688,7 @@
         pending?.opener?.focus();
       });
     }
-    state.pendingRemove = { id: item.cart_item_id, local: item.local ? item.local_id : null, opener: document.activeElement };
+    state.pendingRemove = { id: item.cart_item_id, local: item.local ? item.local_id : null, name: item.product_name, opener: document.activeElement };
     dialog.querySelector("[data-remove-text]").textContent = item.product_name;
     // Lấy ảnh của đúng dòng đang bỏ để khách nhận ra sản phẩm.
     const row = [...document.querySelectorAll("li[data-server-item-id]")]
@@ -739,10 +771,10 @@
       const id = item.cart_item_id;
       const change = state.mode === "guest" ? updateGuestQuantity : updateQuantity;
       const action = button.dataset.serverAction;
-      if (item.local) {
-        if (action === "remove") confirmRemove(item);
-        return;
+      if (action === "remove" || (!item.local && action === "decrease" && item.quantity <= 1)) {
+        return confirmRemove(item);
       }
+      if (item.local) return;
       if (action === "increase" && item.quantity >= MAX_QTY) {
         toast(MAX_QTY_TEXT, "error");
         return;
@@ -753,9 +785,6 @@
       }
       if (action === "increase") change(id, item.quantity + 1);
       else if (action === "decrease" && item.quantity > 1) change(id, item.quantity - 1);
-      // Còn 1 bản mà bấm − thì hỏi bỏ sản phẩm, giống nút ✕.
-      else if (action === "decrease") confirmRemove(item);
-      else if (action === "remove") confirmRemove(item);
     });
     list?.addEventListener("change", (event) => {
       const select = event.target.closest("input[data-select-item]");
