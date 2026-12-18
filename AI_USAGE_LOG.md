@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Nút quay lại trên trang sửa sản phẩm
+
+- Codex hỗ trợ ẩn dấu ‹ trong trang sửa sản phẩm, đổi “Quay lại chi tiết” thành nút có nền/viền cùng biến màu tiêu đề, chữ trắng và cách nội dung bên dưới 1rem. Giữ đường dẫn quay lại đúng sản phẩm.
+- Tệp mã: `js/admin/product-detail.js`, `css/admin-product-detail.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-product-edit-back-button.md).
+
 ## 18/12/2026 — Icon tìm kiếm sản phẩm
 
 - Codex hỗ trợ chuyển icon tìm kiếm sản phẩm sang mép phải và đổi thành nút submit; click áp dụng tìm kiếm qua xử lý hiện có, về trang 1 và hủy lượt tìm đang chờ.

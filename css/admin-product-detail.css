@@ -20,6 +20,16 @@
 }
 .admin-product-back:hover { color: var(--catalog-rose); text-decoration: underline; }
 .admin-product-back span { font-size: 1.35rem; line-height: 1; }
+.admin-product-back.admin-product-back--edit {
+  justify-content: center;
+  margin-bottom: 1rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--admin-page-title-color, var(--accent));
+  border-radius: 0.6rem;
+  background: var(--admin-page-title-color, var(--accent));
+  color: #fff;
+  text-decoration: none;
+}
 .admin-product-detail-heading {
   display: flex;
   align-items: center;
