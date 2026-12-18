@@ -21,4 +21,12 @@ async function setAvatar(userId, fileId) {
   `);
   return result.recordset.length === 1;
 }
-module.exports = { findAvatar, setAvatar };
+async function removeAvatar(userId) {
+  const result = await queryAuth(r => r.input('id', sql.Int, userId), `
+    UPDATE dbo.users SET avatar_file_id=NULL, updated_at=SYSUTCDATETIME()
+    OUTPUT INSERTED.user_id
+    WHERE user_id=@id AND status='active';
+  `);
+  return result.recordset.length === 1;
+}
+module.exports = { findAvatar, setAvatar, removeAvatar };
