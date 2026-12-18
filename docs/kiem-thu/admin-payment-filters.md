@@ -22,3 +22,9 @@ AI hỗ trợ: Codex sửa giao diện và xử lý lọc, chạy kiểm tra, gh
 - Chạy lại ba tệp test Admin Thanh toán/Vận chuyển nêu trên: 38/38 đạt.
 - Kiểm tra bổ sung bằng JSDOM đạt: bấm icon gửi đúng từ khóa; tìm rỗng bỏ điều kiện từ khóa; từ khóa sai bị chặn; trạng thái vẫn tự lọc. API mock, không ghi dữ liệu Azure.
 - Chưa kiểm tra trực quan trên trình duyệt.
+
+## Hàng tiêu đề bảng thanh toán
+
+- Đổi tên cột cuối từ “Thao tác” sang “Chi tiết”.
+- Nền các ô tiêu đề của riêng bảng thanh toán dùng hồng nhạt `#fcf2f4`, cùng màu bảng đơn hàng.
+- Chưa kiểm tra trực quan trên trình duyệt.

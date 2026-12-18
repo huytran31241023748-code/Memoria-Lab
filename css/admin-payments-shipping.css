@@ -88,6 +88,7 @@
   text-align: left;
   vertical-align: top;
 }
+[data-pay-table] thead th { background: #fcf2f4; }
 .admin-ps-table small { color: #55606e; }
 .admin-ps-badge {
   display: inline-block;

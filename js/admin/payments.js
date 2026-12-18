@@ -93,7 +93,7 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
             <th scope="col">Lần thử gần nhất</th>
             <th scope="col">Số lần thử</th>
             <th scope="col">Tạo lúc</th>
-            <th scope="col">Thao tác</th>
+            <th scope="col">Chi tiết</th>
           </tr>
         </thead>
         <tbody></tbody>

@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Hàng tiêu đề bảng thanh toán
+
+- Codex hỗ trợ đổi tên cột “Thao tác” thành “Chi tiết” và tô nền hồng nhạt `#fcf2f4` cho hàng tiêu đề bảng thanh toán, cùng màu bảng đơn hàng.
+- Tệp mã: `js/admin/payments.js`, `css/admin-payments-shipping.css`. Kiểm tra và giới hạn tại [hồ sơ kiểm thử](docs/kiem-thu/admin-payment-filters.md).
+
 ## 18/12/2026 — Khoảng cách và icon tìm kiếm thanh toán
 
 - Codex hỗ trợ tách hàng bộ lọc khỏi khung vàng 20 px, thêm icon tìm kiếm bên phải ô từ khóa và nối thao tác click qua submit biểu mẫu hiện có.
