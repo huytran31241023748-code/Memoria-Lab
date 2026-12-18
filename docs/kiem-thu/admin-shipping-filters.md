@@ -35,3 +35,9 @@ AI hỗ trợ: Codex sửa giao diện, chạy kiểm tra và ghi hồ sơ theo 
 - Hai nút trong cột thao tác vận chuyển dùng cùng chiều rộng 88 px (gồm padding và border), căn giữa nội dung theo hai chiều. Giữ khoảng cách dọc 8 px và sự kiện click hiện có.
 - `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt trên Node.js v26.13.1, JSDOM/API mock; gồm cập nhật và xem lịch sử vận chuyển. Đã rà `git status`, `git diff`; `git diff --check` đạt.
 - Chưa kiểm tra trực quan trên trình duyệt.
+
+## Nền hàng tiêu đề vận chuyển
+
+- Tô nền hồng nhạt `#fcf2f4` cho các ô trong `thead` của bảng vận chuyển, cùng màu bảng thanh toán và đơn hàng. Thay đổi chỉ áp dụng cho tiêu đề bảng.
+- `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt trên Node.js v26.13.1 với JSDOM/API mock. Đã rà `git status`, `git diff`; `git diff --check` đạt.
+- Chưa kiểm tra trực quan trên trình duyệt.
