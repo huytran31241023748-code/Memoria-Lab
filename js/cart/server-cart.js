@@ -23,7 +23,33 @@
   const FIXED_UPLOAD_PRODUCTS = new Set([4, 6, 7, 8]);
   const STUDIO_PRODUCTS = new Set([1, 2, 3, 5]); // cùng danh sách với js/product-detail/photo-upload.js
   const MAX_QTY = 99; // mỗi dòng giỏ tối đa 99, cùng giới hạn với server
-  const MAX_QTY_TEXT = `Mỗi sản phẩm tối đa ${MAX_QTY} trong một dòng giỏ.`;
+  const MAX_QTY_TEXT = `Chỉ chọn tối đa ${MAX_QTY} sản phẩm`;
+  const QTY_FIELD = "input.qty-input[data-server-item-id]:not([readonly])";
+  const positiveInteger = /^[1-9][0-9]*$/;
+
+  function showQuantityLimit(input) {
+    const id = input.dataset.serverItemId;
+    const over = Number(input.value) > MAX_QTY;
+    const previous = state.qtyError;
+    if (previous && (previous.id !== id || !over)) {
+      const error = document.getElementById("cart-qty-error-" + previous.id);
+      const field = error?.parentElement.querySelector(".qty-input");
+      field?.removeAttribute("aria-invalid");
+      field?.removeAttribute("aria-describedby");
+      error?.remove();
+      state.qtyError = null;
+    }
+    if (!over || state.qtyError) return;
+    state.qtyError = { id, text: MAX_QTY_TEXT };
+    const error = document.createElement("p");
+    error.id = "cart-qty-error-" + id;
+    error.className = "cart-row__qty-error";
+    error.setAttribute("role", "alert");
+    input.closest(".cart-row__qty").appendChild(error);
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", error.id);
+    error.textContent = MAX_QTY_TEXT;
+  }
   // Mã giảm giá đã áp ở giỏ, chuyển sang trang thanh toán (checkout vẫn đổi/bỏ được, backend tính lại khi đặt).
   const VOUCHER_KEY = "memoria_checkout_voucher"; // trang thanh toán đọc khóa này (js/checkout/selection.js)
   // skipReasons: lý do server từ chối từng dòng giỏ trình duyệt khi chuyển vào tài khoản (theo mã dòng trên thiết bị).
@@ -276,9 +302,10 @@
           <span class="cart-row__copy-label" aria-hidden="true">Số bản in</span>
           <div class="qty-control" role="group" aria-label="Số bản in của ${name}">
             <button type="button" class="qty-btn" data-server-action="decrease" data-server-item-id="${id}" aria-label="${item.quantity <= 1 ? `Bỏ ${name} khỏi giỏ hàng` : `Giảm số bản in ${name}`}" ${item.local ? "disabled" : ""}>−</button>
-            <input type="number" class="qty-input" data-server-item-id="${id}" value="${printCopies}" min="1" max="${MAX_QTY}" step="1" inputmode="numeric" aria-label="Số bản in ${name}"${item.local ? " readonly" : ""}>
+            <input type="text" class="qty-input" data-server-item-id="${id}" value="${printCopies}" inputmode="numeric" pattern="[1-9][0-9]*" autocomplete="off" aria-label="Số bản in ${name}"${item.local ? " readonly" : ""}${state.qtyError?.id === String(item.cart_item_id) ? ` aria-invalid="true" aria-describedby="cart-qty-error-${id}"` : ""}>
             <button type="button" class="qty-btn" data-server-action="increase" data-server-item-id="${id}" aria-label="Tăng số bản in ${name}" ${item.quantity >= MAX_QTY || item.local ? "disabled" : ""}>+</button>
           </div>
+          ${state.qtyError?.id === String(item.cart_item_id) ? `<p class="cart-row__qty-error" id="cart-qty-error-${id}" role="alert">${escape(state.qtyError.text)}</p>` : ""}
         </div>
         <div class="cart-row__total">${money(item.line_total)}</div>
         <div class="cart-row__remove-cell">
@@ -865,16 +892,37 @@
         return confirmRemove(item);
       }
       if (item.local) return;
-      if (action === "increase" && item.quantity >= MAX_QTY) {
-        toast(MAX_QTY_TEXT, "error");
-        return;
-      }
+      if (action === "increase" && item.quantity >= MAX_QTY) return;
       if (action === "reload") {
         runAction(async () => ({ cart: await callApi("cart") }));
         return;
       }
+      state.qtyError = null;
       if (action === "increase") change(id, item.quantity + 1);
       else if (action === "decrease" && item.quantity > 1) change(id, item.quantity - 1);
+    });
+    // Bàn phím số chỉ là gợi ý cho thiết bị. Kiểm tra cả nhập, dán và tự điền.
+    list?.addEventListener("beforeinput", (event) => {
+      const input = event.target;
+      if (!input.matches(QTY_FIELD) || !event.inputType.startsWith("insert")) return;
+      const data = event.data ?? event.dataTransfer?.getData("text/plain");
+      if (data == null) return;
+      const next = input.value.slice(0, input.selectionStart) + data + input.value.slice(input.selectionEnd);
+      if (!positiveInteger.test(next)) event.preventDefault();
+    });
+    list?.addEventListener("input", (event) => {
+      const input = event.target;
+      if (!input.matches(QTY_FIELD)) return;
+      if (/[^0-9]/.test(input.value)) input.value = input.dataset.lastQty ?? input.defaultValue;
+      input.value = input.value.replace(/^0+/, "");
+      input.dataset.lastQty = input.value;
+      showQuantityLimit(input);
+    });
+    list?.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && event.target.matches(QTY_FIELD)) {
+        event.preventDefault();
+        event.target.blur();
+      }
     });
     list?.addEventListener("change", (event) => {
       const select = event.target.closest("input[data-select-item]");
@@ -892,25 +940,23 @@
         if (state.mode === "server") saveSelection();
         return;
       }
-      if (state.mode === "guest") {
-        const input = event.target.closest("input.qty-input[data-server-item-id]");
-        const item = input && findItem(input.dataset.serverItemId);
-        const quantity = Number(input?.value);
-        if (item && quantity > MAX_QTY) toast(MAX_QTY_TEXT, "error");
-        if (item && Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= MAX_QTY) updateGuestQuantity(item.cart_item_id, quantity);
-        else if (item) renderServerCart();
+      const input = event.target.closest(QTY_FIELD);
+      const item = input && findItem(input.dataset.serverItemId);
+      if (!item || item.local) return;
+      if (!positiveInteger.test(input.value)) {
+        input.value = input.defaultValue;
+        delete input.dataset.lastQty;
+        showQuantityLimit(input);
         return;
       }
-      if (state.mode !== "server") return;
-      const input = event.target.closest("input.qty-input[data-server-item-id]");
-      if (!input || findItem(input.dataset.serverItemId)?.local) return;
       const quantity = Number(input.value);
-      if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > MAX_QTY) {
-        if (quantity > MAX_QTY) toast(MAX_QTY_TEXT, "error");
+      showQuantityLimit(input);
+      if (quantity > MAX_QTY) {
         renderServerCart();
         return;
       }
-      updateQuantity(Number(input.dataset.serverItemId), quantity);
+      if (state.mode === "guest") updateGuestQuantity(item.cart_item_id, quantity);
+      else if (state.mode === "server") updateQuantity(Number(input.dataset.serverItemId), quantity);
     });
     document.addEventListener("click", (event) => {
       if (event.target.closest("#cart-all-why")) explainBlocked();
