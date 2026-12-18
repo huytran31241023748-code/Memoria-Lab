@@ -67,8 +67,6 @@ router.post("/orders/:orderId/cancel/reject", requireAuthOrigin, cancellation.re
 router.get('/print-jobs', productionWorkspace.listPrintJobs);
 router.get('/orders/:orderId/print/detail', productionWorkspace.readPrintDetail);
 router.get('/orders/:orderId/print/preview', productionWorkspace.readPrintPreview);
-router.post("/orders/:orderId/approve", controller.approveDesign);
-router.post("/orders/:orderId/request-revision", controller.requestDesignRevision);
 router.get("/orders/:orderId/print", controller.readApprovedPrint);
 router.get("/orders/:orderId/print-files", controller.listOrderPrintFiles);
 router.get("/orders/:orderId/print-files/:fileId", controller.readOrderPrintFile);

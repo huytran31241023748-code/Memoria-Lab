@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Dọn API duyệt thiết kế đã lỗi thời
+
+- Codex hỗ trợ rà bên gọi, gỡ ba route 501 cùng sáu file khung backend và một module khung frontend không dùng, dọn import/export, module-manifest và tài liệu tham chiếu. Giữ schema, trạng thái lịch sử và các luồng hủy/thanh toán/sản xuất/tải file.
+- Kiểm thử dùng mock/local HTTP, không ghi Azure hoặc production. Kết quả và giới hạn tại [hồ sơ kiểm thử](docs/kiem-thu/obsolete-design-endpoints.md).
+
 ## 18/12/2026 — Viền focus tìm kiếm sản xuất
 
 - Codex hỗ trợ bỏ khung focus riêng quanh phần nhập chữ và chuyển viền focus sang toàn bộ ô tìm kiếm sản xuất, gồm icon, bằng `:focus-within`.
