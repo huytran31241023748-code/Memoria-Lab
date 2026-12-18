@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Icon tìm kiếm danh mục
+
+- Codex hỗ trợ chuyển icon tìm kiếm danh mục sang mép phải, đổi thành nút submit để áp dụng từ khóa khi click hoặc Enter; giữ lọc khi nhập và tên truy cập của ô tìm kiếm.
+- Tệp mã: `admin.html`, `css/admin-categories.css`, `js/admin/categories.js`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-category-search-icon.md).
+
 ## 18/12/2026 — Bỏ dấu đóng thẻ chỉnh sửa voucher
 
 - Codex hỗ trợ ẩn dấu × ở góc phải biểu mẫu khi chỉnh sửa voucher; giữ nút Hủy phía dưới và nút đóng khi tạo mới.
