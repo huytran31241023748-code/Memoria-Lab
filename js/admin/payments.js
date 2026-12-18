@@ -61,9 +61,12 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
   root.innerHTML = `
     <p class="admin-ps-note">Màn này chỉ để theo dõi. Thanh toán chỉ được ghi nhận khi hệ thống nhận IPN hợp lệ từ VNPay Sandbox; Admin không đặt trạng thái "Đã thanh toán".</p>
     <form class="admin-ps-filters" data-pay-filters role="search" aria-label="Lọc thanh toán">
-      <label>
+      <div class="admin-pay-search">
         <input name="search" maxlength="64" pattern="[A-Za-z0-9\\-]*" autocomplete="off" title="Nhấn Enter để tìm kiếm" aria-label="Tìm mã đơn, mã giao dịch hoặc số điện thoại" placeholder="Tìm mã đơn, mã giao dịch hoặc số điện thoại">
-      </label>
+        <button type="submit" class="admin-pay-search-submit" aria-label="Tìm kiếm thanh toán" title="Tìm kiếm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        </button>
+      </div>
       <label>
         <select name="payment_status" aria-label="Trạng thái thanh toán">
           <option value="">Trạng thái thanh toán</option>

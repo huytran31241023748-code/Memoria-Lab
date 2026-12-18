@@ -13,3 +13,12 @@
 - Chưa kiểm tra bố cục trực quan hoặc thao tác bằng trình duyệt với dữ liệu Azure.
 
 AI hỗ trợ: Codex sửa giao diện và xử lý lọc, chạy kiểm tra, ghi hồ sơ theo yêu cầu người dùng. Thành viên phụ trách rà kết quả trước khi nghiệm thu.
+
+## Bổ sung khoảng cách và icon tìm kiếm
+
+- Thêm khoảng cách phía trên bộ lọc 20 px để tách khỏi khung thông báo vàng.
+- Thêm nút icon submit ở mép phải ô từ khóa, có tên truy cập và viền focus; chừa khoảng trống cho icon trong input. Bấm icon hoặc Enter dùng cùng xử lý tìm kiếm hiện có.
+- Giữ từ khóa bên trái, hai bộ lọc bên phải và tự lọc khi chọn. Màn hình tối đa 768 px xếp các ô theo cột với chiều cao tự động.
+- Chạy lại ba tệp test Admin Thanh toán/Vận chuyển nêu trên: 38/38 đạt.
+- Kiểm tra bổ sung bằng JSDOM đạt: bấm icon gửi đúng từ khóa; tìm rỗng bỏ điều kiện từ khóa; từ khóa sai bị chặn; trạng thái vẫn tự lọc. API mock, không ghi dữ liệu Azure.
+- Chưa kiểm tra trực quan trên trình duyệt.

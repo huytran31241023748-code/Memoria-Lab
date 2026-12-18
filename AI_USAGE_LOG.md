@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Khoảng cách và icon tìm kiếm thanh toán
+
+- Codex hỗ trợ tách hàng bộ lọc khỏi khung vàng 20 px, thêm icon tìm kiếm bên phải ô từ khóa và nối thao tác click qua submit biểu mẫu hiện có.
+- Tệp mã: `js/admin/payments.js`, `css/admin-payments-shipping.css`. Kiểm tra 38 ca mock và thao tác icon qua JSDOM; giới hạn tại [hồ sơ kiểm thử](docs/kiem-thu/admin-payment-filters.md).
+
 ## 18/12/2026 — Căn phải và tự lọc thanh toán Admin
 
 - Codex hỗ trợ đặt ô tìm kiếm ở mép trái, hai ô trạng thái sát mép phải theo yêu cầu điều chỉnh; bỏ nút Lọc, tự lọc khi đổi lựa chọn và bỏ qua phản hồi cũ khi đổi liên tiếp.
