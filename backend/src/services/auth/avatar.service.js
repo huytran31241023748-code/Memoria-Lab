@@ -30,4 +30,10 @@ async function completeAvatarUpload(command) {
   // Lưu thành công không phụ thuộc việc tạo URL đọc sau đó; giao diện đọc lại riêng.
   return { file_id: fileId, avatarChanged: true };
 }
-module.exports = { readAvatar, startAvatarUpload, completeAvatarUpload };
+async function removeAvatar(command) {
+  if (!await avatars.removeAvatar(command.user.id)) {
+    throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập lại.');
+  }
+  return { avatarChanged: true, file_id: null };
+}
+module.exports = { readAvatar, startAvatarUpload, completeAvatarUpload, removeAvatar };

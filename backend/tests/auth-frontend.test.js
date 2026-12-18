@@ -23,6 +23,27 @@ async function submit(p) {
 }
 const registration = { display_name: 'Khách thử', email: ' Khach.A@Example.TEST ', phone: '', password: 'Aa12345!', confirm_password: 'Aa12345!' };
 
+test('Đăng ký chờ OTP trước khi điều hướng và giữ số 0 đầu mã', async t => {
+  const p = await page('register.html');
+  t.after(() => p.dom.window.close());
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    sent.push(JSON.parse(options.body));
+    return Response.json({ success: true, data: sent.length === 1 ? { otp_required: true } : { user: { id: 1 } } });
+  });
+  fill(p, registration);
+  await submit(p);
+  assert.equal(p.location.redirect, undefined);
+  assert.equal(p.form.querySelector('[data-code]').hidden, false);
+  fill(p, { otp: '123' });
+  await submit(p);
+  assert.equal(sent.length, 1);
+  fill(p, { otp: '012345' });
+  await submit(p);
+  assert.equal(sent[1].otp, '012345');
+  assert.equal(p.location.redirect, '/login.html?registered=1');
+});
+
 test('quên mật khẩu dùng phản hồi chung và link reset chỉ giữ token trong bộ nhớ', async t => {
   let command;
   t.mock.method(globalThis, 'fetch', async (url, options) => {

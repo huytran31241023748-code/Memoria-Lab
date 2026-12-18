@@ -15,11 +15,35 @@ test("Brevo requests use a stable idempotency key for a queued email event", asy
     };
     const message = { to: "recipient@example.test", subject: "Order", text: "Created", eventKey: "order:123:confirmation" };
     await sendEmail(message, { fetchImpl });
+    assert.equal(JSON.parse(request.body).htmlContent, undefined);
     const firstKey = JSON.parse(request.body).headers.IdempotencyKey;
     await sendEmail(message, { fetchImpl });
     const secondKey = JSON.parse(request.body).headers.IdempotencyKey;
     assert.match(firstKey, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     assert.equal(firstKey, secondKey);
+  } finally {
+    Object.assign(emailConfig, previous);
+  }
+});
+
+test('Brevo gửi cùng mã OTP ở HTML và văn bản, giữ số 0 đầu', async () => {
+  const { registrationMessage } = require('../src/services/auth/registration-code');
+  const previous = { ...emailConfig };
+  Object.assign(emailConfig, { apiKey: 'test-key', senderEmail: 'sender@example.test' });
+  try {
+    let body;
+    await sendEmail({ to: 'qa@example.test', ...registrationMessage('012345') }, {
+      fetchImpl: async (_, options) => {
+        body = JSON.parse(options.body);
+        return Response.json({ messageId: 'mock' });
+      },
+    });
+    for (const content of [body.htmlContent, body.textContent]) {
+      assert.match(content, /012345/);
+      assert.match(content, /5 phút/);
+    }
+    assert.doesNotMatch(body.subject, /012345/);
+    assert.throws(() => registrationMessage('<html>'));
   } finally {
     Object.assign(emailConfig, previous);
   }

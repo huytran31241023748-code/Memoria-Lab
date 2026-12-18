@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
   <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/account-access.css">
+  <script type="module" src="js/account/social.js"></script>
   <script src="js/products.js?v=gallery-2" defer></script>
   <script src="js/cart/identity.js?v=modules-20261202" defer></script>
   <script src="js/cart/persistence.js?v=modules-20261202" defer></script>
@@ -90,10 +92,14 @@
           
           <p class="auth-field-error" id="password-error" hidden></p>
         </div>
-          <button class="auth-submit" type="submit" disabled>Đăng nhập →</button>
+          <button class="auth-submit" type="submit" disabled>Đăng nhập</button>
         </form>
-        <div class="auth-success" data-auth-success tabindex="-1" hidden><span class="auth-success__icon" aria-hidden="true">✓</span><p></p><a class="auth-submit" href="login.html" data-auth-link>Về trang đăng nhập →</a></div>
+        <div class="auth-success" data-auth-success tabindex="-1" hidden><span class="auth-success__icon" aria-hidden="true">✓</span><p></p><a class="auth-submit" href="login.html" data-auth-link>Về trang đăng nhập</a></div>
         <div class="auth-divider"><span>hoặc</span></div>
+        <div data-social="login" hidden>
+          <div class="access-buttons"></div>
+          <p role="status" hidden></p>
+        </div>
         <p class="auth-switch">Chưa có tài khoản? <a href="register.html" data-auth-link>Đăng ký ngay</a></p>
       </section>
     </div>

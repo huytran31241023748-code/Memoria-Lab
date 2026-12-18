@@ -6,6 +6,45 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
+test('Xóa avatar cần xác nhận, lỗi cho thử lại, thành công cập nhật header', async t => {
+  let calls = 0, changes = 0;
+  const { document, account, dialog } = await setup(t, async (url, options) => {
+    assert.equal(url, '/api/auth/avatar');
+    if (options.method !== 'DELETE') return Response.json({success:true,data:{url:'https://example.test/photo'}});
+    if (++calls === 1) return Response.json({}, {status:500});
+    return Response.json({success:true,data:{file_id:null,avatarChanged:true}});
+  });
+  document.addEventListener('memoria:avatar-changed', () => changes++);
+  account(2);
+  await tick();
+  const remove = dialog.querySelector('[data-avatar-remove]');
+  document.querySelector('[data-avatar-open]').click();
+  assert.equal(remove.hidden, false);
+  remove.click();
+  assert.equal(calls, 0);
+  remove.click();
+  await tick();
+  assert.equal(dialog.open, true);
+  assert.equal(changes, 0);
+  remove.click();
+  remove.click();
+  await tick();
+  assert.equal(calls, 2);
+  assert.equal(changes, 1);
+  assert.equal(dialog.open, false);
+  assert.equal(remove.hidden, true);
+  assert.equal(document.querySelector('[data-avatar-image]').hidden, true);
+});
+
+test('Xóa avatar chỉ lấy chủ tài khoản từ phiên', async t => {
+  const model = require('../src/models/auth/avatar.model');
+  const service = require('../src/services/auth/avatar.service');
+  const call = t.mock.method(model, 'removeAvatar', async id => id === 2);
+  await service.removeAvatar({user:{id:2},body:{user_id:3}});
+  assert.deepEqual(call.mock.calls[0].arguments, [2]);
+  await assert.rejects(service.removeAvatar({user:{id:4}}), {code:'AUTH_REQUIRED'});
+});
+
 async function setup(t, handler) {
   const dom = new JSDOM(fs.readFileSync(path.join(__dirname,'../../account.html'),'utf8'),{url:'http://localhost:3001/account.html'});
   const {document}=dom.window;
