@@ -61,22 +61,21 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
   root.innerHTML = `
     <p class="admin-ps-note">Màn này chỉ để theo dõi. Thanh toán chỉ được ghi nhận khi hệ thống nhận IPN hợp lệ từ VNPay Sandbox; Admin không đặt trạng thái "Đã thanh toán".</p>
     <form class="admin-ps-filters" data-pay-filters role="search" aria-label="Lọc thanh toán">
-      <label>Trạng thái thanh toán
-        <select name="payment_status">
-          <option value="">Tất cả</option>
+      <label>
+        <input name="search" maxlength="64" pattern="[A-Za-z0-9\\-]*" autocomplete="off" title="Nhấn Enter để tìm kiếm" aria-label="Tìm mã đơn, mã giao dịch hoặc số điện thoại" placeholder="Tìm mã đơn, mã giao dịch hoặc số điện thoại">
+      </label>
+      <label>
+        <select name="payment_status" aria-label="Trạng thái thanh toán">
+          <option value="">Trạng thái thanh toán</option>
           ${Object.entries(PAYMENT_STATUS_LABELS).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}
         </select>
       </label>
-      <label>Lần thử gần nhất
-        <select name="attempt_status">
-          <option value="">Tất cả</option>
+      <label>
+        <select name="attempt_status" aria-label="Lần thử gần nhất">
+          <option value="">Lần thử gần nhất</option>
           ${Object.entries(ATTEMPT_STATUS_LABELS).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}
         </select>
       </label>
-      <label>Tìm mã đơn, mã giao dịch hoặc số điện thoại
-        <input name="search" maxlength="64" pattern="[A-Za-z0-9\\-]*" autocomplete="off">
-      </label>
-      <button type="submit" class="btn btn--primary">Lọc</button>
     </form>
     <p class="admin-ps-message" data-pay-message role="status"></p>
     <button type="button" class="btn btn--secondary admin-ps-retry" data-pay-retry hidden>Thử lại</button>
@@ -119,11 +118,11 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
   const pageInfo = pager.querySelector("[data-page-info]");
   const dialog = root.querySelector("dialog");
   const detail = dialog.querySelector("[data-pay-detail]");
-  const submit = form.querySelector("[type='submit']");
   const retry = root.querySelector("[data-pay-retry]");
   let page = 1;
   let totalPages = 1;
   let busy = false;
+  let listRequestId = 0;
 
   function report(text, isError = false) {
     message.setAttribute("role", isError ? "alert" : "status");
@@ -142,7 +141,6 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
   function setBusy(value) {
     busy = value;
     root.setAttribute("aria-busy", value ? "true" : "false");
-    submit.disabled = value;
     for (const button of pager.querySelectorAll("button")) button.disabled = value;
     if (!value) {
       pager.querySelector("[data-page='prev']").disabled = page <= 1;
@@ -180,7 +178,7 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
   }
 
   async function load() {
-    if (busy) return;
+    const requestId = ++listRequestId;
     setBusy(true);
     retry.hidden = true;
     report("Đang tải danh sách thanh toán…");
@@ -192,6 +190,7 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
     params.set("page", String(page));
     try {
       const { data } = await request(`payments/admin?${params}`);
+      if (requestId !== listRequestId) return;
       totalPages = data.total_pages || 1;
       renderRows(data.items || []);
       table.hidden = false;
@@ -199,13 +198,14 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
       pageInfo.textContent = `Trang ${data.page}/${totalPages} · ${data.total} đơn`;
       report(data.total ? "" : "Không có đơn phù hợp bộ lọc.");
     } catch (error) {
+      if (requestId !== listRequestId) return;
       table.hidden = true;
       pager.hidden = true;
       tbody.replaceChildren(); // không giữ dữ liệu cũ khi chưa tải được bản mới
       report(errorText(error), true);
       retry.hidden = error.status === 401 || error.status === 403;
     } finally {
-      setBusy(false);
+      if (requestId === listRequestId) setBusy(false);
     }
   }
 
@@ -335,14 +335,20 @@ export function loadAdminPayments(root, { request = apiRequest } = {}) {
   dialog.querySelector("[data-pay-close]").addEventListener("click", closeDetail);
   dialog.addEventListener("close", () => opener?.focus());
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
+  function applyFilters() {
     if (!form.checkValidity()) {
       report("Từ khóa chỉ gồm chữ, số và dấu gạch ngang.", true);
       return;
     }
     page = 1;
     load();
+  }
+  for (const name of ["payment_status", "attempt_status"]) {
+    form.elements.namedItem(name).addEventListener("change", applyFilters);
+  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applyFilters();
   });
   pager.addEventListener("click", (event) => {
     const target = event.target.closest("[data-page]");

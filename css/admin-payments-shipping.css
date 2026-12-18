@@ -14,6 +14,15 @@
   gap: 12px;
   margin-bottom: 12px;
 }
+[data-pay-filters] { justify-content: flex-end; }
+[data-pay-filters] label { min-width: 0; max-width: 100%; }
+[data-pay-filters] label:first-child { flex: 0 1 400px; margin-inline-end: auto; }
+[data-pay-filters] :is(input, select) { min-width: 0; width: 100%; box-sizing: border-box; }
+[data-pay-filters] input::placeholder { color: #7a7470; opacity: 1; }
+@media (max-width: 600px) {
+  [data-pay-filters] label,
+  [data-pay-filters] label:first-child { flex: 1 1 100%; margin-inline-end: 0; }
+}
 .admin-ps-filters label,
 .admin-ps-form label {
   display: flex;

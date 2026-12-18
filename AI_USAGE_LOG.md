@@ -1,5 +1,11 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Căn phải và tự lọc thanh toán Admin
+
+- Codex hỗ trợ đặt ô tìm kiếm ở mép trái, hai ô trạng thái sát mép phải theo yêu cầu điều chỉnh; bỏ nút Lọc, tự lọc khi đổi lựa chọn và bỏ qua phản hồi cũ khi đổi liên tiếp.
+- Đưa hướng dẫn tìm kiếm vào placeholder mờ, chuyển tên hai bộ lọc vào lựa chọn mặc định và giữ tên truy cập cho các ô.
+- Tệp mã: `js/admin/payments.js`, `css/admin-payments-shipping.css`. Kiểm tra và giới hạn ghi tại [hồ sơ kiểm thử](docs/kiem-thu/admin-payment-filters.md).
+
 ## 18/12/2026 — Rút ngắn ô tìm kiếm và tìm bằng icon
 
 - Codex hỗ trợ giới hạn chiều rộng ô tìm kiếm đơn hàng, chuyển icon sang mép phải và áp dụng tìm kiếm khi bấm icon hoặc Enter theo yêu cầu mới.
