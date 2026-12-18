@@ -6,11 +6,13 @@ const receiveService = require("../src/services/uploads/receive.service");
 const accessService = require("../src/services/uploads/access.service");
 const { validateFileContent } = require("../src/services/uploads/validation.service");
 
+// Tạo ảnh PNG mẫu 1×1 pixel phục vụ kiểm thử nội dung file.
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l2cAAAAASUVORK5CYII=",
   "base64",
 );
 
+// Thay thế tạm thời các hàm phụ thuộc và cung cấp hàm khôi phục sau kiểm thử.
 function replace(target, replacements) {
   const originals = {};
   for (const [key, value] of Object.entries(replacements)) {
@@ -20,6 +22,7 @@ function replace(target, replacements) {
   return () => Object.assign(target, originals);
 }
 
+// Kiểm tra định dạng PNG thực tế, kích thước ảnh và metadata 300 ppi của file in.
 test("xác minh PNG từ nội dung và metadata 300 ppi cho PNG in", async () => {
   const verified = await validateFileContent({
     buffer: png,
@@ -55,6 +58,8 @@ test("xác minh PNG từ nội dung và metadata 300 ppi cho PNG in", async () =
   );
 });
 
+// Kiểm tra quyền sở hữu trước khi truy cập nội dung file trên R2.
+
 test("complete upload chặn file của chủ khác trước khi đọc R2", async () => {
   let storageReads = 0;
   const restoreModel = replace(fileModel, {
@@ -81,6 +86,7 @@ test("complete upload chặn file của chủ khác trước khi đọc R2", asy
   }
 });
 
+// Kiểm tra file chỉ chuyển sang ready sau khi xác minh nội dung và lưu trữ thành công.
 test("complete upload chỉ đánh dấu ready sau khi kiểm tra nội dung thành công", async () => {
   let markedReady;
   let promoted;
@@ -139,6 +145,7 @@ test("complete upload chỉ đánh dấu ready sau khi kiểm tra nội dung th�
   }
 });
 
+// Kiểm tra tạo yêu cầu tải preview/print với định dạng PNG và storage key do server quản lý.
 test("tạo lượt tải preview và print chỉ nhận PNG, lưu tạm bằng key server", async () => {
   let stored;
   let signed;
@@ -176,6 +183,7 @@ test("tạo lượt tải preview và print chỉ nhận PNG, lưu tạm bằng 
   }
 });
 
+// Kiểm tra file vượt dung lượng bị đánh dấu failed và object liên quan được xóa khỏi R2.
 test("complete upload đánh dấu failed và xóa object vượt giới hạn", async () => {
   let markedFailed = 0;
   const deletedKeys = [];
@@ -226,6 +234,7 @@ test("complete upload đánh dấu failed và xóa object vượt giới hạn",
   }
 });
 
+// Kiểm tra quyền sở hữu, mục đích và trạng thái file trước khi cấp URL đọc riêng tư.
 test("đọc file yêu cầu owner, trạng thái ready và purpose riêng tư", async () => {
   let lookup;
   let readUrlCalls = 0;
@@ -259,6 +268,7 @@ test("đọc file yêu cầu owner, trạng thái ready và purpose riêng tư",
   }
 });
 
+// Kiểm tra lỗi truy cập R2 không làm thay đổi metadata hoặc cấp URL đọc file.
 test("đọc file không ký URL khi object R2 timeout và giữ nguyên metadata", async () => {
   let transition;
   let signed = false;
@@ -283,6 +293,7 @@ test("đọc file không ký URL khi object R2 timeout và giữ nguyên metadat
   }
 });
 
+// Kiểm tra giới hạn dung lượng riêng cho preview và khả năng phục hồi sau lỗi truy cập tạm thời.
 test("preview 12 MiB phục hồi sau timeout và qua giới hạn theo loại file", async () => {
   const size = 12 * 1024 * 1024;
   const row = { file_id: 7, user_id: 2, purpose: "preview", width: 591,
@@ -314,6 +325,7 @@ test("preview 12 MiB phục hồi sau timeout và qua giới hạn theo loại f
   }
 });
 
+// Kiểm tra gọi lại complete upload với file ready không thực hiện lại thao tác trên R2.
 test("complete upload retry trả lại file ready mà không đọc hoặc ghi lại R2", async () => {
   let storageCalls = 0;
   const restoreModel = replace(fileModel, {
