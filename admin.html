@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./css/admin-assets.css?v=1">
   <link rel="stylesheet" href="./css/admin-print.css?v=1">
   <link rel="stylesheet" href="./css/admin-reviews.css?v=1">
+  <link rel="stylesheet" href="./css/admin-contacts.css?v=1">
   <link rel="stylesheet" href="./css/admin-users.css?v=1">
   <link rel="stylesheet" href="./css/admin-vouchers.css?v=1">
   <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
@@ -153,18 +154,16 @@
       </section>
 
       <section class="admin-panel" data-admin-panel="contacts" aria-labelledby="admin-contacts-heading" hidden>
-        <h1 id="admin-contacts-heading" tabindex="-1">Yêu cầu liên hệ</h1>
-        <div id="admin-contacts-content">
-          <div class="admin-contact-toolbar">
-            <label>Trạng thái
-              <select data-contact-status><option value="">Tất cả</option><option value="new">Chưa xử lý</option><option value="resolved">Đã xử lý</option></select>
-            </label>
-            <button class="btn btn--secondary" type="button" data-contact-refresh>Làm mới</button>
-            <a href="./login.html" class="btn btn--secondary" data-contact-login hidden>Đăng nhập</a>
+        <header class="admin-contacts-heading">
+          <h1 id="admin-contacts-heading" tabindex="-1">Yêu cầu liên hệ</h1>
+          <p>Theo dõi và xử lý yêu cầu từ khách hàng.</p>
+        </header>
+        <div id="admin-contacts-content" class="admin-contacts">
+          <div class="ac-toolbar">
+            <label><span class="ac-sr-only">Trạng thái yêu cầu</span><select data-contact-status disabled><option value="">Tất cả trạng thái</option></select></label>
+            <button type="button" data-contact-refresh disabled>Làm mới</button>
           </div>
-          <p role="status" aria-atomic="true" data-contact-notice></p>
-          <div class="admin-contact-list" data-contact-list></div>
-          <button class="btn btn--secondary" type="button" data-contact-more hidden>Xem thêm yêu cầu</button>
+          <div data-contact-list role="status">Đang tải giao diện yêu cầu liên hệ…</div>
         </div>
       </section>
 
