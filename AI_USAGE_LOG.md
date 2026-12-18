@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Icon tìm kiếm vận chuyển
+
+- Codex hỗ trợ thêm icon tìm kiếm ở mép phải ô từ khóa vận chuyển; bấm icon dùng submit hiện có, giữ tìm bằng Enter và tự lọc trạng thái.
+- Tệp mã: `js/admin/shipping.js`, `css/admin-payments-shipping.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-shipping-filters.md).
+
 ## 18/12/2026 — Vị trí bộ lọc vận chuyển
 
 - Codex hỗ trợ đưa ô từ khóa sang mép trái và ô trạng thái giao sang mép phải, đồng bộ thứ tự DOM/bàn phím với bố cục. Giữ cơ chế lọc hiện có.

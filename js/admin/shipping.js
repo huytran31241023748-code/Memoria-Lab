@@ -43,9 +43,12 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
 
   root.innerHTML = `
     <form class="admin-ps-filters" data-ship-filters role="search" aria-label="Lọc vận chuyển">
-      <label class="admin-ship-search">
+      <div class="admin-ship-search">
         <input name="search" maxlength="64" pattern="[A-Za-z0-9._\\-]*" autocomplete="off" aria-label="Tìm mã đơn, mã vận đơn hoặc số điện thoại" placeholder="Tìm mã đơn, mã vận đơn hoặc số điện thoại">
-      </label>
+        <button type="submit" class="admin-ship-search-submit" aria-label="Tìm kiếm vận chuyển" title="Tìm kiếm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        </button>
+      </div>
       <label>
         <select name="status" aria-label="Trạng thái giao">
           <option value="">Trạng thái giao</option>
@@ -196,6 +199,7 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
     loading = value;
     root.setAttribute("aria-busy", value ? "true" : "false");
     filters.elements.namedItem("status").disabled = value;
+    filters.querySelector("[type='submit']").disabled = value;
     for (const button of tbody.querySelectorAll("button")) button.disabled = value || button.dataset.locked === "true";
     pager.querySelector("[data-page='prev']").disabled = value || page <= 1;
     pager.querySelector("[data-page='next']").disabled = value || page >= totalPages;

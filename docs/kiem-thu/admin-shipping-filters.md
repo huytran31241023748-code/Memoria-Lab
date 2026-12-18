@@ -22,3 +22,10 @@ AI hỗ trợ: Codex sửa giao diện, chạy kiểm tra và ghi hồ sơ theo 
 - Dùng `justify-content: space-between` cho riêng bộ lọc vận chuyển: từ khóa ở mép trái, trạng thái giao ở mép phải. Giữ cách xếp cột trên màn nhỏ và xử lý lọc hiện hành.
 - `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt trên Node.js v26.13.1, API mock/JSDOM. Đã rà `git status`, `git diff`; `git diff --check` đạt.
 - Chưa kiểm tra trực quan trên trình duyệt.
+
+## Icon tìm kiếm vận chuyển
+
+- Thêm nút submit dạng icon kính lúp ở mép phải ô từ khóa; dùng cùng kiểu icon tìm kiếm thanh toán. Chừa khoảng trống bên phải nội dung nhập và giữ tên truy cập, tooltip, viền focus.
+- Bấm icon hoặc Enter dùng xử lý tìm kiếm hiện hành; giữ tự lọc trạng thái. Tạm khóa icon trong lúc tải, cùng ô trạng thái.
+- `node --test backend/tests/admin-payments-shipping-ui.test.js backend/tests/admin-payments-shipping-mount.test.js`: 25/25 đạt (Node.js v26.13.1, JSDOM/API mock). Kiểm tra JSDOM bổ sung đạt: click icon gửi từ khóa, khóa/mở nút khi tải, tìm rỗng, chặn từ khóa sai và tự lọc trạng thái. Không gọi Azure. Đã rà `git status`, `git diff`; `git diff --check` đạt.
+- Chưa kiểm tra trực quan trên trình duyệt.
