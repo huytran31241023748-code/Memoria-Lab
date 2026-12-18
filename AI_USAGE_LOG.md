@@ -1,5 +1,10 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Căn số và tăng chữ thẻ thống kê tài nguyên
+
+- Codex hỗ trợ căn số bên phải ba thẻ thống kê Tài nguyên, tăng nhẹ cỡ nhãn và số. Màn nhỏ giữ số ở mép phải trên dòng riêng để tránh chật nội dung.
+- Tệp mã: `css/admin-assets.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-assets-stat-layout.md).
+
 ## 18/12/2026 — Vị trí tìm kiếm và tổng tài khoản
 
 - Codex hỗ trợ đưa ô tìm kiếm người dùng sang mép trái và ô Tổng tài khoản sang mép phải, giữ kích thước hiện có và thứ tự tìm kiếm trước thống kê trên màn nhỏ.
