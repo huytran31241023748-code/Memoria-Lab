@@ -108,6 +108,8 @@ test("Dashboard hiển thị dữ liệu 0 hợp lệ và không tải lại khi
 });
 
 test("Dashboard chọn cả tám KPI, giữ lựa chọn qua lọc ngày và không gọi API khi đổi biểu đồ", async t => {
+  // Giữ ngày có doanh thu 10/12 trong khoảng mặc định 7 ngày của Dashboard.
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-11T05:00:00Z") });
   const data = {
     ...emptyData,
     revenue: { ...emptyData.revenue, grossVnd: "1321000" },
