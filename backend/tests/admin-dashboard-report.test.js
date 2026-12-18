@@ -29,3 +29,23 @@ test("unanswered review metric distinguishes zero from absent data",async()=>{
  assert.match(reportCards({...base,unansweredReviews:0}),/0 đánh giá chưa phản hồi/);
  assert.match(reportCards({...base,unansweredReviews:2}),/2 đánh giá chưa phản hồi/);
 });
+
+// Bảo vệ selector dùng chung của giao diện và kiểm thử; chuỗi thiếu dữ liệu vẫn phải tách đoạn đường.
+test('biểu đồ phân tích giữ admin-dashboard-line cho đường, không gán vào cột', async () => {
+  const { analysisChart } = await import('../../js/admin/dashboard-report.js');
+  const days = [
+    { date: '2026-12-09', revenueVnd: '1000', orderCount: 1 },
+    { date: '2026-12-10', revenueVnd: null, orderCount: 2 },
+    { date: '2026-12-11', revenueVnd: '3000', orderCount: 3 },
+  ];
+  const line = { key: 'revenue', field: 'revenueVnd', label: 'Doanh thu', unit: 'VND', axis: 'VND', line: true };
+  const bars = { key: 'orders', field: 'orderCount', label: 'Đơn hàng', unit: 'đơn', axis: 'Đơn', line: false };
+  const mixed = analysisChart(days, null, [line, bars], 800, 260);
+  const path = mixed.match(/<path\b[^>]*class="admin-dashboard-line"[^>]*d="([^"]*)"/);
+  assert.match(mixed, /class="admin-dashboard-line" style="stroke:currentColor;stroke-width:1"/);
+  assert.ok(path, 'Đường phân tích phải giữ selector mà Dashboard đang dùng');
+  assert.equal((path[1].match(/M/g) || []).length, 2, 'Không nối qua ngày thiếu số liệu');
+  assert.equal((mixed.match(/class="admin-dashboard-line"/g) || []).length, 1);
+  assert.equal((mixed.match(/<rect\b/g) || []).length, 3);
+  assert.doesNotMatch(analysisChart(days, null, [bars], 800, 260), /admin-dashboard-line/);
+});

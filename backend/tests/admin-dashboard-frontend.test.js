@@ -39,10 +39,8 @@ const emptyData = {
   ],
 };
 
-async function setup(t, respond, { now = "2026-12-11T05:00:00Z" } = {}) {
-  // Dữ liệu mẫu nằm ở 10/12/2026; cố định Date để khoảng 7 ngày không trôi theo ngày CI.
-  // Chỉ giả lập Date, giữ timer thật; t.mock tự khôi phục đồng hồ sau mỗi ca kiểm thử.
-  t.mock.timers.enable({ apis: ["Date"], now: Date.parse(now) });
+// Dựng trang quản trị trong trình duyệt giả lập và theo dõi các lần gọi API.
+async function setup(t, respond) {
   const dom = new JSDOM(fixture, { url: "https://memoria.test/admin.html#dashboard" });
   t.after(() => dom.window.close());
   dom.window.matchMedia = () => ({ matches: true });
@@ -63,6 +61,7 @@ async function setup(t, respond, { now = "2026-12-11T05:00:00Z" } = {}) {
   };
 }
 
+// Tạo phản hồi mẫu theo dữ liệu và đường dẫn của từng ca kiểm thử.
 function ok(data = emptyData, url) {
   const search = new URL(url, "https://memoria.test").searchParams;
   const from = search.get("from");
@@ -88,27 +87,7 @@ function tick() {
   return new Promise(resolve => setImmediate(resolve));
 }
 
-// Mốc UTC có Z kiểm tra ngày Việt Nam độc lập múi giờ máy, kể cả ranh giới ngày/năm và năm nhuận.
-for (const { now, from, to } of [
-  { now: "2026-12-10T16:59:59Z", from: "2026-12-04", to: "2026-12-10" },
-  { now: "2026-12-10T17:00:00Z", from: "2026-12-05", to: "2026-12-11" },
-  { now: "2026-12-18T05:00:00Z", from: "2026-12-12", to: "2026-12-18" },
-  { now: "2026-12-31T17:00:00Z", from: "2026-12-26", to: "2027-01-01" },
-  { now: "2028-02-29T17:00:00Z", from: "2028-02-24", to: "2028-03-01" },
-]) {
-  test(`Dashboard mặc định đúng 7 ngày Việt Nam tại ${now}`, async t => {
-    const view = await setup(t, async ({ url }) => ok(emptyData, url), { now });
-    await tick();
-    assert.equal(view.requests.length, 1);
-    const query = new URL(view.requests[0].url, "https://memoria.test").searchParams;
-    const form = view.document.querySelector(".admin-dashboard-filter");
-    assert.equal(query.get("from"), from);
-    assert.equal(query.get("to"), to);
-    assert.equal(form.elements.from.value, from);
-    assert.equal(form.elements.to.value, to);
-  });
-}
-
+// Phân biệt chỉ số có giá trị bằng 0 với trường hợp không lấy được số liệu.
 test("Dashboard hiển thị dữ liệu 0 hợp lệ và không tải lại khi quay lại panel", async t => {
   const view = await setup(t, async ({ url }) => ok(emptyData, url));
   await tick();
@@ -131,14 +110,18 @@ test("Dashboard hiển thị dữ liệu 0 hợp lệ và không tải lại khi
   assert.equal(view.requests.length, 1);
 });
 
+// Giữ lựa chọn chỉ số khi đổi khoảng ngày và kiểm tra việc dùng lại dữ liệu khi đổi biểu đồ.
 test("Dashboard chọn cả tám KPI, giữ lựa chọn qua lọc ngày và không gọi API khi đổi biểu đồ", async t => {
+  // Giữ ngày có doanh thu 10/12 trong khoảng mặc định 7 ngày của Dashboard.
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-11T05:00:00Z") });
   const data = {
     ...emptyData,
     revenue: { ...emptyData.revenue, grossVnd: "1321000" },
     paidOrderCount: 5,
     averageOrderValueVnd: "264200",
     totalOrders: 4,
-    daily: [{ ...emptyDay, date: "2026-12-10", revenueVnd: "1000", paidOrderCount: 1, averageOrderValueVnd: "1000", newCustomers: 2 }],
+    // Dữ liệu phải nằm trong mặc định 7 ngày qua; dùng ngày hiện tại để test không hết hạn theo thời gian.
+    daily: [{ ...emptyDay, date: new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()), revenueVnd: "1000", paidOrderCount: 1, averageOrderValueVnd: "1000", newCustomers: 2 }],
     newCustomers: 2,
     soldProductsQuantity: 10,
     unpaidOrders: 2,
@@ -205,39 +188,7 @@ test("Dashboard chọn cả tám KPI, giữ lựa chọn qua lọc ngày và kh�
   assert.match(root.querySelector("[data-dashboard-chart]").textContent, /Combo/);
 });
 
-test("Dashboard chuyển từ khoảng có doanh thu sang khoảng rỗng thì bỏ đường biểu đồ và hiển thị số 0", async t => {
-  const populated = {
-    ...emptyData,
-    revenue: { ...emptyData.revenue, grossVnd: "1000" },
-    totalOrders: 1, paidOrderCount: 1, averageOrderValueVnd: "1000",
-    orderStatuses: [{ status: "approved", label: "Chờ sản xuất", count: 1 }],
-    daily: [{ ...emptyDay, date: "2026-12-10", revenueVnd: "1000", orderCount: 1,
-      paidOrderCount: 1, averageOrderValueVnd: "1000" }],
-  };
-  const view = await setup(t, async ({ url }) => {
-    const query = new URL(url, "https://memoria.test").searchParams;
-    const includesFixture = query.get("from") <= "2026-12-10" && query.get("to") >= "2026-12-10";
-    return ok(includesFixture ? populated : emptyData, url);
-  });
-  await tick();
-  const root = view.document.querySelector("#admin-dashboard-content");
-  assert.ok(root.querySelector("[data-dashboard-chart] .admin-dashboard-line"));
-  assert.match(root.querySelector(".admin-dashboard-card--revenue").textContent, /1.000 ₫/);
-
-  const form = root.querySelector("form");
-  form.elements.from.value = "2026-12-12";
-  form.elements.to.value = "2026-12-18";
-  form.requestSubmit();
-  await tick();
-  assert.equal(view.requests.length, 2);
-  assert.equal(root.querySelector("[data-dashboard-results]").hidden, false);
-  assert.equal(root.querySelector("[data-dashboard-chart] .admin-dashboard-line"), null);
-  assert.match(root.querySelector("[data-dashboard-chart] .admin-dashboard-empty").textContent, /Không có dữ liệu/);
-  assert.match(root.querySelector(".admin-dashboard-card--revenue").textContent, /0 ₫/);
-  assert.match(root.querySelector("[data-dashboard-state]").textContent, /số 0 là kết quả hợp lệ/);
-  assert.match(root.querySelector("[data-dashboard-range]").textContent, /12\/12\/2026.*18\/12\/2026/);
-});
-
+// Cho yêu cầu cũ hoàn thành sau để kiểm tra bộ lọc mới vẫn được giữ.
 test("Kết quả request cũ không ghi đè bộ lọc đã chọn sau", async t => {
   const pending = [];
   const view = await setup(t, ({ url }) => new Promise(resolve => pending.push({ resolve, url })));
@@ -269,6 +220,7 @@ test("Kết quả request cũ không ghi đè bộ lọc đã chọn sau", async
   assert.equal(root.querySelector("[data-dashboard-state]").hidden, true);
 });
 
+// Đối chiếu tỷ lệ của bốn sản phẩm đứng đầu với tổng của toàn bộ sản phẩm.
 test("Top 4 dùng tổng tất cả sản phẩm, đổi xếp hạng tại chỗ và ổn định khi đồng hạng", async t => {
   const productSales = Array.from({ length: 6 }, (_, i) => ({
     productId: i + 1, productName: "Hàng " + (i + 1), imagePath: null,
@@ -296,7 +248,7 @@ test("Bảng chi tiết dùng KPI đang chọn và đóng khi đổi khoảng ng
   const view = await setup(t, async ({ url }) => ok(emptyData, url));
   await tick();
   const dialog = view.document.querySelector(".admin-dashboard-dialog");
-  // jsdom exposes the dialog element but has no native modal API.
+  // jsdom tạo được phần tử dialog nhưng cần mô phỏng thao tác mở hộp thoại.
   dialog.showModal = () => { dialog.open = true; };
   dialog.close = () => { dialog.open = false; };
   view.document.querySelector('[data-dashboard-kpi="average"]').click();
@@ -323,6 +275,7 @@ test("Bảng chi tiết dùng KPI đang chọn và đóng khi đổi khoảng ng
   assert.equal(dialog.querySelectorAll("tbody tr").length, 2);
 });
 
+// Tách lỗi tải dữ liệu khỏi trường hợp không phát sinh doanh thu.
 test("Lỗi API không thành số 0; retry có thể tải lại", async t => {
   let calls = 0;
   const view = await setup(t, async ({ url }) => {
@@ -341,6 +294,7 @@ test("Lỗi API không thành số 0; retry có thể tải lại", async t => {
   assert.equal(root.querySelector("[data-dashboard-state]").hidden, true);
 });
 
+// Kiểm tra khoảng ngày trước khi gửi yêu cầu và giữ nguyên dữ liệu đang xem.
 test("Ngày sai thứ tự không gửi request; hết phiên và thiếu quyền có trạng thái riêng", async t => {
   let status = 401;
   const view = await setup(t, async () => Response.json({ success: false }, { status }));
@@ -370,6 +324,7 @@ test("Ngày sai thứ tự không gửi request; hết phiên và thiếu quyề
   assert.match(root.querySelector("[data-dashboard-state]").textContent, /không có quyền/);
 });
 
+// Thử chuyển nhóm thống kê và đối chiếu biểu đồ với lựa chọn hiện tại.
 test('Dashboard switches grouped orders, daily columns and horizontal product series without extra requests', async t => {
   const data = { ...emptyData, totalOrders: 4, paidOrderCount: 2, newCustomers: 2,
     revenue: { ...emptyData.revenue, grossVnd: '3000' }, averageOrderValueVnd: '1500',
@@ -410,6 +365,7 @@ test('Dashboard switches grouped orders, daily columns and horizontal product se
   assert.equal(doc.querySelector('[data-sales-bar]').value,100);
 });
 
+// Kiểm tra các biểu đồ phụ được cập nhật cùng bộ lọc ngày.
 test('Dashboard date filter refreshes donut and sales while retaining selected KPI; zero series stays empty', async t=>{
   let filtered=false;
   const populated={...emptyData,totalOrders:2,orderStatuses:[{status:'completed',label:'Hoàn thành',count:2}],
@@ -434,6 +390,7 @@ test('Dashboard pairs chart/status and sales/actions in two independent row cont
   assert.equal(sales.parentElement.querySelectorAll(':scope > section').length,2);
 });
 
+// Đối chiếu cách hiển thị nhãn khi dữ liệu có cả mã trạng thái cũ và mới.
 test("Nhãn trạng thái mới/cũ thống nhất trên giao diện và mô tả trợ năng", async t => {
   const orderStatuses = [
     { status: "approved", label: "Chờ sản xuất", count: 1 },
@@ -453,6 +410,7 @@ test("Nhãn trạng thái mới/cũ thống nhất trên giao diện và mô t�
   assert.equal(action.getAttribute("href"), "#print");
 });
 
+// Mô phỏng tải lại thất bại để kiểm tra dữ liệu gần nhất vẫn còn trên màn hình.
 test("refresh failure retains data and last success, while comparison is fetched only on demand",async t=>{
   let fail=false;
   const view=await setup(t,({url})=> fail ? Response.json({success:false},{status:503}) : ok(emptyData,url));
@@ -471,6 +429,7 @@ test("refresh failure retains data and last success, while comparison is fetched
   assert.equal(root.querySelector("[data-dashboard-state]").getAttribute("role"),"alert");
 });
 
+// Kiểm tra sự thống nhất giữa chú giải và biểu đồ khi mở rộng.
 test("overview legend, expanded chart and data table reuse the current response",async t=>{
   const view=await setup(t,({url})=>ok(emptyData,url));await tick();
   const win=view.document.defaultView;
@@ -494,6 +453,7 @@ test("overview legend, expanded chart and data table reuse the current response"
   assert.equal(view.requests.length,1);
 });
 
+// Thao tác trên chú giải chỉ được tác động đến biểu đồ tương ứng.
 test("legend focus updates only its donut segment and restores total on blur",async t=>{
   const view=await setup(t,({url})=>ok({...emptyData,totalOrders:4,orderStatuses:[
     {status:"approved",label:"Chờ sản xuất",count:1},{status:"completed",label:"Hoàn thành",count:3}]},url));
@@ -508,6 +468,7 @@ test("legend focus updates only its donut segment and restores total on blur",as
   assert.equal(doc.querySelectorAll(".dash-spark").length,0);
 });
 
+// Kiểm tra mức so sánh theo kỳ dữ liệu thực tế của từng chỉ số.
 test("comparison badges use actual periods, handle zero and leave snapshot KPIs alone",async t=>{
   const view=await setup(t,({url,index})=>ok({...emptyData,newCustomers:index===0?3:0,paidOrderCount:index===0?6:5},url));
   await tick();

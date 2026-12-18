@@ -1,0 +1,3 @@
+/* Giữ tìm kiếm bên trái và tổng tài khoản bên phải, thu về một cột trên điện thoại. */
+.admin-users .au-toolbar { grid-template-columns: minmax(0,520px) 240px; }
+@media (max-width:767px) { .admin-users .au-toolbar { grid-template-columns: minmax(0,1fr); } }

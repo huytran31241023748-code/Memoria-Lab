@@ -632,3 +632,7 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 ## 19/12/2026 — Lâm Phú Cường: tích hợp thử Admin với main
 
 Codex hỗ trợ rà 33 commit, hòa giải 26 file trong worktree riêng, bảo toàn chú thích/chức năng hai phía và điều tra lỗi baseline. Phạm vi, công cụ, kiểm chứng thực tế và giới hạn tại [khai báo tích hợp Admin](docs/ai-usage/lam-phu-cuong/admin-main-integration-2026-12-19.md) và [hồ sơ kiểm thử](docs/kiem-thu/admin-main-integration-2026-12-19.md). Không thao tác Git thay thành viên hoặc ghi dữ liệu lên môi trường chung.
+
+## 19/12/2026 — Lâm Phú Cường: chuẩn bị tương thích trước PR #104
+
+Codex hỗ trợ tách kiểu trình bày Admin và nhóm test ngày Dashboard, giữ 133 assertion, kiểm tra Date mock/fixture/selector SVG và giả lập #100 → #102 → #103 → #104 đạt 0 xung đột. Không nhập lịch sử hoặc chức năng OTP/social của PR phụ thuộc vào #104. Xem [khai báo chi tiết](docs/ai-usage/lam-phu-cuong/pr104-precompat-2026-12-19.md) và [kết quả kiểm thử](docs/kiem-thu/pr104-precompat-2026-12-19.md); kết quả mock được phân biệt với môi trường thật.

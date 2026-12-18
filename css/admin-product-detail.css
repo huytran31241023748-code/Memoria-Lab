@@ -1,3 +1,5 @@
+/* Bố cục trang chi tiết/chỉnh sửa sản phẩm Admin: gallery, thông tin, thành phần, form, upload ảnh và responsive. */
+/* Style trang chi tiết/chỉnh sửa sản phẩm Admin: gallery, thông tin, thành phần, form, upload ảnh và responsive. */
 .admin-products-name-link {
   color: var(--catalog-ink);
   font-weight: 650;
@@ -11,19 +13,16 @@
 .admin-product-back {
   display: inline-flex;
   align-items: center;
+  gap: 0.35rem;
   min-height: 2.75rem;
+  color: var(--catalog-ink);
   font-size: 0.8125rem;
   font-weight: 600;
-  justify-content: center;
-  margin-bottom: 1rem;
-  padding: 0.55rem 1rem;
-  border: 1px solid var(--admin-page-title-color, var(--accent));
-  border-radius: 0.6rem;
-  background: var(--admin-page-title-color, var(--accent));
-  color: #fff;
   text-decoration: none;
 }
-.admin-product-back:hover { color: #fff; text-decoration: none; }
+.admin-product-back:hover { color: var(--catalog-rose); text-decoration: underline; }
+.admin-product-back span { font-size: 1.35rem; line-height: 1; }
+/* Tiêu đề trang, mã định danh sản phẩm và nhóm nút thao tác đầu trang. */
 .admin-product-detail-heading {
   display: flex;
   align-items: center;
@@ -95,6 +94,7 @@
 .admin-product-detail-photos { padding: 0.8rem; }
 .admin-product-detail-photos .admin-product-thumbs { margin-top: 0.2rem; }
 .admin-product-detail-photos .admin-product-thumbs button { flex-basis: 4rem; height: 3.6rem; }
+/* Các thông tin đọc nhanh: giá, danh mục, trạng thái và thời điểm cập nhật. */
 .admin-product-detail-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -116,6 +116,7 @@
   padding-top: 0.75rem;
   border-top: 1px solid var(--catalog-line);
 }
+/* Danh sách thành phần vật lý và quy cách ảnh tương ứng của sản phẩm. */
 .admin-product-detail-components { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .admin-product-detail-component {
   display: flex;
@@ -142,6 +143,7 @@
   font-size: 0.875rem;
 }
 
+/* Bố cục các trường nhập liệu và trình chỉnh sửa thành phần trong form. */
 .admin-product-detail-fields, .admin-product-detail-edit-components { display: grid; gap: 0.75rem; }
 .admin-product-detail-fields h2 { margin: 0; padding-bottom: 0.7rem; border-bottom: 1px solid var(--catalog-line); }
 .admin-product-detail-fields label { display: grid; gap: 0.34rem; min-width: 0; color: var(--catalog-ink); font-size: 0.8125rem; font-weight: 650; }
@@ -171,6 +173,7 @@
 .admin-product-detail-component-editor input { grid-column: 1 / -1; }
 .admin-product-detail-component-editor small { grid-column: 1 / -1; color: var(--muted); font-size: 0.75rem; }
 .admin-product-detail .admin-product-detail-hint { margin-top: 0.35rem; font-size: 0.75rem; }
+/* Nhóm lựa chọn trạng thái bán; trạng thái bị khóa được làm mờ để tránh thao tác nhầm. */
 .admin-product-detail-status {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -195,6 +198,7 @@
 .admin-product-detail-status label:has(:disabled) { opacity: 0.55; }
 .admin-product-detail-status input { flex: none; accent-color: var(--catalog-rose); }
 
+/* Lưới ảnh sản phẩm; ảnh đầu tiên chiếm toàn hàng để nhấn mạnh ảnh chính. */
 .admin-product-detail-image-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
 .admin-product-detail-image-list:not(:empty) { margin-bottom: 0.75rem; }
 .admin-product-detail-image { overflow: hidden; border: 1px solid var(--catalog-line); border-radius: 0.55rem; }
@@ -214,6 +218,7 @@
 .admin-product-detail-image img { width: 100%; height: 100%; object-fit: cover; }
 .admin-product-detail-image-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.15rem; padding: 0.2rem 0.3rem; }
 .admin-product-detail-image-actions button { min-width: 2rem; min-height: 2.75rem; padding-inline: 0.24rem; border-color: transparent; color: var(--catalog-rose); font-size: 0.72rem; }
+/* Vùng chọn/kéo-thả ảnh, gồm trạng thái hover, đang kéo và focus bàn phím. */
 .admin-product-dropzone {
   position: relative;
   display: grid;
@@ -236,6 +241,7 @@
 .admin-product-dropzone span { color: var(--muted); font-size: 0.75rem; }
 .admin-product-detail-link-input { display: flex; gap: 0.35rem; margin-top: 0.6rem; }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (max-width: 767px). */
 @media (max-width: 767px) {
   .admin-product-detail { padding-bottom: 5.4rem; }
   .admin-product-detail-grid { grid-template-columns: minmax(0, 1fr); }
@@ -255,6 +261,7 @@
   .admin-product-detail-actions > * { text-align: center; }
 }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (max-width: 360px). */
 @media (max-width: 360px) {
   .admin-product-detail-fields-pair { grid-template-columns: minmax(0, 1fr); }
 }

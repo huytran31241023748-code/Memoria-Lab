@@ -129,7 +129,8 @@ export function analysisChart(days,previous,series,width,height) {
         marks+='<rect x="'+(x(i)+bar*(bars.indexOf(s)-bars.length/2))+'" y="'+y(s,value)+'" width="'+bar+'" height="'+(bottom-y(s,value))+'"'+attr+'/>';
       }
     });
-    svg+='<g fill="'+(s.line?(index%2?'#853453':'#a54968'):'#efaac2')+'">'+(s.line?'<path d="'+path+'" fill="none" stroke="currentColor" '+(s.prior?'stroke-dasharray="5 4"':'')+'/>':'')+marks+'</g>';
+    // Giữ nét vẽ cũ khi thêm selector vì class dùng chung có màu và độ dày riêng.
+    svg+='<g fill="'+(s.line?(index%2?'#853453':'#a54968'):'#efaac2')+'">'+(s.line?'<path class="admin-dashboard-line" style="stroke:currentColor;stroke-width:1" d="'+path+'" fill="none" stroke="currentColor" '+(s.prior?'stroke-dasharray="5 4"':'')+'/>':'')+marks+'</g>';
   }
   const gap=Math.max(1,Math.ceil(days.length/Math.max(2,Math.floor((right-left)/52))));
   svg+=days.map((d,i)=>i%gap?'':'<text x="'+x(i)+'" y="'+(height-9)+'" text-anchor="middle">'+d.date.slice(8)+'/'+d.date.slice(5,7)+'</text>').join("");
