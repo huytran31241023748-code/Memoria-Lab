@@ -420,7 +420,7 @@ ORDER BY CASE action_key
     ELSE 5
 END;
 
--- Thứ theo giờ địa phương lấy Thứ Hai = 0, không phụ thuộc SET DATEFIRST.
+-- Thứ theo giờ địa phương lấy Thứ Hai = 0, độc lập với SET DATEFIRST.
 SELECT (DATEDIFF(DAY, '19000101', local_time) % 7) AS weekday,
        DATEPART(HOUR, local_time) / 3 AS slot, COUNT(*) AS orders
 FROM dbo.orders AS o
@@ -428,7 +428,7 @@ CROSS APPLY (VALUES (DATEADD(HOUR, 7, o.created_at))) AS t(local_time)
 WHERE o.created_at >= @fromUtc AND o.created_at < @toUtc AND o.order_status <> 'cancelled'
 GROUP BY DATEDIFF(DAY, '19000101', local_time) % 7, DATEPART(HOUR, local_time) / 3;
 
--- order_id là khóa chính của lượt voucher; tiền giảm lấy theo bản chốt của đơn hàng.
+-- order_id là khóa chính của lượt dùng voucher; tiền giảm lấy theo dữ liệu đã chốt lúc đặt hàng.
 ;WITH PeriodUsage AS (
     SELECT r.voucher_id, COUNT_BIG(*) AS uses, SUM(o.discount_total) AS discount
     FROM dbo.voucher_redemptions AS r

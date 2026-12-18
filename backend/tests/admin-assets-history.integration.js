@@ -48,7 +48,7 @@ test('local SQL records legacy/custom sticker references and protects their file
       .query('SELECT asset_id FROM dbo.design_version_assets WHERE version_id=@id ORDER BY asset_id; SELECT canvas_config_json FROM dbo.design_versions WHERE version_id=@id;');
     assert.deepEqual(linked.recordsets[0].map(r => r.asset_id), [heartId, assetId].sort((a,b) => a-b));
     assert.equal(linked.recordsets[1][0].canvas_config_json, canvasConfigJson);
-    // Dùng lại transaction thật để model chỉ ghi trong phạm vi dữ liệu thử sẽ rollback.
+    // Dùng lại transaction thật để dữ liệu thử từ model được rollback khi kết thúc ca.
     t.mock.method(db, 'runInTransaction', async (_, work) => work(transaction));
     const old = await assets.detail('asset', assetId, transaction);
     assert.equal(old.in_history, true);

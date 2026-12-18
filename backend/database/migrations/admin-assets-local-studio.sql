@@ -1,4 +1,4 @@
--- Chỉ chạy bằng SQLCMD; áp dụng các điều kiện nền của Studio trên database Assets riêng.
+-- Chỉ chạy bằng SQLCMD để chuẩn bị các phụ thuộc Studio trên cơ sở dữ liệu Assets thử riêng.
 IF @@SERVERNAME <> N'PhuCuong\SQLEXPRESS02'
    OR DB_NAME() <> N'MemoriaLab_CuongGD3_AdminAssets'
    OR CONVERT(INT, SERVERPROPERTY('EngineEdition')) IN (5, 8)

@@ -628,3 +628,7 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 - Có verifier metadata, từ điển baseline, hướng dẫn thứ tự/chạy lại/phụ thuộc và sáu bài kiểm tra ngoại tuyến. SQL source được phân tích DDL và đối chiếu tham chiếu; npm test/build/check ghi theo kết quả thực tế trong PR. Chưa chạy SQL Server/Azure, chưa cấp quyền, seed tài khoản, gửi email hoặc triển khai website; không ghi đã nghiệm thu CSDL thật.
 
 - Đối chiếu lại toàn bộ bảng dữ liệu nhóm gửi ngày 09/12: phát hiện và bổ sung orders.updated_at cùng metadata/từ điển; ghi rõ các cột kỹ thuật kế thừa, DECIMAL cho phần trăm, COD mismatch và biểu phí draft. Backend phải cập nhật updated_at khi sửa đơn. Kiểm thử ngoại tuyến 116/116 và check/build đạt; chưa chạy SQL thật hoặc áp dụng Azure.
+
+## 19/12/2026 — Lâm Phú Cường: tích hợp thử Admin với main
+
+Codex hỗ trợ rà 33 commit, hòa giải 26 file trong worktree riêng, bảo toàn chú thích/chức năng hai phía và điều tra lỗi baseline. Phạm vi, công cụ, kiểm chứng thực tế và giới hạn tại [khai báo tích hợp Admin](docs/ai-usage/lam-phu-cuong/admin-main-integration-2026-12-19.md) và [hồ sơ kiểm thử](docs/kiem-thu/admin-main-integration-2026-12-19.md). Không thao tác Git thay thành viên hoặc ghi dữ liệu lên môi trường chung.

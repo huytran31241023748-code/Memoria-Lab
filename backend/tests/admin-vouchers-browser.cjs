@@ -1,4 +1,4 @@
-// Kiểm tra trình duyệt riêng với phản hồi giả lập; không kết nối SQL, R2 hoặc phiên đăng nhập thật.
+// Kiểm tra trình duyệt riêng với phản hồi giả lập, tách khỏi SQL, R2 và phiên đăng nhập thật.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');

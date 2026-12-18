@@ -143,6 +143,7 @@ async function listVouchers() {
   }));
 }
 
+// Lưu voucher trong giao dịch để kiểm tra và ghi dữ liệu trên cùng một trạng thái cơ sở dữ liệu.
 async function saveVoucher(voucher, voucherId = null) {
   return inTransaction(async (transaction) => {
     const { sql } = database;

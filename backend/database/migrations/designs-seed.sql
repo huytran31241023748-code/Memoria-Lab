@@ -36,8 +36,8 @@ BEGIN
     RETURN;
 END;
 
--- The baseline declares design_versions.template_id NOT NULL and FK-bound to templates.
--- Do not invent a template row or bypass that contract when Cường has not seeded it.
+-- Schema ban đầu yêu cầu design_versions.template_id có giá trị và tham chiếu bảng templates.
+-- Chỉ dùng mẫu đã nạp. Dừng khi thiếu mẫu để giữ đúng quan hệ khóa ngoại.
 SELECT TOP (1)
     @template_id = t.template_id,
     @physical_size = t.physical_size

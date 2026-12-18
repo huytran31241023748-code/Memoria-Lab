@@ -62,8 +62,10 @@ export function manageAdminReviews({ root, request = apiRequest }) {
     for(const [name,value] of Object.entries(values)) $(`[data-review-stat="${name}"]`).textContent = String(value);
     $('[data-review-stats-note]').textContent = message || (!summaryComplete ? 'Thống kê chưa khả dụng: chưa đọc đủ dữ liệu đánh giá.' : !repliesKnown || !ratingsKnown ? 'Một số thống kê chưa khả dụng do API thiếu dữ liệu điểm hoặc phản hồi.' : !visible.length ? 'Thống kê toàn bộ đánh giá. Chưa có điểm trung bình của đánh giá hiển thị.' : 'Thống kê toàn bộ đánh giá, không thay đổi theo bộ lọc.');
   }
-  // Reuse the product-filter scan for complete global statistics, including reviews
-  // of inactive products. Do not infer global counts from the displayed page.
+  // Tái sử dụng lượt quét bộ lọc sản phẩm để thống kê đủ đánh giá, kể cả sản phẩm đã ẩn.
+  // Không suy ra tổng toàn bộ từ trang danh sách đang hiển thị.
+  // Lập chỉ mục ID và tên từ cùng API quản trị, kể cả sản phẩm đã ẩn nhưng còn đánh giá.
+  // Nhờ đó bộ lọc dùng đúng dữ liệu quản trị hiện có.
   async function loadProducts() {
     if (productsLoaded) return indexSnapshot;
     if (!productPromise) productPromise = (async () => {

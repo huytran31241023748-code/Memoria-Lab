@@ -20,7 +20,7 @@ IF EXISTS (
        OR t.config_json IS NULL OR HASHBYTES('SHA2_256',t.config_json)<>a.config_hash
 )
     THROW 51830, N'Mẫu triển khai khác phiên bản đã duyệt. Đối chiếu trước khi triển khai.', 1;
--- Yêu cầu đủ mapping sản phẩm/thành phần mà bố cục Studio hiện hành sử dụng.
+-- Yêu cầu đủ liên kết sản phẩm/thành phần mà bố cục Studio hiện hành sử dụng.
 IF EXISTS (
     SELECT 1 FROM (VALUES
         ('TPL-PS-01',1,1), ('TPL-PS-02',2,1), ('TPL-PC-01',3,1),

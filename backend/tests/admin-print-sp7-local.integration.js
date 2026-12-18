@@ -1,4 +1,4 @@
-// Test HTTP/SQL/R2 thật chỉ chạy khi chủ động bật; bộ *.test.js mặc định không nạp tệp này.
+// Ca HTTP/SQL/R2 thật chỉ chạy khi chủ động bật, nằm ngoài bộ *.test.js mặc định.
 // Cung cấp môi trường SQL riêng, APP_BASE_URL, ADMIN_PRINT_QA_MANIFEST, đường dẫn module giải mã QR/PNG
 // bên ngoài và ADMIN_PRINT_SP7_REPORT; xem hướng dẫn bàn giao SP7 local.
 const assert = require('node:assert/strict');

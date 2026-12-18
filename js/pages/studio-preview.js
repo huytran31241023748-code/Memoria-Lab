@@ -11,6 +11,7 @@ const storePreview = (data) => sessionStorage.setItem(PREVIEW_KEY, JSON.stringif
 const $ = (selector) => document.querySelector(selector);
 const money = (value) => `${new Intl.NumberFormat("vi-VN").format(Number(value) || 0)} đ`;
 
+// Dữ liệu xem trước lưu trong phiên trình duyệt. Nếu bản lưu cũ bị lỗi, trang có thể xử lý như khi chưa có bản xem trước.
 function readPreview() {
   try {
     const value = JSON.parse(sessionStorage.getItem(PREVIEW_KEY) || "null");
@@ -73,6 +74,7 @@ function savePendingCartState(data, payload) {
   sessionStorage.setItem("memoria_studio_cart_pending", JSON.stringify({ data, payload, returnUrl: location.href }));
 }
 
+// Tải ảnh chỉ có trên máy trước khi lưu thiết kế và chuẩn bị tệp in cho dòng giỏ.
 async function prepareCartDesign(product, data, progress) {
   if (data.localImageSlots?.length) {
     progress("Đang tải ảnh nguồn lên…");
@@ -85,11 +87,13 @@ async function prepareCartDesign(product, data, progress) {
   return persistPreview(product, data, true, storePreview);
 }
 
+// Tận dụng thiết kế đã lưu ở lần thử trước để tránh lưu thêm bản khi khôi phục thao tác giỏ.
 async function addToRemoteCart(product, quantity, data, payload, progress) {
   const recovery = data.cartRecoveryDesign;
   const saved = recovery || await prepareCartDesign(product, data, progress);
   if (saved.unauthorized) return saved;
 
+  // Trong luồng khôi phục, bỏ ID dòng giỏ cũ để tránh gửi cập nhật đến dòng không còn tồn tại.
   let cartItemId = recovery ? null : data.cartItemId || data.query?.cart_item_id;
   const browserId = data.query?.guest_cart_item_id;
   if (!recovery && !cartItemId && browserId) {
@@ -123,6 +127,7 @@ async function addToRemoteCart(product, quantity, data, payload, progress) {
   return { success: true, cartItemId: cartEnvelope.data?.cart_item_id || cartItemId };
 }
 
+// Các ô chưa tải lên được đọc lại từ kho tệp cục bộ theo khóa của bản xem trước.
 async function uploadLocalPreviewSources(data) {
   const pending = new Set((data.localImageSlots || []).map(Number));
   if (!pending.size) return data;

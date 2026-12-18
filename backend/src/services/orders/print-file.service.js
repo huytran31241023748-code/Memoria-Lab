@@ -69,7 +69,7 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
       }
     }
 
-    // Lease hết hạn cho phép nhận lại công việc bị bỏ dở; claimToken ngăn lượt cũ ghi đè kết quả của lượt mới.
+    // Lease hết hạn cho phép nhận lại việc dựng PNG bị bỏ dở; claimToken ngăn worker cũ ghi đè kết quả lượt mới.
     const leaseExpired = claimed.print_file_status === "processing"
       && (!claimed.print_file_claimed_at || Date.now() - new Date(claimed.print_file_claimed_at).getTime() > PRINT_LEASE_MINUTES * 60000);
 
@@ -88,6 +88,7 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
       throw new AppError(409, "ORDER_PRINT_SOURCE_UNAVAILABLE", "File in nguồn hoặc mã QR của dòng đơn chưa sẵn sàng.");
     }
 
+    // Gắn mã riêng cho lượt xử lý để SQL nhận biết đúng tiến trình đang giữ quyền cập nhật dòng đơn.
     claimToken = randomUUID();
     const update = new db.sql.Request(transaction)
       .input("itemId", db.sql.Int, itemId)
@@ -118,6 +119,7 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
     await fileStorage.writeObject({ storageKey: outputKey, body: output, contentType: "image/png" });
 
     stage = "save_metadata";
+    // Sau khi ghi PNG vào kho tệp, lưu thông tin tệp và gắn với dòng đơn nếu mã nhận việc còn hiệu lực.
     const save = pool.request();
     save.input("itemId", db.sql.Int, itemId).input("userId", db.sql.Int, userId)
       .input("claimToken", db.sql.UniqueIdentifier, claimToken)
@@ -146,6 +148,7 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
   } catch (error) {
     const lostClaim = error?.number === 55001 || /reassigned/.test(error?.message || "");
 
+    // Nếu lượt khác đã nhận việc, dọn PNG của lượt hiện tại để tránh để lại tệp mồ côi.
     if (lostClaim) {
       if (outputKey) await fileStorage.deleteObject({ storageKey: outputKey }).catch(() => {});
       throw new AppError(409, "ORDER_PRINT_PROCESSING", "File thành phẩm đang được xử lý bởi một lượt khác.");

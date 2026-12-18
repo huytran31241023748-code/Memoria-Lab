@@ -19,7 +19,7 @@ const markup = `<div class="au-toolbar">
  <dialog class="au-dialog" data-au-detail aria-labelledby="au-detail-title"><header><h2 id="au-detail-title">Chi tiết tài khoản</h2></header><div data-au-detail-body></div><footer><button type="button" data-au-detail-close>Đóng</button><span data-au-detail-action></span></footer></dialog>
  <dialog class="au-dialog au-confirm" data-au-confirm aria-labelledby="au-confirm-title"><header><h2 id="au-confirm-title"></h2></header><div class="au-confirm-body"><p data-au-confirm-account></p><p data-au-confirm-description></p><p class="au-error" data-au-confirm-feedback role="status" aria-live="polite"></p></div><footer><button type="button" data-au-cancel>Hủy</button><button type="button" class="au-primary" data-au-confirm-save>Xác nhận</button></footer></dialog>`;
 
-// Reuse PR67's list/status API; search runs on the server before pagination.
+// Dùng lại API danh sách và đổi trạng thái của PR67. Máy chủ tìm kiếm trước khi phân trang.
 export function manageAdminUsers({ root, request = apiRequest }) {
   if (!root) throw new Error('ADMIN_USERS_ROOT_REQUIRED');
   const doc = root.ownerDocument, view = doc.defaultView, $ = selector => root.querySelector(selector);

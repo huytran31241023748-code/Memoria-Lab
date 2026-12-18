@@ -374,7 +374,7 @@
   aspect-ratio: 1.32;
 }
 
-/* Rotate the printer and paper together so the paper travels in line with the slot. */
+/* Xoay máy in và giấy cùng góc để ảnh chạy đúng hướng khe in. */
 .home-printer__machine {
   position: absolute;
   z-index: 2;
@@ -686,7 +686,7 @@
 
 .home-page .featured-products__grid { row-gap: clamp(30px, 3.8vw, 42px); }
 
-/* Uiverse references: mustafa7799's press depth and satyamchaudharydev's hover shine. */
+/* Tham khảo Uiverse: hiệu ứng nhấn của mustafa7799 và hiệu ứng sáng khi rê chuột của satyamchaudharydev. */
 .home-page main :is(.btn, .featured-products__all) {
   position: relative;
   isolation: isolate;

@@ -56,6 +56,7 @@ export function mountContactForm(form) {
     setStatus("", "pending");
 
     try {
+      // Giữ request_id khi gửi lại cùng nội dung để máy chủ nhận diện yêu cầu đã lưu.
       if (payload !== lastPayload || !requestId) requestId = crypto.randomUUID();
       lastPayload = payload;
       const result = await apiRequest("contact", { method: "POST", body: JSON.stringify({ ...input, request_id: requestId }) });

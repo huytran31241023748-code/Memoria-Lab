@@ -1,6 +1,6 @@
--- CHỈ ĐỌC. Chọn đúng database local/thử nghiệm trước khi chạy.
--- Catalog hiện hành kỳ vọng dựa trên manifest.json và migration 007/008/012.
--- Báo riêng SP6 v1 lịch sử; dữ liệu asset có thể được seed ở đầu việc sau.
+-- CHỈ ĐỌC. Chọn đúng cơ sở dữ liệu local hoặc thử nghiệm trước khi chạy.
+-- Danh mục đối chiếu lấy từ manifest.json và migration 007/008/012.
+-- Báo riêng SP6 v1 lịch sử vì các bản ghi tài nguyên có thể được nạp sau.
 SET NOCOUNT ON;
 
 SELECT N'MISSING_TABLE' AS status, required.table_name

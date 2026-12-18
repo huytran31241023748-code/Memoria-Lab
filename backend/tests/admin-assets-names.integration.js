@@ -1,4 +1,4 @@
-// Hồi quy chỉ đọc trên database local riêng, không chạy với database dùng chung.
+// Hồi quy chỉ đọc trên cơ sở dữ liệu local dành riêng cho ca thử, không dùng database chung.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { getPool, closePool } = require('../src/config/database');

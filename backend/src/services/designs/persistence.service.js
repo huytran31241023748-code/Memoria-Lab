@@ -43,6 +43,7 @@ function createPersistenceService({
   files = fileModel,
   fileStorage = storage,
 } = {}) {
+  // Phân biệt tệp ảnh nguồn, xem trước và in để kiểm tra đúng quyền và mục đích khi lưu thiết kế.
   async function validateFileReferences(input, userId, transaction) {
     const references = [
       [input.previewFileId, "preview"],
@@ -164,6 +165,7 @@ function createPersistenceService({
       }, transaction);
       if (!design) throw new AppError(404, "DESIGN_NOT_FOUND", "Không tìm thấy thiết kế.");
 
+      // Ràng buộc phiên bản gốc với đúng thiết kế trước khi ghi bản chỉnh sửa.
       const baseVersion = await versions.findVersionByPair({
         designId: input.designId,
         versionId: input.versionId,
@@ -198,6 +200,7 @@ function createPersistenceService({
       const physicalSize = keepsTemplate ? baseVersion.physical_size : template.physical_size;
       await validateFileReferences({ ...input, canvasConfigJson }, userId, transaction);
 
+      // Cấp số phiên bản kế tiếp từ bản mới nhất để mỗi lần chỉnh sửa vẫn giữ được các bản đã lưu trước đó.
       const versionNo = latest.version_no + 1;
       const version = await versions.insertVersion({
         designId: input.designId,
@@ -263,6 +266,7 @@ function createPersistenceService({
     }));
   }
 
+  // Kiểm tra chủ sở hữu thiết kế và phiên bản được yêu cầu trước khi trả tệp.
   async function getDesignAsset(command) {
     const userId = requireUserId(command.user);
     const input = validator.getDesignAsset(command);

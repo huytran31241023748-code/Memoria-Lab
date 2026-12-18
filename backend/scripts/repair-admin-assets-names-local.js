@@ -1,4 +1,4 @@
-// Không chạy lại seed baseline để sửa tên; trình chạy này đọc SQL bằng UTF-8 nghiêm ngặt.
+// Trình sửa tên dùng dữ liệu hiện có, không chạy lại seed baseline; đọc SQL bằng UTF-8 nghiêm ngặt.
 const fs = require('node:fs');
 const path = require('node:path');
 const { getPool, closePool } = require('../src/config/database');

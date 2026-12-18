@@ -12,7 +12,7 @@ export function reveal(node, frames, duration, delay = 0) {
   if (node && allowed(node)) node.animate?.(frames, {duration, delay, easing: "ease-out", fill: "backwards"});
 }
 
-// Giữ sẵn độ rộng nhãn cuối; trình đọc màn hình luôn nhận giá trị thật.
+// Chừa sẵn chiều rộng theo nhãn cuối; trình đọc màn hình luôn nhận giá trị thật.
 export function countUp(node, value, suffix = "") {
   const win = node.ownerDocument.defaultView;
   if (!allowed(node) || !win.requestAnimationFrame || !/^\d+$/.test(String(value)) || BigInt(value) === 0n) return;
