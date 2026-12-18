@@ -1,5 +1,15 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 18/12/2026 — Đối chiếu đầy đủ nhánh cải tiến Admin của Lâm Phú Cường
+
+- [Bản khai báo và bảng đối chiếu 30 commit](docs/ai-usage/lam-phu-cuong/admin-improvements-2026-12-18.md) dẫn tới các khai báo đã có, bổ sung phần Việt hóa chú thích và ổn định kiểm thử Dashboard còn thiếu hồ sơ trong repo; không khai báo lặp các cải tiến đã ghi đầy đủ.
+- [Rà cuối nhánh](docs/kiem-thu/admin-improvements-final-review.md) phân biệt kết quả từng mốc, kiểm tra mới trên Node 24, sáu file local ban đầu và xung đột với main. Codex hỗ trợ rà Git/mã/tài liệu và chạy kiểm tra; không sửa lịch sử, khai báo thành viên khác hoặc ghi database production.
+
+## 18/12/2026 — Icon tìm kiếm Khuyến mãi Admin
+
+- Codex hỗ trợ thu ngắn ô tìm kiếm, chuyển icon sang mép phải thành nút submit, dùng handler tìm kiếm sẵn có.
+- Tệp mã: `admin.html`, `css/admin-promotions.css`. Kết quả và giới hạn tại [hồ sơ kiểm thử](docs/kiem-thu/admin-promotion-search-icon.md).
+
 ## 18/12/2026 — Dọn API duyệt thiết kế đã lỗi thời
 
 - Codex hỗ trợ rà bên gọi, gỡ ba route 501 cùng sáu file khung backend và một module khung frontend không dùng, dọn import/export, module-manifest và tài liệu tham chiếu. Giữ schema, trạng thái lịch sử và các luồng hủy/thanh toán/sản xuất/tải file.
@@ -131,7 +141,7 @@
 - Codex hỗ trợ bỏ nút Tìm kiếm, căn hai ô trạng thái sang phải và cho ô từ khóa tự lọc sau 300 ms theo yêu cầu người dùng.
 - Tệp mã: `js/admin/orders.js`, `css/admin-orders.css`. Kết quả và giới hạn kiểm chứng: [hồ sơ kiểm thử](docs/kiem-thu/admin-order-filter-layout.md).
 
-Tổng hợp từ 64 bản khai báo của 8 thành viên tại [docs/ai-usage](docs/ai-usage/), gồm các giai đoạn đã nộp. Kết quả bên dưới phản ánh môi trường và thời điểm ghi trong từng bản khai báo. Link nguồn dẫn tới phần yêu cầu, công cụ, kết quả và giới hạn mà thành viên đã ghi.
+Tổng hợp từ 65 bản khai báo của 8 thành viên tại [docs/ai-usage](docs/ai-usage/), gồm các giai đoạn đã nộp và bản đối chiếu bổ sung của Cường ngày 18/12/2026. Kết quả bên dưới phản ánh môi trường và thời điểm ghi trong từng bản khai báo. Link nguồn dẫn tới phần yêu cầu, công cụ, kết quả và giới hạn mà thành viên đã ghi.
 
 ## Tổng hợp theo thành viên
 
@@ -144,7 +154,7 @@ Tổng hợp từ 64 bản khai báo của 8 thành viên tại [docs/ai-usage](
 | Phạm Đình Quang | Xác thực, hồ sơ, địa chỉ, đơn hàng, Wishlist, Review và quản lý người dùng. | Ghi nhận 8 ca riêng cho Wishlist đạt. Các ca SQL và đầu cuối trên Azure còn giới hạn tại mốc đó. [Bản ghi](docs/ai-usage/pham-dinh-quang/gd3-wishlist.md) | 13 |
 | Vũ Hà Phi Yến | Email Brevo, metadata và quyền tệp, lưu trữ R2 và bàn giao API thành phẩm có QR. | Bản ghi nêu kiểm thử backend và đối chiếu route với tài liệu API. Lượt rà tài liệu SP7 không chạy migration hay gọi lại Azure, R2, Brevo. [Bản ghi](docs/ai-usage/vu-ha-phi-yen/gd3-bo-sung-metada-upload-file-email-R2.md) | 3 |
 | Vũ Trọng Huy (Vũ Huy) | Phí vận chuyển, VNPay Sandbox, kết quả thanh toán, màn quản trị và FAQ. | Ghi nhận 46/46 ca Shipping bằng mock đạt tại mốc 10/12. Lượt đó chưa kiểm thử SQL Server thật hoặc Render. [Bản ghi](docs/ai-usage/vu-trong-huy/gd2-shipping-fee-cod-vnpay.md) | 2 |
-| Lâm Phú Cường | Admin, voucher, Dashboard, tài nguyên Studio và bàn giao thành phẩm. | Verifier ghi nhận 7 mẫu, 29 tài nguyên và 9 liên kết. SQL chạy trong cơ sở dữ liệu thử riêng. [Bản ghi](docs/ai-usage/lam-phu-cuong/gd3-studio-asset-verify.md) | 10 |
+| Lâm Phú Cường | Admin, voucher, Dashboard, tài nguyên Studio và bàn giao thành phẩm. | Verifier ghi nhận 7 mẫu, 29 tài nguyên và 9 liên kết. SQL chạy trong cơ sở dữ liệu thử riêng. [Bản ghi](docs/ai-usage/lam-phu-cuong/gd3-studio-asset-verify.md). [Đối chiếu 30 commit Admin ngày 18/12](docs/ai-usage/lam-phu-cuong/admin-improvements-2026-12-18.md). | 11 |
 
 ## Danh mục bản khai báo
 
@@ -247,9 +257,10 @@ Mở từng nhóm để xem đủ bản ghi. Các ví dụ prompt và yêu cầu
 </details>
 
 <details>
-<summary>Lâm Phú Cường (10 bản)</summary>
+<summary>Lâm Phú Cường (11 bản)</summary>
 
 - [Khai báo sử dụng AI — GĐ2: Admin, voucher và tài nguyên Studio](docs/ai-usage/lam-phu-cuong/gd2-admin-voucher-tai-nguyen-studio.md)
+- [Khai báo sử dụng AI — Cải tiến Admin ngày 18/12/2026](docs/ai-usage/lam-phu-cuong/admin-improvements-2026-12-18.md)
 - [GĐ3 — Admin Studio Assets](docs/ai-usage/lam-phu-cuong/gd3-admin-assets.md)
 - [Hỗ trợ AI — tinh chỉnh Dashboard GĐ3](docs/ai-usage/lam-phu-cuong/gd3-admin-dashboard-refinement.md)
 - [Khai báo sử dụng AI — Dashboard Admin GĐ3](docs/ai-usage/lam-phu-cuong/gd3-admin-dashboard.md)
