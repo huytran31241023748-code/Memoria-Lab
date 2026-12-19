@@ -81,3 +81,259 @@
   .site-header__inner .brand__wordmark { width: 125px; }
   .site-header__inner .account-guest { font-size: 11px; }
 }
+
+
+/* =========================================================
+   MEMORIA LAB - SHARED FOOTER
+   Desktop / Tablet / Mobile + Memory Snow Effect
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   1. FOOTER LAYOUT - DESKTOP
+   --------------------------------------------------------- */
+
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.site-footer__inner {
+  position: relative;
+  z-index: 1;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(0, 1.2fr);
+
+  gap: 32px;
+  align-items: start;
+}
+
+.site-footer__inner > * {
+  min-width: 0;
+}
+
+.site-footer__bottom {
+  position: relative;
+  z-index: 1;
+}
+
+.site-footer__brand,
+.site-footer__nav,
+.site-footer__contact {
+  min-width: 0;
+}
+
+.site-footer__desc {
+  overflow-wrap: anywhere;
+}
+
+.site-footer .footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.site-footer .footer-link {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+
+/* ---------------------------------------------------------
+   2. MEMORY SNOW - SHARED FOOTER
+   Tái sử dụng hình bông tuyết và animation Memory
+   --------------------------------------------------------- */
+
+.site-footer .memory-snow--footer {
+  container-type: size;
+  --snow-travel: calc(100cqh + 32px);
+  position: absolute;
+  z-index: 0;
+
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+  pointer-events: none;
+
+  visibility: hidden;
+}
+
+.site-footer .memory-snow--footer.memory-snow--in-view {
+  visibility: visible;
+}
+
+.site-footer .memory-snow--footer .memory-flake {
+  position: absolute;
+  top: -20px;
+
+  left: var(--snow-x);
+
+  width: var(--snow-size);
+  height: var(--snow-size);
+
+  filter:
+    drop-shadow(0 0 1px #6b819680)
+    blur(var(--snow-blur));
+
+  opacity: 0;
+}
+
+/* Hình bông tuyết sử dụng SVG gốc của Memory */
+.site-footer .memory-snow--footer .memory-flake::before {
+  content: "";
+
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  background: #fffdf7;
+
+  mask:
+    url("../assets/studio/stickers/stk_snowflake.svg")
+    center / contain no-repeat;
+}
+
+/* Sử dụng đúng animation memory-fall của Memory */
+.site-footer .memory-snow--footer.memory-snow--in-view .memory-flake {
+  animation:
+    memory-fall
+    var(--snow-duration)
+    var(--snow-delay)
+    linear
+    infinite;
+}
+
+/* Animation gốc của Memory được khai báo tại đây
+   để footer hoạt động trên cả những trang không nạp memory.css. */
+
+@keyframes memory-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  12%, 87% {
+    opacity: var(--snow-opacity);
+  }
+
+  100% {
+    opacity: 0;
+    transform:
+      translate3d(
+        var(--snow-drift),
+        var(--snow-travel, calc(100dvh + 32px)),
+        0
+      )
+      rotate(var(--snow-turn));
+  }
+}
+
+
+/* ---------------------------------------------------------
+   3. TABLET - 2 CỘT
+   --------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+
+  .site-footer__inner {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 28px 24px;
+  }
+
+  .site-footer__brand {
+    grid-column: 1 / -1;
+  }
+
+}
+
+
+/* ---------------------------------------------------------
+   4. MOBILE - 1 CỘT
+   --------------------------------------------------------- */
+
+@media (max-width: 767px) {
+
+  .site-footer {
+    padding: 36px 0 24px;
+  }
+
+  .site-footer__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .site-footer__brand {
+    grid-column: auto;
+  }
+
+  .site-footer__title {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .site-footer .footer-link {
+    min-height: 36px;
+    font-size: 13px;
+  }
+
+  .site-footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .site-footer__copyright {
+    font-size: 12px;
+  }
+
+}
+
+
+/* ---------------------------------------------------------
+   5. SMALL MOBILE
+   --------------------------------------------------------- */
+
+@media (max-width: 370px) {
+
+  .site-footer__inner {
+    gap: 20px;
+  }
+
+  .site-footer .brand__wordmark--footer {
+    width: 200px;
+  }
+
+}
+
+
+/* ---------------------------------------------------------
+   6. ACCESSIBILITY
+   --------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .site-footer .memory-snow--footer {
+    display: none !important;
+  }
+
+  .site-footer .memory-snow--footer .memory-flake {
+    animation: none !important;
+  }
+
+}
