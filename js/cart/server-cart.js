@@ -610,7 +610,11 @@
     box.innerHTML = `
       <h2 id="cart-suggest-title" class="cart-suggest__title">Có thể bạn cũng thích</h2>
       <ul class="cart-suggest__list">${picks.map((product) => `
-        <li class="cart-suggest__item"><a href="product-detail.html?id=${Number(product.id)}">
+        <li class="cart-suggest__item">
+          <button type="button" class="cart-suggest__zoom" data-quick-view="${Number(product.id)}" aria-label="Xem nhanh ${escape(product.name)}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
+          <a href="product-detail.html?id=${Number(product.id)}">
           <img src="${escape(product.image || "")}" alt="" width="160" height="160" loading="lazy" decoding="async">
           <span class="cart-suggest__name">${escape(product.name)}</span>
           <span class="cart-suggest__price">${money(product.price)}</span></a>
@@ -980,6 +984,16 @@
         event.preventDefault();
         toast("Không thể giữ thông tin dòng giỏ. Vui lòng cho phép lưu trữ trình duyệt rồi thử lại.", "error");
       }
+    });
+    // Nút phóng to ở góc ảnh gợi ý: mở popup xem nhanh (chọn lựa chọn, số lượng, thêm giỏ hoặc sang Studio).
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest?.("[data-quick-view]");
+      if (!button) return;
+      const product = (window.products || []).find((p) => String(p.id) === button.dataset.quickView);
+      if (!product) return;
+      window.MemoriaQuickView?.open(product, {
+        onAdded: async () => { if (state.mode === "server") await refreshFromServer(); },
+      });
     });
     // Nút "Thêm vào giỏ" ở phần gợi ý mua kèm.
     document.addEventListener("click", async (event) => {
