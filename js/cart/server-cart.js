@@ -19,6 +19,7 @@
   // Ngưỡng miễn phí giao hàng đã chốt trong Doc (cả 3 vùng: 300.000đ tiền hàng sau voucher).
   // Ở giỏ chỉ để nhắc khách; phí chính thức do backend tính khi tạo đơn.
   const FREE_SHIP_THRESHOLD = 300000;
+  const ESTIMATED_SHIPPING = 30000; // phí vận chuyển tạm tính hiển thị ở giỏ; phí thật tính ở bước Thanh toán
   const SELECTION_KEY = "memoria_checkout_selection";
   const FIXED_UPLOAD_PRODUCTS = new Set([4, 6, 7, 8]);
   const STUDIO_PRODUCTS = new Set([1, 2, 3, 5]); // cùng danh sách với js/product-detail/photo-upload.js
@@ -383,7 +384,7 @@
     const disabled = !canCheckout(items);
     const mainHref = guest ? LOGIN_URL : "checkout.html";
     const goAttr = guest ? "" : " data-go-checkout";
-    const mainText = "Thanh toán";
+    const mainText = "Mua hàng";
     const disabledAttr = disabled ? ' aria-disabled="true" aria-describedby="cart-checkout-reason"' : "";
     const reason = guest
       ? `<a class="text-link" href="${LOGIN_URL}">Đăng nhập</a> để thêm ảnh, thanh toán và áp dụng mã giảm giá.`
@@ -392,16 +393,23 @@
     const voucher = state.voucher;
     const applied = voucher?.result?.valid && voucher.key === key ? voucher.result : null;
     const discount = applied ? applied.discount_total : 0;
+    // Phí vận chuyển tạm tính chỉ để khách hình dung tổng; phí thật tính ở bước Thanh toán theo địa chỉ.
+    const shipping = !items.length || subtotal - discount >= FREE_SHIP_THRESHOLD ? 0 : ESTIMATED_SHIPPING;
     box.innerHTML = `
       <h2 id="cart-summary-title" class="cart-summary__title">Tổng kết đơn hàng</h2>
       ${voucherHtml(guest, applied)}
       <dl class="cart-summary__list" aria-live="polite">
         <div class="cart-summary__row cart-summary__row--total"><dt>Tổng tiền sản phẩm</dt><dd id="summary-total-price">${money(subtotal)}</dd></div>
-        ${applied ? `<div class="cart-summary__row cart-summary__row--discount"><dt>Giảm giá (${escape(applied.voucher_code)})</dt><dd>−${money(discount)}</dd></div>
-        <div class="cart-summary__row cart-summary__row--after"><dt>Sau giảm</dt><dd>${money(subtotal - discount)}</dd></div>
-        ${subtotal - discount >= FREE_SHIP_THRESHOLD ? `<div class="cart-summary__row cart-summary__row--ship"><dt>Phí vận chuyển</dt><dd>Miễn phí</dd></div>` : ""}` : ""}
+        ${applied ? `<div class="cart-summary__row cart-summary__row--discount"><dt>Giảm giá (${escape(applied.voucher_code)})</dt><dd>−${money(discount)}</dd></div>` : ""}
+        <div class="cart-summary__row cart-summary__row--ship">
+          <dt>Phí vận chuyển tạm tính
+            <button type="button" class="cart-ship-tip" data-ship-tip aria-expanded="${state.shipTipOpen ? "true" : "false"}" aria-controls="cart-ship-tip" aria-label="Phí vận chuyển được tính thế nào?">?</button>
+            <span class="cart-ship-tip__bubble" id="cart-ship-tip" role="note"${state.shipTipOpen ? "" : " hidden"}>Phí vận chuyển tạm tính là 30.000đ. Phí thực tế từ 20.000đ đến 40.000đ tùy khu vực và sẽ được cập nhật khi bạn nhập địa chỉ tại bước Thanh toán.</span>
+          </dt>
+          <dd>${!items.length ? "—" : shipping === 0 ? "Miễn phí" : money(shipping)}</dd>
+        </div>
+        <div class="cart-summary__row cart-summary__row--grand"><dt>Tạm tính</dt><dd>${money(subtotal - discount + shipping)}</dd></div>
       </dl>
-      ${applied && subtotal - discount >= FREE_SHIP_THRESHOLD ? "" : `<p class="cart-summary__hint">Phí vận chuyển tính ở bước sau.</p>`}
       <a class="btn btn--primary cart-summary__checkout${disabled ? " is-disabled" : ""}" href="${mainHref}"${goAttr}${disabledAttr}>${mainText}</a>
       ${disabled ? `<p class="cart-summary__hint cart-summary__hint--warn" id="cart-checkout-reason">${reason}</p>` : ""}
       <a class="btn btn--secondary cart-summary__continue" href="products.html">Tiếp tục mua sắm</a>`;
@@ -994,6 +1002,22 @@
       window.MemoriaQuickView?.open(product, {
         onAdded: async () => { if (state.mode === "server") await refreshFromServer(); },
       });
+    });
+    // Dấu ? cạnh "Phí vận chuyển tạm tính": bấm để hiện / ẩn giải thích; bấm chỗ khác hoặc Esc để ẩn.
+    document.addEventListener("click", (event) => {
+      const tip = event.target.closest?.("[data-ship-tip]");
+      if (!tip && !state.shipTipOpen) return;
+      if (!tip && event.target.closest?.("#cart-ship-tip")) return;
+      state.shipTipOpen = tip ? !state.shipTipOpen : false;
+      const bubble = document.getElementById("cart-ship-tip");
+      if (bubble) bubble.hidden = !state.shipTipOpen;
+      document.querySelector("[data-ship-tip]")?.setAttribute("aria-expanded", String(state.shipTipOpen));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !state.shipTipOpen) return;
+      state.shipTipOpen = false;
+      document.getElementById("cart-ship-tip")?.setAttribute("hidden", "");
+      document.querySelector("[data-ship-tip]")?.setAttribute("aria-expanded", "false");
     });
     // Nút "Thêm vào giỏ" ở phần gợi ý mua kèm.
     document.addEventListener("click", async (event) => {
