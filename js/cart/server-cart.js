@@ -293,12 +293,14 @@
         <div class="cart-row__product">
           <a class="cart-row__media" href="product-detail.html?id=${productId}" aria-label="Xem chi tiết ${name}">${image}</a>
           <div class="cart-row__info">
-            <h3 class="cart-row__name"><a href="product-detail.html?id=${productId}">${name}</a></h3>
-            ${spec ? `<p class="cart-row__spec">${spec}</p>` : ""}
-            <p class="cart-row__unit-m">${copyPriceLabel}</p>
-            ${blocked ? `<p class="cart-row__status" id="cart-status-${id}">${escape(statusLabel)}</p>` : `<span class="sr-only" id="cart-status-${id}">${escape(statusLabel)}</span>`}
-            ${combo ? `<div class="cart-row__parts">${combo}</div>` : ""}${note}${pending}${done}
-            ${action || editOptionsHref ? `<div class="cart-row__actions">${action}${editOptionsHref ? ` <a class="cart-row__action" href="${editOptionsHref}">Sửa tùy chọn</a>` : ""}</div>` : ""}
+            <div class="cart-row__details">
+              <h3 class="cart-row__name"><a href="product-detail.html?id=${productId}">${name}</a></h3>
+              ${spec ? `<p class="cart-row__spec">${spec}</p>` : ""}
+              <p class="cart-row__unit-m">${copyPriceLabel}</p>
+              ${blocked ? `<p class="cart-row__status" id="cart-status-${id}">${escape(statusLabel)}</p>` : `<span class="sr-only" id="cart-status-${id}">${escape(statusLabel)}</span>`}
+              ${combo ? `<div class="cart-row__parts">${combo}</div>` : ""}${note}${pending}${done}
+              ${action || editOptionsHref ? `<div class="cart-row__actions">${action}${editOptionsHref ? ` <a class="cart-row__action" href="${editOptionsHref}">Sửa tùy chọn</a>` : ""}</div>` : ""}
+            </div>
             ${!blocked && printCopies > 1 ? `<p class="cart-row__copy-note">Dùng cùng một thiết kế cho ${printCopies} bản in.</p>` : ""}
           </div>
         </div>
@@ -368,10 +370,14 @@
       ? `Miễn phí giao hàng cho đơn từ ${money(FREE_SHIP_THRESHOLD)}`
       : done ? "Đơn hàng đủ điều kiện miễn phí giao hàng"
         : `Mua thêm <strong>${money(missing)}</strong> để được miễn phí giao hàng`;
+    const compactText = subtotal <= 0
+      ? `Miễn phí giao từ ${money(FREE_SHIP_THRESHOLD)}`
+      : done ? "Đã được miễn phí giao hàng"
+        : `Mua thêm <strong>${money(missing)}</strong> để miễn phí giao`;
     strip.className = `cart-freeship${done ? " is-done" : ""}`;
     strip.hidden = false;
     strip.innerHTML = `
-      <p class="cart-freeship__text">${text}</p>
+      <p class="cart-freeship__text"><span>${text}</span><span class="cart-freeship__compact">${compactText}</span></p>
       <div class="cart-freeship__bar" role="progressbar" aria-label="Tiến độ miễn phí giao hàng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></div>`;
   }
 
@@ -415,8 +421,34 @@
       <a class="btn btn--secondary cart-summary__continue" href="products.html">Tiếp tục mua sắm</a>`;
     // Ngưỡng miễn phí tính trên tiền hàng sau voucher (Doc).
     renderFreeShip(subtotal - discount);
+    renderMobileBar({ total: subtotal - discount + shipping, count: items.length, disabled, mainHref, goAttr });
     if (voucher && voucher.key !== key && !voucher.loading) scheduleVoucherCheck();
     if (state.wallet.loaded && state.wallet.key !== key) scheduleWalletRefresh();
+  }
+
+  // Thanh dưới cố định trên điện thoại: luôn thấy Tạm tính và nút Thanh toán.
+  // Ẩn khi khung Tổng kết đang hiện trên màn hình để không lặp hai nút.
+  let summaryWatcher = null;
+  function renderMobileBar({ total, count, disabled, mainHref, goAttr }) {
+    let bar = document.getElementById("cart-checkout-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "cart-checkout-bar";
+      bar.className = "cart-checkout-bar";
+      document.body.appendChild(bar);
+    }
+    const label = state.mode === "guest" ? "Đăng nhập để thanh toán" : count ? `Tạm tính (${count} sản phẩm)` : "Chưa chọn sản phẩm";
+    bar.innerHTML = `
+      <div class="cart-checkout-bar__total"><span>${label}</span><strong>${money(total)}</strong></div>
+      <a class="btn btn--primary cart-checkout-bar__go${disabled ? " is-disabled" : ""}" href="${mainHref}"${goAttr}${disabled ? ' aria-disabled="true"' : ""}>Thanh toán</a>`;
+    const content = document.getElementById("cart-content");
+    bar.hidden = !content || content.hidden;
+    if (!summaryWatcher && typeof IntersectionObserver === "function" && summaryBox()) {
+      summaryWatcher = new IntersectionObserver(([entry]) => {
+        document.getElementById("cart-checkout-bar")?.classList.toggle("is-tucked", entry.isIntersecting);
+      });
+      summaryWatcher.observe(summaryBox());
+    }
   }
 
   // ---------- Mã giảm giá trong giỏ (QUY TẮC 8.5) ----------
@@ -744,6 +776,7 @@
       list.replaceChildren();
       document.getElementById("cart-freeship")?.setAttribute("hidden", "");
       document.getElementById("cart-suggest")?.setAttribute("hidden", "");
+      document.getElementById("cart-checkout-bar")?.setAttribute("hidden", "");
       return;
     }
     empty.hidden = true;
