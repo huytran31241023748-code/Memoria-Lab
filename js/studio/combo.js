@@ -1,6 +1,7 @@
 import { finalizeStudioExport, saveCartDesignVersion } from "./persistence.js";
 import { accessPreviewFiles } from "./preview-files.js";
 
+// Chỉ mở cấu hình thành phần khi ngữ cảnh thuộc sản phẩm combo SP8.
 export function editComboDesigns(context) {
   if (context?.productId !== 8) return null;
   return {
@@ -10,6 +11,7 @@ export function editComboDesigns(context) {
   };
 }
 
+// Tạo bản nháp mới hoặc cập nhật phiên bản hiện có qua API Designs.
 async function saveDraftRemote(product, data, comboGroupId = null) {
   const designId = Number(data.designId);
   const hasDesign = Number.isSafeInteger(designId) && designId > 0;
@@ -39,6 +41,7 @@ async function saveDraftRemote(product, data, comboGroupId = null) {
   return result;
 }
 
+// Thử lưu theo liên kết hiện tại; khi xung đột cart, bỏ ID cũ và tạo bản độc lập.
 export function persistPreview(product, data, finalize, onSaved = () => {}) {
   return saveCartDesignVersion(
     () => persistVersions(product, data, finalize, onSaved),
@@ -54,6 +57,7 @@ export function persistPreview(product, data, finalize, onSaved = () => {}) {
   );
 }
 
+// Lưu từng thiết kế thành phần và chỉ gắn file xuất khi chế độ hoàn tất yêu cầu.
 async function persistVersions(product, data, finalize, onSaved) {
   const combo = product.id === 8;
   const drafts = combo ? data.components : [data];

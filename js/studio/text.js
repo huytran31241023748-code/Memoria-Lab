@@ -1,3 +1,4 @@
+// Chuẩn hóa vùng chữ và kiểm tra nội dung, độ dài, cỡ chữ cùng màu trước khi thêm.
 export function editStudioText(context) {
   const content = String(context.content ?? "");
   const zone = context.zone === "caption" ? "caption" : "free";

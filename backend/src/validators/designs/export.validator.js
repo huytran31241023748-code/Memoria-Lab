@@ -1,5 +1,6 @@
 const { AppError } = require("../../utils/app-error");
 
+// Chuyển ID thành số nguyên dương an toàn trong giới hạn kiểu INT của SQL Server.
 function positiveInt(value, name) {
   if (!/^[1-9]\d*$/.test(String(value ?? ""))) {
     throw new AppError(400, "INVALID_DESIGN_EXPORT", `${name} phải là số nguyên dương.`);
@@ -11,6 +12,7 @@ function positiveInt(value, name) {
   return parsed;
 }
 
+// Chỉ nhận đúng các ID cần cho xuất và bảo đảm preview khác PNG in.
 function exportDesign(input = {}) {
   const body = input.body || {};
   const expected = ["version_id", "preview_file_id", "print_file_id"].sort();

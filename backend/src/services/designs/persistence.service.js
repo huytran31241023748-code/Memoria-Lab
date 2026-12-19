@@ -14,6 +14,7 @@ function requireUserId(user) {
   return user.id;
 }
 
+// Chuẩn hóa dữ liệu thiết kế và phiên bản thành cấu trúc phản hồi API.
 function responseDesign(design, version) {
   return {
     design_id: design.design_id,
@@ -70,6 +71,7 @@ function createPersistenceService({
     }
   }
 
+  // Tạo thiết kế và phiên bản đầu tiên sau khi kiểm tra sản phẩm, mẫu và các file được tham chiếu.
   async function createDesign(command) {
     const userId = requireUserId(command.user);
     const input = validator.createDesign(command);
@@ -149,6 +151,7 @@ function createPersistenceService({
     }
   }
 
+  // Tạo phiên bản kế tiếp từ phiên bản mới nhất để tránh ghi đè thay đổi đồng thời.
   async function updateDesign(command) {
     const userId = requireUserId(command.user);
     const input = validator.updateDesign(command);
@@ -235,6 +238,7 @@ function createPersistenceService({
     }
   }
 
+  // Trả phiên bản yêu cầu cùng metadata mẫu sau khi xác nhận thiết kế thuộc người gọi.
   async function getDesign(command) {
     const userId = requireUserId(command.user);
     const { designId, versionId } = validator.getDesign(command);
@@ -251,6 +255,7 @@ function createPersistenceService({
     };
   }
 
+  // Trả danh sách rút gọn các thiết kế có phiên bản của người dùng hiện tại.
   async function listDesigns(command) {
     const userId = requireUserId(command.user);
     const designsList = await designs.listOwnedDesigns({ userId });

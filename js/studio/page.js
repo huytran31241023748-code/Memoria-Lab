@@ -30,6 +30,7 @@ import { addStudioSticker } from "./stickers.js";
 import { loadStudioTemplateProduct } from "./template-api.js";
 import { loadStudioCatalog, registerHistoricalStickers } from "./catalog.js";
 
+// Hằng số phiên, giới hạn dữ liệu preview và tiện ích truy vấn DOM của trang.
 const $ = (selector) => document.querySelector(selector);
 const on = (selector, eventName, handler) => $(selector)?.addEventListener(eventName, handler);
 const PHOTOBOOTH_STORAGE_KEY = "memoria_photobooth_captures";
@@ -40,6 +41,7 @@ const UNSUPPORTED_MESSAGE = "Sản phẩm này chưa nằm trong phạm vi Studi
 
 let ctaActionStatusOnly = false;
 
+// Đọc ảnh Photobooth đã lưu trong phiên để khôi phục vào các ô Studio.
 function readPhotoboothCaptures() {
   try {
     const stored = JSON.parse(sessionStorage.getItem(PHOTOBOOTH_STORAGE_KEY) || "null");
@@ -50,6 +52,7 @@ function readPhotoboothCaptures() {
   }
 }
 
+// Chỉ nhận trạng thái preview có cấu hình canvas hợp lệ về cấu trúc cơ bản.
 function readStudioPreviewState() {
   try {
     const stored = JSON.parse(sessionStorage.getItem(STUDIO_PREVIEW_STORAGE_KEY) || "null");
@@ -59,6 +62,7 @@ function readStudioPreviewState() {
   }
 }
 
+// Tạo ảnh JPEG xem trước đã thu nhỏ để giảm dung lượng lưu trong phiên.
 async function createCleanPreviewDataUrl(canvas, product) {
   const sourceDataUrl = await canvas.exportDataUrl(1);
   const image = new Image();
@@ -86,6 +90,7 @@ async function createCleanPreviewDataUrl(canvas, product) {
   return dataUrl;
 }
 
+// Ghép ảnh in các thành phần combo thành một ảnh đại diện trên trang preview.
 async function createComboPreviewDataUrl(components) {
   const images = [];
   try {
@@ -112,6 +117,7 @@ async function createComboPreviewDataUrl(components) {
   }
 }
 
+// Lưu trạng thái preview có giới hạn; khi quota đầy, dọn dữ liệu tạm có thể tạo lại.
 function savePreviewState(state) {
   const serialized = JSON.stringify(state);
   if (new Blob([serialized]).size > MAX_PREVIEW_STATE_BYTES) {
@@ -135,6 +141,7 @@ function savePreviewState(state) {
   }
 }
 
+// Ánh xạ tên bộ lọc Photobooth sang nhãn lưu trong cấu hình Studio.
 function normalizePhotoboothFilter(filter) {
   return {
     none: "Gốc",
@@ -144,6 +151,7 @@ function normalizePhotoboothFilter(filter) {
   }[filter] || (typeof filter === "string" ? filter : "Gốc");
 }
 
+// Hiển thị phản hồi ngắn; khi thao tác CTA thì chuyển sang vùng trạng thái cố định.
 function showToast(message, kind = "info") {
   if (ctaActionStatusOnly) {
     showCtaStatus(message, kind);
@@ -168,6 +176,7 @@ function showCtaStatus(message, kind = "info", content = null) {
   status.hidden = false;
 }
 
+// Đồng bộ trạng thái chờ lên trang và khóa các điều khiển có thể làm đổi canvas.
 function setBusy(isBusy) {
   document.body.classList.toggle("studio-is-busy", isBusy);
   $(".studio-workspace")?.setAttribute("aria-busy", String(isBusy));
@@ -203,6 +212,7 @@ function updateQuery({ designId = null, productId }) {
   history.replaceState(null, "", url);
 }
 
+// Cập nhật tên sản phẩm, kích thước in và thông tin hiển thị quanh canvas.
 function updateProductChrome(productId, productOverride = null) {
   const product = productOverride || STUDIO_PRODUCTS[productId];
   if (!product) return;
@@ -228,6 +238,7 @@ function unsupportedProductMessage(productId) {
   return `${label}: ${UNSUPPORTED_MESSAGE}`;
 }
 
+// Hiển thị số ký tự hiện tại của lời nhắn và chữ tự do.
 function updateTextCounts() {
   const captionText = $("#caption-text");
   const captionCount = $("#caption-count");
@@ -237,6 +248,7 @@ function updateTextCounts() {
   if (freeText && freeTextCount) freeTextCount.textContent = `${Array.from(freeText.value).length}/60`;
 }
 
+// Dựng danh sách lớp có thể chọn và đồng bộ dấu chọn với trạng thái Studio.
 function drawLayerList(canvas, state) {
   const list = $("#layer-list");
   if (!list) return;
@@ -261,6 +273,7 @@ function drawLayerList(canvas, state) {
   }
 }
 
+// Chuẩn bị input file để thêm nhiều ảnh hoặc thay ảnh tại một ô chỉ định.
 function openPhotoPicker({ slot = null, replace = false } = {}) {
   const input = $("#photo-upload");
   if (!input || input.disabled) return;
@@ -269,10 +282,12 @@ function openPhotoPicker({ slot = null, replace = false } = {}) {
   input.click();
 }
 
+// Một ô được xem là có ảnh nếu đã có file_id hoặc nguồn ảnh cục bộ.
 function slotHasPhoto(source, canvas) {
   return Boolean(source.file_id || canvas.getLocalImage(source.slot_index));
 }
 
+// Đồng bộ giá trị thanh zoom, phần trăm trợ năng và phần tô trên rãnh trượt.
 function updateZoomDisplay(slider, output, value, percentMultiplier = 1) {
   slider.value = String(value);
   const ratio = (slider.valueAsNumber - Number(slider.min)) / (Number(slider.max) - Number(slider.min));
@@ -282,6 +297,7 @@ function updateZoomDisplay(slider, output, value, percentMultiplier = 1) {
   output.value = percent;
 }
 
+// Cập nhật ô ảnh, số ảnh, bộ chọn đổi chỗ và thanh zoom của ảnh đang chọn.
 function drawSlots(state, canvas) {
   const list = $("#slot-list");
   if (!list) return;
@@ -345,6 +361,7 @@ function drawSlots(state, canvas) {
   }
 }
 
+// Bật/tắt undo và redo theo lịch sử cùng trạng thái xử lý hiện tại.
 function updateHistoryButtons(historyStack) {
   if (!historyStack) return;
   const busy = document.body.classList.contains("studio-is-busy");
@@ -354,6 +371,7 @@ function updateHistoryButtons(historyStack) {
   if (redoButton) redoButton.disabled = busy || !historyStack.canRedo;
 }
 
+// Chuyển lỗi xác thực/tệp/API thành hướng dẫn phù hợp trong giao diện.
 function setStatusFromError(error) {
   if (error.status === 401 || error.code === "AUTH_REQUIRED") {
     showToast("Bạn cần đăng nhập để lưu thiết kế hoặc tải ảnh riêng tư lên.", "error");
@@ -370,12 +388,14 @@ function setStatusFromError(error) {
   showToast(error.message || "Có lỗi mạng hoặc API. Vui lòng thử lại.", "error");
 }
 
+// Khởi tạo trang sau DOM: xác định luồng, sản phẩm, phiên và dữ liệu bàn giao.
 async function startStudio() {
   await new Promise((resolve) => {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", resolve, { once: true });
     else resolve();
   });
 
+  // Đọc query để phân biệt mở thiết kế, quay lại preview, Photobooth hoặc bàn giao ảnh.
   const params = new URLSearchParams(location.search);
   const source = (params.get("source") || "").toLowerCase();
   const isUploadFlow = source === "upload" || source === "product-detail" || params.get("handoff") === "product";
@@ -475,6 +495,7 @@ async function startStudio() {
   const actionDock = $(".studio-action-dock");
   const stackedLayout = window.matchMedia("(max-width: 800px)");
 
+  // Chuyển thanh hành động cạnh canvas hoặc xuống dưới theo bố cục responsive.
   const placeStudioActions = () => {
     const target = stackedLayout.matches ? workspace : productPanel;
     if (actionDock.parentElement === target) return;
@@ -485,6 +506,7 @@ async function startStudio() {
   placeStudioActions();
   stackedLayout.addEventListener("change", placeStudioActions);
 
+  // Tính tỷ lệ vừa khung xem rồi nhân với mức zoom do người dùng chọn.
   function syncCanvasView() {
     const surface = canvasViewport?.querySelector(".konvajs-content");
     if (!surface?.offsetWidth || !surface.offsetHeight) return;
@@ -598,6 +620,7 @@ async function startStudio() {
     };
   }
 
+  // Nhận cấu hình mới từ canvas và làm mới ảnh, lớp cùng lịch sử thao tác.
   function syncCanvasState(config) {
     localOnlySlots.clear();
     for (const source of config.source_images) {
@@ -612,6 +635,7 @@ async function startStudio() {
     updateHistoryButtons(historyStack);
   }
 
+  // Đưa nội dung và kiểu chữ của lớp đang chọn trở lại các trường chỉnh sửa.
   function syncTextEditor() {
     const selected = canvas.getSelectedText();
     const freeText = $("#free-text");
@@ -641,6 +665,7 @@ async function startStudio() {
     updateTextCounts();
   }
 
+  // Hiển thị rõ sản phẩm ngoài phạm vi và khóa thao tác lưu/xuất.
   function setUnsupportedSelection(productId) {
     unsupportedProductId = productId;
     const message = unsupportedProductMessage(productId);
@@ -656,6 +681,7 @@ async function startStudio() {
     setBusy(false);
   }
 
+  // Xóa cờ lỗi và mở lại các nút lưu/xuất sau khi chọn sản phẩm hợp lệ.
   function clearUnsupportedSelection() {
     unsupportedProductId = null;
     for (const selector of ["#save-draft-button", "#save-design-bottom-button", "#download-png-button"]) {
@@ -664,11 +690,13 @@ async function startStudio() {
     }
   }
 
+  // Hỏi xác nhận trước khi bỏ cấu hình đã sửa hoặc ảnh chỉ còn trên máy.
   function confirmDiscardChanges(action) {
     if (!state.dirty && localOnlySlots.size === 0) return true;
     return window.confirm(`Canvas có thay đổi chưa lưu. Bạn có chắc muốn ${action} và bỏ các thay đổi này không?`);
   }
 
+  // Tạo lại canvas với giới hạn ô ảnh và callback đồng bộ theo sản phẩm hiện tại.
   async function mountCanvasForProduct(productId, config = state.config) {
     const nextProduct = product?.id === productId ? product : STUDIO_PRODUCTS[productId];
     if (!nextProduct) throw new RangeError(unsupportedProductMessage(productId));
@@ -738,12 +766,14 @@ async function startStudio() {
     return Math.min(available.length, product.slots);
   }
 
+  // Xóa danh sách ảnh cục bộ và giải phóng các object URL do trang tạo.
   function releaseLocalImages() {
     localOnlySlots.clear();
     for (const url of localObjectUrls) URL.revokeObjectURL(url);
     localObjectUrls.clear();
   }
 
+  // Tải các ảnh còn ở máy lên Files rồi thay nguồn cục bộ bằng file_id.
   async function uploadLocalImages() {
     if (!localOnlySlots.size) return;
     await authCheck;
@@ -809,6 +839,7 @@ async function startStudio() {
   const sessionMessage = $("#session-message");
   if (canvasSizeMessage) canvasSizeMessage.textContent = "Mẫu thiết kế sẵn sàng chỉnh sửa.";
   if (sessionMessage) sessionMessage.textContent = "Đang mở mẫu thiết kế…";
+  // Nạp danh mục tài nguyên và dựng các lựa chọn sticker, nền, phông chữ.
   const stickerPicker = $("#sticker-picker");
   if (!stickerPicker) throw new Error("Không tìm thấy khu vực sticker của Studio.");
   stickerPicker.replaceChildren();
@@ -894,6 +925,7 @@ async function startStudio() {
   if (sessionMessage) sessionMessage.textContent = readyMessage;
   if (unsupportedProductId !== null) setUnsupportedSelection(unsupportedProductId);
 
+  // Lưu trạng thái hiện tại rồi mở Photobooth ở đúng ô cần chụp lại.
   async function openCameraForSlot(slot) {
     if (document.body.classList.contains("studio-is-busy")) return;
     setBusy(true);
@@ -965,6 +997,7 @@ async function startStudio() {
     return returnUrl.pathname + returnUrl.search;
   }
 
+  // Tạo liên kết đăng nhập có lưu đường quay lại Studio hiện tại.
   function showLoginCtaStatus() {
     const link = document.createElement("a");
     link.href = "login.html";
@@ -1079,6 +1112,7 @@ async function startStudio() {
     }
   }
 
+  // Điều phối thao tác lưu: chụp snapshot, khóa giao diện và báo kết quả.
   async function saveDesign(mode) {
     if (document.body.classList.contains("studio-is-busy")) return false;
     if (unsupportedProductId !== null) {
@@ -1115,6 +1149,7 @@ async function startStudio() {
     return succeeded;
   }
 
+  // Xuất PNG đã chuẩn hóa, tạo URL tải xuống và thu hồi URL cũ khi thay thế.
   async function downloadPng() {
     if (document.body.classList.contains("studio-is-busy")) return;
     if (unsupportedProductId !== null) {
@@ -1139,6 +1174,7 @@ async function startStudio() {
     finally { setBusy(false); updateHistoryButtons(historyStack); }
   }
 
+  // Đổi sản phẩm chỉ khi không bị khóa bởi giỏ và người dùng xử lý thay đổi chưa lưu.
   on("#product-select", "change", async (event) => {
     if (cartProductId !== null) {
       event.target.value = String(cartProductId);
@@ -1193,6 +1229,7 @@ async function startStudio() {
     location.href = `studio-select.html?productId=${state.productId}`;
   });
 
+  // Tách cấu hình combo thành hai thiết kế, ánh xạ slot và xuất file khi cần.
   async function prepareComboComponents(config, includeFiles) {
     const mappings = [[1, [1, 2, 3]], [4, [4]]];
     const savedParts = state.comboComponents ?? [];
@@ -1273,6 +1310,7 @@ async function startStudio() {
 
   on("#save-draft-button", "click", () => saveDesign("draft"));
   on("#save-design-bottom-button", "click", () => saveDesign("cart-ready"));
+  // Tạo ảnh xem trước, snapshot cấu hình và file thành phần trước khi chuyển trang.
   on("#preview-button", "click", async () => {
     if (document.body.classList.contains("studio-is-busy")) return;
     setBusy(true);
@@ -1340,6 +1378,7 @@ async function startStudio() {
 
   on("#studio-upload-trigger", "click", () => openPhotoPicker());
   on("#replace-slot-photo", "click", () => openPhotoPicker({ slot: state.selectedSlot, replace: true }));
+  // Gán các file được chọn vào ô trống/thay thế, xác thực và đồng bộ lên máy chủ.
   on("#photo-upload", "change", async (event) => {
     const input = event.currentTarget;
     const files = [...(input.files || [])];
@@ -1427,6 +1466,7 @@ async function startStudio() {
     }
   });
 
+  // Đồng bộ lựa chọn màu nền, khung, sticker và các thao tác văn bản với canvas.
   for (const swatch of document.querySelectorAll(".color-swatch")) {
     swatch.addEventListener("click", () => {
       selectedFrameId = null;
@@ -1472,6 +1512,7 @@ async function startStudio() {
     try { canvas.updateSelectedText({ content: event.target.value }); }
     catch (error) { showToast(error.message, "error"); }
   });
+  // Áp dụng các trường kiểu chữ hiện tại cho lớp chữ đang được chọn.
   const updateSelectedTextStyle = () => {
     if (!canvas.getSelectedText()) return;
     try {
@@ -1482,6 +1523,7 @@ async function startStudio() {
       });
     } catch (error) { showToast(error.message, "error"); }
   };
+  // Chờ phông được nạp trước khi thêm/chỉnh chữ, rồi phục hồi trạng thái nút.
   async function withFont(action, adding = false) {
     const family = fontSelect.value;
     const selection = state.selectedId;
@@ -1523,6 +1565,7 @@ async function startStudio() {
   });
   on("#layer-forward-button", "click", () => canvas.moveSelected("front"));
   on("#layer-back-button", "click", () => canvas.moveSelected("back"));
+  // Khôi phục snapshot trước/sau, bao gồm cả ảnh cục bộ chưa tải lên.
   on("#undo-button", "click", async () => {
     const snapshot = historyStack.undo();
     if (!snapshot) return;
@@ -1565,6 +1608,7 @@ async function startStudio() {
   });
 
   updateTextCounts();
+  // Xác minh phiên để bật tính năng lưu/đọc thiết kế và cập nhật thông báo đăng nhập.
   const authCheck = apiRequest("auth/me", { cache: "no-store", signal: AbortSignal.timeout(5000) })
     .then((response) => {
       const user = response?.data;
@@ -1593,6 +1637,7 @@ async function startStudio() {
       return false;
     });
 
+  // Nạp phông/sticker lịch sử, dựng lại sản phẩm và khôi phục cấu hình đã lưu.
   async function restoreDesign(design) {
     await ensureTextFonts(design.canvas_config.text_layers);
     await registerHistoricalStickers(design.canvas_config);
@@ -1695,6 +1740,7 @@ async function startStudio() {
     finally { setBusy(false); updateHistoryButtons(historyStack); }
   });
 
+  // Sau xác thực, tải danh sách và khôi phục thiết kế, ảnh giỏ hoặc dữ liệu bàn giao.
   const designLoad = authCheck.then(async (authenticated) => {
     if (unsupportedProductId !== null) setUnsupportedSelection(unsupportedProductId);
     if (!authenticated) {
@@ -1768,6 +1814,7 @@ async function startStudio() {
   });
   await Promise.all([authCheck, designLoad]);
 
+  // Hủy canvas và giải phóng URL tạm khi người dùng rời trang.
   window.addEventListener("pagehide", () => {
     canvas?.destroy();
     if (savedPngUrl) URL.revokeObjectURL(savedPngUrl);

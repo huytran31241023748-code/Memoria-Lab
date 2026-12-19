@@ -35,7 +35,7 @@
 @media (max-width: 620px) { .photobooth-main { padding-bottom: 40px; }.photobooth-content { padding-top: 22px; }.photobooth-context { align-items: flex-start; flex-direction: column; gap: 8px; }.photobooth-context h2 { font-size: 27px; }.photobooth-camera-card, .photobooth-photos-card { padding: 17px; }.photobooth-card__heading h2 { font-size: 27px; }.photobooth-controls { grid-template-columns: 1fr 1fr; }.photobooth-controls label:last-child { grid-column: 1 / -1; }.photobooth-camera-actions { grid-template-columns: 1fr 1fr; }.photobooth-camera-actions .photobooth-primary-button { grid-column: 1 / -1; order: -1; }.photobooth-navigation { align-items: stretch; flex-direction: column-reverse; }.photobooth-back-link { text-align: center; }.photobooth-camera-error { grid-template-columns: 1fr; }.photobooth-error-actions { flex-direction: column; }.photobooth-error-actions > * { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .photobooth-primary-button, .photobooth-secondary-button { transition: none; }.photobooth-flash.is-flashing { animation: none; opacity: .85; } }
 
-/* Photobooth polish: camera toggle, warning state, Christmas accents and touch targets. */
+/* Tinh chỉnh giao diện Photobooth: công tắc camera, trạng thái cảnh báo, điểm nhấn Giáng sinh và vùng chạm. */
 .photobooth-card { position: relative; overflow: hidden; }
 .photobooth-warning-icon { display: grid; place-items: center; width: 58px; height: 58px; color: #d9aeba; }
 .photobooth-warning-icon svg { width: 100%; height: 100%; fill: #f7e9ed; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.8; }

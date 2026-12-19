@@ -1,3 +1,4 @@
+// Kiểm thử tích hợp Studio: mẫu và lớp thiết kế, xuất PNG, Photobooth, combo và phiên bản trong giỏ hàng.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

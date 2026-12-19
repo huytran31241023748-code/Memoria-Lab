@@ -1,3 +1,4 @@
+// Kích thước in, số ô và cờ bố cục mà canvas dùng cho từng sản phẩm Studio.
 export const STUDIO_PRODUCTS = Object.freeze({
   1: { name: "Photostrip 1×3 – Hàn Quốc", width: 591, height: 1772, physicalSize: "5x15", slots: 3, templateCode: "TPL-PS-01", layout: "strip" },
   2: { name: "Photostrip 1×4 – Vintage", width: 591, height: 1772, physicalSize: "5x15", slots: 4, templateCode: "TPL-PS-02", layout: "strip" },
@@ -11,6 +12,7 @@ export const STUDIO_PRODUCTS = Object.freeze({
 
 export const STUDIO_PRODUCT_IDS = Object.freeze(Object.keys(STUDIO_PRODUCTS).map(Number));
 
+// Kiểm tra đủ các phần của cấu hình template trước khi tạo bản sao độc lập.
 function cloneTemplateConfig(config) {
   if (!config || typeof config !== "object" || Array.isArray(config)) {
     throw new TypeError("Studio template config must be an object.");
@@ -24,10 +26,12 @@ function cloneTemplateConfig(config) {
   return structuredClone(config);
 }
 
+// Chuẩn hóa cách ghi kích thước để đối chiếu giá trị từ các nguồn API.
 export function normalizePhysicalSize(value) {
   return String(value || "").toLowerCase().replace(/×/g, "x").replace(/\s/g, "").replace(/cm$/, "");
 }
 
+// Ghép sản phẩm API với template và nhóm tải ảnh sau khi kiểm tra khớp cấu trúc.
 export function mapStudioApiProduct(productId, apiProduct) {
   const normalizedProductId = Number(productId);
   const baseProduct = STUDIO_PRODUCTS[normalizedProductId];
@@ -71,6 +75,7 @@ export function isSupportedStudioProduct(productId) {
   return Number.isSafeInteger(Number(productId)) && Object.hasOwn(STUDIO_PRODUCTS, Number(productId));
 }
 
+// Tạo cấu hình canvas ban đầu cùng vị trí ô ảnh riêng cho từng bố cục sản phẩm.
 export function createCanvasConfig(productId, { background = "#F7EEE8", slotCount } = {}) {
   const normalizedProductId = Number(productId);
   const product = isSupportedStudioProduct(normalizedProductId) ? STUDIO_PRODUCTS[normalizedProductId] : null;
@@ -155,6 +160,7 @@ export function createCanvasConfig(productId, { background = "#F7EEE8", slotCoun
   };
 }
 
+// Khởi tạo trạng thái biên tập từ template đã cung cấp hoặc cấu hình mặc định.
 export function createStudioState(context = {}) {
   const productId = Number(context.productId ?? STUDIO_PRODUCT_IDS[0]);
   const product = context.product || STUDIO_PRODUCTS[productId];
@@ -179,6 +185,7 @@ export function createStudioState(context = {}) {
   };
 }
 
+// Quy đổi vị trí/kích thước ảnh giữa hai vùng slot, giữ crop và góc xoay.
 export function mapStudioImageTransform(image, from, to, { inverse = false } = {}) {
   const scale = inverse
     ? 1 / Math.max(from.width / to.width, from.height / to.height)

@@ -1,6 +1,6 @@
 const database = require("../../config/database");
 const { AppError } = require("../../utils/app-error");
-// Legacy canvas markers use hyphenated IDs; only known seed aliases are normalized.
+// Các marker canvas cũ dùng ID có dấu gạch nối; chỉ chuẩn hóa alias của seed đã biết.
 // Giữ nguyên mã danh mục tùy chỉnh và cấu hình canvas JSON đã lưu.
 const seededStickerAliases = new Map(require('../../../../assets/studio/manifest.json').assets
   .filter(asset => asset.type === 'sticker' && asset.code.startsWith('stk_'))

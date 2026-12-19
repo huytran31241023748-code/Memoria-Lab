@@ -1,3 +1,4 @@
+// Kiểm tra preview và giỏ giữ thiết kế đã lưu, cho phép thêm lại dòng hàng và tính đúng lựa chọn, số lượng, tổng tiền.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

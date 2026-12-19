@@ -1,9 +1,11 @@
 import { apiRequest } from "../core/api-client.js";
 
+// Giới hạn dung lượng và loại MIME áp dụng riêng cho ảnh nguồn và file xuất.
 const MAX_SOURCE_BYTES = 10_000_000;
 const MAX_OUTPUT_BYTES = 20 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
+// Chặn tệp không phải Blob ảnh được hỗ trợ hoặc nằm ngoài giới hạn kích thước.
 export function validateStudioImage(file) {
   if (!(file instanceof Blob) || !ALLOWED_TYPES.has(file.type)) {
     throw new TypeError("Chỉ nhận ảnh JPEG, PNG hoặc WebP.");
@@ -13,6 +15,7 @@ export function validateStudioImage(file) {
   }
 }
 
+// Tải ảnh nguồn theo quy trình tạo lượt tải, PUT lên kho và xác nhận hoàn tất.
 export async function uploadStudioImage(file, { request = apiRequest, fetchImpl = fetch } = {}) {
   validateStudioImage(file);
   const initialized = await request("uploads", {
@@ -39,6 +42,7 @@ export async function uploadStudioImage(file, { request = apiRequest, fetchImpl 
   return fileInfo;
 }
 
+// Dùng cùng quy trình tải lên cho PNG preview hoặc PNG in và kiểm tra metadata trả về.
 export async function uploadStudioArtifact(blob, purpose, { request = apiRequest, fetchImpl = fetch } = {}) {
   if (!(blob instanceof Blob) || blob.type !== "image/png"
     || !["preview", "print"].includes(purpose)) {
@@ -75,6 +79,7 @@ export async function uploadStudioArtifact(blob, purpose, { request = apiRequest
   return fileInfo;
 }
 
+// Chuyển ảnh cùng tùy chọn truyền vào sang luồng tải ảnh nguồn.
 export function editStudioImage(context) {
   return uploadStudioImage(context.file, context.options);
 }

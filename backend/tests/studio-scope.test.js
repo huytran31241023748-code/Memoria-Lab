@@ -1,3 +1,4 @@
+// Bảo vệ phạm vi Studio được kiểm thử: màu nền mặc định và điều kiện thanh toán khi tải file in.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');

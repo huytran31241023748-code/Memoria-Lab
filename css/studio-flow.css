@@ -1,3 +1,4 @@
+/* Bảng màu dùng chung cho khung được chọn ở trang sản phẩm và Photobooth. */
 :is(.studio-frame-option, .photobooth-frame-swatch) {
   --frame-color: #fbebd7;
   --frame-trim: #bb8c61;
@@ -10,6 +11,7 @@
 [data-frame="pastel-floral"] { --frame-color: #f5cad7; --frame-trim: #bd809b; }
 [data-frame="gold-party"] { --frame-color: #916331; --frame-trim: #f6d080; }
 
+/* Thẻ chứa các lựa chọn khung và trạng thái đã chọn/đang nhận focus. */
 .studio-select-frames {
   margin-top: clamp(24px, 4vw, 40px);
   padding: clamp(14px, 3vw, 28px);
@@ -62,6 +64,7 @@
 .studio-frame-option:has(input:focus-visible) { outline: 2px solid #872747; outline-offset: 2px; }
 .studio-frame-option input:focus-visible { outline: none; }
 
+/* Nhãn thu gọn cho biết khung hiện dùng trong vùng camera. */
 .photobooth-frame-swatch {
   position: absolute;
   z-index: 3;
@@ -89,6 +92,7 @@
   background: var(--frame-color);
 }
 
+/* Căn hàng nút hành động dùng chung giữa các bước của luồng sáng tạo. */
 .studio-flow-action-row {
   display: flex;
   flex-flow: row nowrap;
@@ -115,10 +119,12 @@
 .studio-cta > .studio-flow-action-row { display: flex; }
 .studio-cta > .studio-flow-action-row > button,
 .preview-actions.studio-flow-action-row > button { flex: 1 1 auto; width: auto; }
+/* Thanh hành động của Studio được đặt trên nền riêng để dễ nhận biết. */
 .studio-action-dock {
   padding: 12px;
   background: #fff9fa;
 }
+/* Giữ bảng sản phẩm và canvas trong tầm nhìn khi cuộn trên màn hình lớn. */
 .studio-product-panel {
   position: sticky;
   top: calc(var(--studio-header-height, 90px) + 12px);
@@ -127,6 +133,7 @@
   min-width: 0;
 }
 html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90px) + 12px); }
+/* Hiển thị thanh thu phóng khung nhìn và phần trăm hiện tại. */
 .canvas-view-zoom {
   display: inline-flex;
   align-items: center;
@@ -140,6 +147,7 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+/* Trạng thái nổi bật và tương tác của nút chuyển sang xem trước. */
 .studio-action-dock > .studio-flow-action-row > button {
   flex: 1 1 0;
 }
@@ -151,6 +159,7 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
 }
 .studio-action-dock .studio-cta-status { display: block; margin: 0 0 7px; }
 .studio-action-dock .studio-cta-status[hidden] { display: none; }
+/* Hiệu ứng hover/nhấn thống nhất cho nút chính trong các bước. */
 .studio-flow-action-row .photobooth-primary-button,
 .studio-flow-action-row .studio-button--primary,
 .studio-flow-action-row .preview-button--primary,
@@ -159,6 +168,7 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
 }
 .studio-flow-action-row :is(.photobooth-primary-button, .studio-button--primary, .preview-button--primary):not(:disabled),
 .studio-select-continue:not(.is-disabled) { box-shadow: 0 3px 0 #692b41, 0 7px 14px #832c4a24; }
+/* Chỉ áp dụng chuyển động hover trên thiết bị có con trỏ hỗ trợ. */
 @media (hover: hover) {
   .studio-frame-option:hover { border-color: #a83661; }
   .studio-flow-action-row :is(.photobooth-primary-button, .studio-button--primary, .preview-button--primary):not(:disabled):hover,
@@ -167,9 +177,11 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
 .studio-flow-action-row :is(.photobooth-primary-button, .studio-button--primary, .preview-button--primary):not(:disabled):active,
 .studio-select-continue:not(.is-disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #692b41; }
 
+/* Cho phép các cột công cụ co lại mà không tràn khỏi lưới Studio. */
 .studio-workspace > * { min-width: 0; }
 #studio-canvas { width: 100%; min-width: 0; }
 
+/* Bố cục chọn ảnh nguồn và các ô ảnh theo số khung của sản phẩm. */
 .studio-photo-picker {
   --photo-accent: #a33359;
   --photo-outline: #ead3da;
@@ -195,6 +207,7 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
   grid-template-columns: repeat(var(--slot-count, 3), minmax(0, 1fr));
   gap: 6px;
 }
+/* Trạng thái thường và được chọn của từng ô ảnh. */
 .slot-button {
   display: grid;
   align-content: center;
@@ -218,6 +231,7 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
   background: #fae9ef;
   color: #812144;
 }
+/* Phản hồi tải ảnh và trình chỉnh ảnh trong ô đang chọn. */
 .studio-upload-feedback {
   margin: 0;
   color: #72535e;
@@ -249,6 +263,7 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
   white-space: nowrap;
 }
 .studio-photo-editor__swap select { flex: 0 0 auto; width: auto; }
+/* Điều khiển phóng to ảnh nằm trong ô, tách biệt với thu phóng canvas. */
 .studio-zoom { padding: 4px 2px 0; }
 .studio-zoom__heading {
   display: flex;
@@ -266,6 +281,7 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+/* Thanh trượt zoom ảnh, gồm rãnh, núm và trạng thái focus. */
 .studio-zoom-range {
   --zoom-track: linear-gradient(to right, #a33359 var(--zoom-fill, 0%), #ead7e0 var(--zoom-fill, 0%));
   appearance: none;
@@ -308,10 +324,12 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
   .studio-zoom-range:hover::-moz-range-thumb { box-shadow: 0 0 0 4px #a3335926; }
 }
 
+/* Trên màn hình hẹp, xếp canvas và bảng công cụ thành một cột. */
 @media (max-width: 800px) {
   .studio-workspace { grid-template-columns: minmax(0, 1fr); }
   .studio-product-panel { position: static; }
 }
+/* Tinh chỉnh lưới sản phẩm, thanh bước và điều khiển trên điện thoại. */
 @media (max-width: 700px) {
   .studio-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .studio-product-card__image-wrap { aspect-ratio: 4 / 3; }
@@ -348,6 +366,7 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
   .canvas-view-zoom { width: min(48%, 166px); }
 }
 
+/* Chỉ chạy hiệu ứng xuất hiện khi người dùng không yêu cầu giảm chuyển động. */
 @media (prefers-reduced-motion: no-preference) {
   .studio-flow-enter { animation: studio-flow-enter .47s cubic-bezier(.18,.65,.3,1) both; }
   @keyframes studio-flow-enter {
@@ -355,6 +374,7 @@ html:has(.studio-page) { scroll-padding-top: calc(var(--studio-header-height, 90
     to { opacity: 1; translate: 0 0; }
   }
 }
+/* Tắt chuyển động trang trí khi thiết bị bật tùy chọn giảm chuyển động. */
 @media (prefers-reduced-motion: reduce) {
   .studio-frame-option, .studio-frame-option input, .studio-flow-action-row > *, .studio-select-continue, .slot-button {
     transition: none !important;

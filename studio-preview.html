@@ -1,9 +1,11 @@
+<!-- Trang kiểm tra thiết kế ở bước cuối trước khi lưu nháp hoặc thêm sản phẩm vào giỏ. -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Xem trước &amp; Đặt in – Memoria Lab</title>
+  <!-- Biểu tượng, kiểu giao diện và các script chuẩn bị sản phẩm/giỏ hàng cho trang. -->
   <link rel="icon" href="favicon.ico?v=4" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/style.css">
@@ -24,6 +26,7 @@
   <script src="js/cart/header-badge.js" defer></script>
 </head>
 <body class="studio-preview-page">
+  <!-- Header điều hướng chung của website. -->
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__wordmark" src="images/logo-memoria-header.png" width="1503" height="305" alt="" aria-hidden="true">
@@ -48,7 +51,9 @@
     </div>
   </header>
 
+  <!-- Nội dung chính của bước xem trước và đặt in. -->
   <main>
+    <!-- Tiêu đề bước và dải trang trí của quy trình sáng tạo. -->
     <section class="studio-preview-hero studio-select-hero studio-page-hero" aria-labelledby="preview-hero-title">
       <div class="container studio-select-hero__inner">
         <div class="studio-select-decor studio-select-decor--snowflake"><img src="assets/studio/stickers/stk_snowflake.svg" alt=""></div>
@@ -71,6 +76,7 @@
       </div>
     </section>
 
+    <!-- Thanh tiến trình đánh dấu bước xem trước là bước hiện tại. -->
     <section class="container studio-preview-intro" data-studio-reveal>
       <nav class="studio-stepper studio-preview-stepper" aria-label="Các bước tạo sản phẩm">
         <span class="studio-stepper__item is-complete"><b>1</b> Chọn mẫu khung</span><span class="studio-stepper__line" aria-hidden="true"></span>
@@ -80,13 +86,16 @@
       </nav>
     </section>
 
+    <!-- Bố cục gồm bản in xem trước và phần tóm tắt đơn hàng. -->
     <section class="container studio-preview-layout" aria-label="Kiểm tra bản in">
       <article class="preview-print-card">
+        <!-- Ảnh thiết kế được nạp động; trạng thái rỗng hướng dẫn quay lại Studio. -->
         <div class="preview-card-heading"><div><p class="eyebrow">BẢN IN CỦA BẠN</p><h2 id="preview-product-name">Đang tải bản thiết kế…</h2></div><span class="preview-size-badge" id="preview-size-badge">TỶ LỆ —</span></div>
         <div class="preview-artboard"><img class="preview-image" id="preview-rendered-image" alt="Bản xem trước thiết kế" hidden><div id="preview-empty" class="preview-empty" hidden>Chưa có dữ liệu bản xem trước. Hãy quay lại Studio để tiếp tục.</div></div>
         <p class="preview-final-note">• Bản xem trước cuối cùng</p>
       </article>
 
+      <!-- Thông tin sản phẩm, số lượng, xác nhận nội dung và thao tác đặt in. -->
       <aside class="preview-summary-card" aria-labelledby="preview-summary-title">
         <p class="eyebrow">CHI TIẾT BẢN IN</p><h2 id="preview-summary-title">Tóm tắt đơn hàng</h2>
         <dl class="preview-summary-list">
@@ -95,6 +104,7 @@
           <div><dt>Kích thước</dt><dd id="summary-size">—</dd></div>
           <div><dt>Lựa chọn / phụ kiện</dt><dd id="summary-options">Không có</dd></div>
         </dl>
+        <!-- Điều khiển số bản in và phần ghi chú tương ứng. -->
         <div class="preview-quantity">
           <div>
             <strong id="print-copies-label">Số bản in</strong>
@@ -108,12 +118,14 @@
         </div>
         <div class="preview-price-row"><span>Thành tiền</span><strong id="preview-price">—</strong></div>
         <p class="preview-copy-price" id="preview-copy-price" hidden></p>
+        <!-- Vùng phản hồi validation và trạng thái thêm giỏ được cập nhật bằng JavaScript. -->
         <p class="preview-validation" id="preview-validation" role="alert" hidden></p>
         <label class="preview-confirm"><input id="preview-confirm-checkbox" type="checkbox"><span>Tôi đã kiểm tra kỹ ảnh và chữ trước khi in</span></label>
         <p class="preview-copy-price" id="preview-cart-progress" role="status" hidden></p>
         <div class="preview-actions studio-flow-action-row"><button class="preview-button preview-button--quiet" id="back-to-studio-button" type="button">Chỉnh sửa</button><button class="preview-button preview-button--outline" id="save-draft-preview-button" type="button">Lưu nháp</button><button class="preview-button preview-button--primary" id="add-to-cart-button" type="button" disabled>Thêm vào giỏ</button></div>
         <p class="preview-private-note">Ảnh và thiết kế của bạn chỉ được dùng để xử lý đơn hàng, luôn riêng tư và thuộc về bạn.</p>
         <div class="preview-success" id="preview-success" role="status" hidden><strong>Đã thêm vào giỏ hàng.</strong><span>Thiết kế của bạn đã sẵn sàng.</span><div><a class="preview-button preview-button--primary" href="cart.html">Xem giỏ hàng</a><a class="preview-button preview-button--outline" href="products.html">Tiếp tục mua sắm</a></div></div>
+        <!-- Hộp thoại xác nhận thêm giỏ và cung cấp các lựa chọn đi tiếp. -->
         <dialog class="cart-success-modal" id="cart-success-modal" aria-labelledby="cart-success-title">
           <div class="cart-success-modal__topper" aria-hidden="true">
             <img src="images/after-header-style-1.png" alt="">
@@ -145,10 +157,12 @@
     </section>
   </main>
 
+  <!-- Chân trang chung với liên kết nhanh và thông tin liên hệ. -->
   <footer class="site-footer">
     <div class="container">
       <div class="site-footer__inner">
         <div class="site-footer__brand">
+          <!-- Nhận diện thương hiệu và mô tả nền tảng. -->
           <a class="brand brand--footer" href="index.html" aria-label="Memoria Lab - Quay về trang chủ"><img class="brand__wordmark brand__wordmark--footer" src="images/logo-memoria-footer-slogan.png" width="1513" height="330" alt="" aria-hidden="true">
             <span class="brand__fallback">Memoria Lab</span>
           </a>
@@ -161,6 +175,7 @@
           </p>
         </div>
         <div class="site-footer__nav">
+          <!-- Điều hướng nhanh tới các trang nội dung chính. -->
           <h3 class="site-footer__title">Liên kết nhanh</h3>
           <nav class="footer-links" aria-label="Liên kết chân trang">
             <a class="footer-link" href="index.html">Trang chủ</a>
@@ -172,6 +187,7 @@
           </nav>
         </div>
         <div class="site-footer__contact">
+          <!-- Email, điện thoại và trang Facebook liên hệ. -->
           <h3 class="site-footer__title">Kết nối</h3>
           <ul class="footer-contact">
             <li>

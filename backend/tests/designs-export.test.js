@@ -1,3 +1,4 @@
+// Kiểm thử xuất thiết kế: quyền sở hữu, metadata file, transaction, tính lặp an toàn và tính bất biến của file đã gắn.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createExportService } = require("../src/services/designs/export.service");
