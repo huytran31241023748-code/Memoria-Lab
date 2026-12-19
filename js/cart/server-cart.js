@@ -774,6 +774,34 @@
     return { items, total_quantity: items.reduce((sum, item) => sum + item.quantity, 0) };
   }
 
+  // Giỏ trống có hình minh họa, câu hướng dẫn và hai lối đi tiếp (chỉ thêm một lần).
+  function enhanceEmpty(empty) {
+    if (empty.dataset.enhanced) return;
+    empty.dataset.enhanced = "1";
+    const title = empty.querySelector(".cart-empty__title");
+    title?.insertAdjacentHTML("beforebegin", `
+      <button type="button" class="cart-empty__art" aria-label="Đóng nắp hộp quà" aria-expanded="true">
+        <img src="images/product-christmas/empty-gift.png" alt="" width="1024" height="1536" decoding="async">
+        <span class="cart-empty__lid" aria-hidden="true"></span>
+      </button>`);
+    const gift = empty.querySelector(".cart-empty__art");
+    gift?.addEventListener("click", () => {
+      const open = gift.getAttribute("aria-expanded") !== "true";
+      gift.setAttribute("aria-expanded", String(open));
+      gift.setAttribute("aria-label", open ? "Đóng nắp hộp quà" : "Mở nắp hộp quà");
+    });
+    title?.insertAdjacentHTML("afterend",
+      '<p class="cart-empty__desc">Chọn sản phẩm, thêm ảnh hoặc chụp<br>bằng Photobooth để tạo quà kỷ&nbsp;niệm.</p>');
+    const link = empty.querySelector("a.btn");
+    if (link) {
+      const actions = document.createElement("div");
+      actions.className = "cart-empty__actions";
+      link.replaceWith(actions);
+      actions.append(link);
+      actions.insertAdjacentHTML("beforeend", '<a class="btn btn--secondary" href="studio-select.html">Chụp ảnh sáng tạo</a>');
+    }
+  }
+
   function renderServerCart() {
     const cart = state.cart;
     const content = document.getElementById("cart-content");
@@ -789,6 +817,7 @@
     document.querySelector(".cart-page")?.setAttribute("data-cart-mode", state.mode);
     if (!items.length) {
       content.hidden = true;
+      enhanceEmpty(empty);
       empty.hidden = false;
       list.replaceChildren();
       document.getElementById("cart-freeship")?.setAttribute("hidden", "");
