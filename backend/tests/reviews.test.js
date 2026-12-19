@@ -10,6 +10,7 @@ const readService = require("../src/services/reviews/read.service");
 const submitService = require("../src/services/reviews/submission.service");
 const moderationService = require("../src/services/reviews/moderation.service");
 
+// Kiểm tra giá trị mặc định và giới hạn phân trang khi đọc đánh giá.
 test("review list validator applies safe defaults and bounds", () => {
   assert.deepEqual(readValidator.listReviews({ params: { productId: "8" } }), {
     productId: 8, page: 1, limit: 10, offset: 0,
@@ -22,6 +23,7 @@ test("review list validator applies safe defaults and bounds", () => {
   assert.throws(() => readValidator.listReviews({ params: { productId: 1 }, query: { limit: 51 } }), e => e.code === "REVIEW_LIMIT_INVALID");
 });
 
+// Thử dữ liệu bắt buộc và trường hợp khách chỉ chấm sao.
 test("review submission validator requires authenticated owner, completed order item id, rating and comment", () => {
   const input = submitValidator.submitReview({
     user: { id: 9 }, params: { productId: "5" },
@@ -48,6 +50,7 @@ test('review có thể chỉ gửi sao, nhận xét để trống hoặc không 
   assert.throws(()=>submitValidator.submitReview({...base,body:{...base.body,comment:12}}), e=>e.code==='REVIEW_COMMENT_INVALID');
 });
 
+// Giới hạn các trạng thái mà quản trị viên được phép đặt.
 test("review moderation accepts only visible/hidden and positive review ids", () => {
   assert.deepEqual(moderationValidator.moderateReview({
     params: { reviewId: "22" }, body: { status: "hidden" },
@@ -69,6 +72,7 @@ test("review moderation accepts only visible/hidden and positive review ids", ()
   }), e => e.code === "REVIEW_STATUS_INVALID");
 });
 
+// Kiểm tra truy vấn công khai chỉ lấy đánh giá đang hiển thị.
 test("review model lists only visible reviews with parameterized pagination and summary", async () => {
   const original = db.createRequest;
   const calls = [];
@@ -95,6 +99,7 @@ test("review model lists only visible reviews with parameterized pagination and 
   }
 });
 
+// Kiểm tra quyền mua hàng và điều kiện ghi đánh giá theo từng dòng đơn.
 test("review model allows submission only for matching customer's completed order item and prevents duplicate", async () => {
   const originalCreate = db.createRequest;
   const originalTransaction = db.runInTransaction;
@@ -136,6 +141,7 @@ test("review model allows submission only for matching customer's completed orde
 });
 
 
+// Đối chiếu dữ liệu dành riêng cho màn hình quản trị.
 test("review model lists admin-only customer/order/status details with bound filters", async () => {
   const original = db.createRequest;
   let captured;
@@ -164,6 +170,7 @@ test("review model lists admin-only customer/order/status details with bound fil
   }
 });
 
+// Kiểm tra thao tác thay đổi trạng thái hiển thị của đánh giá.
 test("review model updates visibility through a parameterized status update", async () => {
   const original = db.createRequest;
   let captured;
@@ -185,6 +192,7 @@ test("review model updates visibility through a parameterized status update", as
   }
 });
 
+// Đối chiếu kết quả truy vấn và lỗi gửi trùng với phản hồi của lớp nghiệp vụ.
 test("review services map list, duplicate submission and missing moderation target", async () => {
   const originalFind = reviewModel.findReviews;
   const originalAdminFind = reviewModel.findAdminReviews;

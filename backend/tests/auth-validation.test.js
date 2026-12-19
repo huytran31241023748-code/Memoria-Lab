@@ -8,6 +8,7 @@ const { seedAuth } = require('../scripts/seed-auth');
 const valid = { email: ' Khach.A@Example.TEST ', password: 'Abcd123!', display_name: ' Khách A ' };
 const invalid = operation => assert.throws(operation, error => error.status === 400 && error.code === 'VALIDATION_ERROR');
 
+// Thử hai đầu khoảng độ dài và từng nhóm ký tự bắt buộc.
 test('mật khẩu đăng ký đúng biên 8/16, đủ hoa/thường/số/ký tự đặc biệt', () => {
   for (const password of ['Abcd123!', 'Aa1!' + 'b'.repeat(12), 'Ábcdef1!', 'Aa1!bc😀d']) {
     const parsed = registration.registerAccount({ ...valid, password, confirm_password: password });
@@ -25,12 +26,14 @@ test('từ chối 7/17 ký tự, thiếu từng nhóm và khoảng trắng khôn
   }
 });
 
+// Giữ nguyên khoảng trắng trong mật khẩu khi đối chiếu xác nhận.
 test('mật khẩu không bị trim; xác nhận lệch bị từ chối', () => {
   const password = ' Abcd12!';
   assert.equal(registration.registerAccount({ ...valid, password }).password, password);
   invalid(() => registration.registerAccount({ ...valid, confirm_password: 'Abcd124!' }));
 });
 
+// Kiểm tra cách chuẩn hóa email và dữ liệu hồ sơ trước khi đăng ký.
 test('email chuẩn hóa nhất quán, giữ dấu chấm và +tag', () => {
   assert.equal(registration.registerAccount(valid).email, 'khach.a@example.test');
   assert.equal(session.login({ email: valid.email, password: valid.password }).email, 'khach.a@example.test');
@@ -51,6 +54,7 @@ test('tên bắt buộc, điện thoại tùy chọn và từ chối trường h
   }
 });
 
+// Đối chiếu điều kiện đăng nhập với quy tắc mật khẩu.
 test('login kiểm tra 8–16 ký tự đủ nhóm và giữ mật khẩu gốc trước so khớp SQL', () => {
   assert.equal(session.login({ email: valid.email, password: ' Abcd123! ' }).password, ' Abcd123! ');
   for (const password of ['wrong', 'abcdefgh', 'ABCDEFGH', '12345678', 'Abcd1234', 'Aa1!' + 'b'.repeat(13)]) {
@@ -63,6 +67,7 @@ test('login kiểm tra 8–16 ký tự đủ nhóm và giữ mật khẩu gốc 
   invalid(() => session.logout({ user_id: 25 }));
 });
 
+// Kiểm tra cách tạo khóa đếm lỗi để tránh lưu trực tiếp định danh.
 test('khóa đếm là HMAC theo định danh và chỉ hoạt động với cấu hình bí mật', () => {
   const env = { SESSION_SECRET: 'test-only-secret-'.repeat(3) };
   const key = loginAttemptKey('khach.a@example.test', env);
@@ -80,6 +85,7 @@ test('seed từ chối production, thiếu cấu hình hoặc xác nhận sai DB
 });
 const { saveAddress } = require('../src/validators/auth/addresses.validator');
 
+// Đối chiếu trường địa chỉ với dữ liệu dùng ở bước thanh toán.
 test('sổ địa chỉ nhận mã xã, bỏ quận và ghép thông tin bổ sung theo checkout', () => {
   const address = {
     recipient_name: 'Test Name', phone: '0912345678', province_code: '79',

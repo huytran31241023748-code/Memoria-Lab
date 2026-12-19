@@ -1,5 +1,6 @@
 const { AppError } = require("../../utils/app-error");
 
+// Chỉ chuyển đánh giá hợp lệ giữa hai trạng thái hiển thị và ẩn.
 function moderateReview(input = {}) {
   const rawId = input.params?.reviewId;
   const reviewId = typeof rawId === "string" && /^\d+$/.test(rawId.trim())
@@ -15,6 +16,7 @@ function moderateReview(input = {}) {
 }
 
 
+// Bộ lọc sản phẩm và trạng thái có thể bỏ trống để lấy toàn bộ danh sách quản trị.
 function listAdminReviews(input = {}) {
   const rawProductId = input.query?.product_id;
   const productId = rawProductId === undefined || rawProductId === ""
@@ -33,6 +35,7 @@ function listAdminReviews(input = {}) {
     : (typeof rawPage === "string" && /^\d+$/.test(rawPage.trim()) ? Number(rawPage.trim()) : rawPage);
   const limit = rawLimit === undefined || rawLimit === "" ? 20
     : (typeof rawLimit === "string" && /^\d+$/.test(rawLimit.trim()) ? Number(rawLimit.trim()) : rawLimit);
+  // Giới hạn kích thước trang và vị trí bắt đầu trước khi đưa vào truy vấn SQL.
   if (!Number.isSafeInteger(page) || page < 1 || page > 2147483647
     || !Number.isSafeInteger(limit) || limit < 1 || limit > 50) {
     throw new AppError(400, "REVIEW_PAGINATION_INVALID", "Thông tin phân trang đánh giá không hợp lệ.");
@@ -44,6 +47,7 @@ function listAdminReviews(input = {}) {
   return { productId, status, page, limit, offset };
 }
 
+// Phản hồi cần đúng mã đánh giá và nội dung không rỗng sau khi bỏ khoảng trắng hai đầu.
 function replyToReview(input = {}) {
   const rawId = input.params?.reviewId;
   const reviewId = typeof rawId === 'string' && /^\d+$/.test(rawId.trim()) ? Number(rawId.trim()) : rawId;

@@ -5,6 +5,7 @@ import { mountAccountMenu } from './header-menu.js';
 import { confirmLogout } from './confirm-logout.js';
 import { mountMobileNavigation } from './mobile-navigation.js';
 
+// Kết nối các thành phần dùng chung của thanh điều hướng với trạng thái đăng nhập.
 export function mountAccountHeader(document, location = document.defaultView.location) {
   const entry = document.querySelector('[data-account-entry]');
   const guestLinks = document.querySelector('[data-account-guest]');
@@ -59,12 +60,14 @@ export function mountAccountHeader(document, location = document.defaultView.loc
   let avatarUserId = null;
   let avatarGeneration = 0;
 
+  // Dọn ảnh cũ trước khi hiển thị ảnh của tài khoản khác.
   function clearAvatar() {
     avatarImage.removeAttribute('src');
     avatarImage.hidden = true;
     avatarFallback.removeAttribute('hidden');
   }
 
+  // Chỉ áp dụng ảnh cho đúng tài khoản đã yêu cầu lúc bắt đầu tải.
   async function loadAvatar(id) {
     avatarUserId = id;
     const version = ++avatarGeneration;
@@ -92,6 +95,7 @@ export function mountAccountHeader(document, location = document.defaultView.loc
     document.querySelector('[data-auth-success]').append(logout);
   }
 
+  // Chọn liên kết và mục điều hướng tương ứng với vai trò của phiên.
   function render() {
     if (state.kind === 'user' || state.kind === 'guest') {
       const signature = state.kind === 'user' ? `${user.id}:${user.role}` : 'guest';
@@ -170,6 +174,7 @@ export function mountAccountHeader(document, location = document.defaultView.loc
       formStatus.hidden = false;
     } else if (formStatus.textContent === 'Đang kiểm tra phiên đăng nhập…') formStatus.hidden = true;
   }
+  // Kiểm tra lại phiên và bỏ qua kết quả của lần tải cũ.
   async function refresh() {
     const request = ++generation;
     state = { kind: 'loading' };
@@ -190,6 +195,7 @@ export function mountAccountHeader(document, location = document.defaultView.loc
     return state;
   }
   for (const logout of document.querySelectorAll('[data-account-logout]')) {
+    // Chờ xác nhận đăng xuất rồi đồng bộ trạng thái sau phản hồi của máy chủ.
     logout.addEventListener('click', async () => {
       if (!await confirmLogout(document)) return;
       const menuStatus = logout.parentElement.querySelector('[data-account-menu-status]');
@@ -213,6 +219,7 @@ export function mountAccountHeader(document, location = document.defaultView.loc
       } finally { logout.disabled = false; }
     });
   }
+  // Cập nhật thanh điều hướng khi hồ sơ, ảnh hoặc phiên thay đổi ở phần khác của trang.
   document.addEventListener('memoria:auth-changed', () => { loggedOut = false; refresh(); });
   document.addEventListener('memoria:avatar-changed', () => { if (menu && user) loadAvatar(user.id); });
   document.addEventListener('memoria:profile-name-changed', event => {
@@ -223,6 +230,7 @@ export function mountAccountHeader(document, location = document.defaultView.loc
     else if (user.role !== 'admin') entry.setAttribute('aria-label', `Tài khoản ${user.display_name}`);
     entry.title = user.display_name;
   });
+  // Kiểm tra lại phiên khi quay về thẻ trình duyệt hoặc khôi phục trang từ bộ nhớ.
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
   view.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   const ready = refresh();

@@ -8,6 +8,7 @@ const {
 const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
 const EMAIL_TIMEOUT_MS = 15000;
 
+// Tạo khóa ổn định theo sự kiện để Brevo nhận biết các lần gửi lại cùng một thư.
 function providerIdempotencyKey(eventKey) {
   if (typeof eventKey !== 'string' || !eventKey.trim()) return undefined;
   const bytes = createHash('sha256').update(eventKey).digest().subarray(0, 16);
@@ -17,6 +18,7 @@ function providerIdempotencyKey(eventKey) {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+// Kiểm tra người nhận, tiêu đề và nội dung văn bản trước khi gọi dịch vụ gửi thư.
 function validateSendEmailInput({ to, subject, text }) {
   if (typeof to !== 'string' || !to.trim()) {
     const error = new Error('Email recipient is required.');
@@ -45,7 +47,8 @@ function validateSendEmailInput({ to, subject, text }) {
   }
 }
 
-async function sendEmail({ to, subject, text, eventKey }, { fetchImpl = fetch } = {}) {
+// Kiểm tra cấu hình và chuẩn bị yêu cầu gửi thư bằng tài khoản Brevo của hệ thống.
+async function sendEmail({ to, subject, text, html, eventKey }, { fetchImpl = fetch } = {}) {
   validateSendEmailInput({ to, subject, text });
   validateEmailConfig();
 
@@ -62,6 +65,8 @@ async function sendEmail({ to, subject, text, eventKey }, { fetchImpl = fetch } 
       subject: subject.trim(),
       textContent: text,
     };
+    // Bổ sung nội dung HTML và khóa chống gửi trùng khi bên gọi có cung cấp.
+    if (typeof html === 'string' && html.trim()) body.htmlContent = html;
     if (idempotencyKey) body.headers = { IdempotencyKey: idempotencyKey };
     response = await fetchImpl(BREVO_API_URL, {
       method: 'POST',
@@ -88,6 +93,7 @@ async function sendEmail({ to, subject, text, eventKey }, { fetchImpl = fetch } 
     responseBody = {};
   }
 
+  // Phân biệt phản hồi bị Brevo từ chối với lỗi kết nối khi gửi yêu cầu.
   if (!response.ok) {
     const error = new Error(
       `Brevo Email API request failed with status ${response.status}.`
@@ -99,6 +105,7 @@ async function sendEmail({ to, subject, text, eventKey }, { fetchImpl = fetch } 
     throw error;
   }
 
+  // Yêu cầu mã thư để xác nhận Brevo đã tiếp nhận yêu cầu gửi.
   if (!responseBody.messageId) {
     const error = new Error(
       'Brevo accepted the request but did not return a messageId.'

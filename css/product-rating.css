@@ -1,3 +1,4 @@
+/* Giữ điểm trung bình và biểu tượng sao cạnh nhau ở khu vực giá. */
 .product-rating {
   display: inline-block;
   margin-left: .65rem;
@@ -7,13 +8,16 @@
   vertical-align: middle;
 }
 .product-info .product-price--with-rating { display: inline-block; }
+/* Phân biệt điểm tổng hợp với số sao và nhận xét của từng người mua. */
 .review-summary, .product-review__stars { color: #a34261; font-weight: 600; }
 .product-review { padding: 1rem 0; border-bottom: 1px solid #efd8dd; }
 .product-review__stars { margin-left: .75rem; }
 .product-review__comment { white-space: pre-wrap; overflow-wrap: anywhere; }
 .product-review__date { color: #76676b; font-size: .85rem; }
+/* Căn các nút chuyển trang và giới hạn kích thước ảnh đính kèm. */
 .product-review__pagination { display: flex; gap: .75rem; margin-top: 1rem; }
 .review-images img { width: 5rem; height: 5rem; object-fit: cover; margin: .35rem; border-radius: .4rem; }
+/* Điều chỉnh cách xếp giá và điểm khi chiều ngang bị thu hẹp. */
 @media (max-width: 520px) {
   .product-rating { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
   .product-review__pagination { flex-wrap: wrap; }

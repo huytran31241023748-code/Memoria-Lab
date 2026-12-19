@@ -8,6 +8,7 @@ const valid = {
   SQL_USER: 'fixture', SQL_PASSWORD: 'not-a-real-password', AUTH_SEED_DATABASE_CONFIRM: 'FixtureDb',
   AUTH_SEED_CUSTOMER_A_PASSWORD: 'FixtureA1!', AUTH_SEED_CUSTOMER_B_PASSWORD: 'FixtureB2!', AUTH_SEED_ADMIN_PASSWORD: 'FixtureC3!',
 };
+// Mô phỏng kết nối SQL để kiểm tra tên cơ sở dữ liệu và các tham số được truyền.
 function fakePool(actualName, fixtures, calls) {
   return { request() {
     const parameters = {};
@@ -21,6 +22,7 @@ function fakePool(actualName, fixtures, calls) {
     };
   } };
 }
+// Kiểm tra dữ liệu mẫu chỉ sử dụng mật khẩu đã băm khi ghi xuống SQL.
 test('seed tài khoản bind hash đúng thuật toán và trả ID SQL cấp, không công bố mật khẩu/hash', async t => {
   const calls = [];
   const fixtures = [{ user_id: 101, email: 'khach.a@example.test', role: 'customer' },
@@ -42,6 +44,7 @@ test('seed tài khoản bind hash đúng thuật toán và trả ID SQL cấp, k
   assert.match(calls[0].sql, /khach\.a@example\.test/);
   assert.ok(!calls[0].sql.includes(valid.AUTH_SEED_CUSTOMER_A_PASSWORD));
 });
+// Dừng trước khi ghi nếu tên cơ sở dữ liệu thực tế khác tên đã xác nhận.
 test('DB kết nối khác xác nhận thì seed tài khoản dừng trước ghi dữ liệu', async t => {
   const calls = [];
   t.mock.method(database, 'getPool', async () => fakePool('OtherDatabase', [], calls));
@@ -56,6 +59,7 @@ test('mật khẩu thiếu/sai hoặc trùng giữa tài khoản bị từ chố
   }
   assert.equal(connection.mock.callCount(), 0);
 });
+// Bảo vệ dữ liệu có sẵn khi chạy lại bước tạo tài khoản mẫu.
 test('lỗi hoặc dữ liệu có sẵn không bị seed tài khoản ghi đè', async t => {
   t.mock.method(database, 'getPool', async () => ({ request() {
     return { input() { return this; }, async query(sql) {
