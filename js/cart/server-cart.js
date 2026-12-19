@@ -120,6 +120,20 @@
     setTimeout(() => item.remove(), 3500);
   }
 
+  // Khung chờ trong lúc đọc giỏ (server có thể mất vài giây để khởi động).
+  function showSkeleton() {
+    const heading = document.querySelector(".cart-heading");
+    if (!heading || document.getElementById("cart-skeleton")) return;
+    const row = '<div class="cart-skeleton__row"><span class="cart-skeleton__thumb"></span><span class="cart-skeleton__lines"><i></i><i></i><i></i></span></div>';
+    heading.insertAdjacentHTML("afterend", `
+      <div id="cart-skeleton" class="cart-skeleton">
+        <p class="sr-only" role="status">Đang tải giỏ hàng…</p>
+        <div class="cart-skeleton__list" aria-hidden="true">${row.repeat(3)}</div>
+        <div class="cart-skeleton__summary" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      </div>`);
+  }
+  const hideSkeleton = () => document.getElementById("cart-skeleton")?.remove();
+
   // ---------- Chọn dòng thanh toán ----------
   // Mục 8.2: chỉ chọn dòng hợp lệ. Dòng còn thiếu vẫn nằm trong giỏ để khách bổ sung.
   function eligibleItems() {
@@ -766,6 +780,7 @@
     const empty = document.getElementById("cart-empty");
     const list = document.getElementById("cart-items-list");
     if (!content || !empty || !list || !cart) return;
+    hideSkeleton();
     const items = viewItems();
     // Số trên icon giỏ = số dòng đang có trong giỏ (không theo số lượng, không theo dòng đã chọn).
     setHeaderCount(items.length);
@@ -1307,6 +1322,7 @@
 
   async function start() {
     if (!document.getElementById("cart-items-list") || typeof fetch !== "function") return;
+    showSkeleton();
     try {
       state.cart = await callApi("cart");
       state.mode = "server";
@@ -1329,6 +1345,7 @@
         renderServerCart();
         return;
       }
+      hideSkeleton();
       document.querySelector(".cart-page")?.setAttribute("data-cart-mode", "local");
       // Lỗi mạng/không có backend: giữ nguyên giỏ trình duyệt như trước.
     }
