@@ -57,7 +57,8 @@ a {
   margin-inline: auto;
 }
 
-.sr-only {
+.sr-only,
+.cart-page ~ .cart-toast-announcement {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1198,6 +1199,29 @@ h3 {
 .cart-toasts { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: grid; gap: 8px; }
 .cart-toast { padding: 12px 16px; border-radius: 12px; background: var(--text); color: #fff; font-size: 14px; box-shadow: 0 8px 24px rgba(51, 43, 46, .2); }
 .cart-toast--error { background: #8a2a2a; }
+/* Thông báo dùng chung được gắn vào body sau footer. */
+.cart-page ~ aside.cart-toast[data-state="success"] { display: none; }
+.cart-page ~ aside.cart-toast[data-state="error"] {
+  position: fixed;
+  z-index: 50;
+  right: 16px;
+  bottom: 24px;
+  width: min(360px, calc(100% - 32px));
+  padding-right: 48px;
+  overflow-wrap: anywhere;
+}
+.cart-page ~ aside.cart-toast .cart-toast__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
 
 .cart-dialog { border: 0; border-radius: 16px; padding: 0; max-width: 420px; width: calc(100% - 32px); color: var(--text); }
 .cart-dialog::backdrop { background: rgba(51, 43, 46, .45); }
