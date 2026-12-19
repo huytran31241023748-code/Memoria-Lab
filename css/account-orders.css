@@ -2,6 +2,7 @@
 .account-orders h1 { margin: 0; color: #302629; font-size: clamp(1.65rem, 3vw, 2.05rem); line-height: 1.2; }
 .account-orders .account-panel-heading { padding-bottom: 20px; }
 .account-orders .account-panel-heading p { color: #725f66; line-height: 1.55; }
+/* Cho các nút lọc xuống hàng khi chiều rộng không đủ. */
 .order-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 22px; }
 .order-filters button { min-height: 44px; padding: 7px 15px; border: 1px solid #ead3d8; border-radius: 999px; background: #fff8fa; color: #594a50; font: inherit; font-size: .78rem; font-weight: 500; cursor: pointer; }
 .order-filters button:hover { border-color: #a84565; color: #a84565; }
@@ -58,6 +59,7 @@
 .order-totals > div:last-child { border-top: 1px solid var(--border); padding-top: 10px; font-weight: 700; color: var(--accent); }
 .account-orders :is(a, button):focus-visible { outline: 3px solid var(--lavender); outline-offset: 2px; }
 .account-orders [hidden] { display: none; }
+/* Thu gọn menu tài khoản trên màn hình nhỏ khi đang xem đơn hàng. */
 @media (max-width: 720px) {
   [data-active-section="orders"] .account-mobile-menu { display: inline-flex; }
   [data-active-section="orders"] .account-mobile-menu[aria-expanded="false"] + #account-sidebar-content { display: none; }
@@ -161,4 +163,5 @@
   .order-product-price strong { font-size: .8rem; }
   .order-progress li { min-height: 36px; }
 }
+/* Tắt hiệu ứng chuyển tiếp khi người dùng chọn giảm chuyển động. */
 @media (prefers-reduced-motion: reduce) { .order-filters button, .order-card-review { transition: none; } }

@@ -20,6 +20,7 @@ export function orderActions(doc, order, { requestPayUrl = requestVnpayUrl, onCa
   message.setAttribute('role', 'status');
   const pay = node('button', 'Tiếp tục thanh toán', 'btn btn--primary');
   let busy = false;
+  // Chỉ cho thanh toán lại khi cả dữ liệu đơn và điều kiện trên giao diện đều cho phép.
   if (order.can_pay && canPayAgain(order)) {
     pay.type = 'button';
     panel.append(pay);
@@ -47,8 +48,10 @@ export function orderActions(doc, order, { requestPayUrl = requestVnpayUrl, onCa
     });
   }
 
+  // Giao việc chọn cách hủy cho thành phần xử lý hủy đơn.
   const cancelButton = appendCancellation(doc, panel, order, { onCancel, onCancelUnpaid });
 
+  // Chỉ hiện phần thành phẩm khi đơn đã thanh toán và chưa bị hủy.
   if (order.payment_status === 'paid' && order.order_status !== 'cancelled') {
     for (const asset of listFinalAssets(order)) {
       const box = node('div', '', 'order-file');
@@ -62,6 +65,7 @@ export function orderActions(doc, order, { requestPayUrl = requestVnpayUrl, onCa
       const check = () => {
         if (probing) return;
         probing = true; retry.disabled = true;
+        // Dùng HEAD để kiểm tra tệp mà không tải toàn bộ nội dung.
         return doc.defaultView.fetch(asset.url, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(10000) })
         .then(response => {
           if (!response.ok) {

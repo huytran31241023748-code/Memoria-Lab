@@ -13,6 +13,7 @@ const row = {
 };
 const user = { id: 1, role: "admin" };
 
+// Chặn yêu cầu sai quyền hoặc sai bộ lọc trước khi gọi lớp dữ liệu.
 test("Danh sách chỉ dành cho Admin, kiểm tra bộ lọc và phân trang trước khi truy vấn", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-11T17:01:00Z") });
   const find = t.mock.method(model, "findOrdersForAdmin", async () => [
@@ -46,6 +47,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const ok = data => Response.json({ success: true, data });
 const list = { orders: [row], page: 1, page_size: 20, total: 1 };
 
+// Dựng giao diện Admin với phản hồi giả lập để kiểm tra thao tác trên bảng đơn hàng.
 async function setup(t, reply) {
   const { mountAdminOrders } = await import("../../js/admin/orders.js");
   const dom = new JSDOM(readFileSync(resolve(__dirname, "../../admin.html"), "utf8"), { url: "https://memoria.test/admin.html" });
@@ -164,6 +166,7 @@ test("GET /api/admin/orders trả 401, 403 hoặc danh sách đúng theo phiên"
   assert.equal((await response.json()).data.orders[0].order_id, 8);
 });
 
+// Cho hai lần lọc trả kết quả ngược thứ tự để phát hiện dữ liệu cũ ghi đè danh sách mới.
 test("Đổi trạng thái tự lọc và bỏ qua phản hồi cũ", async t => {
   let finish;
   const { root, Event, urls } = await setup(t, url => url.includes("approved")
@@ -263,6 +266,7 @@ test('Admin order detail has its own guarded route and preserves Customer owners
   assert.equal((await missing.json()).error.code, 'ORDER_NOT_FOUND');
 });
 
+// Kiểm tra thao tác gửi lặp và việc tải lại chi tiết đơn khi có xung đột.
 test("Order status write deduplicates, retains page and reloads detail on conflict", async t => {
   let release; const pending = new Promise(resolve => { release = resolve; }); let writes = 0;
   const originalConfirm = globalThis.confirm; globalThis.confirm = () => true; t.after(() => { if (originalConfirm) globalThis.confirm = originalConfirm; else delete globalThis.confirm; });

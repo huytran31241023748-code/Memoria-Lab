@@ -8,6 +8,7 @@ test('lựa chọn cố định vẫn có mã để chuyển giỏ/API; giữ nh
  assert.deepEqual(JSON.parse(JSON.stringify(codes)),{material:'GLOSSY',envelope:'KRAFT'});
  assert.deepEqual(JSON.parse(JSON.stringify(api.optionLabels(product,codes))),{'Chất liệu':'Bóng','Phong bì':'Kraft'});
 });
+// Kiểm tra hàm chuyển mã báo lỗi khi tên tùy chọn hoặc giá trị không còn hợp lệ.
 test('lựa chọn lạ hoặc đã mất không bị âm thầm đổi sang giá trị khác',()=>{
  const api=adapter();assert.throws(()=>api.optionCodes(product,{'Phong bì':'Lạ'}));assert.throws(()=>api.optionCodes(product,{'Khác':'A'}));
 });
