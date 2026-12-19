@@ -337,3 +337,21 @@
   }
 
 }
+
+/* Playfair Display cho tiêu đề các cột Footer */
+.site-footer .site-footer__title {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 700;
+    color:#f2bdcf;
+}
+
+/* Căn giữa nội dung bản quyền Footer */
+.site-footer__bottom {
+    text-align: center;
+}
+
+.site-footer__copyright {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+}
