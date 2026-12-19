@@ -1,3 +1,4 @@
+/* Style danh sách sản phẩm Admin: toolbar, bộ lọc, bảng, trạng thái, toast, dialog và responsive. */
 .admin-products {
   --catalog-rose: #983052;
   --catalog-ink: #442530;
@@ -424,7 +425,9 @@
 .admin-product-quick-loading > span { aspect-ratio: 5 / 4; }
 .admin-product-quick-loading div span { height: 2rem; margin-bottom: 0.65rem; }
 .admin-product-quick-loading div span:first-child { width: 60%; }
+/* Quy tắc hiển thị/chuyển động thích ứng: @keyframes admin-product-dialog-in  from { opacity: 0; transform: translateY(0.4rem); } }. */
 @keyframes admin-product-dialog-in { from { opacity: 0; transform: translateY(0.4rem); } }
+/* Quy tắc hiển thị/chuyển động thích ứng: @keyframes admin-product-sheet-in  from { transform: translateY(100%); } }. */
 @keyframes admin-product-sheet-in { from { transform: translateY(100%); } }
 
 .admin-products-pagination {
@@ -459,13 +462,17 @@
   background: linear-gradient(100deg, #f9ecef 30%, #fff5f7 48%, #f9ecef 65%) 0 / 240% 100%;
   animation: admin-products-loading 1.4s ease-in-out infinite;
 }
+/* Quy tắc hiển thị/chuyển động thích ứng: @keyframes admin-products-loading  to { background-position: 100% 0; } }. */
 @keyframes admin-products-loading { to { background-position: 100% 0; } }
+/* Quy tắc hiển thị/chuyển động thích ứng: @keyframes admin-products-appear  from { opacity: 0; transform: translateY(-3px); } }. */
 @keyframes admin-products-appear { from { opacity: 0; transform: translateY(-3px); } }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (max-width: 1050px). */
 @media (max-width: 1050px) {
   .admin-products-table th, .admin-products-table td { padding-inline: 0.48rem; }
 }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (max-width: 1000px). */
 @media (max-width: 1000px) {
   .admin-products-results:has(.admin-products-table:not([hidden])) {
     border: 0;
@@ -513,6 +520,7 @@
   .admin-products-pagination { justify-content: center; border-top: 0; }
 }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (max-width: 767px). */
 @media (max-width: 767px) {
   .admin-products-toolbar {
     grid-template-columns: minmax(0, 1fr);
@@ -538,6 +546,7 @@
   .admin-product-dialog-footer { padding-bottom: max(0.9rem, env(safe-area-inset-bottom)); }
 }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (max-width: 365px). */
 @media (max-width: 365px) {
   .admin-product-create-fields { grid-template-columns: minmax(0, 1fr); }
   .admin-products-table tr {
@@ -548,6 +557,7 @@
   .admin-products-photo { width: 3.125rem; }
 }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (prefers-reduced-motion: reduce). */
 @media (prefers-reduced-motion: reduce) {
   .admin-products *, .admin-products *::before { animation: none !important; transition: none !important; }
 }

@@ -1,3 +1,4 @@
+// Các handler HTTP Admin cho danh sách, xem, tạo, cập nhật, archive, xóa mềm/khôi phục và thống kê.
 const service = require("../../services/products/management.service");
 const { createController } = require("../../utils/create-controller");
 module.exports = {

@@ -1,3 +1,4 @@
+// Kiểm thử quản trị sản phẩm từ validator/service/model tới giao diện: tạo nháp, sửa, ảnh R2, trạng thái, lọc và điều hướng.
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { readFileSync } = require("node:fs");
@@ -19,6 +20,7 @@ const newProduct = {
   images: ["/images/products/product-02.jpg", "https://example.com/gallery.webp"],
 };
 
+// Kịch bản "Tạo sản phẩm kiểm tra dữ liệu rồi chuyển cho SQL với trạng thái bản nháp do server quyết định": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Tạo sản phẩm kiểm tra dữ liệu rồi chuyển cho SQL với trạng thái bản nháp do server quyết định", async (t) => {
   const save = t.mock.method(model, "create", async () => ({ product_id: 9, name: "Thiệp ảnh", is_active: false }));
   assert.deepEqual(await service.createProduct({ body: { ...newProduct, is_active: true } }),
@@ -34,6 +36,7 @@ test("Tạo sản phẩm kiểm tra dữ liệu rồi chuyển cho SQL với tr�
   assert.equal(save.mock.callCount(), 1);
 });
 
+// Kịch bản "Cập nhật kiểm tra phiên bản, bảo toàn thành phần SKU đang bán và chặn mở bán bản nháp": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Cập nhật kiểm tra phiên bản, bảo toàn thành phần SKU đang bán và chặn mở bán bản nháp", async (t) => {
   const read = t.mock.method(model, "quickView", async (id) => ({
     product_id: id, is_active: false, images: [], components: [{ component_no: 1, name: "Ảnh chính" }],
@@ -52,6 +55,7 @@ test("Cập nhật kiểm tra phiên bản, bảo toàn thành phần SKU đang 
   assert.ok(read.mock.callCount() >= 1);
 });
 
+// Kịch bản "Ảnh Admin dùng đúng MIME và chỉ đi vào vùng ảnh danh mục trong R2": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Ảnh Admin dùng đúng MIME và chỉ đi vào vùng ảnh danh mục trong R2", async (t) => {
   t.mock.method(model, "quickView", async () => ({ product_id: 7 }));
   const put = t.mock.method(storage, "putObject", async () => {});
@@ -66,6 +70,7 @@ test("Ảnh Admin dùng đúng MIME và chỉ đi vào vùng ảnh danh mục tr
   await assert.rejects(media.readProductImage({ params: { file: "../source/test.webp" } }), { status: 404 });
 });
 
+// Kịch bản "Xem nhanh đọc được sản phẩm ngừng bán và kiểm tra mã SQL trước khi truy vấn": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Xem nhanh đọc được sản phẩm ngừng bán và kiểm tra mã SQL trước khi truy vấn", async (t) => {
   const row = { product_id: 7, is_active: false, images: [], components: [] };
   const read = t.mock.method(model, "quickView", async () => row);
@@ -75,6 +80,7 @@ test("Xem nhanh đọc được sản phẩm ngừng bán và kiểm tra mã SQL
   assert.equal(read.mock.callCount(), 1);
 });
 
+// Kịch bản "Ngừng kinh doanh lặp lại giữ trạng thái và trả 404 với mã không tồn tại": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Ngừng kinh doanh lặp lại giữ trạng thái và trả 404 với mã không tồn tại", async (t) => {
   const archive = t.mock.method(model, "archive", async (id) => {
     if (id !== 7) return null;
@@ -86,6 +92,7 @@ test("Ngừng kinh doanh lặp lại giữ trạng thái và trả 404 với mã
   await assert.rejects(service.archiveProduct({ params: { productId: "100" } }), { status: 404 });
 });
 
+// Kịch bản "Admin có thể xóa khỏi danh mục rồi khôi phục mà sản phẩm vẫn dừng bán": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Admin có thể xóa khỏi danh mục rồi khôi phục mà sản phẩm vẫn dừng bán", async (t) => {
   const change = t.mock.method(model, "setRemoval", async ({ productId, remove }) => ({
     product_id: productId, is_removed: remove, is_active: false, changed: true,
@@ -101,6 +108,7 @@ test("Admin có thể xóa khỏi danh mục rồi khôi phục mà sản phẩm
   assert.equal(change.mock.callCount(), 2);
 });
 
+// Kịch bản "Admin lọc theo mã, trạng thái và danh mục thực": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Admin lọc theo mã, trạng thái và danh mục thực", () => {
   assert.throws(() => validator.listAdminProducts({ query: { category: "unsupported" } }), { status: 400 });
   assert.throws(() => validator.listAdminProducts({ query: { page: "0" } }), { status: 400 });
@@ -108,6 +116,7 @@ test("Admin lọc theo mã, trạng thái và danh mục thực", () => {
     { search: "sp7", isActive: false, isRemoved: false, category: "photostrip", page: 1, sort: "product_id", hasQr: null });
 });
 
+// Kịch bản "Khoảng thống kê dùng ngày UTC với đầu cuối loại trừ": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Khoảng thống kê dùng ngày UTC với đầu cuối loại trừ", () => {
   const period = validator.summary({ query: { from: "2026-12-01", to: "2026-12-12" } });
   assert.equal(period.from.toISOString(), "2026-12-01T00:00:00.000Z");
@@ -115,6 +124,7 @@ test("Khoảng thống kê dùng ngày UTC với đầu cuối loại trừ", ()
   assert.throws(() => validator.summary({ query: { from: "2026-02-30", to: "2026-03-01" } }), { status: 400 });
 });
 
+// Kịch bản "Danh sách phản ánh SQL cập nhật, áp dụng bộ lọc QR và xử lý kết quả rỗng": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Danh sách phản ánh SQL cập nhật, áp dụng bộ lọc QR và xử lý kết quả rỗng", async (t) => {
   const root = join(__dirname, "../..");
   const dom = new JSDOM(readFileSync(join(root, "admin.html"), "utf8"), {
@@ -150,6 +160,7 @@ test("Danh sách phản ánh SQL cập nhật, áp dụng bộ lọc QR và xử
   assert.equal(panel.querySelector("[data-product-notice]").textContent, "Danh mục chưa có sản phẩm.");
 });
 
+// Kịch bản "Xem nhanh xử lý lỗi, tải lại và thiếu ảnh. Ngừng bán chỉ ghi sau xác nhận": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Xem nhanh xử lý lỗi, tải lại và thiếu ảnh. Ngừng bán chỉ ghi sau xác nhận", async (t) => {
   const root = join(__dirname, "../..");
   const dom = new JSDOM(readFileSync(join(root, "admin.html"), "utf8"), {
@@ -213,6 +224,7 @@ test("Xem nhanh xử lý lỗi, tải lại và thiếu ảnh. Ngừng bán ch�
   assert.equal(find("quick-stop").hidden, true);
 });
 
+// Kịch bản "Form thêm từ danh sách gửi dữ liệu, giữ mã khi thử lại và đưa bản nháp vừa lưu vào kết quả": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Form thêm từ danh sách gửi dữ liệu, giữ mã khi thử lại và đưa bản nháp vừa lưu vào kết quả", async (t) => {
   const root = join(__dirname, "../..");
   const dom = new JSDOM(readFileSync(join(root, "admin.html"), "utf8"), { url: "http://localhost/admin.html#products" });
@@ -260,6 +272,7 @@ test("Form thêm từ danh sách gửi dữ liệu, giữ mã khi thử lại v�
   assert.match(panel.querySelector("[data-product-toast-text]").textContent, /Đã thêm Thiệp ảnh/);
 });
 
+// Kịch bản "Danh sách, xem và sửa giữ chung mã sản phẩm và bộ lọc khi quay lại": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Danh sách, xem và sửa giữ chung mã sản phẩm và bộ lọc khi quay lại", async (t) => {
   const root = join(__dirname, "../..");
   const dom = new JSDOM(readFileSync(join(root, "admin.html"), "utf8"), { url: "http://localhost/admin.html#products" });
