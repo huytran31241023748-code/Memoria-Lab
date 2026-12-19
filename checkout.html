@@ -8,11 +8,13 @@
   <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/cart.css?v=steps-20261219">
   <script src="js/shared/order-steps.js" defer></script>
+  <script type="module" src="js/cart/snowfall.js"></script>
   <link rel="stylesheet" href="css/checkout.css?v=checkout-20261212">
   <link rel="stylesheet" href="css/product-prices.css">
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
   <script src="js/shared/voucher-view.js" defer></script>
+  <script src="js/cart/voucher-wallet.js" defer></script>
   <script type="module" src="js/pages/checkout.js?v=product-promotions"></script>
   <link rel="stylesheet" href="css/brand-footer.css?v=4">
   <!-- Quyên 14/12: số dòng giỏ trên icon giỏ ở mọi trang -->
@@ -58,26 +60,37 @@
 
       <p class="checkout-message" id="checkout-message" role="alert" hidden></p>
 
-      <section class="cart-layout checkout-layout" id="checkout-layout" aria-labelledby="checkout-title">
+      <div class="cart-skeleton checkout-skeleton" role="status">
+        <span class="sr-only">Đang tải thông tin thanh toán…</span>
+        <div class="cart-skeleton__list" aria-hidden="true">
+          <div class="cart-skeleton__lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="cart-skeleton__summary" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      </div>
+      <section class="cart-layout checkout-layout" id="checkout-layout" aria-labelledby="checkout-title" hidden>
         <form class="checkout-form" id="checkout-form" novalidate>
           <fieldset class="checkout-card checkout-card--main">
-            <legend class="checkout-card__title"><span>1</span>Thông tin người nhận</legend>
+            <legend class="checkout-card__title"><span>1</span>Thông tin người nhận
+              <button type="button" class="checkout-recipient-toggle" aria-label="Thu gọn thông tin người nhận" aria-expanded="true" aria-controls="checkout-recipient-fields">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </legend>
             <div class="checkout-saved">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
               <label for="saved-address">Dùng địa chỉ đã lưu</label>
               <select id="saved-address" hidden><option value="">Chọn địa chỉ</option></select>
               <a href="account.html#addresses">Sổ địa chỉ</a>
             </div>
-            <div class="checkout-grid">
+            <div class="checkout-grid" id="checkout-recipient-fields">
               <label class="checkout-field">
                 <span>Họ và tên <b aria-hidden="true">*</b></span>
                 <input name="recipient_name" type="text" maxlength="200" autocomplete="name" required>
-                <small class="checkout-field__error sr-only" data-error-for="recipient_name"></small>
+                <small class="checkout-field__error" data-error-for="recipient_name"></small>
               </label>
               <label class="checkout-field">
                 <span>Số điện thoại <b aria-hidden="true">*</b></span>
-                <input name="recipient_phone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" required>
-                <small class="checkout-field__error sr-only" data-error-for="recipient_phone"></small>
+                <input name="recipient_phone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="Ví dụ: 0912345678" required>
+                <small class="checkout-field__error" data-error-for="recipient_phone"></small>
               </label>
               <label class="checkout-field checkout-field--wide" id="checkout-email" hidden>
                 <span>Email tài khoản</span>
@@ -88,20 +101,20 @@
                 <select name="province_code" required>
                   <option value="">Chọn tỉnh/thành</option>
                 </select>
-                <small class="checkout-field__error sr-only" data-error-for="province_code"></small>
+                <small class="checkout-field__error" data-error-for="province_code"></small>
               </label>
               <div class="checkout-field checkout-area">
                 <label for="checkout-ward">Phường / Xã <b aria-hidden="true">*</b></label>
                 <select id="checkout-ward" name="ward_code" aria-describedby="checkout-ward-status" required disabled>
                   <option value="">Chọn tỉnh/thành phố trước</option>
                 </select>
-                <small class="checkout-field__error sr-only" data-error-for="ward_code"></small>
+                <small class="checkout-field__error" data-error-for="ward_code"></small>
                 <div class="checkout-ward-status" id="checkout-ward-status" role="status" hidden></div>
               </div>
               <label class="checkout-field checkout-field--wide">
                 <span>Địa chỉ cụ thể <b aria-hidden="true">*</b></span>
                 <input name="address_detail" type="text" maxlength="510" autocomplete="street-address" required>
-                <small class="checkout-field__error sr-only" data-error-for="address_detail"></small>
+                <small class="checkout-field__error" data-error-for="address_detail"></small>
               </label>
               <label class="checkout-field checkout-field--wide">
                 <span>Ghi chú cho Memoria Lab</span>
@@ -124,8 +137,11 @@
             <input type="checkbox" id="checkout-review" aria-describedby="checkout-review-hint">
             <span>Tôi đã kiểm tra sản phẩm, số lượng và thông tin nhận hàng.</span>
           </label>
-          <p class="checkout-review__hint" id="checkout-review-hint" hidden>Đánh dấu ô xác nhận ở trên để đặt hàng.</p>
-          <button class="btn btn--primary cart-summary__checkout" id="checkout-submit" type="submit" form="checkout-form" aria-describedby="checkout-lock-note" disabled>Đặt hàng và thanh toán</button>
+          <div class="checkout-actions" hidden>
+            <div class="checkout-actions__total">Tổng thanh toán<strong id="checkout-actions-amount">—</strong></div>
+            <button class="btn btn--primary cart-summary__checkout" id="checkout-submit" type="submit" form="checkout-form" aria-describedby="checkout-review-hint checkout-lock-note" disabled>Đặt hàng</button>
+            <p class="checkout-review__hint" id="checkout-review-hint" aria-live="polite" hidden></p>
+          </div>
           <p class="checkout-lock-note" id="checkout-lock-note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>Kiểm tra kỹ ảnh và nội dung. Thiết kế sau khi thanh toán sẽ được khóa, không chỉnh sửa được.</p>
         </aside>
       </section>
