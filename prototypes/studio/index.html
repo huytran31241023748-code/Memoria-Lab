@@ -1,12 +1,15 @@
+<!-- Prototype Canvas 2D độc lập để thử luồng Studio; không nối API/SQL của website chính. -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <!-- Bảng mã UTF-8 và viewport giúp nội dung tiếng Việt hiển thị trên thiết bị di động. -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Memoria Lab - Studio Prototype (Giai đoạn 1)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <!-- Kiểu nội bộ chỉ phục vụ bố cục của bản thử nghiệm này. -->
   <style>
     body { font-family: 'Be Vietnam Pro', sans-serif; background: #f7eee8; color: #392f32; margin: 20px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
@@ -21,10 +24,12 @@
   </style>
 </head>
 <body>
+  <!-- Tiêu đề nêu các khả năng kỹ thuật được đưa vào thử nghiệm. -->
   <h2>Thử nghiệm kỹ thuật Studio (Lưu - Mở lại - Xuất PNG - Tiếng Việt - Undo/Redo)</h2>
 
   <p>Prototype Canvas 2D độc lập, chưa kết nối API/SQL hoặc website chính. Ảnh là khối minh họa; QR mã thử không mở trang kỷ niệm thật. Studio chính thức dùng Konva.js.</p>
 
+  <!-- Chọn mẫu Photostrip, QR hoặc combo để dựng nội dung trên canvas. -->
   <div class="toolbar">
     <button id="btnLoadPhotostrip">1. Nạp mẫu Photostrip (SP 1)</button>
     <button id="btnLoadQR">2. Nạp mẫu Dải ảnh QR (SP 7)</button>
@@ -35,6 +40,7 @@
     </select>
   </div>
 
+  <!-- Công cụ chỉnh chữ, vùng chữ, phông, màu, ô ảnh và bộ lọc. -->
   <div class="toolbar">
     <textarea id="txtInput" maxlength="300" aria-label="Nội dung chữ">Kỷ niệm Đà Lạt 2026 - Tiếng Việt có dấu ă â ê ô ơ ư đ</textarea>
     <select id="layerZoneSelect" aria-label="Vùng chữ">
@@ -62,23 +68,27 @@
     <button id="btnRedo" disabled>Làm lại (Redo)</button>
   </div>
 
+  <!-- Thao tác lưu/mở cấu hình JSON và xuất PNG thử nghiệm. -->
   <div class="toolbar">
     <button id="btnSaveJson">Lưu cấu hình (JSON)</button>
     <button id="btnReloadJson">Mở lại từ cấu hình đã lưu</button>
     <button id="btnExportPng">Xuất file PNG in (ẩn khung lưới)</button>
   </div>
 
+  <!-- Canvas minh họa nằm cạnh vùng hiển thị metadata và cấu hình JSON. -->
   <div class="workspace">
     <div>
       <canvas id="studioCanvas" width="400" height="1200"></canvas>
       <div class="log" id="statusLog">Trạng thái: Sẵn sàng thử nghiệm.</div>
     </div>
+    <!-- Vùng văn bản chỉ đọc để quan sát metadata và cấu hình sinh ra từ prototype. -->
     <div>
       <strong>Thiết kế thử hiện tại (metadata và cấu hình canvas):</strong><br />
       <textarea id="jsonViewer" readonly></textarea>
     </div>
   </div>
 
+  <!-- Thư viện QR và script prototype được nạp riêng ở cuối trang. -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script src="./studio-prototype.js"></script>
 </body>
