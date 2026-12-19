@@ -1983,3 +1983,26 @@ body:has(.wallet-dialog[open]) { overflow: hidden; }
   .cart-freeship__compact { display: inline; }
   .cart-freeship__text { font-size: min(13px, 4.5vw); }
 }
+
+/* Khung chờ khi đang tải giỏ. */
+.cart-skeleton { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; margin-bottom: 24px; }
+.cart-skeleton__list, .cart-skeleton__summary { padding: 20px 24px; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--border); }
+.cart-skeleton__row { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.cart-skeleton__row:last-child { border-bottom: 0; }
+.cart-skeleton__thumb { flex: 0 0 104px; height: 104px; border-radius: 8px; }
+.cart-skeleton__lines { display: grid; flex: 1; gap: 10px; align-content: start; }
+.cart-skeleton i, .cart-skeleton b, .cart-skeleton__thumb { display: block; background: linear-gradient(90deg, #f3e9e7 0%, #faf4f2 50%, #f3e9e7 100%) 0 0 / 200% 100%;
+  animation: cart-shimmer 1.2s linear infinite; border-radius: 6px; }
+.cart-skeleton__lines i { height: 12px; }
+.cart-skeleton__lines i:nth-child(1) { width: 60%; height: 16px; }
+.cart-skeleton__lines i:nth-child(2) { width: 35%; }
+.cart-skeleton__lines i:nth-child(3) { width: 25%; }
+.cart-skeleton__summary { display: grid; gap: 14px; align-content: start; }
+.cart-skeleton__summary i { height: 14px; }
+.cart-skeleton__summary i:first-child { width: 55%; height: 22px; }
+.cart-skeleton__summary b { height: 46px; margin-top: 8px; border-radius: 999px; }
+@keyframes cart-shimmer { to { background-position: -200% 0; } }
+@media (max-width: 1279px) { .cart-skeleton { grid-template-columns: minmax(0, 1fr) 300px; } .cart-skeleton__thumb { flex-basis: 72px; height: 72px; } }
+@media (max-width: 1023px) { .cart-skeleton { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .cart-skeleton__thumb { flex-basis: 76px; height: 76px; } .cart-skeleton__list { padding: 12px 14px; } }
+@media (prefers-reduced-motion: reduce) { .cart-skeleton i, .cart-skeleton b, .cart-skeleton__thumb { animation: none; } }
