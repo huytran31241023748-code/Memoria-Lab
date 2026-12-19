@@ -307,6 +307,10 @@ export function mountAdminCategories(root, request = apiRequest) {
   }
 
   search.addEventListener("input", () => { if (ready) render(); });
+  root.querySelector(".category-search").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (ready) render();
+  });
   status.addEventListener("change", () => { if (ready) { setStatus(status.value); render(); } });
   root.querySelector(".category-mobile-filters").addEventListener("change", (event) => {
     setStatus(event.target.value);

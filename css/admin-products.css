@@ -43,13 +43,28 @@
   min-width: 0;
   min-height: 2.75rem;
   gap: 0.65rem;
-  padding-inline: 0.75rem;
+  padding-inline: 0.75rem 0.2rem;
   border: 1px solid var(--catalog-line);
   border-radius: 0.6rem;
   background: white;
   color: var(--catalog-rose);
 }
 .admin-products-search:focus-within { border-color: #b04e70; box-shadow: 0 0 0 3px rgb(176 78 112 / 13%); }
+.admin-products-search-submit {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.admin-products-search-submit:hover { background: #fbeaf0; }
+.admin-products-search-submit:focus-visible { outline: 2px solid #b04e70; outline-offset: -2px; }
 .admin-products-search input {
   width: 100%;
   min-width: 0;

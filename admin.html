@@ -9,10 +9,14 @@
   <link rel="stylesheet" href="./css/admin-orders.css?v=shared-header">
   <link rel="stylesheet" href="./css/admin-products.css?v=catalog-handoff">
   <link rel="stylesheet" href="./css/admin-product-detail.css?v=catalog-handoff">
+  <link rel="stylesheet" href="./css/admin-product-navigation.css?v=precompat">
   <link rel="stylesheet" href="./css/admin-assets.css?v=1">
   <link rel="stylesheet" href="./css/admin-print.css?v=1">
   <link rel="stylesheet" href="./css/admin-reviews.css?v=1">
+  <link rel="stylesheet" href="./css/admin-reviews-workspace.css?v=precompat">
+  <link rel="stylesheet" href="./css/admin-contacts.css?v=1">
   <link rel="stylesheet" href="./css/admin-users.css?v=1">
+  <link rel="stylesheet" href="./css/admin-users-toolbar.css?v=precompat">
   <link rel="stylesheet" href="./css/admin-vouchers.css?v=1">
   <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=3" type="image/svg+xml" sizes="any">
@@ -153,18 +157,16 @@
       </section>
 
       <section class="admin-panel" data-admin-panel="contacts" aria-labelledby="admin-contacts-heading" hidden>
-        <h1 id="admin-contacts-heading" tabindex="-1">Yêu cầu liên hệ</h1>
-        <div id="admin-contacts-content">
-          <div class="admin-contact-toolbar">
-            <label>Trạng thái
-              <select data-contact-status><option value="">Tất cả</option><option value="new">Chưa xử lý</option><option value="resolved">Đã xử lý</option></select>
-            </label>
-            <button class="btn btn--secondary" type="button" data-contact-refresh>Làm mới</button>
-            <a href="./login.html" class="btn btn--secondary" data-contact-login hidden>Đăng nhập</a>
+        <header class="admin-contacts-heading">
+          <h1 id="admin-contacts-heading" tabindex="-1">Yêu cầu liên hệ</h1>
+          <p>Theo dõi và xử lý yêu cầu từ khách hàng.</p>
+        </header>
+        <div id="admin-contacts-content" class="admin-contacts">
+          <div class="ac-toolbar">
+            <label><span class="ac-sr-only">Trạng thái yêu cầu</span><select data-contact-status disabled><option value="">Tất cả trạng thái</option></select></label>
+            <button type="button" data-contact-refresh disabled>Làm mới</button>
           </div>
-          <p role="status" aria-atomic="true" data-contact-notice></p>
-          <div class="admin-contact-list" data-contact-list></div>
-          <button class="btn btn--secondary" type="button" data-contact-more hidden>Xem thêm yêu cầu</button>
+          <div data-contact-list role="status">Đang tải giao diện yêu cầu liên hệ…</div>
         </div>
       </section>
 
@@ -205,11 +207,13 @@
           </button>
         </header>
         <div class="category-toolbar" role="search" aria-label="Tìm danh mục">
-          <label class="category-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15 15 4.2 4.2"/></svg>
-            <span class="category-sr-only">Tên hoặc mã danh mục</span>
-            <input data-category-search type="search" placeholder="Tìm theo tên danh mục…" autocomplete="off">
-          </label>
+          <form class="category-search">
+            <label class="category-sr-only" for="admin-category-search">Tên hoặc mã danh mục</label>
+            <input id="admin-category-search" data-category-search type="search" placeholder="Tìm theo tên danh mục…" autocomplete="off">
+            <button type="submit" class="category-search-submit" aria-label="Tìm kiếm danh mục" title="Tìm kiếm">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15 15 4.2 4.2"/></svg>
+            </button>
+          </form>
           <div class="category-desktop-filters">
             <label>
               <span class="category-sr-only">Trạng thái danh mục</span>
@@ -373,11 +377,13 @@
           <button type="button" class="promotion-button promotion-primary" data-p="create" disabled=""><span aria-hidden="true">+</span> Tạo khuyến mãi</button>
         </header>
         <form class="promotion-filters" role="search" aria-label="Tìm khuyến mãi" data-p="filters">
-          <label class="promotion-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.9"></circle><path d="m15 15 4.5 4.5"></path></svg>
-            <span class="promotion-sr">Tên chương trình hoặc sản phẩm</span>
-            <input type="search" name="search" placeholder="Tìm chương trình hoặc sản phẩm…" autocomplete="off">
-          </label>
+          <div class="promotion-search">
+            <label class="promotion-sr" for="promotion-search">Tên chương trình hoặc sản phẩm</label>
+            <input id="promotion-search" type="search" name="search" placeholder="Tìm chương trình hoặc sản phẩm…" autocomplete="off">
+            <button type="submit" class="promotion-search-submit" aria-label="Tìm kiếm khuyến mãi" title="Tìm kiếm">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.9"></circle><path d="m15 15 4.5 4.5"></path></svg>
+            </button>
+          </div>
           <div class="promotion-filter-options">
             <button class="promotion-button promotion-all" type="reset" aria-label="Xóa bộ lọc" data-p="all">Tất cả</button>
             <select name="status" aria-label="Trạng thái">
@@ -537,8 +543,10 @@
         <div id="admin-products-content">
           <div class="admin-products-toolbar" data-product-list-only>
             <form class="admin-products-search" role="search" aria-label="Tìm sản phẩm">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
               <input type="search" name="search" aria-label="Mã hoặc tên sản phẩm" maxlength="200" placeholder="Tìm theo mã hoặc tên sản phẩm…">
+              <button type="submit" class="admin-products-search-submit" aria-label="Tìm kiếm sản phẩm" title="Tìm kiếm">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+              </button>
             </form>
             <div class="admin-products-actions">
               <button type="button" class="admin-products-button" data-product-filter-toggle aria-expanded="false" aria-controls="admin-products-filters">
@@ -734,7 +742,7 @@
               <a class="admin-products-button admin-products-primary" data-detail-edit>Chỉnh sửa sản phẩm</a>
             </div>
           </header>
-          <a class="admin-product-back" href="#products" data-detail-back><span aria-hidden="true">‹</span> Quay lại danh sách</a>
+          <a class="admin-product-back" href="#products" data-detail-back>Quay lại danh sách</a>
 
           <p class="admin-product-detail-notice" role="status" data-detail-notice hidden></p>
           <div class="admin-product-quick-loading admin-product-detail-grid" data-detail-loading aria-hidden="true"><span></span><div><span></span><span></span><span></span></div></div>

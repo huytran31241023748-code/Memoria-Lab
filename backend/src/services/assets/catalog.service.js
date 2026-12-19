@@ -1,3 +1,4 @@
+// Lọc tài nguyên được công bố và dựng URL media; giữ đường tra sticker cũ cho thiết kế đã lưu.
 const model=require('../../models/assets/asset.model');
 const validator=require('../../validators/assets/management.validator');
 const {AppError}=require('../../utils/app-error');
@@ -10,6 +11,7 @@ async function listAssets({query}) {
    template_version,physical_size,product_labels})),
   summary:{total:result.total}};
 }
+// Tài nguyên ngừng cung cấp chỉ được tra lại khi còn tham chiếu lịch sử và license đã xác nhận.
 async function resolveSticker({params}){
  if(!/^[A-Za-z0-9_-]{2,64}$/.test(params.code||''))throw new AppError(400,'ASSET_CODE_INVALID','Mã tài nguyên không hợp lệ.');
  const item=await model.findHistoricalSticker(params.code);

@@ -1,3 +1,4 @@
+// Nhận file tài nguyên, kiểm tra nội dung thực rồi lưu metadata; tách quyền xem Admin và danh mục Studio.
 const {randomUUID}=require('node:crypto');
 const {fileTypeFromBuffer}=require('file-type');
 const {imageSize}=require('image-size');
@@ -9,6 +10,7 @@ const model=require('../../models/assets/asset.model');
 const {id:parseId}=require('../../validators/assets/management.validator');
 
 const maxBytes=10_000_000;
+// Đối chiếu chữ ký file, MIME thực và kích thước; không tin phần mở rộng hoặc Content-Type từ trình duyệt.
 async function identify(buffer,mime){
  if(!Buffer.isBuffer(buffer)||buffer.length<12||buffer.length>maxBytes)throw new AppError(413,'ASSET_FILE_INVALID','Kích thước file không hợp lệ.');
  const png=buffer.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
@@ -44,6 +46,7 @@ async function upload(req,res){
   const {recordset}=await q.query(`INSERT dbo.files(user_id,purpose,storage_key,mime_type,size_bytes,width,height,status)
     OUTPUT INSERTED.file_id VALUES(@user,'studio_asset',@key,@mime,@size,@width,@height,'ready');`);
   res.status(201).json({success:true,data:{file_id:recordset[0].file_id,mime_type:type.mime,size_bytes:req.body.length}});
+ // Nếu không lưu được metadata, dọn object vừa upload để tránh file mồ côi.
  }catch(error){await storage.deleteObject({storageKey:key}).catch(()=>{});throw error;}
 }
 async function media(req,res){
@@ -51,6 +54,7 @@ async function media(req,res){
  if(!item||(!req.isAdminAssetMedia&&((!item.is_active&&!item.in_history)||item.license_status!=='confirmed')))
   throw new AppError(404,'ASSET_NOT_FOUND','Không tìm thấy tài nguyên.');
  const fileId=kind==='template'?item.preview_file_id:item.file_id;
+ // Font lịch sử phải trỏ đúng file của tài nguyên đang tra, không cho mượn URL để đọc file khác.
  const requestedFont=req.query?.font_file_id;
  if(requestedFont!==undefined && (kind!=='asset'||item.type!=='font'||requestedFont!==String(fileId)))
   throw new AppError(404,'ASSET_FILE_NOT_FOUND','Không tìm thấy phiên bản phông chữ.');

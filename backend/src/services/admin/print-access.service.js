@@ -1,3 +1,4 @@
+// Tra file đúng phiên bản đã mua, đối chiếu metadata và đọc R2; SP7 dùng thành phẩm gắn với dòng đơn.
 const database = require("../../config/database");
 const storage = require("../uploads/r2-storage.service");
 const fileModel = require("../../models/uploads/file.model");
@@ -9,6 +10,7 @@ function requireOrderId(params) {
   return orderId;
 }
 
+// SP7 lấy file QR ở dòng đơn; SP8 lấy từng component theo phiên bản đã mua, không lấy bản mới nhất.
 async function listOrderPrintFiles(command) {
   const orderId = requireOrderId(command?.params);
   const request = (await database.getPool()).request().input("orderId", database.sql.Int, orderId);
@@ -79,6 +81,7 @@ async function readOrderPrintFile(command) {
       image.body.destroy?.();
       throw new AppError(422, "ORDER_PRINT_METADATA_INVALID", "Kích thước file in không khớp metadata.");
     }
+  // Chỉ đánh dấu unavailable khi kho xác nhận object hỏng/mất; lỗi mạng tạm thời không đổi metadata.
   } catch (error) {
     if (storage.isConfirmedObjectFailure(error)) await fileModel.transitionFile({ fileId, userId: file.user_id, purpose: "print", from: "ready", to: "unavailable" }).catch(() => {});
     if (error instanceof AppError) throw error;

@@ -1,3 +1,4 @@
+/* Định kiểu riêng workspace sản xuất, giữ nội dung dài co giãn và phân biệt trạng thái file. */
 @font-face{font-family:AdminPrintDisplay;src:url('../assets/studio/fonts/PlayfairDisplay-Variable.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 @font-face{font-family:AdminPrintText;src:url('../assets/studio/fonts/BeVietnamPro-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
 [data-admin-panel="print"] .admin-print{color:var(--text,#33252c);--ap-border:#ecd5dd;--ap-accent:#a44366;min-width:0}
@@ -12,19 +13,23 @@
 [data-admin-panel="print"] button.ap-primary{background:var(--ap-accent);border-color:var(--ap-accent);color:#fff}
 [data-admin-panel="print"] button.ap-primary:hover:not(:disabled){background:#883554}
 [data-admin-panel="print"] .ap-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
-[data-admin-panel="print"] .ap-stats>div{border:1px solid var(--ap-border);border-radius:12px;padding:16px;background:#fff0f5;display:grid;gap:10px}
-[data-admin-panel="print"] .ap-stats span{font-size:12px;color:#785e6a}
-[data-admin-panel="print"] .ap-stats strong{font:700 26px Georgia,serif;color:var(--ap-accent)}
+[data-admin-panel="print"] .ap-stats>div{border:1px solid var(--ap-border);border-radius:12px;padding:16px;min-height:90px;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+[data-admin-panel="print"] .ap-stats span{font-size:.94rem;color:#785e6a}
+[data-admin-panel="print"] .ap-stats strong{justify-self:end;text-align:right;font:700 28px Georgia,serif;color:#33252c;font-variant-numeric:tabular-nums}
 [data-admin-panel="print"] .ap-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 [data-admin-panel="print"] .ap-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-right:auto}
 [data-admin-panel="print"] .ap-tabs button{border-radius:24px;font-size:12px;padding:7px 13px;min-height:34px}
 [data-admin-panel="print"] .ap-tabs [aria-pressed="true"]{background:#edb6cb;color:#84284e;border-color:#d78aa8;font-weight:600}
 [data-admin-panel="print"] .ap-tabs [aria-pressed="true"]:hover:not(:disabled){background:#e7a6bf;border-color:#c97798}
 [data-admin-panel="print"] [data-print-search-form]{display:flex;gap:6px;flex:1 1 260px;max-width:470px}
-[data-admin-panel="print"] [data-print-search-form] button,[data-admin-panel="print"] [data-print-back]{background:var(--ap-accent);color:#fff;border-color:var(--ap-accent);font-weight:600}
-[data-admin-panel="print"] [data-print-search-form] button:hover:not(:disabled),[data-admin-panel="print"] [data-print-back]:hover:not(:disabled){background:#883554;border-color:#883554}
-[data-admin-panel="print"] .ap-search{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border:1px solid var(--ap-border);border-radius:8px;padding:0 10px;background:white}
+[data-admin-panel="print"] [data-print-back]{background:var(--ap-accent);color:#fff;border-color:var(--ap-accent);font-weight:600}
+[data-admin-panel="print"] [data-print-back]:hover:not(:disabled){background:#883554;border-color:#883554}
+[data-admin-panel="print"] .ap-search{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--ap-border);border-radius:8px;padding:0 3px 0 10px;background:white}
+[data-admin-panel="print"] .ap-search-submit{display:grid;place-items:center;flex:0 0 36px;width:36px;min-height:36px;height:36px;padding:0;border:0;background:transparent;color:var(--ap-accent)}
+[data-admin-panel="print"] .ap-search-submit:hover:not(:disabled){background:#fff0f5}
 [data-admin-panel="print"] .ap-search input{min-width:0;width:100%;padding:10px 0;border:0;outline-offset:2px;background:transparent;font-size:12px}
+[data-admin-panel="print"] .ap-search:focus-within{border-color:var(--ap-accent);box-shadow:inset 0 0 0 1px var(--ap-accent)}
+[data-admin-panel="print"] .ap-search input:focus{outline:0;box-shadow:none}
 [data-admin-panel="print"] .ap-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;background:#fff;padding:16px;border:1px solid var(--ap-border);border-radius:12px;margin-bottom:16px}
 [data-admin-panel="print"] .ap-filters label{display:grid;gap:6px;flex:1 1 140px;font-size:12px}
 [data-admin-panel="print"] select{padding:10px;border:1px solid var(--ap-border);border-radius:7px;background:#fff;max-width:100%}
@@ -37,7 +42,7 @@
 [data-admin-panel="print"] caption{text-align:left;padding:18px;font-weight:600;caption-side:top}
 [data-admin-panel="print"] caption small{margin-left:8px;border-radius:14px;padding:3px 8px;background:#fff0f5;color:var(--ap-accent)}
 [data-admin-panel="print"] th,[data-admin-panel="print"] td{text-align:left;padding:13px 10px;border-bottom:1px solid #f1e0e7;vertical-align:middle}
-[data-admin-panel="print"] th{background:#fff3f7;color:#735760;font-size:11px;font-weight:500;white-space:nowrap}
+[data-admin-panel="print"] th{background:#fff3f7;color:#735760;font-size:11px;font-weight:700;white-space:nowrap}
 [data-admin-panel="print"] td strong{color:var(--ap-accent)}
 [data-admin-panel="print"] td small,[data-admin-panel="print"] .ap-card small{display:block;color:#7a6970;margin-top:5px}
 [data-admin-panel="print"] td:last-child{white-space:nowrap}
@@ -103,7 +108,7 @@
 @media(max-width:1100px){[data-admin-panel="print"] .ap-tabs{width:100%}[data-admin-panel="print"] [data-print-search-form]{max-width:none}}
 @media(max-width:767px){
  [data-admin-panel="print"] .ap-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- [data-admin-panel="print"] .ap-stats>div{padding:12px}[data-admin-panel="print"] .ap-stats strong{font-size:23px}
+ [data-admin-panel="print"] .ap-stats>div{padding:12px;grid-template-columns:minmax(0,1fr);gap:4px}[data-admin-panel="print"] .ap-stats span{font-size:.84rem}[data-admin-panel="print"] .ap-stats strong{font-size:24px}
  [data-admin-panel="print"] .ap-table-wrap{display:none}[data-admin-panel="print"] .ap-cards{display:grid;gap:12px}
  [data-admin-panel="print"] .ap-card{display:grid;gap:12px;background:#fff;border:1px solid var(--ap-border);border-radius:12px;padding:16px}
  [data-admin-panel="print"] .ap-card-top{display:flex;gap:14px;align-items:center}
