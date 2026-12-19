@@ -101,6 +101,7 @@
   }
 
   // Thông báo nhanh góc màn hình (mẫu "Thông báo" trong Figma 04_3 Trạng thái).
+  const SELECT_PRODUCT_HINT = "Vui lòng chọn sản phẩm Đã hoàn thiện để mua hàng";
   function toast(text, tone = "ok") {
     let box = document.getElementById("cart-toasts");
     if (!box) {
@@ -113,6 +114,7 @@
     const item = document.createElement("div");
     item.className = `cart-toast cart-toast--${tone}`;
     item.setAttribute("role", tone === "error" ? "alert" : "status");
+    if (text === SELECT_PRODUCT_HINT) item.classList.add("cart-toast--selection");
     item.textContent = text;
     box.appendChild(item);
     setTimeout(() => item.remove(), 3500);
@@ -393,8 +395,8 @@
     const mainText = "Mua hàng";
     const disabledAttr = disabled ? ' aria-disabled="true" aria-describedby="cart-checkout-reason"' : "";
     const reason = guest
-      ? `<a class="text-link" href="${LOGIN_URL}">Đăng nhập</a> để thêm ảnh, thanh toán và áp dụng mã giảm giá.`
-      : 'Chọn sản phẩm <span class="cart-row__done">✓ Đã hoàn thiện</span> để tiến hành thanh toán';
+      ? `<span class="cart-login-hint"><a class="text-link" href="${LOGIN_URL}">Đăng nhập</a> để <strong>mua hàng</strong> và áp dụng <strong>mã giảm giá</strong>.</span>`
+      : '<span class="cart-selection-hint">Vui lòng chọn sản phẩm <span class="cart-row__done">✓ Đã hoàn thiện</span> để mua hàng</span>';
     const key = selectionKey(items);
     const voucher = state.voucher;
     const applied = voucher?.result?.valid && voucher.key === key ? voucher.result : null;
@@ -1199,7 +1201,7 @@
       if (!go || state.mode !== "server") return;
       if (!canCheckout()) {
         event.preventDefault();
-        toast("Chọn sản phẩm Đã hoàn thiện để tiến hành thanh toán", "error");
+        toast(SELECT_PRODUCT_HINT, "error");
         return;
       }
       if (!saveSelection()) {
