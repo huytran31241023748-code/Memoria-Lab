@@ -3,6 +3,7 @@ const controller = require("../controllers/designs.controller");
 const { getAccountDesigns } = require("../services/designs/account.service");
 const { requireCustomer } = require("../middlewares/auth.middleware");
 const router = Router();
+// Các endpoint yêu cầu khách đăng nhập; route tĩnh được khai báo trước route có tham số.
 router.post("/", requireCustomer, controller.createDesign);
 router.get("/", requireCustomer, controller.listDesigns);
 router.get("/account", requireCustomer, async (req, res) => {

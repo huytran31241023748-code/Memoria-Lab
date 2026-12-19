@@ -1,6 +1,7 @@
 const database = require("../../config/database");
 const { AppError } = require("../../utils/app-error");
 
+// Dùng chung truy vấn SQL có thể tham gia transaction và chuẩn hóa lỗi kết nối/lưu trữ.
 async function queryDesign(bind, text, transaction) {
   try {
     const request = transaction
@@ -17,6 +18,7 @@ async function queryDesign(bind, text, transaction) {
   }
 }
 
+// Xác nhận mã sản phẩm tồn tại trước khi tạo thiết kế.
 async function productExists({ productId }, transaction) {
   const result = await queryDesign(
     (request) => request.input("product_id", database.sql.Int, productId),
@@ -26,6 +28,7 @@ async function productExists({ productId }, transaction) {
   return result.recordset.length > 0;
 }
 
+// Chọn mẫu đã xác nhận, gắn với sản phẩm; mẫu cũ chỉ được dùng lại theo điều kiện truy vấn.
 async function findTemplateForProduct({ templateId, templateCode, productId, savedTemplateId = null }, transaction) {
   const result = await queryDesign((request) => {
     request.input("template_id", database.sql.Int, templateId);
@@ -46,6 +49,7 @@ async function findTemplateForProduct({ templateId, templateCode, productId, sav
   return result.recordset[0] || null;
 }
 
+// Tạo nhóm liên kết các thiết kế thành phần của một combo.
 async function insertComboGroup({ userId }, transaction) {
   const result = await queryDesign((request) => {
     request.input("user_id", database.sql.Int, userId);
@@ -57,6 +61,7 @@ async function insertComboGroup({ userId }, transaction) {
   return result.recordset[0];
 }
 
+// Kiểm tra quyền sở hữu nhóm combo trong transaction hiện tại.
 async function ownsComboGroup({ comboGroupId, userId }, transaction) {
   const result = await queryDesign((request) => {
     request.input("combo_group_id", database.sql.Int, comboGroupId);
@@ -69,6 +74,7 @@ async function ownsComboGroup({ comboGroupId, userId }, transaction) {
   return result.recordset.length > 0;
 }
 
+// Tạo bản ghi thiết kế gắn với người dùng, sản phẩm và nhóm combo nếu có.
 async function insertDesign({ userId, productId, comboGroupId }, transaction) {
   const result = await queryDesign((request) => {
     request.input("user_id", database.sql.Int, userId);
@@ -82,6 +88,7 @@ async function insertDesign({ userId, productId, comboGroupId }, transaction) {
   return result.recordset[0];
 }
 
+// Khóa và đọc thiết kế thuộc người dùng để hỗ trợ các thao tác cập nhật an toàn.
 async function findOwnedDesignForUpdate({ designId, userId }, transaction) {
   const result = await queryDesign((request) => {
     request.input("design_id", database.sql.Int, designId);
@@ -96,6 +103,7 @@ async function findOwnedDesignForUpdate({ designId, userId }, transaction) {
   return result.recordset[0] || null;
 }
 
+// Đọc phiên bản yêu cầu hoặc phiên bản mới nhất, rồi dựng liên kết ảnh nguồn từ dữ liệu đã lưu.
 async function getOwnedDesign({ designId, userId, versionId = null }) {
   const result = await queryDesign((request) => {
     request.input("design_id", database.sql.Int, designId);
@@ -159,6 +167,7 @@ async function getOwnedDesign({ designId, userId, versionId = null }) {
   return design;
 }
 
+// Liệt kê thiết kế của người dùng theo ngày tạo, kèm trạng thái sẵn sàng đưa vào giỏ.
 async function listOwnedDesigns({ userId }) {
   const result = await queryDesign((request) => {
     request.input("user_id", database.sql.Int, userId);
