@@ -2042,3 +2042,175 @@ body:has(.wallet-dialog[open]) { overflow: hidden; }
 .cart-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .cart-empty__actions .btn { min-width: 200px; }
 @media (max-width: 600px) { .cart-empty__actions .btn { flex: 1 1 100%; } }
+
+/* Nhành lá Giáng Sinh nhỏ cạnh tiêu đề giỏ hàng – cùng bộ trang trí ở trang sản phẩm, chỉ một chỗ. */
+.cart-page:not(.checkout-page) .cart-heading h1 { display: inline-flex; align-items: center; gap: 12px; }
+.cart-page:not(.checkout-page) .cart-heading h1::after { content: ""; width: 44px; height: 36px;
+  background: url("../images/product-christmas/holly.webp") center / contain no-repeat; transform: rotate(-8deg); }
+@media (max-width: 600px) { .cart-page:not(.checkout-page) .cart-heading h1::after { width: 34px; height: 28px; } }
+
+/* Chi tiết hoàn thiện: phản hồi khi nhấn, viền khi dùng bàn phím, vùng chạm đủ lớn, màu bôi chọn theo thương hiệu. */
+.cart-page ::selection { background: #f3d6e0; color: var(--text); }
+.cart-page .btn, .cart-row__action, .cart-voucher__apply, .cart-dialog .btn {
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cart-page .btn:active:not(.is-disabled), .cart-row__action:active, .cart-voucher__apply:active:not(:disabled), .cart-dialog .btn:active,
+.cart-row__qty .qty-btn:active:not(:disabled), .cart-row__remove:active { transform: scale(.97); }
+.cart-page a:focus-visible, .cart-page button:focus-visible, .cart-page input:focus-visible,
+.cart-dialog a:focus-visible, .cart-dialog button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cart-row__remove { width: 40px; height: 40px; }
+.cart-row__action { min-height: 32px; padding: 4px 14px; }
+@media (max-width: 600px) {
+  .cart-row__qty .qty-control { height: 40px; }
+  .cart-row__qty .qty-btn { width: 36px; height: 36px; }
+  .cart-row__qty .qty-input { width: 30px; height: 36px; }
+  .cart-row__action { min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cart-page .btn, .cart-row__action, .cart-voucher__apply, .cart-dialog .btn { transition: none; }
+  .cart-page .btn:active, .cart-row__action:active, .cart-dialog .btn:active, .cart-row__qty .qty-btn:active { transform: none; }
+}
+
+/* Tuyết rơi ở cả giỏ trống và giỏ có sản phẩm. */
+.cart-snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cart-snowfall .memory-flake {
+  position: absolute;
+  top: -24px;
+  left: var(--snow-x);
+  width: calc(var(--snow-size) * 1.31);
+  height: calc(var(--snow-size) * 1.31);
+  opacity: 0;
+  filter: drop-shadow(0 1px 1.4px #8270869c) blur(var(--snow-blur));
+  animation: cart-snow-fall var(--snow-duration) var(--snow-delay) linear infinite;
+}
+
+.cart-snowfall .memory-flake::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: #fffdfb;
+  mask: url("../assets/studio/stickers/stk_snowflake.svg") center / contain no-repeat;
+}
+
+.cart-snowfall.is-paused .memory-flake { animation-play-state: paused; }
+@keyframes cart-snow-fall {
+  0% { opacity: 0; translate: 0 -12px; rotate: 0deg; }
+  9%, 81% { opacity: var(--snow-opacity); }
+  49% { translate: calc(var(--snow-drift) * .44) 49dvh; }
+  100% { opacity: 0; translate: var(--snow-drift) calc(100dvh + 35px); rotate: var(--snow-turn); }
+}
+
+/* Tuyết trên nút Mua hàng và thẻ gợi ý. */
+.cart-page:not(.checkout-page) .cart-summary__checkout {
+  position: relative;
+  overflow: visible;
+  background: #a43256;
+  box-shadow: 0 4px #76263f, 0 8px 18px #76263f33, inset 0 0 0 2px #ffffff20;
+}
+.cart-page:not(.checkout-page) .cart-summary__checkout::before,
+.cart-suggest__item[data-product-id="4"] .cart-suggest__add::before {
+  content: "";
+  position: absolute;
+  inset: -9px 14% auto 10%;
+  height: 14px;
+  background: url("../images/product-christmas/snowcap-button.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.cart-suggest__item[data-product-id="4"] .cart-suggest__add { position: relative; overflow: visible; }
+.cart-suggest__item[data-product-id="4"] .cart-suggest__add::before { inset: -7px 26% auto 15%; height: 12px; }
+
+.cart-suggest__item[data-product-id="1"] { --ornament: url("../images/product-christmas/bauble.webp"); --place: 66px 4px auto auto; }
+.cart-suggest__item[data-product-id="2"] { --cap: url("../images/product-christmas/snowcap-cornice.webp"); --ornament: url("../images/product-christmas/candy-cane.webp"); --place: 5px auto auto 19%; }
+.cart-suggest__item[data-product-id="3"] { --ornament: url("../images/product-christmas/holly.webp"); --place: 52px auto auto 0; }
+.cart-suggest__item[data-product-id="4"] { --cap: url("../images/product-christmas/snowcap-shelf.webp"); --cap-left: 30%; }
+.cart-suggest__item[data-product-id="5"] { --cap: url("../images/product-christmas/snowcap-flurry.webp"); --ornament: url("../images/product-christmas/gingerbread.webp"); --place: 60px 5px auto auto; }
+.cart-suggest__item[data-product-id="6"] { --ornament: url("../images/product-christmas/teddy.webp"); --place: 4px auto auto 60%; }
+.cart-suggest__item[data-product-id="7"] { --cap: url("../images/product-christmas/snowcap-ridge.webp"); --ornament: url("../images/product-christmas/pine-tree.webp"); --place: 84px auto auto 5px; }
+.cart-suggest__item[data-product-id="8"] { --cap: url("../images/product-christmas/snowcap-bank.webp"); --cap-right: 35%; }
+.cart-suggest__item::before, .cart-suggest__item::after,
+.cart-suggest__item[data-product-id="5"] a::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.cart-suggest__item::before {
+  inset: -12px var(--cap-right, 9%) auto var(--cap-left, 6%);
+  height: 23px;
+  background: var(--cap, none) center / 100% 100% no-repeat;
+}
+.cart-suggest__item::after, .cart-suggest__item[data-product-id="5"] a::after {
+  inset: var(--place, 0 auto auto 0);
+  width: 24px;
+  height: 28px;
+  background: var(--ornament, none) center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px #54253926);
+}
+.cart-suggest__item[data-product-id="5"] a::after {
+  inset: -21px auto auto 0;
+  background-image: url("../images/product-christmas/lantern.webp");
+}
+@media (max-width: 768px) {
+  .cart-suggest__list { padding-top: 30px; }
+}
+
+/* Tiến trình mua hàng, dùng chung cho cả giỏ trống. */
+.order-steps {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  width: clamp(min(100%, 320px), 51%, 612px);
+  margin: 0 auto clamp(22px, 3vw, 36px);
+  padding: 0;
+  list-style: none;
+}
+.order-steps__item {
+  --dot: 6.536cqi;
+  --label-gap: 1.96cqi;
+  --line-gap: 4.25cqi;
+  display: flex;
+  align-items: center;
+  gap: var(--label-gap);
+  font-size: max(11px, 2.94cqi);
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.order-steps__item span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border: 2px solid #ce7896;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent);
+  font: 600 calc(var(--dot) * .46)/1 Arial, sans-serif;
+}
+.order-steps__item.is-reached { color: var(--accent); font-weight: 700; }
+.order-steps__item.is-reached span {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px #a4436514;
+}
+.order-steps__item + .order-steps__item { flex: 1 0 auto; }
+.order-steps__item + .order-steps__item::before {
+  content: "";
+  flex: 1;
+  height: 2px;
+  margin-left: var(--line-gap);
+  margin-right: calc(var(--line-gap) - var(--label-gap));
+  background: #e6b3c5;
+}
+@container (max-width: 360px) {
+  .order-steps__item { --line-gap: 2cqi; --label-gap: 1.3cqi; font-size: min(11px, 3.45cqi); }
+}
+.order-steps__item.is-reached::before { background: var(--accent); }

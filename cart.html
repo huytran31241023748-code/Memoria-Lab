@@ -6,7 +6,9 @@
   <title>Memoria Lab – Giỏ hàng</title>
   <link rel="icon" href="favicon.ico?v=4" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="css/cart.css?v=voucher-20261212">
+  <link rel="stylesheet" href="css/cart.css?v=steps-20261219">
+  <script src="js/shared/order-steps.js" defer></script>
+  <script type="module" src="js/cart/snowfall.js"></script>
   <link rel="stylesheet" href="css/product-prices.css">
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
@@ -64,6 +66,7 @@
 
   <main class="cart-page">
     <div class="container">
+      <ol class="order-steps" aria-label="Tiến trình mua hàng" data-step="1"></ol>
       <div class="section-heading cart-heading">
         <h1 id="cart-title">Giỏ hàng</h1>
       </div>
