@@ -1,12 +1,18 @@
+// Nạp hiệu ứng mùa đông cho Trang chủ.
 import { mountHomeWinter } from "./home-winter.js?v=11";
 
+// Thư mục chứa hình ảnh trang trí Giáng sinh.
 const assetRoot = "images/product-christmas/";
+
+// Cấu hình các ảnh sản phẩm được gắn trên cây thông.
 
 const photos = [
   { file: "sp-07.jpg", gallery: "keepsake", label: "Dải ảnh kỷ niệm QR", x: 50, y: 34, tilt: -8, width: 13, ratio: .78 },
   { file: "sp-03.jpg", gallery: "postcard", label: "Bưu thiếp ảnh 2 × 2", x: 37, y: 64, tilt: -11, width: 17, ratio: 1.12 },
   { file: "sp-05.jpg", gallery: "card", label: "Thiệp kỷ niệm cá nhân hóa", x: 63, y: 61, tilt: 10, width: 16, ratio: 1.04 }
 ];
+
+// Cấu hình màu sắc và vị trí các quả châu.
 
 const baubles = [
   { color: "vàng", x: 46, y: 22, hue: 37, light: "#ffd05a" },
@@ -20,6 +26,8 @@ const baubles = [
   { color: "đồng", x: 25, y: 72, hue: 29, light: "#ffce84" }
 ];
 
+// Tọa độ các bóng đèn trang trí trên cây thông.
+
 const lightRows = [
   [[48, 19], [53, 21], [55, 25], [44, 27], [43, 31], [56, 31], [58, 41], [48, 42]],
   [[36, 45], [40, 46], [44, 47], [49, 48], [56, 46], [62, 46], [64, 49], [62, 52], [58, 54]],
@@ -29,14 +37,17 @@ const lightRows = [
   [[22, 80], [27, 82], [32, 80], [38, 83], [67, 83], [71, 85], [77, 84]]
 ];
 
+// Bảng màu và thiết lập nhận diện chế độ giảm chuyển động.
 const lightColors = ["#ffce69", "#ffb9cb", "#fff5d4", "#8cddff", "#d0eea5"];
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+// Thiết lập vị trí phần tử bằng tọa độ phần trăm.
 function place(element, x, y) {
   element.style.setProperty("--x", `${x}%`);
   element.style.setProperty("--y", `${y}%`);
 }
 
+// Tạo nút trang trí có hình ảnh và nhãn hỗ trợ truy cập.
 function ornamentButton(style, file, label, x, y) {
   const button = document.createElement("button");
   button.type = "button";
@@ -52,6 +63,7 @@ function ornamentButton(style, file, label, x, y) {
   return button;
 }
 
+// Chạy hiệu ứng chuyển động và ngăn phần tử bị kích hoạt liên tục.
 function animateOrnament(button, frames, duration, recoveryTime) {
   if (button.classList.contains("is-moving")) return null;
 
@@ -71,6 +83,8 @@ function animateOrnament(button, frames, duration, recoveryTime) {
   return play;
 }
 
+// Tạo phần tử hiệu ứng tại vị trí và màu sắc được chỉ định.
+
 function makeEffect(scene, style, x, y, color) {
   const effect = document.createElement("span");
   effect.className = style;
@@ -82,6 +96,7 @@ function makeEffect(scene, style, x, y, color) {
   return effect;
 }
 
+// Tạo hiệu ứng các hạt sáng tỏa ra khi tương tác.
 function scatter(scene, x, y, color, { count = 8, delay = 0, lift = 1 } = {}) {
   if (motionPreference.matches) return;
 
@@ -101,6 +116,7 @@ function scatter(scene, x, y, color, { count = 8, delay = 0, lift = 1 } = {}) {
   }
 }
 
+// Khởi tạo bóng đèn và điều khiển ánh sáng theo vị trí con trỏ.
 function mountLights(tree) {
   const lights = lightRows.flat().map(([x, y], index) => {
     const bulb = document.createElement("span");
@@ -114,6 +130,7 @@ function mountLights(tree) {
     return { x, y, bulb };
   });
 
+    // Bật sáng các bóng đèn và quả châu gần vị trí tương tác.
   function illuminate(x, y) {
     for (const light of lights) {
       light.bulb.classList.toggle("is-lit", Math.hypot(light.x - x, light.y - y) < 14);
@@ -125,6 +142,7 @@ function mountLights(tree) {
     }
   }
 
+    // Chuyển tọa độ con trỏ thành tọa độ phần trăm trên cây thông.
   function illuminateAtPointer(event) {
     const bounds = tree.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width * 100;
@@ -147,12 +165,14 @@ function mountLights(tree) {
   }, { passive: true });
 }
 
+// Hiển thị ảnh sản phẩm trong hộp thoại xem ảnh lớn.
 function showPhoto(dialog, source, label) {
   dialog.querySelector(".home-photo-dialog__image").src = source;
   dialog.querySelector("figcaption").textContent = label;
   dialog.showModal();
 }
 
+// Gắn các ảnh sản phẩm lên cây thông và mở ảnh chi tiết khi nhấn.
 function mountPhotos(tree, dialog) {
   for (const photo of photos) {
     const button = ornamentButton("home-tree__photo", photo.file, `Xem ảnh: ${photo.label}`, photo.x, photo.y);
@@ -165,6 +185,8 @@ function mountPhotos(tree, dialog) {
     tree.append(button);
   }
 }
+
+// Tạo các quả châu và hiệu ứng rơi, phát sáng khi người dùng nhấn.
 
 function mountBaubles(tree) {
   for (const [index, bauble] of baubles.entries()) {
@@ -188,6 +210,7 @@ function mountBaubles(tree) {
   }
 }
 
+// Tạo ngôi sao trên đỉnh cây thông với hiệu ứng bay lên khi nhấn.
 function mountStar(tree) {
   const star = ornamentButton("home-tree__star", "star.webp", "Cho ngôi sao bay lên", 50, 10);
   star.addEventListener("click", () => {
@@ -218,6 +241,8 @@ function mountStar(tree) {
   tree.append(star);
 }
 
+// Cấu hình màu sắc và các trạng thái chuyển động cho từng kiểu trang trí.
+
 const decorations = {
   gift: { color: "#edbb57", peaks: ["scale(1.17, .9)", "translateY(-8px) rotate(-7deg) scale(.98, 1.09)", "rotate(4deg)"] },
   snowman: { color: "#a5e4ff", peaks: ["translateY(0) scale(1.08, .88)", "translateY(-25px) rotate(-12deg)", "translateY(-5px) rotate(7deg)"] },
@@ -226,6 +251,7 @@ const decorations = {
   orbit: { color: "#ffd878", peaks: ["rotate(-15deg) translateY(-6px)", "rotate(12deg)", "rotate(-6deg)"] }
 };
 
+// Tạo hiệu ứng các hạt sáng chuyển động theo quỹ đạo quanh điểm tương tác.
 function orbit(scene, x, y, color) {
   const direction = Math.random() > .5 ? 1 : -1;
   const turns = (2.1 + Math.random() * .65) * 2 * Math.PI;
@@ -253,6 +279,7 @@ function orbit(scene, x, y, color) {
   }
 }
 
+// Xử lý tương tác với các vật trang trí trong khu vực chính của Trang chủ.
 function mountDecorations() {
   const reactions = new WeakMap();
   document.querySelector("main").addEventListener("click", (event) => {
@@ -286,6 +313,7 @@ function mountDecorations() {
 }
 
 
+// Khởi tạo các thành phần trang trí khi cây thông và hộp thoại ảnh tồn tại.
 const tree = document.querySelector("[data-home-tree]");
 const photoDialog = document.getElementById("home-photo-dialog");
 

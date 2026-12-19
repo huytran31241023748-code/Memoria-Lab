@@ -1,3 +1,4 @@
+/* Khu vực giới thiệu sản phẩm nổi bật: chia bố cục hình ảnh và nội dung thành hai cột. */
 .home-spotlight {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -10,23 +11,27 @@
   background: #fff8f4;
 }
 
+/* Căn giữa nội dung và điều chỉnh khoảng đệm theo kích thước màn hình. */
 .home-spotlight__content {
   grid-area: content;
   align-self: center;
   padding: clamp(26px, 4.5vw, 62px);
 }
 
+/* Thiết lập kích thước tiêu đề linh hoạt theo chiều rộng màn hình. */
 .home-spotlight h2 {
   font-size: clamp(2rem, 3.6vw, 3.5rem);
   text-wrap: balance;
 }
 
+/* Giới hạn chiều rộng mô tả để nội dung dễ đọc. */
 .home-spotlight__description {
   max-width: 40ch;
   margin: 14px 0;
   color: var(--muted);
 }
 
+/* Hiển thị thông tin thông số sản phẩm dưới dạng một khối riêng. */
 .home-spotlight__spec {
   margin: 16px 0 0;
   padding-block: 10px;
@@ -34,6 +39,7 @@
   font-size: .9rem;
 }
 
+/* Sắp xếp các nút thao tác và giá sản phẩm theo hàng, tự xuống dòng khi thiếu chỗ. */
 .home-spotlight__actions {
   display: flex;
   align-items: center;
@@ -42,6 +48,7 @@
   margin-top: 16px;
 }
 
+/* Làm nổi bật giá sản phẩm bằng màu nhấn và cỡ chữ lớn hơn. */
 .home-spotlight__price {
   margin: 0;
   color: var(--accent);
@@ -49,6 +56,7 @@
   font-weight: 600;
 }
 
+/* Khu vực hình ảnh sản phẩm, sử dụng Grid để chiếm toàn bộ vùng hiển thị. */
 .home-spotlight__visual {
   grid-area: visual;
   display: grid;
@@ -56,6 +64,7 @@
   background: #eee4d7;
 }
 
+/* Giữ tỷ lệ và căn chỉnh ảnh sản phẩm trong khung hiển thị. */
 .home-spotlight__visual img {
   width: 100%;
   height: 100%;
@@ -65,6 +74,7 @@
   object-position: center;
 }
 
+/* Chuyển khu vực giới thiệu sản phẩm thành một cột trên thiết bị di động. */
 @media (max-width: 767px) {
   .home-spotlight {
     grid-template-columns: minmax(0, 1fr);
@@ -73,10 +83,12 @@
   }
 }
 
+/* Điều chỉnh tiêu đề khu vực danh mục sản phẩm. */
 .home-categories .section-heading h2 {
   font-size: clamp(2rem, 3.8vw, 3.25rem);
 }
 
+/* Bố trí danh mục sản phẩm thành lưới bốn cột trên màn hình lớn. */
 .home-category-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -84,6 +96,7 @@
   row-gap: clamp(28px, 3vw, 40px);
 }
 
+/* Tạo khung thẻ danh mục với đường viền, bo góc và màu nền thống nhất. */
 .home-category {
   overflow: hidden;
   border: 1px solid var(--border);
@@ -91,11 +104,13 @@
   background: var(--surface);
 }
 
+/* Sắp xếp nội dung bên trong thẻ danh mục theo chiều dọc. */
 .home-category {
   display: flex;
   flex-direction: column;
 }
 
+/* Hiển thị ảnh danh mục theo tỷ lệ 4:3, không làm méo ảnh. */
 .home-category img {
   width: 100%;
   height: auto;
@@ -104,10 +119,12 @@
   background: var(--background);
 }
 
+/* Điều chỉnh vị trí hiển thị ảnh để tập trung vào vùng nội dung chính. */
 .home-category img {
   object-position: center 33%;
 }
 
+/* Căn chỉnh tên danh mục và thành phần đi kèm trong thẻ. */
 .home-category > span {
   display: flex;
   flex: 1;
@@ -119,15 +136,18 @@
   line-height: 1.4;
 }
 
+/* Đổi màu chữ khi người dùng rê chuột vào danh mục. */
 .home-category:hover {
   color: var(--accent);
 }
 
+/* Hiển thị đường viền nhận diện khi điều hướng đến danh mục bằng bàn phím. */
 .home-category:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
 
+/* Thu gọn lưới danh mục còn hai cột trên thiết bị di động. */
 @media (max-width: 767px) {
   .home-category-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -138,12 +158,14 @@
   }
 }
 
+/* Khu vực giới thiệu quy trình cá nhân hóa sản phẩm. */
 .home-process {
   --process-paper: #fbf3ec;
   background: var(--process-paper);
   scroll-margin-top: 100px;
 }
 
+/* Bố trí các cụm dây đèn trang trí phía trên khu vực quy trình. */
 .home-category-garland {
   position: relative;
   display: grid;
@@ -153,6 +175,8 @@
   margin: -7px 5px 0;
 }
 
+/* Chia khu vực quy trình thành hai cột hình ảnh và nội dung. */
+
 .home-process__layout {
   display: grid;
   grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
@@ -160,12 +184,15 @@
   background: var(--process-paper);
 }
 
+/* Căn giữa nội dung quy trình và thiết lập khoảng đệm linh hoạt. */
+
 .home-process__content {
   grid-area: content;
   align-self: center;
   padding: clamp(26px, 5.35vw, 94px);
 }
 
+/* Định dạng tiêu đề chính của khu vực quy trình. */
 .home-process h2 {
   margin: 0 0 clamp(15px, 2vw, 25px);
   font-size: clamp(2rem, 3.75vw, 3.8rem);
@@ -173,11 +200,14 @@
   letter-spacing: -.035em;
 }
 
+/* Nhấn mạnh phần tiêu đề phụ bằng màu sắc riêng. */
 .home-process h2 em {
   display: block;
   color: #9b254b;
   font-weight: inherit;
 }
+
+/* Danh sách các bước quy trình, sử dụng biến để điều khiển vị trí nền chọn. */
 
 .home-process__steps {
   --step-offset: 0%;
@@ -189,9 +219,13 @@
   border: 0;
 }
 
+/* Cập nhật vị trí nền đánh dấu theo bước đang được chọn. */
+
 .home-process__steps:has(#home-step-photo:checked) { --step-offset: 100%; }
 .home-process__steps:has(#home-step-design:checked) { --step-offset: 200%; }
-.home-process__steps:has(#home-step-print:checked) { --step-offset: 300%; }
+.home-pro
+
+/* Tạo danh sách lựa chọn với nền chuyển động theo bước đang kích hoạt. */
 
 .home-process__options {
   --step-height: 44px;
@@ -202,6 +236,8 @@
   padding-block: 3px;
   border-block: 1px solid #e6d3cc;
 }
+
+/* Lớp nền làm nổi bật lựa chọn hiện tại và chuyển động theo biến --step-offset. */
 
 .home-process__options::before {
   content: "";
@@ -217,6 +253,8 @@
   pointer-events: none;
 }
 
+/* Ẩn radio mặc định nhưng vẫn giữ khả năng tương tác và điều hướng bằng bàn phím. */
+
 .home-process__radio {
   position: absolute;
   width: 1px;
@@ -224,6 +262,8 @@
   margin: 0;
   clip-path: inset(50%);
 }
+
+/* Căn chỉnh nhãn của từng bước và thiết lập kiểu chữ, trạng thái con trỏ. */
 
 .home-process__options label {
   display: flex;
@@ -239,14 +279,17 @@
   transition: color .18s ease, background-color .18s ease;
 }
 
+/* Tạo hiệu ứng nền khi rê chuột và đổi màu chữ cho bước đang chọn. */
 .home-process__radio:not(:checked) + label:hover { background: #f9edf0; }
 .home-process__radio:checked + label { color: #852043; }
 
+/* Hiển thị viền nhận diện khi radio được chọn bằng bàn phím. */
 .home-process__radio:focus-visible + label {
   outline: 2px solid #96294f;
   outline-offset: -2px;
 }
 
+/* Định dạng số thứ tự của từng bước trong quy trình. */
 .home-process__number {
   flex: 0 0 29px;
   padding-block: 4px;
@@ -259,11 +302,14 @@
   transition: color .19s ease, background-color .19s ease;
 }
 
+/* Làm nổi bật số thứ tự của bước đang được chọn. */
+
 .home-process__radio:checked + label .home-process__number {
   color: #fff9f6;
   background: #8b2850;
 }
 
+/* Khung hiển thị nội dung mô tả tương ứng với từng bước. */
 .home-process__notes {
   display: grid;
   padding: 10px 13px 10px 10px;
@@ -272,6 +318,7 @@
   background: linear-gradient(115deg, #f5e0e6, #fffaf5 78%);
 }
 
+/* Chồng các nội dung mô tả lên cùng vị trí để chuyển đổi theo bước được chọn. */
 .home-process__note {
   grid-area: 1 / 1;
   display: grid;
@@ -300,6 +347,7 @@
   box-shadow: 0 2px 5px #7034452b;
 }
 
+/* Chỉ hiển thị nội dung mô tả tương ứng với radio đang được chọn. */
 .home-process__steps:has(#home-step-product:checked) #home-step-product-note,
 .home-process__steps:has(#home-step-photo:checked) #home-step-photo-note,
 .home-process__steps:has(#home-step-design:checked) #home-step-design-note,
@@ -309,6 +357,8 @@
   translate: 0;
   transition: var(--note-transition, opacity .2s ease .1s, translate .23s ease);
 }
+
+/* Định dạng nút kêu gọi hành động trong khu vực quy trình. */
 
 .home-process .home-process__cta {
   gap: 9px;
@@ -320,6 +370,7 @@
 
 .home-process .home-process__cta:hover { background-color: #862343; }
 
+/* Tạo biểu tượng máy ảnh bằng CSS, không cần sử dụng ảnh riêng. */
 .home-process__camera {
   position: relative;
   width: 15px;
@@ -328,6 +379,7 @@
   border-radius: 3px;
 }
 
+/* Hai pseudo-element tạo phần kính ngắm và ống kính của biểu tượng máy ảnh. */
 .home-process__camera::before,
 .home-process__camera::after {
   content: "";
@@ -337,6 +389,7 @@
   border: 1px solid currentColor;
 }
 
+/* Phần kính ngắm phía trên biểu tượng máy ảnh. */
 .home-process__camera::before {
   top: -4px;
   width: 6px;
@@ -345,6 +398,7 @@
   border-radius: 2px 2px 0 0;
 }
 
+/* Phần ống kính hình tròn ở giữa biểu tượng. */
 .home-process__camera::after {
   top: 2px;
   width: 5px;
@@ -352,6 +406,7 @@
   border-radius: 50%;
 }
 
+/* Khu vực minh họa quy trình bằng hình ảnh máy in và hiệu ứng trang trí. */
 .home-process__visual {
   position: relative;
   grid-area: visual;
@@ -367,6 +422,7 @@
   overflow: hidden;
 }
 
+/* Khung tổng thể của hình minh họa máy in, giữ tỷ lệ cố định. */
 .home-printer {
   position: relative;
   isolation: isolate;
@@ -385,11 +441,15 @@
   rotate: -10deg;
 }
 
+/* Hình ảnh thiết bị máy in, giữ nguyên tỷ lệ và tạo bóng đổ. */
+
 .home-printer__device {
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 12px 14px #87374637);
 }
+
+/* Logo được đặt chồng lên thân máy in. */
 
 .home-printer__wordmark {
   position: absolute;
@@ -400,6 +460,7 @@
   pointer-events: none;
 }
 
+/* Định vị vùng giấy ảnh đầu ra tại khe in của máy. */
 .home-printer__output {
   position: absolute;
   top: 75.3%;
@@ -407,6 +468,8 @@
   width: 78%;
   clip-path: inset(0 -12% -22%);
 }
+
+/* Tạo hình tờ ảnh với nền giấy, tỷ lệ và hiệu ứng đổ bóng. */
 
 .home-printer__print {
   position: relative;
@@ -418,12 +481,15 @@
   transform-origin: center top;
 }
 
+/* Sắp xếp ba ảnh thành các cột trên tờ ảnh in. */
 .home-printer__photos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2%;
   height: 100%;
 }
+
+/* Căn chỉnh ảnh trong từng ô và áp dụng tông màu ảnh in. */
 
 .home-printer__photos img {
   width: 100%;
@@ -433,6 +499,8 @@
   object-position: center;
   filter: saturate(.86) sepia(.12);
 }
+
+/* Định vị chữ trang trí và biểu tượng trái tim trên tờ ảnh. */
 
 .home-printer__print-mark,
 .home-printer__print-heart {
@@ -444,6 +512,7 @@
   line-height: 1;
 }
 
+/* Tạo quỹ đạo chấm trang trí phía sau máy in. */
 .home-printer__print-mark { left: 4%; }
 .home-printer__print-heart { left: 49%; font-weight: 700; }
 
@@ -457,6 +526,8 @@
   mask-image: linear-gradient(90deg, #000, transparent 44%, #000 73%);
 }
 
+/* Tạo hình tia sáng trang trí bằng clip-path. */
+
 .home-printer__spark {
   position: absolute;
   z-index: 4;
@@ -466,9 +537,12 @@
   clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 61%, 50% 100%, 37% 61%, 0 50%, 37% 36%);
 }
 
+/* Đặt các tia sáng tại những vị trí khác nhau quanh máy in. */
 .home-printer__spark--one { top: 18%; left: 13%; color: #ab526b; background: currentColor; }
 .home-printer__spark--two { top: 67%; right: 14%; }
 .home-printer__spark--three { top: 81%; left: 24%; scale: .64; }
+
+/* Nút kích hoạt hiệu ứng in thử trên hình minh họa máy in. */
 
 .home-process__print-button {
   position: relative;
@@ -486,8 +560,10 @@
   cursor: pointer;
 }
 
+/* Làm mốc định vị cho chú thích hướng dẫn của nút in. */
 .home-process__print-action { position: relative; }
 
+/* Chú thích hướng dẫn xuất hiện khi nút in được hover hoặc focus. */
 .home-process__print-tip {
   position: absolute;
   z-index: 2;
@@ -507,10 +583,13 @@
   transition: opacity .18s ease, translate .18s ease;
 }
 
+/* Hiển thị chú thích khi vùng nút đang nhận focus, trừ lúc in hoặc đã đóng gợi ý. */
 .home-process__print-action:focus-within:not(.is-tip-dismissed, .is-printing) .home-process__print-tip {
   opacity: 1;
   translate: -50% 0;
 }
+
+/* Hỗ trợ hiển thị chú thích khi rê chuột trên thiết bị có hover. */
 
 @media (hover: hover) {
   .home-process__print-action:hover:not(.is-tip-dismissed, .is-printing) .home-process__print-tip {
@@ -519,6 +598,7 @@
   }
 }
 
+/* Hiển thị vạch chấm chuyển động khi hiệu ứng in đang chạy. */
 .home-process__print-action.is-printing::after {
   content: "";
   position: absolute;
@@ -531,9 +611,11 @@
   pointer-events: none;
 }
 
+/* Thay đổi màu nút khi hover hoặc focus và hiển thị viền focus rõ ràng. */
 .home-process__print-button:is(:hover, :focus-visible) { color: #5c1233; }
 .home-process__print-button:focus-visible { outline: 2px solid currentColor; border-radius: 5px; }
 
+/* Ẩn thông báo trạng thái trực quan nhưng vẫn cho phép trình đọc màn hình nhận biết. */
 .home-process__print-status {
   position: absolute;
   width: 1px;
@@ -543,6 +625,7 @@
   white-space: nowrap;
 }
 
+/* Điều chỉnh bố cục quy trình và hình minh họa trên thiết bị di động. */
 @media (max-width: 767px) {
   .home-process__layout {
     grid-template-columns: minmax(0, 1fr);
@@ -557,11 +640,13 @@
   .home-process h2 em { display: inline; }
 }
 
+/* Chỉ chạy hiệu ứng nhấp nháy khi người dùng không bật chế độ giảm chuyển động. */
 @media (prefers-reduced-motion: no-preference) {
   .home-printer__spark--two { animation: home-bulb-twinkle 3.6s ease-in-out infinite; }
 
 }
 
+/* Cấu hình vị trí và vùng tương tác của từng cụm dây đèn trang trí. */
 .home-garland-edge {
   position: relative;
   z-index: 1;
@@ -569,6 +654,7 @@
   pointer-events: none;
 }
 
+/* Thiết lập kiểu hiển thị chung cho dây đèn và quả châu có thể tương tác. */
 .home-garland-wire,
 .home-garland-bauble {
   position: absolute;
@@ -580,6 +666,7 @@
   pointer-events: auto;
 }
 
+/* Nút tương tác bao phủ toàn bộ khu vực dây đèn. */
 .home-garland-wire {
   inset: 0;
   width: 100%;
@@ -596,6 +683,7 @@
   pointer-events: none;
 }
 
+/* Tạo hình bóng đèn bằng CSS và sử dụng biến màu cho từng bóng. */
 .home-garland-bulb {
   position: absolute;
   --garland-bulb-width: clamp(8px, 1.1vw, 14px);
@@ -609,6 +697,7 @@
   pointer-events: none;
 }
 
+/* Tạo phần đui nhỏ phía trên bóng đèn. */
 .home-garland-bulb::before {
   content: "";
   position: absolute;
@@ -620,6 +709,7 @@
   background: #a58c55;
 }
 
+/* Tạo vùng phát sáng và hiệu ứng nhấp nháy cho bóng đèn. */
 .home-garland-bulb::after {
   content: "";
   position: absolute;
@@ -629,6 +719,7 @@
   animation: home-bulb-twinkle 4s var(--garland-light-delay) ease-in-out infinite;
 }
 
+/* Tăng độ sáng và kích thước bóng đèn khi dây đèn được tương tác. */
 .home-garland-wire:is(:focus-visible, [aria-pressed="true"]) .home-garland-bulb,
 .home-garland-bulb.is-lit {
   scale: 1.29;
@@ -636,7 +727,7 @@
 }
 
 
-
+/* Định vị quả châu và căn chỉnh hình ảnh trang trí trên dây đèn. */
 .home-garland-bauble {
   z-index: 2;
   display: grid;
@@ -649,6 +740,8 @@
   border-radius: 8px;
 }
 
+/* Tạo sợi dây treo quả châu bằng pseudo-element. */
+
 .home-garland-bauble::before {
   content: "";
   position: absolute;
@@ -659,6 +752,7 @@
   background: #a48348;
 }
 
+/* Điều chỉnh kích thước, màu sắc và hiệu ứng đung đưa của quả châu. */
 .home-garland-bauble img {
   width: clamp(17px, 2vw, 26px);
   height: clamp(20px, 2.3vw, 30px);
@@ -670,20 +764,24 @@
   animation: home-decoration-sway 4.4s var(--garland-bauble-delay, -1.2s) ease-in-out infinite;
 }
 
+/* Làm quả châu sáng hơn khi hover, focus hoặc được chọn. */
 .home-garland-bauble:is(:hover, :focus-visible, [aria-pressed="true"]) img {
   filter: hue-rotate(var(--garland-bauble-hue)) brightness(1.22) drop-shadow(0 0 6px var(--garland-bauble-glow));
 }
 
+/* Hiển thị viền nhận diện khi các thành phần trang trí được focus bằng bàn phím. */
 .home-garland-wire:focus-visible,
 .home-garland-bauble:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
+/* Tạo hiệu ứng đung đưa quả châu khi rê chuột trên thiết bị phù hợp. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .home-garland-bauble:hover img { animation: home-bauble-swing .75s ease both; }
 }
 
+/* Tăng khoảng cách giữa các thẻ sản phẩm nổi bật trên trang chủ. */
 .home-page .featured-products__grid { row-gap: clamp(30px, 3.8vw, 42px); }
 
 /* Tham khảo Uiverse: hiệu ứng nhấn của mustafa7799 và hiệu ứng sáng khi rê chuột của satyamchaudharydev. */
@@ -693,6 +791,7 @@
   overflow: visible;
 }
 
+/* Thiết lập màu nền, ánh sáng và bóng đổ cho các nút hành động chính. */
 .home-page main :is(.btn--primary, .product-card__add-btn) {
   --cta-shadow: 0 3px 0 #792b49, 0 7px 15px #792b4938;
   background-color: #a43158;
@@ -704,6 +803,7 @@
   transition: background-color .22s ease, transform .2s ease, box-shadow .2s ease, background-position .5s ease;
 }
 
+/* Tạo hiệu ứng nâng nút và chuyển vệt sáng khi hover hoặc focus. */
 .home-page main :is(.btn--primary, .product-card__add-btn):is(:hover, :focus-visible) {
   transform: translateY(-2px);
   color: #fff;
@@ -717,10 +817,12 @@
   box-shadow: 0 1px 0 #792b49, 0 2px 6px #792b4938;
 }
 
+/* Thiết lập hiệu ứng chuyển đổi chung cho các nút phụ và liên kết sản phẩm. */
 .home-page main :is(.btn--secondary, .featured-products__all, .product-card__btn) {
   transition: background-color .22s ease, border-color .22s ease, color .22s ease, transform .22s ease;
 }
 
+/* Tạo lớp màu chuyển động phủ lên nút khi tương tác. */
 .home-page main :is(.btn--secondary, .featured-products__all, .product-card__btn)::before {
   content: "";
   position: absolute;
@@ -733,11 +835,14 @@
   pointer-events: none;
 }
 
+/* Đổi màu chữ và nền khi người dùng hover hoặc focus vào nút phụ. */
+
 .home-page main :is(.btn--secondary, .featured-products__all, .product-card__btn):is(:hover, :focus-visible) {
   background-color: #a43158;
   color: #fff;
 }
 
+/* Mở rộng lớp màu phủ để tạo hiệu ứng chuyển nền cho nút. */
 .home-page main :is(.btn--secondary, .featured-products__all, .product-card__btn):is(:hover, :focus-visible)::before {
   clip-path: inset(0);
 }
@@ -746,12 +851,15 @@
   transform: scale(.97);
 }
 
+
+/* Chỉ kích hoạt các hiệu ứng xuất hiện khi cuộn nếu người dùng không bật chế độ giảm chuyển động. */
 @media (prefers-reduced-motion: no-preference) {
   :is(.home-spotlight, .home-categories .section-heading, .featured-products__heading, .home-category-frame,
       .home-page .featured-products .product-card, .home-process__content, .home-printer).is-in-view:not(:focus-within) {
     animation: home-scroll-in .66s var(--home-reveal-delay, 0ms) cubic-bezier(.19,.76,.24,1) backwards;
   }
 
+   /* Tạo hiệu ứng bật sáng lần lượt cho bóng đèn khi cụm dây đèn xuất hiện. */
   .home-category-garland.is-in-view .home-garland-bulb {
     animation: home-garland-wake .8s var(--garland-wake-delay) ease-out backwards;
   }
@@ -775,6 +883,7 @@
   }
 }
 
+/* Tắt hoặc giảm các chuyển động không cần thiết theo thiết lập trợ năng của người dùng. */
 @media (prefers-reduced-motion: reduce) {
   .home-process__steps { --note-transition: none; }
 
@@ -792,6 +901,8 @@
   .home-garland-bulb::after,
   .home-garland-bauble img { animation: none; }
 }
+
+/* Ẩn các danh mục hoặc nhãn danh mục không được hiển thị theo dữ liệu. */
 .home-categories[hidden],
 .home-category[hidden],
 #featured-product-list .product-card__category[hidden] {

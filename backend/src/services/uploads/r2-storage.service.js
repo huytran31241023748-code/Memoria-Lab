@@ -13,6 +13,7 @@ const { AppError } = require("../../utils/app-error");
 let client;
 let clientKey;
 
+// Lấy cấu hình kết nối Cloudflare R2.
 function getStorageConfig() {
   const config = readConfig().storage;
   if (!config.configured) {
@@ -21,6 +22,7 @@ function getStorageConfig() {
   return config;
 }
 
+// Khởi tạo và tái sử dụng S3 client khi cấu hình không thay đổi.
 function getClient(config) {
   const key = `${config.accountId}:${config.accessKeyId}:${config.bucket}`;
   if (!client || clientKey !== key) {
@@ -52,10 +54,12 @@ async function createUploadUrl({ storageKey, contentType }) {
   return { url, expiresAt };
 }
 
+// Đọc toàn bộ nội dung tệp sau khi kiểm tra dung lượng và metadata.
 async function readObject({ storageKey, maxBytes }) {
   const config = getStorageConfig();
   const storage = getClient(config);
   let head;
+  // Kiểm tra thông tin tệp trước khi tải nội dung.
   try {
     head = await storage.send(new HeadObjectCommand({
       Bucket: config.bucket,
@@ -126,9 +130,11 @@ async function readObjectStream({ storageKey, maxBytes }) {
     }
     throw error;
   }
+   // Từ chối tệp rỗng, sai kích thước hoặc vượt giới hạn.
   if (!Number.isSafeInteger(head.ContentLength) || head.ContentLength < 1 || head.ContentLength > maxBytes) {
     throw new AppError(413, "FILE_SIZE_INVALID", "Kích thước file không hợp lệ hoặc vượt giới hạn.");
   }
+   // Trả về luồng dữ liệu và kích thước tệp
   const response = await storage.send(new GetObjectCommand({
     Bucket: config.bucket,
     Key: storageKey,
@@ -139,6 +145,7 @@ async function readObjectStream({ storageKey, maxBytes }) {
   return { body: response.Body, contentLength: head.ContentLength };
 }
 
+// Lấy metadata và kiểm tra dung lượng tệp trên R2.
 async function headObject({ storageKey, maxBytes }) {
   const config = getStorageConfig();
   let head;
@@ -168,11 +175,13 @@ async function promoteObject({ sourceKey, destinationKey }) {
   }));
 }
 
+// Ghi nội dung tệp lên R2
 async function writeObject({ storageKey, body, contentType }) {
   const config = getStorageConfig();
   await getClient(config).send(new PutObjectCommand({ Bucket: config.bucket, Key: storageKey, Body: body, ContentType: contentType }));
 }
 
+// Tạo URL có chữ ký để đọc tệp riêng tư, tối đa 5 phút.
 async function createReadUrl({ storageKey }) {
   const config = getStorageConfig();
   // Giới hạn URL đọc đã ký tối đa 5 phút, kể cả khi thời hạn URL tải lên dài hơn.
@@ -185,6 +194,7 @@ async function createReadUrl({ storageKey }) {
   return { url, expiresAt: new Date(Date.now() + expiresIn * 1000) };
 }
 
+// Xóa tệp khỏi R2 theo khóa lưu trữ.
 async function deleteObject({ storageKey }) {
   const config = getStorageConfig();
   await getClient(config).send(new DeleteObjectCommand({
@@ -193,6 +203,7 @@ async function deleteObject({ storageKey }) {
   }));
 }
 
+// Tải buffer lên R2 kèm kiểu nội dung
 async function putObject({ storageKey, contentType, buffer }) {
   const config = getStorageConfig();
   await getClient(config).send(new PutObjectCommand({
@@ -203,6 +214,7 @@ async function putObject({ storageKey, contentType, buffer }) {
   }));
 }
 
+// Nhận diện các lỗi xác nhận tệp không tồn tại hoặc không hợp lệ trên R2.
 function isConfirmedObjectFailure(error) {
   return ["FILE_NOT_FOUND", "FILE_SIZE_INVALID", "FILE_CONTENT_INVALID",
     "FILE_METADATA_INVALID", "DESIGN_FILE_METADATA_INVALID", "ORDER_PRINT_METADATA_INVALID",

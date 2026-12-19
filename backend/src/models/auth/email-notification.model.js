@@ -1,6 +1,7 @@
+// Model quản lý hàng đợi email xác thực tài khoản trong SQL Server.
 const { sql, queryAuth } = require('./query');
 const { authTransaction } = require('./transaction');
-
+// Khóa xử lý theo eventKey để tránh nhiều tiến trình gửi cùng một thông báo.
 async function withNotificationLock(eventKey, operation) {
   return authTransaction(async transaction => {
     const lock = await queryAuth(request => request.input('key', sql.NVarChar(255), 'memoria:email:' + eventKey), `
@@ -13,7 +14,7 @@ async function withNotificationLock(eventKey, operation) {
     return operation();
   });
 }
-
+// Thêm yêu cầu đặt lại mật khẩu vào email_outbox nếu tài khoản đang hoạt động.
 async function enqueueResetRequest({ email, eventKey }) {
   await queryAuth(request => {
     request.input('email', sql.VarChar(254), email);
@@ -24,6 +25,8 @@ async function enqueueResetRequest({ email, eventKey }) {
     FROM dbo.users WHERE email=@email AND status='active';
   `);
 }
+// Nhận thông báo cần gửi, cập nhật trạng thái và thời điểm thử gửi.
+// Chỉ xử lý email xác thực hợp lệ trong khoảng idempotency 14 phút.
 async function claimNotification(eventKey) {
   const result = await queryAuth(request => request.input('key', sql.VarChar(128), eventKey), `
     UPDATE n SET status='sending',attempts=attempts+1,
@@ -38,6 +41,7 @@ async function claimNotification(eventKey) {
   `);
   return result.recordset[0] || null;
 }
+// Đánh dấu thông báo đã gửi thành công và ghi nhận thời điểm gửi
 async function markSent(eventKey) {
   await queryAuth(request => request.input('key', sql.VarChar(128), eventKey), `
     UPDATE dbo.email_outbox SET status='sent',sent_at=SYSUTCDATETIME(),last_error=NULL
@@ -45,6 +49,7 @@ async function markSent(eventKey) {
       AND kind IN ('password_reset','password_changed') AND status='sending';
   `);
 }
+// Chuyển thông báo sang trạng thái thất bại khi chưa xác nhận gửi thành công.
 async function releaseNotification(eventKey) {
   await queryAuth(request => request.input('key', sql.VarChar(128), eventKey), `
     UPDATE dbo.email_outbox SET status='failed',last_error=N'AUTH_EMAIL_DELIVERY_UNCONFIRMED'
@@ -52,6 +57,8 @@ async function releaseNotification(eventKey) {
       AND kind IN ('password_reset','password_changed') AND status='sending';
   `);
 }
+// Đánh dấu hết hạn các thông báo quá 14 phút và lấy tối đa 20 thông báo
+// còn trong thời hạn để tiếp tục xử lý.
 async function listPendingNotifications() {
   const result = await queryAuth(() => {}, `
     UPDATE dbo.email_outbox SET status='failed',last_error=N'EMAIL_IDEMPOTENCY_WINDOW_EXPIRED'
@@ -66,4 +73,5 @@ async function listPendingNotifications() {
   `);
   return result.recordset.map(row => row.event_key);
 }
+// Xuất các hàm phục vụ quản lý và xử lý email xác thực.
 module.exports = { enqueueResetRequest, claimNotification, markSent, releaseNotification, listPendingNotifications, withNotificationLock };
