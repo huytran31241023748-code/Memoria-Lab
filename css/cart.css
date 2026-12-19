@@ -1328,6 +1328,12 @@ h3 {
 .cart-summary__row--total dd { font-size: 20px; }
 .cart-summary__hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 .cart-summary__hint--warn { color: #7a5a12; text-align: center; }
+.cart-summary__hint:has(.cart-login-hint, .cart-selection-hint) { container-type: inline-size; }
+.cart-selection-hint { white-space: nowrap; font: 400 min(13px, 3.85cqi)/1.5 Arial, sans-serif; }
+.cart-selection-hint .cart-row__done { font-family: "Poppins", sans-serif; font-size: inherit; }
+.cart-toast.cart-toast--selection { white-space: nowrap; font: 400 min(14px, calc(4vw - 2.6px))/1.5 Arial, sans-serif; }
+.cart-login-hint { white-space: nowrap; font: 400 min(13px, 4.1cqi)/1.5 Arial, sans-serif; }
+.cart-login-hint .text-link, .cart-login-hint strong { font-size: inherit; font-weight: 700; }
 .cart-summary__checkout { width: 100%; margin-top: 16px; }
 .cart-summary__continue { width: 100%; margin-top: 12px; }
 .cart-summary .is-disabled { opacity: .5; }
@@ -1574,23 +1580,6 @@ h3 {
 .cart-row__qty .qty-control:has(.qty-input[aria-invalid="true"]) { border-color: #d9a0a0; }
 @media (max-width: 600px) { .cart-row__qty-error { max-width: 140px; text-align: right; } }
 
-/* Khi cạnh ảnh không đủ chỗ, dành cả chiều ngang sản phẩm cho hai nút. */
-@media (width < 370px) {
-  .cart-row__product:has(.cart-row__action + .cart-row__action) {
-    display: flow-root;
-  }
-  .cart-row__product:has(.cart-row__action + .cart-row__action) .cart-row__media {
-    float: left;
-    margin: 0 12px 8px 0;
-  }
-  .cart-row__info:has(.cart-row__action + .cart-row__action) {
-    display: block;
-  }
-  .cart-row__actions:has(.cart-row__action + .cart-row__action) {
-    clear: both;
-  }
-}
-
 /* Giữ hai cột đến sát 768px, thu gọn dần từ bố cục laptop. */
 @media (768px < width < 1146px) {
   .cart-layout {
@@ -1644,7 +1633,7 @@ h3 {
   .cart-row__unit { font-size: clamp(12px, 1.9vw, 14px); }
   .cart-row__name, .cart-row__total { font-size: clamp(13px, 2.1vw, 15px); }
 }
-@media (370px <= width <= 440px) {
+@media (max-width: 440px) {
   .cart-items-panel { padding-inline: clamp(10px, 6vw - 12px, 14px); }
   .cart-row__name { font-size: clamp(13px, 3.4vw, 14px); }
   .cart-row__spec, .cart-row__unit-m, .cart-row__done { font-size: 12px; }
@@ -1899,3 +1888,98 @@ body:has(.wallet-dialog[open]) { overflow: hidden; }
 .cart-summary__row--grand dd { font-size: 18px; font-weight: 700; color: var(--accent); }
 .cart-summary dd { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .cart-ship-tip__bubble { animation: none; } }
+
+/* Khung Tổng kết dính khi cuộn (máy tính); thanh Thanh toán cố định dưới đáy (điện thoại). */
+@media (min-width: 1024px) {
+  .cart-page:not(.checkout-page) .cart-layout { align-items: start; }
+  .cart-page:not(.checkout-page) .cart-summary { position: sticky; top: 24px; }
+}
+.cart-checkout-bar { display: none; }
+@media (max-width: 600px) {
+  .cart-checkout-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 18px rgba(51, 43, 46, .08); transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .cart-checkout-bar[hidden] { display: none; }
+  .cart-checkout-bar.is-tucked { transform: translateY(110%); }
+  .cart-checkout-bar__total { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+  .cart-checkout-bar__total span { font-size: 12px; color: var(--muted); }
+  .cart-checkout-bar__total strong { font-size: 18px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .cart-checkout-bar__go { flex: 0 0 auto; width: auto; min-height: 46px; margin: 0; padding-inline: 24px; }
+  .cart-checkout-bar__go.is-disabled { opacity: .5; }
+  .cart-page:not(.checkout-page) { padding-bottom: 88px; }
+  .cart-toasts { bottom: 92px; }
+}
+@media (prefers-reduced-motion: reduce) { .cart-checkout-bar { transition: none; } }
+
+.cart-row__details { display: contents; }
+
+/* Điện thoại: giá dưới ảnh, số lượng dưới nút xóa, ghi chú rộng cả hàng. */
+@media (max-width: 600px) {
+  .cart-page .cart-items-panel { padding-inline: 10px; }
+  .cart-page .cart-row {
+    --cart-thumb-size: clamp(40px, 15vw, 76px);
+    grid-template-areas: none;
+    grid-template-columns: 20px minmax(calc(var(--cart-thumb-size) + 10px), max-content) minmax(0, 1fr) 80px;
+    grid-template-rows: calc(var(--cart-thumb-size) + 10px) auto;
+    align-items: start;
+    gap: 6px;
+    padding-block: 12px;
+  }
+  .cart-page .cart-table-head { grid-template-columns: 20px minmax(0, 1fr); column-gap: 6px; }
+  .cart-page .cart-row__check { grid-area: 1 / 1; }
+  .cart-page .cart-row__product, .cart-page .cart-row__info { display: contents; }
+  .cart-page .cart-row__media { grid-area: 1 / 2; justify-self: start; }
+  .cart-page .cart-row__details { display: flex; flex-direction: column; grid-area: 1 / 3 / 3 / 4; min-width: 0; }
+  .cart-page .cart-row__name { margin-bottom: 3px; line-height: 1.3; overflow-wrap: anywhere; }
+  .cart-page .cart-row__unit-m, .cart-page .cart-row__spec, .cart-page .cart-row__done {
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .cart-page .cart-row__copy-price { margin-top: 2px; }
+  .cart-page .cart-row__actions { margin-top: 0; }
+  .cart-page .cart-row__action { min-width: 0; overflow-wrap: anywhere; }
+  .cart-page .cart-row .cart-row__total {
+    grid-area: 2 / 2;
+    padding: 0;
+    text-align: left;
+    font-size: clamp(15px, 3.8vw, 17px);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .cart-page .cart-row .cart-row__qty { grid-area: 1 / 4 / 3 / 5; margin-top: 32px; flex-wrap: nowrap; }
+  .cart-page .cart-row__copy-label { display: none; }
+  .cart-page .cart-row__qty .qty-control { height: 26px; padding: 0; }
+  .cart-page .cart-row__qty .qty-btn { width: 28px; height: 36px; font-size: 16px; }
+  .cart-page .cart-row__qty .qty-input { width: 22px; height: 24px; font-size: 13px; }
+  .cart-page .cart-row__qty-error { flex: none; max-width: 100%; }
+  .cart-page .cart-row__copy-note { grid-column: 2 / -1; margin: 2px 0 0; line-height: 1.4; }
+}
+@media (width < 380px) {
+  .cart-page .cart-items-panel { padding-inline: 6px; }
+  .cart-page .cart-row, .cart-page .cart-table-head { column-gap: 4px; }
+  .cart-page .cart-row {
+    grid-template-columns: 20px minmax(calc(var(--cart-thumb-size) + 10px), max-content) minmax(0, 1fr) 72px;
+  }
+  .cart-page .cart-row .cart-row__total { font-size: clamp(12px, 4vw, 15px); }
+  .cart-page .cart-row__qty .qty-btn { width: 25px; }
+  .cart-page .cart-row__qty .qty-input { width: 20px; }
+  .cart-page .cart-row__details { overflow-wrap: anywhere; }
+  .cart-page .cart-row__action { padding-inline: 3px; text-align: center; }
+}
+
+.cart-freeship__compact { display: none; }
+.cart-freeship__text { white-space: nowrap; }
+@media (max-width: 600px) {
+  .cart-page:not(.checkout-page) :is(.cart-items-panel, .cart-summary, .cart-freeship) {
+    margin-inline: -11px;
+    border-radius: 12px;
+  }
+  .cart-page:not(.checkout-page) .cart-summary,
+  .cart-page .cart-freeship { padding-inline: clamp(6px, 4vw - 5px, 13px); }
+  .cart-freeship__text { font-size: min(14px, 3.45vw); text-align: center; }
+}
+@media (max-width: 390px) {
+  .cart-freeship__text > span:first-child { display: none; }
+  .cart-freeship__compact { display: inline; }
+  .cart-freeship__text { font-size: min(13px, 4.5vw); }
+}
