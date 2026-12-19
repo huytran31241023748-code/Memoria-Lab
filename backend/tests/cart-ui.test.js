@@ -129,7 +129,7 @@ test("chưa đăng nhập: giữ giỏ trình duyệt, nhắc đăng nhập đ�
     assert.ok(document.querySelector("input[data-select-item]").disabled);
     assert.ok(document.querySelector("input[data-select-all]").disabled);
     assert.equal(document.querySelector(".cart-summary__checkout").getAttribute("aria-disabled"), "true", "khách chưa thanh toán được");
-    assert.match(document.querySelector("#cart-checkout-reason").textContent, /Đăng nhập để thêm ảnh, thanh toán và áp dụng mã giảm giá/);
+    assert.match(document.querySelector("#cart-checkout-reason").textContent, /Đăng nhập để mua hàng và áp dụng mã giảm giá/);
     assert.deepEqual(page.errors, []);
   } finally {
     page.close();
@@ -207,13 +207,13 @@ test("GĐ5: Chọn tất cả chỉ tính Photostrip đã hoàn thiện, giữ C
     assert.equal(window.sessionStorage.getItem("memoria_checkout_selection"), "[]");
     assert.equal(checkout().getAttribute("aria-disabled"), "true");
     const reason = document.querySelector("#cart-checkout-reason");
-    assert.equal(reason.textContent, "Chọn sản phẩm ✓ Đã hoàn thiện để tiến hành thanh toán");
+    assert.equal(reason.textContent, "Vui lòng chọn sản phẩm ✓ Đã hoàn thiện để mua hàng");
     assert.equal(reason.querySelector(".cart-row__done").textContent, "✓ Đã hoàn thiện");
     const click = new window.MouseEvent("click", { bubbles: true, cancelable: true });
     checkout().dispatchEvent(click);
     assert.equal(click.defaultPrevented, true, "không chuyển sang thanh toán khi chưa chọn sản phẩm");
     assert.equal(document.querySelector('#cart-toasts [role="alert"]').textContent,
-      "Chọn sản phẩm Đã hoàn thiện để tiến hành thanh toán");
+      "Vui lòng chọn sản phẩm Đã hoàn thiện để mua hàng");
     all().click();
     document.querySelector('[data-select-item="1002"]').click();
     checkSelection();
