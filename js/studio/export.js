@@ -1,7 +1,9 @@
+// Chữ ký PNG, độ phân giải 300 ppi quy đổi sang pixel/mét và giới hạn dung lượng.
 const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 const PIXELS_PER_METER_300_PPI = 11811;
 const MAX_PRINT_PNG_BYTES = 20 * 1024 * 1024;
 
+// Giải mã PNG bằng ImageBitmap nếu trình duyệt hỗ trợ, nếu không dùng phần tử Image.
 async function decodePng(blob) {
   if (typeof globalThis.createImageBitmap === "function") return globalThis.createImageBitmap(blob);
   const image = new Image();
@@ -18,6 +20,7 @@ async function decodePng(blob) {
   }
 }
 
+// Vẽ lại ảnh theo đúng kích thước pixel yêu cầu của sản phẩm.
 async function resizePng(blob, width, height) {
   const image = await decodePng(blob);
   const output = document.createElement("canvas");
@@ -38,6 +41,7 @@ async function resizePng(blob, width, height) {
   });
 }
 
+// Tính CRC32 cho dữ liệu chunk theo định dạng PNG.
 function crc32(bytes) {
   let crc = 0xffffffff;
   for (const byte of bytes) {
@@ -47,6 +51,7 @@ function crc32(bytes) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
+// Đóng gói một chunk PNG gồm độ dài, loại, dữ liệu và mã CRC.
 function createChunk(type, data) {
   const typeBytes = new TextEncoder().encode(type);
   const chunk = new Uint8Array(data.length + 12);
@@ -58,6 +63,7 @@ function createChunk(type, data) {
   return chunk;
 }
 
+// Chèn metadata pHYs 300 ppi sau khi xác nhận cấu trúc PNG đầu vào.
 export async function add300PpiMetadata(blob) {
   if (!(blob instanceof Blob) || blob.type !== "image/png") throw new TypeError("Chỉ hỗ trợ xuất PNG.");
   const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -94,17 +100,20 @@ export async function add300PpiMetadata(blob) {
   return output;
 }
 
+// Xuất một PNG in hoàn chỉnh từ canvas và cấu hình sản phẩm.
 export async function exportStudioPng({ canvas, product }) {
   const dataUrl = await canvas.exportDataUrl(2);
   return exportStudioPngFromDataUrl(dataUrl, product);
 }
 
+// Chụp hai độ phân giải riêng cho preview và file in.
 export function captureStudioExportDataUrls(canvas) {
   const previewDataUrl = canvas.exportDataUrl(1);
   const printDataUrl = canvas.exportDataUrl(2);
   return Promise.all([previewDataUrl, printDataUrl]);
 }
 
+// Chuẩn hóa Data URL thành PNG, thêm metadata và xác nhận kích thước đầu ra.
 async function exportStudioPngFromDataUrl(dataUrl, product) {
   const source = await fetch(dataUrl);
   if (!source.ok) throw new Error("Không thể tạo dữ liệu PNG từ canvas.");
@@ -120,6 +129,7 @@ async function exportStudioPngFromDataUrl(dataUrl, product) {
   return blob;
 }
 
+// Gom ảnh preview và ảnh in thành hai Blob đã được kiểm tra để lưu hoặc tải lên.
 export async function captureStudioExportFiles({ canvas, product }) {
   const [previewDataUrl, printDataUrl] = await captureStudioExportDataUrls(canvas);
   const [previewResponse, printBlob] = await Promise.all([

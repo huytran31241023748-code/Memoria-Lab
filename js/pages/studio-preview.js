@@ -5,6 +5,7 @@ import { persistPreview } from "../studio/combo.js";
 import { accessPreviewFiles } from "../studio/preview-files.js";
 import { uploadStudioImage } from "../studio/images.js";
 
+// Khóa phiên dùng chung với Studio để truyền cấu hình và dữ liệu xem trước.
 const PREVIEW_KEY = "memoria_studio_preview_state";
 const storePreview = (data) => sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(data));
 
@@ -21,6 +22,7 @@ function readPreview() {
   }
 }
 
+// Tạo query quay lại đúng sản phẩm và đánh dấu luồng xuất phát từ preview.
 function queryForStudio(data) {
   const params = new URLSearchParams(data?.query || {});
   params.set("productId", String(data.productId));
@@ -49,6 +51,7 @@ async function loadProductFromApi(productId) {
   return product;
 }
 
+// Khôi phục tùy chọn hợp lệ từ ngữ cảnh vào trang và tính phụ phí tương ứng.
 function selectedProductOptions(product, query) {
   let entry = null;
   try {
@@ -70,6 +73,7 @@ function selectedProductOptions(product, query) {
   return { codes, labels, surcharge, personalNote: matches ? entry.personal_note || "" : "" };
 }
 
+// Giữ payload để tiếp tục thêm giỏ sau khi người dùng đăng nhập.
 function savePendingCartState(data, payload) {
   sessionStorage.setItem("memoria_studio_cart_pending", JSON.stringify({ data, payload, returnUrl: location.href }));
 }
@@ -153,6 +157,7 @@ async function uploadLocalPreviewSources(data) {
   return data;
 }
 
+// Nạp dữ liệu sản phẩm/preview, dựng tóm tắt và kết nối các hành động trang.
 async function init() {
   const successModal = $("#cart-success-modal");
   const successFlakes = $("#cart-success-flakes");
@@ -228,6 +233,7 @@ async function init() {
     $("#preview-validation").textContent = `${selectionError} Hãy chọn lại tùy chọn ở trang sản phẩm hoặc giỏ hàng.`;
   }
 
+  // Khôi phục số lượng bản in và cập nhật tổng tiền/giá bản in thêm.
   const copyPrice = product.additionalCopyUnitPrice;
   let quantity = Number(data.quantity || sessionStorage.getItem("memoria_studio_preview_quantity") || 1);
   quantity = Number.isSafeInteger(quantity) && quantity > 0 ? Math.min(quantity, 99) : 1;
@@ -263,6 +269,7 @@ async function init() {
   decrease.addEventListener("click", () => changeQuantity(-1));
   increase.addEventListener("click", () => changeQuantity(1));
 
+  // Xác định hành vi nút theo việc tạo dòng mới hay cập nhật dòng giỏ hiện tại.
   const updatingCart = Boolean(data.cartItemId || query.cart_item_id || query.guest_cart_item_id);
   $("#cart-success-new-design").addEventListener("click", () => {
     const fromPhotobooth = query.flow === "photobooth";
@@ -297,6 +304,7 @@ async function init() {
   $("#back-to-studio-button").addEventListener("click", () => {
     location.assign(`studio.html?${queryForStudio(data).toString()}`);
   });
+  // Lưu bản nháp không gắn file in; nếu cần thì chuyển người dùng sang đăng nhập.
   $("#save-draft-preview-button").addEventListener("click", async () => {
     const next = location.href;
     const login = () => location.assign(`login.html?next=${encodeURIComponent(next)}`);
@@ -316,6 +324,7 @@ async function init() {
     }
   });
 
+  // Xác nhận thiết kế, xử lý xác thực/lỗi dòng giỏ và hiển thị kết quả thành công.
   addButton.addEventListener("click", async () => {
     if (addButton.disabled) return;
     adding = true;
@@ -382,6 +391,7 @@ async function init() {
   });
 }
 
+// Khởi tạo sau khi DOM sẵn sàng; export init/readPreview phục vụ kiểm tra module.
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
 else init();
 

@@ -1,5 +1,6 @@
 import { getStudioStickerByMarker } from "./sticker-catalog.js";
 
+// Kết hợp ảnh, sticker và chữ thành danh sách lớp theo thứ tự z-index.
 export function editStudioLayers(context) {
   const config = context.canvas.getConfig();
   return [
