@@ -3,4 +3,5 @@ module.exports = {
   ...require("./vouchers/eligibility.controller"),
   ...require("./vouchers/management.controller"),
   ...require("./vouchers/usage.controller"),
+  ...require("./vouchers/available.controller"),
 };

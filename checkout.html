@@ -6,7 +6,8 @@
   <title>Memoria Lab – Thanh toán</title>
   <link rel="icon" href="favicon.ico?v=4" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="css/cart.css?v=voucher-20261212">
+  <link rel="stylesheet" href="css/cart.css?v=steps-20261219">
+  <script src="js/shared/order-steps.js" defer></script>
   <link rel="stylesheet" href="css/checkout.css?v=checkout-20261212">
   <link rel="stylesheet" href="css/product-prices.css">
   <link rel="stylesheet" href="css/account-entry.css">
@@ -49,6 +50,7 @@
   <!-- Quyên GĐ2: trang thanh toán. Dữ liệu giỏ, phí giao, giảm giá và tổng đều lấy từ server (js/checkout/). -->
   <main class="cart-page checkout-page" data-checkout-page>
     <div class="container">
+      <ol class="order-steps" aria-label="Tiến trình mua hàng" data-step="2"></ol>
       <a class="text-link checkout-back" href="cart.html"> ← Quay lại giỏ hàng</a>
       <div class="section-heading cart-heading">
         <h1 id="checkout-title">Thanh toán</h1>
