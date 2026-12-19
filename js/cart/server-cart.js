@@ -616,6 +616,16 @@
           <span class="cart-suggest__price">${money(product.price)}</span></a>
           <button type="button" class="cart-suggest__add" data-suggest-add="${Number(product.id)}">Thêm vào giỏ</button></li>`).join("")}
       </ul>`;
+    watchSuggestions(box.querySelector(".cart-suggest__list"));
+  }
+
+  // Trên điện thoại gợi ý là dải vuốt ngang; thẻ đang nằm giữa màn hình được nhô lên.
+  function watchSuggestions(list) {
+    if (!list || typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.classList.toggle("is-active", entry.intersectionRatio >= 0.9);
+    }, { root: list, threshold: [0.5, 0.9] });
+    list.querySelectorAll(".cart-suggest__item").forEach((item) => observer.observe(item));
   }
 
   // Thêm từ gợi ý: sản phẩm có lựa chọn bắt buộc (chất liệu, phong bì…) tự chọn sẵn giá trị không thêm tiền
