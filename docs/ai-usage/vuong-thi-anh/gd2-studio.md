@@ -1,7 +1,7 @@
 # Khai báo sử dụng AI - Giai đoạn 2 (Module Studio)
 
 - **Thành viên thực hiện:** Vương Thị Anh (Vanh)
-- **Nhánh làm việc:** `feature/product-customization`
+- **Nhánh làm việc:** `feature/product-customization` ở lượt đầu; các lượt Studio tiếp theo được ghi nhận trên `feature/studio-konva`.
 - **Công cụ AI sử dụng:** GitHub Copilot (Agent Mode)
 
 ## 1. Mục đích và phạm vi sử dụng AI
@@ -9,9 +9,10 @@
 - **Chuẩn hóa cấu trúc JSON canvas & giới hạn tích hợp:** Hỗ trợ đối chiếu schema `canvas_config_json` (`source_images`, `image_transforms`, `text_layers`, `sticker_layers`, `background`, `locked_zones`, `qr_zone`), xử lý ràng buộc `template_id` (`NOT NULL`) và trạng thái tích hợp với module `files` (trả `501 NOT_IMPLEMENTED` khi gắn `file_id` khác `NULL` trước khi `files` hỗ trợ kiểm tra quyền sở hữu).
 - **Kiểm thử & cập nhật danh mục API:** Hỗ trợ viết unit test (`backend/tests/designs-persistence.test.js`) và cập nhật trường đầu vào, đầu ra, mã lỗi của `/api/designs` trong `docs/api/README.md`.
 
-## 2. Kiểm tra và chỉnh sửa thủ công
-- Loại bỏ các bảng/cột lệch quy ước cũ (`design_combos`, `canvas_json`, `preview_url`, `png_url`) và đảm bảo không tạo fixture giả vượt ranh giới module `templates` / `files`.
-- Chạy kiểm thử thực tế trước khi đẩy PR: `node --test backend/tests/designs-persistence.test.js` (PASS 7/7), `npm test` (PASS 193/193), `npm run build` (PASS) và `git diff --check` (PASS).
+## 2. Tự kiểm tra, chỉnh sửa và chịu trách nhiệm
+- Tôi đối chiếu migration, seed, API và kiểm thử với từ điển dữ liệu cùng hợp đồng của `templates` và `files`; loại bỏ các tên bảng/cột cũ (`design_combos`, `canvas_json`, `preview_url`, `png_url`) và không tạo fixture giả vượt ranh giới module.
+- Tôi trực tiếp rà đầu vào, đầu ra, quyền sở hữu và trạng thái file trước khi bàn giao. Các kết quả ở từng lượt bên dưới chỉ áp dụng cho môi trường và ca kiểm tra đã ghi; phần chưa thử với SQL Server, Azure, R2 hoặc trình duyệt thật được nêu riêng.
+- Bằng chứng ở lượt đầu: `node --test backend/tests/designs-persistence.test.js` đạt 7/7, `npm test` đạt 193/193, `npm run build` và `git diff --check` đạt.
 
 ## Cập nhật khi hợp nhất Uploads và Studio
 
@@ -83,3 +84,21 @@
 - **Tệp cập nhật:** `js/studio/{page,state,persistence,index}.js`, `studio.html`, `backend/tests/studio-page.test.js`, `docs/api/README.md`, `docs/architecture/{file-map.md,modules/designs.md}`, `docs/kiem-thu/ket-qua.csv`.
 - **Kiểm chứng:** `node --test backend/tests/studio-page.test.js` đạt 19/19; `npm test` đạt 223/224, 0 lỗi, 1 test SQL local skipped; `npm run check` đạt (417 JavaScript, 935 liên kết); `npm run build` tạo 181 file; `git diff --check` đạt.
 - **Giới hạn:** chưa chạy browser thật nên chưa nghiệm thu thao tác Konva trực quan; chưa chạy SQL Server/Azure/R2. Test xác minh cấu hình/template/khổ/số khung, từ chối sản phẩm ngoài phạm vi và dữ liệu thiết kế lệch bố cục; chưa kiểm thử tương tác UI qua browser. Working tree chưa commit.
+
+## Bằng chứng lịch sử cho phần việc GD2
+
+- Các commit do tôi tạo ghi nhận quá trình từ lưu thiết kế/phiên bản (`34a9a80`), triển khai Studio Konva và mở/lưu canvas (`131c343`), tới xuất file, quyền truy cập và hỗ trợ SP1/SP2/SP3/SP5 (`3ef231f`). Cập nhật kiểm tra SQL/API được ghi ở `a06d70d`; các chi tiết kiểm thử theo từng lượt nằm trong những mục phía trên và `docs/kiem-thu/ket-qua.csv`.
+- Công cụ trong khai báo ban đầu là GitHub Copilot (Agent Mode). Commit `3ef231f` ghi nhận Copilot là đồng tác giả. Tôi rà lại hợp đồng và kết quả kiểm thử trước khi nhận các thay đổi; AI không thay thế trách nhiệm của tôi với schema, quyền sở hữu hay kết quả tích hợp.
+
+## Bổ sung chú thích tiếng Việt cho mã nguồn thuộc GD2 (2026-12-18–19)
+
+- **Công cụ:** Codex hỗ trợ đọc file, đề xuất và thêm chú thích; tôi yêu cầu chỉ thêm/sửa comment, đối chiếu diff và giữ nguyên code.
+- **Phân loại theo lịch sử tính năng:**
+  - HTML: `prototypes/studio/index.html` thuộc prototype Studio; `studio.html` được đánh dấu dùng chung với GD3 vì trang này trở thành một bước trong luồng Sáng tạo.
+  - CSS: `css/studio.css` và các module canvas nền tảng dùng chung; hai file `studio-flow.css` và `studio-select.css` thuộc luồng GD3.
+  - JavaScript GD2: `js/studio/export.js`, `history.js`, `layers.js` và `text.js`. `background.js`, `combo.js`, `images.js`, `page.js`, `preview.js`, `qr.js`, `state.js` và `stickers.js` có lịch sử ở GD2 nhưng được mở rộng/tái sử dụng ở GD3 nên ghi là dùng chung. `catalog.js`, `flow-effects.js`, `fonts.js`, `frame-options.js`, `media-url.js`, `template-api.js`, `js/pages/studio-preview.js` và `js/photobooth.js` được xếp GD3 theo lịch sử tích hợp.
+  - Backend GD2: bốn controller Designs, `design.model.js`, `designs.routes.js`, hai service export/persistence, `export.validator.js`, cùng các test `designs-export.test.js`, `designs-persistence.test.js` và `studio-prototype.test.js`. `studio-page.test.js` dùng chung; `designs-version-links.test.js`, hai test tích hợp version/background local, `studio-preview-cart.test.js` và `studio-scope.test.js` được xếp GD3 theo lịch sử tạo và nội dung.
+  - Trong nhóm rà comment F, `backend/database/migrations/designs-schema.sql` được xếp GD2 vì schema thiết kế có từ commit `34a9a80`. `js/studio/canvas.js` là file dùng chung; comment ở hàng đợi render nằm cạnh phần xử lý canvas được mở rộng sau đó.
+- Những file được ghi là dùng chung không được tính toàn bộ vào riêng GD2; khai báo GD3 mô tả phần luồng sau này.
+- **Tự kiểm tra:** tôi đọc toàn bộ file theo từng nhóm, rà từng diff để xác nhận chỉ có comment mới hoặc nội dung comment được hiệu chỉnh, rồi chạy `git diff --check`. Không chạy test chức năng trong đợt chỉ bổ sung chú thích.
+- **Bằng chứng:** HTML `ce5f567` (81 comment/5 file); CSS `4e476cc` (50/3); JavaScript `a9bbe75` (124/20); Backend `c8f0f83` (34/16); rà comment tiếng Anh `d6b0669` (2 comment dịch, 1 comment sửa cho đúng hành vi). Các commit nhóm B–F có cả file dùng chung/GD3; phạm vi GD2 được phân theo chức năng của file, không gán toàn bộ commit vào GD2.
