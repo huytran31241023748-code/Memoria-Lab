@@ -1,6 +1,8 @@
+// Kiểm thử hợp đồng tải ảnh sản phẩm hai pha và các trường hợp tệp không hợp lệ/chưa được xác minh.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
+// Kịch bản "product photo upload follows Yến's authenticated two-phase source contract": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("product photo upload follows Yến's authenticated two-phase source contract", async () => {
   const { uploadProductSourceFile } = await import("../../js/product-detail/upload-service.js");
   const file = new File([new Uint8Array([1, 2, 3, 4])], "photo.jpg", { type: "image/jpeg" });
@@ -30,6 +32,7 @@ test("product photo upload follows Yến's authenticated two-phase source contra
   assert.deepEqual(calls.map(([route]) => route), ["uploads", "uploads/91/complete"]);
 });
 
+// Kịch bản "product photo upload rejects invalid files before requesting an upload": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("product photo upload rejects invalid files before requesting an upload", async () => {
   const { uploadProductSourceFile } = await import("../../js/product-detail/upload-service.js");
   const calls = [];
@@ -41,6 +44,7 @@ test("product photo upload rejects invalid files before requesting an upload", a
   assert.equal(calls.length, 0);
 });
 
+// Kịch bản "product photo upload refuses pending or mismatched completion metadata": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("product photo upload refuses pending or mismatched completion metadata", async () => {
   const { uploadProductSourceFile } = await import("../../js/product-detail/upload-service.js");
   const file = new File([new Uint8Array([1])], "photo.png", { type: "image/png" });

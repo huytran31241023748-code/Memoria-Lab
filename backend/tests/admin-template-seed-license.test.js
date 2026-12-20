@@ -1,3 +1,4 @@
+// Kiểm tra mẫu chỉ được xác nhận license khi có quyết định rõ ràng và bằng chứng nguồn tương ứng.
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {templateSeedLicense}=require('../src/services/assets/template-seed-license');

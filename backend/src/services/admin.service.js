@@ -2,6 +2,5 @@
 module.exports = {
   ...require("./admin/dashboard.service"),
   ...require("./admin/order-list.service"),
-  ...require("./admin/design-approval.service"),
   ...require("./admin/print-access.service"),
 };

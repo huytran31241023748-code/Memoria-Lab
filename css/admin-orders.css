@@ -11,19 +11,33 @@
 #admin-orders-content .btn { min-height: 42px; padding: 8px 18px; font-size: 13px; }
 .ao-tools {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px 175px auto;
+  grid-template-columns: minmax(0, 1fr) 180px 175px;
   gap: 14px;
   align-items: center;
 }
-.ao-search { position: relative; }
-.ao-search svg {
+.ao-search { position: relative; width: min(100%, 480px); }
+.ao-search-submit {
   position: absolute;
-  width: 18px;
-  left: 15px;
+  right: 2px;
   top: 50%;
   transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: calc(100% - 4px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-image);
+  background: transparent;
+  color: var(--muted);
+}
+.ao-search-submit:hover { color: var(--accent); }
+.ao-search-submit:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ao-search svg {
+  width: 18px;
+  height: 18px;
   fill: none;
-  stroke: var(--muted);
+  stroke: currentColor;
   stroke-width: 1.7;
   stroke-linecap: round;
   pointer-events: none;
@@ -39,7 +53,7 @@
   font-size: 14px;
   padding-inline: 14px;
 }
-.ao-search input { padding-left: 42px; }
+.ao-search input { padding-right: 46px; }
 .ao-tools select {
   appearance: none;
   padding-right: 38px;
@@ -238,7 +252,6 @@
   .ao-pager { margin-top: 14px; }
   .ao-search { grid-column: 1/-1; }
   .ao-tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .ao-tools button[type=submit] { grid-column: 1/-1; }
 }
 @media (max-width: 572px) {
   .ao-range label { justify-content: space-between; width: 100%; }
@@ -362,13 +375,12 @@
 
 @media (min-width: 768px) and (max-width: 1212px) {
   .admin-main:has([data-admin-panel="orders"]:not([hidden])) { padding: 20px 10px; }
-  .ao-tools { grid-template-columns: minmax(0,1fr) 132px 120px auto; gap: 8px; }
+  .ao-tools { grid-template-columns: minmax(0,1fr) 132px 120px; gap: 8px; }
   .ao-tools, .ao-info, .ao-columns section { padding: 12px; }
   .ao-tools select, .ao-search input { font-size: 12px; height: 40px; }
   .ao-tools select { padding-inline: 8px 23px; background-position: right 6px center; }
   .ao-range { gap: 8px; font-size: 12px; }
   .ao-range input[type=date] { padding: 5px; }
-  #admin-orders-content .ao-tools button[type=submit] { padding-inline: 10px; }
   .ao-columns { grid-template-columns: minmax(0,1.65fr) minmax(220px,1fr); gap: 10px; font-size: 13px; }
   .ao-columns h3 { font-size: 15px; }
   .ao-item img { width: 44px; height: 44px; }

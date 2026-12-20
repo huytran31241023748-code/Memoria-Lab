@@ -1,4 +1,24 @@
 import { apiRequest } from "../core/api-client.js";
+
+// Xem trước trên đúng các dòng đã chọn. Khi áp mã, checkout vẫn dùng orders/quote.
+export async function loadCheckoutWallet(cartItemIds) {
+  const { data } = await apiRequest("vouchers/available", { cache: "no-store" });
+  const vouchers = (data?.vouchers || []).filter(v => typeof v?.code === "string");
+  const previews = new Map();
+  await Promise.all(vouchers.filter(v => v.state === "available").map(async ({ code }) => {
+    try {
+      const response = await apiRequest("cart/voucher-preview", {
+        method: "POST",
+        body: JSON.stringify({ voucher_code: code, cart_item_ids: cartItemIds }),
+      });
+      previews.set(code, response.data);
+    } catch {
+      previews.set(code, { valid: false });
+    }
+  }));
+  return { vouchers, previews };
+}
+
 // Quyên: kiểm tra mã giảm giá ở trang thanh toán.
 // Gọi POST /api/orders/quote (xem trước tổng tiền của Quyên) với đúng các dòng được chọn; server gọi evaluateVoucher của Cường
 // trong cùng công thức với lúc tạo đơn. Trình duyệt không tự tính giảm giá.

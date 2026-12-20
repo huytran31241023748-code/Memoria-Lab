@@ -32,6 +32,7 @@ test('thành phẩm và trang kỷ niệm chỉ hiện sau khi đã thanh toán'
   assert.ok(paid.querySelector('a[href="memory-edit.html?order_item_id=4"]'));
 });
 
+// Đối chiếu tệp tải theo từng sản phẩm để tránh dùng chung một liên kết cho hai thành phần SP8.
 test('SP7 tải bản có QR theo đơn, SP8 có hai file riêng', async () => {
   const { listFinalAssets } = await import('../../js/payment-result/result.js');
   const files = listFinalAssets({ ...order, items: [
@@ -63,6 +64,7 @@ test('đơn đã trả tiền/hết hạn/mất quyền không bật lại nút 
   }
 });
 
+// Phân biệt lỗi quyền truy cập với trường hợp tệp chưa sẵn sàng qua phản hồi HEAD.
 test('HEAD phân biệt mất phiên, thiếu quyền, chuẩn bị file và lỗi máy chủ; thử lại đọc file mới', async t => {
   const {orderActions}=await import('../../js/order-history/actions.js');
   for (const [status,text,retryVisible] of [[401,/hết hạn/,false],[403,/không có quyền/,false],[409,/Đang chuẩn bị/,true],[500,/lỗi máy chủ/,true]]) {

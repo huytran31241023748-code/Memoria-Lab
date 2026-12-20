@@ -1,6 +1,8 @@
+/* Giữ phần nhận diện và bố cục hồ sơ trong phạm vi trang tài khoản quản trị. */
 .admin-account-main { padding-block: 24px 42px; }
 .admin-account-main .account-identity { overflow-wrap: anywhere; }
 .admin-account-main .account-layout:has(#admin-account-sidebar[hidden]) { grid-template-columns: minmax(0, 1fr); }
+/* Đặt các thao tác quay lại quản trị và đăng xuất cùng nhóm dưới menu hồ sơ. */
 .admin-account-actions {
   margin-top: 10px;
   padding-top: 4px;
@@ -24,6 +26,7 @@
   text-decoration: none;
   cursor: pointer;
 }
+/* Phân biệt trạng thái rê chuột với lúc nút bị khóa trong khi gửi. */
 .admin-account-action:hover {
   border-inline-start-color: var(--accent);
   background: #fceef2;

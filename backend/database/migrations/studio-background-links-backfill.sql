@@ -1,4 +1,4 @@
--- Kiểm tra trước trên bản sao riêng. Chỉ đặt @apply = 1 sau khi rà các bản ghi sẽ cập nhật.
+-- Kiểm tra trước trên bản sao riêng; chỉ đặt @apply = 1 sau khi rà các bản ghi sẽ cập nhật.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET QUOTED_IDENTIFIER ON;

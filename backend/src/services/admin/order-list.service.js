@@ -4,6 +4,7 @@ const { ORDER_STATUS_LABELS } = require("../orders/state.service");
 
 async function listAdminOrders(command) {
   const input = validator.listAdminOrders(command);
+  // Dùng số trang và kích thước trang đã kiểm tra để xác định số dòng cần bỏ qua.
   const rows = await orderModel.findOrdersForAdmin({
     start: input.start, end: input.end, payment: input.payment,
     status: input.status,
@@ -31,6 +32,7 @@ async function listAdminOrders(command) {
       total_quantity: row.total_quantity ?? 0,
       first_product_id: row.product_id ?? null,
       first_product_name: row.product_name_snapshot ?? null,
+      // Chỉ đánh dấu yêu cầu hủy đang chờ khi đơn có lý do hủy và chưa chuyển sang trạng thái đã hủy.
       cancel_requested: Boolean(row.cancel_reason) && row.order_status !== "cancelled",
       customer_cancelled_at: row.order_status === 'cancelled' ? (row.customer_cancelled_at ?? null) : null,
       created_at: row.created_at,

@@ -1,6 +1,8 @@
+// Kiểm thử quy tắc ảnh và bàn giao sản phẩm sang Studio/giỏ hàng, gồm SP1–SP8, khách vãng lai và combo.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
+// Kịch bản "Studio handoff accepts the exact ordered photo count for SP1, SP2, SP3 and SP5": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Studio handoff accepts the exact ordered photo count for SP1, SP2, SP3 and SP5", async () => {
   const { collectStudioFileIds } = await import("../../js/product-detail/studio-handoff.js");
   const cases = [
@@ -20,6 +22,7 @@ test("Studio handoff accepts the exact ordered photo count for SP1, SP2, SP3 and
   }
 });
 
+// Kịch bản "Studio handoff rejects unsupported products, missing slots and unverified files": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Studio handoff rejects unsupported products, missing slots and unverified files", async () => {
   const { collectStudioFileIds } = await import("../../js/product-detail/studio-handoff.js");
   assert.throws(() => collectStudioFileIds({
@@ -41,6 +44,7 @@ test("Studio handoff rejects unsupported products, missing slots and unverified 
   }), /vị trí 2 chưa được tải và xác minh/);
 });
 
+// Kịch bản "Studio handoff creates one incomplete cart line and preserves ordered file ids in same-tab storage": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Studio handoff creates one incomplete cart line and preserves ordered file ids in same-tab storage", async () => {
   const { beginProductStudioHandoff } = await import("../../js/product-detail/studio-handoff.js");
   const stored = new Map();
@@ -104,6 +108,7 @@ test("Studio handoff creates one incomplete cart line and preserves ordered file
   assert.equal(url.searchParams.get("handoff"), "product");
 });
 
+// Kịch bản "product cart context restores quantity, note and the existing option selection": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("product cart context restores quantity, note and the existing option selection", async () => {
   const { restoreProductCartContext } = await import("../../js/product-detail/cart-context.js");
   let changed = false;
@@ -145,6 +150,7 @@ test("product cart context restores quantity, note and the existing option selec
 });
 
 
+// Kịch bản "guest cart line is merged by its original index and reused instead of creating a duplicate": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("guest cart line is merged by its original index and reused instead of creating a duplicate", async () => {
   const { beginProductStudioHandoff } = await import("../../js/product-detail/studio-handoff.js");
   const stored = new Map();
@@ -207,6 +213,7 @@ test("guest cart line is merged by its original index and reused instead of crea
   assert.equal(new URL(destination).searchParams.get("cart_item_id"), "11");
 });
 
+// Kịch bản "guest cart context restores the local line without calling the server cart API": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("guest cart context restores the local line without calling the server cart API", async () => {
   const { restoreProductCartContext } = await import("../../js/product-detail/cart-context.js");
   const values = {
@@ -242,6 +249,7 @@ test("guest cart context restores the local line without calling the server cart
 });
 
 
+// Kịch bản "product-page photo rules enforce SP4/SP6 counts and preserve SP8 as two groups": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("product-page photo rules enforce SP4/SP6 counts and preserve SP8 as two groups", async () => {
   const { collectPendingPhotoGroups } = await import("../../js/product-detail/studio-handoff.js");
   const make = (start, count) => Array.from({ length: count }, (_, index) => ({
@@ -266,6 +274,7 @@ test("product-page photo rules enforce SP4/SP6 counts and preserve SP8 as two gr
   assert.deepEqual(combo.map(group => group.file_ids), [[30, 31, 32], [40]]);
 });
 
+// Kịch bản "SP8 saves two verified photo groups to one combo cart line without splitting products": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("SP8 saves two verified photo groups to one combo cart line without splitting products", async () => {
   const { saveProductPhotosToCart } = await import("../../js/product-detail/studio-handoff.js");
   const stored = new Map();
@@ -311,6 +320,7 @@ test("SP8 saves two verified photo groups to one combo cart line without splitti
   assert.equal(JSON.parse(storage.getItem("memoria:product-pending-uploads:88")).cart_item_id, 88);
 });
 
+// Kịch bản "SP7 pending photo line reserves QR behavior without creating memory before checkout": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("SP7 pending photo line reserves QR behavior without creating memory before checkout", async () => {
   const { saveProductPhotosToCart } = await import("../../js/product-detail/studio-handoff.js");
   const stored = new Map();
@@ -347,6 +357,7 @@ test("SP7 pending photo line reserves QR behavior without creating memory before
 });
 
 
+// Kịch bản "Studio handoff automatically reuses a matching browser cart line without duplicating it": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("Studio handoff automatically reuses a matching browser cart line without duplicating it", async () => {
   const { beginProductStudioHandoff } = await import("../../js/product-detail/studio-handoff.js");
   const stored = new Map();
@@ -405,6 +416,7 @@ test("Studio handoff automatically reuses a matching browser cart line without d
   assert.equal(new URL(destination).searchParams.get("cart_item_id"), "91");
 });
 
+// Kịch bản "SP6 permits partial three-slot cart photos without losing empty positions": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("SP6 permits partial three-slot cart photos without losing empty positions", async () => {
   const { collectPendingPhotoGroups } = await import("../../js/product-detail/studio-handoff.js");
   const groups = collectPendingPhotoGroups({ productId: 6, ready: false, groups: [{ layout: "stack-3", photos: [

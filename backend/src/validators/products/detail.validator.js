@@ -1,6 +1,8 @@
+// Kiểm tra productId là số nguyên dương an toàn trước khi service truy vấn chi tiết.
 
 const { AppError } = require("../../utils/app-error");
 
+// getProduct: kiểm tra productId dương và nằm trong miền số nguyên an toàn.
 function getProduct(input = {}) {
   const rawId = input.params?.productId;
 

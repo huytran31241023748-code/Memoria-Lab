@@ -5,6 +5,7 @@ const service = require('../src/services/auth/users-management.service');
 const model = require('../src/models/auth/users-management.model');
 const db = require('../src/models/payments/db-session.model');
 
+// Kiểm tra vai trò trước khi cho phép truy vấn danh sách tài khoản.
 test('danh sách người dùng chỉ cho Admin và phân trang có giới hạn', () => {
   assert.deepEqual(validator.listManagedUsers({user:{id:1,role:'admin'},query:{page:'2',limit:'10'}}),{page:2,limit:10,offset:10,q:""});
   assert.throws(()=>validator.listManagedUsers({user:{id:2,role:'customer'}}),e=>e.status===403);
@@ -20,6 +21,7 @@ test('khóa và mở khóa chỉ nhận Admin, ID và trạng thái hợp lệ',
   assert.throws(()=>validator.updateManagedUser({user,params:{userId:'x'},body:{status:'locked'}}),e=>e.status===400);
 });
 
+// Kiểm tra việc khóa tài khoản và thu hồi phiên trong cùng giao dịch.
 test('cập nhật trạng thái và thu hồi phiên trong cùng transaction', async () => {
   const oldTransaction=db.runInTransaction, oldRequest=db.createRequest; let statement, seen;
   db.runInTransaction=async(_,work)=>work('transaction');
@@ -28,6 +30,7 @@ test('cập nhật trạng thái và thu hồi phiên trong cùng transaction', 
   finally {db.runInTransaction=oldTransaction;db.createRequest=oldRequest;}
 });
 
+// Rà các trường trả về để tránh đưa dữ liệu xác thực vào danh sách.
 test('truy vấn không trả mật khẩu, token hoặc dữ liệu phiên', async () => {
   const original=db.createRequest; let statement;
   db.createRequest=async()=>({input(){return this;},async query(sql){statement=sql;return {recordsets:[[{total:1}],[{user_id:4,display_name:'Khách',email:'test@example.test'}]]};}});
@@ -45,6 +48,7 @@ test('service chỉ chuyển dữ liệu được phép của danh sách ngườ
   finally {model.listUsers=old;}
 });
 
+// Thử quyền truy cập qua bộ định tuyến thật với dữ liệu kiểm thử.
 test('route Admin từ chối khách và chỉ phục vụ phiên Admin', async t => {
   const express=require('express'); const app=express();
   app.use((req,_res,next)=>{const role=req.get('x-test-role');if(role)req.user={id:1,role};next();});
@@ -60,6 +64,7 @@ test('route Admin từ chối khách và chỉ phục vụ phiên Admin', async 
   assert.equal(response.status,200);assert.deepEqual((await response.json()).data.users,[]);
 });
 
+// Bảo vệ người đang thao tác và tài khoản quản trị cuối cùng.
 test('Admin không được tự khóa; service không gọi model khi bị chặn', async () => {
   const old = model.updateStatus;
   let called = false;

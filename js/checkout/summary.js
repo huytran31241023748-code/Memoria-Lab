@@ -23,7 +23,7 @@ function thumbnails(item) {
   return `<div class="checkout-line__images" aria-hidden="true">${images}</div>`;
 }
 
-export function renderCheckoutSummary(cart, totals, voucherCode = "") {
+export function renderCheckoutSummary(cart, totals, voucherCode = "", shippingHint = "Chọn địa chỉ để tính phí") {
   const items = (cart?.items || []).map((item) => {
     const options = (item.options || []).map((o) => `${escapeHtml(o.option_label)}: ${escapeHtml(o.value_label)}`).join(" · ");
     const quantity = Number(item.quantity);
@@ -44,18 +44,22 @@ export function renderCheckoutSummary(cart, totals, voucherCode = "") {
           ${copyPricing}
           ${item.components?.length ? '<p class="checkout-line__meta">Combo 2 thiết kế</p>' : ""}
         </div>
-        <span class="checkout-line__qty">×${Number(item.quantity)}</span>
+        <span class="checkout-line__qty">× ${quantity}</span>
         <span class="checkout-line__total">${linePrice}</span>
       </li>`;
   }).join("");
-  const fee = totals.shippingFee === null ? "—" : totals.shippingFee === 0 ? "Miễn phí" : formatVnd(totals.shippingFee);
+  // Phân biệt chưa có báo phí với đơn đã được miễn phí vận chuyển.
+  const fee = totals.shippingFee === null
+    ? `<span class="checkout-shipping-hint">${escapeHtml(shippingHint)}</span>`
+    : totals.shippingFee === 0 ? "Miễn phí" : formatVnd(totals.shippingFee);
   return `
-    <ul class="checkout-lines">${items}</ul>
+    <ul class="checkout-lines" id="checkout-lines">${items}</ul>
+    ${cart?.items?.length > 3 ? `<button type="button" class="checkout-lines-toggle" aria-controls="checkout-lines" aria-expanded="false">Xem thêm (${cart.items.length - 3})</button>` : ""}
     <div id="checkout-voucher" class="checkout-voucher"></div>
     <dl class="cart-summary__list">
       <div class="cart-summary__row"><dt>Tổng tiền sản phẩm</dt><dd>${formatVnd(totals.subtotal)}</dd></div>
-      ${totals.discountTotal ? `<div class="cart-summary__row cart-summary__row--discount"><dt>Giảm giá${voucherCode ? " (" + escapeHtml(voucherCode) + ")" : ""}</dt><dd>−${formatVnd(totals.discountTotal)}</dd></div>` : ""}
-      <div class="cart-summary__row"><dt>Phí giao hàng</dt><dd>${fee}</dd></div>
+      <div class="cart-summary__row cart-summary__row--discount"><dt>Giảm giá${voucherCode ? " (" + escapeHtml(voucherCode) + ")" : ""}</dt><dd>${totals.discountTotal ? "−" : ""}${formatVnd(totals.discountTotal)}</dd></div>
+      <div class="cart-summary__row"><dt>Phí vận chuyển</dt><dd>${fee}</dd></div>
       <div class="cart-summary__row cart-summary__row--total"><dt>Tổng thanh toán</dt>
         <dd>${totals.grandTotal === null ? "—" : formatVnd(totals.grandTotal)}</dd></div>
     </dl>`;

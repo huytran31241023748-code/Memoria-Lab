@@ -4,6 +4,7 @@ const { requireUser } = require("../cart/items.validator");
 const statuses = new Set(["awaiting_payment", "approved", "in_production", "handed_over", "completed", "cancelled"]);
 const defaultPageSize = 20;
 
+// Quy đổi đầu ngày theo giờ Việt Nam sang UTC. Mốc cuối là đầu ngày kế tiếp để lấy trọn ngày được chọn.
 function boundary(value, nextDay = false) {
   if (!value && typeof value === "string") return null;
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -15,6 +16,7 @@ function boundary(value, nextDay = false) {
   throw new AppError(400, "ORDER_DATE_INVALID", "Ngày đặt không hợp lệ.");
 }
 
+// Kiểm tra quyền Admin và chuẩn hóa bộ lọc trước khi truy vấn danh sách đơn.
 function listAdminOrders(input) {
   requireUser(input);
   if (input.user.role !== "admin") throw new AppError(403, "FORBIDDEN", "Chỉ quản trị viên được xem danh sách đơn hàng.");

@@ -1,4 +1,4 @@
-/* Voucher workspace only; shared Admin shell and other panels retain their styles. */
+/* Chỉ định kiểu màn Voucher; giữ nguyên khung Admin và kiểu của các panel khác. */
 @font-face{font-family:AdminVoucherText;src:url('../assets/studio/fonts/BeVietnamPro-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:AdminVoucherDisplay;src:url('../assets/studio/fonts/PlayfairDisplay-Variable.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
 [data-admin-panel="vouchers"]{background:#fff8fb}
@@ -26,6 +26,8 @@
 .admin-vouchers .av-filters .av-search{flex:2 1 230px;display:flex;align-items:center;min-width:0;border:1px solid var(--av-border);border-radius:7px;padding:0 4px 0 12px;margin:0;color:var(--av-muted)}
 .admin-vouchers .av-search label{flex:1;min-width:0}
 .admin-vouchers .av-search input{border:0;padding-inline:0;background:transparent}
+.admin-vouchers .av-filters .av-search:focus-within{border-color:var(--av-accent);box-shadow:inset 0 0 0 1px var(--av-accent)}
+.admin-vouchers .av-search input:focus{outline:0;box-shadow:none}
 .admin-vouchers .av-search button{display:grid;place-items:center;flex:0 0 40px;min-height:40px;padding:8px;border:0;border-left:1px solid var(--av-border);border-radius:0 5px 5px 0;color:var(--accent,#a44366)}
 .admin-vouchers .av-search button svg{width:19px;height:19px}
 .admin-vouchers input,.admin-vouchers select{width:100%;min-width:0;max-width:100%;border:1px solid var(--av-border);border-radius:6px;background:#fff;padding:9px 11px;color:#46303b;font-size:12px;min-height:40px}

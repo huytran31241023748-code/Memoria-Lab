@@ -7,12 +7,14 @@
   <link rel="icon" href="favicon.ico?v=4" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Chỉ gắn mã đơn vào đường dẫn quay lại khi tham số là số nguyên dương. -->
   <script type="module">
     const id = new URLSearchParams(location.search).get('order');
     if (/^[1-9]\d*$/.test(id || '')) document.querySelector('a').href = 'account.html#orders/' + id;
   </script>
 </head>
 <body>
+  <!-- Mặc định quay về danh sách nếu đường dẫn thiếu mã đơn hợp lệ. -->
   <main class="container">
     <a href="account.html#orders">← Quay lại đơn hàng</a>
     <div id="review-content"></div>

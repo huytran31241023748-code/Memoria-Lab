@@ -4,6 +4,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { JSDOM } = require('jsdom');
 
+// Dựng nhiều sản phẩm để đối chiếu điểm hiển thị bên cạnh từng mức giá.
 test('điểm review theo sản phẩm cập nhật cạnh giá, lọc lại và phân biệt lỗi với chưa đánh giá', async t => {
   const dom = new JSDOM('<div id="product-list"><article class="product-card" data-product-id="1"><p class="product-card__price">100</p></article><article class="product-card" data-product-id="2"><p class="product-card__price">200</p></article><article class="product-card" data-product-id="3"><p class="product-card__price">300</p></article></div>', {url:'https://example.test/products.html',runScripts:'outside-only'});
   t.after(() => dom.window.close());
@@ -27,6 +28,7 @@ test('điểm review theo sản phẩm cập nhật cạnh giá, lọc lại và
   assert.match(replacement.textContent,/★\s*4,6/);
 });
 
+// Kiểm tra điểm còn hiển thị khi trang chi tiết cập nhật lại giá.
 test('điểm trang chi tiết không bị mất khi lựa chọn sản phẩm cập nhật giá', async t => {
   const dom = new JSDOM('<div class="product-info"><p class="product-price">100</p></div>', {url:'https://example.test/product-detail.html?id=5',runScripts:'outside-only'});
   t.after(() => dom.window.close());

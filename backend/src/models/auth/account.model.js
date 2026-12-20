@@ -1,4 +1,5 @@
 const { sql, queryAuth } = require('./query');
+// Tra tài khoản theo email để xác thực hoặc kiểm tra trùng khi đăng ký.
 async function findAccountByEmail(data, transaction) {
   const result = await queryAuth(request => request.input('email', sql.VarChar(254), data.email), `
     SELECT user_id, email, password_hash, role, display_name, phone, status
@@ -6,6 +7,7 @@ async function findAccountByEmail(data, transaction) {
   `, transaction);
   return result.recordset[0] || null;
 }
+// Ghi giá trị băm của mật khẩu và để máy chủ ấn định vai trò khách hàng.
 async function insertAccount(data, transaction) {
   const result = await queryAuth(request => {
     request.input('email', sql.VarChar(254), data.email);
@@ -19,6 +21,7 @@ async function insertAccount(data, transaction) {
   `, transaction, { duplicateEmail: true });
   return result.recordset[0];
 }
+// Cập nhật hồ sơ theo mã chủ phiên, tách riêng thao tác thay mật khẩu.
 async function updateOwnProfile(userId, profile) {
   const result = await queryAuth(request => {
     request.input('user_id', sql.Int, userId);
@@ -44,6 +47,7 @@ async function updateOwnProfile(userId, profile) {
   return result.recordset[0] ?? null;
 }
 
+// Chỉ đọc giá trị băm để đối chiếu mật khẩu hiện tại ở máy chủ.
 async function findOwnPassword(userId) {
   const result = await queryAuth(request => request.input('id', sql.Int, userId), `
     SELECT password_hash FROM dbo.users WHERE user_id = @id AND status = 'active';
@@ -51,6 +55,7 @@ async function findOwnPassword(userId) {
   return result.recordset[0] ?? null;
 }
 
+// Kiểm tra lại phiên và giá trị băm cũ lúc ghi để tránh hai yêu cầu đổi mật khẩu ghi đè nhau.
 async function changeOwnPassword(userId, oldHash, newHash, tokenHash, transaction) {
   const result = await queryAuth(request => {
     request.input('id', sql.Int, userId);

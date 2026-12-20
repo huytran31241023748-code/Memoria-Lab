@@ -1,3 +1,4 @@
+// Điều phối danh sách Admin: tìm kiếm, lọc, phân trang, render hàng, tạo sản phẩm và điều hướng detail/edit.
 import { apiRequest } from "../core/api-client.js";
 import { catalogImageUrl, mountProductCreate, mountProductDialogs, productStatus, setProductCategoryOptions } from "./product-dialogs.js";
 import { mountProductDetail } from "./product-detail.js";
@@ -12,6 +13,7 @@ const iconPaths = {
   pencil: "m14.5 5.5 4 4 M4 20l4.5-1 11-11a2.83 2.83 0 0 0-4-4l-11 11L4 20Z",
 };
 
+// manageAdminProducts: khởi tạo và điều phối tương tác danh sách Admin.
 export function manageAdminProducts(root, request = apiRequest) {
   const document = root.ownerDocument;
   const view = document.defaultView;
@@ -53,6 +55,7 @@ export function manageAdminProducts(root, request = apiRequest) {
   const creator = mountProductCreate(root, { request, categories, onCreate });
   const detail = mountProductDetail(detailRoot, { request, categories, currency, timestamp, confirmChange: dialogs.confirmChange });
 
+// element: xử lý một bước riêng của module giao diện.
   function element(tag, text, className) {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -60,6 +63,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     return node;
   }
 
+// iconButton: xử lý một bước riêng của module giao diện.
   function iconButton(icon, label, href) {
     const button = element(href ? "a" : "button", undefined, "admin-products-icon-button");
     if (href) button.href = href;
@@ -76,6 +80,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     return button;
   }
 
+// setFilterOpen: xử lý một bước riêng của module giao diện.
   function setFilterOpen(open) {
     if (open) {
       for (const key of Object.keys(filterLabels)) filters.elements[key].value = applied[key] || "";
@@ -84,6 +89,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     toggle.setAttribute("aria-expanded", String(open));
   }
 
+// resetFilters: xử lý một bước riêng của module giao diện.
   function resetFilters() {
     applied = {};
     search.value = "";
@@ -93,6 +99,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     reloadFirstPage();
   }
 
+// renderChips: hiển thị bộ lọc đang áp dụng.
   function renderChips() {
     const selected = Object.entries(applied);
     chips.replaceChildren();
@@ -120,6 +127,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     chips.append(reset);
   }
 
+// productPhoto: xử lý một bước riêng của module giao diện.
   function productPhoto(path) {
     const frame = element("span", undefined, "admin-products-photo");
     const fallback = element("span", "—");
@@ -136,6 +144,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     return frame;
   }
 
+// productRow: tạo hàng sản phẩm từ dữ liệu API.
   function productRow(product) {
     const row = element("tr");
     const cell = (key, value) => {
@@ -175,12 +184,14 @@ export function manageAdminProducts(root, request = apiRequest) {
     return row;
   }
 
+// showToast: xử lý một bước riêng của module giao diện.
   function showToast(text) {
     toast.dataset.visible = "true";
     toastText.textContent = text;
     toastClose.hidden = false;
   }
 
+// onArchive: xử lý một bước riêng của module giao diện.
   async function onArchive({ id, name, changed }) {
     if (panel.hidden) return;
     showToast(changed ? `Đã ngừng kinh doanh ${name}.` : `${name} đã ngừng kinh doanh trước đó.`);
@@ -195,6 +206,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     }
   }
 
+// onRemoval: xử lý một bước riêng của module giao diện.
   function onRemoval({ name, removed }) {
     if (panel.hidden) return;
     showToast(removed ? `Đã xóa ${name} khỏi danh mục.` : `Đã khôi phục ${name} về danh sách sản phẩm.`);
@@ -202,6 +214,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     else detail.refresh();
   }
 
+// onCreate: xử lý một bước riêng của module giao diện.
   function onCreate({ product_id: id, name, created }) {
     if (panel.hidden) return;
     showToast(created ? `Đã thêm ${name} (SP${id}) vào bản nháp.` : `Bản nháp ${name} (SP${id}) đã được lưu.`);
@@ -212,6 +225,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     reloadFirstPage();
   }
 
+// showMessage: xử lý một bước riêng của module giao diện.
   function showMessage(text, { canRetry = false, canClear = false, canAdd = false } = {}) {
     message.hidden = false;
     retry.hidden = !canRetry;
@@ -220,6 +234,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     notice.textContent = text;
   }
 
+// load: gửi request và cập nhật trạng thái tải/kết quả.
   async function load() {
     pending?.abort();
     const controller = new AbortController();
@@ -273,6 +288,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     }
   }
 
+// reloadFirstPage: xử lý một bước riêng của module giao diện.
   function reloadFirstPage() {
     view.clearTimeout(searchTimer);
     page = 1;
@@ -316,6 +332,7 @@ export function manageAdminProducts(root, request = apiRequest) {
   prev.addEventListener("click", () => { page--; load(); });
   next.addEventListener("click", () => { page++; load(); });
 
+// closeListLayers: xử lý một bước riêng của module giao diện.
   function closeListLayers() {
     pending?.abort();
     view.clearTimeout(searchTimer);
@@ -324,6 +341,7 @@ export function manageAdminProducts(root, request = apiRequest) {
     creator.close();
   }
 
+// showRoute: định tuyến theo hash danh sách/chi tiết/chỉnh sửa.
   function showRoute() {
     const hash = view.location.hash;
     const detailRoute = hash.startsWith("#products/");

@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, "../..");
 const { createHash } = require("node:crypto");
 const staticBaseline = require("./fixtures/static-dom-baseline.json");
 const { pathToFileURL } = require("node:url");
+const studioFlowPages = new Set(["studio-select.html", "photobooth.html", "studio.html", "studio-preview.html"]);
 
 test("Liên hệ chỉ hiện phong thư khi API xác nhận đã lưu và trả mã hợp lệ", async (t) => {
   const dom = new JSDOM(fs.readFileSync(path.join(root, "contact.html"), "utf8"));
@@ -88,7 +89,7 @@ test("các điểm vào mới import được toàn bộ file con theo chức n�
   }
 });
 
-test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đã duyệt", () => {
+test("các trang giữ nội dung nền ngoài tài khoản và nhận diện đã duyệt", () => {
   for (const [file, expectedHash] of Object.entries(staticBaseline.pages)) {
     const dom = new JSDOM(fs.readFileSync(path.join(root, file), "utf8"));
     const document = dom.window.document;
@@ -160,6 +161,18 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
       assert.ok(festiveCss, "index.html: CSS trang chủ lễ hội");
       festiveCss.setAttribute("href", "css/home-festive.css?v=11");
 
+      // Vũ Huy: khối "Gợi ý cho bạn" được bổ sung riêng, có test tại recommendation-frontend.test.js.
+      const recommendation = document.querySelector("#home-recommendation[data-home-recommendation]");
+      assert.ok(recommendation, "index.html: khối đề xuất cá nhân hóa");
+      recommendation.remove();
+      document.querySelector('link[href^="css/home-recommendation.css"]')?.remove();
+      const walkerComments = document.createTreeWalker(document.documentElement, dom.window.NodeFilter.SHOW_COMMENT);
+      const recommendationComments = [];
+      while (walkerComments.nextNode()) {
+        if (/VU HUY: (BAT DAU|KET THUC) DE XUAT CA NHAN HOA/.test(walkerComments.currentNode.data)) recommendationComments.push(walkerComments.currentNode);
+      }
+      recommendationComments.forEach((node) => node.remove());
+
       const announcementLink = document.querySelector("a.home-announcement");
       assert.ok(announcementLink, "index.html: liên kết thông báo");
       const announcementText = document.createElement("p");
@@ -205,21 +218,24 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
     // Loại script khỏi baseline vì dependency được kiểm tra riêng.
     document.querySelectorAll("script").forEach((node) => node.remove());
 
-    // Loại các text node rỗng để tránh khác biệt định dạng không cần thiết.
+    // Bản chuẩn của bốn trang Sáng tạo chưa có chú thích HTML.
+    // Bỏ qua chú thích ở các trang này và khoảng trắng định dạng trước khi so sánh nội dung.
+    const { SHOW_TEXT, SHOW_COMMENT } = dom.window.NodeFilter;
     const walker = document.createTreeWalker(
       document.documentElement,
-      dom.window.NodeFilter.SHOW_TEXT,
+      SHOW_TEXT | (studioFlowPages.has(file) ? SHOW_COMMENT : 0),
     );
 
-    const emptyNodes = [];
+    const ignoredNodes = [];
 
     while (walker.nextNode()) {
-      if (!walker.currentNode.textContent.trim()) {
-        emptyNodes.push(walker.currentNode);
+      const node = walker.currentNode;
+      if (node.nodeType === dom.window.Node.COMMENT_NODE || !node.textContent.trim()) {
+        ignoredNodes.push(node);
       }
     }
 
-    emptyNodes.forEach((node) => node.remove());
+    ignoredNodes.forEach((node) => node.remove());
 
     const actualHash = createHash("sha256")
       .update(document.documentElement.outerHTML)

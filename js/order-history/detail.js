@@ -10,6 +10,7 @@ export async function loadOrderDetail({ orderId, signal, request = apiRequest })
     if (!response?.success || !response.data) throw new Error('INVALID_SHIPMENT');
     shipment = response.data;
   } catch (error) {
+    // Chuyển tiếp lỗi phiên và quyền truy cập để giao diện không coi đó là lỗi vận chuyển thông thường.
     if (signal?.aborted || error.status === 401 || error.status === 403) throw error;
     shippingUnavailable = true;
   }

@@ -1,7 +1,7 @@
 const db = require('../payments/db-session.model');
 
-// Dùng ID của phiên bản khách đã đặt để tránh lấy nhầm bản mới nhất hoặc danh mục hiện tại.
-// Generate both SP8 slots so an absent component is visible as a locked job.
+// Chỉ dùng ID phiên bản khách đã mua, không lấy TOP bản mới nhất hoặc metadata danh mục hiện tại.
+// Tạo đủ hai vị trí SP8 để thành phần bị thiếu vẫn hiện thành công việc bị khóa.
 const purchased = hasOrderPrint => `WITH purchased AS (
  SELECT i.order_id,i.order_item_id,i.product_id,i.product_name_snapshot,i.spec_snapshot,i.memory_id,
    i.design_id,i.version_id,i.combo_group_id,
@@ -39,8 +39,8 @@ const purchased = hasOrderPrint => `WITH purchased AS (
 )`;
 
 async function purchasedQuery(request) {
-  // Cho phép khu vực sản xuất hoạt động cả khi cơ sở dữ liệu chưa có các migration của PR49.
-  // Chỉ tham chiếu cột tùy chọn trong truy vấn khi cơ sở dữ liệu xác nhận cả hai cột đã tồn tại.
+  // Giữ khu vực sản xuất hoạt động khi cơ sở dữ liệu chưa có migration bổ sung tệp của PR49.
+  // Chỉ tham chiếu cột tùy chọn trong SQL sau khi xác nhận cả hai cột đều tồn tại.
   const { recordset } = await request.query(`SELECT CAST(CASE WHEN
     COL_LENGTH(N'dbo.order_items',N'print_file_id') IS NOT NULL AND
     COL_LENGTH(N'dbo.order_items',N'print_file_status') IS NOT NULL

@@ -52,12 +52,18 @@ test("BUG-03: giỏ khóa nút + ở 99 và không gửi số lượng lớn hơ
     const plus = page.document.querySelector('[data-server-action="increase"]');
     assert.ok(plus.disabled, "đủ 99 thì khóa nút +");
     const input = page.document.querySelector("input.qty-input");
-    assert.equal(input.getAttribute("max"), "99");
+    assert.equal(input.getAttribute("inputmode"), "numeric");
+    assert.equal(input.value, "99");
     input.value = "999";
     input.dispatchEvent(new page.window.Event("change", { bubbles: true }));
     await new Promise((resolve) => setTimeout(resolve, 10));
     assert.deepEqual(patches, [], "không gửi 999 lên server");
-    assert.match(page.document.querySelector("#cart-toasts").textContent, /tối đa 99/);
+    const field = page.document.querySelector("input.qty-input");
+    assert.equal(field.value, "99");
+    assert.equal(field.getAttribute("aria-invalid"), "true");
+    const error = field.closest(".cart-row__qty").querySelector(".cart-row__qty-error");
+    assert.equal(field.getAttribute("aria-describedby"), error.id);
+    assert.match(error.textContent, /tối đa 99/);
   } finally {
     page.window.close();
   }

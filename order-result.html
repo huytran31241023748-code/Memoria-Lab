@@ -6,7 +6,8 @@
   <title>Memoria Lab – Xác nhận đơn hàng</title>
   <link rel="icon" href="favicon.ico?v=4" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="css/cart.css?v=voucher-20261212">
+  <link rel="stylesheet" href="css/cart.css?v=steps-20261219">
+  <script src="js/shared/order-steps.js" defer></script>
   <link rel="stylesheet" href="css/checkout.css?v=order-result-layout-2">
   <link rel="stylesheet" href="css/payment-result.css?v=order-result-layout-2">
   <link rel="stylesheet" href="css/account-entry.css">
@@ -47,6 +48,7 @@
 
   <main class="cart-page order-result-page" data-order-result-page>
     <div class="container">
+      <ol class="order-steps" aria-label="Tiến trình mua hàng" data-step="2"></ol>
       <div class="order-result-wrap">
         <div class="order-result-lead">
           <header class="section-heading cart-heading order-result-page__heading">

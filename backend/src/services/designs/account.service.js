@@ -3,9 +3,11 @@ const { AppError } = require('../../utils/app-error');
 
 function createAccountDesignService(list = listAccountDesigns) {
   return async function getAccountDesigns({ user }) {
+    // Phải xác định được chủ tài khoản trước khi truy vấn thiết kế.
     if (!Number.isSafeInteger(user?.id) || user.id < 1) {
       throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');
     }
+    // Nhóm bản nháp theo mã thiết kế, nhóm sản phẩm đã mua theo dòng đơn để gom đủ thành phần.
     const cards = new Map();
     for (const row of await list(user.id)) {
       const ordered = row.order_item_id != null;
@@ -18,6 +20,7 @@ function createAccountDesignService(list = listAccountDesigns) {
           product_id: row.product_id,
           physical_size: row.product_id === 8 ? null : row.physical_size,
           updated_at: row.updated_at,
+          // Chỉ mở Studio cho bản nháp thuộc nhóm sản phẩm hỗ trợ chỉnh sửa trực tiếp.
           edit_url: !ordered && [1, 2, 3, 5].includes(row.product_id) ? `/studio.html?designId=${row.design_id}` : null,
           order_code: row.order_code ?? null,
           ordered_at: row.ordered_at ?? null,
@@ -28,6 +31,7 @@ function createAccountDesignService(list = listAccountDesigns) {
           files: [],
         });
       }
+      // Tạo liên kết theo đúng phiên bản. SP7 phải dùng bản in có QR riêng của dòng đơn.
       const base = `/api/designs/${row.design_id}/assets/${row.version_id}`;
       cards.get(key).files.push({
         component_no: row.component_no ?? null,
@@ -35,6 +39,7 @@ function createAccountDesignService(list = listAccountDesigns) {
         download_url: ordered && row.print_ready && row.product_id !== 7 ? `${base}/print` : null,
       });
     }
+    // Sắp xếp tệp theo thứ tự thành phần để hiển thị đúng bộ sản phẩm.
     for (const card of cards.values()) card.files.sort((a, b) => a.component_no - b.component_no);
     return [...cards.values()];
   };

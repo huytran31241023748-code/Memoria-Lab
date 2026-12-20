@@ -9,7 +9,7 @@
 | 3. Cá nhân hóa | Khách chỉnh sửa, xem trước, lưu nháp hoặc đưa thiết kế vào giỏ theo quyền. SP8 có hai thành phần. | FR-STU-03–11 |
 | 4. Kiểm tra giỏ | Các thiết kế khác nhau giữ dòng riêng. Khách chọn số bản in và các dòng đủ điều kiện đặt. Những dòng khác vẫn ở giỏ. | FR-CART-01/03, FR-PRD-06 |
 | 5. Checkout | Chọn tỉnh/thành và phường/xã. Backend kiểm tra dòng đã chọn, giá, voucher và phí giao hàng rồi lưu đơn với phiên bản thiết kế tương ứng. | FR-ORD-01/02, FR-VCH-01, FR-SHP-01 |
-| 6. Thanh toán | VNPay Sandbox trả kết quả để backend đối chiếu. Khách có thể thanh toán lại trên đơn đủ điều kiện. Đơn đã thanh toán giữ phiên bản thiết kế đã mua. | FR-PAY-02/03, FR-ORD-05/06 |
+| 6. Thanh toán | VNPay Sandbox trả kết quả để backend đối chiếu. Khách có thể thanh toán lại trên đơn đủ điều kiện. Đơn đã thanh toán giữ phiên bản thiết kế đã mua và chuyển thẳng sang `approved` (Chờ sản xuất), không qua Admin duyệt hoặc gửi bản sửa sau đặt hàng. | FR-PAY-02/03, FR-ORD-05/06 |
 | 7. Sản xuất và giao hàng | Khi đủ điều kiện, Admin tải thành phẩm đúng dòng và cập nhật trạng thái sản xuất, giao hàng. | FR-STU-10, FR-ADM-06/09, FR-SHP-01 |
 
 ## Trang kỷ niệm SP7

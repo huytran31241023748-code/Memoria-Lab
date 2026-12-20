@@ -31,6 +31,7 @@ export function mountAccountOrders(document) {
   }, {
     async requestPayUrl(orderId) {
       const sessionUser = userId;
+      // Chỉ tiếp tục thanh toán nếu khách vẫn ở đúng tài khoản và đúng trang chi tiết đơn.
       const active = () => userId === sessionUser && view.location.hash === `#orders/${orderId}`;
       const fresh = await apiRequest(`orders/${orderId}`, { cache: 'no-store' });
       if (!fresh?.success || fresh.data?.order_id !== orderId || fresh.data?.can_pay !== true || !active()) {
@@ -44,6 +45,7 @@ export function mountAccountOrders(document) {
       const sessionUser = userId;
       const result = await apiRequest(`orders/${order.order_id}/cancel`, {method:'POST',body:JSON.stringify({reason})});
       if (!result?.success || result.data?.cancel_request?.status !== 'pending') throw new Error('CANCEL_FAILED');
+      // Tránh tải lại đơn vừa hủy khi khách đã chuyển sang trang khác.
       if (userId === sessionUser && route === `#orders/${order.order_id}`) await load();
     },
     async onCancelUnpaid(order) {
@@ -89,6 +91,7 @@ export function mountAccountOrders(document) {
       : !shown.length ? (cards.length ? 'Chưa có đơn trong mục này ở các đơn đã tải.' : 'Bạn chưa có đơn hàng nào.') : '');
   }
   function currentRequest() {
+    // Dừng yêu cầu cũ trước khi tạo tín hiệu hủy cho lần tải mới.
     controller?.abort();
     controller = new AbortController();
     return { controller, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(120000)]) };
@@ -110,6 +113,7 @@ export function mountAccountOrders(document) {
     try {
       const reviews = await apiRequest(`reviews/orders/${order.order_id}/mine`, {signal, cache:'no-store'});
       if (!reviews?.success || !Array.isArray(reviews.data?.reviews)) throw new Error('INVALID_REVIEWS');
+      // Ghép đánh giá theo mã dòng đơn để phân biệt các sản phẩm trùng tên.
       const byItem = new Map(reviews.data.reviews.map(review => [review.order_item_id, review]));
       for (const item of order.items) {
         item.review = byItem.get(item.order_item_id) || null;
@@ -122,6 +126,7 @@ export function mountAccountOrders(document) {
     }
   }
   async function nextBatch(request) {
+    // Mỗi lần tải thêm tối đa sáu đơn tính từ số thẻ đã hiển thị.
     const batch = summaries.slice(cards.length, cards.length + 6);
     let nextIndex = 0;
     const result = new Array(batch.length);
@@ -129,8 +134,10 @@ export function mountAccountOrders(document) {
       while (nextIndex < batch.length && !request.signal.aborted) {
         const index = nextIndex++;
         const item = batch[index];
+        // Giữ vị trí ban đầu của từng đơn dù các yêu cầu chi tiết có thể hoàn tất khác thứ tự.
         try {
           result[index] = await loadOrderDetail({ orderId: item.order_id, signal: request.signal });
+          // Chỉ tải đánh giá cho đơn đã hoàn thành.
           if (result[index].order.order_status === 'completed') await loadReviews(result[index].order, request.signal);
         } catch (error) {
           if (request.signal.aborted || error.status === 401 || error.status === 403) throw error;

@@ -22,5 +22,9 @@
     "js/product-detail/related-products.js",
     "js/product-detail/customization-routing.js",
     "js/product-detail/purchase-controls.js"
+  ],
+  "js/recommendation/recommendation-ui.js": [
+    "js/render-products.js",
+    "js/recommendation/recommendation-api.js"
   ]
 }
