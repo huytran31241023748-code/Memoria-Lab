@@ -1,7 +1,8 @@
 const db = require('../payments/db-session.model');
 const { AppError } = require('../../utils/app-error');
 
-const searchCondition = `(@q = N''
+// Hồ sơ đã ẩn danh chỉ còn phục vụ đối chiếu lịch sử đơn hàng.
+const searchCondition = `u.deleted_at IS NULL AND (@q = N''
   OR CHARINDEX(@q COLLATE Latin1_General_100_CI_AI,
     CONCAT(N'ND', CASE WHEN u.user_id < 1000 THEN RIGHT(N'000' + CONVERT(NVARCHAR(10),u.user_id),3)
       ELSE CONVERT(NVARCHAR(10),u.user_id) END) COLLATE Latin1_General_100_CI_AI) > 0
@@ -15,7 +16,8 @@ async function listUsers({offset, limit, q = ""}) {
   request.input('offset', db.sql.Int, offset);
   request.input('limit', db.sql.Int, limit);
   const result = await request.query(`
-    SELECT COUNT(*) AS total, (SELECT COUNT(*) FROM dbo.users) AS total_all FROM dbo.users u WHERE ${searchCondition};
+    -- Loại hồ sơ đã xóa khỏi cả kết quả tìm kiếm và tổng số toàn hệ thống.
+    SELECT COUNT(*) AS total, (SELECT COUNT(*) FROM dbo.users WHERE deleted_at IS NULL) AS total_all FROM dbo.users u WHERE ${searchCondition};
     SELECT user_id, display_name, email, phone, role, status, CONVERT(CHAR(10), created_at, 23) AS created_at,
            CONVERT(CHAR(10), birth_date, 23) AS birth_date, gender
     FROM dbo.users u WHERE ${searchCondition} ORDER BY created_at DESC, user_id DESC
@@ -42,7 +44,7 @@ async function updateStatus({userId, status, actorId}) {
           WHERE user_id=@actorId AND role='admin' AND status='active')
           THEN 1 ELSE 0 END AS BIT) actor_active,
         (SELECT COUNT(*) FROM dbo.users WHERE role='admin' AND status='active') active_admins,
-        (SELECT role FROM dbo.users WHERE user_id=@userId) target_role,
+        (SELECT role FROM dbo.users WHERE user_id=@userId AND deleted_at IS NULL) target_role,
         (SELECT status FROM dbo.users WHERE user_id=@userId) target_status;
     `);
     const state = guard.recordset?.[0];
@@ -57,8 +59,9 @@ async function updateStatus({userId, status, actorId}) {
     request.input('status', db.sql.VarChar(16), status);
     // Cập nhật trạng thái và xử lý phiên liên quan trong cùng lần ghi.
     const result = await request.query(`
+      -- Chặn mở khóa từ danh sách cũ nếu khách vừa tự xóa tài khoản.
       UPDATE dbo.users SET status = @status, updated_at = SYSUTCDATETIME()
-      OUTPUT INSERTED.user_id, INSERTED.status WHERE user_id = @userId;
+      OUTPUT INSERTED.user_id, INSERTED.status WHERE user_id = @userId AND deleted_at IS NULL;
       IF @status = 'locked'
         UPDATE dbo.auth_sessions SET revoked_at = SYSUTCDATETIME()
         WHERE user_id = @userId AND revoked_at IS NULL;
