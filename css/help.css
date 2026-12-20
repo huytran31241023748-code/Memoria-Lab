@@ -1,36 +1,52 @@
-/* Vũ Huy: trang Hướng dẫn & FAQ (help.html). Chỉ dùng biến chung của css/style.css, không ghi đè lớp dùng chung. */
+/* Dùng font có sẵn trong dự án để tiêu đề tiếng Việt hiển thị ổn định trên cả ba thiết bị. */
+@font-face {
+  font-family: "Memoria Help Serif";
+  src: url("../assets/studio/fonts/PlayfairDisplay-Variable.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* Trang hỗ trợ dùng màu và tài nguyên của cửa hàng. */
 .help-page {
-  --help-tint: #fcf1f4;
-  --help-shadow: 0 10px 30px rgba(57, 47, 50, 0.07);
-  --help-ease: cubic-bezier(.2, .7, .2, 1);
-  padding: 40px 0 72px;
+  --help-ink: #67223e;
+  --help-tint: #faedf2;
+  --help-border: #e8d3d8;
+  --help-shadow: 0 10px 28px #5b334013;
+  --help-heading-font: "Memoria Help Serif", Georgia, serif;
+  padding-block: clamp(22px, 4vw, 48px) clamp(48px, 7vw, 84px);
 }
 
-/* Phần đầu trang */
-.help-hero { max-width: 1200px; text-align: center; }
-.help-hero__eyebrow {
-  margin: 0 0 10px;
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+/* Đặt ô tìm ngay cạnh lời dẫn. Ảnh trên màn nhỏ lấy chiều cao cố định để nội dung không dịch khi tải. */
+.help-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--help-border);
+  border-radius: clamp(18px, 3vw, 30px);
+  background: #f5e4e9;
 }
-.help-hero h1 { margin: 0 auto 12px; max-width: 900px; font-size: clamp(30px, 4vw, 42px); text-wrap: balance; }
-.help-hero__lead { margin: 0 auto 24px; max-width: 620px; color: var(--muted); }
+.help-hero__body { min-width: 0; padding: clamp(22px, 5vw, 58px); }
+.help-hero h1 {
+  margin: 0;
+  color: var(--help-ink);
+  font-family: var(--help-heading-font);
+  font-size: clamp(32px, 4.8vw, 60px);
+  line-height: 1.09;
+  text-wrap: balance;
+}
+.help-hero__lead { max-width: 51ch; margin: 12px 0 22px; color: #5f474f; }
+.help-hero__image { width: 100%; height: clamp(110px, 28vw, 200px); object-fit: cover; }
 
-/* Ô tìm câu hỏi (chỉ hiện khi JavaScript chạy) */
-.help-search { position: relative; max-width: 560px; margin: 0 auto; }
-.help-search[hidden] { display: none; }
+.help-search { position: relative; max-width: 540px; }
 .help-search__icon {
   position: absolute;
-  left: 18px;
-  top: 50%;
+  inset-inline-start: 15px;
+  inset-block-start: 50%;
   width: 20px;
   height: 20px;
   transform: translateY(-50%);
   fill: none;
-  stroke: var(--muted);
+  stroke: var(--help-ink);
   stroke-width: 2;
   stroke-linecap: round;
   pointer-events: none;
@@ -38,228 +54,165 @@
 .help-search__input {
   width: 100%;
   min-height: 52px;
-  padding: 12px 20px 12px 50px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-button);
+  padding: 10px 13px 10px 44px;
+  border: 1px solid #d4a8b7;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  box-shadow: var(--help-shadow);
-  transition: border-color .2s ease, box-shadow .2s ease;
+  font-size: 1rem;
 }
-.help-search__input::placeholder { color: var(--muted); opacity: .85; }
-.help-search__input:hover { border-color: var(--primary); }
-.help-search__input:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-  border-color: var(--accent);
-}
-.help-search__status { min-height: 1.6em; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.help-search__input::placeholder { color: #756169; }
+.help-search__status { margin: 8px 0 0; color: #633349; font-size: .85rem; }
+.help-search__status:empty { display: none; }
 
-/* Mục lục */
-.help-toc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+/* Mục lục cố định sát nội dung trên desktop và xếp thành các ô bấm trên màn nhỏ. */
+.help-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: clamp(22px, 4vw, 40px);
+}
+.help-toc { display: grid; gap: 8px; min-width: 0; }
+.help-toc__title { margin: 0 0 4px; color: var(--help-ink); font-family: inherit; font-size: 1rem; }
+.help-toc__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .help-toc a {
-  padding: 7px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-button);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid var(--help-border);
+  border-radius: 9px;
   background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 500;
-  transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+  color: var(--help-ink);
+  font-size: .84rem;
+  font-weight: 600;
 }
-.help-toc a:hover { border-color: var(--primary); color: var(--accent); background: var(--help-tint); }
+.help-toc a:is(:hover, [aria-current="location"]) { background: #f3dce5; border-color: #c2879c; }
 
-/* Nhóm câu hỏi */
-.help-section { margin-top: 48px; scroll-margin-top: 96px; }
-.help-page .help-section[hidden] { display: none; }
-.help-section__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 16px; }
-.help-section__index { color: var(--primary); font-family: "Playfair Display", Georgia, serif; font-size: 20px; font-weight: 700; }
-.help-section h2 { margin: 0; font-size: clamp(22px, 2.6vw, 28px); }
-.help-section__count { margin: 0; color: var(--muted); font-size: 14px; }
-
-/* Accordion theo mẫu W3C: button thật, aria-expanded, aria-controls */
-.help-faq { display: grid; gap: 12px; }
-.help-faq__item {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card, 16px);
+.help-content { display: grid; gap: clamp(16px, 3vw, 26px); min-width: 0; }
+.help-section, .help-empty {
+  padding: clamp(15px, 3vw, 26px);
+  border: 1px solid var(--help-border);
+  border-radius: 18px;
   background: var(--surface);
-  scroll-margin-top: 96px;
-  transition: border-color .2s ease, box-shadow .2s ease;
+  box-shadow: var(--help-shadow);
 }
-.help-faq__item[hidden] { display: none; }
-.help-faq__item:hover { border-color: var(--primary); }
-.help-faq__item.is-open { border-color: var(--primary); box-shadow: var(--help-shadow); }
-.help-faq__heading { margin: 0; font-size: inherit; }
+.help-page [hidden] { display: none; }
+.help-section, .help-faq__item { scroll-margin-top: 112px; }
+.help-section h2 {
+  margin: 0;
+  color: var(--help-ink);
+  font-family: var(--help-heading-font);
+  font-size: clamp(22px, 2.8vw, 30px);
+  line-height: 1.25;
+}
+
+/* Mỗi nhóm có một khung, các câu hỏi phân tách bằng đường mảnh để dễ quét mắt. */
+.help-faq { margin-top: 12px; }
+.help-faq__item { border-top: 1px solid var(--help-border); }
+.help-faq__heading { margin: 0; font: inherit; }
 .help-faq__trigger {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   width: 100%;
-  min-height: 56px;
-  padding: 14px 18px 14px 20px;
+  min-height: 52px;
+  padding: 11px 4px;
   border: 0;
-  border-radius: inherit;
+  border-radius: 8px;
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 16px;
   font-weight: 600;
   line-height: 1.45;
   text-align: left;
   cursor: pointer;
 }
-.help-faq__trigger:focus-visible,
-.help-toc a:focus-visible,
-.help-empty button:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
+.help-faq__trigger:is(:hover, [aria-expanded="true"]) { color: var(--help-ink); }
+.help-page :is(a, button, input):focus-visible { outline: 2px solid #8c3153; outline-offset: 3px; }
 .help-faq__icon {
-  position: relative;
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--border);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--help-tint);
-  transition: background-color .2s ease, border-color .2s ease;
+  color: var(--help-ink);
 }
-.help-faq__icon::before,
-.help-faq__icon::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 12px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-  transform: translate(-50%, -50%);
-  transition: transform .25s var(--help-ease), background-color .2s ease;
-}
-/* Dấu cộng khi đóng, dấu trừ khi mở: trạng thái thể hiện bằng hình, không chỉ bằng màu */
-.help-faq__icon::after { transform: translate(-50%, -50%) rotate(90deg); }
-.help-faq__trigger[aria-expanded="true"] .help-faq__icon { background: var(--accent); border-color: var(--accent); }
-.help-faq__trigger[aria-expanded="true"] .help-faq__icon::before,
-.help-faq__trigger[aria-expanded="true"] .help-faq__icon::after { background: #fff; }
-.help-faq__trigger[aria-expanded="true"] .help-faq__icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+.help-page:not([data-faq-enhanced]) .help-faq__icon { display: none; }
+.help-page:not([data-faq-enhanced]) .help-faq__trigger { cursor: default; }
+.help-faq__icon::before { content: "+"; font-size: 19px; line-height: 1; }
+.help-faq__trigger[aria-expanded="true"] .help-faq__icon { background: var(--help-ink); color: #fff; }
+.help-faq__trigger[aria-expanded="true"] .help-faq__icon::before { content: "−"; }
 
-/* Không có JavaScript: mọi câu trả lời hiển thị. Có JavaScript: đóng/mở có chuyển động nhẹ. */
-.help-faq__panel { display: grid; grid-template-rows: 1fr; }
-[data-faq-enhanced] .help-faq__panel {
-  transition: grid-template-rows .28s var(--help-ease), visibility .28s;
+/* JavaScript chỉ gắn thuộc tính hidden khi đã khởi tạo accordion. */
+.help-faq__answer {
+  margin: 0 0 14px;
+  padding: 14px clamp(12px, 2.5vw, 20px);
+  border-radius: 10px;
+  background: #fcf5f7;
+  color: #4d3a41;
+  font-size: .94rem;
+  overflow-wrap: anywhere;
 }
-[data-faq-enhanced] .help-faq__item:not(.is-open) .help-faq__panel {
-  grid-template-rows: 0fr;
-  visibility: hidden;
-}
-.help-faq__answer { min-height: 0; overflow: hidden; color: var(--text); line-height: 1.7; }
-.help-faq__answer > :first-child { margin-top: 0; }
-.help-faq__answer > * { margin-inline: 20px; }
-.help-faq__answer > :last-child { margin-bottom: 18px; }
-.help-faq__answer p { margin-top: 0; margin-bottom: 10px; }
-.help-faq__answer ul { margin-top: 0; margin-bottom: 10px; padding-left: 20px; }
-.help-faq__answer li { margin: 0 0 6px; }
-.help-faq__answer li::marker { color: var(--primary); }
-.help-faq__answer strong { color: var(--accent); font-weight: 600; }
+.help-faq__answer p, .help-faq__answer ul { margin: 0 0 10px; }
+.help-faq__answer :last-child { margin-bottom: 0; }
+.help-faq__answer ul { padding-inline-start: 20px; }
+.help-faq__answer strong { color: var(--help-ink); }
 
-/* Bảng phí giao hàng */
-.help-table {
-  width: calc(100% - 40px);
-  margin-top: 4px;
-  margin-bottom: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  border-collapse: separate;
-  border-spacing: 0;
-  overflow: hidden;
-  font-size: 15px;
-}
+/* Bảng phí tự xuống dòng ở cột khu vực, giá giữ trên một dòng. */
+.help-table { width: 100%; margin: 6px 0 12px; border-collapse: collapse; font-size: .85rem; }
 .help-table caption { padding-bottom: 8px; font-weight: 600; text-align: left; }
-.help-table th,
-.help-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-.help-table thead th { background: var(--help-tint); color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
-.help-table tbody tr:last-child td { border-bottom: 0; }
-.help-table th:last-child,
-.help-table td:last-child { white-space: nowrap; }
-.help-table td:last-child { font-weight: 600; }
+.help-table th, .help-table td { padding: 7px 5px; border-bottom: 1px solid var(--help-border); text-align: left; vertical-align: top; }
+.help-table thead th { color: var(--help-ink); }
+.help-table :is(th, td):last-child { white-space: nowrap; }
 
-/* Trạng thái không tìm thấy */
-.help-empty {
-  margin-top: 40px;
-  padding: 32px 24px;
-  border: 1px dashed var(--primary);
-  border-radius: var(--radius-card, 16px);
-  background: var(--surface);
-  text-align: center;
-}
-.help-empty[hidden] { display: none; }
-.help-empty__title { margin: 0 0 6px; font-family: "Playfair Display", Georgia, serif; font-size: 22px; font-weight: 700; }
-.help-empty p:not(.help-empty__title) { margin: 0 0 18px; color: var(--muted); }
-
-/* Khối hỗ trợ */
+.help-empty__title { margin: 0; color: var(--help-ink); font-weight: 600; }
+.help-empty p:not(.help-empty__title) { color: var(--muted); }
 .help-support {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px 32px;
-  margin-top: 56px;
-  padding: 28px 32px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card, 16px);
-  background: linear-gradient(120deg, var(--help-tint), var(--surface));
+  gap: 14px;
+  background: #f7e8ee;
 }
-.help-support h2 { margin: 0 0 4px; font-size: 26px; }
-.help-support p { margin: 0; color: var(--muted); }
+.help-support p { margin: 6px 0 0; color: #5f474f; }
+.help-support .btn { min-height: 44px; }
 
 .help-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
-  padding: 0;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
-  border: 0;
 }
 
-/* Máy tính bảng và máy tính: nhóm câu hỏi chia hai cột tiêu đề | danh sách */
-@media (min-width: 900px) {
-  .help-section:not(.help-support) {
-    display: grid;
-    grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
-    gap: 32px;
-    align-items: start;
-  }
-  .help-section__head {
+@media (min-width: 640px) {
+  .help-hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .help-hero__image { align-self: stretch; height: 100%; min-height: 230px; }
+  .help-toc__links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .help-layout { grid-template-columns: minmax(190px, 230px) minmax(0, 1fr); gap: 28px; }
+  .help-toc {
     position: sticky;
     top: 104px;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 0;
-    padding-top: 8px;
+    padding: 16px;
+    border: 1px solid var(--help-border);
+    border-radius: 14px;
+    background: #fcf6f7;
   }
+  .help-toc__links { grid-template-columns: 1fr; }
 }
-
 @media (max-width: 600px) {
-  .help-page { padding: 24px 0 48px; }
-  .help-section { margin-top: 36px; }
-  .help-faq__trigger { min-height: 52px; padding: 12px 14px 12px 16px; font-size: 15px; }
-  .help-faq__answer > * { margin-inline: 16px; }
-  .help-table { width: calc(100% - 32px); font-size: 14px; }
-  .help-table th,
-  .help-table td { padding: 8px 10px; }
-  .help-support { padding: 24px 20px; }
   .help-support .btn { width: 100%; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .help-page *,
-  .help-page *::before,
-  .help-page *::after { transition: none !important; }
-  html:focus-within { scroll-behavior: auto; }
+  html:has(.help-page) { scroll-behavior: auto; }
 }

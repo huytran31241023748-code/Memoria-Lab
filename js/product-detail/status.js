@@ -13,7 +13,7 @@
     link.textContent = "Quay lại danh sách sản phẩm";
     notice.append(link);
     notice.hidden = false;
-    document.title = "Không tìm thấy sản phẩm | Memoria Lab";
+    document.title = "Memoria Lab | Không tìm thấy sản phẩm";
     if (breadcrumbCurrent)
       breadcrumbCurrent.textContent = "Không tìm thấy sản phẩm";
   }

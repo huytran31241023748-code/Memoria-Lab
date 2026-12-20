@@ -75,7 +75,7 @@ export function mountMemoryView(document) {
   function render(data) {
     get("title").textContent = data.title;
     get("public-hero").hidden = !publicLink;
-    document.title = `${data.title} | Memoria Lab`;
+    document.title = `Memoria Lab | ${data.title}`;
     get("message").textContent = data.message || "";
     get("letter").hidden = !publicLink || !data.message;
     get("owner").hidden = publicLink;
