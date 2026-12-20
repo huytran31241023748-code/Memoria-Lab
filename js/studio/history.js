@@ -1,3 +1,4 @@
+// Quản lý snapshot bất biến, giới hạn số bước và bỏ nhánh redo khi có thay đổi mới.
 export function createStudioHistory(initialValue, limit = 20) {
   const snapshots = [structuredClone(initialValue)];
   let index = 0;
@@ -24,6 +25,7 @@ export function createStudioHistory(initialValue, limit = 20) {
   };
 }
 
+// Giữ giao diện gọi module theo context của các thao tác Studio khác.
 export function editStudioHistory(context) {
   return createStudioHistory(context);
 }

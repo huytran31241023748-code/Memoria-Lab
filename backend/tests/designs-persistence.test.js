@@ -1,3 +1,4 @@
+// Kiểm thử lưu thiết kế: validation, liên kết file nguồn, phiên bản, quyền truy cập và rollback transaction.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

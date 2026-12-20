@@ -1,3 +1,4 @@
+// Kiểm thử prototype Studio về payload sản phẩm/QR, combo và lịch sử, validation, PNG và vùng an toàn.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

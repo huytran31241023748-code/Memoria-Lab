@@ -1,6 +1,7 @@
 import { isStudioMediaUrl } from './media-url.js';
 import {registerStudioCatalogSticker,getStudioSticker} from './sticker-catalog.js';
 
+// Ưu tiên URL media đã được kiểm tra; nếu thiếu thì tạo URL theo loại tài nguyên.
 function mediaUrl(item){
   if (isStudioMediaUrl(item.media_url)) return item.media_url;
   const candidate = item.file_id
@@ -8,6 +9,7 @@ function mediaUrl(item){
     : '/' + item.public_path;
   return isStudioMediaUrl(candidate) ? candidate : null;
 }
+// Tải phân trang danh mục rồi tách sticker, phông chữ và nền dùng được trong Studio.
 export async function loadStudioCatalog(fetcher=fetch){
   const items=[];
   for(let page=1;page<=10;page++){
@@ -28,6 +30,7 @@ export async function loadStudioCatalog(fetcher=fetch){
     backgrounds:items.filter(x=>x.type==='background'&&mediaUrl(x)).map(x=>({...x,url:mediaUrl(x)}))};
 }
 
+// Nạp lại các sticker được tham chiếu trong thiết kế cũ nhưng chưa có trong danh mục hiện tại.
 export async function registerHistoricalStickers(config,fetcher=fetch){
   const markers=new Set((config?.text_layers||[]).map(layer=>/^\[\[sticker:([A-Za-z0-9_-]{2,64})\]\]$/.exec(layer.content||'')?.[1]).filter(Boolean));
   for(const code of markers){

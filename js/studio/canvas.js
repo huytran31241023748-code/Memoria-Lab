@@ -894,7 +894,7 @@ async function mountStudioCanvasInternal({
   let pendingRender;
   function render(nextConfig) {
     const snapshot = structuredClone(nextConfig);
-    // Bỏ qua phông chữ tải về muộn nếu đã có lượt dựng thiết kế mới hơn.
+    // Nối lượt dựng mới sau lượt đang chạy để áp dụng các cấu hình theo thứ tự.
     const draw = () => drawConfig(snapshot);
     pendingRender = pendingRender ? pendingRender.then(draw, draw) : draw();
     return pendingRender;

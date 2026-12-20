@@ -1,3 +1,4 @@
+// Tạo danh mục kiểu khung và ánh xạ tên tương thích cho giao diện hiện có.
 (() => {
   const options = [
     ["classic-cream", "Cổ điển Kem"],
@@ -20,6 +21,7 @@
     }[id] || id),
   }));
 
+  // Công khai các hàm tra cứu mà Photobooth và Studio cùng sử dụng.
   window.MemoriaStudioFrames = Object.freeze({
     options: Object.freeze(options),
     resolve: (value) => options.find((frame) => frame.id === value || frame.style === value) || options[0],

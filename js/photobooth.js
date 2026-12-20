@@ -1,6 +1,7 @@
 (function () {
   "use strict";
 
+  // Danh mục sản phẩm quyết định số ô ảnh, nhãn hiển thị và trang dùng ảnh thay thế.
   const PRODUCTS = {
     1: { code: "SP1", name: "Photostrip 1×3 – Hàn Quốc", slots: 3, layout: "3 ảnh · Photostrip", detail: "product-detail.html?id=1" },
     2: { code: "SP2", name: "Photostrip 1×4 – Vintage", slots: 4, layout: "4 ảnh · Photostrip", detail: "product-detail-02.html" },
@@ -16,12 +17,14 @@
   const flowQuery = new URLSearchParams({ productId, flow: "photobooth", frame: frame.id });
   const filterValues = { none: "none", warm: "sepia(.14) saturate(1.12) brightness(1.04)", vintage: "sepia(.28) saturate(.8) contrast(1.04)", bw: "grayscale(1)" };
   const canvasFilters = { none: "none", warm: "sepia(.14) saturate(1.12) brightness(1.04)", vintage: "sepia(.28) saturate(.8) contrast(1.04)", bw: "grayscale(1)" };
+  // Khôi phục ảnh trong phiên; stream chỉ tồn tại khi camera đang được bật.
   let store = loadStore();
   let stream = null;
   let cameraPermission = "prompt";
   const retakeSlot = Number(params.get("retakeSlot"));
   let captureTarget = Number.isInteger(retakeSlot) && retakeSlot >= 1 && retakeSlot <= product.slots
     ? retakeSlot - 1 : null;
+  // Chỉ chấp nhận URL quay về đúng trang Studio cùng nguồn gốc và sản phẩm.
   const studioReturn = (() => {
     const requested = params.get("studioReturn");
     if (!requested || captureTarget === null) return null;
@@ -46,6 +49,7 @@
   const continueButton = $("#continue-studio-button");
   const photoGrid = $("#photo-grid");
 
+  // Đọc ảnh và bộ lọc của đúng sản phẩm, bỏ dữ liệu phiên sai cấu trúc.
   function loadStore() {
     try {
       const value = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
@@ -59,6 +63,7 @@
     }
   }
 
+  // Lưu ảnh tạm theo sản phẩm và báo lỗi nếu sessionStorage hết dung lượng.
   function persistStore() {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -81,6 +86,7 @@
   function firstEmptySlot() { return visiblePhotos().findIndex((photo) => !photo); }
   function extraCount() { return store.photos.slice(product.slots).filter(Boolean).length; }
 
+  // Đồng bộ tên/mã sản phẩm, khung đang chọn và các liên kết điều hướng.
   function updateProductChrome() {
     $("#photobooth-product-code").textContent = product.code;
     $("#photobooth-product-name").textContent = product.name;
@@ -95,6 +101,7 @@
     document.title = `Chụp ảnh ${product.name} – Memoria Lab`;
   }
 
+  // Dựng lại các ô ảnh, thao tác chụp lại/xóa và số lượng ảnh còn thiếu.
   function renderPhotos() {
     const photos = visiblePhotos();
     photoGrid.replaceChildren(...photos.map((photo, index) => {
@@ -140,6 +147,7 @@
     } else retained.hidden = true;
   }
 
+  // Khóa/mở nút điều khiển theo stream, tiến độ ảnh và chế độ chụp lại.
   function updateCameraControls() {
     const ready = Boolean(stream) && !busy;
     const complete = visibleCount() >= product.slots;
@@ -158,6 +166,7 @@
     $(".photobooth-live-badge").classList.toggle("is-live", live);
   }
 
+  // Hiển thị hướng xử lý phù hợp với từng lỗi cấp quyền, thiết bị hoặc lưu trữ.
   function setCameraError(kind) {
     const messages = {
       prompt: ["Camera chưa được cấp quyền", "Hãy bấm Thử lại và cho phép trình duyệt truy cập camera khi được hỏi."],
@@ -194,6 +203,7 @@
     return "unsupported";
   }
 
+  // Theo dõi trạng thái quyền camera nếu Permissions API khả dụng.
   async function readCameraPermission() {
     try {
       const result = await navigator.permissions.query({ name: "camera" });
@@ -202,6 +212,7 @@
     } catch { cameraPermission = "prompt"; }
   }
 
+  // Liệt kê thiết bị video sau khi trình duyệt đã cấp quyền truy cập camera.
   async function populateCameraList() {
     if (!navigator.mediaDevices?.enumerateDevices) return;
     const devices = (await navigator.mediaDevices.enumerateDevices()).filter((device) => device.kind === "videoinput");
@@ -225,6 +236,7 @@
     }
   }
 
+  // Dừng mọi track và xóa stream khỏi video khi rời trang hoặc tắt camera.
   function stopCamera() {
     suppressTrackEnded = true;
     stream?.getTracks().forEach((track) => track.stop());
@@ -238,6 +250,7 @@
     updateCameraControls();
   }
 
+  // Mở camera đã chọn, gắn sự kiện track và phân loại lỗi nếu không khởi tạo được.
   async function startCamera() {
     if (busy) return;
     stopCamera();
@@ -264,6 +277,7 @@
 
   function wait(ms) { return new Promise((resolve) => window.setTimeout(resolve, ms)); }
 
+  // Hiển thị lần lượt số giây trước khi chụp nếu người dùng bật hẹn giờ.
   async function countdown(seconds) {
     if (!seconds) return;
     const display = $("#countdown-display");
@@ -272,6 +286,7 @@
     display.hidden = true;
   }
 
+  // Chụp frame hiện tại, áp dụng lật gương/bộ lọc rồi mã hóa JPEG tạm.
   function captureFrame() {
     if (!stream || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth) return null;
     const width = video.videoWidth;
@@ -289,6 +304,7 @@
     return canvas.toDataURL("image/jpeg", .9);
   }
 
+  // Ghi ảnh vào ô đích, cập nhật trạng thái chụp lại và hiệu ứng flash.
   async function capturePhoto() {
     if (captureButton.disabled || !stream || busy) return;
     const target = captureTarget ?? firstEmptySlot();
@@ -312,6 +328,7 @@
     updateCameraControls();
   }
 
+  // Nối điều khiển giao diện với camera và các bước tiếp theo của luồng sáng tạo.
   $("#mirror-toggle").addEventListener("change", (event) => video.classList.toggle("is-mirrored", event.target.checked));
   filterSelect.addEventListener("change", (event) => { video.style.filter = filterValues[event.target.value] || "none"; });
   cameraToggle.addEventListener("change", (event) => { if (event.target.checked) startCamera(); else stopCamera(); });

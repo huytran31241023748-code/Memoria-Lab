@@ -1,3 +1,4 @@
+// Kiểm tra truy vấn liên kết ảnh nguồn, sticker và nền của phiên bản, gồm cả trường hợp truy vấn lỗi.
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const database=require('../src/config/database');

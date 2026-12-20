@@ -1,5 +1,9 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 20/12/2026 — Sửa kiểm thử HTML của PR #109
+
+- Codex cập nhật nhánh Sáng tạo từ `main`, sửa bộ so sánh HTML để bỏ qua chú thích ở bốn trang, và chạy kiểm tra đối chứng khi đổi tiêu đề thật. [Hồ sơ kiểm thử](docs/kiem-thu/nghiem-thu/vanh-thiet-ke-studio.md#kiểm-tra-tích-hợp-pr-109-ngày-20122026).
+
 ## 20/12/2026 — Tích hợp PR #107 với main
 
 - Codex hỗ trợ xử lý hai tệp xung đột và chạy kiểm thử hồi quy Giỏ hàng, Checkout, voucher và Dashboard. [Hồ sơ kiểm thử](docs/kiem-thu/nghiem-thu/quyen-gio-hang-don-hang.md#kiểm-tra-tích-hợp-pr-107-ngày-20122026).
@@ -157,7 +161,7 @@ Tổng hợp từ 65 bản khai báo của 8 thành viên tại [docs/ai-usage](
 | --- | --- | --- | --- |
 | Trần Lâm Huy | ERD, kết nối SQL, giao diện cửa hàng, trang Liên hệ và QR SP7, quy cách ảnh và giá bản in. | Kiểm tra cấu trúc XML và đối chiếu ERD với metadata SQL. [Bản ghi](docs/ai-usage/tran-lam-huy/gd2-database-erd.md) | 25 |
 | Nguyễn Hoàng Kim Anh | Dữ liệu tám sản phẩm, API và giao diện sản phẩm, luồng chuyển ảnh tới Studio. | Ghi nhận 10/10 ca chuyển luồng đạt. Một số ca tích hợp giỏ và SQL chưa xác minh tại mốc đó. [Bản ghi](docs/ai-usage/nguyen-hoang-kim-anh/gd3-tich-hop-va-kiem-thu.md) | 3 |
-| Vương Thị Anh (Vanh) | Lưu phiên bản thiết kế, Studio, Photobooth, xem trước và luồng SP8. | Ghi nhận kiểm tra camera và thao tác thêm giỏ trên trình duyệt thử. Môi trường tĩnh dùng lưu tạm cho giỏ và bản nháp. [Bản ghi](docs/ai-usage/vuong-thi-anh/gd3-studio_photobooth.md) | 2 |
+| Vương Thị Anh (Vanh) | Lưu phiên bản thiết kế, Studio, Photobooth, xem trước và luồng SP8. | Ghi nhận kiểm tra camera và thao tác thêm giỏ trên trình duyệt thử. Môi trường tĩnh dùng lưu tạm cho giỏ và bản nháp. [Bản ghi](docs/ai-usage/vuong-thi-anh/gd3-sang-tao-photobooth.md) | 2 |
 | Nguyễn Ngọc Thuý Quyên | Giỏ hàng, checkout, tạo đơn và các thao tác sau mua trong chi tiết đơn. | Luồng thao tác sau mua đã thử với dữ liệu giả lập. Lượt đó chưa thử VNPay Sandbox, R2 và Azure thật. [Bản ghi](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md) | 6 |
 | Phạm Đình Quang | Xác thực, hồ sơ, địa chỉ, đơn hàng, Wishlist, Review và quản lý người dùng. | Ghi nhận 8 ca riêng cho Wishlist đạt. Các ca SQL và đầu cuối trên Azure còn giới hạn tại mốc đó. [Bản ghi](docs/ai-usage/pham-dinh-quang/gd3-wishlist.md) | 13 |
 | Vũ Hà Phi Yến | Email Brevo, metadata và quyền tệp, lưu trữ R2 và bàn giao API thành phẩm có QR. | Bản ghi nêu kiểm thử backend và đối chiếu route với tài liệu API. Lượt rà tài liệu SP7 không chạy migration hay gọi lại Azure, R2, Brevo. [Bản ghi](docs/ai-usage/vu-ha-phi-yen/gd3-bo-sung-metada-upload-file-email-R2.md) | 3 |
@@ -211,8 +215,8 @@ Mở từng nhóm để xem đủ bản ghi. Các ví dụ prompt và yêu cầu
 <details>
 <summary>Vương Thị Anh (Vanh) (2 bản)</summary>
 
-- [Khai báo sử dụng AI - Giai đoạn 2 (Module Studio)](docs/ai-usage/vuong-thi-anh/gd2-studio.md)
-- [Hoàn thiện luồng giao diện Sáng tạo, Photobooth & Xem trước (2026-12-11)](docs/ai-usage/vuong-thi-anh/gd3-studio_photobooth.md)
+- [Khai báo sử dụng AI - Giai đoạn 2 (Module Studio)](docs/ai-usage/vuong-thi-anh/gd2-design-persistence.md)
+- [Hoàn thiện luồng giao diện Sáng tạo, Photobooth & Xem trước (2026-12-11)](docs/ai-usage/vuong-thi-anh/gd3-sang-tao-photobooth.md)
 
 </details>
 
