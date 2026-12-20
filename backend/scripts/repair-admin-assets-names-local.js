@@ -1,4 +1,4 @@
-// Never rerun baseline seeds for a name repair. This runner reads SQL as strict UTF-8.
+// Trình sửa tên đọc SQL ở chế độ UTF-8 nghiêm ngặt. Việc sửa tên dùng dữ liệu hiện có.
 const fs = require('node:fs');
 const path = require('node:path');
 const { getPool, closePool } = require('../src/config/database');

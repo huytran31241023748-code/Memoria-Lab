@@ -7,16 +7,20 @@ export function appendCancellation(doc, panel, order, { onCancel, onCancelUnpaid
   }
 
   const request = order.cancel_request;
+  // Yêu cầu đang chờ: chỉ thông báo, không hiện nút gửi thêm (backend cũng chặn yêu cầu thứ hai).
   if (request?.status === 'pending') {
     panel.append(node('p', 'Yêu cầu hủy đang chờ cửa hàng xử lý. Đơn chưa bị hủy.', 'order-muted'));
     return null;
   }
+  // Bị từ chối: báo kết quả rồi vẫn kiểm tra tiếp bên dưới, vì khách được gửi lại nếu đơn còn đủ điều kiện.
   if (request?.status === 'rejected') {
     const notice = request.decision_reason ? 'Cửa hàng đã từ chối yêu cầu hủy. ' + request.decision_reason
       : 'Cửa hàng đã từ chối yêu cầu hủy.';
     panel.append(node('p', notice, 'order-muted'));
   }
 
+  // Hai trường hợp có nút hủy, khớp điều kiện của backend: đơn đã thanh toán và đang approved thì gửi yêu cầu
+  // cho cửa hàng (bắt buộc lý do); đơn VNPay chờ thanh toán thì hủy ngay. can_request_cancel do backend tính.
   const paid = order.order_status === 'approved' && order.payment_status === 'paid';
   const unpaid = order.order_status === 'awaiting_payment' && order.payment_status === 'unpaid';
   if (order.can_request_cancel !== true || (!paid && !unpaid)) return null;
@@ -52,6 +56,7 @@ export function appendCancellation(doc, panel, order, { onCancel, onCancelUnpaid
     dialog.append(feedback, buttons);
     panel.append(dialog);
     activeDialog = dialog;
+    // Trong lúc gửi: khóa nút và chặn Esc đóng hộp thoại để không gửi trùng hoặc mất thông báo kết quả.
     let sending = false;
     dialog.addEventListener('cancel', event => {
       if (sending) event.preventDefault();
@@ -76,6 +81,8 @@ export function appendCancellation(doc, panel, order, { onCancel, onCancelUnpaid
       feedback.textContent = 'Đang gửi…';
       try {
         await submit(order, reason);
+        // Hộp thoại có thể đã bị gỡ nếu danh sách đơn được vẽ lại; chỉ đóng khi còn mở.
+        // Khóa nút gốc để không mở lại hộp thoại cho đơn vừa xử lý.
         if (dialog.isConnected && dialog.open) {
           trigger.disabled = true;
           dialog.close();

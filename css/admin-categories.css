@@ -1,3 +1,4 @@
+/* Style module quản lý danh mục Admin: toolbar, bảng/thẻ responsive, dialog, trạng thái, thông báo và reduced-motion. */
 .admin-categories {
   --category-border: #edd8df;
   --category-pale: #fdf1f5;
@@ -271,6 +272,7 @@
   animation: category-loading-pulse 1.2s ease-in-out infinite alternate;
 }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @keyframes category-loading-pulse  to { opacity: 0.55; } }. */
 @keyframes category-loading-pulse { to { opacity: 0.55; } }
 
 .category-empty { padding: clamp(1.6rem, 6vw, 3rem) 1rem; text-align: center; }
@@ -307,6 +309,7 @@
 .category-dialog[open] { animation: category-dialog-in 180ms ease-out; }
 .category-dialog::backdrop { background: #32142266; }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @keyframes category-dialog-in. */
 @keyframes category-dialog-in {
   from { opacity: 0; transform: translateY(0.5rem); }
   to { opacity: 1; transform: translateY(0); }
@@ -441,6 +444,7 @@
   white-space: nowrap;
 }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (hover: hover). */
 @media (hover: hover) {
   .category-table tbody tr:hover { background: #fff8fa; }
   .category-button:hover,
@@ -449,6 +453,7 @@
 }
 .category-button:active { transform: translateY(1px); }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (max-width: 990px). */
 @media (max-width: 990px) {
   .category-toolbar { flex-direction: column; align-items: stretch; }
   .category-search { flex: none; }
@@ -543,12 +548,14 @@
   }
 }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (max-width: 640px). */
 @media (max-width: 640px) {
   .category-heading { flex-direction: column; align-items: stretch; }
   .category-table-footer { flex-direction: column; }
   .category-detail-toggle { flex-basis: 100%; margin-inline-end: 0; }
 }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (max-width: 390px). */
 @media (max-width: 390px) {
   .category-heading { margin-block-end: 1rem; }
   .category-tile { flex-basis: 1.9rem; width: 1.9rem; height: 1.9rem; }
@@ -558,6 +565,7 @@
   .category-dialog-body, .category-dialog-footer { padding-inline-end: 0.85rem; }
 }
 
+/* Quy tắc hiển thị/chuyển động thích ứng: @media (prefers-reduced-motion: reduce). */
 @media (prefers-reduced-motion: reduce) {
   .category-dialog[open], .category-skeleton span { animation: none; }
   .category-button { transition: none; }

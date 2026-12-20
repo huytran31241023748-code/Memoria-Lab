@@ -25,7 +25,7 @@
 }
 
 .admin-skip-link:focus {
-  /* Keep keyboard navigation above the desktop header (2) and mobile header (46). */
+  /* Giữ thanh điều hướng bàn phím trên lớp đầu trang máy tính (2) và điện thoại (46). */
   z-index: 47;
   transform: translateY(0);
 }
@@ -1784,7 +1784,7 @@
  [data-admin-panel="dashboard"] .admin-dashboard-action-count { font-size:14px; padding:4px 10px; }
 }
 
-/* Additional reports use independent rows; the native dialog hosts the same chart. */
+/* Các báo cáo mở rộng dùng hàng riêng. Hộp thoại hiển thị lại cùng biểu đồ. */
 .admin-page .dash-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:stretch; }
 .admin-page .dash-pair > :only-child { grid-column:1/-1; }
 .admin-page .dash-pair > section { min-width:0; overflow-wrap:anywhere; }

@@ -28,6 +28,7 @@ function safeUrl(value, protocols = ["https:", "http:"]) {
   }
 }
 
+// Xin URL theo dòng đơn, tải thẳng lên kho tệp rồi gọi API hoàn tất để xác minh ảnh trước khi dùng.
 async function uploadPhoto(photo, orderItemId) {
   const { file } = photo;
   const resource = `memories/editor/${orderItemId}/photos`;
@@ -193,6 +194,7 @@ export function editMemoryContent(form) {
     message.readOnly = busy || locked;
   }
 
+  // Kiểm tra mã dòng đơn trước khi gọi API mở trang kỷ niệm tương ứng.
   async function load() {
     if (!orderItemId || !/^[1-9]\d*$/.test(orderItemId) || !Number.isSafeInteger(Number(orderItemId))) {
       gate("Mở từ đơn đã thanh toán", "Vào Đơn hàng của tôi và chọn Tạo trang kỷ niệm trên đúng dòng sản phẩm.");
@@ -251,6 +253,7 @@ export function editMemoryContent(form) {
     renderControls();
     renderPhotos();
     try {
+      // Dùng lại ID các ảnh đã lưu và chỉ tải lên ảnh mới để thao tác chỉnh sửa không tải lại album.
       for (const [index, photo] of photos.entries()) {
         if (photo.id) continue;
         status("save-status", `Đang tải và xác minh ảnh ${index + 1}/${photos.length}…`);
@@ -281,6 +284,7 @@ export function editMemoryContent(form) {
     }
   }
 
+  // Tắt chia sẻ dùng endpoint riêng. Bật chia sẻ cập nhật trạng thái của trang đã lưu.
   async function setSharing(disable) {
     busy = true;
     status("save-status", "Đang cập nhật chia sẻ…");

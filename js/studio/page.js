@@ -588,6 +588,7 @@ async function startStudio() {
     }
   }
 
+  // Lưu cả cấu hình canvas và ảnh còn trên máy để hoàn tác có thể khôi phục ảnh chưa tải lên.
   function captureSnapshot() {
     return {
       config: canvas.getConfig(),
@@ -705,6 +706,7 @@ async function startStudio() {
     updateHistoryButtons(historyStack);
   }
 
+  // Chỉ khôi phục ảnh Photobooth của đúng sản phẩm đang chỉnh và giới hạn theo số ô của mẫu.
   async function hydratePhotoboothCaptures() {
     if (!isPhotoboothFlow) return 0;
     const stored = readPhotoboothCaptures();
@@ -765,6 +767,7 @@ async function startStudio() {
     state.config = canvas.getConfig();
   }
 
+  // Dựng trạng thái mới từ mẫu của sản phẩm đích để cấu hình của sản phẩm cũ không lẫn vào bố cục mới.
   async function switchToProduct(productId) {
     const nextProduct = await loadStudioTemplateProduct(productId);
     const freshState = createStudioState({
@@ -919,6 +922,7 @@ async function startStudio() {
     }
   }
 
+  // Giữ ngữ cảnh sản phẩm và dòng giỏ khi khách rời Studio rồi quay lại từ màn xem trước.
   async function saveCurrentDesignForNavigation(retakeSlot = null) {
     const returnUrl = new URL("studio.html", location.href);
     for (const key of ["productId", "product_id", "source", "flow", "frame", "cart_item_id", "guest_cart_item_id", "designId"]) {
@@ -984,6 +988,7 @@ async function startStudio() {
     setStatusFromError(error);
   }
 
+  // Xác thực và tải ảnh nguồn trước khi lưu. Cấu hình gửi lên được đọc lại sau khi ảnh đã có mã tệp.
   async function persist(mode, configSnapshot, saveState, missingSlots, renderedFiles) {
     if (unsupportedProductId !== null) throw new RangeError(unsupportedProductMessage(unsupportedProductId));
     await authCheck;
@@ -1015,6 +1020,7 @@ async function startStudio() {
       showToast("Đã lưu bản thiết kế combo.", "success");
       return;
     }
+    // Khi sửa từ giỏ, giữ liên kết dòng giỏ và dùng đường lưu bản mới nếu phiên bản cũ không còn cập nhật được.
     const design = await saveCartDesignVersion(
       () => saveStudioDesign(saveState, configSnapshot),
       () => saveStudioDesign({ ...saveState, designId: null, versionId: null }, configSnapshot),
@@ -1648,6 +1654,7 @@ async function startStudio() {
     showToast(`Đã mở thiết kế ${design.design_id}, phiên bản v${design.version_no}.`, "success");
   }
 
+  // Kiểm tra sản phẩm của bản lưu trước khi nạp canvas để tránh thay nhầm thiết kế của dòng giỏ.
   async function openDesign(designId, { initial = false } = {}) {
     let design = await loadStudioDesign(designId);
     if (cartProductId !== null && design.product_id !== cartProductId) {

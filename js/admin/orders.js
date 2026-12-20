@@ -357,6 +357,7 @@ export function loadAdminOrders(root) {
     }
   }
 
+  // Khóa thao tác trong lúc đang ghi để hai lần bấm không gửi hai yêu cầu cập nhật.
   async function writeOrder(button) {
     if (writing || !currentOrder) return;
     const order = currentOrder, id = String(order.order_id);

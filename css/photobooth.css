@@ -54,7 +54,7 @@
 .photobooth-navigation { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }.photobooth-navigation .photobooth-available-link { justify-self: center; }
 @media (max-width: 620px) { .photobooth-camera-frame { aspect-ratio: 4 / 3; min-height: 0; }.photobooth-camera-frame video { min-height: 0; }.photobooth-camera-actions .photobooth-primary-button { min-height: 46px; }.photobooth-navigation { display: flex; }.photobooth-navigation .photobooth-available-link { order: 2; width: 100%; }.photobooth-navigation .photobooth-primary-button { order: 1; }.photobooth-navigation .photobooth-back-link { order: 3; }.photobooth-select { min-height: 44px; } }
 
-/* Keep the preview flush and center the neutral/error camera state. */
+/* Canh sát vùng xem trước và căn giữa thông báo khi camera chưa sẵn sàng hoặc bị lỗi. */
 .photobooth-camera-frame { width: 100%; box-sizing: border-box; margin: 0; }
 .photobooth-camera-frame video { width: 100%; box-sizing: border-box; margin: 0; }
 .photobooth-camera-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; }

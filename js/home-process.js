@@ -1,3 +1,4 @@
+// Khởi tạo hiệu ứng máy in và xử lý tương tác in dải ảnh mẫu.
 function mountPrinter(section, motionPreference) {
   const paper = section.querySelector("[data-home-paper]");
   const button = section.querySelector("[data-home-print]");
@@ -5,6 +6,7 @@ function mountPrinter(section, motionPreference) {
   const action = section.querySelector("[data-home-print-action]");
   let print;
 
+    // Hiển thị hướng dẫn và hỗ trợ đóng hướng dẫn bằng phím Escape.
   action.hidden = false;
   action.addEventListener("keydown", event => {
     if (event.key === "Escape") action.classList.add("is-tip-dismissed");
@@ -13,6 +15,7 @@ function mountPrinter(section, motionPreference) {
   action.addEventListener("pointerleave", resetTip);
   action.addEventListener("focusout", resetTip);
 
+    // Chạy hiệu ứng giấy ảnh đi ra khỏi máy in khi nhấn nút.
   button.addEventListener("click", () => {
     print?.cancel();
     if (motionPreference.matches || typeof paper.animate !== "function") {
@@ -36,12 +39,14 @@ function mountPrinter(section, motionPreference) {
     };
   });
 
+    // Hoàn tất hiệu ứng nếu người dùng chuyển sang chế độ giảm chuyển động.
   motionPreference.addEventListener("change", () => {
     if (!motionPreference.matches || print?.playState !== "running") return;
     print.finish();
   });
 }
 
+// Khởi tạo hiệu ứng máy in nếu khu vực giới thiệu quy trình tồn tại.
 export function mountHomeProcess(motionPreference) {
   const section = document.querySelector(".home-process");
   if (section) mountPrinter(section, motionPreference);

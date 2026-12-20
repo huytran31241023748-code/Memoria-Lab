@@ -1,3 +1,4 @@
+// Kiểm thử model sản phẩm với DB giả để xác nhận bind parameter, SQL tĩnh và dữ liệu template.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
@@ -43,6 +44,7 @@ test.beforeEach(() => {
   fakeRequest.recordset = [{ product_id: 1, name: "Sản phẩm test" }];
 });
 
+// Kịch bản "findProducts binds every filter and uses static SQL ordering": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("findProducts binds every filter and uses static SQL ordering", async () => {
   const filters = {
     search: "ảnh",
@@ -76,6 +78,7 @@ test("findProducts binds every filter and uses static SQL ordering", async () =>
   assert.doesNotMatch(calls[1].sql, /ảnh|photostrip|150000/);
 });
 
+// Kịch bản "findProductById binds ID instead of interpolating it into SQL": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("findProductById binds ID instead of interpolating it into SQL", async () => {
   const rows = await productModel.findProductById({ productId: 42 });
 
@@ -96,6 +99,7 @@ test("findProductById binds ID instead of interpolating it into SQL", async () =
   assert.match(calls[1].sql, /JSON_QUERY\(ranked\.config_json\)/);
 });
 
+// Kịch bản "findProductById returns null when the active product does not exist": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("findProductById returns null when the active product does not exist", async () => {
   fakeRequest.recordset = [];
   const product = await productModel.findProductById({ productId: 2147483647 });

@@ -1,5 +1,5 @@
-﻿-- Run after migrations 026-028 with the repository's assets/studio files published.
--- First run on a private test DB. Set @verify_only to 1 for read-only verification.
+﻿-- Chạy sau các migration 026–028 và sau khi tài nguyên assets/studio đã được xuất bản.
+-- Chạy lần đầu trên cơ sở dữ liệu thử riêng. Đặt @verify_only = 1 để chỉ kiểm tra dữ liệu.
 SET NOCOUNT ON;
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
@@ -17,7 +17,7 @@ DECLARE @catalog TABLE (
     license_status varchar(16) NOT NULL
 );
 
--- Snapshot of assets/studio/manifest.json. These built-in files use public_path.
+-- Dữ liệu đối chiếu lấy từ assets/studio/manifest.json. Tệp có sẵn dùng public_path.
 INSERT INTO @catalog (code, type, name, public_path, source_url, license_source, license_status)
 VALUES
     (N'stk_heart_pink', N'sticker', N'Trái tim hồng', N'assets/studio/stickers/stk_heart_pink.svg', N'https://github.com/huytran31241023748-code/Memoria-Lab/blob/a06d70de100991afa710d61a419f09cf35e3fcab/js/studio/sticker-catalog.js', N'assets/studio/stickers/README.md', N'confirmed'),
@@ -50,8 +50,8 @@ VALUES
     (N'FNT-01', N'font', N'Playfair Display', N'assets/studio/fonts/PlayfairDisplay-Variable.ttf', N'https://github.com/google/fonts/tree/main/ofl/playfairdisplay', N'https://github.com/google/fonts/blob/main/ofl/playfairdisplay/OFL.txt', N'confirmed'),
     (N'FNT-02', N'font', N'Be Vietnam Pro', N'assets/studio/fonts/BeVietnamPro-Regular.ttf', N'https://github.com/google/fonts/tree/main/ofl/bevietnampro', N'https://github.com/google/fonts/blob/main/ofl/bevietnampro/OFL.txt', N'confirmed');
 
--- Preview paths apply only to the exact bootstrap versions approved by 028.
--- Do not create templates or change their geometry, license, mapping or historical versions.
+-- Chỉ gán đường dẫn xem trước cho đúng phiên bản mẫu ban đầu được duyệt ở migration 028.
+-- Giữ nguyên mẫu, bố cục, giấy phép, liên kết và các phiên bản cũ.
 DECLARE @template_previews TABLE (
     template_code varchar(64) NOT NULL,
     template_version int NOT NULL,
@@ -101,7 +101,7 @@ BEGIN TRY
         SET @updated_previews = @@ROWCOUNT;
     END;
 
-    -- Show actual IDs and any catalog differences before returning success or error.
+    -- In ID thực tế và mọi khác biệt trong danh mục trước khi báo kết quả.
     SELECT c.code, c.type, a.asset_id, a.public_path, a.file_id, a.is_active, a.license_status,
            CASE WHEN a.asset_id IS NULL THEN 'missing'
                 WHEN a.type <> c.type THEN 'type_conflict'

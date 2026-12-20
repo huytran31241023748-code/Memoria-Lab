@@ -27,8 +27,8 @@ async function updateStatus({userId, status, actorId}) {
     const request = await db.createRequest(transaction);
     request.input('actorId', db.sql.Int, actorId);
     request.input('userId', db.sql.Int, userId);
-    // Serialize status changes in this database until commit/rollback. Recheck
-    // the actor after acquiring the lock: a concurrent Admin may have locked them.
+    // Tuần tự hóa thay đổi trạng thái tài khoản cho đến khi xác nhận hoặc hoàn tác giao dịch.
+    // Kiểm tra lại người thao tác sau khi khóa vì quản trị viên khác có thể đã khóa tài khoản này.
     const guard = await request.query(`
       DECLARE @lockResult INT;
       EXEC @lockResult = sys.sp_getapplock

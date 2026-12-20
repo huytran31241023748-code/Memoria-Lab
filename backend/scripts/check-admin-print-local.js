@@ -84,7 +84,7 @@ async function main() {
       const image = await download(select(combo, component.componentNo, '/preview'), admin, component.assetName);
       checks.push({ check: 'SP8 independent component preview PNG (download blocked by PR49)', orderId: combo.orderId, itemId: combo.itemId, componentNo: component.componentNo, versionId: component.versionId, ...image });
     }
-    // Read-only storage proof is separate from an authorized print-files API download.
+    // Tách kiểm tra tệp chỉ đọc khỏi lượt tải thành phẩm qua API có phân quyền.
     for (const assetName of ['bought', ...combo.components.map(component => component.assetName)]) {
       const asset = fixture.assets[assetName];
       const object = await storage.readObjectStream({ storageKey: asset.printKey, maxBytes: 20_971_520 });
@@ -113,7 +113,7 @@ async function main() {
       const logout = await fetch(base + '/api/auth/logout', { method: 'POST', headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' }, body: '{}' });
       assert.equal(logout.status, 200, 'QA session must be logged out');
     }
-    // Disable only the two throwaway QA accounts, never the user's real Admin account.
+    // Chỉ vô hiệu hóa hai tài khoản QA tạm. Giữ nguyên tài khoản quản trị đang sử dụng.
     for (const role of ['admin', 'customer']) {
       const account = fixture.accounts[role];
       await pool.request().input('id', sql.Int, account.id).input('email', sql.VarChar(254), account.email)
