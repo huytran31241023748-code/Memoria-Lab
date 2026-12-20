@@ -1,5 +1,9 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 20/12/2026 — Gỡ đăng nhập và liên kết Facebook
+
+- Codex rà các bên gọi OAuth, gỡ cấu hình và xử lý Facebook, rồi kiểm tra lại API cùng giao diện Google và OTP. Phạm vi và kết quả kiểm thử được ghi trong [hồ sơ xác thực](docs/kiem-thu/account-otp-social.md#gỡ-đăng-nhập-facebook-ngày-20122026).
+
 ## 18/12/2026 — Đối chiếu đầy đủ nhánh cải tiến Admin của Lâm Phú Cường
 
 - [Bản khai báo và bảng đối chiếu 30 commit](docs/ai-usage/lam-phu-cuong/admin-improvements-2026-12-18.md) dẫn tới các khai báo đã có, bổ sung phần Việt hóa chú thích và ổn định kiểm thử Dashboard còn thiếu hồ sơ trong repo; không khai báo lặp các cải tiến đã ghi đầy đủ.

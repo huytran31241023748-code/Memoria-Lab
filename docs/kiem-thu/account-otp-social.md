@@ -1,5 +1,14 @@
 # Xác thực tài khoản trên feature/account-otp-social-login
 
+## Gỡ đăng nhập Facebook ngày 20/12/2026
+
+- Node.js 24, 26/26 ca liên quan đến xác thực, giao diện tài khoản, email và hợp đồng API đạt. Hai đường dẫn Facebook cũ trả HTTP 404, API hồ sơ bỏ qua liên kết Facebook đã lưu và kiểm thử xác thực Google, OTP vẫn đạt với dịch vụ mô phỏng.
+- 5/5 ca DOM mô phỏng đạt, gồm đăng nhập, đăng ký, liên kết Google, trạng thái đã liên kết và ẩn nút khi chỉ nhận cấu hình Facebook cũ.
+- Toàn bộ tệp `backend/tests/*.test.js` đạt 1.043 ca, bỏ qua 3 ca, không có lỗi. `npm run check` đạt.
+- Không kiểm thử với tài khoản Google thật hoặc gửi OTP qua Brevo trên môi trường trực tuyến trong lượt này. Không cần chạy thêm SQL.
+
+## Kiểm thử phiên bản xác thực ban đầu
+
 - 22 ca trong auth-frontend, auth-http và route-contracts đạt trên Node local.
 - Một ca DOM bổ sung đạt với phản hồi 202 mô phỏng, mã thiếu chữ số bị chặn và mã bắt đầu bằng 0 được giữ nguyên.
 - 3 ca account-access.test.js đạt với dịch vụ mô phỏng. Kiểm tra OTP sai và đúng, ràng buộc callback, email trùng và Facebook chưa liên kết.

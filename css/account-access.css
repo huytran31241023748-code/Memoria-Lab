@@ -36,7 +36,6 @@
 @media (max-width: 760px) {
   .auth-main .auth-intro { display: none; }
 }
-.access-provider.facebook::before { content: 'f'; background: #1877f2; border-radius: 50%; width: 21px; color: white; }
 /* Phân biệt nút có thể chọn, nút đã khóa và tiêu điểm bàn phím. */
 .access-provider:enabled:hover { background: #fff8fa; border-color: #b45473; box-shadow: 0 4px 12px #99385413; }
 .access-provider:disabled { color: #376950; cursor: default; }
