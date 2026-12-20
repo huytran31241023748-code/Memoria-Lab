@@ -1,3 +1,4 @@
+// Kiểm thử API và service danh mục Admin, gồm validation, UUID retry, lỗi trùng tên, phân quyền và kiểm tra Origin.
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { randomUUID } = require("node:crypto");
@@ -9,6 +10,7 @@ const sessions = require("../src/services/auth/session-manager");
 
 const stamp = "2026-12-13T03:00:00.000Z";
 
+// Kịch bản "category creation validates input and uses one stable identifier on retry": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("category creation validates input and uses one stable identifier on retry", async (t) => {
   const requestId = randomUUID();
   const body = { request_id: requestId, name: "  Thiệp    mùa lễ  ", description: " Gói quà ", is_active: false };
@@ -26,6 +28,7 @@ test("category creation validates input and uses one stable identifier on retry"
   await assert.rejects(administration.create({ body }), { code: "CATEGORY_NAME_DUPLICATE" });
 });
 
+// Kịch bản "category writes return conflict for an outdated version and not found for a missing category": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("category writes return conflict for an outdated version and not found for a missing category", async (t) => {
   const params = { code: "cards" };
   const update = t.mock.method(model, "update", async () => null);
@@ -38,6 +41,7 @@ test("category writes return conflict for an outdated version and not found for 
     { status: 404, code: "CATEGORY_NOT_FOUND" });
 });
 
+// Kịch bản "category routes require admin and verify origin on writes": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("category routes require admin and verify origin on writes", async (t) => {
   const app = createApp({ serveFrontend: false });
   const server = app.listen(0, "127.0.0.1");

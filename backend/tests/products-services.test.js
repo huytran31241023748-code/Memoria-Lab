@@ -1,3 +1,4 @@
+// Kiểm thử service catalog/chi tiết chuyển đổi dữ liệu SQL thành cấu trúc API cho frontend.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
@@ -36,6 +37,7 @@ require.cache[variantModelPath] = {
 const catalogService = require("../src/services/products/catalog.service");
 const detailService = require("../src/services/products/detail.service");
 
+// Kịch bản "catalog service maps SQL rows and preserves filter attributes": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("catalog service maps SQL rows and preserves filter attributes", async () => {
   let receivedFilters;
   productModel.findProducts = async (filters) => {
@@ -81,6 +83,7 @@ test("catalog service maps SQL rows and preserves filter attributes", async () =
   assert.equal(products[0].options[0].surcharge, 5000);
 });
 
+// Kịch bản "detail service maps options, surcharge and photo components": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("detail service maps options, surcharge and photo components", async () => {
   productModel.findProductById = async ({ productId }) => ({
     product_id: productId,
@@ -136,6 +139,7 @@ test("detail service maps options, surcharge and photo components", async () => 
   assert.equal(product.image, "/card.webp");
 });
 
+// Kịch bản "detail service returns 404 for a missing product": xác nhận hành vi chính, kết quả mong đợi và trường hợp lỗi/biên của luồng.
 test("detail service returns 404 for a missing product", async () => {
   productModel.findProductById = async () => null;
   await assert.rejects(

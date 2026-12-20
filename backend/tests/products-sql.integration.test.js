@@ -1,3 +1,4 @@
+// Kiểm thử tích hợp catalog/chi tiết với SQL Server thật, chỉ bật khi RUN_SQL_INTEGRATION=true.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
@@ -7,6 +8,7 @@ const detailService = require("../src/services/products/detail.service");
 
 const enabled = process.env.RUN_SQL_INTEGRATION === "true";
 
+// Kịch bản "SQL integration: catalog filters, search, ordering and detail pricing": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("SQL integration: catalog filters, search, ordering and detail pricing", {
   skip: !enabled
     ? "Set RUN_SQL_INTEGRATION=true with the shared SQL Server environment."

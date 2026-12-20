@@ -1,3 +1,4 @@
+// Hiệu ứng tuyết theo viewport và tương tác làm tan tuyết, có hỗ trợ reduced-motion và nội dung render động.
 const frostSelector = [
   ".catalog-hero__action",
   ".catalog-help > .btn",
@@ -8,6 +9,7 @@ const frostSelector = [
 const clampProgress = value => Math.max(0, Math.min(1, value));
 const meltLevels = [1, .78, .54, .3, 0];
 
+// mountCatalogFrost: gắn hiệu ứng tuyết và listener viewport.
 export function mountCatalogFrost(header, selector = frostSelector) {
   const hero = document.querySelector(".catalog-hero");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -15,6 +17,7 @@ export function mountCatalogFrost(header, selector = frostSelector) {
   let targets = [];
   let frame = 0;
 
+// paint: tính tiến độ hiệu ứng theo vị trí viewport.
   function paint() {
     frame = 0;
     const motion = !reducedMotion.matches;
@@ -58,10 +61,12 @@ export function mountCatalogFrost(header, selector = frostSelector) {
     });
   }
 
+// queuePaint: xử lý một bước riêng của module giao diện.
   function queuePaint() {
     if (!frame) frame = window.requestAnimationFrame(paint);
   }
 
+// prepareControl: tạo vùng tương tác làm tan tuyết.
   function prepareControl(element) {
     const existing = controls.get(element);
     if (existing) return existing;
@@ -109,6 +114,7 @@ export function mountCatalogFrost(header, selector = frostSelector) {
     return control;
   }
 
+// refresh: đồng bộ mục tiêu hiệu ứng khi nội dung thay đổi.
   function refresh() {
     targets = [...document.querySelectorAll(selector)].filter(element => element.getClientRects().length).map((element, index) => {
       if (!element.querySelector(":scope > .catalog-frost-flakes")) {
