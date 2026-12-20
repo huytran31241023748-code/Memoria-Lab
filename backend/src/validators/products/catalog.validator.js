@@ -1,3 +1,4 @@
+// Whitelist và chuẩn hóa query catalog gồm tìm kiếm, danh mục, chất liệu, kích thước, chủ đề, QR, khoảng giá và sort.
 
 const { AppError } = require("../../utils/app-error");
 
@@ -31,10 +32,12 @@ const ALLOWED_SORTS = [
   "name_desc",
 ];
 
+// invalid: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function invalid(message) {
   throw new AppError(400, "VALIDATION_ERROR", message);
 }
 
+// optionalString: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function optionalString(value, field, maxLength = 100) {
   if (value === undefined || value === "") return undefined;
 
@@ -49,6 +52,7 @@ function optionalString(value, field, maxLength = 100) {
   return value.trim();
 }
 
+// listProducts: chuẩn hóa toàn bộ query lọc và sắp xếp catalog.
 function listProducts(input = {}) {
   const query = input.query || {};
 

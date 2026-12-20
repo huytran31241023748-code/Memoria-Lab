@@ -1,5 +1,6 @@
 SET NOCOUNT ON;
 
+-- Mỗi đơn chỉ tính một lần theo thanh toán Sandbox hợp lệ sớm nhất, tránh cộng trùng khi callback/lượt thử lặp.
 DECLARE @verifiedSandboxPayments TABLE (
     order_id INT NOT NULL PRIMARY KEY,
     responded_at DATETIME2(3) NOT NULL,
@@ -66,6 +67,7 @@ SELECT
           AND o.created_at >= @fromUtc AND o.created_at < @toUtc
     )) AS unpaid_orders;
 
+-- Sinh đủ ngày trong khoảng chọn; LEFT JOIN số liệu để ngày không phát sinh vẫn có hàng 0.
 ;WITH CalendarDays AS (
     SELECT CONVERT(DATE, @fromLocalDate, 23) AS local_date
     UNION ALL
@@ -418,7 +420,7 @@ ORDER BY CASE action_key
     ELSE 5
 END;
 
--- Local weekday is ISO-like (Monday = 0), independent of SET DATEFIRST.
+-- Thứ theo giờ địa phương lấy Thứ Hai = 0, độc lập với SET DATEFIRST.
 SELECT (DATEDIFF(DAY, '19000101', local_time) % 7) AS weekday,
        DATEPART(HOUR, local_time) / 3 AS slot, COUNT(*) AS orders
 FROM dbo.orders AS o
@@ -426,7 +428,7 @@ CROSS APPLY (VALUES (DATEADD(HOUR, 7, o.created_at))) AS t(local_time)
 WHERE o.created_at >= @fromUtc AND o.created_at < @toUtc AND o.order_status <> 'cancelled'
 GROUP BY DATEDIFF(DAY, '19000101', local_time) % 7, DATEPART(HOUR, local_time) / 3;
 
--- order_id is the redemption primary key. The booked discount is the order snapshot.
+-- order_id là khóa chính của lượt dùng voucher; tiền giảm lấy theo dữ liệu đã chốt lúc đặt hàng.
 ;WITH PeriodUsage AS (
     SELECT r.voucher_id, COUNT_BIG(*) AS uses, SUM(o.discount_total) AS discount
     FROM dbo.voucher_redemptions AS r

@@ -1,3 +1,4 @@
+// Truyền PNG thành phẩm SP7 tới khách sau khi service xác nhận chủ đơn và điều kiện thanh toán.
 const service = require("../../services/orders/print-file.service");
 
 async function readOrderItemPrint(req, res) {

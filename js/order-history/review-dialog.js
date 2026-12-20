@@ -1,5 +1,6 @@
 import { apiRequest } from '../core/api-client.js';
 
+// Dùng chung hộp thoại cho lần gửi mới và lúc xem lại đánh giá đã lưu.
 export function openReviewDialog(document, order, item, {request = apiRequest, onSaved = () => {}, review = null} = {}) {
   const make = (tag, text, cls) => { const el = document.createElement(tag); if (text) el.textContent = text; if (cls) el.className = cls; return el; };
   const overlay = make('div', '', 'review-overlay');
@@ -9,6 +10,7 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
   const close = make('button', '×', 'review-close'); close.type = 'button'; close.setAttribute('aria-label', 'Đóng');
   const identity = make('p', `${item.product_name} · Đơn hàng #${order.order_code}`, 'review-product');
   const form = make('form');
+  // Mỗi mức sao là một lựa chọn. Khi xem lại, giữ nguyên điểm đã chấm.
   const stars = make('fieldset', '', 'review-stars'); stars.append(make('legend', 'Chất lượng sản phẩm'));
   for (let i = 1; i <= 5; i++) {
     const label = make('label'); const input = make('input'); input.type = 'radio'; input.name = 'rating'; input.value = String(i); input.required = true;
@@ -18,6 +20,7 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
     label.append(input, star); stars.append(label);
   }
   const label = make('label', 'Nhận xét của bạn (tùy chọn)'); const comment = make('textarea'); comment.maxLength = 2000; comment.value = review?.comment || ''; comment.readOnly = Boolean(review); label.append(comment);
+  // Tách ảnh đang chọn, ảnh đã tải và đường dẫn xem trước để xử lý khi gửi lại.
   const imageArea = make('div', '', 'review-images');
   const pickerLabel = make('label', 'Thêm hình ảnh thực tế (tùy chọn, tối đa 3 ảnh PNG/JPG)', 'review-image-note');
   const picker = make('input'); picker.type = 'file'; picker.accept = 'image/jpeg,image/png'; picker.multiple = true;
@@ -26,12 +29,14 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
   pickerLabel.append(picker);
   const preview = make('div', '', 'review-image-previews');
   preview.setAttribute('aria-live', 'polite');
+  // Chuẩn bị vùng camera nhưng chỉ mở khi khách yêu cầu chụp.
   const cameraButton = make('button', 'Chụp ảnh', 'account-action'); cameraButton.type = 'button';
   const cameraArea = make('div', '', 'review-camera'); cameraArea.hidden = true;
   const video = make('video'); video.autoplay = true; video.playsInline = true; video.muted = true;
   const capture = make('button', 'Chụp', 'btn btn--primary'); capture.type = 'button';
   const stopCameraButton = make('button', 'Đóng camera', 'account-action'); stopCameraButton.type = 'button';
   cameraArea.append(video, capture, stopCameraButton);
+  // Hiện công cụ thêm ảnh khi viết mới hoặc đọc ảnh của chính người mua khi xem lại.
   if (!review) imageArea.append(pickerLabel, cameraButton, cameraArea, preview);
   else for (const fileId of review.image_ids || []) {
     if (!Number.isSafeInteger(fileId) || fileId < 1) continue;
@@ -44,16 +49,19 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
   form.append(stars, label, imageArea, error, actions);
   dialog.append(title, close, identity, form); overlay.append(dialog); document.body.append(overlay);
   const previousFocus = document.activeElement;
+  // Thông báo kết quả ở ngoài biểu mẫu để vẫn đọc được sau khi đóng.
   const notify = message => {
     const toast = make('div', message, 'review-toast');
     toast.setAttribute('role', 'status'); document.body.append(toast);
     document.defaultView.setTimeout(() => toast.remove(), 6000);
   };
+  // Dừng luồng camera và thu hồi đường dẫn ảnh tạm khi đóng hộp thoại.
   const stopCamera = () => { cameraVersion++; stream?.getTracks().forEach(track => track.stop()); stream = null; video.srcObject = null; cameraArea.hidden = true; };
   const clearPreview = () => { previewUrls.forEach(url => document.defaultView.URL.revokeObjectURL(url)); previewUrls = []; preview.replaceChildren(); };
   const dismiss = () => { closed = true; stopCamera(); clearPreview(); overlay.remove(); document.removeEventListener('keydown', escape); previousFocus?.focus?.(); };
   const escape = event => { if (event.key === 'Escape' && !submit.disabled) dismiss(); };
   document.addEventListener('keydown', escape); close.addEventListener('click', dismiss); cancel.addEventListener('click', dismiss);
+  // Vẽ lại danh sách ảnh sau mỗi lần thêm hoặc bỏ một ảnh.
   function renderPreview() {
     clearPreview();
     chosen.forEach((file, index) => {
@@ -66,6 +74,7 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
       wrapper.append(image, remove); preview.append(wrapper);
     });
   }
+  // Kiểm tra giới hạn ảnh cho cả tệp có sẵn và ảnh vừa chụp.
   function addFiles(files) {
     if (chosen.length + files.length > 3 || files.some(file => !['image/jpeg', 'image/png'].includes(file.type) || file.size < 1 || file.size > 10000000)) {
       error.textContent = 'Chọn tối đa 3 ảnh PNG/JPG, mỗi ảnh không quá 10 MB.'; return;
@@ -73,6 +82,7 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
     chosen.push(...files); uploaded = []; error.textContent = ''; renderPreview();
   }
   picker.addEventListener('change', () => { addFiles([...picker.files]); picker.value = ''; });
+  // Bỏ qua quyền camera được cấp muộn nếu người dùng đã đóng hoặc đang gửi đánh giá.
   cameraButton.addEventListener('click', async () => {
     if (chosen.length >= 3) { error.textContent = 'Bạn đã chọn đủ 3 ảnh.'; return; }
     if (!document.defaultView.navigator.mediaDevices?.getUserMedia) { error.textContent = 'Camera không khả dụng. Bạn có thể tải ảnh lên từ thiết bị.'; return; }
@@ -91,6 +101,7 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
     }
   });
   stopCameraButton.addEventListener('click', stopCamera);
+  // Chuyển khung hình hiện tại thành tệp để dùng chung quy trình tải ảnh.
   capture.addEventListener('click', () => {
     if (!stream || !video.videoWidth || !video.videoHeight) { error.textContent = 'Camera chưa sẵn sàng. Vui lòng thử lại.'; return; }
     const canvas = document.createElement('canvas'); canvas.width = video.videoWidth; canvas.height = video.videoHeight;
@@ -104,6 +115,7 @@ export function openReviewDialog(document, order, item, {request = apiRequest, o
       addFiles([new document.defaultView.File([blob], 'anh-danh-gia.jpg', { type: 'image/jpeg' })]); stopCamera();
     }, 'image/jpeg', .9);
   });
+  // Chặn gửi lặp và tải ảnh trước khi gửi mã tệp cùng số sao, nhận xét.
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const checked = form.querySelector('input[name="rating"]:checked');

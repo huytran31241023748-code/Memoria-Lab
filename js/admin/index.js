@@ -5,7 +5,6 @@ export { manageAdminProducts } from "./products.js";
 export { manageAdminUsers } from "./users.js";
 export { manageAdminAssets } from "./assets.js";
 export { loadAdminOrders } from "./orders.js";
-export { reviewAdminDesign } from "./approval.js";
 export { mountAdminPrint } from "./print.js";
 export { manageAdminVouchers } from "./vouchers.js";
 export { manageAdminReviews } from "./reviews.js";

@@ -5,10 +5,12 @@ const { bodyFields, invalid } = require('../../validators/auth/input-rules');
 const { addressId, saveAddress } = require('../../validators/auth/addresses.validator');
 const { resolveWard } = require('../shipping/ward.service');
 
+// Đọc sổ địa chỉ của người dùng đã được xác thực.
 async function listAddresses(command) {
   return addresses.listOwnedAddresses(command.user.id);
 }
 
+// Khóa chủ sổ trong suốt giao dịch thay đổi địa chỉ.
 function forOwner(command, operation) {
   const userId = command.user.id;
   return authTransaction(async transaction => {
@@ -21,6 +23,7 @@ function saveOwnedAddress(command, id) {
   const input = saveAddress(command.body);
   return forOwner(command, async (userId, transaction) => {
     if (id !== null) await addresses.readOwnedAddress(userId, id, transaction);
+    // Tra tên phường, xã theo mã và tỉnh đã chọn thay vì tin vào tên tự nhập.
     const ward = await resolveWard({ provinceCode: input.province_code, wardCode: input.ward_code }, transaction);
     const saved = await addresses.saveOwnedAddress(userId, id, { ...input, ward: ward.ward_name }, transaction);
     if (input.is_default) await addresses.setDefaultAddress(userId, saved.address_id, transaction);
@@ -32,6 +35,7 @@ async function createAddress(command) {
   return saveOwnedAddress(command, null);
 }
 
+// Cho phép chọn địa chỉ mặc định mà không cần gửi lại toàn bộ thông tin người nhận.
 async function updateAddress(command) {
   const id = addressId(command.params.addressId);
   if (command.body?.is_default === true && Object.keys(command.body).length === 1) {
@@ -44,6 +48,7 @@ async function updateAddress(command) {
   return saveOwnedAddress(command, id);
 }
 
+// Kiểm tra địa chỉ thay thế trước khi xóa để khách không mất lựa chọn mặc định.
 async function deleteAddress(command) {
   const id = addressId(command.params.addressId);
   const body = command.body ?? {};

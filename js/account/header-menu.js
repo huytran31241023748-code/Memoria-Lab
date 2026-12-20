@@ -7,6 +7,7 @@ const sections = [
   ['password', 'Đổi mật khẩu'],
 ];
 
+// Tạo danh sách lối tắt cho mục tài khoản trên thanh điều hướng.
 export function mountAccountMenu(entry) {
   const document = entry.ownerDocument;
   const wrap = document.createElement('div');
@@ -36,6 +37,7 @@ export function mountAccountMenu(entry) {
   wrap.append(entry, menu);
   let enabled = false;
 
+  // Đồng bộ trạng thái mở của menu với thuộc tính hỗ trợ trình đọc màn hình.
   function setOpen(open) {
     menu.hidden = !open;
     if (!open) status.textContent = '';
@@ -50,6 +52,7 @@ export function mountAccountMenu(entry) {
   menu.addEventListener('click', event => {
     if (event.target.closest('a')) setOpen(false);
   });
+  // Xử lý điều hướng bàn phím khi người dùng đang ở trong menu.
   wrap.addEventListener('keydown', event => {
     if (event.key === ' ' && event.target === entry && enabled) {
       event.preventDefault();
@@ -61,6 +64,7 @@ export function mountAccountMenu(entry) {
       entry.focus();
     }
   });
+  // Đóng menu khi tiêu điểm hoặc thao tác nhấn chuyển ra ngoài.
   wrap.addEventListener('focusout', event => {
     if (event.target === logout && logout.disabled && !event.relatedTarget) return;
     if (!wrap.contains(event.relatedTarget)) setOpen(false);

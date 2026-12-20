@@ -5,6 +5,7 @@ const {pathToFileURL} = require('node:url');
 const {JSDOM} = require('jsdom');
 const load = name => import(pathToFileURL(resolve(__dirname,'../../js/admin',name)).href);
 
+// Đối chiếu nội dung hiển thị với dữ liệu người dùng do API giả lập trả về.
 test('module người dùng hiển thị dữ liệu API an toàn và không lộ lỗi thô', async t => {
   const dom=new JSDOM('<div id="users"></div>'); t.after(()=>dom.window.close());
   const {manageAdminUsers}=await load('users.js');
@@ -16,6 +17,7 @@ test('module người dùng hiển thị dữ liệu API an toàn và không l�
   assert.equal(root.querySelector('script'),null);
 });
 
+// Mô phỏng danh sách đánh giá và theo dõi yêu cầu kiểm duyệt.
 test('module đánh giá lấy dữ liệu thật và yêu cầu API ẩn đánh giá', async t => {
   const dom=new JSDOM('<div id="reviews"></div>'); t.after(()=>dom.window.close());
   const {manageAdminReviews}=await load('reviews.js');
@@ -31,6 +33,7 @@ test('module đánh giá lấy dữ liệu thật và yêu cầu API ẩn đánh
   assert.deepEqual(update,{path:'admin/reviews/4/status',body:{status:'hidden'}});
 });
 
+// Kiểm tra cả lần trả lời đầu và lần sửa nội dung đã lưu.
 test('Admin gửi và sửa phản hồi bằng API, không diễn giải HTML', async t => {
   const dom = new JSDOM('<div id="reviews"></div>'); t.after(() => dom.window.close());
   const {manageAdminReviews} = await load('reviews.js');
@@ -49,6 +52,7 @@ test('Admin gửi và sửa phản hồi bằng API, không diễn giải HTML',
   assert.match(root.textContent, /Đã lưu phản hồi/);
 });
 
+// Phân biệt thao tác trên tài khoản hiện tại với tài khoản khác.
 test('giao diện không cho Admin tự khóa nhưng vẫn cho khóa tài khoản khác', async t => {
   const dom=new JSDOM('<div id="users"></div>');t.after(()=>dom.window.close());
   const {manageAdminUsers}=await load('users.js');

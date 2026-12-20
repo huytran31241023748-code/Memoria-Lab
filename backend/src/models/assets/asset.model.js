@@ -1,3 +1,4 @@
+// Truy vấn mẫu và tài nguyên Studio, đồng thời bảo vệ những phiên bản đã được thiết kế tham chiếu.
 const db = require('../payments/db-session.model');
 
 const union = `SELECT 'template' type,t.template_id id,t.template_code code,t.name,t.is_active,t.license_status,t.updated_at,
@@ -25,6 +26,7 @@ async function list(input) {
   AND (@product IS NULL OR (r.type='template' AND EXISTS(SELECT 1 FROM dbo.template_products p WHERE p.template_id=r.id AND p.product_id=@product))
    OR (r.type<>'template' AND (NOT EXISTS(SELECT 1 FROM dbo.asset_products p WHERE p.asset_id=r.id)
      OR EXISTS(SELECT 1 FROM dbo.asset_products p WHERE p.asset_id=r.id AND p.product_id=@product))))`;
+ // Danh sách và tổng lọc dùng cùng điều kiện; ba thẻ thống kê lấy toàn kho, độc lập bộ lọc.
  const {recordsets}=await q.query(`WITH r AS (${union}) SELECT r.*,
   CASE WHEN r.type='template' THEN (SELECT STRING_AGG(CONCAT('SP',p.product_id,':',p.component_no),', ')
     FROM dbo.template_products p WHERE p.template_id=r.id)
@@ -59,6 +61,7 @@ async function mappingsValid(products,transaction) {
  return recordset[0].n===products.length;
 }
 
+// Chỉ đổi cấu hình, khổ hoặc mapping mới tạo phiên bản mẫu; đổi nhãn không làm tăng phiên bản.
 function templateChanged(old,data) {
  const oldConfig=JSON.stringify(JSON.parse(old.config_json));
  const newConfig=JSON.stringify(JSON.parse(data.configJson));
@@ -73,6 +76,7 @@ async function write(data) {
   if(data.id&&!old)return {missing:true};
   if(old&&new Date(old.updated_at).getTime()!==new Date(data.expectedUpdatedAt).getTime())return {conflict:true};
   if(old&&data.kind==='template'&&data.templateVersion!==old.template_version)return {conflict:true};
+  // File đã được thiết kế tham chiếu phải giữ nguyên; muốn dùng file khác cần tạo tài nguyên mới.
   if(old&&data.kind==='asset'&&old.in_history&&data.fileId&&data.fileId!==old.file_id)
    return {fileInHistory:true};
   if(!await mappingsValid(data.products,tx))return {mappingInvalid:true};
@@ -87,6 +91,7 @@ async function write(data) {
   if(data.kind==='template'){
    const changed=old&&templateChanged(old,data);
    if(changed&&!data.fileId)return {fileRequired:true};
+   // Khóa các phiên bản cùng mã trước khi lấy MAX + 1 để tránh hai lượt lưu cấp trùng phiên bản.
    if(changed){
     const v=await db.createRequest(tx);v.input('code',db.sql.VarChar(64),data.code);
     version=(await v.query('SELECT MAX(template_version) n FROM dbo.templates WITH (UPDLOCK,HOLDLOCK) WHERE template_code=@code')).recordset[0].n+1;

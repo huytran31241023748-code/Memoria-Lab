@@ -1,3 +1,4 @@
+// Kiểm tra định danh, file, license và xung đột phiên bản trước khi ghi tài nguyên Studio.
 const {AppError}=require('../../utils/app-error');
 const validator=require('../../validators/assets/management.validator');
 const model=require('../../models/assets/asset.model');
@@ -16,6 +17,7 @@ async function saveAsset({params={},body,user}){
  if(old&&(old.code!==input.code||old.type!==input.type))throw new AppError(409,'ASSET_IDENTITY_IMMUTABLE','Không thể đổi mã hoặc loại tài nguyên.');
  if(!input.fileId&&!old?.file_id&&!old?.public_path&&!old?.preview_path)
   throw new AppError(400,'ASSET_FILE_REQUIRED','Cần file đã tải lên trước khi lưu.');
+ // File mới phải thuộc Admin hiện tại, đúng purpose, sẵn sàng và khớp loại ảnh/font của tài nguyên.
  if(input.fileId&&input.fileId!==old?.file_id&&input.fileId!==old?.preview_file_id){
   const q=await db.createRequest();q.input('id',db.sql.Int,input.fileId).input('user',db.sql.Int,user.id);
   const {recordset}=await q.query(`SELECT file_id,mime_type FROM dbo.files WHERE file_id=@id AND user_id=@user

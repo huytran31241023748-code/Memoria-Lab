@@ -1,3 +1,4 @@
+// Kiểm tra giá giảm, thời gian UTC, sản phẩm áp dụng và khóa chống ghi đè của khuyến mãi.
 const { AppError } = require("../../utils/app-error");
 
 function invalid(message) {
@@ -37,6 +38,7 @@ function fields(body) {
   return { name, description: description.trim(), type, value, start, end, products: [...new Set(body.product_ids)] };
 }
 
+// request_id giúp tạo idempotent; cập nhật dùng updated_at để phát hiện ghi đè dữ liệu mới hơn.
 function create({ body } = {}) {
   const data = fields(body);
   const requestId = body.request_id;

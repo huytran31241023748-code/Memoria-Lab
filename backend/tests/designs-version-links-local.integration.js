@@ -1,4 +1,4 @@
-// Opt-in SQL-only regression. Use a PR69Schema isolated local database with 015/021/017/026/027.
+// Ca hồi quy SQL chạy theo yêu cầu trên PR69Schema riêng đã có các migration 015, 021, 017, 026, 027.
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');

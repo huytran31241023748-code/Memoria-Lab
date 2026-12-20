@@ -1,3 +1,4 @@
+// Kiểm thử frontend bằng JSDOM: query catalog, giá/biến thể, giỏ hàng, API chi tiết và lựa chọn sản phẩm Studio.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -113,6 +114,7 @@ const envelopeProduct = {
   ],
 };
 
+// Kịch bản "product listing sends category, search, applied price and QR filters, and one sort value": xác nhận hành vi frontend/API và các trường hợp lỗi hoặc dữ liệu không hợp lệ.
 test("product listing sends category, search, applied price and QR filters, and one sort value", async () => {
   const calls = [];
 
@@ -216,6 +218,7 @@ test("product listing sends category, search, applied price and QR filters, and 
   }
 });
 
+// Kịch bản "product detail uses API options and keeps surcharge price after cart reload": xác nhận hành vi frontend/API và các trường hợp lỗi hoặc dữ liệu không hợp lệ.
 test("product detail uses API options and keeps surcharge price after cart reload", async () => {
   const cartWrites = [];
   const fetchImpl = async (url, request) => {
@@ -268,7 +271,7 @@ test("product detail uses API options and keeps surcharge price after cart reloa
       product_id: 5, quantity: 1, options: { envelope: "CARD_ENVELOPE_KRAFT" }, personal_note: "",
     }]);
 
-    // A stale or tampered option must not silently fall back to the base price.
+    // Kiểm tra lựa chọn đã cũ hoặc bị sửa được báo lỗi, tránh tính nhầm theo giá gốc.
     assert.equal(
       window.MemoriaCart.addToCart(5, 1, {
         options: { "Phong bì": "Giá trị không tồn tại" },
@@ -333,6 +336,7 @@ test("product detail uses API options and keeps surcharge price after cart reloa
   }
 });
 
+// Kịch bản "studio selection loads supported products and photo rules from the product API": xác nhận hành vi frontend/API và các trường hợp lỗi hoặc dữ liệu không hợp lệ.
 test("studio selection loads supported products and photo rules from the product API", async () => {
   const calls = [];
   const products = [
@@ -381,6 +385,7 @@ test("studio selection loads supported products and photo rules from the product
   }
 });
 
+// Kịch bản "studio selection reports product API errors and empty catalogs without a hardcoded fallback": xác nhận hành vi frontend/API và các trường hợp lỗi hoặc dữ liệu không hợp lệ.
 test("studio selection reports product API errors and empty catalogs without a hardcoded fallback", async () => {
   const failed = await openPage("studio-select.html", async () => ({
     ok: false,

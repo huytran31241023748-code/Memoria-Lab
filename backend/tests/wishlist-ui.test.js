@@ -5,6 +5,7 @@ const {pathToFileURL}=require('node:url');
 const {resolve}=require('node:path');
 const moduleUrl=pathToFileURL(resolve(__dirname,'../../js/wishlist/store.js')).href;
 
+// Chỉ đổi trạng thái trái tim khi máy chủ xác nhận thao tác.
 test('lưu và bỏ yêu thích chỉ thay đổi giao diện sau API thành công',async t=>{
   const {createWishlistStore}=await import(moduleUrl);
   const dom=new JSDOM('',{url:'https://memoria.test/products.html'});t.after(()=>dom.window.close());
@@ -16,6 +17,7 @@ test('lưu và bỏ yêu thích chỉ thay đổi giao diện sau API thành cô
   assert.deepEqual(calls.filter(x=>x[0]==='wishlist/7').map(x=>x[1]),['PUT','DELETE']);
 });
 
+// Kiểm tra khách chưa đăng nhập có thể thay đổi danh sách trên trình duyệt.
 test('khách thêm và bỏ yêu thích, giữ danh sách khi tải lại mà không đăng nhập', async t => {
   const {createWishlistStore}=await import(moduleUrl);
   const dom=new JSDOM('',{url:'https://memoria.test/products.html'});t.after(()=>dom.window.close());
@@ -37,6 +39,7 @@ test('khách thêm và bỏ yêu thích, giữ danh sách khi tải lại mà kh
   assert.deepEqual(store.ids(), []);
 });
 
+// Thử chuyển phiên để bảo đảm danh sách khách và danh sách tài khoản được tách riêng.
 test('Wishlist khách và tài khoản dùng dữ liệu riêng khi đổi phiên', async t => {
   const {createWishlistStore}=await import(moduleUrl);
   const dom=new JSDOM('',{url:'https://memoria.test/products.html'});t.after(()=>dom.window.close());
@@ -60,6 +63,7 @@ test('Wishlist khách và tài khoản dùng dữ liệu riêng khi đổi phiê
   assert.deepEqual(store.ids(), [7]);
 });
 
+// Kiểm tra lựa chọn của khách trước khi bỏ sản phẩm yêu thích.
 test('hỏi trước khi bỏ sản phẩm khỏi Wishlist; chỉ đồng ý mới xác nhận xóa',async t=>{
   const url=pathToFileURL(resolve(__dirname,'../../js/wishlist/confirm.js')).href;
   const {confirmRemoval}=await import(url);

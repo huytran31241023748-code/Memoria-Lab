@@ -3,6 +3,7 @@ const { AppError } = require("../../utils/app-error");
 const MAX_SQL_INT = 2147483647;
 const MAX_PAGE_SIZE = 50;
 
+// Chỉ nhận mã nguyên dương trong giới hạn mà cơ sở dữ liệu hỗ trợ.
 function positiveInt(value, code, message) {
   const number = typeof value === "string" && /^\d+$/.test(value.trim())
     ? Number(value.trim()) : value;
@@ -12,6 +13,7 @@ function positiveInt(value, code, message) {
   return number;
 }
 
+// Kiểm tra mã sản phẩm công khai và tham số phân trang trước khi tính vị trí bắt đầu.
 function listReviews(input = {}) {
   const productId = positiveInt(input.params?.productId, "REVIEW_PRODUCT_INVALID", "Mã sản phẩm không hợp lệ.");
   const rawPage = input.query?.page;
@@ -30,6 +32,7 @@ function listReviews(input = {}) {
   return { productId, page, limit, offset };
 }
 
+// Với lịch sử mua hàng, ghép mã đơn với danh tính lấy từ phiên.
 function listOwnOrderReviews(input = {}) {
   const userId = input.user?.id;
   if (!Number.isSafeInteger(userId) || userId < 1) throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');

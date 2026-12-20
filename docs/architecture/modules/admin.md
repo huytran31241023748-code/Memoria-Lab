@@ -14,12 +14,9 @@
 | [backend/src/services/admin/order-list.service.js](../../../backend/src/services/admin/order-list.service.js) | Cường | danh sách đơn quản trị | `not_implemented` |
 | [backend/src/controllers/admin/order-list.controller.js](../../../backend/src/controllers/admin/order-list.controller.js) | Cường | HTTP cho danh sách đơn quản trị | `not_implemented` |
 | [backend/src/validators/admin/order-list.validator.js](../../../backend/src/validators/admin/order-list.validator.js) | Cường | Đầu vào cho danh sách đơn quản trị | `not_implemented` |
-| [backend/src/services/admin/design-approval.service.js](../../../backend/src/services/admin/design-approval.service.js) | Cường | duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn | `not_implemented` |
-| [backend/src/controllers/admin/design-approval.controller.js](../../../backend/src/controllers/admin/design-approval.controller.js) | Cường | HTTP cho duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn | `not_implemented` |
-| [backend/src/validators/admin/design-approval.validator.js](../../../backend/src/validators/admin/design-approval.validator.js) | Cường | Đầu vào cho duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn | `not_implemented` |
-| [backend/src/services/admin/print-access.service.js](../../../backend/src/services/admin/print-access.service.js) | Cường | chỉ cho tải file đúng bản duyệt | `not_implemented` |
-| [backend/src/controllers/admin/print-access.controller.js](../../../backend/src/controllers/admin/print-access.controller.js) | Cường | HTTP cho chỉ cho tải file đúng bản duyệt | `not_implemented` |
-| [backend/src/validators/admin/print-access.validator.js](../../../backend/src/validators/admin/print-access.validator.js) | Cường | Đầu vào cho chỉ cho tải file đúng bản duyệt | `not_implemented` |
+| [backend/src/services/admin/print-access.service.js](../../../backend/src/services/admin/print-access.service.js) | Cường | tải file đúng phiên bản đã thanh toán và sẵn sàng | `not_implemented` |
+| [backend/src/controllers/admin/print-access.controller.js](../../../backend/src/controllers/admin/print-access.controller.js) | Cường | HTTP cho tải file đúng phiên bản đã thanh toán và sẵn sàng | `not_implemented` |
+| [backend/src/validators/admin/print-access.validator.js](../../../backend/src/validators/admin/print-access.validator.js) | Cường | Đầu vào cho tải file đúng phiên bản đã thanh toán và sẵn sàng | `not_implemented` |
 | [backend/src/controllers/admin.controller.js](../../../backend/src/controllers/admin.controller.js) | Cường | Điểm nối các phần controllers | `adapter` |
 | [backend/src/services/admin.service.js](../../../backend/src/services/admin.service.js) | Cường | Điểm nối các phần services | `adapter` |
 | [backend/src/validators/admin.validator.js](../../../backend/src/validators/admin.validator.js) | Cường | Điểm nối các phần validators | `adapter` |
@@ -32,14 +29,17 @@
 | [js/admin/users.js](../../../js/admin/users.js) | Quang | Quang cung cấp màn hình quản lý người dùng | `not_implemented` |
 | [js/admin/assets.js](../../../js/admin/assets.js) | Cường | mẫu, sticker, nền, font và nguồn tài nguyên | `not_implemented` |
 | [js/admin/orders.js](../../../js/admin/orders.js) | Quyên | danh sách/chi tiết đơn dùng service đơn chung | `not_implemented` |
-| [js/admin/approval.js](../../../js/admin/approval.js) | Cường | duyệt hoặc yêu cầu sửa có lý do, đúng phiên bản | `not_implemented` |
-| [js/admin/print.js](../../../js/admin/print.js) | Cường | file in đúng bản được duyệt | `not_implemented` |
+| [js/admin/print.js](../../../js/admin/print.js) | Cường | file in đúng phiên bản đã thanh toán và sẵn sàng | `not_implemented` |
 | [js/admin/vouchers.js](../../../js/admin/vouchers.js) | Cường | điều kiện và lượt dùng voucher | `not_implemented` |
 | [js/admin/reviews.js](../../../js/admin/reviews.js) | Kim Anh | quản lý đánh giá theo quy tắc | `not_implemented` |
 | [js/admin/payments.js](../../../js/admin/payments.js) | Vũ Huy | màn Admin Thanh toán chỉ đọc (danh sách, lọc, chi tiết, lịch sử lần thử); Cường gắn vào khung | `implemented_frontend_unverified_sql` |
 | [js/admin/shipping.js](../../../js/admin/shipping.js) | Vũ Huy | màn Admin Vận chuyển (lọc, cập nhật trạng thái, mã vận đơn); Cường gắn vào khung | `implemented_frontend_unverified_sql` |
 | [js/admin/index.js](../../../js/admin/index.js) | Cường | Điểm nối các phần admin | `adapter_not_mounted` |
 | [js/pages/admin.js](../../../js/pages/admin.js) | Cường | Điểm vào trang admin | `adapter_not_mounted` |
+
+## Luồng đơn hiện hành
+
+Đã gỡ các file khung duyệt/yêu cầu sửa thiết kế và route tương ứng. Thanh toán thành công chuyển đơn sang `approved` (Chờ sản xuất), không qua Admin duyệt thiết kế. Giữ các API duyệt/từ chối yêu cầu hủy đơn, chuyển trạng thái sản xuất và tải thành phẩm. Xem [hợp đồng API](../../api/README.md#loại-bỏ-api-duyệt-thiết-kế-lỗi-thời).
 
 ## Cách làm đúng phạm vi
 
@@ -49,4 +49,4 @@
 4. Ghi lỗi theo đường dẫn, hàm, dữ liệu và bước tái hiện; khi sửa kiểm tra phần này và điểm nối liên quan.
 5. Đối chiếu báo cáo: nêu file/lớp, luồng dữ liệu, xử lý và kết quả thật; không chỉ chèn link repository.
 
-Quyên code màn hình đơn, Kim Anh code màn hình đánh giá; Cường tích hợp vào shell và giữ duyệt/file in. Backend Admin order-list và các adapter quản trị vẫn do Cường cung cấp, gọi nghiệp vụ đơn của Quyên; không chuyển trách nhiệm toàn bộ backend chỉ vì đổi người làm giao diện. HTML/CSS chung dự kiến admin.html/css/admin.css do Cường sửa chính, các chủ màn hình không ghi đè cùng file.
+Quyên code màn hình đơn, Kim Anh code màn hình đánh giá; Cường tích hợp vào shell và giữ phần file in. Luồng duyệt thiết kế đã bỏ, module khung frontend tương ứng cùng re-export cũng đã gỡ. Backend Admin order-list và các adapter quản trị vẫn do Cường cung cấp, gọi nghiệp vụ đơn của Quyên; không chuyển trách nhiệm toàn bộ backend chỉ vì đổi người làm giao diện. HTML/CSS chung dự kiến admin.html/css/admin.css do Cường sửa chính, các chủ màn hình không ghi đè cùng file.

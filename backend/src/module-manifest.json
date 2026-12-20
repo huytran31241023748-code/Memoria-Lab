@@ -413,13 +413,6 @@
         "authenticationRequired": true,
         "operation": "cancelOrder",
         "implementationFile": "backend/src/services/orders/cancellation.service.js"
-      },
-      {
-        "method": "POST",
-        "path": "/api/orders/:orderId/revisions",
-        "authenticationRequired": true,
-        "operation": "submitOrderRevision",
-        "implementationFile": "backend/src/services/orders/revisions.service.js"
       }
     ],
     "operations": [
@@ -438,10 +431,6 @@
       {
         "name": "cancelOrder",
         "service": "backend/src/services/orders/cancellation.service.js"
-      },
-      {
-        "name": "submitOrderRevision",
-        "service": "backend/src/services/orders/revisions.service.js"
       },
       {
         "name": "calculateOrderTotal",
@@ -896,20 +885,6 @@
         "implementationFile": "backend/src/services/admin/order-list.service.js"
       },
       {
-        "method": "POST",
-        "path": "/api/admin/orders/:orderId/approve",
-        "authenticationRequired": true,
-        "operation": "approveDesign",
-        "implementationFile": "backend/src/services/admin/design-approval.service.js"
-      },
-      {
-        "method": "POST",
-        "path": "/api/admin/orders/:orderId/request-revision",
-        "authenticationRequired": true,
-        "operation": "requestDesignRevision",
-        "implementationFile": "backend/src/services/admin/design-approval.service.js"
-      },
-      {
         "method": "GET",
         "path": "/api/admin/orders/:orderId/print",
         "authenticationRequired": true,
@@ -939,14 +914,6 @@
       {
         "name": "listAdminOrders",
         "service": "backend/src/services/admin/order-list.service.js"
-      },
-      {
-        "name": "approveDesign",
-        "service": "backend/src/services/admin/design-approval.service.js"
-      },
-      {
-        "name": "requestDesignRevision",
-        "service": "backend/src/services/admin/design-approval.service.js"
       },
       {
         "name": "readApprovedPrint",

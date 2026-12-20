@@ -1,3 +1,4 @@
+// Điều phối Dashboard từ dữ liệu API: bộ lọc ngày, biểu đồ, so sánh kỳ và các trạng thái tải/lỗi.
 import { period, preceding, changeLabel, csvReport,  reportCards, seriesFor, analysisChart, analysisTable } from "./dashboard-report.js";
 import { orderPreview } from "./orders.js";
 import { chartEntrance, dashboardEntrance, reveal } from "./motion.js";
@@ -289,6 +290,7 @@ function renderResults(data, mode, salesSort) {
     </section></div>${reportCards(data)}</div><dialog data-zoom-dialog aria-label="Biểu đồ phân tích phóng to"></dialog>`;
 }
 
+// Kiểm tra đủ cấu trúc và số liệu API trước khi vẽ; không biến phản hồi thiếu trường thành chỉ số 0.
 function validResponse(data, from, to) {
   const count = value => Number.isSafeInteger(value) && value >= 0;
   const moneyValue = value => typeof value === "string" && /^\d+$/.test(value);
@@ -404,6 +406,7 @@ export function loadAdminDashboard(root = document) {
   const overview = {label:"Tổng quan",unit:"đơn / VND",description:"Đơn theo ngày tạo và doanh thu theo ngày thanh toán."};
   const currentMetric = () => KPIS[chartMode] ?? overview;
   const historical = () => chartMode === "overview" || (currentMetric().field && chartMode !== "unpaid");
+  // Dùng biểu đồ phân tích cho Tổng quan hoặc khi có dữ liệu kỳ trước của chỉ số theo thời gian.
   const analysis = () => chartMode === "overview" || Boolean(previous && historical());
   const series = () => seriesFor(chartMode,KPIS,previous).filter(s=>!hiddenSeries.has(s.key));
 
@@ -424,6 +427,7 @@ export function loadAdminDashboard(root = document) {
     }
     updateMetric(false);
   }
+  // Hủy yêu cầu so sánh trước đó và xóa kỳ cũ trước khi đọc kỳ tương ứng với bộ lọc hiện tại.
   async function comparePeriod(force = false) {
     comparisonRequest?.abort();
     previous = null;
@@ -455,6 +459,7 @@ export function loadAdminDashboard(root = document) {
       if(!controller.signal.aborted) message.textContent="Không tải được kỳ trước. Tắt rồi bật lại để thử lại.";
     }
   }
+  // Tái sử dụng danh sách đơn gần đây đã đọc. Chỉ gọi lại khi cần làm mới hoặc chưa có dữ liệu.
   async function loadRecent(force=false) {
     recentRequest?.abort();
     const controller=new AbortController();
@@ -635,12 +640,14 @@ export function loadAdminDashboard(root = document) {
     const key=form.elements.from.value+"/"+form.elements.to.value;
     if(content.hasAttribute("aria-busy") && requestKey===key)return;
     requestKey=key;
+    // Chỉ giữ kết quả cũ khi làm mới đúng khoảng ngày đang xem; đổi khoảng phải dùng trạng thái tải riêng.
     const retain=refresh && latestData && !results.hidden && key===latestData.filter.from+"/"+latestData.filter.to;
     comparisonRequest?.abort();
     recentRequest?.abort();
     results.querySelector("[data-zoom-dialog][open]")?.close();
     form.querySelector("[data-export]").disabled=!retain;
     hideTooltip();
+    // Đánh số request cùng AbortController để phản hồi bộ lọc cũ không ghi đè Dashboard hiện tại.
     const requestId = ++latestRequest;
     activeRequest?.abort();
     button.disabled = false;

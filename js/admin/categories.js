@@ -1,3 +1,4 @@
+// Giao diện quản trị danh mục: tải danh sách/chi tiết, lọc, tạo, đổi tên và đổi trạng thái qua API.
 import { apiRequest } from "../core/api-client.js";
 import { catalogImageUrl } from "./product-dialogs.js";
 
@@ -13,19 +14,23 @@ const number = new Intl.NumberFormat("vi-VN");
 const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
 const dateTime = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 
+// searchText: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
 function searchText(value) {
   return value.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d").trim();
 }
 
+// showStatus: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
 function showStatus(element, active) {
   element.textContent = active ? "Đang hoạt động" : "Ngừng hoạt động";
   element.dataset.state = active ? "active" : "inactive";
 }
 
+// statusAction: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
 function statusAction(active) {
   return active ? "Ngừng hoạt động" : "Bật hoạt động";
 }
 
+// showUpdated: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
 function showUpdated(time, placeholder, value) {
   time.hidden = !value;
   placeholder.hidden = Boolean(value);
@@ -35,6 +40,7 @@ function showUpdated(time, placeholder, value) {
   }
 }
 
+// createProductRow: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
 function createProductRow(document, product) {
   const item = document.createElement("li");
   const imagePath = catalogImageUrl(product.image_path, document.baseURI);
@@ -64,6 +70,7 @@ function createProductRow(document, product) {
   return item;
 }
 
+// mountAdminCategories: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
 export function mountAdminCategories(root, request = apiRequest) {
   if (!root || root.dataset.categoriesMounted === "true") return;
   root.dataset.categoriesMounted = "true";
@@ -98,6 +105,7 @@ export function mountAdminCategories(root, request = apiRequest) {
   let requestId;
   let noticeTimer;
 
+// createCategoryRow: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
   function createCategoryRow(category) {
     const row = find("row").content.firstElementChild.cloneNode(true);
     row.dataset.code = category.code;
@@ -115,6 +123,7 @@ export function mountAdminCategories(root, request = apiRequest) {
     return row;
   }
 
+// render: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
   function render() {
     const term = searchText(search.value);
     const matches = categories.filter((category) => (
@@ -170,11 +179,13 @@ export function mountAdminCategories(root, request = apiRequest) {
     }
   }
 
+// setStatus: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
   function setStatus(value) {
     status.value = value;
     root.querySelector('input[name="category-state"][value="' + value + '"]').checked = true;
   }
 
+// resetFilters: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
   function resetFilters() {
     search.value = "";
     setStatus("all");
@@ -182,6 +193,7 @@ export function mountAdminCategories(root, request = apiRequest) {
     search.focus();
   }
 
+// renderDetail: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
   function renderDetail(category) {
     const { products } = category;
     write("detail-name", category.name);
@@ -220,12 +232,14 @@ export function mountAdminCategories(root, request = apiRequest) {
     }
   }
 
+// setNameError: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
   function setNameError(value) {
     message("error", value);
     if (value) nameInput.setAttribute("aria-invalid", "true");
     else nameInput.removeAttribute("aria-invalid");
   }
 
+// showForm: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
   function showForm(category = null) {
     currentCategory = category;
     if (detail.open) detail.close();
@@ -251,6 +265,7 @@ export function mountAdminCategories(root, request = apiRequest) {
     nameInput.select();
   }
 
+// showConfirmation: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
   function showConfirmation(category) {
     currentCategory = category;
     const action = statusAction(category.is_active);
@@ -265,11 +280,13 @@ export function mountAdminCategories(root, request = apiRequest) {
     confirm.showModal();
   }
 
+// focusCategory: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
   function focusCategory(category) {
     const focusTarget = rows.querySelector('tr[data-code="' + category.code + '"] button');
     (focusTarget || search).focus();
   }
 
+// recordChange: xử lý một bước giao diện quản trị danh mục, tách biệt với truy vấn API và phần render.
   function recordChange(data, notice) {
     currentCategory = { ...currentCategory, ...data };
     const index = categories.findIndex(({ code }) => code === data.code);
@@ -307,6 +324,10 @@ export function mountAdminCategories(root, request = apiRequest) {
   }
 
   search.addEventListener("input", () => { if (ready) render(); });
+  root.querySelector(".category-search").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (ready) render();
+  });
   status.addEventListener("change", () => { if (ready) { setStatus(status.value); render(); } });
   root.querySelector(".category-mobile-filters").addEventListener("change", (event) => {
     setStatus(event.target.value);

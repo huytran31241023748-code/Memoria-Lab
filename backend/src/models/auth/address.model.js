@@ -1,6 +1,7 @@
 const { sql, queryAuth } = require('./query');
 const { AppError } = require('../../utils/app-error');
 
+// Giới hạn kết quả theo chủ sổ địa chỉ và ưu tiên địa chỉ mặc định.
 async function listOwnedAddresses(userId) {
   const result = await queryAuth(request => request.input('user_id', sql.Int, userId), `
     SELECT a.address_id, a.recipient_name, a.phone, a.province_code, p.name AS province_name,
@@ -14,11 +15,13 @@ async function listOwnedAddresses(userId) {
   return { addresses: result.recordsets[0], provinces: result.recordsets[1] };
 }
 
+// Gắn cả mã chủ sở hữu và mã địa chỉ để không thể truy cập chỉ bằng mã địa chỉ.
 function bindOwner(request, userId, addressId) {
   request.input('user_id', sql.Int, userId);
   request.input('address_id', sql.Int, addressId);
 }
 
+// Khóa theo chủ sổ trong giao dịch để các lần đổi địa chỉ mặc định không chồng lên nhau.
 async function lockAddressOwner(userId, transaction) {
   const result = await queryAuth(request => request.input('user_id', sql.Int, userId), `
     SELECT user_id FROM dbo.users WITH (UPDLOCK, HOLDLOCK)
@@ -27,6 +30,7 @@ async function lockAddressOwner(userId, transaction) {
   if (!result.recordset.length) throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');
 }
 
+// Đọc cả số địa chỉ còn lại để quyết định có cần chọn địa chỉ thay thế khi xóa.
 async function readOwnedAddress(userId, addressId, transaction) {
   const result = await queryAuth(request => bindOwner(request, userId, addressId), `
     SELECT address_id, is_default,
@@ -38,6 +42,7 @@ async function readOwnedAddress(userId, addressId, transaction) {
   return address;
 }
 
+// Chuyển dấu mặc định giữa các địa chỉ của cùng một người dùng.
 async function setDefaultAddress(userId, addressId, transaction) {
   await queryAuth(request => bindOwner(request, userId, addressId), `
     UPDATE dbo.addresses SET is_default = 0 WHERE user_id = @user_id AND is_default = 1;
@@ -46,6 +51,7 @@ async function setDefaultAddress(userId, addressId, transaction) {
   `, transaction);
 }
 
+// Dùng chung các tham số người nhận cho hai trường hợp tạo mới và sửa địa chỉ đã có.
 async function saveOwnedAddress(userId, addressId, data, transaction) {
   const result = await queryAuth(request => {
     bindOwner(request, userId, addressId);
@@ -78,6 +84,7 @@ async function saveOwnedAddress(userId, addressId, data, transaction) {
   return saved;
 }
 
+// Chỉ xóa bản ghi khớp đồng thời mã địa chỉ và chủ phiên.
 async function deleteOwnedAddress(userId, addressId, transaction) {
   await queryAuth(request => bindOwner(request, userId, addressId), `
     DELETE FROM dbo.addresses WHERE user_id = @user_id AND address_id = @address_id;

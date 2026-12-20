@@ -1,3 +1,4 @@
+// Tách trạng thái thanh toán, sản xuất và file; chỉ cung cấp preview phù hợp với phiên bản đã mua.
 const { AppError } = require('../../utils/app-error');
 const validator = require('../../validators/admin/print.validator');
 const { ORDER_STATUS_LABELS } = require('../orders/state.service');
@@ -27,6 +28,7 @@ function fileState(row) {
   if (row.print_status === 'failed') return 'failed';
   return validFile(row, 'print') ? 'ready' : 'invalid';
 }
+// SP7 phải dùng PNG đã ghép QR của dòng đơn, khác PNG gốc của phiên bản thiết kế.
 function qrPrintReady(row) {
   return row.qr_linked && row.order_print_status === 'ready' &&
     Boolean(row.print_file_id) && row.print_file_id !== row.design_print_file_id;
@@ -59,6 +61,7 @@ function project(row) {
     file_status: status, file_label: fileLabels[status], qr_linked: Boolean(row.qr_linked),
     updated_at: row.updated_at, preview_url: row.snapshot_valid && validFile(row, 'preview') ? resourceUrl(row, '/preview') : null,
     print_file_id: row.print_file_id, print_size_bytes: row.print_size_bytes,
+    // Đủ điều kiện nội bộ chưa đồng nghĩa đã bật tải; frontend còn phải xác nhận qua danh sách print-files.
     download_eligible: !denied, download_enabled: false,
     download_reason: denied?.[1] || 'Đang chờ xác nhận file sản xuất của đơn hàng.',
     download_error: denied?.[0] || 'PRINT_FILES_CONFIRMATION_REQUIRED', download_url: null };
@@ -74,6 +77,7 @@ function createPrintService({ model = require('../../models/admin/production-wor
   }
   async function listPrintJobs(command) {
     const input = validator.list(command), rows = (await model.listPrintJobs(input)).map(project);
+    // Thống kê trên toàn bộ hàng của truy vấn từ khóa; các lọc trạng thái và phân trang áp dụng sau đó.
     const summary = { total: rows.length, waiting: rows.filter(r => r.production_status === 'approved').length,
       in_production: rows.filter(r => r.production_status === 'in_production').length,
       file_errors: rows.filter(r => ['failed', 'invalid', 'blocked'].includes(r.file_status)).length };

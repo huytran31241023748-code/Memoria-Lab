@@ -162,10 +162,12 @@ export function loadAdminOrders(root) {
   root.innerHTML = `
     <div data-order-list>
     <form class="ao-tools" novalidate role="search" aria-label="Lọc đơn hàng">
-      <label class="ao-search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <div class="ao-search">
         <input type="search" name="q" maxlength="100" aria-label="Tìm theo mã đơn, người nhận hoặc số điện thoại" placeholder="Tìm theo mã đơn, người nhận hoặc SĐT…">
-      </label>
+        <button type="submit" class="ao-search-submit" aria-label="Tìm kiếm đơn hàng" title="Tìm kiếm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        </button>
+      </div>
       <select name="status" aria-label="Trạng thái xử lý">
         <option value="">Trạng thái đơn</option>
         ${Object.entries(stages).map(([key, label]) => `<option value="${key}">${label}</option>`).join("")}
@@ -174,7 +176,6 @@ export function loadAdminOrders(root) {
         <option value="">Thanh toán</option>
         ${Object.entries(payments).map(([key, label]) => `<option value="${key}">${label}</option>`).join("")}
       </select>
-      <button type="submit" class="btn btn--primary">Tìm kiếm</button>
       <div class="ao-range">
         <label>Từ <input type="date" name="from" min="1900-01-01"></label>
         <label>Đến <input type="date" name="to" min="1900-01-01"></label>
@@ -279,7 +280,6 @@ export function loadAdminOrders(root) {
     page = next;
     const params = new URLSearchParams({ page: String(page), ...filters });
     root.setAttribute("aria-busy", "true");
-    form.querySelector("button").disabled = true;
     rows = [];
     syncSelection();
     reset.disabled = true;
@@ -318,7 +318,7 @@ export function loadAdminOrders(root) {
     } finally {
       if (current === listRequest) {
         root.setAttribute("aria-busy", "false");
-        form.querySelector("button").disabled = reset.disabled = false;
+        reset.disabled = false;
       }
     }
   }
@@ -365,6 +365,7 @@ export function loadAdminOrders(root) {
     }
   }
 
+  // Khóa thao tác trong lúc đang ghi để hai lần bấm không gửi hai yêu cầu cập nhật.
   async function writeOrder(button) {
     if (writing || !currentOrder) return;
     const order = currentOrder, id = String(order.order_id);

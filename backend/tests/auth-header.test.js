@@ -11,6 +11,7 @@ const tick = async () => { for (let i = 0; i < 12; i++) await new Promise(resolv
 const guest = () => Response.json({ success: false, error: { code: 'AUTH_REQUIRED' } }, { status: 401 });
 const current = value => Response.json({ success: true, data: value });
 
+// Dựng trang với phiên giả lập để thử cùng thanh điều hướng trên nhiều màn hình.
 async function page(t, file = 'products.html', query = '') {
   const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'), { url: `https://memoria.test/${file}${query}` });
   dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -29,6 +30,7 @@ async function page(t, file = 'products.html', query = '') {
   return { dom, document: dom.window.document, entry: dom.window.document.querySelector('[data-account-entry]'), location, ...mounted };
 }
 
+// Mô phỏng lựa chọn của khách trong hộp xác nhận đăng xuất.
 function answerLogout(document, answer) {
   const dialog = document.querySelector('dialog[open]');
   assert.match(dialog.textContent, /Bạn muốn đăng xuất\?/);
@@ -37,6 +39,7 @@ function answerLogout(document, answer) {
   button.click();
 }
 
+// Đối chiếu tên, ảnh và các mục điều hướng của khách đã đăng nhập.
 test('header có phiên hiện avatar và tên an toàn, giữ đường vào tài khoản', async t => {
   const calls = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => {
@@ -86,6 +89,7 @@ test('menu khách hàng có danh sách yêu thích và đóng khi chọn, nhấn
   assert.equal(menu.hidden, true);
 });
 
+// Kiểm tra khả năng thử lại khi máy chủ chưa xác nhận đăng xuất.
 test('đăng xuất từ menu hiện lỗi khi thất bại và trả header về khách khi thành công', async t => {
   let canLogOut = false;
   let calls = 0;
@@ -123,6 +127,7 @@ test('đăng xuất từ menu hiện lỗi khi thất bại và trả header v�
   assert.equal(p.document.querySelector('[data-account-guest]').hidden, false);
 });
 
+// Thử các lối vào tài khoản khi phiên hiện tại thuộc quản trị viên.
 test('header Admin hiện link hồ sơ Admin, tên hồ sơ và phát profile cho avatar', async t => {
   const admin = { ...user, role: 'admin' };
   t.mock.method(globalThis, 'fetch', async () => current(admin));
@@ -169,6 +174,7 @@ test('phiên Admin không mở hồ sơ khách khi quay lại từ URL tài kho�
   assert.equal(login.location.redirect, '/admin.html');
 });
 
+// Tách trường hợp hết phiên khỏi lỗi kiểm tra phiên do máy chủ.
 test('khách và phiên hết hạn hiện Đăng nhập/Đăng ký trước tìm kiếm/giỏ và giữ next', async t => {
   let active = true;
   t.mock.method(globalThis, 'fetch', async () => active ? current(user) : guest());
@@ -192,6 +198,7 @@ test('lỗi kiểm tra phiên giữ trạng thái error và không lộ lỗi se
   assert.equal(p.document.querySelector('.account-menu').hidden, true);
 });
 
+// Đối chiếu trạng thái thanh điều hướng sau khi máy chủ thu hồi phiên.
 test('logout gọi API và trả về trạng thái khách; lỗi logout giữ trạng thái phiên', async t => {
   let fail = true;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
@@ -233,6 +240,7 @@ test('mở lại login có phiên thì hiện đã đăng nhập; logout mới t
   assert.match(p.document.querySelector('[data-form-status]').textContent, /đã đăng xuất/);
 });
 
+// Mô phỏng mở lại trang và nhận phản hồi cũ sau khi phiên đã thay đổi.
 test('phiên được kiểm tra lại khi trang trở về từ bfcache; không giữ danh tính cũ', async t => {
   let active = true;
   t.mock.method(globalThis, 'fetch', async () => active ? current(user) : guest());
@@ -271,6 +279,7 @@ test('login sau đăng ký vẫn giữ thông báo yêu cầu đăng nhập khi 
   assert.match(p.document.querySelector('[data-form-status]').textContent, /Đăng ký thành công/);
 });
 
+// Kiểm tra truy cập trực tiếp trang hồ sơ khi chưa đăng nhập.
 test('trang account yêu cầu khách login và ẩn biểu mẫu hồ sơ', async t => {
   t.mock.method(globalThis, 'fetch', async () => guest());
   const p=await page(t,'account.html');
@@ -279,6 +288,7 @@ test('trang account yêu cầu khách login và ẩn biểu mẫu hồ sơ', asy
   assert.equal(p.document.querySelector('[data-profile-form]').hidden, true);
 });
 
+// Theo dõi việc điền hồ sơ và cập nhật dữ liệu của chính tài khoản đang mở.
 test('hồ sơ hiển thị thông tin từ phiên và cập nhật giao diện sau khi lưu', async t => {
   let patch;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
@@ -312,6 +322,7 @@ test('hồ sơ hiển thị thông tin từ phiên và cập nhật giao diện 
 });
 
 for (const file of ['account.html', 'admin-account.html']) {
+  // Thử rời từng ô để kiểm tra lỗi trước khi gửi biểu mẫu đổi mật khẩu.
   test(file + ' báo lỗi khi rời ô và đối chiếu xác nhận ngay khi nhập', async t => {
     const { window } = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'));
     t.after(() => window.close());

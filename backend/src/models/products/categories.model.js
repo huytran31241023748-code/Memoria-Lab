@@ -1,3 +1,4 @@
+// Truy vấn SQL danh mục: danh sách công khai/Admin, chi tiết, tạo và cập nhật có kiểm soát phiên bản.
 const db = require("../payments/db-session.model");
 
 const groupOrder = "ORDER BY CASE category_code WHEN 'photostrip' THEN 1 WHEN 'cards' THEN 2 WHEN 'frames' THEN 3 WHEN 'combo' THEN 4 ELSE 5 END, name";
@@ -5,18 +6,21 @@ const columns = "category_code AS code, name, description, is_active, updated_at
 const choicesQuery = "SELECT category_code AS code, name FROM dbo.product_categories";
 const productCount = "(SELECT COUNT(*) FROM dbo.products p WHERE p.category_code = c.category_code AND p.admin_removed_at IS NULL) AS product_count";
 
+// listPublic: chỉ lấy danh mục đang hoạt động cho giao diện công khai.
 async function listPublic() {
   const request = await db.createRequest();
   const { recordset } = await request.query(choicesQuery + " WHERE is_active = 1 " + groupOrder);
   return recordset;
 }
 
+// list: truy vấn danh sách theo bộ lọc đã chuẩn hóa.
 async function list() {
   const request = await db.createRequest();
   const { recordset } = await request.query("SELECT " + columns + ", " + productCount + " FROM dbo.product_categories c " + groupOrder);
   return recordset;
 }
 
+// detail: lấy thông tin chi tiết và dữ liệu liên quan.
 async function detail(code) {
   const request = await db.createRequest();
   request.input("code", db.sql.VarChar(32), code);
@@ -32,6 +36,7 @@ async function detail(code) {
   return category ? { ...category, product_count: recordsets[1].length, products: recordsets[1] } : null;
 }
 
+// create: tạo dữ liệu mới trong transaction và bảo vệ thao tác đồng thời.
 function create({ code, name, description, active }) {
   return db.runInTransaction(null, async (transaction) => {
     const request = await db.createRequest(transaction);
@@ -48,6 +53,7 @@ function create({ code, name, description, active }) {
   });
 }
 
+// update: cập nhật có kiểm soát phiên bản để tránh ghi đè dữ liệu mới.
 function update({ code, name, active, version }) {
   return db.runInTransaction(null, async (transaction) => {
     const request = await db.createRequest(transaction);

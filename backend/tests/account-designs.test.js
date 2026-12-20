@@ -6,6 +6,7 @@ const { pathToFileURL } = require('node:url');
 const { JSDOM } = require('jsdom');
 const { createAccountDesignService } = require('../src/services/designs/account.service');
 
+// Kiểm tra đường dẫn mở lại từng loại bản nháp theo đúng phiên bản đã lưu.
 test('nháp SP1–SP8 có đúng mã thiết kế và phiên bản dù chưa xuất ảnh', async () => {
   const rows = [1,2,3,4,5,6,7,8,8].map((product_id, i) => ({
     product_id, design_id: i+12, version_id: i+51, preview_ready: false,
@@ -21,6 +22,7 @@ test('nháp SP1–SP8 có đúng mã thiết kế và phiên bản dù chưa xu�
   }
 });
 
+// Dùng nhiều dòng đơn để phát hiện trường hợp gộp nhầm thiết kế giữa các đơn.
 test('danh sách lấy chủ từ phiên, nhóm đúng hai file theo dòng combo đã thanh toán', async () => {
   const list = createAccountDesignService(async userId => {
     assert.equal(userId, 12);
@@ -42,6 +44,7 @@ test('danh sách lấy chủ từ phiên, nhóm đúng hai file theo dòng combo
   assert.equal(cards[1].files[0].download_url, null);
 });
 
+// Đối chiếu liên kết kỷ niệm với dòng sản phẩm hỗ trợ mã QR.
 test('chỉ gắn link quản lý kỷ niệm vào dòng SP7 đủ điều kiện và giữ chặn tải bản in chưa ghép QR', async () => {
   const row = { product_id: 7, design_id: 48, version_id: 15, order_item_id: 9, print_ready: true };
   const list = createAccountDesignService(async () => [{ ...row, memory_eligible: true, memory_active: false }]);
@@ -52,6 +55,7 @@ test('chỉ gắn link quản lý kỷ niệm vào dòng SP7 đủ điều kiệ
   await assert.rejects(list({ user: null }), { code: 'AUTH_REQUIRED' });
 });
 
+// Thử chuyển bộ lọc ngay trên trang tài khoản và kiểm tra các thẻ còn hiển thị.
 test('mở #designs, lọc hai nhãn và xóa thẻ cũ khi phiên thay đổi', async t => {
   const root = resolve(__dirname, '../..');
   const dom = new JSDOM(readFileSync(resolve(root, 'account.html'), 'utf8'), { url: 'https://memoria.test/account.html#designs' });

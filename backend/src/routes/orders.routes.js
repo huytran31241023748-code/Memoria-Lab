@@ -15,6 +15,5 @@ router.get("/:orderId/items/:orderItemId/print", requireCustomer, controller.rea
 router.get("/:orderId", requireCustomer, controller.getOrder);
 router.post("/:orderId/cancel", requireCustomer, requireAuthOrigin, controller.cancelOrder);
 router.post('/:orderId/cancel-unpaid', requireCustomer, requireAuthOrigin, controller.cancelUnpaid);
-router.post("/:orderId/revisions", requireCustomer, controller.submitOrderRevision);
 
 module.exports = router;

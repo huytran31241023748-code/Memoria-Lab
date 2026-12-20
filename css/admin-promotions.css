@@ -1,3 +1,4 @@
+/* Định kiểu màn Khuyến mãi và hộp thoại; giới hạn selector để không ảnh hưởng panel Admin khác. */
 @font-face {
   font-family: "Promotion Playfair";
   src: url("../assets/studio/fonts/PlayfairDisplay-Variable.ttf") format("truetype");
@@ -78,20 +79,24 @@
 
 .promotion-search {
   display: flex;
-  flex: 1;
+  flex: 0 1 30rem;
   align-items: center;
   min-width: 0;
-  gap: 0.58rem;
-  padding-inline: 0.65rem;
+  max-width: 30rem;
+  margin-inline-end: auto;
+  padding-inline-start: 0.65rem;
   border: 1px solid var(--promo-line);
   border-radius: 0.48rem;
   background: #fff;
 }
 
 .promotion-search:focus-within { border-color: #bc5274; box-shadow: 0 0 0 2px var(--promo-tint); }
-.promotion-search svg { width: 1rem; flex: 0 0 1rem; fill: none; stroke: var(--promo-accent); stroke-width: 1.8; stroke-linecap: round; }
+.promotion-search svg { width: 1rem; height: 1rem; flex: 0 0 1rem; fill: none; stroke: var(--promo-accent); stroke-width: 1.8; stroke-linecap: round; }
 .promotion-search input { width: 100%; min-width: 0; min-height: 2.5rem; padding: 0.35rem 0; border: 0; background: transparent; color: var(--promo-ink); font: inherit; font-size: 0.86rem; }
 .admin-page .promotion-search input:focus { outline: 0; }
+.promotion-search-submit { display: grid; place-items: center; align-self: stretch; flex: 0 0 2.5rem; padding: 0; border: 0; border-radius: 0 0.48rem 0.48rem 0; background: transparent; cursor: pointer; transition: background-color 160ms ease; }
+.promotion-search-submit:hover { background: var(--promo-tint); }
+.admin-page .promotion-search-submit:focus-visible { outline-offset: -3px; }
 .promotion-filter-options { display: flex; gap: 0.45rem; align-items: center; }
 .promotion-filters :is(select, input[type="date"]) { max-width: 100%; color: var(--promo-ink); text-align: start; }
 .promotion-filters input[type="date"] { min-width: 8rem; }
@@ -258,6 +263,7 @@
 @media (max-width: 1010px) {
   .promotion-heading { flex-direction: column; align-items: stretch; }
   .promotion-filters { display: grid; }
+  .promotion-search { max-width: none; margin-inline-end: 0; }
   .promotion-filter-options { flex-wrap: wrap; }
   .promotion-all { display: inline-flex; border-radius: 1.25rem; background: var(--promo-tint); }
   .promotion-all[data-selected="true"], .promotion-all[data-selected="true"]:hover { border-color: var(--promo-accent); background: var(--promo-accent); color: #fff; }

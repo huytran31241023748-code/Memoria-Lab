@@ -43,16 +43,18 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
 
   root.innerHTML = `
     <form class="admin-ps-filters" data-ship-filters role="search" aria-label="Lọc vận chuyển">
-      <label>Trạng thái giao
-        <select name="status">
-          <option value="">Tất cả</option>
+      <div class="admin-ship-search">
+        <input name="search" maxlength="64" pattern="[A-Za-z0-9._\\-]*" autocomplete="off" aria-label="Tìm mã đơn, mã vận đơn hoặc số điện thoại" placeholder="Tìm mã đơn, mã vận đơn hoặc số điện thoại">
+        <button type="submit" class="admin-ship-search-submit" aria-label="Tìm kiếm vận chuyển" title="Tìm kiếm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        </button>
+      </div>
+      <label>
+        <select name="status" aria-label="Trạng thái giao">
+          <option value="">Trạng thái giao</option>
           ${Object.entries(SHIPMENT_STATUS_LABELS).map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}
         </select>
       </label>
-      <label>Tìm mã đơn, mã vận đơn hoặc số điện thoại
-        <input name="search" maxlength="64" pattern="[A-Za-z0-9._\\-]*" autocomplete="off">
-      </label>
-      <button type="submit" class="btn btn--primary">Lọc</button>
     </form>
     <p class="admin-ps-message" data-ship-message role="status"></p>
     <button type="button" class="btn btn--secondary admin-ps-retry" data-ship-retry hidden>Thử lại</button>
@@ -196,6 +198,7 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
   function setLoading(value) {
     loading = value;
     root.setAttribute("aria-busy", value ? "true" : "false");
+    filters.elements.namedItem("status").disabled = value;
     filters.querySelector("[type='submit']").disabled = value;
     for (const button of tbody.querySelectorAll("button")) button.disabled = value || button.dataset.locked === "true";
     pager.querySelector("[data-page='prev']").disabled = value || page <= 1;
@@ -442,14 +445,18 @@ export function manageAdminShipping(root, { request = apiRequest } = {}) {
     if (saving) event.preventDefault();
   });
 
-  filters.addEventListener("submit", (event) => {
-    event.preventDefault();
+  function applyFilters() {
     if (!filters.checkValidity()) {
       report(message, "Từ khóa chỉ gồm chữ, số và . _ -", true);
       return;
     }
     page = 1;
     load();
+  }
+  filters.elements.namedItem("status").addEventListener("change", applyFilters);
+  filters.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applyFilters();
   });
   pager.addEventListener("click", (event) => {
     const target = event.target.closest("[data-page]");

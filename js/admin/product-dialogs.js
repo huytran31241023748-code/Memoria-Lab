@@ -1,3 +1,5 @@
+// Tiện ích ảnh catalog, nhãn trạng thái, gallery, dialog xem nhanh và xác nhận thao tác sản phẩm.
+// catalogImageUrl: kiểm tra URL ảnh trước khi sử dụng.
 export function catalogImageUrl(path, base) {
   if (!path) return null;
   const url = URL.parse(path, base);
@@ -7,12 +9,14 @@ export function catalogImageUrl(path, base) {
   return local || url.protocol === "https:" ? url.href : null;
 }
 
+// productStatus: đổi cờ dữ liệu thành nhãn trạng thái.
 export function productStatus(active, draft, removed) {
   if (removed) return "Đã xóa";
   if (active) return "Đang kinh doanh";
   return draft ? "Bản nháp" : "Ngừng kinh doanh";
 }
 
+// setProductCategoryOptions: xử lý một bước riêng của module giao diện.
 export function setProductCategoryOptions(select, categories) {
   const selected = select.value;
   const placeholder = [...select.options].find(({ value }) => !value);
@@ -27,6 +31,7 @@ export function setProductCategoryOptions(select, categories) {
   if ([...select.options].some(({ value }) => value === selected)) select.value = selected;
 }
 
+// renderProductGallery: dựng ảnh chính và thumbnail, xử lý ảnh tải lỗi.
 export function renderProductGallery(product, { hero, noImage, thumbs }) {
   const document = hero.ownerDocument;
   const urls = [...new Set([product.image_path, ...product.images.map((image) => image.image_path)]
@@ -34,6 +39,7 @@ export function renderProductGallery(product, { hero, noImage, thumbs }) {
   const available = new Set(urls);
   const buttons = [];
 
+// showImage: xử lý một bước riêng của module giao diện.
   function showImage(url) {
     hero.hidden = !url;
     noImage.hidden = Boolean(url);
@@ -48,6 +54,7 @@ export function renderProductGallery(product, { hero, noImage, thumbs }) {
     for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.url === url));
   }
 
+// discardImage: xử lý một bước riêng của module giao diện.
   function discardImage(url) {
     if (!available.delete(url)) return;
     const button = buttons.find((item) => item.dataset.url === url);
@@ -93,6 +100,7 @@ const confirmation = {
   },
 };
 
+// mountProductDialogs: gắn và quản lý dialog xem nhanh/xác nhận.
 export function mountProductDialogs(root, { request, categories, currency, onArchive, onRemoval }) {
   const document = root.ownerDocument;
   const find = (name) => root.querySelector(`[data-product-${name}]`);
@@ -120,6 +128,7 @@ export function mountProductDialogs(root, { request, categories, currency, onArc
   let operation;
   let pendingArchive = false;
 
+// renderProduct: xử lý một bước riêng của module giao diện.
   function renderProduct(product) {
     title.textContent = product.name;
     find("quick-code").textContent = `SP${product.product_id}`;
@@ -154,6 +163,7 @@ export function mountProductDialogs(root, { request, categories, currency, onArc
     quickEdit.hidden = product.is_removed;
   }
 
+// loadQuick: tải thông tin mới nhất và xử lý lỗi request.
   async function loadQuick() {
     readRequest?.abort();
     const current = new AbortController();
@@ -184,6 +194,7 @@ export function mountProductDialogs(root, { request, categories, currency, onArc
     }
   }
 
+// open: xử lý một bước riêng của module giao diện.
   function open(row, opener) {
     selected = row;
     trigger = opener;
@@ -204,6 +215,7 @@ export function mountProductDialogs(root, { request, categories, currency, onArc
   retry.addEventListener("click", () => { closeQuick.focus(); loadQuick(); });
   detail.addEventListener("click", () => quick.close());
   quickEdit.addEventListener("click", () => quick.close());
+// confirmChange: xử lý một bước riêng của module giao diện.
   function confirmChange(product, next) {
     selected = product;
     operation = next;
@@ -254,6 +266,7 @@ export function mountProductDialogs(root, { request, categories, currency, onArc
     }
   });
 
+// close: xử lý một bước riêng của module giao diện.
   function close() {
     readRequest?.abort();
     if (confirm.open && !pendingArchive) confirm.close();
@@ -263,6 +276,7 @@ export function mountProductDialogs(root, { request, categories, currency, onArc
   return { open, close, confirmChange };
 }
 
+// mountProductCreate: xử lý một bước riêng của module giao diện.
 export function mountProductCreate(root, { request, categories, onCreate }) {
   const document = root.ownerDocument;
   const dialog = root.querySelector("[data-product-create]");
@@ -273,6 +287,7 @@ export function mountProductCreate(root, { request, categories, onCreate }) {
   let requestId;
   let saving = false;
 
+// open: xử lý một bước riêng của module giao diện.
   function open() {
     setProductCategoryOptions(form.elements.category_code, categories);
     form.reset();
@@ -282,6 +297,7 @@ export function mountProductCreate(root, { request, categories, onCreate }) {
     form.elements.name.focus();
   }
 
+// close: xử lý một bước riêng của module giao diện.
   function close() {
     if (dialog.open && !saving) dialog.close();
   }

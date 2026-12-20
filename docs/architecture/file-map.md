@@ -50,6 +50,10 @@ Nền triển khai do Huy phụ trách: [app.js](../../app.js) là điểm vào 
 | Callback VNPay lặp | `backend/src/services/payments/idempotency.service.js` | signature, vnpay-ipn và trạng thái đơn |
 | Một màn hình Admin lỗi | `js/admin/<man-hinh>.js` | API chủ chức năng; không sửa toàn bộ Admin |
 
+## Dọn API duyệt thiết kế cũ
+
+Đã loại bỏ sáu file khung `admin/design-approval.*` và `orders/revisions.*`, các import tương thích và operation trong module-manifest. Đơn thanh toán thành công đi thẳng tới `approved` (Chờ sản xuất); giữ schema và các mã lịch sử. Bản đồ JSON và danh mục bàn giao không còn trỏ các file đã xóa. Xem [hợp đồng API](../api/README.md#loại-bỏ-api-duyệt-thiết-kế-lỗi-thời).
+
 ## Quy tắc các lớp
 
 `routes` chọn operation cụ thể và kiểm tra quyền → controller của nhóm thao tác → service nghiệp vụ → model theo thực thể.

@@ -8,6 +8,7 @@ const searchCondition = `(@q = N''
   OR CHARINDEX(@q COLLATE Latin1_General_100_CI_AI,u.display_name COLLATE Latin1_General_100_CI_AI) > 0
   OR CHARINDEX(@q COLLATE Latin1_General_100_CI_AI,u.email COLLATE Latin1_General_100_CI_AI) > 0
   OR CHARINDEX(@q COLLATE Latin1_General_100_CI_AI,COALESCE(u.phone,N'') COLLATE Latin1_General_100_CI_AI) > 0)`;
+// Lọc tài khoản trước khi phân trang để tổng số kết quả khớp với từ khóa.
 async function listUsers({offset, limit, q = ""}) {
   const request = await db.createRequest();
   request.input('q', db.sql.NVarChar(200), q);
@@ -22,13 +23,14 @@ async function listUsers({offset, limit, q = ""}) {
   `);
   return {total_all:Number(result.recordsets?.[0]?.[0]?.total_all || 0), total:Number(result.recordsets?.[0]?.[0]?.total || 0), users:result.recordsets?.[1] || []};
 }
+// Gói thao tác kiểm tra quyền và đổi trạng thái trong cùng một giao dịch.
 async function updateStatus({userId, status, actorId}) {
   return db.runInTransaction(null, async transaction => {
     const request = await db.createRequest(transaction);
     request.input('actorId', db.sql.Int, actorId);
     request.input('userId', db.sql.Int, userId);
-    // Serialize status changes in this database until commit/rollback. Recheck
-    // the actor after acquiring the lock: a concurrent Admin may have locked them.
+    // Tuần tự hóa thay đổi trạng thái tài khoản cho đến khi xác nhận hoặc hoàn tác giao dịch.
+    // Kiểm tra lại người thao tác sau khi khóa vì quản trị viên khác có thể đã khóa tài khoản này.
     const guard = await request.query(`
       DECLARE @lockResult INT;
       EXEC @lockResult = sys.sp_getapplock
@@ -46,11 +48,14 @@ async function updateStatus({userId, status, actorId}) {
     const state = guard.recordset?.[0];
     if (!state?.actor_active) throw new AppError(403, 'FORBIDDEN', 'Phiên quản trị không còn quyền cập nhật tài khoản.');
     if (!state.target_role) return null;
+    // Ngăn quản trị viên tự khóa tài khoản đang dùng.
     if (status === 'locked' && userId === actorId)
       throw new AppError(409, 'ADMIN_SELF_LOCK', 'Bạn không thể tự khóa tài khoản đang đăng nhập.');
+    // Luôn giữ ít nhất một quản trị viên còn hoạt động để quản lý hệ thống.
     if (status === 'locked' && state.target_role === 'admin' && state.target_status === 'active' && state.active_admins <= 1)
       throw new AppError(409, 'ADMIN_LAST_ACTIVE', 'Cần giữ ít nhất một tài khoản Admin hoạt động.');
     request.input('status', db.sql.VarChar(16), status);
+    // Cập nhật trạng thái và xử lý phiên liên quan trong cùng lần ghi.
     const result = await request.query(`
       UPDATE dbo.users SET status = @status, updated_at = SYSUTCDATETIME()
       OUTPUT INSERTED.user_id, INSERTED.status WHERE user_id = @userId;

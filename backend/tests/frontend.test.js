@@ -160,6 +160,18 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
       assert.ok(festiveCss, "index.html: CSS trang chủ lễ hội");
       festiveCss.setAttribute("href", "css/home-festive.css?v=11");
 
+      // Vũ Huy: khối "Gợi ý cho bạn" được bổ sung riêng, có test tại recommendation-frontend.test.js.
+      const recommendation = document.querySelector("#home-recommendation[data-home-recommendation]");
+      assert.ok(recommendation, "index.html: khối đề xuất cá nhân hóa");
+      recommendation.remove();
+      document.querySelector('link[href^="css/home-recommendation.css"]')?.remove();
+      const walkerComments = document.createTreeWalker(document.documentElement, dom.window.NodeFilter.SHOW_COMMENT);
+      const recommendationComments = [];
+      while (walkerComments.nextNode()) {
+        if (/VU HUY: (BAT DAU|KET THUC) DE XUAT CA NHAN HOA/.test(walkerComments.currentNode.data)) recommendationComments.push(walkerComments.currentNode);
+      }
+      recommendationComments.forEach((node) => node.remove());
+
       const announcementLink = document.querySelector("a.home-announcement");
       assert.ok(announcementLink, "index.html: liên kết thông báo");
       const announcementText = document.createElement("p");

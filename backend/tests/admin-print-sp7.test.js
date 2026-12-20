@@ -1,3 +1,4 @@
+// Kiểm tra file SP7 có QR của đúng dòng đơn, các điều kiện khóa tải và tương thích cột SQL tùy chọn.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createPrintService } = require('../src/services/admin/production-workspace.service');

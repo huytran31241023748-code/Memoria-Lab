@@ -1,6 +1,155 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
-Tổng hợp từ 64 bản khai báo của 8 thành viên tại [docs/ai-usage](docs/ai-usage/), gồm các giai đoạn đã nộp. Kết quả bên dưới phản ánh môi trường và thời điểm ghi trong từng bản khai báo. Link nguồn dẫn tới phần yêu cầu, công cụ, kết quả và giới hạn mà thành viên đã ghi.
+## 20/12/2026 — Tích hợp PR #107 với main
+
+- Codex hỗ trợ xử lý hai tệp xung đột và chạy kiểm thử hồi quy Giỏ hàng, Checkout, voucher và Dashboard. [Hồ sơ kiểm thử](docs/kiem-thu/nghiem-thu/quyen-gio-hang-don-hang.md#kiểm-tra-tích-hợp-pr-107-ngày-20122026).
+
+## 20/12/2026 — Gỡ đăng nhập và liên kết Facebook
+
+- Codex rà các bên gọi OAuth, gỡ cấu hình và xử lý Facebook, rồi kiểm tra lại API cùng giao diện Google và OTP. Phạm vi và kết quả kiểm thử được ghi trong [hồ sơ xác thực](docs/kiem-thu/account-otp-social.md#gỡ-đăng-nhập-facebook-ngày-20122026).
+
+## 18/12/2026 — Đối chiếu đầy đủ nhánh cải tiến Admin của Lâm Phú Cường
+
+- [Bản khai báo và bảng đối chiếu 30 commit](docs/ai-usage/lam-phu-cuong/admin-improvements-2026-12-18.md) dẫn tới các khai báo đã có, bổ sung phần Việt hóa chú thích và ổn định kiểm thử Dashboard còn thiếu hồ sơ trong repo; không khai báo lặp các cải tiến đã ghi đầy đủ.
+- [Rà cuối nhánh](docs/kiem-thu/admin-improvements-final-review.md) phân biệt kết quả từng mốc, kiểm tra mới trên Node 24, sáu file local ban đầu và xung đột với main. Codex hỗ trợ rà Git/mã/tài liệu và chạy kiểm tra; không sửa lịch sử, khai báo thành viên khác hoặc ghi database production.
+
+## 18/12/2026 — Icon tìm kiếm Khuyến mãi Admin
+
+- Codex hỗ trợ thu ngắn ô tìm kiếm, chuyển icon sang mép phải thành nút submit, dùng handler tìm kiếm sẵn có.
+- Tệp mã: `admin.html`, `css/admin-promotions.css`. Kết quả và giới hạn tại [hồ sơ kiểm thử](docs/kiem-thu/admin-promotion-search-icon.md).
+
+## 18/12/2026 — Dọn API duyệt thiết kế đã lỗi thời
+
+- Codex hỗ trợ rà bên gọi, gỡ ba route 501 cùng sáu file khung backend và một module khung frontend không dùng, dọn import/export, module-manifest và tài liệu tham chiếu. Giữ schema, trạng thái lịch sử và các luồng hủy/thanh toán/sản xuất/tải file.
+- Kiểm thử dùng mock/local HTTP, không ghi Azure hoặc production. Kết quả và giới hạn tại [hồ sơ kiểm thử](docs/kiem-thu/obsolete-design-endpoints.md).
+
+## 18/12/2026 — Viền focus tìm kiếm sản xuất
+
+- Codex hỗ trợ bỏ khung focus riêng quanh phần nhập chữ và chuyển viền focus sang toàn bộ ô tìm kiếm sản xuất, gồm icon, bằng `:focus-within`.
+- Tệp mã: `css/admin-print.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-print-search-icon.md).
+
+## 18/12/2026 — Icon tìm kiếm công việc sản xuất
+
+- Codex hỗ trợ bỏ nút chữ Tìm kiếm, đặt icon kính lúp ở mép phải trong ô tìm kiếm sản xuất và dùng lại submit hiện có để áp dụng từ khóa khi click hoặc Enter.
+- Tệp mã: `js/admin/print.js`, `css/admin-print.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-print-search-icon.md).
+
+## 18/12/2026 — Đậm chữ tiêu đề bảng sản xuất
+
+- Codex hỗ trợ tăng font-weight của hàng tên cột trong bảng công việc sản xuất từ 500 lên 700.
+- Tệp mã: `css/admin-print.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-print-stat-layout.md).
+
+## 18/12/2026 — Thẻ thống kê thiết kế và sản xuất
+
+- Codex hỗ trợ đổi bốn thẻ thống kê sản xuất sang nền trắng, số màu đen cùng trang Tài nguyên, căn số bên phải và tăng nhẹ cỡ chữ; màn nhỏ dùng số căn phải trên dòng riêng.
+- Tệp mã: `css/admin-print.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-print-stat-layout.md).
+
+## 18/12/2026 — Căn số và tăng chữ thẻ thống kê tài nguyên
+
+- Codex hỗ trợ căn số bên phải ba thẻ thống kê Tài nguyên, tăng nhẹ cỡ nhãn và số. Màn nhỏ giữ số ở mép phải trên dòng riêng để tránh chật nội dung.
+- Tệp mã: `css/admin-assets.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-assets-stat-layout.md).
+
+## 18/12/2026 — Vị trí tìm kiếm và tổng tài khoản
+
+- Codex hỗ trợ đưa ô tìm kiếm người dùng sang mép trái và ô Tổng tài khoản sang mép phải, giữ kích thước hiện có và thứ tự tìm kiếm trước thống kê trên màn nhỏ.
+- Tệp mã: `js/admin/users.js`, `css/admin-users.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-user-toolbar-layout.md).
+
+## 18/12/2026 — Đồng bộ nút quay lại danh sách sản phẩm
+
+- Codex hỗ trợ dùng chung kiểu nút đỏ theo màu tiêu đề, chữ trắng và khoảng cách dưới 1rem cho cả Quay lại danh sách và Quay lại chi tiết; bỏ dấu ‹ khỏi markup chung.
+- Tệp mã: `admin.html`, `js/admin/product-detail.js`, `css/admin-product-detail.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-product-edit-back-button.md).
+
+## 18/12/2026 — Nút quay lại trên trang sửa sản phẩm
+
+- Codex hỗ trợ ẩn dấu ‹ trong trang sửa sản phẩm, đổi “Quay lại chi tiết” thành nút có nền/viền cùng biến màu tiêu đề, chữ trắng và cách nội dung bên dưới 1rem. Giữ đường dẫn quay lại đúng sản phẩm.
+- Tệp mã: `js/admin/product-detail.js`, `css/admin-product-detail.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-product-edit-back-button.md).
+
+## 18/12/2026 — Icon tìm kiếm sản phẩm
+
+- Codex hỗ trợ chuyển icon tìm kiếm sản phẩm sang mép phải và đổi thành nút submit; click áp dụng tìm kiếm qua xử lý hiện có, về trang 1 và hủy lượt tìm đang chờ.
+- Tệp mã: `admin.html`, `css/admin-products.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-product-search-icon.md).
+
+## 18/12/2026 — Viền focus ô tìm voucher
+
+- Codex hỗ trợ bỏ viền focus riêng của input và chuyển hiệu ứng sang toàn bộ ô tìm voucher bằng `:focus-within`, gồm phần icon; viền nằm trong đúng khung ô tìm kiếm.
+- Tệp mã: `css/admin-vouchers.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-voucher-search-focus.md).
+
+## 18/12/2026 — Icon tìm kiếm danh mục
+
+- Codex hỗ trợ chuyển icon tìm kiếm danh mục sang mép phải, đổi thành nút submit để áp dụng từ khóa khi click hoặc Enter; giữ lọc khi nhập và tên truy cập của ô tìm kiếm.
+- Tệp mã: `admin.html`, `css/admin-categories.css`, `js/admin/categories.js`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-category-search-icon.md).
+
+## 18/12/2026 — Bỏ dấu đóng thẻ chỉnh sửa voucher
+
+- Codex hỗ trợ ẩn dấu × ở góc phải biểu mẫu khi chỉnh sửa voucher; giữ nút Hủy phía dưới và nút đóng khi tạo mới.
+- Tệp mã: `js/admin/vouchers.js`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-voucher-edit-close.md).
+
+## 18/12/2026 — Nền hàng tiêu đề vận chuyển
+
+- Codex hỗ trợ tô nền hồng nhạt `#fcf2f4` cho hàng tiêu đề bảng vận chuyển, cùng màu bảng thanh toán và đơn hàng.
+- Tệp mã: `css/admin-payments-shipping.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-shipping-filters.md).
+
+## 18/12/2026 — Căn đều nút thao tác vận chuyển
+
+- Codex hỗ trợ đặt hai nút “Cập nhật” và “Lịch sử” cùng chiều rộng 88 px, căn giữa nội dung và giữ khoảng cách giữa các nút.
+- Tệp mã: `css/admin-payments-shipping.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-shipping-filters.md).
+
+## 18/12/2026 — Icon tìm kiếm vận chuyển
+
+- Codex hỗ trợ thêm icon tìm kiếm ở mép phải ô từ khóa vận chuyển; bấm icon dùng submit hiện có, giữ tìm bằng Enter và tự lọc trạng thái.
+- Tệp mã: `js/admin/shipping.js`, `css/admin-payments-shipping.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-shipping-filters.md).
+
+## 18/12/2026 — Vị trí bộ lọc vận chuyển
+
+- Codex hỗ trợ đưa ô từ khóa sang mép trái và ô trạng thái giao sang mép phải, đồng bộ thứ tự DOM/bàn phím với bố cục. Giữ cơ chế lọc hiện có.
+- Tệp mã: `js/admin/shipping.js`, `css/admin-payments-shipping.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-shipping-filters.md).
+
+## 18/12/2026 — Tự lọc trạng thái giao
+
+- Codex hỗ trợ bỏ nút Lọc, áp dụng bộ lọc vận chuyển từ trang 1 ngay khi chọn trạng thái. Ô từ khóa tiếp tục tìm bằng Enter; tạm khóa lựa chọn trong lúc tải để tránh bỏ sót thao tác đổi trạng thái.
+- Tệp mã: `js/admin/shipping.js`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-shipping-filters.md).
+
+## 18/12/2026 — Nhãn bộ lọc vận chuyển
+
+- Codex hỗ trợ thay “Tất cả” bằng “Trạng thái giao”, đưa hướng dẫn tìm kiếm vào placeholder mờ và giữ tên truy cập cho các ô. Giá trị lọc và xử lý tìm kiếm giữ nguyên.
+- Tệp mã: `js/admin/shipping.js`, `css/admin-payments-shipping.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-shipping-filters.md).
+
+## 18/12/2026 — Nền hover icon chi tiết thanh toán
+
+- Codex hỗ trợ sửa độ ưu tiên CSS của nút chi tiết thanh toán để hover/focus dùng nền hồng nhạt, giữ icon màu nhấn và không bị kiểu nút dùng chung ghi đè.
+- Tệp mã: `css/admin-payments-shipping.css`. Kiểm chứng và giới hạn tại [hồ sơ kiểm thử](docs/kiem-thu/admin-payment-filters.md).
+
+## 18/12/2026 — Icon chi tiết thanh toán
+
+- Codex hỗ trợ thay chữ trên nút xem chi tiết thanh toán bằng icon mắt cùng hình và kích thước với bảng đơn hàng; giữ tên truy cập, tooltip và sự kiện mở chi tiết cũ.
+- Tệp mã: `js/admin/payments.js`, `css/admin-payments-shipping.css`. Kiểm chứng tại [hồ sơ kiểm thử](docs/kiem-thu/admin-payment-filters.md).
+
+## 18/12/2026 — Hàng tiêu đề bảng thanh toán
+
+- Codex hỗ trợ đổi tên cột “Thao tác” thành “Chi tiết” và tô nền hồng nhạt `#fcf2f4` cho hàng tiêu đề bảng thanh toán, cùng màu bảng đơn hàng.
+- Tệp mã: `js/admin/payments.js`, `css/admin-payments-shipping.css`. Kiểm tra và giới hạn tại [hồ sơ kiểm thử](docs/kiem-thu/admin-payment-filters.md).
+
+## 18/12/2026 — Khoảng cách và icon tìm kiếm thanh toán
+
+- Codex hỗ trợ tách hàng bộ lọc khỏi khung vàng 20 px, thêm icon tìm kiếm bên phải ô từ khóa và nối thao tác click qua submit biểu mẫu hiện có.
+- Tệp mã: `js/admin/payments.js`, `css/admin-payments-shipping.css`. Kiểm tra 38 ca mock và thao tác icon qua JSDOM; giới hạn tại [hồ sơ kiểm thử](docs/kiem-thu/admin-payment-filters.md).
+
+## 18/12/2026 — Căn phải và tự lọc thanh toán Admin
+
+- Codex hỗ trợ đặt ô tìm kiếm ở mép trái, hai ô trạng thái sát mép phải theo yêu cầu điều chỉnh; bỏ nút Lọc, tự lọc khi đổi lựa chọn và bỏ qua phản hồi cũ khi đổi liên tiếp.
+- Đưa hướng dẫn tìm kiếm vào placeholder mờ, chuyển tên hai bộ lọc vào lựa chọn mặc định và giữ tên truy cập cho các ô.
+- Tệp mã: `js/admin/payments.js`, `css/admin-payments-shipping.css`. Kiểm tra và giới hạn ghi tại [hồ sơ kiểm thử](docs/kiem-thu/admin-payment-filters.md).
+
+## 18/12/2026 — Rút ngắn ô tìm kiếm và tìm bằng icon
+
+- Codex hỗ trợ giới hạn chiều rộng ô tìm kiếm đơn hàng, chuyển icon sang mép phải và áp dụng tìm kiếm khi bấm icon hoặc Enter theo yêu cầu mới.
+- Bỏ tự tìm sau 300 ms; giữ lọc trạng thái/ngày khi thay đổi. Kiểm tra bằng API giả lập và JSDOM, kết quả tại [hồ sơ kiểm thử](docs/kiem-thu/admin-order-filter-layout.md#điều-chỉnh-tiếp-theo--tìm-bằng-icon).
+
+## 18/12/2026 — Điều chỉnh bộ lọc đơn hàng Admin
+
+- Codex hỗ trợ bỏ nút Tìm kiếm, căn hai ô trạng thái sang phải và cho ô từ khóa tự lọc sau 300 ms theo yêu cầu người dùng.
+- Tệp mã: `js/admin/orders.js`, `css/admin-orders.css`. Kết quả và giới hạn kiểm chứng: [hồ sơ kiểm thử](docs/kiem-thu/admin-order-filter-layout.md).
+
+Tổng hợp từ 65 bản khai báo của 8 thành viên tại [docs/ai-usage](docs/ai-usage/), gồm các giai đoạn đã nộp và bản đối chiếu bổ sung của Cường ngày 18/12/2026. Kết quả bên dưới phản ánh môi trường và thời điểm ghi trong từng bản khai báo. Link nguồn dẫn tới phần yêu cầu, công cụ, kết quả và giới hạn mà thành viên đã ghi.
 
 ## Tổng hợp theo thành viên
 
@@ -13,7 +162,7 @@ Tổng hợp từ 64 bản khai báo của 8 thành viên tại [docs/ai-usage](
 | Phạm Đình Quang | Xác thực, hồ sơ, địa chỉ, đơn hàng, Wishlist, Review và quản lý người dùng. | Ghi nhận 8 ca riêng cho Wishlist đạt. Các ca SQL và đầu cuối trên Azure còn giới hạn tại mốc đó. [Bản ghi](docs/ai-usage/pham-dinh-quang/gd3-wishlist.md) | 13 |
 | Vũ Hà Phi Yến | Email Brevo, metadata và quyền tệp, lưu trữ R2 và bàn giao API thành phẩm có QR. | Bản ghi nêu kiểm thử backend và đối chiếu route với tài liệu API. Lượt rà tài liệu SP7 không chạy migration hay gọi lại Azure, R2, Brevo. [Bản ghi](docs/ai-usage/vu-ha-phi-yen/gd3-bo-sung-metada-upload-file-email-R2.md) | 3 |
 | Vũ Trọng Huy (Vũ Huy) | Phí vận chuyển, VNPay Sandbox, kết quả thanh toán, màn quản trị và FAQ. | Ghi nhận 46/46 ca Shipping bằng mock đạt tại mốc 10/12. Lượt đó chưa kiểm thử SQL Server thật hoặc Render. [Bản ghi](docs/ai-usage/vu-trong-huy/gd2-shipping-fee-cod-vnpay.md) | 2 |
-| Lâm Phú Cường | Admin, voucher, Dashboard, tài nguyên Studio và bàn giao thành phẩm. | Verifier ghi nhận 7 mẫu, 29 tài nguyên và 9 liên kết. SQL chạy trong cơ sở dữ liệu thử riêng. [Bản ghi](docs/ai-usage/lam-phu-cuong/gd3-studio-asset-verify.md) | 10 |
+| Lâm Phú Cường | Admin, voucher, Dashboard, tài nguyên Studio và bàn giao thành phẩm. | Verifier ghi nhận 7 mẫu, 29 tài nguyên và 9 liên kết. SQL chạy trong cơ sở dữ liệu thử riêng. [Bản ghi](docs/ai-usage/lam-phu-cuong/gd3-studio-asset-verify.md). [Đối chiếu 30 commit Admin ngày 18/12](docs/ai-usage/lam-phu-cuong/admin-improvements-2026-12-18.md). | 11 |
 
 ## Danh mục bản khai báo
 
@@ -116,9 +265,10 @@ Mở từng nhóm để xem đủ bản ghi. Các ví dụ prompt và yêu cầu
 </details>
 
 <details>
-<summary>Lâm Phú Cường (10 bản)</summary>
+<summary>Lâm Phú Cường (11 bản)</summary>
 
 - [Khai báo sử dụng AI — GĐ2: Admin, voucher và tài nguyên Studio](docs/ai-usage/lam-phu-cuong/gd2-admin-voucher-tai-nguyen-studio.md)
+- [Khai báo sử dụng AI — Cải tiến Admin ngày 18/12/2026](docs/ai-usage/lam-phu-cuong/admin-improvements-2026-12-18.md)
 - [GĐ3 — Admin Studio Assets](docs/ai-usage/lam-phu-cuong/gd3-admin-assets.md)
 - [Hỗ trợ AI — tinh chỉnh Dashboard GĐ3](docs/ai-usage/lam-phu-cuong/gd3-admin-dashboard-refinement.md)
 - [Khai báo sử dụng AI — Dashboard Admin GĐ3](docs/ai-usage/lam-phu-cuong/gd3-admin-dashboard.md)
@@ -486,3 +636,11 @@ Theo yêu cầu trưởng nhóm, sửa trực tiếp tài liệu: Huy thực hi�
 - Có verifier metadata, từ điển baseline, hướng dẫn thứ tự/chạy lại/phụ thuộc và sáu bài kiểm tra ngoại tuyến. SQL source được phân tích DDL và đối chiếu tham chiếu; npm test/build/check ghi theo kết quả thực tế trong PR. Chưa chạy SQL Server/Azure, chưa cấp quyền, seed tài khoản, gửi email hoặc triển khai website; không ghi đã nghiệm thu CSDL thật.
 
 - Đối chiếu lại toàn bộ bảng dữ liệu nhóm gửi ngày 09/12: phát hiện và bổ sung orders.updated_at cùng metadata/từ điển; ghi rõ các cột kỹ thuật kế thừa, DECIMAL cho phần trăm, COD mismatch và biểu phí draft. Backend phải cập nhật updated_at khi sửa đơn. Kiểm thử ngoại tuyến 116/116 và check/build đạt; chưa chạy SQL thật hoặc áp dụng Azure.
+
+## 19/12/2026 — Lâm Phú Cường: tích hợp thử Admin với main
+
+Codex hỗ trợ rà 33 commit, hòa giải 26 file trong worktree riêng, bảo toàn chú thích/chức năng hai phía và điều tra lỗi baseline. Phạm vi, công cụ, kiểm chứng thực tế và giới hạn tại [khai báo tích hợp Admin](docs/ai-usage/lam-phu-cuong/admin-main-integration-2026-12-19.md) và [hồ sơ kiểm thử](docs/kiem-thu/admin-main-integration-2026-12-19.md). Không thao tác Git thay thành viên hoặc ghi dữ liệu lên môi trường chung.
+
+## 19/12/2026 — Lâm Phú Cường: chuẩn bị tương thích trước PR #104
+
+Codex hỗ trợ tách kiểu trình bày Admin và nhóm test ngày Dashboard, giữ 133 assertion, kiểm tra Date mock/fixture/selector SVG và giả lập #100 → #102 → #103 → #104 đạt 0 xung đột. Không nhập lịch sử hoặc chức năng OTP/social của PR phụ thuộc vào #104. Xem [khai báo chi tiết](docs/ai-usage/lam-phu-cuong/pr104-precompat-2026-12-19.md) và [kết quả kiểm thử](docs/kiem-thu/pr104-precompat-2026-12-19.md); kết quả mock được phân biệt với môi trường thật.

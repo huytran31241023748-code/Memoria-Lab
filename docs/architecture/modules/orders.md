@@ -17,9 +17,6 @@
 | [backend/src/services/orders/cancellation.service.js](../../../backend/src/services/orders/cancellation.service.js) | Quyên | điều kiện hủy và ảnh hưởng các phần liên quan | `not_implemented` |
 | [backend/src/controllers/orders/cancellation.controller.js](../../../backend/src/controllers/orders/cancellation.controller.js) | Quyên | HTTP cho điều kiện hủy và ảnh hưởng các phần liên quan | `not_implemented` |
 | [backend/src/validators/orders/cancellation.validator.js](../../../backend/src/validators/orders/cancellation.validator.js) | Quyên | Đầu vào cho điều kiện hủy và ảnh hưởng các phần liên quan | `not_implemented` |
-| [backend/src/services/orders/revisions.service.js](../../../backend/src/services/orders/revisions.service.js) | Quyên | gửi bản sửa và yêu cầu duyệt lại | `not_implemented` |
-| [backend/src/controllers/orders/revisions.controller.js](../../../backend/src/controllers/orders/revisions.controller.js) | Quyên | HTTP cho gửi bản sửa và yêu cầu duyệt lại | `not_implemented` |
-| [backend/src/validators/orders/revisions.validator.js](../../../backend/src/validators/orders/revisions.validator.js) | Quyên | Đầu vào cho gửi bản sửa và yêu cầu duyệt lại | `not_implemented` |
 | [backend/src/services/orders/pricing.service.js](../../../backend/src/services/orders/pricing.service.js) | Quyên | công thức tiền duy nhất tại server | `not_implemented` |
 | [backend/src/controllers/orders/pricing.controller.js](../../../backend/src/controllers/orders/pricing.controller.js) | Quyên | HTTP cho công thức tiền duy nhất tại server | `not_implemented` |
 | [backend/src/validators/orders/pricing.validator.js](../../../backend/src/validators/orders/pricing.validator.js) | Quyên | Đầu vào cho công thức tiền duy nhất tại server | `not_implemented` |
@@ -41,6 +38,10 @@
 | [backend/src/models/orders/state-history.model.js](../../../backend/src/models/orders/state-history.model.js) | Quyên | Truy vấn state-history | `not_implemented` |
 | [backend/src/models/orders.model.js](../../../backend/src/models/orders.model.js) | Quyên | Điểm nối truy vấn | `adapter` |
 | [backend/src/routes/orders.routes.js](../../../backend/src/routes/orders.routes.js) | Quyên | Định tuyến theo thao tác và chốt quyền | `adapter` |
+
+## Luồng đơn hiện hành
+
+Đã gỡ các file khung gửi bản sửa sau đặt hàng và route tương ứng. VNPay xác nhận thanh toán thành công chuyển `awaiting_payment` → `approved` (Chờ sản xuất). Không sửa schema, dữ liệu lịch sử, mã trạng thái cũ hoặc quyền tải phiên bản đã mua. Xem [hợp đồng API](../../api/README.md#loại-bỏ-api-duyệt-thiết-kế-lỗi-thời).
 
 ## Cách làm đúng phạm vi
 

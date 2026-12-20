@@ -1,3 +1,4 @@
+// Chuẩn bị nút mở menu cho màn hình hẹp.
 export function mountMobileNavigation(guestLinks) {
   const actions = guestLinks.closest('.header-actions');
   const header = actions?.closest('.site-header__inner');
@@ -19,11 +20,13 @@ export function mountMobileNavigation(guestLinks) {
   actions.append(toggle);
   header.dataset.mobileNavigation = '';
 
+  // Cập nhật trạng thái hiển thị của menu và nút điều khiển cùng lúc.
   function setOpen(open) {
     toggle.setAttribute('aria-expanded', String(open));
     nav.hidden = narrow.matches && !open;
   }
 
+  // Đặt lại bố cục khi người dùng đổi chiều màn hình hoặc thay đổi kích thước cửa sổ.
   function updateLayout() {
     if (narrow.matches) {
       header.append(nav);
@@ -33,6 +36,7 @@ export function mountMobileNavigation(guestLinks) {
     setOpen(false);
   }
 
+  // Đóng menu khi chọn liên kết, nhấn bên ngoài hoặc dùng phím Escape.
   toggle.addEventListener('click', () => setOpen(nav.hidden));
   nav.addEventListener('click', event => {
     if (narrow.matches && event.target.closest('a')) setOpen(false);

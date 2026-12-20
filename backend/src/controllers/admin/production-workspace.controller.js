@@ -1,3 +1,4 @@
+// Nối danh sách, chi tiết công việc và luồng ảnh xem trước của đúng dòng đơn được chọn.
 const service = require("../../services/admin/production-workspace.service");
 const { createController } = require("../../utils/create-controller");
 module.exports = {
@@ -6,6 +7,7 @@ module.exports = {
   readPrintPreview: stream('readPreview', 'inline'),
 };
 
+// Đóng stream khi client ngắt kết nối; lỗi sau khi gửi header phải hủy response thay vì gửi JSON lỗi.
 function stream(operation, disposition) {
   return async (req, res, next) => {
     try {

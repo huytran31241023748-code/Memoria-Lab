@@ -1,0 +1,18 @@
+/* Kiểu điều hướng sản phẩm của Admin, tách khỏi các quy tắc thông tin và ảnh sản phẩm. */
+.admin-product-back {
+  gap: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  justify-content: center;
+  margin-bottom: 1rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--admin-page-title-color, var(--accent));
+  border-radius: 0.6rem;
+  background: var(--admin-page-title-color, var(--accent));
+  color: #fff;
+  text-decoration: none;
+}
+.admin-product-back:hover { color: #fff; text-decoration: none; }

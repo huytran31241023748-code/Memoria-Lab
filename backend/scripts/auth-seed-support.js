@@ -3,6 +3,7 @@ const path = require('node:path');
 const database = require('../src/config/database');
 const { readConfig } = require('../src/config/env');
 
+// Chỉ tạo dữ liệu thử khi tên cơ sở dữ liệu phát triển khớp với tên đã xác nhận.
 function validateSeedEnvironment(env) {
   const config = readConfig(env);
   if (env.NODE_ENV !== 'development' || !config.databaseConfigured
@@ -10,6 +11,7 @@ function validateSeedEnvironment(env) {
     throw new Error('Chỉ seed trên database phát triển đã được cho phép và xác nhận đúng tên.');
   }
 }
+// Đọc lại tên từ kết nối SQL thực tế để phát hiện trường hợp cấu hình trỏ nhầm máy chủ.
 async function openConfirmedDatabase(env) {
   validateSeedEnvironment(env);
   const pool = await database.getPool();
@@ -19,6 +21,7 @@ async function openConfirmedDatabase(env) {
   }
   return pool;
 }
+// Đọc tập lệnh từ thư mục của dự án để không phụ thuộc vị trí mở Terminal.
 function readSeedSql(file) {
   return fs.readFileSync(path.join(__dirname, '../database/migrations', file), 'utf8');
 }

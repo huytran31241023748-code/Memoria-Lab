@@ -1,4 +1,4 @@
-// Read-only regression against the isolated local database; never a shared DB.
+// Hồi quy chỉ đọc trên cơ sở dữ liệu local dành riêng cho ca thử, không dùng database chung.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { getPool, closePool } = require('../src/config/database');

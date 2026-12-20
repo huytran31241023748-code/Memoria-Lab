@@ -14,6 +14,40 @@
   gap: 12px;
   margin-bottom: 12px;
 }
+[data-pay-filters] { justify-content: flex-end; margin-top: 20px; }
+[data-pay-filters] label { min-width: 0; max-width: 100%; }
+.admin-pay-search { position: relative; flex: 0 1 400px; min-width: 0; max-width: 100%; margin-inline-end: auto; font-size: 0.9rem; }
+[data-pay-filters] :is(input, select) { min-width: 0; width: 100%; box-sizing: border-box; }
+.admin-pay-search input[name="search"] { padding-right: 46px; }
+[data-pay-filters] input::placeholder { color: #7a7470; opacity: 1; }
+[data-ship-filters] { justify-content: space-between; }
+[data-ship-filters] .admin-ship-search { position: relative; width: min(100%, 400px); min-width: 0; font-size: 0.9rem; }
+.admin-ship-search input { width: 100%; min-width: 0; box-sizing: border-box; }
+.admin-ship-search input[name="search"] { padding-right: 46px; }
+.admin-ship-search input::placeholder { color: #7a7470; opacity: 1; }
+.admin-pay-search-submit, .admin-ship-search-submit {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: calc(100% - 6px);
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #7a7470;
+  cursor: pointer;
+}
+.admin-pay-search-submit:hover, .admin-ship-search-submit:hover { color: var(--accent, #a44365); }
+.admin-pay-search-submit:focus-visible, .admin-ship-search-submit:focus-visible { outline: 2px solid var(--accent, #a44365); outline-offset: -2px; }
+.admin-pay-search-submit svg, .admin-ship-search-submit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; pointer-events: none; }
+@media (max-width: 768px) {
+  [data-pay-filters] label,
+  .admin-pay-search { flex: 0 1 auto; margin-inline-end: 0; }
+}
 .admin-ps-filters label,
 .admin-ps-form label {
   display: flex;
@@ -58,6 +92,24 @@
   border-bottom: 1px solid #e5e0d8;
   text-align: left;
   vertical-align: top;
+}
+[data-pay-table] thead th { background: #fcf2f4; }
+[data-ship-table] thead th { background: #fcf2f4; padding-block: 12px; }
+[data-pay-table] .admin-pay-detail-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  color: var(--accent, #a44365);
+}
+#admin-payments-content .admin-pay-detail-button:not(:disabled):is(:hover, :focus-visible) {
+  background: #fbeaf0;
+  color: var(--accent, #a44365);
+  box-shadow: none;
 }
 .admin-ps-table small { color: #55606e; }
 .admin-ps-badge {
@@ -194,10 +246,14 @@
   .admin-pay-detail-dialog .apd-outcome { justify-items: start; }
 }
 
-/* Compact, spaced actions in the shipping list only. */
+/* Dùng bố cục nút gọn và có khoảng cách riêng cho danh sách vận chuyển. */
 #admin-shipping-content [data-ship-table] td:last-child .btn {
-  display: block;
-  width: max-content;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  box-sizing: border-box;
+  text-align: center;
   min-width: 0;
   min-height: 34px;
   padding: 6px 12px;

@@ -1,4 +1,4 @@
--- Migration 028: apply after 026 and 027. Approval recorded in admin-studio-assets-deployment.md.
+-- Migration 028: chạy sau 026 và 027; phiên bản mẫu triển khai đã xác nhận tại admin-studio-assets-deployment.md.
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET XACT_ABORT ON;
@@ -20,7 +20,7 @@ IF EXISTS (
        OR t.config_json IS NULL OR HASHBYTES('SHA2_256',t.config_json)<>a.config_hash
 )
     THROW 51830, N'Mẫu triển khai khác phiên bản đã duyệt. Đối chiếu trước khi triển khai.', 1;
--- Require all product/component mappings used by the current Studio layouts.
+-- Yêu cầu đủ liên kết sản phẩm/thành phần mà bố cục Studio hiện hành sử dụng.
 IF EXISTS (
     SELECT 1 FROM (VALUES
         ('TPL-PS-01',1,1), ('TPL-PS-02',2,1), ('TPL-PC-01',3,1),

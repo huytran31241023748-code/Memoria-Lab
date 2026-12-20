@@ -1,4 +1,4 @@
--- Create or validate only the Studio-owned tables.
+-- Chỉ tạo hoặc kiểm tra các bảng thuộc Studio.
 SET NOCOUNT ON;
 
 IF OBJECT_ID(N'dbo.users', N'U') IS NULL

@@ -1,3 +1,4 @@
+// Chờ người dùng lựa chọn trước khi trang gọi API đăng xuất.
 export function confirmLogout(document) {
   return new Promise(resolve => {
     const dialog = document.createElement('dialog');
@@ -14,8 +15,10 @@ export function confirmLogout(document) {
     yes.type = 'button'; yes.textContent = 'Có'; yes.className = 'btn btn--primary';
     actions.append(no, yes); dialog.append(title, actions); document.body.append(dialog);
     let confirmed = false;
+    // Chỉ nút đồng ý mới đặt kết quả xác nhận. Đóng bằng phím Escape giữ nguyên phiên.
     no.addEventListener('click', () => dialog.close());
     yes.addEventListener('click', () => { confirmed = true; dialog.close(); });
+    // Gỡ hộp thoại rồi trả kết quả cho nơi gọi.
     dialog.addEventListener('close', () => { dialog.remove(); resolve(confirmed); }, { once: true });
     dialog.showModal();
     no.focus();
