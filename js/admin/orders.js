@@ -33,6 +33,7 @@ function badge(key, labels) {
   return `<span class="ao-badge" data-tone="${esc(key)}">${label}</span>`;
 }
 
+// Giữ đúng thứ tự cột giữa tiêu đề và dữ liệu xuất ra Excel.
 function exportOrders(orders) {
   const rows = [["Mã đơn", "Người nhận", "Sản phẩm đầu tiên", "SL", "Ngày đặt", "Tổng tiền (đ)", "Thanh toán", "Xử lý"],
     ...orders.map(o => [o.order_code, o.recipient_name, o.first_product_name, Number(o.total_quantity),
@@ -66,6 +67,7 @@ function row(order) {
 function product(item) {
   const options = (Array.isArray(item.options) ? item.options : []).map(option =>
     typeof option === "string" ? option : [option.option_label, option.value_label].filter(Boolean).join(": "));
+  // Hiển thị riêng từng thành phần trong sản phẩm dạng bộ.
   const components = (item.components || []).map(part =>
     `Thành phần ${Number(part.component_no)} · Thiết kế #${Number(part.design_id)}`);
   const meta = [...options, ...components, item.personal_note].filter(Boolean);
@@ -91,6 +93,7 @@ function detailView(order) {
   const cancelledAt = order.customer_cancelled_at || (order.history || []).find(event => event.to_status === "cancelled" && event.actor_type === "customer")?.created_at;
   const pending = order.cancel_request?.status === "pending" || (!!order.cancel_reason && order.order_status !== "cancelled");
   const address = [order.address_detail, order.ward, order.district, order.province].filter(Boolean).join(", ");
+  // Dựng lịch sử xử lý theo thứ tự sự kiện máy chủ trả về.
   const history = (order.history || []).map(event => `<li>
     <time>${when(event.created_at)}</time><div>${esc(stages[event.to_status] || ({cancel_requested:"Khách yêu cầu hủy",cancel_rejected:"Đã từ chối yêu cầu hủy"})[event.to_status] || "Cập nhật đơn")}
     ${event.reason ? `<small>${esc(event.reason)}</small>` : ""}</div></li>`).join("");
@@ -234,6 +237,7 @@ export function loadAdminOrders(root) {
   const all = find("[data-all]");
   const quick = find(".ao-quick");
   let quickButton;
+  // Đối chiếu ô chọn với dòng dữ liệu cùng vị trí trên trang hiện tại.
   const selected = () => rows.filter((_, i) => table.tBodies[0].rows[i]?.querySelector("[data-select]")?.checked);
   const bell = root.closest("[data-admin-panel]")?.querySelector(".ao-bell");
   const notices = find("#ao-notices div");
@@ -262,6 +266,7 @@ export function loadAdminOrders(root) {
 
   function preview(button) {
     quickButton = button;
+    // Dùng dữ liệu đã tải để xem nhanh đơn theo mã trên nút.
     const order = rows.find(o => String(o.order_id) === button.dataset.quick);
     find("#ao-quick-title").textContent = order.order_code;
     find("[data-preview]").innerHTML = orderPreview(order);
@@ -269,6 +274,7 @@ export function loadAdminOrders(root) {
   }
 
   async function list(next = 1) {
+    // Hủy yêu cầu trước để kết quả cũ không ghi đè trang mới.
     listRequest?.abort();
     const current = listRequest = new AbortController();
     page = next;
@@ -320,6 +326,7 @@ export function loadAdminOrders(root) {
   async function openOrder(button) {
     if (writing) return;
     opener = button;
+    // Dừng tải chi tiết đơn trước khi chuyển sang đơn khác.
     request?.abort();
     const current = request = new AbortController();
     detail.replaceChildren();
@@ -344,6 +351,7 @@ export function loadAdminOrders(root) {
       find("#ao-title").innerHTML = `<b>Chi tiết đơn hàng</b> <span>${code(data)}</span>`;
       find("[data-copy-code]").hidden = false;
       if (data.payment_method) {
+        // Vẫn hiển thị chi tiết đơn nếu chưa lấy được thông tin vận chuyển.
         try { const shipping = await apiRequest("shipping/" + encodeURIComponent(id), {cache:"no-store",signal:current.signal}); data.shipment = shipping.data; } catch { /* Order remains usable when shipping is unavailable. */ }
         if (current.signal.aborted) return;
       }
@@ -383,6 +391,7 @@ export function loadAdminOrders(root) {
       notice = data?.refund_manual ? "Đã hủy đơn · Cần xử lý hoàn tiền thủ công" : reject ? "Đã từ chối yêu cầu hủy. Đơn giữ nguyên trạng thái." : "Đã cập nhật đơn hàng.";
     } catch (error) { failed = true; notice = error.message; }
 
+    // Tải lại trang hiện tại sau khi xử lý đơn để giữ vị trí trong danh sách.
     await list(page);
     writing = false;
     await openOrder({dataset:{openOrder:id},focus(){}});

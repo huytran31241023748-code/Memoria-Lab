@@ -1,5 +1,9 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 20/12/2026 — Tích hợp PR #107 với main
+
+- Codex hỗ trợ xử lý hai tệp xung đột và chạy kiểm thử hồi quy Giỏ hàng, Checkout, voucher và Dashboard. [Hồ sơ kiểm thử](docs/kiem-thu/nghiem-thu/quyen-gio-hang-don-hang.md#kiểm-tra-tích-hợp-pr-107-ngày-20122026).
+
 ## 20/12/2026 — Gỡ đăng nhập và liên kết Facebook
 
 - Codex rà các bên gọi OAuth, gỡ cấu hình và xử lý Facebook, rồi kiểm tra lại API cùng giao diện Google và OTP. Phạm vi và kết quả kiểm thử được ghi trong [hồ sơ xác thực](docs/kiem-thu/account-otp-social.md#gỡ-đăng-nhập-facebook-ngày-20122026).

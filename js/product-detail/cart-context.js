@@ -8,6 +8,7 @@ export async function restoreProductCartContext({ product, documentRef = documen
   const customize = documentRef.querySelector("#detail-customize");
   if (customize && params.get("edit_options") === "1") customize.hidden = true;
 
+  // Khôi phục dòng giỏ khách từ dữ liệu trên thiết bị.
   if (rawId === null && guestId !== null) {
     const guestItems = typeof guestCartApi.getCart === "function" ? guestCartApi.getCart() : [];
     const guestLine = guestItems.find(item => String(item.cartItemId) === guestId);
@@ -36,11 +37,13 @@ export async function restoreProductCartContext({ product, documentRef = documen
     }
     return guestLine;
   }
+  // Kiểm tra mã dòng giỏ tài khoản trước khi yêu cầu dữ liệu từ máy chủ.
   if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(Number(rawId)) || Number(rawId) < 1) {
     throw new Error("Mã dòng giỏ hàng không hợp lệ.");
   }
   const response = await request("cart", { cache: "no-store" });
   const line = response?.data?.items?.find(item => String(item.cart_item_id) === rawId);
+  // Đối chiếu sản phẩm để tránh điền thông tin của dòng giỏ khác.
   if (!line || Number(line.product_id) !== Number(product.id)) {
     throw new Error("Không tìm thấy đúng dòng sản phẩm trong giỏ. Vui lòng mở lại từ giỏ hàng.");
   }
@@ -50,6 +53,7 @@ export async function restoreProductCartContext({ product, documentRef = documen
   if (quantity) quantity.value = String(line.quantity);
   if (note) note.value = String(line.personal_note || "");
 
+  // Ghép lựa chọn đã lưu với từng ô theo nhãn thay vì thứ tự hiển thị.
   for (const select of documentRef.querySelectorAll("#detail-choices select")) {
     const option = (line.options || []).find(item =>
       item.option_label === (select.dataset.optionLabel || select.id));

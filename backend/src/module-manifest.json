@@ -712,12 +712,23 @@
         "authenticationRequired": true,
         "operation": "evaluateVoucher",
         "implementationFile": "backend/src/services/vouchers/eligibility.service.js"
+      },
+      {
+        "method": "GET",
+        "path": "/api/vouchers/available",
+        "authenticationRequired": true,
+        "operation": "listAvailableVouchers",
+        "implementationFile": "backend/src/services/vouchers/available.service.js"
       }
     ],
     "operations": [
       {
         "name": "evaluateVoucher",
         "service": "backend/src/services/vouchers/eligibility.service.js"
+      },
+      {
+        "name": "listAvailableVouchers",
+        "service": "backend/src/services/vouchers/available.service.js"
       },
       {
         "name": "createVoucher",

@@ -34,6 +34,7 @@ test('thanh toán lại dùng đúng đơn; yêu cầu hủy đang chờ không 
   assert.match(root.textContent,/chờ cửa hàng xử lý/);assert.doesNotMatch(root.textContent,/Tiếp tục thanh toán|Hủy thanh toán/);
 });
 
+// Giả lập phản hồi chậm để kiểm tra hộp thoại không cho gửi yêu cầu hủy lần thứ hai.
 test('popup chặn Escape và gửi lặp khi đang gọi API, mở lại thao tác khi lỗi', async t => {
   const { createOrderViews } = await import(moduleUrl('render.js'));
   const dom = new JSDOM('<main/>');
@@ -81,6 +82,7 @@ test('popup chặn Escape và gửi lặp khi đang gọi API, mở lại thao t
   assert.equal(document.querySelector('dialog'), null);
 });
 
+// Đọc lại đơn sau khi hủy để đối chiếu trạng thái trên giao diện với dữ liệu máy chủ.
 test('hủy đơn tại trang tài khoản đọc lại API và hiển thị trạng thái đã hủy', async t => {
   const { mountAccountOrders } = await import(moduleUrl('account.js'));
   const dom = new JSDOM(readFileSync(resolve(root, 'account.html'), 'utf8'), {
@@ -214,6 +216,7 @@ test('lỗi vận chuyển giữ chi tiết và không trả completed giả', a
   await assert.rejects(loadOrderDetail({orderId:3,request}), /SQL PRIVATE/);
 });
 
+// Cho phản hồi của phiên cũ đến muộn để kiểm tra dữ liệu không xuất hiện trên tài khoản mới.
 test('kết quả phiên cũ đến muộn không ghi đơn lên tài khoản mới, list lỗi và rỗng có phản hồi', async t => {
   const {mountAccountOrders} = await import(moduleUrl('account.js'));
   const dom=new JSDOM(readFileSync(resolve(root,'account.html'),'utf8'),{url:'https://memoria.test/account.html#orders'});
