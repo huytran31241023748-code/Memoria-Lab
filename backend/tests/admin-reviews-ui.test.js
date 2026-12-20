@@ -21,7 +21,7 @@ test('Reviews filters use server product/status, reset page and provide real pag
  assert.match(calls.at(-1),/product_id=1/);
  const status=root.querySelector('[data-review-status]');status.value='hidden';status.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await tick();assert.match(calls.at(-1),/status=hidden/);
  root.querySelector('[data-review-next]').click();await tick();assert.match(calls.at(-1),/page=2/);
- root.querySelector('[data-review-reset]').click();await tick();assert.match(calls.at(-1),/page=1/);assert.doesNotMatch(calls.at(-1),/product_id|status=/);
+ root.querySelector('[data-review-reset]').click();await tick();const listCall=calls.filter(path=>!path.includes('limit=50')).at(-1);assert.match(listCall,/page=1/);assert.doesNotMatch(listCall,/product_id|status=/);
 });
 // Trên màn hình nhỏ, chỉ mở chi tiết sau khi người dùng chọn một đánh giá.
 test('Reviews mobile opens only by selection and returns to list with drafts preserved',async t=>{
@@ -94,4 +94,62 @@ for(const status of [404,501])test('Unavailable reply '+status+' keeps drafts an
  assert.equal(root.querySelector('[data-review-toggle]').disabled,false);root.querySelector('[data-review-toggle]').click();await tick();
  assert.match(root.textContent,/Đã ẩn/);assert.equal(root.querySelector('textarea').value,'Bản nháp vẫn giữ');
  root.querySelector('img').dispatchEvent(new dom.window.Event('error'));assert.match(root.textContent,/Không tải được ảnh/);assert.equal(root.querySelector('[data-review-toggle]').disabled,false);
+});
+
+test('Reviews statistics cover every Admin page and use visible ratings only', async t => {
+ const all = Array.from({length:53}, (_,i) => ({...fixture,review_id:i+1,rating:i===52?1:5,status:i===52?'hidden':'visible',admin_reply:i<20?'Đã trả lời':null}));
+ const {root,app}=await setup(t,async path=>{const q=new URLSearchParams(path.split('?')[1]);const size=Number(q.get('limit'));const start=(Number(q.get('page'))-1)*size;const matching=q.get('status')?all.filter(row=>row.status===q.get('status')):all;return envelope(matching.slice(start,start+size),{total:matching.length,limit:size});});
+ await app.load();
+ const stat=name=>root.querySelector(`[data-review-stat="${name}"]`).textContent;
+ assert.equal(stat('total'),'53');assert.equal(stat('rating'),'5,0');assert.equal(stat('replied'),'20');assert.equal(stat('unreplied'),'33');
+ root.querySelector('[data-review-status]').value='hidden';root.querySelector('[data-review-status]').dispatchEvent(new root.ownerDocument.defaultView.Event('change',{bubbles:true}));await tick();
+ assert.equal(stat('total'),'53','global statistics do not use the filtered page total');assert.equal(root.querySelector('[data-review-list-total]').textContent,'1 đánh giá');
+});
+
+test('Reviews never presents partial, duplicate or legacy data as complete statistics', async t => {
+ for (const mode of ['partial','duplicate','changed-total','legacy','rating']) {
+  const legacy={...fixture};delete legacy.admin_reply;
+  const {root,app}=await setup(t,async path=>{
+   if(path.includes('limit=50')) {
+    const later=new URLSearchParams(path.split('?')[1]).get('page')!=='1';
+    if(mode==='partial'&&later)return envelope([],{total:2});
+    if(mode==='changed-total')return envelope([{...fixture,review_id:later?5:4}],{total:later?1:2});
+    return envelope(mode==='legacy'?[legacy]:mode==='rating'?[{...fixture,rating:null}]:[fixture],{total:mode==='partial'||mode==='duplicate'?2:1});
+   }
+   return envelope();
+  });
+  await app.load();assert.ok(root.querySelector('[data-review-select]'));
+  if(mode==='legacy')assert.equal(root.querySelector('[data-review-stat="replied"]').textContent,'—');
+  else if(mode==='rating')assert.equal(root.querySelector('[data-review-stat="rating"]').textContent,'—');
+  else assert.equal(root.querySelector('[data-review-stat="total"]').textContent,'—');
+  assert.match(root.querySelector('[data-review-stats-note]').textContent,/chưa|thiếu|đủ/i);
+ }
+});
+
+test('Reviews empty statistics distinguish a real zero from missing average', async t => {
+ let empty=false;
+ const {root,app}=await setup(t,async()=>empty?envelope([]):envelope());await app.load();empty=true;await app.load();
+ assert.equal(root.querySelector('[data-review-stat="total"]').textContent,'0');
+ assert.equal(root.querySelector('[data-review-stat="rating"]').textContent,'—');
+ assert.equal(root.querySelector('[data-review-stat="replied"]').textContent,'0');
+ assert.equal(root.querySelector('[data-review-stat="unreplied"]').textContent,'0');
+ root.querySelector('[data-review-status]').value='visible';root.querySelector('[data-review-status]').dispatchEvent(new root.ownerDocument.defaultView.Event('change',{bubbles:true}));await tick();
+ assert.equal(root.querySelector('[data-review-stat="total"]').textContent,'0','empty refresh invalidates the older global snapshot');
+});
+
+test('Reviews statistics failures keep the usable list and never disclose stale totals on access errors', async t => {
+ let denied=false;
+ const {root,app}=await setup(t,async path=>{if(denied)throw Object.assign(Error('SECRET'),{status:403});if(path.includes('limit=50'))throw Object.assign(Error('SECRET'),{status:503});return envelope();});
+ await app.load();assert.ok(root.querySelector('[data-review-select]'));assert.equal(root.querySelector('[data-review-stat="total"]').textContent,'—');
+ denied=true;await app.load();assert.equal(root.querySelector('[data-review-select]'),null);assert.equal(root.querySelector('[data-review-stat="rating"]').textContent,'—');assert.doesNotMatch(root.textContent,/SECRET/);
+});
+
+test('Reviews saved replies update list badges, counts and character counter only after success', async t => {
+ let finish;
+ const {root,dom,app}=await setup(t,async(path,opts)=>opts?.method?new Promise(resolve=>finish=resolve):envelope([{...fixture,admin_reply:null}]));await app.load();
+ const input=root.querySelector('textarea');input.value='Cảm ơn';input.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+ assert.match(root.querySelector('[data-review-reply-count]').textContent,/6/);
+ root.querySelector('[data-review-reply]').dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));
+ assert.equal(root.querySelector('[data-review-stat="replied"]').textContent,'0');
+ finish({success:true});await tick();assert.equal(root.querySelector('[data-review-stat="replied"]').textContent,'1');assert.equal(root.querySelector('[data-review-stat="unreplied"]').textContent,'0');assert.match(root.querySelector('[data-review-list]').textContent,/Đã phản hồi/);
 });

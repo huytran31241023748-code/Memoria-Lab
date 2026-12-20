@@ -1,3 +1,4 @@
+// Kiểm tra giao diện tài nguyên bằng JSDOM/API giả lập, nhất là đổi file giữa lúc upload và phản hồi cũ.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
@@ -5,6 +6,7 @@ const {join}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {JSDOM}=require('jsdom');
 
+// Tách DOM, fetch và file giả cho mỗi ca để kiểm tra thứ tự phản hồi upload mà không chạm R2.
 async function uploadForm(t) {
  const root=join(__dirname,'../..');
  const dom=new JSDOM(readFileSync(join(root,'admin.html'),'utf8'),{url:'http://localhost/admin.html#assets'});

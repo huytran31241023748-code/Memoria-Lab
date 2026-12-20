@@ -19,3 +19,9 @@ Nhật ký ghi các thay đổi lớn sau khi nhóm chốt phạm vi ban đầu.
 | 10/12/2026 | Bỏ COD khỏi bản triển khai của đồ án. | Checkout chỉ sử dụng VNPay Sandbox. Luồng nghiệm thu thanh toán tập trung vào kết quả VNPay và các tình huống thử lại trên đơn đủ điều kiện. | [Phạm vi chốt ngày 10/12](ai-development-skills/PROJECT-CONTEXT.md), [commit checkout bỏ COD](https://github.com/huytran31241023748-code/Memoria-Lab/commit/e538ba0) |
 | 10/12/2026 | Bỏ bước Admin duyệt, yêu cầu sửa và duyệt lại thiết kế sau đặt hàng. | Phiên bản thiết kế gắn với dòng đơn được khóa sau khi thanh toán. Thành phẩm phục vụ sản xuất được lấy theo đúng phiên bản đã mua và chỉ tải khi tệp sẵn sàng. | [Phạm vi chốt ngày 10/12](ai-development-skills/PROJECT-CONTEXT.md) |
 | 09–10/12/2026 | Chốt phương án triển khai Vercel và Render, cùng các dịch vụ dữ liệu. | Frontend chạy trên Vercel và chuyển tiếp `/api/*` tới backend trên Render. Backend dùng Azure SQL, Cloudflare R2 cho tệp riêng tư và Brevo API cho email. Nhóm kiểm tra tuyến API, kết nối dữ liệu, quyền truy cập tệp và gửi email theo từng dịch vụ. Ngày 09/12 là mốc có cấu hình chuyển tiếp trong repo. Ngày 10/12 là mốc tài liệu ghi nhận backend đã triển khai trên Render. | [Cấu hình chuyển tiếp API](https://github.com/huytran31241023748-code/Memoria-Lab/commit/c7120d7), [ghi nhận triển khai Render](https://github.com/huytran31241023748-code/Memoria-Lab/commit/6ff9771), [phạm vi chốt ngày 10/12](ai-development-skills/PROJECT-CONTEXT.md) |
+
+## Cập nhật quản trị
+
+| Mốc | Thay đổi phạm vi hoặc quy tắc | Tác động | Căn cứ |
+| --- | --- | --- | --- |
+| 18/12/2026 | Gỡ ba API khung duyệt/yêu cầu sửa/gửi bản sửa thiết kế đã bỏ khỏi nghiệp vụ. | Loại bỏ route 501 và mã không dùng; đơn thanh toán thành công tiếp tục chuyển thẳng sang approved. Giữ schema, lịch sử, hủy đơn, sản xuất và tải thành phẩm. | [Hợp đồng API](docs/api/README.md#loại-bỏ-api-duyệt-thiết-kế-lỗi-thời), [kiểm thử](docs/kiem-thu/obsolete-design-endpoints.md) |

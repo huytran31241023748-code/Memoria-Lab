@@ -9,6 +9,7 @@ test("Brevo requests use a stable idempotency key for a queued email event", asy
   emailConfig.apiKey = "test-key";
   emailConfig.senderEmail = "sender@example.test";
   let request;
+   // Giả lập phản hồi thành công từ Brevo, không gửi email thực tế.
   try {
     // Chặn yêu cầu ngay tại hàm gửi để xem nội dung mà không liên hệ dịch vụ thật.
     const fetchImpl = async (_url, options) => {
@@ -16,14 +17,18 @@ test("Brevo requests use a stable idempotency key for a queued email event", asy
       return { ok: true, json: async () => ({ messageId: "message-1" }) };
     };
     const message = { to: "recipient@example.test", subject: "Order", text: "Created", eventKey: "order:123:confirmation" };
+    // Gửi cùng một sự kiện hai lần và lấy khóa idempotency từ request.
     await sendEmail(message, { fetchImpl });
     assert.equal(JSON.parse(request.body).htmlContent, undefined);
     const firstKey = JSON.parse(request.body).headers.IdempotencyKey;
     await sendEmail(message, { fetchImpl });
     const secondKey = JSON.parse(request.body).headers.IdempotencyKey;
+    
+    // Xác nhận khóa đúng định dạng UUID phiên bản 4 và không thay đổi giữa hai lần gửi.
     assert.match(firstKey, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     assert.equal(firstKey, secondKey);
   } finally {
+    // Khôi phục cấu hình email ban đầu sau khi kiểm thử kết thúc.
     Object.assign(emailConfig, previous);
   }
 });

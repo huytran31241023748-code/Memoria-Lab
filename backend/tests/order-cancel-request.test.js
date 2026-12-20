@@ -5,6 +5,7 @@ test('khách hủy ngay đơn chưa thanh toán, chặn sai chủ hoặc trạng
   const db=require('../src/models/payments/db-session.model'),payments=require('../src/models/payments/order-payment.model');
   const orders=require('../src/models/orders/order.model'),history=require('../src/models/orders/state-history.model');
   const vouchers=require('../src/services/vouchers/usage.service'),service=require('../src/services/orders/cancellation.service');
+  // Thay tạm các hàm DB/model bằng bản giả (khôi phục trong finally) để kiểm tra quy tắc không cần SQL Server.
   const saved=[db.runInTransaction,payments.findOrderForPayment,orders.updateOrderStatus,history.insertOrderStateEvent,vouchers.releaseVoucherUsage];
   let order={user_id:7,order_status:'awaiting_payment',payment_method:'VNPAY',payment_status:'unpaid'},event;
   db.runInTransaction=async(_,fn)=>fn('tx');payments.findOrderForPayment=async()=>order;orders.updateOrderStatus=async()=>true;
@@ -39,6 +40,7 @@ test('yêu cầu hủy kiểm tra chủ đơn và trạng thái, chỉ ghi đang
   try {
     const result=await service.cancelOrder(command);assert.equal(result.cancel_request.status,'pending');
     assert.equal(result.cancel_request.request_id, 14);
+    // Gửi yêu cầu chỉ ghi cancel_reason, không được đổi order_status.
     assert.match(sql,/cancel_reason=@reason/);assert.doesNotMatch(sql,/order_status\s*=/);
     order={...order,user_id:8};await assert.rejects(service.cancelOrder(command),{status:404});
     order={...order,user_id:7,order_status:'in_production'};await assert.rejects(service.cancelOrder(command),{status:409});
@@ -67,6 +69,7 @@ test('Admin duyệt kiểm tra thanh toán, tránh giao dịch còn hiệu lực
 
 test('API gửi và duyệt yêu cầu chỉ chấp nhận đúng vai trò',async t=>{
   const express=require('express');const app=express();app.use(express.json());
+  // Header x-test-role giả lập phiên đăng nhập; không có header nghĩa là chưa đăng nhập (401).
   app.use((req,_res,next)=>{const role=req.get('x-test-role');if(role)req.user={id:1,role};next();});
   app.use('/api/orders',require('../src/routes/orders.routes'));app.use('/api/admin',require('../src/routes/admin.routes'));
   app.use((error,_req,res,_next)=>res.status(error.status||500).json({code:error.code}));
@@ -120,6 +123,7 @@ test('từ chối yêu cầu lưu lịch sử, mở đường sản xuất và c
   const transition = { user: admin, params, body: { status: 'in_production' } };
   const requested = await service.cancelOrder(customer);
   await assert.rejects(service.cancelOrder(customer), { code: 'CANCEL_UNAVAILABLE' });
+  // Khi còn yêu cầu hủy đang chờ, Admin không chuyển đơn sang sản xuất được.
   await assert.rejects(state.transitionOrder(transition), { code: 'ORDER_CANCEL_REQUESTED' });
   const decision = { request_id: requested.cancel_request.request_id, reason: 'Đã chuẩn bị vật liệu' };
   const express = require('express');
@@ -133,6 +137,7 @@ test('từ chối yêu cầu lưu lịch sử, mở đường sản xuất và c
   await new Promise(resolve => server.once('listening', resolve));
   const url = `http://127.0.0.1:${server.address().port}/api/admin/orders/9/cancel/reject`;
   const reject = body => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  // request_id không khớp yêu cầu đang chờ phải bị chặn và không được xóa yêu cầu.
   const stale = await reject({ ...decision, request_id: 999 });
   assert.equal(stale.status, 409);
   assert.deepEqual(await stale.json(), { code: 'CANCEL_REQUEST_CHANGED' });
@@ -146,6 +151,8 @@ test('từ chối yêu cầu lưu lịch sử, mở đường sản xuất và c
   assert.deepEqual(events.map(({ toStatus, actorUserId, reason }) => [toStatus, actorUserId, reason]), [
     ['cancel_requested', 7, 'Đặt nhầm'], ['cancel_rejected', 1, 'Đã chuẩn bị vật liệu'],
   ]);
+  // Gửi lại cùng quyết định (ví dụ bấm hai lần) bị chặn vì yêu cầu đã được xử lý; sau đó đơn
+  // được chuyển sang sản xuất và khách không thể gửi yêu cầu hủy nữa.
   const duplicate = await reject(decision);
   assert.equal(duplicate.status, 409);
   assert.deepEqual(await duplicate.json(), { code: 'CANCEL_UNAVAILABLE' });

@@ -1,3 +1,4 @@
+// Truy vấn SQL quản trị sản phẩm: lọc, phân trang, xem nhanh, tạo nháp, cập nhật, archive, xóa mềm và thống kê.
 const { AppError } = require("../../utils/app-error");
 const db = require("../payments/db-session.model");
 const { choicesQuery, groupOrder } = require("./categories.model");
@@ -18,6 +19,7 @@ const insertImages = `
   FROM OPENJSON(@images);
 `;
 
+// bindProductFields: xử lý một bước riêng của module này.
 function bindProductFields(request, { name, category, price, description, images }) {
   request.input("name", db.sql.NVarChar(200), name);
   request.input("category", db.sql.VarChar(32), category);
@@ -26,6 +28,7 @@ function bindProductFields(request, { name, category, price, description, images
   request.input("images", db.sql.NVarChar(db.sql.MAX), images === null ? null : JSON.stringify(images));
 }
 
+// list: truy vấn danh sách theo bộ lọc đã chuẩn hóa.
 async function list({ page, search, category, isActive, isRemoved, sort, hasQr }) {
   const request = await db.createRequest();
   request.input("search", db.sql.NVarChar(200), search);
@@ -64,6 +67,7 @@ async function list({ page, search, category, isActive, isRemoved, sort, hasQr }
   return { items: recordsets[0], page, page_size: PAGE_SIZE, total: recordsets[1][0].total, categories: recordsets[2] };
 }
 
+// quickView: lấy thông tin sản phẩm cùng ảnh và thành phần trong một lần đọc.
 async function quickView(productId) {
   const request = await db.createRequest();
   request.input("productId", db.sql.Int, productId);
@@ -80,6 +84,7 @@ async function quickView(productId) {
   return product ? { ...product, images: recordsets[1], components: recordsets[2], categories: recordsets[3] } : null;
 }
 
+// create: tạo dữ liệu mới trong transaction và bảo vệ thao tác đồng thời.
 function create(product) {
   return db.runInTransaction(null, async (transaction) => {
     const request = await db.createRequest(transaction);
@@ -113,6 +118,7 @@ function create(product) {
   });
 }
 
+// update: cập nhật có kiểm soát phiên bản để tránh ghi đè dữ liệu mới.
 function update(product) {
   return db.runInTransaction(null, async (transaction) => {
     const request = await db.createRequest(transaction);
@@ -169,6 +175,7 @@ function update(product) {
   });
 }
 
+// archive: ngừng kinh doanh mà không xóa vật lý bản ghi.
 async function archive(productId) {
   const request = await db.createRequest();
   request.input("productId", db.sql.Int, productId);
@@ -185,6 +192,7 @@ async function archive(productId) {
   return recordsets[0]?.[0] ?? recordsets[1]?.[0] ?? null;
 }
 
+// setRemoval: đánh dấu xóa mềm hoặc khôi phục bản ghi.
 async function setRemoval({ productId, remove }) {
   const request = await db.createRequest();
   request.input("productId", db.sql.Int, productId);
@@ -207,6 +215,7 @@ async function setRemoval({ productId, remove }) {
   return recordsets[0]?.[0] ?? recordsets[1]?.[0] ?? null;
 }
 
+// summary: tổng hợp số liệu theo khoảng thời gian UTC.
 async function summary({ from, to }) {
   const request = await db.createRequest();
   request.input("from", db.sql.DateTime2(3), from);

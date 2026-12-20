@@ -1,6 +1,6 @@
--- Chỉ đọc. Chọn đúng cơ sở dữ liệu local hoặc kiểm thử trước khi chạy.
--- Danh mục đối chiếu lấy từ manifest.json và các migration 007, 008, 012.
--- Báo riêng phiên bản SP6 cũ vì các bản ghi tài nguyên có thể được nạp sau.
+-- CHỈ ĐỌC. Chọn đúng cơ sở dữ liệu local hoặc thử nghiệm trước khi chạy.
+-- Danh mục đối chiếu lấy từ manifest.json và migration 007/008/012.
+-- Báo riêng SP6 v1 lịch sử vì các bản ghi tài nguyên có thể được nạp sau.
 SET NOCOUNT ON;
 
 SELECT N'MISSING_TABLE' AS status, required.table_name

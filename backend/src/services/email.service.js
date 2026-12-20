@@ -38,6 +38,7 @@ function validateSendEmailInput({ to, subject, text }) {
     throw error;
   }
 
+   // Kiểm tra định dạng địa chỉ email người nhận.
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailPattern.test(to.trim())) {
@@ -68,6 +69,7 @@ async function sendEmail({ to, subject, text, html, eventKey }, { fetchImpl = fe
     // Bổ sung nội dung HTML và khóa chống gửi trùng khi bên gọi có cung cấp.
     if (typeof html === 'string' && html.trim()) body.htmlContent = html;
     if (idempotencyKey) body.headers = { IdempotencyKey: idempotencyKey };
+    // Gửi yêu cầu đến Brevo với thời gian chờ tối đa 15 giây.
     response = await fetchImpl(BREVO_API_URL, {
       method: 'POST',
       headers: {
@@ -85,6 +87,7 @@ async function sendEmail({ to, subject, text, html, eventKey }, { fetchImpl = fe
     throw error;
   }
 
+  // Đọc dữ liệu phản hồi từ Brevo.
   let responseBody;
 
   try {

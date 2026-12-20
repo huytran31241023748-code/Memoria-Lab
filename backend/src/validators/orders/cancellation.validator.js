@@ -1,5 +1,7 @@
 const { AppError } = require('../../utils/app-error');
 const { getOrder } = require('./query.validator');
+// Khách chỉ được gửi trường reason (1–1000 ký tự sau khi bỏ khoảng trắng). Trường khác như user_id
+// bị từ chối để danh tính luôn lấy từ phiên đăng nhập.
 function cancelOrder(input) {
   const {userId,orderId}=getOrder(input);
   if (!input.body || typeof input.body !== 'object' || Array.isArray(input.body) || Object.keys(input.body).some(key=>key!=='reason')) throw new AppError(400,'CANCEL_INPUT_INVALID','Thông tin không hợp lệ.');
@@ -8,6 +10,8 @@ function cancelOrder(input) {
   return {userId,orderId,reason};
 }
 
+// Admin: reason bắt buộc khi từ chối, tùy chọn khi duyệt (nếu gửi thì cũng phải 1–1000 ký tự).
+// request_id là history_id của yêu cầu đang chờ; để trống khi yêu cầu chưa có dòng lịch sử (xem service).
 function resolveCancel(input, { requireReason = false } = {}) {
   const { userId, role, orderId } = getOrder(input);
   if (role !== 'admin') throw new AppError(403, 'FORBIDDEN', 'Không có quyền.');

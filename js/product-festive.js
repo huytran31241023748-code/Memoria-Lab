@@ -1,3 +1,4 @@
+// Hiệu ứng Giáng sinh trên catalog/chi tiết: bố trí vật trang trí, phản ứng sao và quỹ đạo tương tác.
 import { mountCatalogFrost } from "./product-frost.js?v=detail-20261212";
 
 const header = document.querySelector(".site-header");
@@ -21,10 +22,12 @@ const photoSlots = ["edge-left", "edge-right", "photo-top"];
 const toyReactions = new WeakMap();
 let previousColumns = 0;
 
+// sizeHero: xử lý một bước riêng của module giao diện.
 function sizeHero() {
   document.documentElement.style.setProperty("--catalog-header-height", `${header.offsetHeight}px`);
 }
 
+// placeToy: xử lý một bước riêng của module giao diện.
 function placeToy(card, slot, { image, label, motion }, idle) {
   const toy = document.createElement("button");
   toy.type = "button";
@@ -45,6 +48,7 @@ function placeToy(card, slot, { image, label, motion }, idle) {
   card.append(toy);
 }
 
+// decorateProductGrid: bố trí vật trang trí theo số cột hiện tại.
 function decorateProductGrid(force = false) {
   const columns = getComputedStyle(productList).gridTemplateColumns.split(" ").length;
   if (columns === previousColumns && !force) return;
@@ -108,6 +112,7 @@ if (productList) {
   if (detail.hidden) observer.observe(detail, { attributes: true, attributeFilter: ["hidden"] });
 }
 
+// scatterStars: tạo chuyển động sao bắn ra.
 function scatterStars(stars) {
   return stars.map((star, index) => {
     const size = between(5, 12);
@@ -141,6 +146,7 @@ function scatterStars(stars) {
   });
 }
 
+// orbitStars: tạo chuyển động quỹ đạo của vật trang trí.
 function orbitStars(toy, stars) {
   const art = toy.querySelector("img");
   if (reducedMotion.matches || typeof art.animate !== "function") return 630;

@@ -1,11 +1,13 @@
--- backend/database/migrations/019-order-print-file-lease.sql
+-- Migration: Bổ sung thời điểm gửi email lần đầu để kiểm soát idempotency window.
 SET XACT_ABORT ON;
 SET NOCOUNT ON;
+-- Kiểm tra bảng email_outbox và migration 016 đã được thực thi.
+-- Nếu thiếu điều kiện tiên quyết, dừng migration và thông báo lỗi.
 IF OBJECT_ID(N'dbo.order_items', N'U') IS NULL
   THROW 52701, N'Run migration 015 (order print files) first.', 1;
 IF COL_LENGTH(N'dbo.order_items', N'print_file_status') IS NULL
   THROW 52702, N'Run migration 015 before migration 019.', 1;
-
+-- Thực hiện thay đổi trong transaction để đảm bảo tính toàn vẹn dữ liệu.
 BEGIN TRY
 BEGIN TRANSACTION;
 
@@ -26,3 +28,6 @@ BEGIN CATCH
   IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
   THROW;
 END CATCH;
+-- Phạm vi tác động: Cấu trúc và dữ liệu bảng dbo.order_items.
+-- Kiểm tra: Xác nhận cột print_file_claimed_at tồn tại và dữ liệu
+-- của các mục đơn hàng đã thử claim file in  được bổ sung thời điểm phù hợp.

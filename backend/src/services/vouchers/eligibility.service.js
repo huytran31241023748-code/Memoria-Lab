@@ -1,3 +1,4 @@
+// Tính voucher trên phần tiền hàng đủ điều kiện, kiểm tra thời hạn và các lượt đã giữ hoặc đã dùng.
 const database = require("../../config/database");
 const { AppError } = require("../../utils/app-error");
 
@@ -19,6 +20,7 @@ function assertVoucherAvailable(voucher) {
   }
 }
 
+// Tính cả lượt reserved và consumed để nhiều đơn chờ thanh toán không vượt giới hạn voucher.
 async function assertVoucherUsageAvailable(transaction, voucher, userId) {
   const request = new database.sql.Request(transaction);
   request.input("voucher_id", database.sql.Int, voucher.voucher_id);
@@ -71,6 +73,7 @@ async function getEligibleSubtotal(transaction, voucher, items, subtotal) {
   return eligibleSubtotal;
 }
 
+// Loại dòng đang giảm giá trực tiếp khỏi cả tiền xét mức tối thiểu và tiền tính voucher.
 function voucherBasket(items, subtotal) {
   if (!items.some((item) => item.promotionId != null)) return { items, subtotal };
   const regular = items.filter((item) => item.promotionId == null);
@@ -118,6 +121,7 @@ async function evaluateVoucher(transaction, { voucherCode, userId, items = [], s
   let discount = voucher.value;
 
   if (voucher.type === "percent") {
+    // Đổi phần trăm sang phần vạn rồi chia nguyên; tiền giảm không vượt trần hoặc tiền hàng đủ điều kiện.
     const basisPoints = BigInt(Math.round(voucher.value * 100));
     discount = Number((BigInt(eligibleSubtotal) * basisPoints) / 10000n);
   }

@@ -1,3 +1,4 @@
+// Kiểm tra quy cách mẫu, mapping SP8, quyền công bố và nội dung file thực mà không ghi database.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const manifest = require('../../assets/studio/manifest.json');

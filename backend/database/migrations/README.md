@@ -41,6 +41,15 @@ Bảy phiên bản mẫu confirmed đã thấy: **TPL-CD-01 v1, TPL-FR-01 v1, TP
 - Chưa có SHA chính xác của file tại thời điểm Huy sao chép chạy SQL; không gán SHA main hiện tại thành bằng chứng phiên bản đã chạy.
 
 
+## 031 · Đề xuất sản phẩm cá nhân hóa — Vũ Huy, 18/12/2026
+
+- [031-recommendation-events.sql](031-recommendation-events.sql) tạo `dbo.recommendation_events` (`user_id`/`visitor_hash` SHA-256, `event_type` view/search/cart_add/wishlist_add, `product_id`, `search_term`, `created_at`) cùng FK, 3 CHECK, 3 index. Chạy sau baseline và 014, có transaction, `XACT_ABORT`, chạy lại được; bảng sẵn có nhưng khác cấu trúc thì THROW. Không seed, không sửa bảng cũ (kể cả `product_views`). Lịch sử mua đọc trực tiếp `orders` đã thanh toán, chưa hủy.
+- [031-recommendation-events-verify.sql](031-recommendation-events-verify.sql) chỉ đọc, trả 7 dòng `problem_rows = 0`.
+- [031-recommendation-events-rollback.sql](031-recommendation-events-rollback.sql) chỉ xóa bảng mới; từ chối khi còn dữ liệu nếu chưa đặt `@confirm_delete_events = 1`.
+- [031-recommendation-events-fixture.local.sql](031-recommendation-events-fixture.local.sql) là dữ liệu thử, chỉ chạy được trên `MemoriaLab_Reco_Local`, chặn Azure.
+- Đã chạy local 18/12/2026 (SQL Server 2022 Express `SQLEXPRESS`, DB `MemoriaLab_Reco_Local` dựng đủ nhóm 1–5 + 030): 031 ×2, verify 7/7, rollback rồi chạy lại, fixture ×2 đều OK.
+- **Chưa áp dụng `MemoriaLab_Dev` (Azure).** Người có quyền DDL chạy 031 rồi verify; KHÔNG chạy fixture. Chi tiết: [docs/recommendation/database-design.md](../../../docs/recommendation/database-design.md).
+
 ## Sửa tên template — Assets local, 12/12/2026
 
 [admin-assets-template-names.local.sql](admin-assets-template-names.local.sql) chỉ sửa `name` và `updated_at` của năm mã/phiên bản: CD/FR/PS-02/QR v1, SB v2. Script kiểm tra instance `PhuCuong\SQLEXPRESS02`, DB `MemoriaLab_CuongGD3_AdminAssets`, EngineEdition 4; dùng transaction và so sánh nhị phân với tên cũ đã đọc từ SQL. Thiếu bản ghi, trùng bản ghi hoặc tên khác dự kiến thì rollback. Tên đã đúng được bỏ qua; không đổi cấu hình, mapping, phiên bản, đường dẫn hay snapshot lịch sử. Không sửa/chạy lại 007 hoặc 012; không dùng trên Azure/DB chung.

@@ -1,3 +1,4 @@
+// Kiểm tra và lưu cấu hình voucher, phạm vi sản phẩm, giới hạn sử dụng trong transaction.
 const database = require("../../config/database");
 const { AppError } = require("../../utils/app-error");
 
@@ -108,6 +109,7 @@ async function inTransaction(operation) {
   }
 }
 
+// Đếm cả lượt giữ và đã dùng; remaining_count=null biểu thị voucher không giới hạn tổng lượt.
 async function listVouchers() {
   const pool = await database.getPool();
   const { recordset } = await pool.request().query(`
@@ -248,6 +250,7 @@ async function pauseVoucher({ params }) {
   return voucher;
 }
 
+// Voucher đã có đơn/lượt sử dụng chỉ được tạm dừng; không xóa dấu vết phục vụ đối chiếu lịch sử.
 async function deleteVoucher({ params }) {
   const id = readVoucherId(params);
 

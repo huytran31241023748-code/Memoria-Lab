@@ -120,7 +120,8 @@ test("Dashboard chọn cả tám KPI, giữ lựa chọn qua lọc ngày và kh�
     paidOrderCount: 5,
     averageOrderValueVnd: "264200",
     totalOrders: 4,
-    daily: [{ ...emptyDay, date: "2026-12-10", revenueVnd: "1000", paidOrderCount: 1, averageOrderValueVnd: "1000", newCustomers: 2 }],
+    // Dữ liệu phải nằm trong mặc định 7 ngày qua; dùng ngày hiện tại để test không hết hạn theo thời gian.
+    daily: [{ ...emptyDay, date: new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()), revenueVnd: "1000", paidOrderCount: 1, averageOrderValueVnd: "1000", newCustomers: 2 }],
     newCustomers: 2,
     soldProductsQuantity: 10,
     unpaidOrders: 2,

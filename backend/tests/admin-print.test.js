@@ -1,3 +1,4 @@
+// Kiểm tra workspace dùng phiên bản đã mua, tách thành phần SP8 và chặn file lỗi trước khi đọc kho giả.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { Readable } = require('node:stream');

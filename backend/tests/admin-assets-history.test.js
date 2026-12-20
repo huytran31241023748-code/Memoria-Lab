@@ -1,3 +1,4 @@
+// Dùng model giả lập để kiểm tra tài nguyên lịch sử giữ đúng file, định danh và liên kết thiết kế.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const database = require('../src/config/database');
@@ -26,6 +27,7 @@ test('version persistence binds canonical seeded sticker codes without changing 
   assert.deepEqual(JSON.parse(calls[1].values.ids), [93]);
 });
 
+// Giả lập dữ liệu trong bộ nhớ và dùng t.mock để phục hồi hàm sau từng ca, không ghi SQL thật.
 function fakeAssetStore(t, { history, fileId = 11 }) {
   const stored = { asset_id: 8, code: 'STK_CUSTOM', type: 'sticker', name: 'Ảnh cũ',
     file_id: 11, in_history: history, updated_at: '2026-12-12T10:00:00Z', products: [] };

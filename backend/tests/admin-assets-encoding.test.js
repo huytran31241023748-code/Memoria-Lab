@@ -1,3 +1,4 @@
+// Kiểm tra bộ nạp SQL giữ nguyên tiếng Việt UTF-8 và từ chối đầu vào dùng mã hóa cũ.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

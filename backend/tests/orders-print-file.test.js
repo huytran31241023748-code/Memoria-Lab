@@ -1,3 +1,4 @@
+// Kiểm tra worker SP7, lượt nhận việc hết hạn và đọc thành phẩm sẵn có bằng SQL/R2 giả lập.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createOrderPrintDispatcher } = require("../src/services/orders/print-file.service");
