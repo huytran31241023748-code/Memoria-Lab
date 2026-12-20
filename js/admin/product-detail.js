@@ -1,3 +1,4 @@
+// Giao diện đọc/chỉnh sửa sản phẩm Admin, quản lý ảnh, preset thành phần, xác nhận dữ liệu và lưu qua API.
 import { catalogImageUrl, productStatus, renderProductGallery, setProductCategoryOptions } from "./product-dialogs.js";
 
 const layouts = [
@@ -11,11 +12,13 @@ const layouts = [
 const imageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const imageLimit = 3 * 1024 * 1024;
 
+// imageCount: xử lý một bước riêng của module giao diện.
 function imageCount(component) {
   const { min_photos: min, max_photos: max } = component;
   return min === max ? `${min} ảnh` : `${min}–${max} ảnh`;
 }
 
+// mountProductDetail: xử lý một bước riêng của module giao diện.
 export function mountProductDetail(root, { request, categories, currency, timestamp, confirmChange }) {
   const document = root.ownerDocument;
   const view = document.defaultView;
@@ -33,6 +36,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
   let screen;
   let saved;
 
+// element: xử lý một bước riêng của module giao diện.
   function element(tag, text, className) {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -40,6 +44,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
     return node;
   }
 
+// renderRead: hiển thị dữ liệu sản phẩm ở chế độ chỉ đọc.
   function renderRead(product) {
     renderProductGallery(product, { hero: find("hero"), noImage: find("no-image"), thumbs: find("thumbs") });
     find("fact-code").textContent = `SP${product.product_id}`;
@@ -69,11 +74,13 @@ export function mountProductDetail(root, { request, categories, currency, timest
     find("actions").hidden = find("read").hidden = false;
   }
 
+// showImageError: xử lý một bước riêng của module giao diện.
   function showImageError(message = "") {
     imageError.textContent = message;
     imageError.hidden = !message;
   }
 
+// action: xử lý một bước riêng của module giao diện.
   function action(text, handler, label) {
     const button = element("button", text, "admin-products-button");
     button.type = "button";
@@ -82,10 +89,12 @@ export function mountProductDetail(root, { request, categories, currency, timest
     return button;
   }
 
+// discardPhoto: xử lý một bước riêng của module giao diện.
   function discardPhoto(photo) {
     if (photo.preview) view.URL.revokeObjectURL(photo.preview);
   }
 
+// renderImages: xử lý một bước riêng của module giao diện.
   function renderImages(editing) {
     const { photos } = editing;
     find("image-count").textContent = `${photos.length}/5 ảnh`;
@@ -119,6 +128,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
     }));
   }
 
+// addFiles: kiểm tra ảnh trước khi tạo bản xem trước cục bộ.
   function addFiles(files) {
     const editing = screen?.editing;
     if (!editing || editing.saving || !files.length) return;
@@ -135,6 +145,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
     renderImages(editing);
   }
 
+// addImageLink: xử lý một bước riêng của module giao diện.
   function addImageLink() {
     const editing = screen?.editing;
     const path = imageLink.value.trim().replace(/^\/(?=images\/)/, "");
@@ -153,6 +164,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
     renderImages(editing);
   }
 
+// renderEditComponents: dựng các trường chỉnh sửa thành phần theo loại sản phẩm.
   function renderEditComponents(editing) {
     componentList.replaceChildren(...editing.components.map((item, index) => {
       const row = element("div", undefined, "admin-product-detail-component-editor");
@@ -189,6 +201,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
     add.disabled = editing.components.length >= 2;
   }
 
+// renderEdit: xử lý một bước riêng của module giao diện.
   function renderEdit(state, product) {
     const knownPaths = [...new Set(product.images.map((image) => image.image_path))];
     const hasStudio = product.product_id >= 1 && product.product_id <= 8;
@@ -223,6 +236,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
     form.hidden = false;
   }
 
+// load: gửi request và cập nhật trạng thái tải/kết quả.
   async function load(id, editing) {
     close();
     root.hidden = false;
@@ -274,6 +288,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
     }
   }
 
+// close: xử lý một bước riêng của module giao diện.
   function close() {
     screen?.request.abort();
     screen?.editing?.photos.forEach(discardPhoto);
@@ -281,6 +296,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
     root.hidden = true;
   }
 
+// saveFields: xử lý một bước riêng của module giao diện.
   function saveFields(editing) {
     const version = editing.product.updated_at ? new Date(editing.product.updated_at).toISOString() : null;
     const fields = {
@@ -379,6 +395,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
   for (const [button, operation] of [["stop", "pause"], ["remove", "remove"], ["restore", "restore"]]) {
     find(button).addEventListener("click", () => { if (screen?.product) confirmChange(screen.product, operation); });
   }
+// refresh: đồng bộ mục tiêu hiệu ứng khi nội dung thay đổi.
   function refresh() { if (screen) load(screen.id, screen.isEdit); }
   find("retry").addEventListener("click", refresh);
 

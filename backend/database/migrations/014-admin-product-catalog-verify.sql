@@ -1,11 +1,14 @@
+-- Migration hậu kiểm schema quản lý sản phẩm Admin: xác nhận cột, unique index và check constraint đã triển khai, sau đó thống kê catalog.
 SET NOCOUNT ON;
 
+-- Kiểm tra điều kiện schema/index/constraint; THROW dừng bước verify nếu cấu hình chưa đầy đủ.
 IF OBJECT_ID(N'dbo.products', N'U') IS NULL
    OR COL_LENGTH(N'dbo.products', N'admin_updated_at') IS NULL
    OR COL_LENGTH(N'dbo.products', N'admin_create_request_id') IS NULL
    OR COL_LENGTH(N'dbo.products', N'admin_removed_at') IS NULL
     THROW 51421, N'Chưa áp dụng đầy đủ migration Admin Sản phẩm trên database này.', 1;
 
+-- Kiểm tra điều kiện schema/index/constraint; THROW dừng bước verify nếu cấu hình chưa đầy đủ.
 IF NOT EXISTS (
     SELECT 1 FROM sys.indexes
     WHERE object_id = OBJECT_ID(N'dbo.products') AND name = N'UX_products_admin_create_request'
@@ -13,6 +16,7 @@ IF NOT EXISTS (
 )
     THROW 51422, N'Thiếu chỉ mục chống gửi trùng khi thêm sản phẩm.', 1;
 
+-- Kiểm tra điều kiện schema/index/constraint; THROW dừng bước verify nếu cấu hình chưa đầy đủ.
 IF NOT EXISTS (
     SELECT 1 FROM sys.check_constraints
     WHERE parent_object_id = OBJECT_ID(N'dbo.products') AND name = N'CK_products_admin_removed_inactive'

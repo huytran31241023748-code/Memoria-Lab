@@ -1,17 +1,21 @@
+// Nghiệp vụ danh mục: xác thực đầu vào, chuẩn hóa lỗi SQL, xử lý không tìm thấy và xung đột cập nhật.
 const model = require("../../models/products/categories.model");
 const validation = require("../../validators/products/categories.validator");
 const { AppError } = require("../../utils/app-error");
 
+// notFound: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 function notFound() {
   return new AppError(404, "CATEGORY_NOT_FOUND", "Không tìm thấy danh mục.");
 }
 
+// detail: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 async function detail({ params } = {}) {
   const category = await model.detail(validation.categoryCode(params?.code));
   if (!category) throw notFound();
   return category;
 }
 
+// write: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 async function write(operation) {
   try {
     return await operation();
@@ -23,10 +27,12 @@ async function write(operation) {
   }
 }
 
+// create: chuẩn hóa dữ liệu và mã yêu cầu để retry an toàn.
 function create(command) {
   return write(() => model.create(validation.create(command)));
 }
 
+// update: thực hiện bước nghiệp vụ/kiểm tra riêng của module.
 async function update(changes) {
   const category = await write(() => model.update(changes));
   if (category) return category;

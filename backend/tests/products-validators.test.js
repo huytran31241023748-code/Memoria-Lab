@@ -1,3 +1,4 @@
+// Kiểm thử validator danh sách và chi tiết sản phẩm, bao gồm giá trị hợp lệ, mặc định và dữ liệu sai.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -13,6 +14,7 @@ function expectAppError(fn, status, code) {
   });
 }
 
+// Kịch bản "Danh sách: sử dụng giá trị mặc định": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: sử dụng giá trị mặc định", () => {
   assert.deepEqual(listProducts({ query: {} }), {
     search: undefined,
@@ -26,6 +28,7 @@ test("Danh sách: sử dụng giá trị mặc định", () => {
   });
 });
 
+// Kịch bản "Danh sách: chấp nhận các bộ lọc hợp lệ": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: chấp nhận các bộ lọc hợp lệ", () => {
   assert.deepEqual(
     listProducts({
@@ -53,6 +56,7 @@ test("Danh sách: chấp nhận các bộ lọc hợp lệ", () => {
   );
 });
 
+// Kịch bản "Danh sách: từ chối danh mục không hợp lệ": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: từ chối danh mục không hợp lệ", () => {
   expectAppError(
     () => listProducts({ query: { category: "unknown" } }),
@@ -61,12 +65,14 @@ test("Danh sách: từ chối danh mục không hợp lệ", () => {
   );
 });
 
+// Kịch bản "Danh sách: nhận bộ lọc mã QR và từ chối giá trị khác boolean": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: nhận bộ lọc mã QR và từ chối giá trị khác boolean", () => {
   assert.equal(listProducts({ query: { has_qr: "true" } }).hasQr, true);
   assert.equal(listProducts({ query: { has_qr: "false" } }).hasQr, false);
   expectAppError(() => listProducts({ query: { has_qr: "1" } }), 400, "VALIDATION_ERROR");
 });
 
+// Kịch bản "Danh sách: từ chối chất liệu không hợp lệ": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: từ chối chất liệu không hợp lệ", () => {
   expectAppError(
     () => listProducts({ query: { material: "Unknown" } }),
@@ -75,6 +81,7 @@ test("Danh sách: từ chối chất liệu không hợp lệ", () => {
   );
 });
 
+// Kịch bản "Danh sách: từ chối kích thước không hợp lệ": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: từ chối kích thước không hợp lệ", () => {
   expectAppError(
     () => listProducts({ query: { physical_size: "999 cm" } }),
@@ -83,6 +90,7 @@ test("Danh sách: từ chối kích thước không hợp lệ", () => {
   );
 });
 
+// Kịch bản "Danh sách: từ chối chủ đề không hợp lệ": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: từ chối chủ đề không hợp lệ", () => {
   expectAppError(
     () => listProducts({ query: { theme: "Unknown" } }),
@@ -91,6 +99,7 @@ test("Danh sách: từ chối chủ đề không hợp lệ", () => {
   );
 });
 
+// Kịch bản "Danh sách: từ chối giá âm": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: từ chối giá âm", () => {
   expectAppError(
     () => listProducts({ query: { min_price: "-1" } }),
@@ -99,6 +108,7 @@ test("Danh sách: từ chối giá âm", () => {
   );
 });
 
+// Kịch bản "Danh sách: từ chối giá thập phân": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: từ chối giá thập phân", () => {
   expectAppError(
     () => listProducts({ query: { max_price: "100.5" } }),
@@ -107,6 +117,7 @@ test("Danh sách: từ chối giá thập phân", () => {
   );
 });
 
+// Kịch bản "Danh sách: từ chối min_price lớn hơn max_price": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: từ chối min_price lớn hơn max_price", () => {
   expectAppError(
     () =>
@@ -118,6 +129,7 @@ test("Danh sách: từ chối min_price lớn hơn max_price", () => {
   );
 });
 
+// Kịch bản "Danh sách: từ chối kiểu sắp xếp không hợp lệ": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Danh sách: từ chối kiểu sắp xếp không hợp lệ", () => {
   expectAppError(
     () => listProducts({ query: { sort: "random" } }),
@@ -126,6 +138,7 @@ test("Danh sách: từ chối kiểu sắp xếp không hợp lệ", () => {
   );
 });
 
+// Kịch bản "Chi tiết: chấp nhận ID hợp lệ": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Chi tiết: chấp nhận ID hợp lệ", () => {
   assert.deepEqual(
     getProduct({ params: { productId: "1" } }),
@@ -133,6 +146,7 @@ test("Chi tiết: chấp nhận ID hợp lệ", () => {
   );
 });
 
+// Kịch bản "Chi tiết: từ chối ID bị thiếu": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Chi tiết: từ chối ID bị thiếu", () => {
   expectAppError(
     () => getProduct({ params: {} }),
@@ -141,6 +155,7 @@ test("Chi tiết: từ chối ID bị thiếu", () => {
   );
 });
 
+// Kịch bản "Chi tiết: từ chối ID bằng 0": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Chi tiết: từ chối ID bằng 0", () => {
   expectAppError(
     () => getProduct({ params: { productId: "0" } }),
@@ -149,6 +164,7 @@ test("Chi tiết: từ chối ID bằng 0", () => {
   );
 });
 
+// Kịch bản "Chi tiết: từ chối ID âm, chữ và số thập phân": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Chi tiết: từ chối ID âm, chữ và số thập phân", () => {
   for (const productId of ["-1", "abc", "1.5", ""]) {
     expectAppError(
@@ -159,6 +175,7 @@ test("Chi tiết: từ chối ID âm, chữ và số thập phân", () => {
   }
 });
 
+// Kịch bản "Chi tiết: từ chối ID vượt giới hạn số nguyên an toàn": xác nhận hành vi mong đợi và các trường hợp biên của luồng.
 test("Chi tiết: từ chối ID vượt giới hạn số nguyên an toàn", () => {
   expectAppError(
     () =>
