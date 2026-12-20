@@ -16,7 +16,7 @@ function show(message) {
 }
 
 // Sau xác thực, đọc lại phiên từ máy chủ để xác định trang đích theo vai trò.
-async function feedback(result, provider) {
+async function feedback(result) {
   if (result === 'success' && mode !== 'link') {
     const response = await apiRequest('auth/me', { cache: 'no-store' });
     const destination = loginDestination(response.data.user?.role || response.data.role, sessionStorage.getItem(key), location.href);
@@ -25,16 +25,13 @@ async function feedback(result, provider) {
     return;
   }
   if (result === 'failed') show('Chưa thể xác thực. Bạn có thể thử lại hoặc dùng email và mật khẩu.');
-  // Hướng dẫn đăng ký hoặc liên kết theo nhà cung cấp khi chưa tìm thấy tài khoản tương ứng.
+  // Hướng dẫn đăng ký hoặc liên kết khi chưa tìm thấy tài khoản tương ứng.
   if (result === 'UNLINKED') {
-    const google = provider === 'google';
-    show(google
-      ? 'Google chưa liên kết với Memoria Lab. Nếu đã có tài khoản, hãy đăng nhập bằng email rồi liên kết Google trong hồ sơ.'
-      : 'Facebook chưa liên kết với Memoria Lab. Hãy đăng nhập hoặc đăng ký bằng email, rồi liên kết Facebook trong hồ sơ.');
+    show('Google chưa liên kết với Memoria Lab. Nếu đã có tài khoản, hãy đăng nhập bằng email rồi liên kết Google trong hồ sơ.');
     const link = document.createElement('a');
     const next = safeReturnPath(sessionStorage.getItem(key), location.href);
     link.href = '/register.html' + (next ? '?next=' + encodeURIComponent(next) : '');
-    link.textContent = google ? 'Đến trang đăng ký bằng Google' : 'Đăng ký bằng email';
+    link.textContent = 'Đến trang đăng ký bằng Google';
     status.append(link);
   }
   if (result === 'EMAIL_IN_USE') show('Email đã có tài khoản. Hãy đăng nhập bằng mật khẩu rồi liên kết Google trong hồ sơ.');
@@ -42,7 +39,7 @@ async function feedback(result, provider) {
 }
 
 // Mở cửa sổ xác thực nếu trình duyệt hỗ trợ kênh liên lạc giữa các cửa sổ.
-function openProvider(provider, unlock) {
+function openProvider(unlock) {
   if (!window.BroadcastChannel || !crypto.randomUUID || !matchMedia('(min-width: 761px) and (pointer: fine)').matches) return null;
   const width = Math.min(680, innerWidth - 40);
   const height = Math.min(850, innerHeight - 60);
@@ -55,7 +52,7 @@ function openProvider(provider, unlock) {
   // Ghi mã kênh vào cửa sổ con để kết quả quay về đúng lượt xác thực.
   popup.sessionStorage.setItem(marker, id);
   popup.document.title = 'Memoria Lab';
-  popup.document.body.textContent = 'Đang kết nối với ' + (provider === 'google' ? 'Google' : 'Facebook') + '…';
+  popup.document.body.textContent = 'Đang kết nối với Google…';
   const channel = new BroadcastChannel(id);
   // Theo dõi việc đóng cửa sổ để mở lại các nút nếu khách dừng giữa chừng.
   const watch = setInterval(() => {
@@ -73,7 +70,7 @@ function openProvider(provider, unlock) {
   channel.onmessage = ({ data }) => {
     stopListening();
     if (data === 'linked') location.replace('/account.html?social=linked#profile');
-    else feedback(data, provider).catch(() => show('Chưa xác nhận được phiên. Vui lòng thử lại.'));
+    else feedback(data).catch(() => show('Chưa xác nhận được phiên. Vui lòng thử lại.'));
   };
   return popup;
 }
@@ -90,52 +87,45 @@ async function mount() {
     window.close();
     return;
   }
-  await feedback(result, sessionStorage.getItem('memoria.social.provider'));
+  await feedback(result);
   if (result === 'success') return;
-  // Đọc danh sách phương thức đã cấu hình và trạng thái liên kết khi đang ở hồ sơ.
+  // Chỉ hiển thị nút Google khi đã cấu hình trên máy chủ.
   const { data } = await apiRequest(mode === 'link' ? 'auth/social/linked' : 'auth/social', { cache: 'no-store' });
-  if (result === 'linked' && data.linked?.length) show('Đã liên kết tài khoản.');
-  for (const provider of data.providers) {
-    // Chỉ đưa Google vào danh sách lựa chọn khi tạo tài khoản mới.
-    if (mode === 'register' && provider !== 'google') continue;
-    const linked = data.linked?.includes(provider);
-    const name = provider === 'google' ? 'Google' : 'Facebook';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'access-provider ' + provider;
-    button.disabled = Boolean(linked);
-    const prefix = mode === 'link' ? (linked ? 'Đã liên kết ' : 'Liên kết ')
-      : mode === 'register' ? 'Đăng ký bằng ' : 'Đăng nhập bằng ';
-    button.textContent = prefix + name;
-    // Tạm khóa các nút để tránh mở nhiều lượt đăng nhập cùng lúc.
-    button.addEventListener('click', async () => {
+  if (!data.providers.includes('google')) return;
+  const linked = data.linked?.includes('google') ?? false;
+  if (result === 'linked' && linked) show('Đã liên kết tài khoản.');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'access-provider google';
+  button.disabled = linked;
+  button.textContent = mode === 'link' ? (linked ? 'Đã liên kết Google' : 'Liên kết Google')
+    : mode === 'register' ? 'Đăng ký bằng Google' : 'Đăng nhập bằng Google';
+  // Tạm khóa nút để tránh mở nhiều lượt xác thực cùng lúc.
+  button.addEventListener('click', async () => {
+    stopListening?.();
+    const unlock = () => { button.disabled = false; };
+    button.disabled = true;
+    status.hidden = true;
+    let popup;
+    try {
+      // Lưu đích quay lại cho luồng đăng nhập hoặc đăng ký trước khi rời trang.
+      if (mode !== 'link') sessionStorage.setItem(key, params.get('next') || '/account.html');
+      popup = openProvider(unlock);
+      const response = await apiRequest('auth/social/google/start', {
+        method: 'POST', body: JSON.stringify({ mode }), signal: AbortSignal.timeout(15000)
+      });
+      // Chuyển hướng ngay trong thẻ hiện tại nếu trình duyệt chặn cửa sổ mới.
+      if (!popup) location.assign(response.data.url);
+      else if (!popup.closed) popup.location.replace(response.data.url);
+    } catch {
+      popup?.close();
       stopListening?.();
-      const buttons = panel.querySelectorAll('button:enabled');
-      const unlock = () => buttons.forEach(item => { item.disabled = false; });
-      buttons.forEach(item => { item.disabled = true; });
-      status.hidden = true;
-      let popup;
-      try {
-        sessionStorage.setItem('memoria.social.provider', provider);
-        // Lưu đích quay lại cho luồng đăng nhập hoặc đăng ký trước khi rời trang.
-        if (mode !== 'link') sessionStorage.setItem(key, params.get('next') || '/account.html');
-        popup = openProvider(provider, unlock);
-        const response = await apiRequest('auth/social/' + provider + '/start', {
-          method: 'POST', body: JSON.stringify({ mode }), signal: AbortSignal.timeout(15000)
-        });
-        // Chuyển hướng ngay trong thẻ hiện tại nếu trình duyệt chặn cửa sổ mới.
-        if (!popup) location.assign(response.data.url);
-        else if (!popup.closed) popup.location.replace(response.data.url);
-      } catch {
-        popup?.close();
-        stopListening?.();
-        show('Chưa kết nối được với ' + name + '. Vui lòng thử lại.');
-        unlock();
-      }
-    });
-    panel.querySelector('.access-buttons').append(button);
-    panel.hidden = false;
-  }
+      show('Chưa kết nối được với Google. Vui lòng thử lại.');
+      unlock();
+    }
+  });
+  panel.querySelector('.access-buttons').append(button);
+  panel.hidden = false;
 }
 mount().catch(() => {
   if (params.has('social') || mode === 'link') show('Chưa tải được thông tin đăng nhập nhanh. Vui lòng tải lại trang.');

@@ -10,9 +10,9 @@ router.post("/register", requirePublicAuthOrigin, controller.registerAccount);
 // Đăng nhập nhanh có thể bắt đầu khi chưa có phiên. Liên kết cần phiên khách hàng hiện tại.
 router.get('/social', social.status);
 router.get('/social/linked', requireCustomer, social.linked);
-router.post('/social/:provider/start', requirePublicAuthOrigin, (req, res, next) =>
+router.post('/social/google/start', requirePublicAuthOrigin, (req, res, next) =>
   req.body?.mode === 'link' ? requireCustomer(req, res, next) : next(), social.begin);
-router.get('/social/:provider/callback', social.callback);
+router.get('/social/google/callback', social.callback);
 // Tách đăng nhập, đăng xuất và khôi phục mật khẩu theo yêu cầu xác thực của từng bước.
 router.post("/login", requirePublicAuthOrigin, controller.login);
 router.post("/logout", requireAuthOrigin, requireAuth, controller.logout);

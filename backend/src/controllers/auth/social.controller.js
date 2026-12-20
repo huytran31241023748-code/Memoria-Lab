@@ -3,19 +3,21 @@ const store = require('../../models/auth/identity.model');
 const { readSessionCookieConfig, readSessionCookie, setSessionCookie } = require('../../utils/auth/session-cookie');
 
 // Chỉ công bố tên các phương thức đã cấu hình và trạng thái bật xác minh email.
-const options = () => ['google', 'facebook'].filter(name => social.provider(name));
+const options = () => social.googleConfig() ? ['google'] : [];
 function status(req, res) {
   res.json({ success: true, data: { providers: options(), otp: process.env.REGISTRATION_OTP === 'true' } });
 }
 // Đọc các liên kết của chủ phiên để giao diện đánh dấu phương thức đã kết nối.
 async function linked(req, res) {
   const providers = options();
-  res.json({ success: true, data: { providers, linked: providers.length ? await store.providers(req.user.id) : [] } });
+  const savedProviders = providers.length ? await store.providers(req.user.id) : [];
+  const linked = providers.filter(name => savedProviders.includes(name));
+  res.json({ success: true, data: { providers, linked } });
 }
 // Lưu thông tin đối chiếu trong cookie tạm trước khi chuyển sang trang xác thực.
 function begin(req, res) {
   const config = readSessionCookieConfig();
-  const flow = social.start(req.params.provider, req.body?.mode, config.origin, readSessionCookie(req, config));
+  const flow = social.start(req.body?.mode, config.origin, readSessionCookie(req, config));
   res.cookie(config.name + '_flow', flow.cookie, { ...config.options, maxAge: 300000 });
   res.json({ success: true, data: { url: flow.url } });
 }
@@ -31,7 +33,7 @@ async function callback(req, res) {
   try {
     // Đối chiếu phiên trước đó rồi mới xử lý đăng nhập, đăng ký hoặc liên kết.
     const old = readSessionCookie(req, config);
-    const result = await social.exchange(req.params.provider, config.origin, flow, req.query, old);
+    const result = await social.exchange(config.origin, flow, req.query, old);
     const session = await social.complete(result, old);
     if (session) setSessionCookie(res, config, session);
     return res.redirect(303, session ? '/login.html?social=success' : '/account.html?social=linked#profile');
