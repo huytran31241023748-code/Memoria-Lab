@@ -5,6 +5,7 @@ const memoryModel = require("../src/models/memories/memory.model");
 const shareModel = require("../src/models/memories/share.model");
 const files = require("../src/models/uploads/file.model");
 const atomic = require("../src/models/orders/atomic.model");
+const accounts = require("../src/models/auth/account.model");
 const uploads = require("../src/services/uploads/receive.service");
 const storage = require("../src/services/uploads/r2-storage.service");
 const content = require("../src/services/memories/content.service");
@@ -26,6 +27,7 @@ const row = {
 // Dịch vụ cơ sở dữ liệu và kho ảnh được thay bằng fixture để kiểm tra điều kiện chủ đơn, ảnh và trạng thái chia sẻ.
 function setup(mock) {
   mock.method(atomic, "runAtomic", async (_outer, work) => work({}));
+  mock.method(accounts, "lockActiveCustomer", async () => {});
   mock.method(memoryModel, "findOwnedMemory", async ({ userId }) => userId === user.id ? { ...row } : null);
   mock.method(memoryModel, "findPhotos", async () => []);
   process.env.APP_BASE_URL = "https://memoria.example.test";
@@ -106,6 +108,11 @@ test("tắt và bật lại giữ nguyên mã công khai, trang hết hạn khô
   assert.equal(state.mock.callCount(), 2);
   memoryModel.findOwnedMemory.mock.mockImplementation(async () => ({ ...row, is_expired: true }));
   await assert.rejects(content.updateMemory(request), { code: "MEMORY_EXPIRED" });
+  assert.equal(state.mock.callCount(), 2);
+  accounts.lockActiveCustomer.mock.mockImplementation(async () => {
+    throw Object.assign(new Error("Phiên đã hết hiệu lực"), { code: "AUTH_REQUIRED" });
+  });
+  await assert.rejects(content.updateMemory(request), { code: "AUTH_REQUIRED" });
   assert.equal(state.mock.callCount(), 2);
 });
 

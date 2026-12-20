@@ -1,5 +1,11 @@
 # Cập nhật cơ sở dữ liệu
 
+## Xóa tài khoản khách hàng · 20/12/2026
+
+Áp dụng [auth-account-removal.sql](auth-account-removal.sql) **trước khi cập nhật backend** vì danh sách người dùng Admin cần cột `users.deleted_at`. Cần baseline, các migration hồ sơ, avatar, Wishlist và `auth-otp-social.sql`. Script tạo bảng mã xác nhận xóa và ràng buộc giữ hồ sơ đã xóa ở trạng thái khóa. Đã thử trên SQL Express riêng, chưa áp dụng Azure. [Quyền và thứ tự triển khai](../../../docs/api/account-otp-social.md).
+
+Nếu phải quay lại bản ứng dụng cũ, giữ cột, bảng và ràng buộc để bảo vệ hồ sơ đã xóa. Việc gỡ bản cập nhật không khôi phục dữ liệu đã ẩn danh.
+
 Để dựng database SQL Server mới trên máy cá nhân, theo [Setup Guide](../../../docs/SETUP_GUIDE.md). Bảng và ghi chép dưới đây mô tả từng đợt thay đổi, kết quả đã áp dụng và quy trình đối chiếu database hiện có.
 
 ## Trạng thái SQL dùng chung — cập nhật 14/12/2026 (giờ Việt Nam)

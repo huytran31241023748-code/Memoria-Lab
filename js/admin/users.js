@@ -85,28 +85,41 @@ export function manageAdminUsers({ root, request = apiRequest }) {
     $('[data-au-pagination]').hidden = true;
   }
   // Chỉ nhận kết quả của lần tải mới nhất khi chuyển trang hoặc tìm kiếm liên tục.
-  async function load() {
+  async function load(background = false) {
     if (disposed || busy) return;
+    // Làm mới ngầm không ngắt tìm kiếm hay thao tác trong hộp thoại.
+    const interacting = () => busy || confirmation || $('[data-au-detail]').open;
+    if (background && (interacting() || root.hasAttribute('aria-busy') || $('[data-au-retry]'))) return;
     view.clearTimeout(searchTimer);
     const term = supportsGlobalSearch ? $('[data-au-search]').value.trim() : '';
     const version = ++generation; controller?.abort(); controller = new AbortController();
-    close($('[data-au-confirm]')); close($('[data-au-detail]')); confirmation = null; rows = []; notice('');
-    root.setAttribute('aria-busy','true'); loading();
+    if (!background) {
+      close($('[data-au-confirm]')); close($('[data-au-detail]')); confirmation = null; rows = []; notice('');
+      loading();
+    }
+    root.setAttribute('aria-busy','true');
     try {
       const result = await request(`admin/users?page=${page}&limit=20${term ? `&q=${encodeURIComponent(term)}` : ''}`,{cache:'no-store',signal:controller.signal});
       if (disposed || version !== generation) return;
+      if (background && interacting()) return;
       const data = result?.data;
       if (!result?.success || !Array.isArray(data?.users) || !Number.isSafeInteger(data.total) || data.total < 0 || !Number.isSafeInteger(data.limit) || data.limit < 1 || data.limit > 50 || data.users.some(user => !Number.isSafeInteger(user.user_id) || user.user_id < 1)) throw Error('INVALID_USERS_RESPONSE');
       supportsGlobalSearch = data.total_all !== undefined;
       const globalTotal = supportsGlobalSearch ? data.total_all : data.total;
       if (!Number.isSafeInteger(globalTotal) || globalTotal < data.total) throw Error('INVALID_USERS_TOTAL');
+      // Giữ tiêu điểm và vị trí cuộn khi kết quả không đổi.
+      const nextRows = data.users.map(user => ({...user, isSelf:user.user_id===data.current_user_id}));
+      if (background && globalTotal === systemTotal && data.total === total && data.limit === limit
+          && JSON.stringify(rows) === JSON.stringify(nextRows)) return;
       systemTotal = globalTotal;
       total = data.total; limit = data.limit;
       if (page > Math.max(1,Math.ceil(total/limit))) { page = Math.max(1,Math.ceil(total/limit)); return load(); }
-      rows = data.users.map(user => ({...user, isSelf:user.user_id===data.current_user_id})); $('[data-au-total]').textContent = new Intl.NumberFormat('vi-VN').format(systemTotal);
+      rows = nextRows; $('[data-au-total]').textContent = new Intl.NumberFormat('vi-VN').format(systemTotal);
+      if (!rows.length) $('[data-au-pagination]').hidden = true;
       if (!rows.length) $('[data-au-results]').innerHTML = `<div class="au-state" role="status"><h2>${term ? 'Không tìm thấy người dùng phù hợp' : 'Chưa có tài khoản'}</h2><p>${term ? 'Thử từ khóa khác hoặc xóa từ khóa để xem toàn bộ danh sách.' : 'Danh sách người dùng hiện chưa có dữ liệu.'}</p></div>`;
       else render();
     } catch (error) {
+      if (background && ![401,403].includes(error.status)) return;
       if (!disposed && version === generation && error.name !== 'AbortError') {
         $('[data-au-total]').textContent = systemTotal === null ? '—' : new Intl.NumberFormat('vi-VN').format(systemTotal); $('[data-au-results]').innerHTML = `<div class="au-state" role="alert"><h2>Không tải được người dùng</h2><p>${esc(errorText(error,'Không tải được dữ liệu người dùng. Vui lòng thử lại.'))}</p><button type="button" class="au-primary" data-au-retry>Thử lại</button></div>`;
       }
@@ -173,6 +186,30 @@ export function mountAdminUsers(doc = document, request = apiRequest) {
   const panel = doc.querySelector('[data-admin-panel="users"]'), root = panel?.querySelector('#admin-users-content');
   if (!root || panel.dataset.usersBound) return;
   panel.dataset.usersBound = 'true'; const users = manageAdminUsers({root,request});
-  const open = () => { if (!panel.hidden) users.load(); }; panel.addEventListener('admin:pagechange',open); open(); return users;
+  // Chỉ đọc lại danh sách đang hiển thị, kể cả khi Admin vừa quay lại thẻ.
+  const open = () => { if (!panel.hidden) users.load(); };
+  const refresh = () => { if (!panel.hidden && !doc.hidden) users.load(true); };
+  // Không gia hạn phiên liên tục khi quản trị viên bỏ máy.
+  let active = true;
+  const markActive = () => { active = true; };
+  const events = ['pointerdown','keydown','wheel','touchstart'];
+  for (const name of events) doc.addEventListener(name,markActive,{passive:true});
+  const timer = doc.defaultView.setInterval(() => {
+    if (!active || panel.hidden || doc.hidden || root.querySelector('dialog[open]')) return;
+    active = false;
+    refresh();
+  }, 30000);
+  panel.addEventListener('admin:pagechange',open);
+  doc.addEventListener('visibilitychange',refresh);
+  open();
+  return { load:users.load, dispose() {
+    doc.defaultView.clearInterval(timer);
+    for (const name of events) doc.removeEventListener(name,markActive);
+    panel.removeEventListener('admin:pagechange',open);
+    doc.removeEventListener('visibilitychange',refresh);
+    delete panel.dataset.usersBound;
+    users.dispose();
+  }};
+
 }
 if (typeof document !== 'undefined') mountAdminUsers(document);

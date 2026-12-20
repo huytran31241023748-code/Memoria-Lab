@@ -3,6 +3,34 @@ const assert = require("node:assert/strict");
 const { emailConfig } = require("../src/config/email");
 const { sendEmail } = require("../src/services/email.service");
 
+// Kiểm tra thư xóa qua dữ liệu gửi đi, không gọi Brevo thật.
+test('Thư xóa tài khoản giữ mẫu OTP, mã đầu 0 và cảnh báo trong cả hai định dạng', async () => {
+  const { deletionMessage } = require('../src/services/auth/otp-message');
+  const previous = { ...emailConfig };
+  Object.assign(emailConfig, { apiKey: 'test-key', senderEmail: 'sender@example.test' });
+  try {
+    let body;
+    await sendEmail({ to: 'qa@example.test', ...deletionMessage('012345') }, {
+      fetchImpl: async (_, options) => {
+        body = JSON.parse(options.body);
+        return Response.json({ messageId: 'mock' });
+      },
+    });
+    for (const content of [body.htmlContent, body.textContent]) {
+      assert.match(content, /012345/);
+      assert.match(content, /5 phút/);
+      assert.match(content, /không thể hoàn tác/);
+      assert.doesNotMatch(content, /đăng ký/i);
+    }
+    assert.match(body.htmlContent, /#fff4f6/);
+    assert.match(body.subject, /xóa tài khoản/);
+    assert.doesNotMatch(body.subject, /012345/);
+    assert.throws(() => deletionMessage('<html>'));
+  } finally {
+    Object.assign(emailConfig, previous);
+  }
+});
+
 // Mô phỏng hai lần gửi cùng sự kiện để đối chiếu khóa chống gửi trùng của Brevo.
 test("Brevo requests use a stable idempotency key for a queued email event", async () => {
   const previous = { ...emailConfig };
@@ -56,4 +84,16 @@ test('Brevo gửi cùng mã OTP ở HTML và văn bản, giữ số 0 đầu', a
   } finally {
     Object.assign(emailConfig, previous);
   }
+});
+
+// So sánh cấu trúc và kiểu trình bày, cho phép nội dung khác nhau theo mục đích gửi.
+test('Thư OTP đăng ký và xóa tài khoản dùng cùng bố cục Memoria Lab', () => {
+  const { registrationMessage, deletionMessage } = require('../src/services/auth/otp-message');
+  const registration = registrationMessage('012345');
+  const deletion = deletionMessage('012345');
+  const tags = message => message.html.match(/<[^>]+>/g);
+  assert.deepEqual(tags(deletion), tags(registration));
+  assert.match(registration.subject, /đăng ký/);
+  assert.match(deletion.subject, /xóa tài khoản/);
+  assert.doesNotMatch(registration.text, /xóa tài khoản/);
 });

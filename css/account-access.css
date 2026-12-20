@@ -63,3 +63,41 @@
   .access-panel, .access-code { padding: 14px; }
   .access-provider { font-size: .88rem; }
 }
+
+/* Tách thao tác xóa khỏi phần chỉnh sửa hồ sơ và liên kết đăng nhập. */
+.account-removal { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.account-removal p { margin-bottom:0; }
+.account-removal .removal-danger { flex:none; color:#a02242; border-color:#d99baa; }
+.account-removal .removal-danger:hover { background:#fff0f3; border-color:#ac3557; }
+[data-removal-result] { padding:12px; color:#276048; background:#f2faf5; border-radius:10px; }
+
+/* Cảnh báo và xác nhận dùng chung kiểu hộp thoại của sổ địa chỉ. */
+.account-dialog.removal-dialog {
+  width:min(460px, calc(100% - 28px)); margin:auto; color:#39272e; background:white;
+  max-height:90dvh; border-radius:18px; box-shadow:0 18px 60px #50182e26;
+}
+.removal-dialog::backdrop { background:#34131f70; }
+.removal-dialog h2 { font:700 1.55rem/1.25 var(--font-heading, Georgia, serif); }
+.removal-dialog p { margin:10px 0 16px; font-size:.93rem; line-height:1.6; }
+.removal-dialog label { display:block; font-weight:600; font-size:.9rem; }
+.removal-dialog input {
+  width:100%; box-sizing:border-box; min-height:46px; margin:8px 0 0; padding:10px 12px;
+  font:inherit; font-size:16px; border:1px solid #dfbac7; border-radius:10px;
+}
+.removal-dialog :focus-visible { outline:2px solid #ae4264; outline-offset:2px; }
+/* Giãn đều sáu chữ số để dễ đối chiếu với mã trong thư. */
+.removal-dialog #delete-otp { text-align:center; letter-spacing:.32em; font:600 1.35rem monospace; }
+.removal-dialog a, .removal-dialog [data-resend-delete] { color:#993854; text-decoration:underline; }
+.removal-dialog [data-resend-delete] { font:inherit; padding:10px 0; background:none; border:0; cursor:pointer; }
+.removal-dialog [data-removal-info] { background:#fff3f6; padding:12px; border-radius:10px; }
+/* Tách hàng nút khỏi cảnh báo, cho phép xuống dòng trên điện thoại. */
+.removal-actions { display:flex; gap:10px; justify-content:flex-end; border-top:1px solid #eed7df; padding-top:16px; }
+.removal-actions button { min-height:44px; border-radius:10px; transition:background .2s; }
+.removal-actions .removal-confirm { background:#a33454; border-color:#a33454; color:#fff; }
+.removal-actions .removal-confirm:hover:enabled { background:#84213e; }
+.removal-dialog button:disabled { opacity:.65; cursor:default; }
+@media (max-width:540px) {
+  .account-removal { flex-direction:column; align-items:stretch; }
+  .removal-actions { flex-wrap:wrap; }
+  .removal-actions button { flex:1 0 auto; }
+}

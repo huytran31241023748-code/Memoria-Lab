@@ -1,6 +1,7 @@
 const crypto = require("node:crypto");
 const { AppError } = require("../../utils/app-error");
 const atomic = require("../../models/orders/atomic.model");
+const accounts = require("../../models/auth/account.model");
 const orderModel = require("../../models/orders/order.model");
 const orderItemModel = require("../../models/orders/order-item.model");
 const historyModel = require("../../models/orders/state-history.model");
@@ -31,6 +32,8 @@ async function createOrder(command) {
   const input = validator.createOrder(command);
 
   const order = await atomic.runAtomic(command?.transaction, async (transaction) => {
+    // Khóa hồ sơ trước giỏ để khách không thể tạo đơn đồng thời với xóa tài khoản.
+    await accounts.lockActiveCustomer(input.userId, transaction);
     const ward = input.wardCode ? await resolveWard(input, transaction) : null;
     // Bước 1–5: khóa và kiểm tra lại giỏ, tính tiền hàng, giảm voucher, phí giao (cùng công thức với xem trước).
     const prepared = await pricing.prepareOrder(transaction, {

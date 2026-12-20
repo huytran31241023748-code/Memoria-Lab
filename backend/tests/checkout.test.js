@@ -4,6 +4,7 @@ const { test, beforeEach, afterEach, mock } = require("node:test");
 const assert = require("node:assert/strict");
 const { AppError } = require("../src/utils/app-error");
 const atomic = require("../src/models/orders/atomic.model");
+const accounts = require("../src/models/auth/account.model");
 const cartModel = require("../src/models/cart/cart.model");
 const cartItemModel = require("../src/models/cart/cart-item.model");
 const rateModel = require("../src/models/shipping/rate.model");
@@ -76,6 +77,7 @@ function setup() {
   const seen = (name, tx) => calls.push({ name, tx });
 
   mock.method(atomic, "runAtomic", async (outer, work) => work(outer || TX));
+  mock.method(accounts, "lockActiveCustomer", async (_, tx) => seen("lockCustomer", tx));
 
   mock.method(cartModel, "findOwnedCart", async ({ userId, lock }, tx) => {
     seen(lock ? "lockCart" : "readCart", tx);
@@ -184,6 +186,14 @@ const address = (extra = {}) => ({
   address_detail: "12 Đường Số 1", payment_method: "VNPAY", cart_item_ids: allLinesOfA(), ...extra,
 });
 const order = (user, body) => createOrder({ user, body, transaction: TX });
+
+test("checkout dừng trước khi khóa giỏ nếu khách đã mất quyền đặt đơn", async () => {
+  accounts.lockActiveCustomer.mock.mockImplementation(async () => {
+    throw new AppError(401, "AUTH_REQUIRED", "Vui lòng đăng nhập lại.");
+  });
+  await assert.rejects(order(A, address({ expected_total: 0 })), { code: "AUTH_REQUIRED" });
+  assert.equal(calls.length, 0);
+});
 async function rejectsWith(promise, status, code) {
   await assert.rejects(promise, (error) => {
     assert.equal(error.status, status, error.message);

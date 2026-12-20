@@ -4,6 +4,7 @@ Nhật ký ghi các thay đổi lớn sau khi nhóm chốt phạm vi ban đầu.
 
 | Mốc | Thay đổi phạm vi hoặc quy tắc | Tác động | Căn cứ |
 | --- | --- | --- | --- |
+| 20/12/2026 | Khách tự hủy liên kết Google và xóa tài khoản bằng OTP email. Danh sách quản trị tự cập nhật sau khi khách xóa tài khoản | Ẩn danh hồ sơ, giữ lịch sử đơn, thu hồi phiên. Cần migration trước khi triển khai. | [API tài khoản](docs/api/account-otp-social.md) |
 | 20/12/2026 | Bỏ đăng nhập và liên kết Facebook khỏi phạm vi triển khai. | Khách tiếp tục dùng email, OTP và Google. Phiên bản này không cần migration mới. | [Hướng dẫn xác thực hiện hành](docs/api/account-otp-social.md) |
 | 18/12/2026 (nhánh local) | Xác nhận email đăng ký qua Brevo, đăng ký Google và liên kết Google/Facebook cho Customer | Cần migration và cấu hình từng dịch vụ trước khi bật | [Hướng dẫn tích hợp](docs/api/account-otp-social.md) |
 | 14/12/2026 | Tách giá bản đầu và phí bản in thêm. | SP1, SP2, SP3, SP5 và SP7 tính bản đầu theo giá sản phẩm, cộng 30.000 đồng cho mỗi bản in thêm. SP4, SP6 và SP8 tính theo đơn giá nhân số bản. Số lượng trên một dòng thiết kế thể hiện số bản in giống nhau. Studio, giỏ hàng và checkout phải hiển thị cùng quy tắc tính tiền. | [PR #89](https://github.com/huytran31241023748-code/Memoria-Lab/pull/89) |

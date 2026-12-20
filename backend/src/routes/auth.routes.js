@@ -13,6 +13,10 @@ router.get('/social/linked', requireCustomer, social.linked);
 router.post('/social/google/start', requirePublicAuthOrigin, (req, res, next) =>
   req.body?.mode === 'link' ? requireCustomer(req, res, next) : next(), social.begin);
 router.get('/social/google/callback', social.callback);
+// Mọi thao tác hủy liên kết và xóa đều yêu cầu đúng nguồn và phiên khách hàng.
+router.delete('/social/google', requireAuthOrigin, requireCustomer, controller.unlink);
+router.post('/me/deletion-code', requireAuthOrigin, requireCustomer, controller.requestCode);
+router.delete('/me', requireAuthOrigin, requireCustomer, controller.remove);
 // Tách đăng nhập, đăng xuất và khôi phục mật khẩu theo yêu cầu xác thực của từng bước.
 router.post("/login", requirePublicAuthOrigin, controller.login);
 router.post("/logout", requireAuthOrigin, requireAuth, controller.logout);

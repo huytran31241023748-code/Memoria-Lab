@@ -1,4 +1,5 @@
 const { sql, queryAuth } = require('./query');
+const { AppError } = require('../../utils/app-error');
 // Tra tài khoản theo email để xác thực hoặc kiểm tra trùng khi đăng ký.
 async function findAccountByEmail(data, transaction) {
   const result = await queryAuth(request => request.input('email', sql.VarChar(254), data.email), `
@@ -81,4 +82,12 @@ async function changeOwnPassword(userId, oldHash, newHash, tokenHash, transactio
   return result.recordset.length === 1;
 }
 
-module.exports = { findAccountByEmail, insertAccount, updateOwnProfile, findOwnPassword, changeOwnPassword };
+// Khóa cùng hồ sơ với giao dịch xóa trước khi tạo đơn hoặc bật lại chia sẻ.
+async function lockActiveCustomer(userId, transaction) {
+  const result = await queryAuth(request => request.input('id', sql.Int, userId), `
+    SELECT user_id FROM dbo.users WITH (UPDLOCK,HOLDLOCK)
+    WHERE user_id=@id AND role='customer' AND status='active';`, transaction);
+  if (!result.recordset.length) throw new AppError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập lại.');
+}
+
+module.exports = { lockActiveCustomer, findAccountByEmail, insertAccount, updateOwnProfile, findOwnPassword, changeOwnPassword };

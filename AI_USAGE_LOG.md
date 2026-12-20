@@ -1,5 +1,9 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 20/12/2026 — Rà và sửa luồng xóa tài khoản
+
+- Codex rà PR #113, bổ sung kiểm tra đơn chưa kết thúc và trang kỷ niệm còn chia sẻ, tách hạn OTP khỏi thời gian chờ gửi lại và kiểm tra hồi quy. [Hồ sơ kiểm thử](docs/kiem-thu/account-otp-social.md#điều-kiện-xóa-tài-khoản-trong-pr-113).
+
 ## 20/12/2026 — Bổ sung và Việt hóa chú giải mã nguồn
 
 - Codex hỗ trợ rà 842 tệp mã, bổ sung hoặc Việt hóa chú giải ở 120 tệp và đối chiếu mã trước/sau để giữ nguyên xử lý. [Danh sách tệp và hồ sơ kiểm tra](docs/kiem-thu/vietnamese-source-comments.md).

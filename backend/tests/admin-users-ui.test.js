@@ -68,3 +68,32 @@ test('Users does not enable global search before backend capability is known',as
  const {root,app}=await setup(t,async()=>envelope());assert.equal(root.querySelector('[data-au-search]').disabled,true);
  await app.load();assert.equal(root.querySelector('[data-au-search]').disabled,true);
 });
+
+// Khi khách tự xóa, lần đọc kế tiếp phải dọn cả bảng, thẻ và phân trang.
+test('Danh sách đang mở tự bỏ khách đã xóa và cập nhật tổng số',async t=>{
+  const dom=new JSDOM('<section data-admin-panel="users"><div id="admin-users-content"></div></section>',{pretendToBeVisual:true});
+  t.after(()=>dom.window.close());
+  const {document:doc}=dom.window;
+  const {mountAdminUsers}=await import('../../js/admin/users.js');
+  let refresh, calls=0;
+  // Chủ động gọi hàm làm mới để kiểm tra từng trạng thái mà không chờ 30 giây.
+  dom.window.setInterval=(fn,ms)=>{assert.equal(ms,30000);refresh=fn;return 1;};
+  const app=mountAdminUsers(doc,async()=>envelope(++calls===1?[user]:[]));
+  t.after(()=>app.dispose());
+  await tick();
+  assert.ok(doc.querySelector('[data-au-view]'));
+  doc.querySelector('[data-au-view]').click();
+  refresh(); await tick();
+  assert.equal(calls,1);
+  doc.querySelector('[data-au-detail-close]').click();
+  refresh(); await tick();
+  assert.equal(doc.querySelector('[data-au-total]').textContent,'0');
+  assert.equal(doc.querySelector('[data-au-view]'),null);
+  assert.ok(doc.querySelector('[data-au-pagination]').hidden);
+  refresh(); await tick();
+  assert.equal(calls,2);
+  doc.dispatchEvent(new dom.window.Event('pointerdown'));
+  doc.querySelector('section').hidden=true;
+  refresh(); await tick();
+  assert.equal(calls,2);
+});

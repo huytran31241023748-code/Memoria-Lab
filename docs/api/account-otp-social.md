@@ -1,5 +1,21 @@
 # Đăng ký qua email và đăng nhập bằng Google
 
+## Khách tự hủy liên kết và xóa tài khoản
+
+Chỉ Customer có phiên hợp lệ, đúng nguồn và thao tác trên tài khoản của mình. Không nhận mã chủ hay email trong biểu mẫu. Khách chưa đăng nhập và Admin không có quyền.
+
+| API | Nội dung JSON | Kết quả trong data |
+| --- | --- | --- |
+| DELETE /api/auth/social/google | `current_password` là mật khẩu Memoria Lab | `unlinked: true` sau khi gỡ liên kết nội bộ. Nếu chưa có mật khẩu, đặt lại bằng email trước. |
+| POST /api/auth/me/deletion-code | `{}` | `sent: true` khi Brevo tiếp nhận. Mã gồm 6 chữ số, có hiệu lực 5 phút, tối đa 5 lần thử, gửi lại sau 60 giây. |
+| DELETE /api/auth/me | `otp` là chuỗi 6 chữ số | `deleted: true` và xóa cookie sau khi hoàn tất giao dịch. Chỉ phiên yêu cầu mã được xác nhận. |
+
+Sau các migration hồ sơ, avatar, Wishlist và Google, chạy `backend/database/migrations/auth-account-removal.sql` trước khi triển khai API và giao diện. Cấp quyền đọc/ghi bảng mã xóa, xóa liên kết, mã đăng ký, địa chỉ, giỏ hàng và thành phần giỏ, lịch sử xem, Wishlist, cập nhật hồ sơ, phiên và mã khôi phục. Cấu hình Brevo và SESSION_SECRET như dưới đây. OTP xóa luôn bắt buộc, kể cả khi tắt OTP đăng ký.
+
+API gửi mã và API xác nhận trả `409 ACCOUNT_ORDERS_PENDING` khi còn đơn chưa kết thúc, cần đối soát hoặc chờ hoàn tiền. `ACCOUNT_MEMORIES_SHARED` yêu cầu khách tắt chia sẻ trang QR còn hiệu lực trong Thiết kế của tôi. `ACCOUNT_ORDER_EMAIL_PENDING` yêu cầu thử lại sau nếu thư xác nhận đơn còn trong thời hạn xử lý. Lượt xác nhận bị chặn giữ nguyên tài khoản, phiên và số lần thử mã.
+
+Xóa tài khoản thay email và tên, vô hiệu hóa mật khẩu, xóa số điện thoại, ngày sinh, giới tính và liên kết ảnh đại diện. Hồ sơ không còn trong danh sách Admin. Giữ mã người mua cùng lịch sử đơn, thông tin giao hàng trong đơn và các bản ghi thiết kế. Hệ thống giữ tệp R2, bài đánh giá và bản ghi trang kỷ niệm sau khi đóng tài khoản.
+
 ## Bật trên máy phát triển
 
 1. Sau khi có dbo.users và auth_sessions, chạy backend/database/migrations/auth-otp-social.sql trên SQL Server riêng bằng tài khoản có quyền tạo bảng. Script tạo registration_codes và social_identities nếu chưa có. Không có seed. Cấp quyền đọc, thêm và cập nhật mã cùng quyền đọc, thêm liên kết cho ứng dụng. Với Azure, người quản trị cơ sở dữ liệu áp dụng script trước khi bật tính năng.
@@ -31,3 +47,5 @@ Chạy migration nguyên bản hai lần trên database riêng có quyền DDL. 
 Migration `auth-otp-social.sql` đã áp dụng từ phiên bản trước được giữ nguyên. Bản cập nhật gỡ Facebook Login không cần chạy thêm SQL; các liên kết Facebook cũ không còn được ứng dụng dùng để xác thực hoặc hiển thị.
 
 Tham khảo [Google OAuth cho web server](https://developers.google.com/identity/protocols/oauth2/web-server).
+
+Trang Người dùng sử dụng GET /api/admin/users hiện có. Danh sách, tìm kiếm và tổng số loại hồ sơ có deleted_at. Khi quay lại thẻ hoặc khi đang thao tác, trang tự đọc lại danh sách theo chu kỳ 30 giây, tạm dừng khi mở hộp thoại hoặc không tương tác để tránh gia hạn phiên liên tục. Không cấp API xóa cho Admin.

@@ -21,3 +21,22 @@
 ## Kiểm tra hồi quy Dashboard ngày 18/12/2026
 
 GitHub Actions và local cùng lỗi tại ca chọn tám KPI vì ngày có doanh thu 10/12 nằm ngoài bộ lọc bảy ngày. Cố định ngày giả lập 11/12/2026 riêng cho ca này. Local đạt 15/15 ca Dashboard và npm run check. npm test đạt 981 ca, bỏ qua 3, không có lỗi. Chưa chạy lại GitHub Actions với bản sửa.
+
+## Hủy liên kết và xóa tài khoản · 20/12/2026
+
+Lượt kiểm tra bổ sung có cả email-service đạt 30/30 ca local. Dùng Brevo mô phỏng để đối chiếu mã có số 0 đầu, thời hạn, cảnh báo không thể hoàn tác và tiêu đề không chứa OTP. Chưa xác minh thư đến hộp thư thật.
+
+Chạy 27 ca trong account-access, account-removal, admin-users-list và auth-frontend trên Node.js local, đạt 27. Popup dùng jsdom, mail và kho dữ liệu mô phỏng. Kiểm tra nút Hủy, gửi lặp, sai mã, thử lại, ràng buộc phiên và mật khẩu.
+
+Trên SQL Express riêng, tạo cơ sở dữ liệu tạm từ baseline và các migration liên quan, chạy migration xóa hai lần. Thử trực tiếp các câu SQL của model với hồ sơ và đơn đã thanh toán giả lập. Gỡ Google, giới hạn gửi lại, mã sai, mã đúng, ẩn danh, thu hồi phiên và giữ đơn đã thanh toán đều đạt. Hoàn tác và dọn cơ sở dữ liệu thử. Chưa thử toàn luồng HTTP với SQL thật, Azure, Google hoặc Brevo thật.
+
+Sau khi bỏ API xóa dành cho Admin, 35/35 ca local đạt trong account-removal, admin-users-list, admin-users-ui và email-service. Kiểm tra bằng jsdom và API giả việc cập nhật tổng số, dọn thẻ khách, ẩn phân trang khi danh sách trống và tạm dừng khi mở hộp thoại, không thao tác hoặc ẩn trang.
+
+Sau khi rà chú thích và mẫu thư, 55/55 ca local đạt trong account-access, account-removal, admin-users-list, admin-users-ui, admin-users-reviews-ui, email-service và auth-frontend. Dùng cùng OTP giả và URL HTTPS mẫu, đối chiếu tiêu đề, HTML và văn bản đăng ký với bản trong Git trước khi tách mẫu. Cả ba trùng khớp. Kiểm thử tự động so sánh thẻ HTML và kiểu trình bày giữa hai thư. Chưa gửi qua Brevo thật.
+
+
+## Điều kiện xóa tài khoản trong PR #113
+
+- 71 ca local đạt ở nhóm xác thực, tài khoản, checkout, QR và giao diện. Kiểm tra từ chối gửi và dùng OTP khi còn vướng đơn hoặc chia sẻ, giữ phiên khi bị chặn, tiếp tục nhập mã khi đã qua một phút và mở ô gửi mã mới sau năm phút.
+- 12 ca dữ liệu trên SQL Server local với truy vấn điều kiện của model. Các ca gồm đơn chờ thanh toán, đang xử lý, đối soát, hoàn tiền, đơn đã đóng, QR đã tắt hoặc hết hạn, đơn QR đã hủy và thư xác nhận mới, cũ hoặc đã gửi.
+- Nhóm thay đổi này dùng migration xóa tài khoản có sẵn của PR. Chưa áp dụng lên Azure hoặc thử nhận email thật.
