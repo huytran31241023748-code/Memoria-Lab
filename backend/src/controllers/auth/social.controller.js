@@ -10,8 +10,9 @@ function status(req, res) {
 // Đọc các liên kết của chủ phiên để giao diện đánh dấu phương thức đã kết nối.
 async function linked(req, res) {
   const providers = options();
-  const savedProviders = providers.length ? await store.providers(req.user.id) : [];
-  const linked = providers.filter(name => savedProviders.includes(name));
+  // Vẫn cho phép gỡ liên kết cũ khi cấu hình đăng nhập Google tạm thời bị tắt.
+  const savedProviders = await store.providers(req.user.id);
+  const linked = savedProviders.filter(name => name === 'google');
   res.json({ success: true, data: { providers, linked } });
 }
 // Lưu thông tin đối chiếu trong cookie tạm trước khi chuyển sang trang xác thực.

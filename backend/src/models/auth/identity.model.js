@@ -44,7 +44,11 @@ async function identity(provider, subject, tx) {
 async function link(provider, subject, userId, tx) {
   await queryAuth(r => r.input('provider', sql.VarChar(10), provider)
     .input('subject', sql.VarChar(128), subject).input('uid', sql.Int, userId), `
-    INSERT dbo.social_identities(provider,subject,user_id) VALUES(@provider,@subject,@uid);`, tx);
+    -- Kiểm tra lại khi ghi để tránh gắn Google vào tài khoản vừa bị khóa hoặc xóa.
+    INSERT dbo.social_identities(provider,subject,user_id)
+    SELECT @provider,@subject,user_id FROM dbo.users
+    WHERE user_id=@uid AND role='customer' AND status='active';
+    IF @@ROWCOUNT=0 THROW 51932, N'Tài khoản không còn hoạt động.', 1;`, tx);
 }
 
 // Chỉ lấy tên nhà cung cấp cho phần quản lý liên kết trong hồ sơ.
