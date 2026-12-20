@@ -1235,5 +1235,45 @@
     "stage": "GD2",
     "status": "implemented_local",
     "dependsOn": []
+  },
+  {
+    "path": "js/recommendation/recommendation-tracking.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Ghi tìm kiếm, lượt xem, thêm giỏ, yêu thích (chỉ lắng nghe sự kiện sẵn có)",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": []
+  },
+  {
+    "path": "js/recommendation/recommendation-api.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Gọi GET /api/recommendations có giới hạn thời gian",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": []
+  },
+  {
+    "path": "js/recommendation/recommendation-ui.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Khối \"Dành riêng cho bạn\" trên trang chủ: 3 trạng thái, đang tải, rỗng, dự phòng",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": [
+      "js/render-products.js",
+      "js/recommendation/recommendation-api.js",
+      "css/home-recommendation.css"
+    ]
+  },
+  {
+    "path": "css/home-recommendation.css",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Giao diện khối đề xuất, dùng token chung",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": []
   }
 ]

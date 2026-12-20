@@ -1,0 +1,163 @@
+/* Memoria Lab – Vũ Huy: khối "Dành riêng cho bạn" trên trang chủ. Chỉ dùng token chung của style.css. */
+.home-recommendation {
+  position: relative;
+  z-index: 1;
+}
+
+.home-recommendation[hidden] {
+  display: none;
+}
+
+.home-recommendation__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.home-recommendation__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--accent, #A84868);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.home-recommendation__eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary, #E07A9B);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary, #E07A9B) 22%, transparent);
+}
+
+.home-recommendation__title {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(28px, 2.8vw, 40px);
+  line-height: 1.22;
+  color: var(--text, #392F32);
+}
+
+.home-recommendation__description {
+  max-width: 58ch;
+  margin: 12px 0 0;
+  color: var(--muted, #6E5E5B);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.home-recommendation__all {
+  flex: none;
+  color: var(--accent, #A84868);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+}
+
+.home-recommendation__all:hover,
+.home-recommendation__all:focus-visible {
+  color: var(--text, #392F32);
+}
+
+.home-recommendation__grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+}
+
+.home-recommendation__reason {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-button, 999px);
+  background: color-mix(in srgb, var(--primary, #E07A9B) 12%, var(--surface, #fff));
+  color: var(--accent, #A84868);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.home-recommendation__reason::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.home-recommendation__reason[data-reason-code="popular"],
+.home-recommendation__reason[data-reason-code="discover"],
+.home-recommendation__reason[data-reason-code="buy_again"] {
+  background: color-mix(in srgb, var(--border, #EAD7D5) 55%, var(--surface, #fff));
+  color: var(--muted, #6E5E5B);
+}
+
+.home-recommendation .product-render-message {
+  grid-column: 1 / -1;
+}
+
+/* Trạng thái đang tải: khung giữ chỗ cùng tỉ lệ thẻ sản phẩm để trang không nhảy bố cục. */
+.home-recommendation__skeleton {
+  min-height: 340px;
+  border-radius: var(--radius-card, 18px);
+  background: linear-gradient(100deg,
+    color-mix(in srgb, var(--border, #EAD7D5) 45%, var(--surface, #fff)) 30%,
+    var(--surface, #fff) 50%,
+    color-mix(in srgb, var(--border, #EAD7D5) 45%, var(--surface, #fff)) 70%);
+  background-size: 300% 100%;
+}
+
+.home-recommendation__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .home-recommendation__heading {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-recommendation__skeleton {
+    animation: home-recommendation-shimmer 1.4s ease-in-out infinite;
+  }
+
+  .home-recommendation__card {
+    animation: home-recommendation-in 0.45s ease-out backwards;
+  }
+
+  .home-recommendation__card:nth-child(2) { animation-delay: 60ms; }
+  .home-recommendation__card:nth-child(3) { animation-delay: 120ms; }
+  .home-recommendation__card:nth-child(4) { animation-delay: 180ms; }
+}
+
+@keyframes home-recommendation-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@keyframes home-recommendation-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}

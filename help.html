@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/style.css?v=ket-noi">
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
-  <link rel="stylesheet" href="css/help.css">
+  <link rel="stylesheet" href="css/help.css?v=faq-20261218">
   <script src="js/products.js?v=gallery-2" defer></script>
   <script src="js/cart/identity.js?v=modules-20261202" defer></script>
   <script src="js/cart/persistence.js?v=modules-20261202" defer></script>
@@ -25,6 +25,7 @@
   <script src="js/cart/events.js?v=modules-20261202" defer></script>
   <script src="js/cart/feedback.js?v=modules-20261202" defer></script>
   <script src="js/cart-ui.js?v=modules-20261202" defer></script>
+  <script src="js/help/faq.js?v=faq-20261218" defer></script>
   <link rel="stylesheet" href="css/brand-footer.css?v=4">
 </head>
 <body>
@@ -52,10 +53,17 @@
     </div>
   </header>
 
-  <main class="help-page">
+  <main class="help-page" data-help-faq>
     <section class="help-hero container" aria-labelledby="help-title">
+      <p class="help-hero__eyebrow">Hướng dẫn &amp; FAQ</p>
       <h1 id="help-title">Hướng dẫn đặt hàng, thanh toán và giao hàng</h1>
-      <p>Thông tin về cá nhân hóa sản phẩm, thanh toán VNPay Sandbox, phí giao hàng và cách theo dõi đơn tại Memoria Lab.</p>
+      <p class="help-hero__lead">Thông tin về cá nhân hóa sản phẩm, thanh toán VNPay Sandbox, phí giao hàng và cách theo dõi đơn tại Memoria Lab.</p>
+      <div class="help-search" role="search" data-help-search hidden>
+        <label class="help-visually-hidden" for="help-search-input">Tìm câu hỏi</label>
+        <svg class="help-search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="help-search__input" id="help-search-input" type="search" placeholder="Tìm câu hỏi, ví dụ: phí giao" autocomplete="off" maxlength="80" aria-describedby="help-search-status">
+      </div>
+      <p class="help-search__status" id="help-search-status" role="status" aria-live="polite" data-help-status></p>
       <nav class="help-toc" aria-label="Mục lục hướng dẫn">
         <a href="#ca-nhan-hoa">Cá nhân hóa</a>
         <a href="#sau-thanh-toan">Sau thanh toán</a>
@@ -66,111 +74,217 @@
     </section>
 
     <section class="help-section container" id="ca-nhan-hoa" aria-labelledby="help-personalize-title">
-      <h2 id="help-personalize-title">Chọn sản phẩm và cá nhân hóa</h2>
+      <div class="help-section__head">
+        <span class="help-section__index" aria-hidden="true">01</span>
+        <h2 id="help-personalize-title">Chọn sản phẩm và cá nhân hóa</h2>
+        <p class="help-section__count">5 câu hỏi</p>
+      </div>
       <div class="help-faq">
-        <details class="help-faq__item" id="hai-luong">
-          <summary>Có những cách nào để tạo thiết kế?</summary>
-          <div class="help-faq__answer">
+        <div class="help-faq__item" id="hai-luong">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="hai-luong-label" aria-expanded="true" aria-controls="hai-luong-panel">
+              <span class="help-faq__question">Có những cách nào để tạo thiết kế?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="hai-luong-panel">
+            <div class="help-faq__answer">
             <p>Bạn chọn sản phẩm trước, sau đó cá nhân hóa theo một trong hai cách:</p>
             <ul>
               <li><strong>Chụp trực tiếp bằng camera</strong> trên website, rồi chỉnh sửa thiết kế.</li>
               <li><strong>Tải ảnh có sẵn</strong> từ thiết bị lên, rồi chỉnh sửa hoặc đặt vào bố cục của sản phẩm.</li>
             </ul>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="chup-truc-tiep">
-          <summary>Sản phẩm nào chụp trực tiếp được?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="chup-truc-tiep">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="chup-truc-tiep-label" aria-expanded="true" aria-controls="chup-truc-tiep-panel">
+              <span class="help-faq__question">Sản phẩm nào chụp trực tiếp được?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="chup-truc-tiep-panel">
+            <div class="help-faq__answer">
             <p>Chụp trực tiếp bằng camera chỉ áp dụng cho <strong>sản phẩm 1, 2, 3 và 5</strong>. Trình duyệt sẽ hỏi quyền dùng camera trước khi chụp.</p>
             <p>Với bốn sản phẩm này, từ trang chi tiết sản phẩm bạn cũng có thể <strong>tải ảnh lên rồi chỉnh sửa</strong>.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="bo-cuc-co-dinh">
-          <summary>Sản phẩm 4, 6, 7 và 8 cá nhân hóa thế nào?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="bo-cuc-co-dinh">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="bo-cuc-co-dinh-label" aria-expanded="true" aria-controls="bo-cuc-co-dinh-panel">
+              <span class="help-faq__question">Sản phẩm 4, 6, 7 và 8 cá nhân hóa thế nào?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="bo-cuc-co-dinh-panel">
+            <div class="help-faq__answer">
             <p>Sản phẩm 4, 6, 7 và 8 dùng <strong>luồng tải ảnh riêng</strong> và <strong>bố cục cố định</strong>; ảnh của bạn được đặt vào các vị trí có sẵn của sản phẩm.</p>
             <p>Sản phẩm 8 gồm <strong>hai thành phần</strong>; mỗi thành phần cần được thiết kế đủ trước khi đặt hàng.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="du-anh">
-          <summary>Vì sao chưa đặt hàng được?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="du-anh">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="du-anh-label" aria-expanded="true" aria-controls="du-anh-panel">
+              <span class="help-faq__question">Vì sao chưa đặt hàng được?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="du-anh-panel">
+            <div class="help-faq__answer">
             <p>Mỗi sản phẩm cần <strong>đủ số ảnh theo bố cục</strong> trước khi thanh toán. Nếu còn ô trống, hãy bổ sung ảnh rồi tiếp tục.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="luu-thiet-ke">
-          <summary>Thiết kế của tôi có được lưu lại không?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="luu-thiet-ke">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="luu-thiet-ke-label" aria-expanded="true" aria-controls="luu-thiet-ke-panel">
+              <span class="help-faq__question">Thiết kế của tôi có được lưu lại không?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="luu-thiet-ke-panel">
+            <div class="help-faq__answer">
             <p>Có. Thiết kế đang làm dở (bản nháp) và thiết kế đã đặt hàng đều được lưu trong tài khoản của bạn.</p>
             <p>Thiết kế thuộc đơn <strong>đã thanh toán</strong> thì không chỉnh sửa được nữa.</p>
+            </div>
           </div>
-        </details>
+        </div>
       </div>
     </section>
 
     <section class="help-section container" id="sau-thanh-toan" aria-labelledby="help-after-title">
-      <h2 id="help-after-title">Sau khi thanh toán</h2>
+      <div class="help-section__head">
+        <span class="help-section__index" aria-hidden="true">02</span>
+        <h2 id="help-after-title">Sau khi thanh toán</h2>
+        <p class="help-section__count">2 câu hỏi</p>
+      </div>
       <div class="help-faq">
-        <details class="help-faq__item" id="tai-thanh-pham">
-          <summary>Khi nào tôi tải được ảnh thành phẩm?</summary>
-          <div class="help-faq__answer">
+        <div class="help-faq__item" id="tai-thanh-pham">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="tai-thanh-pham-label" aria-expanded="true" aria-controls="tai-thanh-pham-panel">
+              <span class="help-faq__question">Khi nào tôi tải được ảnh thành phẩm?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="tai-thanh-pham-panel">
+            <div class="help-faq__answer">
             <p>Sau khi đơn được xác nhận thanh toán, bạn tải ảnh thành phẩm tại trang kết quả đơn hàng khi file đã sẵn sàng. Nếu file chưa sẵn sàng, trang hiển thị <strong>"Đang chuẩn bị ảnh thành phẩm"</strong>; bạn quay lại sau để tải.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="trang-ky-niem">
-          <summary>Sản phẩm 7 có trang kỷ niệm ở đâu?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="trang-ky-niem">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="trang-ky-niem-label" aria-expanded="true" aria-controls="trang-ky-niem-panel">
+              <span class="help-faq__question">Sản phẩm 7 có trang kỷ niệm ở đâu?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="trang-ky-niem-panel">
+            <div class="help-faq__answer">
             <p>Với sản phẩm 7, sau khi thanh toán bạn mở được <strong>trang kỷ niệm</strong> gắn với mã QR của sản phẩm từ trang kết quả đơn hàng.</p>
+            </div>
           </div>
-        </details>
+        </div>
       </div>
     </section>
 
     <section class="help-section container" id="thanh-toan" aria-labelledby="help-payment-title">
-      <h2 id="help-payment-title">Thanh toán</h2>
+      <div class="help-section__head">
+        <span class="help-section__index" aria-hidden="true">03</span>
+        <h2 id="help-payment-title">Thanh toán</h2>
+        <p class="help-section__count">5 câu hỏi</p>
+      </div>
       <div class="help-faq">
-        <details class="help-faq__item" id="vnpay-sandbox">
-          <summary>Website thanh toán bằng hình thức nào?</summary>
-          <div class="help-faq__answer">
+        <div class="help-faq__item" id="vnpay-sandbox">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="vnpay-sandbox-label" aria-expanded="true" aria-controls="vnpay-sandbox-panel">
+              <span class="help-faq__question">Website thanh toán bằng hình thức nào?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="vnpay-sandbox-panel">
+            <div class="help-faq__answer">
             <p>Memoria Lab nhận thanh toán trực tuyến qua <strong>VNPay</strong> và hiện kết nối với <strong>môi trường thử nghiệm (VNPay Sandbox)</strong> phục vụ dự án học tập. Website không nhận thanh toán khi nhận hàng (COD).</p>
             <p>Sau khi đặt hàng, bạn được chuyển sang trang VNPay để thanh toán rồi quay về trang kết quả đơn hàng.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="thoi-han">
-          <summary>Đường dẫn thanh toán có hiệu lực bao lâu?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="thoi-han">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="thoi-han-label" aria-expanded="true" aria-controls="thoi-han-panel">
+              <span class="help-faq__question">Đường dẫn thanh toán có hiệu lực bao lâu?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="thoi-han-panel">
+            <div class="help-faq__answer">
             <p>Mỗi đường dẫn thanh toán VNPay có hiệu lực <strong>15 phút</strong>. Đơn hàng chờ thanh toán trong <strong>24 giờ</strong> kể từ khi đặt; trong thời gian này bạn có thể tạo lại yêu cầu thanh toán cho chính đơn đó.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="dang-xac-minh">
-          <summary>Vì sao trang kết quả hiện "Đang xác minh thanh toán"?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="dang-xac-minh">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="dang-xac-minh-label" aria-expanded="true" aria-controls="dang-xac-minh-panel">
+              <span class="help-faq__question">Vì sao trang kết quả hiện "Đang xác minh thanh toán"?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="dang-xac-minh-panel">
+            <div class="help-faq__answer">
             <p>Thanh toán chỉ được ghi nhận khi hệ thống nhận được xác nhận chính thức từ VNPay. Việc quay về website có thể diễn ra trước khi xác nhận này tới, nên trang sẽ hiển thị <strong>Đang xác minh thanh toán</strong> và tự kiểm tra lại.</p>
             <p>Trong lúc này, vui lòng <strong>không thanh toán lại</strong>. Bạn có thể bấm <em>Kiểm tra lại</em> hoặc xem trạng thái trong mục đơn hàng của tài khoản. Nếu trạng thái chưa đổi, hãy liên hệ hỗ trợ kèm mã đơn.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="thanh-toan-lai">
-          <summary>Thanh toán không thành công hoặc tôi đã hủy thì sao?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="thanh-toan-lai">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="thanh-toan-lai-label" aria-expanded="true" aria-controls="thanh-toan-lai-panel">
+              <span class="help-faq__question">Thanh toán không thành công hoặc tôi đã hủy thì sao?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="thanh-toan-lai-panel">
+            <div class="help-faq__answer">
             <p>Đơn hàng <strong>không bị hủy</strong> và vẫn ở trạng thái chờ thanh toán. Bạn có thể bấm <em>Tiếp tục thanh toán</em> trên trang kết quả đơn hàng để thanh toán lại cho <strong>chính đơn đó</strong>, không cần đặt đơn mới, miễn là đơn còn trong thời hạn 24 giờ.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="can-doi-soat">
-          <summary>"Thanh toán đang được kiểm tra" nghĩa là gì?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="can-doi-soat">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="can-doi-soat-label" aria-expanded="true" aria-controls="can-doi-soat-panel">
+              <span class="help-faq__question">"Thanh toán đang được kiểm tra" nghĩa là gì?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="can-doi-soat-panel">
+            <div class="help-faq__answer">
             <p>Một số trường hợp cần đối soát thủ công, ví dụ thông tin số tiền không khớp, hoặc giao dịch được xác nhận sau khi đơn đã hết hạn hay đã bị hủy. Khi đó đơn chưa được ghi nhận là đã thanh toán.</p>
             <p>Vui lòng không thanh toán lại và liên hệ hỗ trợ kèm mã đơn để được kiểm tra.</p>
+            </div>
           </div>
-        </details>
+        </div>
       </div>
     </section>
 
     <section class="help-section container" id="giao-hang" aria-labelledby="help-shipping-title">
-      <h2 id="help-shipping-title">Giao hàng</h2>
+      <div class="help-section__head">
+        <span class="help-section__index" aria-hidden="true">04</span>
+        <h2 id="help-shipping-title">Giao hàng</h2>
+        <p class="help-section__count">4 câu hỏi</p>
+      </div>
       <div class="help-faq">
-        <details class="help-faq__item" id="phi-giao">
-          <summary>Phí giao hàng được tính thế nào?</summary>
-          <div class="help-faq__answer">
+        <div class="help-faq__item" id="phi-giao">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="phi-giao-label" aria-expanded="true" aria-controls="phi-giao-panel">
+              <span class="help-faq__question">Phí giao hàng được tính thế nào?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="phi-giao-panel">
+            <div class="help-faq__answer">
             <p>Phí giao tính theo vùng của tỉnh/thành nhận hàng:</p>
             <table class="help-table">
             <caption>Biểu phí giao hàng</caption>
@@ -182,32 +296,62 @@
             </tbody>
             </table>
             <p>Phí chính xác cho địa chỉ của bạn hiển thị ở bước thanh toán trước khi đặt hàng và được lưu cùng đơn.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="mien-phi">
-          <summary>Khi nào được miễn phí giao hàng?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="mien-phi">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="mien-phi-label" aria-expanded="true" aria-controls="mien-phi-panel">
+              <span class="help-faq__question">Khi nào được miễn phí giao hàng?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="mien-phi-panel">
+            <div class="help-faq__answer">
             <p>Đơn được <strong>miễn phí giao hàng</strong> khi tiền hàng <strong>sau khi trừ mã giảm giá</strong> từ <strong>300.000đ</strong> trở lên. Phí giao không được tính vào mức này.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="theo-doi">
-          <summary>Làm sao theo dõi đơn đang giao?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="theo-doi">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="theo-doi-label" aria-expanded="true" aria-controls="theo-doi-panel">
+              <span class="help-faq__question">Làm sao theo dõi đơn đang giao?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="theo-doi-panel">
+            <div class="help-faq__answer">
             <p>Xem trạng thái giao trong mục đơn hàng của tài khoản. Các trạng thái gồm: <em>Chưa sẵn sàng</em>, <em>Sẵn sàng giao</em>, <em>Đang giao</em>, <em>Đã giao</em> và <em>Giao không thành công</em>. Mã vận đơn được hiển thị khi đơn đã được bàn giao cho đơn vị vận chuyển.</p>
+            </div>
           </div>
-        </details>
-        <details class="help-faq__item" id="giao-that-bai">
-          <summary>Nếu giao hàng không thành công?</summary>
-          <div class="help-faq__answer">
+        </div>
+        <div class="help-faq__item" id="giao-that-bai">
+          <h3 class="help-faq__heading">
+            <button class="help-faq__trigger" type="button" id="giao-that-bai-label" aria-expanded="true" aria-controls="giao-that-bai-panel">
+              <span class="help-faq__question">Nếu giao hàng không thành công?</span>
+              <span class="help-faq__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="help-faq__panel" id="giao-that-bai-panel">
+            <div class="help-faq__answer">
             <p>Lần giao không thành công được ghi lại kèm lý do và hướng xử lý tiếp theo. Vui lòng kiểm tra thông tin người nhận, số điện thoại và liên hệ hỗ trợ kèm mã đơn để được hướng dẫn.</p>
+            </div>
           </div>
-        </details>
+        </div>
       </div>
     </section>
 
+    <div class="help-empty container" data-help-empty hidden>
+      <p class="help-empty__title">Không tìm thấy câu hỏi phù hợp</p>
+      <p>Thử từ khóa khác hoặc gửi câu hỏi qua trang liên hệ.</p>
+      <button class="btn btn--secondary" type="button" data-help-clear>Xóa tìm kiếm</button>
+    </div>
+
     <section class="help-section help-support container" id="ho-tro" aria-labelledby="help-support-title">
-      <h2 id="help-support-title">Cần hỗ trợ thêm?</h2>
-      <p>Gửi câu hỏi kèm mã đơn hàng qua trang liên hệ để nhóm kiểm tra.</p>
+      <div class="help-support__text">
+        <h2 id="help-support-title">Cần hỗ trợ thêm?</h2>
+        <p>Gửi câu hỏi kèm mã đơn hàng qua trang liên hệ để nhóm kiểm tra.</p>
+      </div>
       <a class="btn btn--primary" href="contact.html">Liên hệ hỗ trợ</a>
     </section>
   </main>
