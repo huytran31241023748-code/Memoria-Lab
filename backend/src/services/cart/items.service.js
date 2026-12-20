@@ -53,6 +53,7 @@ async function checkDesign(input, transaction) {
 }
 
 async function addCartItem(command) {
+  // Kiểm tra yêu cầu trước khi khóa dữ liệu giỏ. Dòng cá nhân hóa gắn với phiên bản hoặc bộ thành phần của đúng sản phẩm.
   const input = validator.addCartItem(command);
   return db.runInTransaction(command?.transaction, async (transaction) => {
     const product = await cartModel.findProduct({ productId: input.productId }, transaction);
@@ -108,6 +109,7 @@ async function addCartItem(command) {
   });
 }
 
+// Khi cập nhật, giữ nguyên định danh dòng giỏ và kiểm tra lựa chọn đã lưu cùng phiên bản mới trước khi ghi.
 // PATCH /api/cart/items/:itemId — đổi số lượng và/hoặc gắn thiết kế mới cho đúng dòng ("Cập nhật vào giỏ").
 // Thiết kế mới phải cùng sản phẩm của dòng. Không tạo dòng mới; nếu thiết kế đó đã nằm ở một dòng khác
 // cùng lựa chọn thì báo để khách xử lý, không tự gộp hay xóa dòng nào.

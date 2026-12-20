@@ -119,6 +119,7 @@ function metricValue(metric, value) {
   return metric.currency ? money(value) : formatter.format(value);
 }
 
+// Quy đổi các điểm dữ liệu theo số ngày và thang đo của chỉ số. Bảng dữ liệu đi kèm dùng cùng tập điểm với biểu đồ.
 function renderDailyChart(points, metric, width, height) {
   const grouped = metric === KPIS.orders || metric === KPIS.paid;
   const lineMode = metric === KPIS.revenue || metric === KPIS.average;
@@ -537,6 +538,7 @@ export function loadAdminDashboard(root = document) {
   panel.addEventListener("admin:pagechange", hideTooltip);
   content.ownerDocument.defaultView.addEventListener("scroll", hideTooltip, { passive: true });
 
+  // Tính điểm gần nhất từ vị trí người dùng trên biểu đồ. Tách khỏi lượt vẽ để dữ liệu gốc không đổi khi rê chuột.
   function inspectChart(event) {
     const svg=event.target.closest?.("svg.admin-dashboard-chart");
     if(!svg || !latestData || !svg.getScreenCTM?.())return;
@@ -775,6 +777,7 @@ export function loadAdminDashboard(root = document) {
     event.preventDefault();
     load();
   });
+  // Điều phối nút làm mới, xuất CSV, xem nhanh đơn và mở rộng biểu đồ từ cùng vùng nội dung.
   content.addEventListener("click", (event) => {
     if(event.target.closest("[data-refresh]")) {load(true);return;}
     if(event.target.closest("[data-retry-recent]")) {loadRecent(true);return;}

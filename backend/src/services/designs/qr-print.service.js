@@ -14,6 +14,7 @@ function crc32(bytes) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
+// Gắn thông số mật độ 300 ppi vào PNG thành phẩm để phần mềm in đọc đúng tỷ lệ.
 function withPrintResolution(buffer) {
   const type = Buffer.from("pHYs");
   const data = Buffer.alloc(9);
@@ -36,6 +37,7 @@ function withPrintResolution(buffer) {
   throw new AppError(422, "PRINT_PNG_INVALID", "Không tạo được PNG in hợp lệ.");
 }
 
+// Vùng QR tính theo điểm ảnh của PNG in và phải nằm trọn trong ảnh. Dùng vùng đã khóa của đúng mẫu SP7.
 function composeQrPrint({ pngBuffer, publicCode, zone }) {
   if (!zone || zone.enabled !== true || zone.locked !== true) {
     throw new AppError(422, "PRINT_QR_ZONE_INVALID", "Thiết kế SP7 thiếu vùng QR cố định.");
@@ -57,6 +59,7 @@ function composeQrPrint({ pngBuffer, publicCode, zone }) {
   qr.addData(buildShareUrl(publicCode));
   qr.make();
   const count = qr.getModuleCount();
+  // Chừa bốn ô trắng mỗi phía để thiết bị nhận diện mã. Căn phần mã đã tính cả lề vào giữa vùng in.
   const moduleSize = Math.floor(Math.min(width, height) / (count + 8));
   if (moduleSize < 1) throw new AppError(422, "PRINT_QR_ZONE_TOO_SMALL", "Vùng QR không đủ kích thước để in.");
   const side = (count + 8) * moduleSize;

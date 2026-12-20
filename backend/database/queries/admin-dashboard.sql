@@ -216,6 +216,7 @@ DECLARE @actions TABLE (
 );
 DECLARE @actionCount BIGINT;
 
+-- Các nhóm truy vấn bên dưới đọc điều kiện riêng của từng nguồn dữ liệu. Kiểm tra bảng trước để dùng được trên môi trường chưa đủ migration.
 IF OBJECT_ID(N'dbo.orders', N'U') IS NOT NULL
    AND OBJECT_ID(N'dbo.order_items', N'U') IS NOT NULL
    AND OBJECT_ID(N'dbo.order_item_components', N'U') IS NOT NULL
@@ -374,6 +375,7 @@ END
 ELSE
     INSERT INTO @actions VALUES ('paidOrdersMissingReadyFiles', 0, NULL);
 
+-- Chỉ đọc lượt thanh toán cần đối soát ở tập cảnh báo này. Doanh thu được tổng hợp ở nhóm chỉ số trước đó.
 IF OBJECT_ID(N'dbo.payment_attempts', N'U') IS NOT NULL
    AND COL_LENGTH(N'dbo.payment_attempts', N'order_id') IS NOT NULL
    AND COL_LENGTH(N'dbo.payment_attempts', N'status') IS NOT NULL

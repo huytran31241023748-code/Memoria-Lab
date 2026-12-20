@@ -1,5 +1,5 @@
--- Migration 026: Studio asset metadata and product mappings.
--- Prerequisites: baseline, 006, auth-avatar, Studio 007/008/012. No seed or license confirmation.
+-- Migration 026: thông tin mô tả tài nguyên Studio và liên kết với sản phẩm.
+-- Cần baseline, migration 006, avatar và Studio 007/008/012. Bước này chưa nạp dữ liệu hoặc xác nhận giấy phép.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET QUOTED_IDENTIFIER ON;

@@ -408,6 +408,7 @@ SELECT
     END AS status
 FROM HistoricalAudit;
 
+-- Đối chiếu tài nguyên và liên kết file sau khi rà cấu hình template. Các bảng có thể đang thiếu ở môi trường chưa áp dụng phần tài nguyên.
 IF OBJECT_ID(N'dbo.assets', N'U') IS NOT NULL
 BEGIN
     EXEC sys.sp_executesql N'
@@ -432,6 +433,7 @@ BEGIN
         FROM dbo.files;';
 END;
 
+-- Chỉ đối chiếu metadata file khi đã có đủ hai bảng để kết quả phân biệt thiếu bản ghi với thiếu schema.
 IF OBJECT_ID(N'dbo.assets', N'U') IS NOT NULL AND OBJECT_ID(N'dbo.files', N'U') IS NOT NULL
 BEGIN
     EXEC sys.sp_executesql N'

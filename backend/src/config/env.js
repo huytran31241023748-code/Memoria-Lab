@@ -1,4 +1,5 @@
 const { AppError } = require('../utils/app-error');
+// Chỉ dùng giá trị mặc định khi biến chưa được điền. Giá trị sai định dạng hoặc vượt cận phải báo lỗi cấu hình.
 function integer(value, fallback, min, max, name) {
   if (value === undefined || value === '') return fallback;
   if (!/^\d+$/.test(String(value))) throw new AppError(500, 'INVALID_CONFIG', `Cấu hình ${name} không hợp lệ.`);
@@ -14,6 +15,7 @@ function boolean(value, fallback, name) {
   if (value === 'false') return false;
   throw new AppError(500, 'INVALID_CONFIG', `Cấu hình ${name} phải là true hoặc false.`);
 }
+// R2 có thể chưa cấu hình. Nếu đã điền một phần thì báo lỗi thay vì tạo kết nối với thông số thiếu.
 function readStorageConfig(env) {
   const keys = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET'];
   const configured = keys.filter(key => Boolean(env[key]?.trim()));
@@ -36,6 +38,7 @@ function readStorageConfig(env) {
     uploadUrlTtlSeconds,
   };
 }
+// Cờ databaseConfigured chỉ xác nhận có thông số. Kiểm tra kết nối được thực hiện riêng ở điểm readiness.
 function readConfig(env = process.env) {
   return {
     port: integer(env.PORT, 3000, 1, 65535, 'PORT'),

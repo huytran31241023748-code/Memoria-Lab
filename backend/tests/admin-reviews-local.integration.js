@@ -1,4 +1,4 @@
-// Opt-in: real PR67 API/auth/SQL/R2 test with an externally supplied QA manifest.
+// Kiểm thử tích hợp thực của PR67 cho API, đăng nhập, SQL và R2; cần danh mục dữ liệu thử được cấp riêng.
 const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const {createHash}=require('node:crypto');
 const db=require('../src/config/database');
 async function run(){

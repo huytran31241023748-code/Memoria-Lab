@@ -1,8 +1,8 @@
--- BAN THAO DE REVIEW: Huy duyet cau truc/thu tu va doi ten co so migration truoc khi ap dung.
--- Khong tu chay tren Azure chung; script nay khong duoc goi tu build/start.
--- Dieu kien: dbo.users da co user_id INT PK va cac cot email/password_hash/role/status/display_name/phone.
--- Chi tao auth_sessions theo dac ta chung; khong tao/thay doi users, khong seed tai khoan.
--- Chua chay SQL thuc te. Xem backend/README.md, muc Nen phien xac thuc GD2.
+-- Bản thảo để rà cấu trúc, thứ tự và tên migration trước khi áp dụng.
+-- Chạy thủ công trong môi trường phù hợp; build và start không gọi tệp này.
+-- Cần dbo.users với user_id kiểu INT là khóa chính và đủ các cột email, password_hash, role, status, display_name, phone.
+-- Tạo bảng auth_sessions theo đặc tả phiên. Giữ nguyên dbo.users và dữ liệu tài khoản hiện có.
+-- Bản thảo chưa được dùng làm minh chứng đã chạy SQL. Xem backend/README.md, mục Nền phiên xác thực giai đoạn 2.
 SET XACT_ABORT ON;
 
 IF OBJECT_ID(N'dbo.users', N'U') IS NULL
@@ -38,7 +38,7 @@ BEGIN TRY
     END
     ELSE
     BEGIN
-        -- Chay lai chi doi chieu kieu cot; khong sua bang hay xoa phien da co.
+        -- Khi chạy lại, chỉ đối chiếu kiểu cột. Giữ nguyên bảng và phiên đã lưu.
         IF (SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.auth_sessions') AND (
               (name = N'session_token_hash' AND system_type_id = TYPE_ID(N'binary') AND max_length = 32 AND is_nullable = 0)
            OR (name = N'user_id' AND system_type_id = TYPE_ID(N'int') AND is_nullable = 0)
@@ -54,7 +54,7 @@ BEGIN CATCH
     THROW;
 END CATCH;
 
--- Xac minh sau ap dung: sys.columns, PK/FK/CHECK va index cua auth_sessions;
--- sau do thu tao/doc/gia han/thu hoi phien bang tai khoan gia duoc phep.
--- Loi trong transaction tu rollback. Sau khi da commit/co du lieu, giu bang va phien;
--- rollback ung dung neu can, ban migration sua rieng; khong DROP bang dang duoc su dung.
+-- Sau khi áp dụng, kiểm tra sys.columns, khóa, ràng buộc và chỉ mục của auth_sessions.
+-- Sau đó thử tạo, đọc, gia hạn và thu hồi phiên bằng tài khoản thử được cấp.
+-- Lỗi trong giao dịch sẽ hoàn tác. Khi giao dịch đã xác nhận và có dữ liệu, giữ bảng cùng phiên đang dùng.
+-- Nếu cần hoàn tác ứng dụng, lập migration sửa riêng cho dữ liệu đang sử dụng.

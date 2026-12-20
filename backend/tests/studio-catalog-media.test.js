@@ -110,7 +110,7 @@ test('retired font loads once before rendering and PNG export, failed loads bloc
     }
   };
   t.after(()=>{delete globalThis.document;delete globalThis.FontFace;});
-  registerFonts([], []); // retired font is absent from the active catalog
+  registerFonts([], []); // Font đã ngừng sử dụng không còn trong danh mục đang hoạt động.
   const layer = {content:'QA',font_family:options[0].family,font_size:34,x:5,y:5,color:'#111111',zone:'free',rotation:0,z_index:1};
   config.text_layers=[layer,{...layer,z_index:2}];
   const rendering=canvas.render(config);

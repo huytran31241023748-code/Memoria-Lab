@@ -151,6 +151,7 @@
     </aside>
 
     <main id="admin-main" class="admin-main" tabindex="-1">
+      <!-- Từng panel được module quản trị gắn vào qua data-admin-panel. Giữ các hook để module điều hướng biết lúc nào cần đọc dữ liệu. -->
       <section class="admin-panel admin-panel--dashboard" data-admin-panel="dashboard" aria-labelledby="admin-dashboard-heading" hidden>
         <div class="admin-dashboard-heading"><h1 id="admin-dashboard-heading" tabindex="-1">Tổng quan vận hành</h1><span class="admin-dashboard-badge">VNPay Sandbox</span></div>
         <div id="admin-dashboard-content"><p class="admin-state" data-admin-state="pending" role="status">Đang tải công cụ Dashboard…</p></div>
@@ -170,6 +171,7 @@
         </div>
       </section>
 
+      <!-- Đơn hàng, thanh toán và giao hàng dùng panel riêng để tải đúng dữ liệu khi người quản trị chuyển mục. -->
       <section class="admin-panel" data-admin-panel="orders" aria-labelledby="admin-orders-heading" hidden>
         <div class="ao-heading">
           <h1 id="admin-orders-heading" tabindex="-1">Đơn hàng</h1>
@@ -287,6 +289,7 @@
             </td>
           </tr>
         </template>
+        <!-- Tách hộp xem danh mục, biểu mẫu chỉnh sửa và xác nhận để thao tác ghi chỉ chạy sau khi người quản trị xác nhận. -->
         <dialog class="category-dialog" data-category-detail aria-labelledby="category-detail-title">
           <div class="category-dialog-header">
             <p>Chi tiết danh mục</p>
@@ -440,6 +443,7 @@
             </td>
           </tr>
         </template>
+        <!-- Hộp chi tiết và hộp sửa khuyến mãi dùng dữ liệu khác nhau. Bảng giá trong biểu mẫu chỉ là bản xem trước. -->
         <dialog class="promotion-dialog" data-p="detail" aria-labelledby="promotion-detail-title">
           <header class="promotion-dialog-header">
             <div class="promotion-detail-label"><span>Chi tiết khuyến mãi</span><span class="promotion-badge" data-p="detail-badge"></span></div>
@@ -623,6 +627,7 @@
             <p role="status" aria-atomic="true" data-product-toast-text></p>
             <button type="button" class="admin-products-icon-button" data-product-toast-close aria-label="Đóng thông báo" hidden>×</button>
           </div>
+          <!-- Các hộp tạo, xem nhanh và xác nhận sản phẩm dùng hook riêng. Giao diện chi tiết bên dưới giữ vị trí trang khi đóng hộp. -->
           <dialog class="admin-product-dialog admin-product-create" aria-labelledby="admin-product-create-title" data-product-create>
             <form>
               <header class="admin-product-dialog-header">

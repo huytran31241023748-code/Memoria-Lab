@@ -730,6 +730,7 @@
       saveVoucher();
       renderSummary();
     });
+    // Gắn một bộ xử lý lên danh sách để thao tác vẫn hoạt động sau khi các thẻ dòng được dựng lại.
     list?.addEventListener("click", (event) => {
       if (state.mode !== "server" && state.mode !== "guest") return;
       const button = event.target.closest("button[data-server-action]");
@@ -755,6 +756,7 @@
       else if (action === "decrease" && item.quantity > 1) change(id, item.quantity - 1);
       else if (action === "remove") confirmRemove(item);
     });
+    // Xử lý thay đổi trên đúng dòng và loại trường vừa thao tác, tránh dùng dữ liệu của thẻ đã bị thay trong lần tải lại.
     list?.addEventListener("change", (event) => {
       const select = event.target.closest("input[data-select-item]");
       if (select && (state.mode === "server" || state.mode === "guest")) {

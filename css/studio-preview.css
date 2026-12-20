@@ -120,7 +120,7 @@
   .preview-button { transition: none; }
   .cart-success-modal__icon, .cart-success-modal__flake { animation: none; }
 }
-/* === Override popup topper & Santa avatar === */
+/* Điều chỉnh lớp trang trí hộp thoại và ảnh đại diện ông già Noel */
 .cart-success-modal {
   padding-top: 74px !important;
   overflow: hidden;

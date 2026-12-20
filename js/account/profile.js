@@ -84,6 +84,7 @@ export function mountPasswordChange(document, location = document.defaultView.lo
   show.addEventListener('change', () => {
     for (const input of form.querySelectorAll('[autocomplete]')) input.type = show.checked ? 'text' : 'password';
   });
+  // Chặn gửi lặp khi đang đổi mật khẩu. Giữ dữ liệu biểu mẫu cho lỗi có thể sửa và xử lý riêng khi máy chủ báo phiên hết hiệu lực.
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!userId || busy) return;
@@ -217,6 +218,7 @@ export function mountAccountProfile(document) {
     edit.focus();
   });
 
+  // Khóa thao tác hồ sơ trong lúc lưu, phản ánh dữ liệu do máy chủ trả về rồi mới cập nhật trạng thái hiển thị.
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!current || save.disabled) return;

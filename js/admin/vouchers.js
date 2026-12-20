@@ -178,6 +178,7 @@ export function manageAdminVouchers(root, request = apiRequest, now = Date.now) 
       <p class="av-detail-note">Lượt sử dụng bao gồm lượt đã dùng và lượt đang được giữ cho đơn hàng.</p>`;
     openDialog(detailDialog);
   }
+  // Chọn thông điệp xác nhận và đường dẫn cập nhật theo thao tác xóa, tạm dừng hoặc kích hoạt voucher.
   function ask(v, operation) {
     if (busy || !allowed) return;
     const deleting = operation === 'delete', pausing = v.status === 'active';
@@ -191,6 +192,7 @@ export function manageAdminVouchers(root, request = apiRequest, now = Date.now) 
         { resource: `${endpoint}/${v.voucher_id}`, options: { method: 'PUT', body: JSON.stringify({ ...bodyOf(v), status: 'active' }) }, message: `Đã kích hoạt ${v.code}.` };
     openDialog(confirmDialog); confirmDialog.querySelector('[data-voucher-close]').focus();
   }
+  // Giờ nhập theo múi giờ Việt Nam rồi chuyển sang ISO. Phạm vi toàn bộ sản phẩm gửi danh sách rỗng. Phạm vi theo sản phẩm phải có ID hợp lệ.
   function getBody() {
     const optional = name => field(name).value === '' ? null : Number(field(name).value);
     const products = field('scope').value === 'product' ? field('product_ids').value.split(',').map(id => id.trim()) : [];
@@ -208,6 +210,7 @@ export function manageAdminVouchers(root, request = apiRequest, now = Date.now) 
       product_ids: [...new Set(products.map(Number))], start_at: start.toISOString(), end_at: end.toISOString(),
       usage_limit: optional('usage_limit'), per_user_limit: optional('per_user_limit'), status: field('status').value };
   }
+  // Chờ kết quả ghi trước khi đóng hộp thoại. Lỗi giữ nguyên nội dung hiện tại để người quản trị sửa hoặc thử lại.
   async function mutate(resource, options, successMessage, dialog) {
     if (busy || !allowed) return;
     busy = true; root.setAttribute('aria-busy', 'true');

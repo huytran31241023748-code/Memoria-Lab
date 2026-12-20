@@ -9,6 +9,7 @@ const makeItems = (count = 31) => Array.from({ length: count }, (_, i) => {
     message: `Nội dung yêu cầu ${id}`, status: id % 3 ? 'new' : 'resolved', created_at: '2026-12-16T14:01:00Z', resolved_at: null };
 });
 const envelope = (items, next = null) => ({ success: true, data: { items, next_before: next } });
+// Dữ liệu phân trang mô phỏng tách từng lô. Số liệu tổng chỉ được đối chiếu sau khi đọc hết các cursor.
 function api(items) {
   return async (resource, options = {}) => {
     if (options.method === 'PATCH') {
@@ -138,6 +139,7 @@ test('Contacts processing removes a nonmatching card and clamps an emptied final
   assert.equal(root.querySelector('[data-contact-select="1"]'), null);assert.equal(root.querySelectorAll('[data-contact-select]').length, 6);assert.match(root.querySelector('[data-contact-range]').textContent, /1–6.*6/);assert.equal(stat(root, 'resolved'), '1');
 });
 
+// Mô phỏng người quản trị đổi mục trong lúc yêu cầu cũ chưa trả về.
 test('Contacts ignores obsolete loads, mounts once, and clears data on navigation away', async t => {
   const pending=[];const { root, dom, app } = await setup(t, () => new Promise(resolve => pending.push(resolve)));
   const { mountAdminContacts } = await import('../../js/admin/contacts.js');assert.equal(mountAdminContacts(root), app);assert.equal(pending.length, 1);

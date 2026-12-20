@@ -139,6 +139,7 @@ async function connectAccount(link, orderId) {
   }
 }
 
+// Tùy trạng thái đơn và lần giao dịch đang xác minh, chỉ dựng thao tác thanh toán hoặc theo dõi mà khách có thể thực hiện lúc này.
 function markup(order, state, fromVnpay, retry) {
   const { stage, title, due, note, support } = state;
   const showPay = due && !fromVnpay;

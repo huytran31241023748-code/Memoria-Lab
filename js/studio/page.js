@@ -1638,6 +1638,7 @@ async function startStudio() {
     });
 
   // Nạp phông/sticker lịch sử, dựng lại sản phẩm và khôi phục cấu hình đã lưu.
+  // Khôi phục cấu hình của phiên bản đã chọn trước khi đồng bộ ảnh, các lớp và lịch sử thao tác của thiết kế.
   async function restoreDesign(design) {
     await ensureTextFonts(design.canvas_config.text_layers);
     await registerHistoricalStickers(design.canvas_config);
@@ -1770,6 +1771,7 @@ async function startStudio() {
       savedDesigns.dataset.available = "false";
       showToast(`Không tải được thiết kế đã lưu: ${error.message}`, "error");
     }
+    // Khi đến từ giỏ, lấy đúng thiết kế và phiên bản gắn trên dòng giỏ. Nếu dòng chưa có thiết kế, thử phục hồi ảnh đang chờ theo mã dòng.
     if (requestedCartItemId && !previewState && unsupportedProductId === null) {
       const cart = await apiRequest("cart", { cache: "no-store" });
       const line = cart?.data?.items?.find((item) => item.cart_item_id === requestedCartItemId);
@@ -1791,6 +1793,7 @@ async function startStudio() {
     } else if (requestedDesignId && !previewState && unsupportedProductId === null) {
       await openDesign(requestedDesignId, { initial: true });
     }
+    // Chỉ đưa ảnh bàn giao vào canvas khi mã sản phẩm và dòng giỏ cùng khớp. Xóa dữ liệu phiên sau khi đã gắn đủ ảnh.
     if (productHandoff) {
       if (productHandoff.product_id !== state.productId || productHandoff.cart_item_id !== state.cartItemId) {
         throw new Error("Thông tin bàn giao ảnh không khớp sản phẩm hoặc dòng giỏ hiện tại.");

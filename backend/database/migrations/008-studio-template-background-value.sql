@@ -1,4 +1,4 @@
--- Chay sau 007-studio-template-seed.sql.
+-- Chạy sau 007-studio-template-seed.sql.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 

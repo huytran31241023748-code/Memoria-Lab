@@ -512,7 +512,7 @@ test("a failed output upload leaves the saved version as draft and never calls e
 });
 
 
-// The cart accepts drafts for later editing; checkout still requires both ready files.
+// Giỏ cho phép lưu bản nháp để chỉnh sau; chỉ cho thanh toán khi cả hai tệp đã sẵn sàng.
 function exposeWorkflowVersionToCart(t, workflow) {
   const model = require('../src/models/cart/cart.model');
   t.mock.method(model, 'findOwnedDesignVersion', async ({userId, productId, designId, versionId}) => {

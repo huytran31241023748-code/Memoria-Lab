@@ -4,6 +4,7 @@ import { mountPublicMemoryEffects } from "./public-effects.js";
 import { fillMemorySnow } from "./festive-effects.js";
 import { frameMemoryImage, mountCurvedHeadings, mountEntryEffects } from "./presentation.js";
 
+// Dùng mã chia sẻ cho người nhận. Dùng mã dòng đơn cho chủ đơn đã đăng nhập. Hai nhánh đọc hai API riêng.
 export function mountMemoryView(document) {
   const view = document.defaultView;
   const get = name => document.getElementById(`memory-view-${name}`);
@@ -25,6 +26,7 @@ export function mountMemoryView(document) {
     get("login").hidden = !login;
   }
 
+  // Ảnh từ phản hồi chỉ được dùng khi cùng nguồn hoặc qua HTTPS.
   function imageUrl(value) {
     if (typeof value !== "string" || !value) return null;
     try {
@@ -50,6 +52,7 @@ export function mountMemoryView(document) {
     get("toggle").disabled = sharingInProgress || locked;
   }
 
+  // Chỉ cập nhật trạng thái hiển thị khi API xác nhận kết quả. Giữ nguyên giao diện chủ đơn khi trạng thái chia sẻ thay đổi.
   async function changeSharing(disable) {
     if (sharingInProgress) return;
     sharingInProgress = true;
@@ -72,6 +75,7 @@ export function mountMemoryView(document) {
     }
   }
 
+  // Dựng riêng phần người nhận và điều khiển chủ đơn trước khi đưa ảnh, thư và hiệu ứng vào màn xem.
   function render(data) {
     get("title").textContent = data.title;
     get("public-hero").hidden = !publicLink;
@@ -156,6 +160,7 @@ export function mountMemoryView(document) {
     }
   }
 
+  // Chỉ báo cần đăng nhập ở nhánh chủ đơn. Liên kết công khai bị tắt, hết hạn hoặc không tồn tại hiển thị trạng thái không khả dụng.
   async function load() {
     const unavailable = () => status("Trang kỷ niệm không khả dụng", "Chủ trang có thể chưa chia sẻ nội dung hoặc liên kết đã được tắt.");
     if (!resource) return unavailable();

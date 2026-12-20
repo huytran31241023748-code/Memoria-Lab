@@ -23,6 +23,7 @@ const row = {
   locked_reason: null, is_expired: false,
 };
 
+// Dịch vụ cơ sở dữ liệu và kho ảnh được thay bằng fixture để kiểm tra điều kiện chủ đơn, ảnh và trạng thái chia sẻ.
 function setup(mock) {
   mock.method(atomic, "runAtomic", async (_outer, work) => work({}));
   mock.method(memoryModel, "findOwnedMemory", async ({ userId }) => userId === user.id ? { ...row } : null);
@@ -122,6 +123,7 @@ test("cấp mã cho mỗi dòng SP7 trong transaction và tạo được SVG t�
   assert.match(qr.renderQr(code), /^<svg\b/);
 });
 
+// Đi qua định tuyến và cookie thật của ứng dụng thử. Dữ liệu phía dưới vẫn được mô phỏng.
 test("điểm vào HTTP dùng cookie cho chủ trang và chặn truy cập ảnh đã tắt", async (t) => {
   setup(t.mock);
   t.mock.method(sessions, "resolve", async () => ({ user }));

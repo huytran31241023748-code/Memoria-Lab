@@ -1,3 +1,4 @@
+// Uốn tiêu đề theo từng dòng mà trình duyệt thực sự xuống hàng. Kiểm tra lại sau khi font sẵn sàng hoặc vùng hiển thị đổi kích thước.
 export function mountCurvedHeadings(view, headings) {
   if (typeof Intl.Segmenter !== "function") return;
   const document = view.document;
@@ -34,6 +35,7 @@ export function mountCurvedHeadings(view, headings) {
     lettersByArc.set(arc, letters);
   }
 
+  // Tính độ cong dựa trên vị trí từng ký tự trong dòng. Mỗi dòng lấy tâm riêng để vẫn cân khi xuống hàng.
   function bendLines(letters) {
     const lines = new Map();
     for (const letter of letters) {
@@ -75,6 +77,7 @@ export function frameMemoryImage(image) {
   return surface;
 }
 
+// Đánh dấu phần tử khi đi vào vùng nhìn để CSS quyết định cách trình bày, kể cả khi người dùng giảm chuyển động.
 export function mountEntryEffects(view, targets) {
   const observer = new view.IntersectionObserver(entries => {
     for (const { intersectionRatio, target } of entries) {

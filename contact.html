@@ -106,6 +106,7 @@
       </section>
     </div>
 
+    <!-- Các câu hỏi ngắn hỗ trợ ngay tại trang Liên hệ. Liên kết chuyển sang trang Hướng dẫn khi khách cần xem đầy đủ. -->
     <section class="container contact-faq" id="cau-hoi" aria-labelledby="faq-title">
       <div>
         <p class="contact-section-label">Giải đáp nhanh</p>
@@ -151,6 +152,7 @@
             <li><span class="contact-support__icon" aria-hidden="true">✶</span><div><strong>Hỗ trợ thiết kế và đơn gấp mùa Giáng sinh</strong><span>Studio Quận 3, TP. Hồ Chí Minh</span></div></li>
           </ul>
         </div>
+        <!-- JavaScript tạo mã gửi yêu cầu và gửi đến API. Trường mã đơn là tùy chọn, còn trường bẫy được giữ ẩn đối với người dùng. -->
         <form class="contact-form" id="contact-form" method="post" action="/api/contact">
           <fieldset class="contact-form__fields" disabled>
             <legend class="contact-sr-only">Thông tin yêu cầu</legend>
@@ -168,6 +170,7 @@
           </fieldset>
           <button class="btn btn--primary contact-primary" type="submit" disabled>Gửi yêu cầu ngay</button>
           <div class="contact-form__result">
+            <!-- Biên nhận chỉ xuất hiện khi máy chủ trả mã yêu cầu hợp lệ. -->
             <span class="contact-receipt" aria-hidden="true" hidden></span>
             <p class="contact-form__status" role="status" aria-atomic="true"></p>
           </div>

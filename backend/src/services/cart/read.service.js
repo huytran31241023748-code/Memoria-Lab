@@ -34,6 +34,7 @@ function indexOptions(rows) {
   return byProduct;
 }
 
+// Giá và phụ phí lấy từ danh mục hiện hành. Nếu lựa chọn không còn hiệu lực hoặc thiếu, giữ dòng trong giỏ và báo khách cập nhật.
 function describeLine(row, optionIndex, components, userId) {
   const chosen = parseOptions(row.options_json);
   const productOptions = optionIndex[row.product_id] || {};
@@ -64,6 +65,7 @@ function describeLine(row, optionIndex, components, userId) {
   const missingChoice = choices.find(([code]) => !Object.hasOwn(chosen, code));
   if (missingChoice) unavailableReason ||= `Vui lòng chọn ${missingChoice[1].label.toLowerCase()}.`;
   const canChooseOptions = choices.length > 0;
+  // Giá và dữ liệu thiết kế là hai bước riêng. Tình trạng ảnh, phiên bản và các thành phần quyết định dòng có thể vào checkout hay chưa.
   const state = classifyLine({ row, components, unavailableReason, userId });
   return {
     cart_item_id: row.cart_item_id,

@@ -1,4 +1,4 @@
-// A page contains at most 20 orders. Store the five OOXML parts without compression.
+// Mỗi trang có tối đa 20 đơn. Lưu năm thành phần OOXML trong tệp Excel ở dạng không nén.
 function crc32(bytes) {
   let crc = 0xffffffff;
   for (const byte of bytes) {
@@ -46,7 +46,7 @@ function zip(parts) {
 
 function cell(value, reference) {
   if (Number.isFinite(value)) return `<c r="${reference}"><v>${value}</v></c>`;
-  // Always use literal strings for user content, including values starting with "=".
+  // Nội dung người dùng luôn là chuỗi văn bản, kể cả khi bắt đầu bằng dấu bằng.
   const text = String(value ?? "").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "")
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   return `<c r="${reference}" t="inlineStr"><is><t xml:space="preserve">${text}</t></is></c>`;

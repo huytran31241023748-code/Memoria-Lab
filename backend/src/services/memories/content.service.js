@@ -12,6 +12,7 @@ const { MAX_SOURCE_BYTES, memoryPhotoPrefix } = require("../uploads/upload-polic
 const notFound = () => new AppError(404, "MEMORY_NOT_FOUND", "Không tìm thấy trang kỷ niệm của đơn hàng.");
 const expired = () => new AppError(409, "MEMORY_EXPIRED", "Trang kỷ niệm đã hết hạn hoặc bị khóa.");
 
+// Kiểm tra quyền trên dòng đơn và trạng thái thanh toán trước khi đọc hoặc sửa nội dung riêng.
 async function requirePaidMemory(criteria, transaction) {
   const memory = await model.findOwnedMemory(criteria, transaction);
   if (!memory) throw notFound();
@@ -57,6 +58,7 @@ async function getEditorMemory(command) {
   });
 }
 
+// Giữ nội dung và danh sách ảnh trong cùng giao dịch. Ảnh đã gắn có thể giữ lại, ảnh mới phải là bản chia sẻ hợp lệ của trang này.
 async function save(command, data) {
   return atomic.runAtomic(command.transaction, async (transaction) => {
     const memory = await requirePaidMemory(data, transaction);
@@ -78,6 +80,7 @@ async function save(command, data) {
   });
 }
 
+// Bật chia sẻ dựa trên nội dung đã lưu. Trang bị khóa hoặc hết hạn sẽ không bật lại theo yêu cầu này.
 async function setSharing(command, data) {
   return atomic.runAtomic(command.transaction, async (transaction) => {
     const memory = await requirePaidMemory(data, transaction);
@@ -105,6 +108,7 @@ async function disableMemory(command) {
   return setSharing(command, input.disableMemory(command));
 }
 
+// Dùng nghiệp vụ tải tệp chung nhưng cố định mục đích và phạm vi lưu theo trang kỷ niệm.
 async function receiveMemoryPhoto(command) {
   const memory = await requirePaidMemory(input.getEditorMemory(command));
   requireEditable(memory);
@@ -117,6 +121,7 @@ async function completeMemoryPhoto(command) {
   return uploads.completeUpload(command, { purpose: "share_copy", memoryId: memory.memory_id });
 }
 
+// Chỉ mở luồng tệp sau khi xác nhận chủ đơn và ảnh thực sự nằm trong danh sách của trang.
 async function getOwnerPhoto(command) {
   const fileId = input.readId(command.params?.fileId);
   const photo = await atomic.runAtomic(command.transaction, async (transaction) => {

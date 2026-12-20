@@ -1,5 +1,5 @@
-// PR #49 contract: listing is {files:[...]}, not the workspace's {success,data} envelope.
-// Missing dependency is a locked state; never fall back to an order-level /print download.
+// API liệt kê tệp của PR #49 trả về {files:[...]}, khác cấu trúc {success,data} của trang công việc sản xuất.
+// Thiếu dữ liệu đối chiếu thì khóa nút tải. Chỉ cho tải theo dòng và thành phần, không chuyển sang điểm tải cấp đơn.
 export async function resolvePrintFile(item, request, options = {}) {
   const locked = (code, reason) => ({ ...item, download_enabled: false, download_url: null,
     download_error: code, download_reason: reason });

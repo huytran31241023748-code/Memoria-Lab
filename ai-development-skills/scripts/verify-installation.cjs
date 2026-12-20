@@ -1,5 +1,5 @@
-// Check the pinned upstream snapshot and the native discovery copies.
-// No network, package installation, hooks, website changes, or SQL execution.
+// Kiểm tra phiên bản nguồn đã chốt và các bản sao mà công cụ tìm thấy tại thư mục riêng.
+// Bước kiểm tra này chỉ đọc tệp local, không cài gói hay chạy lệnh thay đổi ứng dụng.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -11,8 +11,8 @@ const write = process.argv.includes('--sync');
 const unknown = process.argv.slice(2).filter(arg => arg !== '--sync');
 if (unknown.length) throw new Error(`Unknown arguments: ${unknown.join(', ')}`);
 const errors = [];
-// Git stores the pinned snapshot with LF, while Windows checkouts may expose
-// CRLF bytes. Hash the canonical text form so verification is portable.
+// Git lưu phiên bản nguồn bằng LF, còn bản làm việc trên Windows có thể dùng CRLF.
+// Chuẩn hóa dạng xuống dòng trước khi tính mã đối chiếu để kiểm tra được trên cả hai môi trường.
 const canonicalBytes = bytes => Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'), 'utf8');
 const hash = bytes => crypto.createHash('sha256').update(canonicalBytes(bytes)).digest('hex');
 
@@ -25,7 +25,7 @@ function regularFiles(dir) {
   });
 }
 
-// Validate every source byte against the provenance manifest BEFORE syncing copies.
+// Kiểm tra nội dung nguồn theo danh mục xuất xứ trước khi đồng bộ bản sao.
 const sourceFiles = regularFiles(sourceRoot);
 for (const [relative, expected] of Object.entries(manifest.sha256)) {
   const file = path.resolve(sourceRoot, relative);
@@ -55,7 +55,7 @@ for (const relativeRoot of manifest.nativeRoots) {
   if (!nativeRoot.startsWith(projectRoot + path.sep)) throw new Error('Invalid native root');
   for (const file of regularFiles(nativeRoot)) {
     const relative = path.relative(nativeRoot, file).split(path.sep).join('/');
-    // Preserve custom skills; never overwrite/delete a separately authored skill.
+    // Giữ các công cụ nhóm tự bổ sung; không ghi đè hoặc xóa tệp được tạo riêng.
     if (!expectedNative.has(relative) && manifest.skills.includes(relative.split('/')[0])) {
       errors.push(`Unexpected file inside imported native skill: ${relativeRoot}/${relative}`);
     }

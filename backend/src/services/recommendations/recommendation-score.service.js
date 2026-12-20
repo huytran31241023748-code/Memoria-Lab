@@ -138,7 +138,7 @@ function rankRecommendations({ products = [], signals = {}, global = {}, limit =
     add(purchaseWeight, Number(row.productId), Math.min(1, decay(row.paidAt, now, HALF_LIFE_DAYS.purchase) * Math.sqrt(Math.max(1, Number(row.quantity) || 1))));
   }
 
-  // A. Search relevance: từ khóa thật + ý định quà tặng.
+  // A. Mức liên quan tìm kiếm: từ khóa thật và ý định quà tặng.
   const search = new Map();
   for (const product of products) {
     const id = Number(product.id);
@@ -155,7 +155,7 @@ function rankRecommendations({ products = [], signals = {}, global = {}, limit =
     if (total > 0) search.set(id, { value: Math.min(1, total), query: best.query, intent: best.intent });
   }
 
-  // B. View behavior: chính sản phẩm đã quan tâm, hoặc giống sản phẩm đã quan tâm (tương đồng thuộc tính).
+  // B. Hành vi xem: chính sản phẩm khách quan tâm hoặc sản phẩm có thuộc tính tương tự.
   const view = new Map();
   for (const product of products) {
     const id = Number(product.id);
@@ -166,7 +166,7 @@ function rankRecommendations({ products = [], signals = {}, global = {}, limit =
     }
   }
 
-  // C. Purchase behavior: ưu tiên sản phẩm bổ trợ (khác danh mục nhưng hợp đặc trưng) cho sản phẩm đã mua.
+  // C. Hành vi mua: ưu tiên sản phẩm khác danh mục nhưng có đặc trưng bổ trợ cho sản phẩm đã mua.
   const purchase = new Map();
   for (const product of products) {
     const id = Number(product.id);
@@ -179,7 +179,7 @@ function rankRecommendations({ products = [], signals = {}, global = {}, limit =
     }
   }
 
-  // D. Product similarity: cosine giữa sản phẩm và hồ sơ đặc trưng (không tính đóng góp của chính nó).
+  // D. Độ tương đồng: so cosine giữa sản phẩm và hồ sơ đặc trưng, bỏ phần đóng góp của chính sản phẩm đó.
   const contributions = new Map();
   for (const [id, level] of interest) add(contributions, id, level);
   for (const [id, weight] of purchaseWeight) add(contributions, id, weight);
@@ -201,7 +201,7 @@ function rankRecommendations({ products = [], signals = {}, global = {}, limit =
     }
   }
 
-  // E. Product relationship: product_relations (nếu có) và "mua cùng" đã đạt ngưỡng số khách độc lập.
+  // E. Quan hệ sản phẩm: dùng product_relations nếu có và tín hiệu mua cùng khi đủ số khách độc lập.
   const seeds = new Map();
   for (const [id, weight] of purchaseWeight) keepMax(seeds, id, weight * SEED_FACTOR.purchase, {});
   for (const [id, level] of interest) keepMax(seeds, id, level * SEED_FACTOR[interestKind.get(id).kind], {});

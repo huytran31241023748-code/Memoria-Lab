@@ -1,4 +1,4 @@
-/* Motion is scoped to the Admin shell. Individual transforms preserve positioned controls. */
+/* Hiệu ứng giới hạn trong khung quản trị; tách các phép biến đổi để giữ vị trí điều khiển. */
 .admin-page .admin-nav { position: relative; isolation: isolate; }
 .admin-page [data-motion-indicator] {
   position: absolute; inset: 0 auto auto 0; z-index: -1; pointer-events: none;

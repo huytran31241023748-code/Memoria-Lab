@@ -1,5 +1,6 @@
 const { AppError } = require("../../utils/app-error");
 
+// Chuẩn hóa định danh tệp trong yêu cầu đọc riêng. Quyền đối với tệp được xác nhận ở tầng xử lý.
 function readPrivateFile(input) {
   const rawId = input?.params?.fileId;
   const fileId = typeof rawId === "string" && /^\d+$/.test(rawId) ? Number(rawId) : rawId;

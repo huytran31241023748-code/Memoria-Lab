@@ -1,12 +1,12 @@
 {
-  "commit": "10346d854dc97931e38dd75c534c1752c559d51f",
+  "commit": "d37849314816651e1cc6203c134c0f2ecc916df9",
   "pages": {
     "index.html": "3d6a3dc8d632f80d207a928a6dc7dbc36b2ef8facd9f3b88d0f924c381ba8b1e",
     "products.html": "7915cfda5a687d32655e7377beb7f505624a0755e7f5cd27ec2a004421bd8baa",
-    "product-detail.html": "5ea481364322dab4f9a443cbc030acfd3e9f233979d444331007429abdf00226",
+    "product-detail.html": "dc4dcf3c63f1129248bf98df2444723cdc751e80be9181f8317b8491653a7d46",
     "cart.html": "57b1c4d7e70a42b26fddadef78c3e0f5d4e4db29260f597a094c08dc05f9488a",
-    "about.html": "e4a1619d873ffc598c680c5e4e3b92a3aec9c11aff87efe3f075c109ea22705d",
-    "contact.html": "012cd51a046e0c00b8680a3e176589887c03a5e56dd66f1819c064650a498ce1",
+    "about.html": "34bbac0ff5ff87914e3937682a8f0b657bb48bc9e09fb4a2f4f898f1dc0acead",
+    "contact.html": "6f1e0a986091f4323717adcbb195d6e4a0637aac708b2370adf40dfc0a79e8c3",
     "studio-select.html": "09773bc5559d6d9941889357848934fb959bb64adf99f56ba69dda2241540ed8",
     "photobooth.html": "179c180775cece0b44924b8729d44a17b613c4c06148fd6457b76ebb67333c77",
     "studio.html": "842d6e50d5f0c098f988405f5c10a40d948b6ec1db0a5f657588eb84807afcb7",

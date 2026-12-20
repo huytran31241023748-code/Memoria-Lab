@@ -1,4 +1,5 @@
 -- Chỉ đọc metadata, không tạo bảng hoặc nạp dữ liệu. Chọn đúng database trước Execute.
+-- Đọc loại sai khác theo từng tập kết quả: bảng hoặc cột còn thiếu, bất nhất metadata và ràng buộc hoặc chỉ mục cần kiểm tra.
 SET NOCOUNT ON;
 DECLARE @expected_columns TABLE (table_name SYSNAME, column_name SYSNAME, type_name SYSNAME,
  max_length INT, precision_value INT, scale_value INT, nullable BIT, identity_value BIT);

@@ -996,6 +996,7 @@
     return { title, text, link: action || label ? { href, label: action || label } : null };
   }
 
+  // Đọc lý do chặn từ dòng hoặc nhóm được chọn để hướng khách tới bước hoàn thiện phù hợp, kể cả khi chưa có một dòng chỉ định.
   function explainBlocked(item = null) {
     const reason = item ? blockedReason(item) : {
       title: "Vui lòng hoàn thiện sản phẩm để thêm vào giỏ hàng."
@@ -1143,6 +1144,7 @@
       state.voucherTouched = true;
       checkVoucher(form.querySelector("input[name=code]")?.value);
     });
+    // Lấy lại ngữ cảnh dòng tại lúc bấm vì danh sách có thể đã đổi sau khi tải hoặc sửa giỏ.
     list?.addEventListener("click", (event) => {
       const why = event.target.closest?.("button[data-why]");
       if (why) {
@@ -1194,6 +1196,7 @@
         event.target.blur();
       }
     });
+    // Chuyển tiếp thao tác theo dòng đang hiển thị, rồi tải lại dữ liệu nếu giao diện cần đồng bộ với phản hồi máy chủ.
     list?.addEventListener("change", (event) => {
       const select = event.target.closest("input[data-select-item]");
       if (select && (state.mode === "server" || state.mode === "guest")) {

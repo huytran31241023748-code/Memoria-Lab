@@ -1,5 +1,5 @@
--- Idempotent Studio draft fixture for Customer A and product 7.
--- Does not insert or alter users, products, templates, files, or memories.
+-- Tạo bản nháp Studio thử cho khách A và sản phẩm 7, có thể chạy lại.
+-- Giữ dữ liệu người dùng, sản phẩm, mẫu, tệp và trang kỷ niệm đã có; chỉ tạo dữ liệu bản nháp.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 

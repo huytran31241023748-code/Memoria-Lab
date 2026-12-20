@@ -65,6 +65,7 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
   if (file.status === "ready") {
     return responseFile(file);
   }
+  // Giành quyền xác minh trước khi sao chép tệp. Yêu cầu gửi lại có thể đọc kết quả sẵn sàng, nhưng không được xử lý song song lượt đang giữ quyền.
   const verificationToken = randomUUID();
   const claimed = await fileModel.claimFileVerification({ fileId: file.file_id, userId, purpose: file.purpose, verificationToken });
   if (!claimed) throw new AppError(409, "UPLOAD_IN_PROGRESS", "File đang được xác minh; hãy thử lại sau.");
@@ -106,6 +107,7 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
     await deleteObjectWithLog(finalStorageKey, "UPLOAD_ORPHAN_OBJECT_DELETE_FAILED");
     throw error;
   }
+  // Đọc và kiểm tra nội dung từ bản đích. Chỉ cập nhật trạng thái sẵn sàng khi mục đích, kiểu và kích thước khớp dữ liệu khai báo.
   let verified;
   try {
     verified = await contentValidator.validateFileContent({
@@ -157,6 +159,7 @@ async function completeUpload(command, { purpose, memoryId } = {}) {
     throw new AppError(409, "UPLOAD_STATE_CHANGED", "Trạng thái file đã thay đổi; hãy thử lại.");
   }
   await deleteObjectWithLog(file.storage_key, "UPLOAD_STAGING_OBJECT_DELETE_FAILED");
+  // Nếu lượt hiện tại không sở hữu bản đích cuối cùng, dọn bản sao của lượt này và giữ tệp sẵn sàng mà SQL đã chọn.
   if (ready.storage_key !== finalStorageKey) {
     await deleteObjectWithLog(finalStorageKey, "UPLOAD_ORPHAN_OBJECT_DELETE_FAILED");
   }

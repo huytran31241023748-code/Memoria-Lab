@@ -1,4 +1,4 @@
-// Opt-in real PR67 Users API/UI/auth test. Supply only isolated test DB env/manifest.
+// Kiểm thử tích hợp API, giao diện và xác thực của PR67 bằng cơ sở dữ liệu cùng danh mục thử riêng.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const db=require('../src/config/database');
 async function run(){
  assert.equal(process.env.SQL_SERVER,'127.0.0.1');assert.match(process.env.SQL_DATABASE,/^MemoriaLab_CuongGD3_PR67Reviews_[a-f0-9]{8}$/);

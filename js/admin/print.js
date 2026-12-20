@@ -70,6 +70,7 @@ export function mountAdminPrint(doc = document, request = apiRequest, binaryFetc
     $('[data-print-page-label]').textContent = `Trang ${filters.page} / ${Math.max(1, Math.ceil(total / 10))}`;
     $('[data-print-page="prev"]').disabled = filters.page <= 1; $('[data-print-page="next"]').disabled = filters.page * 10 >= total;
   }
+  // Danh sách công việc lấy trang và bộ lọc từ panel hiện tại. Phản hồi cũ bị bỏ qua khi người dùng đổi mục hoặc tải thêm lượt khác.
   async function load() {
     if (panel.hidden) return;
     const current = ++generation; listRequest?.abort(); listRequest = new AbortController();
