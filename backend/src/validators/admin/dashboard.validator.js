@@ -1,3 +1,4 @@
+// Kiểm tra khoảng ngày Dashboard theo lịch Việt Nam rồi đổi thành khoảng UTC có cận cuối loại trừ.
 const { AppError } = require("../../utils/app-error");
 const { requireUser } = require("../cart/items.validator");
 
@@ -40,6 +41,7 @@ function calculateDashboard(input) {
     throw invalidFilter();
   }
 
+  // Ngày cuối được cộng một ngày trước khi trừ UTC+7, để truy vấn dùng [fromUtc, toUtc).
   return {
     from: query.from,
     to: query.to,

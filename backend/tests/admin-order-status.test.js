@@ -7,6 +7,7 @@ test('chỉ Admin gửi trạng thái hợp lệ và mã đơn hợp lệ', () =
   assert.throws(()=>validator.transitionOrder({user:{id:1,role:'admin'},params:{orderId:'9'},body:{status:'paid'}}));
 });
 
+// Kiểm tra điều kiện sẵn sàng của bản in QR trên đúng dòng SP7 trong đơn nhiều sản phẩm.
 test('SP7 cần bản in QR sẵn sàng của dòng đơn, kể cả khi mua chung sản phẩm khác', async () => {
   const db=require('../src/models/payments/db-session.model'), orders=require('../src/models/payments/order-payment.model');
   const items=require('../src/models/orders/order-item.model'), check=require('../src/services/cart/line-check.service');
@@ -60,6 +61,7 @@ test('route từ chối khách chưa đăng nhập và Customer', async t => {
   assert.equal(permitted.headers.get('content-type'), 'image/png');
 });
 
+// Kiểm tra việc cập nhật đơn và ghi lịch sử trong cùng giao dịch.
 test('kiểm tra thanh toán, thứ tự, vận chuyển và ghi lịch sử trong giao dịch', async () => {
   const db=require('../src/models/payments/db-session.model');
   const orders=require('../src/models/payments/order-payment.model');

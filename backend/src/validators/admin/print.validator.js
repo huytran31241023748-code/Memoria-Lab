@@ -1,3 +1,4 @@
+// Kiểm tra quyền Admin và bộ chọn dòng/thành phần; không tự chọn file khi thiếu định danh công việc.
 const { AppError } = require('../../utils/app-error');
 const fail = () => { throw new AppError(400, 'PRINT_INPUT_INVALID', 'Thông tin công việc sản xuất không hợp lệ.'); };
 function requireAdmin(command) {
@@ -12,6 +13,7 @@ function selection(command) {
   requireAdmin(command);
   const query = command.query || {};
   if (Object.keys(query).some(k => !['item_id', 'component_no'].includes(k))) fail();
+  // SP8 có hai thành phần; null dành cho dòng đơn một mặt, không mặc định chọn thành phần thứ nhất.
   const componentNo = query.component_no === undefined ? null : integer(query.component_no);
   if (componentNo !== null && ![1, 2].includes(componentNo)) fail();
   return { orderId: integer(command.params?.orderId), itemId: integer(query.item_id), componentNo };

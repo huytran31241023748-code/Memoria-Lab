@@ -10,11 +10,13 @@ const { hashSessionToken } = require('../../utils/auth/session-token');
 async function login(command) {
   const data = validator.login(command.body);
   const account = await accounts.findAccountByEmail({ email: data.email });
+  // Dùng cùng thông báo từ chối khi sai mật khẩu, tài khoản bị khóa hoặc vai trò không hợp lệ.
   const matched = await verifyLoginPassword(data.password, account?.password_hash);
   const allowed = account?.status === 'active' && ['customer', 'admin'].includes(account?.role);
   if (!matched || !allowed) {
     throw new AppError(401, 'INVALID_CREDENTIALS', 'Email hoặc mật khẩu không đúng.');
   }
+  // Cấp phiên mới và thu hồi phiên cũ trong cùng giao dịch.
   const oldHash = hashSessionToken(command.previousToken);
   return transactions.authTransaction(async transaction => {
     const issued = await sessions.issueForVerifiedAccount(account, { transaction });
@@ -23,6 +25,7 @@ async function login(command) {
       display_name: account.display_name, phone: account.phone }, session: issued };
   });
 }
+// Đăng xuất chỉ thu hồi phiên hiện tại theo giá trị băm đã xác thực.
 async function logout(command) {
   validator.logout(command.body);
   const hash = command.auth?.session?.tokenHash;

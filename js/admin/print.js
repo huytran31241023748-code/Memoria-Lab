@@ -1,3 +1,4 @@
+// Điều phối danh sách và chi tiết sản xuất; chỉ bật tải khi hợp đồng file xác nhận đúng dòng/thành phần.
 import { apiRequest } from '../core/api-client.js';
 import { escapeHtml as esc } from '../checkout/summary.js';
 import { resolvePrintFile } from './print-files.js';
@@ -30,7 +31,7 @@ const markup = `<div class="ap-heading"><div><h1 id="admin-print-heading" tabind
   <button type="button" data-print-tab="" aria-pressed="true">Tất cả</button><button type="button" data-print-tab="approved" aria-pressed="false">Chờ xử lý</button>
   <button type="button" data-print-tab="in_production" aria-pressed="false">Đang sản xuất</button><button type="button" data-print-tab="completed" aria-pressed="false">Hoàn tất</button>
   <button type="button" data-print-tab="error" aria-pressed="false">File lỗi</button></div>
-  <form data-print-search-form role="search"><label class="ap-search"><span aria-hidden="true">⌕</span><input type="search" data-print-search maxlength="200" aria-label="Tìm mã đơn, mã thiết kế, sản phẩm" placeholder="Tìm mã đơn, mã thiết kế, sản phẩm…"></label><button type="submit">Tìm kiếm</button></form>
+  <form class="ap-search" data-print-search-form role="search"><input type="search" data-print-search maxlength="200" aria-label="Tìm mã đơn, mã thiết kế, sản phẩm" placeholder="Tìm mã đơn, mã thiết kế, sản phẩm…"><button type="submit" class="ap-search-submit" aria-label="Tìm kiếm công việc" title="Tìm kiếm"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></form>
   <button type="button" data-print-filter-toggle aria-expanded="false">☷ Bộ lọc</button></div>
  <form class="ap-filters" data-print-filters hidden><label>File<select name="file_status"><option value="">Tất cả</option><option value="ready">Sẵn sàng</option><option value="missing">Chưa có file</option><option value="processing">Đang xử lý</option><option value="error">File lỗi</option><option value="blocked">Chờ PNG có QR</option></select></label>
   <label>Sản xuất<select name="production_status"><option value="">Tất cả</option><option value="approved">Chờ sản xuất</option><option value="in_production">Đang sản xuất</option><option value="handed_over">Đang giao hàng</option><option value="completed">Hoàn thành</option><option value="cancelled">Đã hủy</option></select></label>
@@ -111,6 +112,7 @@ export function mountAdminPrint(doc = document, request = apiRequest, binaryFetc
     try {
       const response = await request(detailPath(item), { signal: detailRequest.signal, cache: 'no-store' });
       if (current !== detailGeneration || panel.hidden) return;
+      // Danh sách print-files xác nhận đúng item/component trước khi mở nút tải, kể cả khi workspace báo ready.
       const resolved = await resolvePrintFile(response.data, request, { signal: detailRequest.signal, cache: 'no-store' });
       if (current !== detailGeneration || panel.hidden) return;
       selected = resolved;
@@ -147,6 +149,7 @@ export function mountAdminPrint(doc = document, request = apiRequest, binaryFetc
         }
         throw Error(message);
       }
+      // Chỉ báo tải thành công sau khi nhận phản hồi PNG; không lưu JSON lỗi dưới tên file ảnh.
       if (!response.headers.get('content-type')?.startsWith('image/png')) throw Error('File trả về không phải PNG.');
       const url = view.URL.createObjectURL(await response.blob()), link = doc.createElement('a');
       link.href = url; link.download = `Memoria-${item.order_code}-dong-${item.order_item_id}${item.component_no ? `-tp${item.component_no}` : ''}-v${item.version_no}.png`;

@@ -1,6 +1,7 @@
 // Huy: chỉ xuất tài nguyên frontend công khai; không đổi vị trí file nguồn.
 const fs = require('node:fs');
 const path = require('node:path');
+const { createSiteFooterRenderer } = require('./render-site-footer');
 
 const sourceFolders = ['css', 'js', 'images', 'assets'];
 const publicExtensions = new Set([
@@ -11,6 +12,7 @@ const publicExtensions = new Set([
 
 function buildPublic(root = path.resolve(__dirname, '..')) {
   const output = path.join(root, 'public');
+  const renderSiteFooter = createSiteFooterRenderer(root);
   // Không đi theo symlink, kể cả thư mục đầu ra, để tránh xuất nhầm file riêng.
   if (fs.existsSync(output) && fs.lstatSync(output).isSymbolicLink()) {
     throw new Error('public/ phải là thư mục sinh bởi build, không phải symlink.');
@@ -61,7 +63,11 @@ function buildPublic(root = path.resolve(__dirname, '..')) {
   for (const [source, relative] of entries) {
     const destination = path.join(output, relative);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.copyFileSync(source, destination);
+    if (path.extname(relative) === '.html') {
+      fs.writeFileSync(destination, renderSiteFooter(fs.readFileSync(source, 'utf8'), relative));
+    } else {
+      fs.copyFileSync(source, destination);
+    }
   }
   return entries.length;
 }

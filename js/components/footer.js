@@ -1,32 +1,11 @@
 
-/**
- * MEMORIA LAB - SHARED FOOTER
- *
- * 1. Load HTML footer dùng chung.
- * 2. Đồng bộ danh mục sản phẩm từ Products API.
- * 3. Tái sử dụng hiệu ứng tuyết của Memory.
- */
+/* Đồng bộ danh mục và hiệu ứng cho chân trang đã có trong HTML. */
 
 (() => {
   "use strict";
 
-  // Đường dẫn được xác định dựa trên vị trí file footer.js.
-  const scriptUrl = document.currentScript.src;
-
-  const footerUrl = new URL(
-    "../../site-footer.html",
-    scriptUrl
-  );
-
-  const apiScriptUrl = new URL(
-    "../core/products-api.js",
-    scriptUrl
-  );
-
-  const snowModuleUrl = new URL(
-    "../memory/festive-effects.js",
-    scriptUrl
-  );
+  const apiScriptUrl = new URL("js/core/products-api.js", document.baseURI);
+  const snowModuleUrl = new URL("js/memory/festive-effects.js", document.baseURI);
 
   /**
    * Đảm bảo Products API đã được tải.
@@ -122,7 +101,7 @@
   async function mountFooterSnow(footer) {
     const snow = footer.querySelector("[data-footer-snow]");
 
-    if (!snow) return;
+    if (!snow || typeof window.matchMedia !== "function") return;
 
     try {
       const { fillMemorySnow } = await import(snowModuleUrl.href);
@@ -188,67 +167,22 @@
     }
   }
 
-  /**
-   * Tải HTML footer và đưa vào trang.
-   */
-  async function loadFooter() {
-    const placeholder = document.querySelector(
-      "[data-site-footer]"
-    );
-
-    if (!placeholder) return;
-
-    try {
-      const response = await fetch(footerUrl.href, {
-        cache: "no-cache"
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Không thể tải footer: HTTP ${response.status}`
-        );
-      }
-
-      const html = await response.text();
-
-      const template = document.createElement("template");
-
-      template.innerHTML = html.trim();
-
-      const footer = template.content.querySelector(
-        "footer.site-footer"
-      );
-
-      if (!footer) {
-        throw new Error("HTML footer không hợp lệ.");
-      }
-
-      // Thay placeholder bằng footer dùng chung.
-      placeholder.replaceWith(footer);
-
-      // Khởi chạy hai chức năng độc lập.
-      await Promise.allSettled([
-        syncFooterCategories(footer),
-        mountFooterSnow(footer)
-      ]);
-
-    } catch (error) {
-      console.error(
-        "[Memoria Footer] Lỗi tải footer:",
-        error
-      );
-    }
+  function enhanceFooter() {
+    const footer = document.querySelector("[data-footer-categories]")?.closest("footer");
+    if (!footer) return;
+    void syncFooterCategories(footer);
+    void mountFooterSnow(footer);
   }
 
   // Chờ HTML của trang được phân tích xong.
   if (document.readyState === "loading") {
     document.addEventListener(
       "DOMContentLoaded",
-      loadFooter,
+      enhanceFooter,
       { once: true }
     );
   } else {
-    loadFooter();
+    enhanceFooter();
   }
 
 })();

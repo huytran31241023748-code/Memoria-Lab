@@ -17,6 +17,7 @@ const absolute = 24 * 60 * 60 * 1000;
 const account = { user_id: 25, email: 'khach.a@example.test', role: 'customer', status: 'active', display_name: 'Khách A', phone: null };
 const record = (overrides = {}) => ({ ...account, created_at: new Date(NOW), expires_at: new Date(NOW + idle), absolute_expires_at: new Date(NOW + absolute), revoked_at: null, ...overrides });
 
+// Kiểm tra dữ liệu lưu trữ chỉ chứa giá trị băm của mã phiên.
 test('chỉ lưu hash khi cấp phiên cho tài khoản đã xác thực, không nhận tài khoản locked', async () => {
   let saved;
   const manager = createSessionManager({ now: () => NOW, store: {
@@ -31,6 +32,7 @@ test('chỉ lưu hash khi cấp phiên cho tài khoản đã xác thực, không
   await assert.rejects(manager.issueForVerifiedAccount({ ...account, status: 'locked', password_hash: 'private-test-hash' }), error => error.status === 401);
 });
 
+// Đối chiếu thời gian hết hạn, trạng thái thu hồi và quyền hoạt động của tài khoản.
 test('từ chối phiên hết hạn, thu hồi, tài khoản khóa và vai trò không hợp lệ', async () => {
   const token = createSessionToken();
   const cases = [null, record({ expires_at: new Date(NOW) }), record({ absolute_expires_at: new Date(NOW) }),
@@ -56,6 +58,7 @@ test('phiên gần hạn tuyệt đối chỉ được gia hạn tới hạn t�
   assert.equal(auth.session.expiresAt.getTime(), NOW + absolute);
 });
 
+// Loại mã sai cấu trúc trước khi truy vấn kho phiên.
 test('token giả không truy vấn storage; thu hồi chỉ truyền hash', async () => {
   const token = createSessionToken();
   let calls = 0;
@@ -70,6 +73,7 @@ test('token giả không truy vấn storage; thu hồi chỉ truyền hash', asy
   assert.equal(calls, 1);
 });
 
+// Kiểm tra thông báo lỗi để tránh lộ cấu hình kết nối.
 test('lỗi storage không đưa chuỗi kết nối, SQL hoặc token ra ngoài', async () => {
   mock.method(database, 'getPool', async () => { throw new Error('password=private; SELECT secret'); });
   await assert.rejects(sessionStore.resolveAndRenewSession(hashSessionToken(createSessionToken())), error => {
@@ -80,6 +84,7 @@ test('lỗi storage không đưa chuỗi kết nối, SQL hoặc token ra ngoài
   });
 });
 
+// So sánh thuộc tính cookie giữa môi trường HTTPS và máy phát triển.
 test('cookie HTTPS có bảo vệ, localhost chỉ có ngoại lệ trong development/test', () => {
   const secure = readSessionCookieConfig({ NODE_ENV: 'production', APP_BASE_URL: 'https://memoria.example.test' });
   assert.equal(secure.name, '__Host-memoria_session');
@@ -108,6 +113,7 @@ test('cookie trùng tên hoặc sai định dạng bị từ chối; đặt/xóa
   assert.deepEqual(cleared, [config.name, config.options]);
 });
 
+// Gửi yêu cầu HTTP để kiểm tra nhận diện tài khoản và phân quyền theo phiên.
 test('HTTP đọc danh tính từ phiên, chặn Customer gọi Admin và không lộ hash/token', async () => {
   const oldBase = process.env.APP_BASE_URL;
   process.env.APP_BASE_URL = 'https://memoria.example.test';

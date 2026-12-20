@@ -1,3 +1,4 @@
+// Kiểm tra chuyển panel ở nhiều chiều rộng vẫn giữ header và menu chung bằng JSDOM.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');

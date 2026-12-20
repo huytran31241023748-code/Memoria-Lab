@@ -1,3 +1,4 @@
+// Trả danh sách hoặc luồng file in của đơn đã thanh toán; không lưu nội dung riêng tư vào cache.
 const service = require("../../services/admin/print-access.service");
 module.exports = {
   listOrderPrintFiles: async (req, res) => {

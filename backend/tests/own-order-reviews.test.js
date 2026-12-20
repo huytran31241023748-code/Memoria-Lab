@@ -4,12 +4,14 @@ const validator = require('../src/validators/reviews/read.validator');
 const model = require('../src/models/reviews/review.model');
 const db = require('../src/models/payments/db-session.model');
 
+// Xác định người mua từ phiên và kiểm tra mã đơn trên đường dẫn.
 test('đọc đánh giá theo mã đơn và phiên, kiểm tra dữ liệu đầu vào', () => {
   assert.deepEqual(validator.listOwnOrderReviews({user:{id:3},params:{orderId:'42'}}), {userId:3,orderId:42});
   assert.throws(() => validator.listOwnOrderReviews({params:{orderId:'42'}}), e => e.status === 401);
   assert.throws(() => validator.listOwnOrderReviews({user:{id:3},params:{orderId:'bad'}}), e => e.status === 400);
 });
 
+// Kiểm tra giới hạn truy vấn để tránh trả đánh giá của người mua khác.
 test('truy vấn đánh giá của đúng người mua, gồm cả đánh giá bị ẩn', async () => {
   const old = db.createRequest;
   let sqlText, params;

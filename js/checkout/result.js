@@ -224,7 +224,9 @@ export async function mountOrderResult(document) {
   let verification;
   let revision = 0;
 
+  const steps = document.querySelector("[data-order-result-page] .order-steps");
   function clearOrder() {
+    if (steps) steps.dataset.step = "2";
     revision++;
     win.clearTimeout(timer);
     payment.removeAttribute("data-payable");
@@ -255,6 +257,7 @@ export async function mountOrderResult(document) {
   function display(order) {
     win.clearTimeout(timer);
     const state = resultState(order, verification);
+    if (steps) steps.dataset.step = state.icon === "check" ? "3" : "2";
     box.hidden = false;
     box.innerHTML = markup(order, state, fromVnpay, params.get("pay") === "retry");
     box.setAttribute("aria-busy", "false");

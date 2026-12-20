@@ -1,24 +1,28 @@
+<!-- Trang đầu của luồng sáng tạo, nơi chọn sản phẩm và kiểu khung trước khi chụp ảnh. -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chọn sản phẩm – Memoria Lab</title>
+  <!-- Biểu tượng và kiểu giao diện chung/riêng của bước lựa chọn. -->
   <link rel="icon" href="favicon.ico?v=4" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/account-entry.css">
   <link rel="stylesheet" href="css/studio-select.css">
   <link rel="stylesheet" href="css/studio-flow.css">
+  <!-- Nạp hiệu ứng, danh mục sản phẩm, cấu hình khung và hành vi chọn sản phẩm. -->
   <script src="js/studio/flow-effects.js" defer></script>
   <script src="js/core/products-api.js" defer></script>
   <script src="js/studio/frame-options.js" defer></script>
   <script src="js/studio-selection.js" defer></script>
   <script type="module" src="js/account/header.js"></script>
-  <link rel="stylesheet" href="css/brand-footer.css?v=4">
+  <link rel="stylesheet" href="css/brand-footer.css?v=5">
   <script src="js/cart/header-badge.js" defer></script>
 </head>
 <body class="studio-select-page">
+  <!-- Header điều hướng chung của website. -->
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__wordmark" src="images/logo-memoria-header.png" width="1503" height="305" alt="" aria-hidden="true">
@@ -43,7 +47,9 @@
     </div>
   </header>
 
+  <!-- Nội dung chính của bước chọn sản phẩm. -->
   <main class="studio-select-main">
+    <!-- Phần giới thiệu và dải trang trí đầu trang. -->
     <section class="studio-select-hero">
       <div class="container studio-select-hero__inner">
         <div class="studio-select-decor studio-select-decor--snowflake" aria-hidden="true"><img src="assets/studio/stickers/stk_snowflake.svg" alt=""></div>
@@ -68,6 +74,7 @@
       </div>
     </section>
 
+    <!-- Danh sách sản phẩm, bộ lọc và lựa chọn khung. -->
     <div class="container studio-select-content">
       <nav class="studio-stepper" aria-label="Tiến trình tạo sản phẩm">
         <span class="studio-stepper__item is-active"><b>1</b> Chọn sản phẩm và khung</span>
@@ -83,12 +90,15 @@
         <h2>Tất cả sản phẩm</h2>
         <p>Giáng sinh ấm áp <span aria-hidden="true">·</span> Lưu giữ khoảnh khắc cùng bạn bè</p>
       </div>
+      <!-- Các nút phân loại sản phẩm; trạng thái được phản ánh bằng aria-pressed. -->
       <div class="studio-filter" role="group" aria-label="Lọc sản phẩm">
         <button type="button" class="studio-filter__pill is-active" data-filter="all" aria-pressed="true">Tất cả (4)</button>
         <button type="button" class="studio-filter__pill" data-filter="photostrip" aria-pressed="false">Photostrip</button>
         <button type="button" class="studio-filter__pill" data-filter="cards" aria-pressed="false">Thiệp &amp; Postcard</button>
       </div>
+      <!-- JavaScript dựng các thẻ sản phẩm vào vùng danh sách này. -->
       <section id="studio-product-list" class="studio-product-grid" aria-label="Danh sách sản phẩm" data-studio-reveal></section>
+      <!-- Vùng chọn kiểu khung hiện theo trạng thái lựa chọn sản phẩm. -->
       <section class="studio-select-frames" id="studio-select-frames" aria-labelledby="studio-select-frames-title" data-studio-reveal hidden>
         <h2 id="studio-select-frames-title">Chọn khung ảnh</h2>
         <p class="studio-select-frames__hint">Bạn có thể đổi khung trong Studio và giữ lại ảnh đã chụp.</p>
@@ -98,6 +108,7 @@
     </div>
   </main>
 
+  <!-- Thanh cố định tóm tắt lựa chọn và dẫn đến bước chụp ảnh. -->
   <div class="studio-select-bar">
     <div class="container studio-select-bar__inner">
       <a class="studio-select-back" href="index.html">Quay lại</a>
@@ -106,9 +117,8 @@
     </div>
   </div>
 
-  <!-- FOOTER DO YẾN HOÀN THIỆN (Đưa trực tiếp từ index.html) -->
-  <!-- SHARED FOOTER -->
+  <!-- Chân trang chung của website. -->
   <div data-site-footer></div>
-  <script src="js/components/footer.js?v=1" defer></script>
+  <script src="js/components/footer.js?v=2" defer></script>
 </body>
 </html>

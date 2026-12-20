@@ -12,6 +12,7 @@
   <script type="module" src="js/account/header.js"></script>
   <link rel="stylesheet" href="css/home.css?v=product-categories">
   <link rel="stylesheet" href="css/home-festive.css?v=12">
+  <link rel="stylesheet" href="css/home-recommendation.css?v=reco-20261218">
   <script type="module" src="js/home-festive.js?v=11"></script>
   <script src="js/products.js?v=gallery-2" defer></script>
   <script src="js/core/products-api.js?v=product-promotions" defer></script>
@@ -30,7 +31,10 @@
   <script src="js/cart/feedback.js?v=modules-20261202" defer></script>
   <script src="js/cart-ui.js?v=modules-20261202" defer></script>
   <script src="js/render-products.js?v=product-promotions" defer></script>
-  <link rel="stylesheet" href="css/brand-footer.css?v=4">
+  <script src="js/recommendation/recommendation-tracking.js?v=reco-20261218" defer></script>
+  <script src="js/recommendation/recommendation-api.js?v=reco-20261218" defer></script>
+  <script src="js/recommendation/recommendation-ui.js?v=reco-20261218" defer></script>
+  <link rel="stylesheet" href="css/brand-footer.css?v=5">
   <script src="js/core/cart-options.js" defer></script>
 </head>
 <body class="home-page">
@@ -148,6 +152,27 @@
       </div>
     </section>
 
+    <!-- VU HUY: BAT DAU DE XUAT CA NHAN HOA -->
+    <section class="section home-recommendation" id="home-recommendation" data-home-recommendation
+             aria-labelledby="home-recommendation-title">
+      <div class="container">
+        <div class="home-recommendation__heading">
+          <div class="home-recommendation__intro">
+            <p class="home-recommendation__eyebrow">Có thể bạn sẽ thích</p>
+            <h2 class="home-recommendation__title" id="home-recommendation-title" data-reco-title>Dành riêng cho bạn</h2>
+            <p class="home-recommendation__description" data-reco-description>
+              Những sản phẩm được lựa chọn dựa trên điều bạn quan tâm.
+            </p>
+          </div>
+          <a class="home-recommendation__all" href="products.html">Xem tất cả sản phẩm</a>
+        </div>
+        <div class="product-grid home-recommendation__grid" data-reco-list aria-live="polite">
+          <p class="product-render-message">Đang chọn gợi ý cho bạn…</p>
+        </div>
+      </div>
+    </section>
+    <!-- VU HUY: KET THUC DE XUAT CA NHAN HOA -->
+
     <!-- THUY: BAT DAU KHU VUC SAN PHAM NOI BAT -->
     <section class="section section--soft featured-products" id="featured-products"
              aria-labelledby="featured-products-title">
@@ -249,8 +274,8 @@
   </main>
 
   <!-- FOOTER DO YẾN HOÀN THIỆN THEO ĐÚNG MỤC 2.4, 3.1, 3.5 & 4 TRONG ĐẶC TẢ PDF -->
-  <!-- SHARED FOOTER -->
-<div data-site-footer></div>
-<script src="js/components/footer.js?v=1" defer></script>
+  <div data-site-footer></div>
+  <script src="js/components/footer.js?v=2" defer></script>
+
 </body>
 </html>

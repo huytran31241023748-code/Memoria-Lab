@@ -1,3 +1,4 @@
+// Lưu chương trình khuyến mãi và liên kết sản phẩm; khóa giao dịch để kiểm tra lịch áp dụng nhất quán.
 const db = require("../payments/db-session.model");
 
 const columns = "c.campaign_id, c.name, c.description, c.discount_type, c.discount_value, c.start_at, c.end_at, c.is_active, c.updated_at";
@@ -29,6 +30,7 @@ async function products() {
   return recordset;
 }
 
+// App lock tuần tự hóa việc ghi; SQL kiểm tra request_id, updated_at và lịch giao nhau trong cùng transaction.
 function write(mode, values) {
   return db.runInTransaction(null, async (transaction) => {
     const request = await db.createRequest(transaction);

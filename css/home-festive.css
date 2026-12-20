@@ -1,3 +1,9 @@
+/* =========================================================
+   THIẾT LẬP FONT CHỮ VÀ MÀU SẮC CHỦ ĐẠO CHO TRANG CHỦ
+   Nạp font Playfair Display dạng biến để sử dụng cho các tiêu đề,
+   đồng thời khai báo bảng màu riêng phục vụ giao diện trang chủ.
+   ========================================================= */
+
 @font-face {
   font-family: "Home Playfair";
   src: url("../assets/studio/fonts/PlayfairDisplay-Variable.ttf") format("truetype");
@@ -12,6 +18,14 @@
   --home-wine: #8b294c;
 }
 
+/* =========================================================
+   THANH THÔNG BÁO VÀ KHU VỰC GIỚI THIỆU HERO
+   Thiết lập thanh thông báo chương trình ở đầu trang, bao gồm
+   màu nền, kiểu chữ và trạng thái tương tác khi rê chuột hoặc
+   điều hướng bằng bàn phím. Khu vực Hero được bố trí với nền
+   trang trí theo chủ đề Giáng Sinh, kết hợp nội dung giới thiệu
+   và hình ảnh minh họa theo bố cục hai cột.
+   ========================================================= */
 .home-announcement {
   display: block;
   margin: 0;
@@ -72,6 +86,15 @@
 
 .home-hero .hero__text { max-width: 42ch; }
 
+/* =========================================================
+   CÂY THÔNG GIÁNG SINH VÀ CÁC VẬT TRANG TRÍ TƯƠNG TÁC
+   Xây dựng khu vực cây thông bằng cách định vị các lớp hình ảnh
+   gồm thân cây, phần bóng nền, hộp quà và người tuyết. Các bóng
+   đèn, ngôi sao, quả châu và ảnh kỷ niệm được bố trí theo tọa độ
+   riêng, kết hợp hiệu ứng phát sáng, đung đưa và phóng to khi
+   người dùng tương tác. Các trạng thái focus cũng được thiết lập
+   để hỗ trợ thao tác bằng bàn phím.
+   ========================================================= */
 .home-tree {
   position: relative;
   isolation: isolate;
@@ -277,6 +300,12 @@
   .home-tree__bauble:not(.is-moving):hover img { animation: home-bauble-swing .7s ease both; }
 }
 
+/* =========================================================
+   HỘP THOẠI HIỂN THỊ ẢNH KỶ NIỆM
+   Định dạng cửa sổ hiển thị ảnh khi người dùng chọn ảnh trên cây
+   thông Noel, bao gồm kích thước giới hạn theo màn hình, nền
+   phủ phía sau, chú thích ảnh và nút đóng hộp thoại.
+   ========================================================= */
 .home-photo-dialog {
   width: min(600px, calc(100% - 28px));
   max-height: calc(100dvh - 32px);
@@ -310,6 +339,13 @@
   cursor: pointer;
 }
 
+/* =========================================================
+   KHU VỰC GIỚI THIỆU NỔI BẬT VÀ CHÂN TRANG
+   Thiết lập màu nền cho khu vực giới thiệu nổi bật, đồng thời
+   bổ sung hiệu ứng phóng to hình ảnh khi rê chuột hoặc focus
+   vào các thẻ danh mục. Chân trang sử dụng màu nền thống nhất
+   với hệ thống giao diện của trang sản phẩm.
+   ========================================================= */
 .home-spotlight {
   position: relative;
   background: var(--home-blush);
@@ -325,6 +361,15 @@
 .home-page .site-footer { background-color: var(--text); }
 
 
+/* =========================================================
+   HIỆU ỨNG ÁNH SÁNG, SAO BĂNG VÀ TUYẾT RƠI
+   Khai báo các thành phần trang trí chuyển động độc lập như
+   tia sáng lấp lánh, vệt sáng hình ngôi sao và lớp tuyết phủ
+   toàn màn hình. Các hạt tuyết được phân bố theo tọa độ, kích
+   thước và thời gian chuyển động riêng; đồng thời hỗ trợ trạng
+   thái tạm dừng và điều chỉnh hiệu ứng theo thiết lập chuyển
+   động của thiết bị.
+   ========================================================= */
 .home-spark {
   position: absolute;
   z-index: 7;
@@ -385,7 +430,14 @@
   .home-snow-settled { --cap-settle: 1; }
 }
 
-
+/* =========================================================
+   HIỆU ỨNG TUYẾT ĐỌNG TRÊN CÁC NÚT BẤM
+   Tạo lớp tuyết trang trí bằng pseudo-element cho những nút
+   được lựa chọn trên trang chủ. Hình ảnh, vị trí và chiều cao
+   lớp tuyết được điều chỉnh thông qua CSS variables để phù hợp
+   với từng loại nút, đồng thời giữ nguyên khả năng hiển thị
+   nội dung và thao tác tương tác của nút.
+   ========================================================= */
 /* Giữ tuyết đọng ở viền ngoài để ảnh và chữ trên nút vẫn rõ. */
 :is(
   .home-hero .btn--primary,
@@ -418,6 +470,13 @@
   --button-snow-height: 12px;
 }
 
+/* =========================================================
+   CÁC KEYFRAMES CHO HIỆU ỨNG TRANG TRÍ GIÁNG SINH
+   Định nghĩa chuyển động dùng chung cho các vật trang trí trên
+   cây thông, ánh sáng bóng đèn, hiệu ứng lóe sáng của quả châu,
+   chuyển động rơi của tuyết, nhấp nháy ngôi sao và đung đưa
+   các vật trang trí khi người dùng tương tác.
+   ========================================================= */
 @keyframes home-decoration-sway {
   0%, 100% { rotate: -3deg; }
   50% { rotate: 4deg; }
@@ -453,6 +512,14 @@
   78% { rotate: -6deg; }
 }
 
+/* =========================================================
+   ĐIỀU CHỈNH GIAO DIỆN RESPONSIVE VÀ HỖ TRỢ THIẾT BỊ DI ĐỘNG
+   Tùy chỉnh khoảng cách điều hướng, bố cục Hero, kích thước
+   tiêu đề và khu vực cây thông theo từng ngưỡng chiều rộng màn
+   hình. Các thiết lập bổ sung cho màn hình nhỏ giúp logo, nhóm
+   tài khoản, biểu tượng chức năng và nút hành động không bị
+   chật hoặc tràn khỏi khu vực hiển thị.
+   ========================================================= */
 @media (max-width: 880px) {
   .home-page .site-nav { gap: 10px; }
   .home-page .site-nav .nav-link { white-space: nowrap; }
@@ -486,6 +553,14 @@
   .home-hero .hero__actions .btn { padding-inline: .85rem; min-height: 44px; font-size: .77rem; }
 }
 
+/* =========================================================
+   TỐI ƯU TRẢI NGHIỆM CHO NGƯỜI DÙNG GIẢM CHUYỂN ĐỘNG
+   Khi thiết bị được cấu hình ưu tiên giảm chuyển động, tắt
+   hiệu ứng tuyết rơi, hoạt ảnh và chuyển tiếp không cần thiết
+   trên cây thông, hình ảnh nổi bật và danh mục. Đồng thời,
+   chuyển chế độ cuộn trang về mặc định để hạn chế chuyển động
+   gây khó chịu cho người dùng.
+   ========================================================= */
 @media (prefers-reduced-motion: reduce) {
   .home-snowfall { display: none; }
   .home-page .home-tree *,
@@ -500,7 +575,14 @@
   html:has(.home-page) { scroll-behavior: auto; }
 }
 
-
+/* =========================================================
+   BỐ CỤC DANH MỤC, THẺ SẢN PHẨM VÀ CÁC LỚP HIỂN THỊ
+   Thiết lập vị trí xếp lớp cho khung danh mục, thẻ sản phẩm
+   và những khu vực nội dung chính nhằm bảo đảm các thành phần
+   tương tác không bị che khuất. Khu vực danh mục sử dụng nền
+   chuyển sắc nhẹ, kết hợp hiệu ứng viền và đổ bóng khi người
+   dùng rê chuột hoặc di chuyển focus vào thẻ tương ứng.
+   ========================================================= */
 /* Đặt nút trang trí cạnh liên kết để tránh lồng hai vùng tương tác. */
 .home-category-frame,
 .featured-products__grid .product-card {
@@ -538,6 +620,14 @@
 }
 
 
+/* =========================================================
+   THANH TRANG TRÍ THEO MÙA VÀ CÁC VẬT PHẨM GIÁNG SINH
+   Bố trí các vật trang trí thành một dải ngang gồm nhiều vị trí,
+   cho phép điều chỉnh vị trí, độ nghiêng và độ cao riêng cho
+   từng hình ảnh. Các hiệu ứng phản hồi khi tương tác được áp
+   dụng cho đèn lồng và các vật trang trí để tăng tính sinh động
+   cho những khu vực nội dung trên trang chủ.
+   ========================================================= */
 .home-ornament-rail {
   position: relative;
   z-index: 2;
@@ -589,6 +679,14 @@
   filter: brightness(1.36) drop-shadow(0 0 10px #ffd380) drop-shadow(0 0 16px #f9a33192);
 }
 
+/* =========================================================
+   LỚP TUYẾT TRANG TRÍ TRÊN VIỀN VÀ CÁC BIẾN THỂ HÌNH DẠNG
+   Tạo lớp tuyết phủ trên viền của các thành phần được lựa chọn,
+   sử dụng hình ảnh nền riêng và các CSS variables để điều chỉnh
+   vị trí, kích thước cũng như độ phủ. Những biến thể như shelf,
+   cornice và flurry cung cấp hình dạng tuyết khác nhau; trạng
+   thái tuyết tan sẽ vô hiệu hóa tương tác với lớp trang trí.
+   ========================================================= */
 /* Đặt ảnh trang trí chồng lên viền để phần giữa ảnh che đường kẻ. */
 .home-snow-cap {
   --snow-patch: url("../images/product-christmas/snowcap-ridge.webp");
@@ -638,6 +736,14 @@
 
 .home-snow-cap.has-melted { pointer-events: none; }
 
+/* =========================================================
+   HIỆU ỨNG LẤP LÁNH QUỸ ĐẠO VÀ TÙY CHỈNH TRÊN MÀN HÌNH NHỎ
+   Bổ sung hình dạng tia sáng biến thể và hiệu ứng đung đưa cho
+   vật trang trí khi thiết bị hỗ trợ hover. Trên màn hình điện
+   thoại, điều chỉnh khoảng đệm, độ dịch chuyển của hình ảnh
+   và chiều cao lớp tuyết để các chi tiết trang trí phù hợp với
+   không gian hiển thị nhỏ hơn.
+   ========================================================= */
 .home-spark--orbit {
   --spark-size: 11px;
   clip-path: polygon(50% 0, 63% 34%, 100% 38%, 72% 62%, 81% 100%, 50% 80%, 19% 100%, 28% 62%, 0 38%, 37% 34%);
@@ -653,6 +759,13 @@
   .home-snow-cap { --snow-height: 17px; }
 }
 
+/* =========================================================
+   ĐIỀU CHỈNH HIỆU ỨNG TRANG TRÍ THEO THIẾT LẬP TRỢ NĂNG
+   Tắt chuyển động của vật trang trí theo mùa khi người dùng
+   bật chế độ giảm chuyển động, giữ lại góc nghiêng tĩnh để
+   bảo toàn bố cục hình ảnh. Đồng thời vô hiệu hóa chuyển tiếp
+   trên thẻ danh mục và lớp tuyết nhằm hạn chế hiệu ứng động.
+   ========================================================= */
 @media (prefers-reduced-motion: reduce) {
   .home-season-toy img {
     animation: none;

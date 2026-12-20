@@ -1,5 +1,6 @@
 import { isStudioMediaUrl } from "./media-url.js";
 
+// Phân biệt phông tải lên bằng ID với phông tĩnh và các họ chữ dựng sẵn.
 const uploaded = /^MLFont_([1-9]\d{0,9})_([1-9]\d{0,9})$/;
 const staticFonts = new Map();
 const loads = new Map();
@@ -7,6 +8,7 @@ const ready = new Set();
 const builtins = new Set(["Arial", "Poppins", "Studio sticker"]);
 const unavailable = "Không tải được phông chữ đã chọn. Hãy thử lại trước khi xuất ảnh.";
 
+// Đăng ký các phông hợp lệ trong danh mục và tạo lựa chọn cho giao diện.
 export function registerFonts(fonts, defaults) {
   for (const family of defaults) builtins.add(family);
   const options = [];
@@ -24,6 +26,7 @@ export function registerFonts(fonts, defaults) {
   return options;
 }
 
+// Tải FontFace vào document.fonts và ghi nhận lỗi bằng thông báo dùng chung.
 async function loadFace(family, url) {
   try {
     const face = new FontFace(family, 'url("' + url + '")');
@@ -35,6 +38,7 @@ async function loadFace(family, url) {
   }
 }
 
+// Đảm bảo phông có sẵn trước khi vẽ hoặc xuất nội dung chữ.
 export async function ensureFont(family, sample = "Aa") {
   const match = uploaded.exec(family);
   const url = match
@@ -60,10 +64,12 @@ export async function ensureFont(family, sample = "Aa") {
   return loads.get(family);
 }
 
+// Chặn thao tác khi lớp chữ dùng phông tùy chỉnh chưa tải xong.
 export function assertFontReady(family) {
   if (!builtins.has(family) && !ready.has(family)) throw Error(unavailable);
 }
 
+// Tải đồng thời các phông được tham chiếu bởi danh sách lớp chữ.
 export async function ensureTextFonts(layers) {
   await Promise.all(layers.map(layer => ensureFont(layer.font_family, layer.content)));
 }

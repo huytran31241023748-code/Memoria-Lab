@@ -1,3 +1,4 @@
+// Quản lý tài nguyên Studio qua API: lọc, phân trang, xem chi tiết và upload trước khi lưu metadata.
 import {apiRequest} from '../core/api-client.js';
 
 const labels={template:'Mẫu / Khung',sticker:'Sticker',background:'Nền',font:'Font'};
@@ -66,6 +67,7 @@ export function manageAdminAssets(root,request=apiRequest){
    node(d,'span',item.is_active?'Đang cung cấp':'Ngừng cung cấp','admin-assets-badge'));
   card.append(body);const actions=node(d,'div');for(const [label,fn] of [['Xem',()=>openDetail(item)],['Sửa',()=>openForm(item)]]){
    const b=node(d,'button',label);b.type='button';b.addEventListener('click',fn);actions.append(b);}card.append(actions);return card;}
+ // Hủy lượt tải cũ và kiểm tra generation để phản hồi chậm không ghi đè bộ lọc mới.
  async function load(){if(panel.hidden)return;const n=++generation;abort?.abort();abort=new AbortController();setBusy(true);setNotice('');
   const query=new URLSearchParams({page:String(state.page),page_size:'10'});
   for(const key of ['type','search','product_id','status'])if(state[key])query.set(key,state[key]);
@@ -112,6 +114,7 @@ export function manageAdminAssets(root,request=apiRequest){
  async function save(event){event.preventDefault();const form=event.currentTarget,error=$('[data-form-error]'),submit=form.querySelector('[type=submit]');
   error.hidden=true;submit.disabled=true;
   try{const file=form.elements.file.files[0];
+   // Kết quả upload chỉ tái sử dụng cho đúng đối tượng File đang chọn; đổi file phải upload lại.
    if(file!==uploadedFile){uploadedFileId=null;uploadedFile=null;}
    if(file&&!uploadedFileId){
     if(file.size>10_000_000)throw Error('File vượt 10 MB.');

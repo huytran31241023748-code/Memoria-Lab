@@ -1,3 +1,4 @@
+// Đồng bộ hash với panel và menu Admin; quản lý focus và bố cục sidebar theo kích thước màn hình.
 import { mountAdminMotion } from "./motion.js";
 
 export function mountAdminShell(root = document) {
@@ -39,6 +40,7 @@ export function mountAdminShell(root = document) {
     menuToggle.setAttribute("aria-label", sidebar.hidden ? "Mở menu" : "Đóng menu");
   }
 
+  // Chỉ đổi panel theo hash hợp lệ; quản lý focus để bàn phím và menu mobile theo cùng trang hiện tại.
   function renderPage({ focus = false } = {}) {
     let page = view.location.hash.slice(1);
 

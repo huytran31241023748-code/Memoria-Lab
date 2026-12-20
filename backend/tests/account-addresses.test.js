@@ -4,6 +4,7 @@ const { JSDOM } = require('jsdom');
 const fs = require('node:fs');
 const path = require('node:path');
 
+// Đối chiếu mã địa phương với danh mục trước khi lưu để tên hiển thị thống nhất với thanh toán.
 test('lưu địa chỉ lấy tên từ danh mục trong giao dịch và từ chối mã xã khác tỉnh', async t => {
   const transaction = {};
   const model = require('../src/models/auth/address.model');
@@ -28,6 +29,7 @@ test('lưu địa chỉ lấy tên từ danh mục trong giao dịch và từ ch
   assert.equal(save.mock.callCount(),1);
 });
 
+// Kiểm tra địa chỉ đã ghép sẵn để tránh lặp lại số nhà khi đặt hàng.
 test('checkout chỉ ghép số nhà và tên đường một lần', async () => {
   const { savedAddressDetail } = await import('../../js/account/addresses.js');
   const street_address = '1 Test Street';
@@ -38,6 +40,7 @@ test('checkout chỉ ghép số nhà và tên đường một lần', async () =
   assert.equal(savedAddressDetail({detail:street_address}), street_address);
 });
 
+// Mô phỏng sửa địa chỉ cũ và đổi tỉnh để phát hiện phường còn sót từ lựa chọn trước.
 test('sửa địa chỉ cũ theo tên, đổi tỉnh xóa xã cũ và lưu mã giữ số 0 đầu', async t => {
   const { mountAccountAddresses } = await import('../../js/account/addresses.js');
   const { window } = new JSDOM(fs.readFileSync(path.resolve(__dirname, '../../account.html'), 'utf8'),

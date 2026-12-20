@@ -28,8 +28,8 @@ Memoria Lab là website thương mại điện tử sản phẩm lưu niệm cá
 | --- | --- | --- |
 | Codex | Hỗ trợ sửa mã theo module, bổ sung kiểm thử, rà soát dữ liệu và tài liệu bàn giao. | [Wishlist và kiểm tra hồi quy](docs/ai-usage/pham-dinh-quang/gd3-wishlist.md) · [Metadata, tệp và QR SP7](docs/ai-usage/vu-ha-phi-yen/gd3-bo-sung-metada-upload-file-email-R2.md) |
 | Claude Code | Rà luồng VNPay Sandbox, trang kết quả, vận chuyển và viết ca kiểm thử theo trạng thái. | [Thanh toán và vận chuyển](docs/ai-usage/vu-trong-huy/gd3-thanh-toan-van-chuyen.md) |
-| GitHub Copilot (Agent Mode) | Hỗ trợ chuẩn hóa dữ liệu Studio, đối chiếu API lưu thiết kế và viết kiểm thử. | [Studio giai đoạn 2](docs/ai-usage/vuong-thi-anh/gd2-studio.md) |
-| ChatGPT và Gemini | ChatGPT hỗ trợ phân tích và nối các thao tác sau mua. Gemini hỗ trợ thiết kế luồng và rà giao diện Photobooth/Studio. | [Chi tiết đơn hàng](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md) · [Luồng Sáng tạo](docs/ai-usage/vuong-thi-anh/gd3-studio_photobooth.md) |
+| GitHub Copilot (Agent Mode) | Hỗ trợ chuẩn hóa dữ liệu Studio, đối chiếu API lưu thiết kế và viết kiểm thử. | [Studio giai đoạn 2](docs/ai-usage/vuong-thi-anh/gd2-design-persistence.md) |
+| ChatGPT và Gemini | ChatGPT hỗ trợ phân tích và nối các thao tác sau mua. Gemini hỗ trợ thiết kế luồng và rà giao diện Photobooth/Studio. | [Chi tiết đơn hàng](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md) · [Luồng Sáng tạo](docs/ai-usage/vuong-thi-anh/gd3-sang-tao-photobooth.md) |
 
 Nhóm chuẩn bị [bộ 15 skill Superpowers](ai-development-skills/README.md) trong repo để dùng cùng công cụ tương thích. Thông tin phiên bản, nguồn và giấy phép nằm trong bộ skill. Phần tạo ảnh được khai báo cùng tệp ảnh và prompt tại [phụ lục hình ảnh AI](docs/ai-generated-images.md).
 
@@ -63,7 +63,7 @@ Các prompt đại diện dưới đây minh họa cách giao việc cho AI Agen
 
 > Hãy đọc mã hiện có của luồng Sáng tạo. Hoàn thiện bốn bước chọn sản phẩm, chụp ảnh bằng Photobooth, chỉnh thiết kế trong Studio và xem trước khi in cho SP1, SP2, SP3 và SP5. Đồng bộ lối vào Sáng tạo ở menu và chân trang. Kiểm tra bố cục trên điện thoại, máy tính bảng và máy tính. Khi bàn giao, liệt kê tệp đã sửa và ghi rõ ca nào chạy trên trình duyệt, ca nào dùng dữ liệu giả lập và phần nào chưa nối backend.
 
-Căn cứ biên soạn từ [Nhật ký của Vương Thị Anh](docs/ai-usage/vuong-thi-anh/gd3-studio_photobooth.md).
+Căn cứ biên soạn từ [Nhật ký của Vương Thị Anh](docs/ai-usage/vuong-thi-anh/gd3-sang-tao-photobooth.md).
 
 ### Prompt 2. Nối ba thao tác sau mua trong chi tiết đơn
 
@@ -129,7 +129,7 @@ Biên soạn từ [Nhật ký của Nguyễn Hoàng Kim Anh](docs/ai-usage/nguye
 
 > Hãy rà luồng lưu và mở thiết kế qua API /api/designs. Đối chiếu dữ liệu với designs, design_versions, combo_groups và template_id. Giữ các trường ảnh nguồn, vị trí cắt, chữ, sticker, nền và vùng khóa đúng cấu trúc canvas_config_json. Kiểm tra quyền theo chủ thiết kế và từng phiên bản. Ghi rõ thao tác nào cần module quản lý tệp, bổ sung ca lưu/đọc lại và cập nhật hợp đồng API theo đầu ra đã kiểm tra.
 
-Biên soạn từ [Nhật ký của Vương Thị Anh](docs/ai-usage/vuong-thi-anh/gd2-studio.md). Nhật ký ghi 7/7 ca kiểm thử nhóm lưu thiết kế đạt tại thời điểm bàn giao.
+Biên soạn từ [Nhật ký của Vương Thị Anh](docs/ai-usage/vuong-thi-anh/gd2-design-persistence.md). Nhật ký ghi 7/7 ca kiểm thử nhóm lưu thiết kế đạt tại thời điểm bàn giao.
 
 ### Prompt 13. Checkout theo các dòng giỏ được chọn
 

@@ -6,7 +6,9 @@
   <title>Memoria Lab – Giỏ hàng</title>
   <link rel="icon" href="favicon.ico?v=4" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="css/cart.css?v=voucher-20261212">
+  <link rel="stylesheet" href="css/cart.css?v=steps-20261219">
+  <script src="js/shared/order-steps.js" defer></script>
+  <script type="module" src="js/cart/snowfall.js"></script>
   <link rel="stylesheet" href="css/product-prices.css">
   <link rel="stylesheet" href="css/account-entry.css">
   <script type="module" src="js/account/header.js"></script>
@@ -26,8 +28,11 @@
   <script src="js/cart-ui.js?v=modules-20261202" defer></script>
   <script src="js/shared/voucher-view.js" defer></script>
   <script src="js/core/products-api.js?v=product-promotions" defer></script>
+  <script src="js/cart/voucher-wallet.js?v=voucher-wallet" defer></script>
+  <script src="js/product-detail/customization-routing.js?v=detail-20261212" defer></script>
+  <script src="js/cart/quick-view.js?v=quick-view" defer></script>
   <script src="js/cart/server-cart.js?v=product-promotions" defer></script>
-  <link rel="stylesheet" href="css/brand-footer.css?v=4">
+  <link rel="stylesheet" href="css/brand-footer.css?v=5">
   <script src="js/core/cart-options.js" defer></script>
 </head>
 <body>
@@ -61,6 +66,7 @@
 
   <main class="cart-page">
     <div class="container">
+      <ol class="order-steps" aria-label="Tiến trình mua hàng" data-step="1"></ol>
       <div class="section-heading cart-heading">
         <h1 id="cart-title">Giỏ hàng</h1>
       </div>
@@ -118,10 +124,8 @@
   </main>
 
   <!-- FOOTER DO YẾN HOÀN THIỆN (Đưa trực tiếp từ index.html) -->
-  
-  <!-- SHARED FOOTER -->
   <div data-site-footer></div>
-  <script src="js/components/footer.js?v=1" defer></script>
+  <script src="js/components/footer.js?v=2" defer></script>
 
 </body>
 </html>

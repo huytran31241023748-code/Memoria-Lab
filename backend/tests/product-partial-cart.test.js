@@ -18,6 +18,7 @@ test('Studio accepts a decimal cart id from a product handoff and rejects malfor
   }
 });
 
+// Giữ vị trí ảnh còn thiếu để ảnh đã tải không bị dồn sang ô khác.
 test('partial photos retain empty positions and both SP8 components', async () => {
   const { collectPendingPhotoGroups } = await import('../../js/product-detail/studio-handoff.js');
   assert.deepEqual(collectPendingPhotoGroups({ productId: 8, ready: false, groups: [
@@ -29,6 +30,7 @@ test('partial photos retain empty positions and both SP8 components', async () =
   })[0].file_ids, [11, null, null]);
 });
 
+// Kiểm tra điều kiện lưu tạm khi ảnh chưa được xác minh hoặc danh sách ảnh trống.
 test('pending cart photos reject uploads that are not verified and reject empty selections', async () => {
   const { collectPendingPhotoGroups } = await import('../../js/product-detail/studio-handoff.js');
   const state = { productId: 7, ready: false, groups: [{ photos: [photo(1, 11), photo(2, null), photo(3, null)] }] };
@@ -41,6 +43,7 @@ test('pending cart photos reject uploads that are not verified and reject empty 
   assert.throws(() => collectPendingPhotoGroups(state));
 });
 
+// Kiểm tra việc cập nhật đúng dòng giỏ SP7 khi bộ ảnh vẫn chưa hoàn thiện.
 test('saving partial SP7 photos reuses cart line 72 without attaching a complete design', async () => {
   const { saveProductPhotosToCart } = await import('../../js/product-detail/studio-handoff.js');
   const saved = new Map();

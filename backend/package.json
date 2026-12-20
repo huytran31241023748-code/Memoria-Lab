@@ -12,6 +12,7 @@
     "dev": "node --env-file-if-exists=.env --watch src/server.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "test:auth-sql": "node --env-file=.env.auth-local --test --test-concurrency=1 tests/auth-sql.integration.js",
+    "test:reco-sql": "node --env-file=.env.reco-local --test --test-concurrency=1 tests/recommendation-sql.integration.js",
     "db:check": "node --env-file-if-exists=.env scripts/check-db.js",
     "db:check:auth-local": "node --env-file=.env.auth-local scripts/check-db.js"
   },

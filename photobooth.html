@@ -1,9 +1,11 @@
+<!-- Trang chụp ảnh thuộc luồng sáng tạo; các phần tử có id được JavaScript Photobooth dùng để điều khiển camera và ảnh. -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chụp ảnh Photobooth – Memoria Lab</title>
+  <!-- Biểu tượng và bộ CSS tạo nhận diện chung cùng bố cục riêng của trang. -->
   <link rel="icon" href="favicon.ico?v=4" sizes="16x16 32x32">
   <link rel="icon" href="images/memoria-favicon.svg?v=4" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="css/style.css">
@@ -11,15 +13,17 @@
   <link rel="stylesheet" href="css/studio-select.css">
   <link rel="stylesheet" href="css/photobooth.css">
   <link rel="stylesheet" href="css/studio-flow.css">
+  <!-- Các script phụ trách hiệu ứng, dữ liệu sản phẩm, tùy chọn khung và camera. -->
   <script src="js/studio/flow-effects.js" defer></script>
   <script src="js/products.js" defer></script>
   <script src="js/studio/frame-options.js" defer></script>
   <script src="js/photobooth.js" defer></script>
   <script type="module" src="js/account/header.js"></script>
-  <link rel="stylesheet" href="css/brand-footer.css?v=4">
+  <link rel="stylesheet" href="css/brand-footer.css?v=5">
   <script src="js/cart/header-badge.js" defer></script>
 </head>
 <body class="photobooth-page">
+  <!-- Header điều hướng chung giúp mở các khu vực chính của website. -->
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="index.html" aria-label="Memoria Lab - Trang chủ"><img class="brand__wordmark" src="images/logo-memoria-header.png" width="1503" height="305" alt="" aria-hidden="true">
@@ -44,7 +48,9 @@
     </div>
   </header>
 
+  <!-- Nội dung chính của bước chụp ảnh trong quy trình tạo sản phẩm. -->
   <main class="studio-select-main photobooth-main">
+    <!-- Phần giới thiệu bước hiện tại và dải trang trí đầu trang. -->
     <section class="studio-select-hero">
       <div class="container studio-select-hero__inner">
         <div class="studio-select-decor studio-select-decor--snowflake" aria-hidden="true"><img src="assets/studio/stickers/stk_snowflake.svg" alt=""></div>
@@ -70,6 +76,7 @@
     </section>
 
     <div class="container studio-select-content photobooth-content">
+      <!-- Thanh bước cho biết tiến độ trong quy trình sáng tạo. -->
       <nav class="studio-stepper photobooth-stepper" aria-label="Tiến trình tạo sản phẩm">
         <span class="studio-stepper__item is-complete"><b>✓</b> Chọn sản phẩm</span>
         <span class="studio-stepper__line" aria-hidden="true"></span>
@@ -80,6 +87,7 @@
         <span class="studio-stepper__item"><b>4</b> Xem trước &amp; Đặt in</span>
       </nav>
 
+      <!-- Thông tin sản phẩm đang được dùng để chụp ảnh. -->
       <section class="photobooth-context" data-studio-reveal aria-live="polite">
         <div>
           <p class="photobooth-eyebrow">MẪU ĐANG CHỌN</p>
@@ -88,6 +96,7 @@
         <p><strong id="photobooth-product-code">SP1</strong><span aria-hidden="true"> · </span><span id="photobooth-product-layout">3 ảnh · Photostrip</span></p>
       </section>
 
+      <!-- Khu vực làm việc gồm camera trực tiếp và các ô ảnh đã chụp. -->
       <section class="photobooth-workspace" aria-label="Khu vực chụp ảnh Photobooth">
         <article class="photobooth-card photobooth-camera-card">
           <div class="photobooth-card__heading">
@@ -95,6 +104,7 @@
             <span class="photobooth-live-badge"><i aria-hidden="true"></i><span id="camera-live-label">Chưa bật</span></span>
           </div>
 
+          <!-- Video, thông báo quyền camera, đồng hồ đếm ngược và nút bật camera. -->
           <div class="photobooth-camera-frame" id="camera-frame">
             <span class="photobooth-frame-swatch" id="photobooth-frame-name"></span>
             <video id="camera-video" autoplay playsinline muted aria-label="Hình ảnh camera trực tiếp"></video>
@@ -110,6 +120,7 @@
             <label class="photobooth-switch photobooth-camera-toggle"><span>Camera</span><input id="camera-toggle" type="checkbox"><i aria-hidden="true"></i></label>
           </div>
 
+          <!-- Điều khiển thiết bị, hẹn giờ và bộ lọc ảnh. -->
           <div class="photobooth-controls">
             <label for="camera-select">Camera
               <select id="camera-select" class="photobooth-select" disabled><option value="">Đang kiểm tra camera…</option></select>
@@ -122,11 +133,13 @@
             </label>
           </div>
 
+          <!-- Nút chụp và tiếp tục được JavaScript bật theo trạng thái hiện tại. -->
           <div class="photobooth-camera-actions studio-flow-action-row">
             <button id="capture-button" class="photobooth-primary-button" type="button" disabled>Chụp ảnh</button>
             <button id="continue-studio-button" class="photobooth-primary-button" type="button" disabled>Vào Studio</button>
           </div>
 
+          <!-- Khu vực hướng dẫn khi camera lỗi, gồm thử lại, dùng ảnh có sẵn hoặc quay lại. -->
           <div class="photobooth-camera-error" id="camera-error" role="alert" hidden>
             <div class="photobooth-camera-error__icon" aria-hidden="true">!</div>
             <div>
@@ -142,6 +155,7 @@
           <p class="photobooth-camera-help">Ánh sáng đẹp, nụ cười xinh. Sẵn sàng chưa?</p>
         </article>
 
+        <!-- Ảnh đã chụp, số lượng ảnh và liên kết đổi khung hoặc dùng ảnh có sẵn. -->
         <aside class="photobooth-card photobooth-photos-card" aria-label="Các ô ảnh">
           <div class="photobooth-card__heading">
             <div><p class="photobooth-eyebrow">KHOẢNH KHẮC CỦA BẠN</p><h2>Ảnh của bạn</h2></div>
@@ -157,13 +171,13 @@
         </aside>
       </section>
 
+      <!-- Nhắc mục đích sử dụng ảnh và quyền riêng tư của người dùng. -->
       <p class="photobooth-privacy-note"><span aria-hidden="true">⌾</span> Ảnh của bạn chỉ dùng để sáng tạo và đặt in. Luôn riêng tư, luôn là của bạn.</p>
     </div>
   </main>
 
-  <!-- FOOTER DO YẾN HOÀN THIỆN (Đưa trực tiếp từ index.html) -->
-  <!-- SHARED FOOTER -->
+  <!-- Chân trang chung với điều hướng nhanh và thông tin liên hệ. -->
   <div data-site-footer></div>
-  <script src="js/components/footer.js?v=1" defer></script>
+  <script src="js/components/footer.js?v=2" defer></script>
 </body>
 </html>

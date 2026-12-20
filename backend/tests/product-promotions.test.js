@@ -1,3 +1,4 @@
+// Kiểm tra quy tắc giá khuyến mãi, tiền hàng xét voucher và điểm nối giao diện mà không ghi SQL.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");

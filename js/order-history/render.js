@@ -26,6 +26,7 @@ export function createOrderViews(document, onReview = () => {}, actions = {}) {
     handed_over: ['M3 6h11v10H3z', 'M14 10h4l3 3v3h-7z', 'M7 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'],
     completed: ['M5 12l4 4L19 6'],
   };
+  // Chọn biểu tượng theo từng bước trong tiến trình đơn hàng.
   function progressIcon(key) {
     const circle = node('span', 'order-progress__icon');
     circle.setAttribute('aria-hidden', 'true');
@@ -40,6 +41,7 @@ export function createOrderViews(document, onReview = () => {}, actions = {}) {
     circle.append(svg); return circle;
   }
   function badge(order, shipment) {
+    // Dùng cùng trạng thái hiển thị cho nội dung và màu nhãn.
     const stage = orderStage(order, shipment);
     return node('span', 'order-badge order-badge--' + stage.key, stage.label);
   }
@@ -48,7 +50,9 @@ export function createOrderViews(document, onReview = () => {}, actions = {}) {
     for (const item of order.items || []) {
       const row = node('li', 'order-product');
       const imageBox = node('div', 'order-product-image');
+      // Tìm ảnh xem trước trong các thành phần nếu sản phẩm là một bộ.
       const versions = item.components?.length ? item.components : [item];
+      // Chỉ dùng ảnh có đủ mã tệp, thiết kế và phiên bản.
       const preview = versions.find(version => version.preview_file_id && version.design_id && version.version_id);
       if (preview) {
         const image = node('img', '', '');
@@ -151,6 +155,7 @@ export function createOrderViews(document, onReview = () => {}, actions = {}) {
     } else progress.append(note(current.label));
     const reviewAction = node('div', 'order-review-action');
     const reviewable = order.order_status === 'completed' && !order.reviewUnavailable && (order.items || []).length > 0;
+    // Ưu tiên sản phẩm chưa được đánh giá khi mở phần đánh giá đơn.
     const nextItem = (order.items || []).find(item => !hasReview(item)) || (order.items || [])[0];
     const reviewButton = node('button', 'btn btn--primary order-review-action__button', reviewable && (order.items || []).every(hasReview) ? 'Xem đánh giá' : 'Đánh giá đơn hàng');
     reviewButton.type = 'button'; reviewButton.disabled = !reviewable; reviewButton.dataset.orderReview = '';

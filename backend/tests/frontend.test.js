@@ -6,9 +6,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { JSDOM, VirtualConsole } = require("jsdom");
 const root = path.resolve(__dirname, "../..");
+const { createSiteFooterRenderer } = require("../../scripts/render-site-footer");
+const renderSiteFooter = createSiteFooterRenderer(root);
+const readPage = file => renderSiteFooter(fs.readFileSync(path.join(root, file), "utf8"), file);
 const { createHash } = require("node:crypto");
 const staticBaseline = require("./fixtures/static-dom-baseline.json");
 const { pathToFileURL } = require("node:url");
+const studioFlowPages = new Set(["studio-select.html", "photobooth.html", "studio.html", "studio-preview.html"]);
 
 test("Liên hệ chỉ hiện phong thư khi API xác nhận đã lưu và trả mã hợp lệ", async (t) => {
   const dom = new JSDOM(fs.readFileSync(path.join(root, "contact.html"), "utf8"));
@@ -88,9 +92,9 @@ test("các điểm vào mới import được toàn bộ file con theo chức n�
   }
 });
 
-test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đã duyệt", () => {
+test("các trang giữ nội dung nền ngoài tài khoản, nhận diện và chân trang dùng chung", () => {
   for (const [file, expectedHash] of Object.entries(staticBaseline.pages)) {
-    const dom = new JSDOM(fs.readFileSync(path.join(root, file), "utf8"));
+    const dom = new JSDOM(readPage(file));
     const document = dom.window.document;
 
     // Loại đúng phần giao diện tài khoản và CSS riêng khỏi baseline.
@@ -113,9 +117,13 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
     for (const node of document.querySelectorAll(".brand__fallback")) node.replaceWith(...node.childNodes);
     document.normalize();
 
+    const footer = document.querySelector("footer.site-footer");
+    assert.ok(footer, file + ": thiếu chân trang dùng chung");
+    footer.remove();
+
     // Loại CSS thương hiệu/footer dùng chung khỏi phép so sánh.
     const sharedCss = document.querySelectorAll(
-      'link[href="css/brand-footer.css?v=4"]',
+      'link[href^="css/brand-footer.css?v="]',
     );
 
     assert.equal(
@@ -159,6 +167,18 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
       const festiveCss = document.querySelector('link[href^="css/home-festive.css?"]');
       assert.ok(festiveCss, "index.html: CSS trang chủ lễ hội");
       festiveCss.setAttribute("href", "css/home-festive.css?v=11");
+
+      // Vũ Huy: khối "Gợi ý cho bạn" được bổ sung riêng, có test tại recommendation-frontend.test.js.
+      const recommendation = document.querySelector("#home-recommendation[data-home-recommendation]");
+      assert.ok(recommendation, "index.html: khối đề xuất cá nhân hóa");
+      recommendation.remove();
+      document.querySelector('link[href^="css/home-recommendation.css"]')?.remove();
+      const walkerComments = document.createTreeWalker(document.documentElement, dom.window.NodeFilter.SHOW_COMMENT);
+      const recommendationComments = [];
+      while (walkerComments.nextNode()) {
+        if (/VU HUY: (BAT DAU|KET THUC) DE XUAT CA NHAN HOA/.test(walkerComments.currentNode.data)) recommendationComments.push(walkerComments.currentNode);
+      }
+      recommendationComments.forEach((node) => node.remove());
 
       const announcementLink = document.querySelector("a.home-announcement");
       assert.ok(announcementLink, "index.html: liên kết thông báo");
@@ -205,21 +225,24 @@ test("sáu trang giữ nội dung nền ngoài tài khoản và nhận diện đ
     // Loại script khỏi baseline vì dependency được kiểm tra riêng.
     document.querySelectorAll("script").forEach((node) => node.remove());
 
-    // Loại các text node rỗng để tránh khác biệt định dạng không cần thiết.
+    // Bản chuẩn của bốn trang Sáng tạo chưa có chú thích HTML.
+    // Bỏ qua chú thích ở các trang này và khoảng trắng định dạng trước khi so sánh nội dung.
+    const { SHOW_TEXT, SHOW_COMMENT } = dom.window.NodeFilter;
     const walker = document.createTreeWalker(
       document.documentElement,
-      dom.window.NodeFilter.SHOW_TEXT,
+      SHOW_TEXT | (studioFlowPages.has(file) ? SHOW_COMMENT : 0),
     );
 
-    const emptyNodes = [];
+    const ignoredNodes = [];
 
     while (walker.nextNode()) {
-      if (!walker.currentNode.textContent.trim()) {
-        emptyNodes.push(walker.currentNode);
+      const node = walker.currentNode;
+      if (node.nodeType === dom.window.Node.COMMENT_NODE || !node.textContent.trim()) {
+        ignoredNodes.push(node);
       }
     }
 
-    emptyNodes.forEach((node) => node.remove());
+    ignoredNodes.forEach((node) => node.remove());
 
     const actualHash = createHash("sha256")
       .update(document.documentElement.outerHTML)
@@ -315,6 +338,29 @@ test("header có Đăng nhập/Đăng ký rồi icon tài khoản dành cho phi�
   }
 });
 
+test("chân trang cập nhật danh mục và giữ liên kết dự phòng khi API lỗi", async (t) => {
+  const dom = new JSDOM(readPage("contact.html"), {
+    url: "https://memoria.test/contact.html", runScripts: "outside-only",
+  });
+  t.after(() => dom.window.close());
+  const { window } = dom;
+  const script = fs.readFileSync(path.join(root, "js/components/footer.js"), "utf8");
+  const footer = window.document.querySelector("footer");
+  const links = [...footer.querySelectorAll("[data-category-link]")];
+  t.mock.method(window.console, "warn", () => {});
+  window.MemoriaProductApi = { categories: async () => { throw new Error("503"); } };
+  window.eval(script);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(links.filter(link => !link.hidden).length, 4);
+  assert.equal(footer.querySelector('a[href="contact.html"]').getAttribute("aria-current"), "page");
+
+  window.MemoriaProductApi = { categories: async () => [{ code: "cards", name: "Thiệp kỷ niệm" }] };
+  window.eval(script);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(links.filter(link => !link.hidden).map(link => [link.textContent, link.getAttribute("href")]),
+    [["Thiệp kỷ niệm", "products.html?category=cards#danh-sach-san-pham"]]);
+});
+
 test("trang auth dùng cùng markup header/footer của trang chủ ngoài trạng thái trang đang chọn", () => {
   function normalize(node) {
     for (const entry of node.querySelectorAll(
@@ -336,13 +382,13 @@ test("trang auth dùng cùng markup header/footer của trang chủ ngoài trạ
   }
 
   const home = new JSDOM(
-    fs.readFileSync(path.join(root, "index.html"), "utf8"),
+    readPage("index.html"),
   );
 
   try {
     for (const file of ["login.html", "register.html"]) {
       const dom = new JSDOM(
-        fs.readFileSync(path.join(root, file), "utf8"),
+        readPage(file),
       );
 
       try {
@@ -369,7 +415,7 @@ async function openPage(file, query = "", storedCart) {
   virtualConsole.on("jsdomError", (error) => errors.push(error));
 
   const dom = new JSDOM(
-    fs.readFileSync(path.join(root, file), "utf8"),
+    readPage(file),
     {
       url: `https://memoria.test/${file}${query}`,
       runScripts: "outside-only",

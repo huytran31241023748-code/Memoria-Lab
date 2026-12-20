@@ -141,6 +141,10 @@
   gap: 12px;
 }
 
+.site-footer [hidden] {
+  display: none;
+}
+
 .site-footer .footer-link {
   max-width: 100%;
   overflow-wrap: anywhere;

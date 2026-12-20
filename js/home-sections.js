@@ -1,16 +1,23 @@
+// Thư mục chứa hình ảnh trang trí Giáng Sinh.
 const assets = "images/product-christmas/";
 
+// Cấu hình hình ảnh, nhãn hỗ trợ truy cập và hiệu ứng của từng vật trang trí.
 const toys = {
   lantern: { image: "lantern", name: "Thắp sáng đèn Giáng Sinh", reaction: "pop" },
   bauble: { image: "bauble", name: "Lắc trái châu trang trí", reaction: "pop" },
   tree: { image: "pine-tree", name: "Tung sao từ cây thông nhỏ", reaction: "pop" }
 };
 
+// Bảng màu sử dụng cho các bóng đèn trên dây trang trí.
+
 const garlandColors = ["#ffcf74", "#f4a9b9", "#a7daf5", "#f9e4ad", "#b7df9e"];
+
+// Tỷ lệ điểm nối và độ cong của dây đèn.
 
 const cordJoint = .52;
 const cordDepth = [17, 15];
 const firstOrnamentSlot = 1 + Math.round(Math.random());
+// Các kiểu màu sắc của trái châu trang trí.
 const baubleStyles = [
   [0, "#ff829c"],
   [39, "#ffd283"],
@@ -19,6 +26,7 @@ const baubleStyles = [
   [320, "#f3a3ca"]
 ];
 
+// Tính độ cao của dây đèn tại vị trí tương ứng để tạo đường cong.
 function bulbTop(position) {
   const left = position < cordJoint;
   const progress = left ? position / cordJoint : (position - cordJoint) / (1 - cordJoint);
@@ -26,6 +34,8 @@ function bulbTop(position) {
   return 5 + 2 * (1 - progress) * progress * depth + (left ? progress : 1 - progress) ** 2;
 }
 
+
+// Tạo nút trang trí có trạng thái bật/tắt khi người dùng tương tác
 function decorationButton(style, name) {
   const button = document.createElement("button");
   button.className = style;
@@ -38,6 +48,7 @@ function decorationButton(style, name) {
   return button;
 }
 
+// Tạo một đoạn dây đèn gồm các bóng đèn và trái châu trang trí.
 function addGarlandSegment(garland, index) {
   const edge = document.createElement("div");
   edge.className = "home-garland-edge";
@@ -49,6 +60,7 @@ function addGarlandSegment(garland, index) {
   let ornamentIndex = 0;
   edge.append(wire);
 
+  // Phân bố bóng đèn và trái châu theo các vị trí đã xác định.
   for (const [slot, position] of positions.entries()) {
     const x = position * 100;
     const top = bulbTop(position);
@@ -67,6 +79,7 @@ function addGarlandSegment(garland, index) {
       continue;
     }
 
+        // Tạo trái châu với màu sắc và hiệu ứng phát sáng ngẫu nhiên.
     const [hue, glow] = baubleStyles[Math.floor(Math.random() * baubleStyles.length)];
     const bauble = decorationButton("home-garland-bauble", `Đổi ánh sáng trái châu ${index * 3 + ++ornamentIndex}`);
     bauble.style.left = `${x}%`;
@@ -83,6 +96,7 @@ function addGarlandSegment(garland, index) {
     edge.append(bauble);
   }
 
+    // Làm sáng các bóng đèn gần vị trí con trỏ trên dây đèn.
   wire.addEventListener("pointermove", (event) => {
     if (event.pointerType === "touch") return;
     const rect = wire.getBoundingClientRect();
@@ -97,6 +111,7 @@ function addGarlandSegment(garland, index) {
   return edge;
 }
 
+// Vẽ đường dây nối các đoạn trang trí bằng Canvas.
 function mountCord(garland, edges) {
   const canvas = document.createElement("canvas");
   canvas.className = "home-garland-cord";
@@ -106,10 +121,12 @@ function mountCord(garland, edges) {
   if (!context) return;
 
   let frame;
+    // Gom các yêu cầu vẽ vào một khung hình để hạn chế vẽ lặp.
   function schedule() {
     if (frame === undefined) frame = requestAnimationFrame(paint);
   }
 
+   // Tính kích thước và vẽ đường dây theo vị trí thực tế của các đoạn đèn.
   function paint() {
     frame = undefined;
     const bounds = canvas.getBoundingClientRect();
@@ -126,6 +143,7 @@ function mountCord(garland, edges) {
     context.lineWidth = 1.6;
     context.lineCap = "round";
 
+     // Lấy tọa độ các đoạn dây đang hiển thị.
     const segments = edges.filter(edge => edge.getClientRects().length).map(edge => {
       const box = edge.getBoundingClientRect();
       return {
@@ -141,6 +159,7 @@ function mountCord(garland, edges) {
     const left = first.x - 8;
     const right = last.end + 8;
 
+    // Vẽ đường cong nối liền các đoạn dây đèn.
     context.beginPath();
     context.moveTo(left, first.y + 44);
     context.bezierCurveTo(left - 6, first.y + 32, left - 1, first.y + 4, first.x, first.y);
@@ -159,6 +178,7 @@ function mountCord(garland, edges) {
     context.stroke();
   }
 
+  // Cập nhật đường dây khi kích thước khu vực trang trí thay đổi.
   if ("ResizeObserver" in window) {
     const observer = new ResizeObserver(schedule);
     observer.observe(garland);
@@ -167,7 +187,7 @@ function mountCord(garland, edges) {
   schedule();
 }
 
-
+// Khởi tạo dây trang trí phía trên danh mục sản phẩm.
 function mountCategoryGarland(grid) {
   if (!grid) return;
 
@@ -181,6 +201,7 @@ function mountCategoryGarland(grid) {
   return garland;
 }
 
+// Đặt vật trang trí vào khu vực được chỉ định.
 function placeToy(parent, name, slot) {
   const { image, name: label, reaction } = toys[name];
   const button = document.createElement("button");
@@ -201,6 +222,7 @@ function placeToy(parent, name, slot) {
   parent.append(button);
 }
 
+// Tạo cụm vật trang trí và phân bố vị trí để tránh tập trung một phía.
 function placeRail(anchor, placement, names, container = false) {
   if (!anchor) return;
   const rail = document.createElement("div");
@@ -216,6 +238,7 @@ function placeRail(anchor, placement, names, container = false) {
   anchor.insertAdjacentElement(placement, rail);
 }
 
+// Tạo lớp tuyết tương tác cho phép người dùng nhấn để làm tan tuyết.
 function placeSnowControl(parent, label, origin, index) {
   const button = document.createElement("button");
   button.className = "home-snow-cap";
@@ -226,6 +249,7 @@ function placeSnowControl(parent, label, origin, index) {
 
   const remaining = [1, .74, .46, .24, 0];
   let clicks = 0;
+  // Giảm lượng tuyết sau mỗi lần nhấn và xử lý tiêu điểm khi tuyết tan hết.
   button.addEventListener("click", () => {
     if (clicks === remaining.length - 1) return;
 
@@ -239,12 +263,14 @@ function placeSnowControl(parent, label, origin, index) {
   });
 }
 
+// Tạo hiệu ứng chuyển động nhẹ cho các cụm trang trí khi cuộn trang.
 function mountParallax(motionPreference) {
   const sections = [...document.querySelectorAll(
     ".home-ornament-rail"
   )];
   let frame;
 
+  // Tính độ dịch chuyển và góc xoay dựa trên vị trí khu vực trong màn hình.
   function paint() {
     frame = undefined;
     if (motionPreference.matches) return;
@@ -261,6 +287,7 @@ function mountParallax(motionPreference) {
     });
   }
 
+  // Lên lịch cập nhật hiệu ứng theo khung hình trình duyệt.
   function schedule() {
     if (frame === undefined && !motionPreference.matches) frame = window.requestAnimationFrame(paint);
   }
@@ -271,12 +298,14 @@ function mountParallax(motionPreference) {
   schedule();
 }
 
+// Khởi tạo các hiệu ứng trang trí cho danh mục và sản phẩm nổi bật.
 export function mountHomeSections(motionPreference, observeReveal) {
   const spotlight = document.querySelector(".home-spotlight");
   placeRail(spotlight, "afterend", ["lantern"], true);
   const garland = mountCategoryGarland(document.querySelector(".home-category-grid"));
   if (garland) observeReveal(garland);
 
+   // Bọc từng danh mục trong khung riêng và thêm hiệu ứng tuyết.
   document.querySelectorAll(".home-category-grid > .home-category").forEach((link, index) => {
     const frame = document.createElement("div");
     frame.className = "home-category-frame";
@@ -287,10 +316,12 @@ export function mountHomeSections(motionPreference, observeReveal) {
   });
 
 
+   // Bổ sung vật trang trí và theo dõi các thẻ sản phẩm nổi bật.
   const featured = document.getElementById("featured-product-list");
   if (featured) {
     placeRail(featured, "afterend", ["bauble", "tree"]);
     const seen = new WeakSet();
+     // Chỉ xử lý các thẻ sản phẩm mới được thêm vào danh sách.
     const decorate = () => {
       featured.querySelectorAll(":scope > .product-card").forEach((card, index) => {
         if (seen.has(card)) return;
@@ -300,6 +331,7 @@ export function mountHomeSections(motionPreference, observeReveal) {
         observeReveal(card, index);
       });
     };
+     // Theo dõi thay đổi danh sách sản phẩm được tải động.
     new MutationObserver(decorate).observe(featured, { childList: true });
     decorate();
   }

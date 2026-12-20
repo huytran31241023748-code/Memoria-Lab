@@ -11,6 +11,7 @@ const paymentLabels = { unpaid: 'Chưa thanh toán', paid: 'Đã thanh toán', n
 export function orderStage(order, shipment) {
   let key = order.order_status;
   if (['pending_review', 'needs_revision'].includes(key)) key = 'approved';
+  // Thông tin đang giao không được ghi đè trạng thái đã hủy hoặc hoàn thành.
   if (!['cancelled', 'completed'].includes(key) && shipment?.status === 'shipping') key = 'handed_over';
   return { key, label: labels.get(key) || 'Đang cập nhật' };
 }
@@ -23,4 +24,5 @@ export function dateLabel(value) {
 export const moneyLabel = value => value != null && Number.isFinite(Number(value))
   ? new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(value)) : '—';
 export const hasReview = item => item.has_review === true || (Number.isSafeInteger(item.review_id) && item.review_id > 0);
+// Chỉ cần một dòng có đánh giá để đơn hoàn thành thuộc nhóm đã đánh giá.
 export const orderHasReview = order => order.order_status === 'completed' && !order.reviewUnavailable && Array.isArray(order.items) && order.items.some(hasReview);

@@ -6,6 +6,7 @@ const db = require('../src/models/payments/db-session.model');
 const imageController = require('../src/controllers/reviews/image.controller');
 const storage = require('../src/services/uploads/r2-storage.service');
 
+// Kiểm tra giới hạn số ảnh và loại danh sách có mã tệp trùng.
 test('review chỉ nhận tối đa ba file ID khác nhau', () => {
   const command={user:{id:3},params:{productId:'2'},body:{order_item_id:4,rating:5,comment:'Đẹp',file_ids:[8,9]}};
   assert.deepEqual(validator.submitReview(command).fileIds,[8,9]);
@@ -14,6 +15,7 @@ test('review chỉ nhận tối đa ba file ID khác nhau', () => {
   }
 });
 
+// So sánh quyền đọc ảnh bị ẩn giữa khách truy cập và chủ ảnh.
 test('ảnh bị ẩn không công khai; chủ ảnh vẫn đọc qua endpoint riêng', async () => {
   const oldPublic=model.findPublicReviewImage, oldOwn=model.findOwnReviewImage, oldRead=storage.readObject;
   try {
@@ -28,6 +30,7 @@ test('ảnh bị ẩn không công khai; chủ ảnh vẫn đọc qua endpoint r
   } finally {model.findPublicReviewImage=oldPublic;model.findOwnReviewImage=oldOwn;storage.readObject=oldRead;}
 });
 
+// Kiểm tra quyền xem ảnh phục vụ kiểm duyệt qua đường dẫn quản trị.
 test('Admin đọc ảnh đánh giá bị ẩn qua luồng riêng, không qua API công khai', async () => {
   const old=model.findAdminReviewImage, oldRead=storage.readObject;
   try {
@@ -51,6 +54,7 @@ test('chỉ đọc ảnh gắn review công khai, còn sẵn sàng và thuộc �
   } finally {db.createRequest=old;}
 });
 
+// Xác minh điều kiện gắn tệp vào đánh giá trước khi lưu liên kết.
 test('gắn ảnh kiểm tra chủ, trạng thái và loại file trong cùng transaction', async () => {
   const oldCreate=db.createRequest, oldTx=db.runInTransaction;
   const queries=[]; const tx={};

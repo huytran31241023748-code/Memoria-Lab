@@ -8,6 +8,7 @@ const express = require('express');
 const { JSDOM } = require('jsdom');
 const { createApp } = require('../src/app');
 
+// Tách quyền quản trị khỏi các thao tác mua hàng dù cả hai đều có phiên hợp lệ.
 test('phiên Admin bị chặn tại API khách nhưng giữ quyền hồ sơ và quản trị', async () => {
   const app = express();
   app.use((req, _res, next) => {
@@ -37,6 +38,7 @@ test('phiên Admin bị chặn tại API khách nhưng giữ quyền hồ sơ v�
   }
 });
 
+// Kiểm tra các lối điều hướng để quản trị viên luôn ở đúng khu vực quản trị.
 test('Tài khoản Admin có hai mục, logo không dẫn ra cửa hàng và chỉ mở với phiên Admin', async t => {
   const root = resolve(__dirname, '../..');
   const { mountAdminAccount } = await import(pathToFileURL(resolve(root, 'js/pages/admin-account.js')).href);
@@ -59,6 +61,7 @@ test('Tài khoản Admin có hai mục, logo không dẫn ra cửa hàng và ch�
     return role ? Response.json({ success: true, data: { id: 3, role, display_name: 'Admin', email: 'admin@example.test' } })
       : Response.json({ success: false }, { status: 401 });
   });
+  // Mở trang từ từng phần định danh trên URL để thử cả trường hợp truy cập trực tiếp.
   async function open(hash = '') {
     const dom = new JSDOM(html, { url: 'https://memoria.test/admin-account.html' + hash });
     t.after(() => dom.window.close());

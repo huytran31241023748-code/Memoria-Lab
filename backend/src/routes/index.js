@@ -15,5 +15,6 @@ router.use('/assets', require('./assets.routes'));
 router.use('/reviews', require('./reviews.routes'));
 router.use('/wishlist', require('./wishlist.routes'));
 router.use('/contact', require('./contact.routes'));
+router.use('/recommendations', require('./recommendations.routes'));
 router.use('/admin', require('./admin.routes'));
 module.exports = router;

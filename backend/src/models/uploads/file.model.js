@@ -1,11 +1,15 @@
+// Model quản lý metadata và trạng thái tệp trong SQL Server
 const { getPool, sql } = require("../../config/database");
+// Danh sách các cột metadata được sử dụng trong truy vấn.
 const COLUMNS = "file_id, user_id, purpose, storage_key, mime_type, size_bytes, width, height, status, created_at, deleted_at";
 
+// Khởi tạo request kết nối SQL Server.
 async function createRequest() {
   const pool = await getPool();
   return pool.request();
 }
 
+// Lưu metadata của tệp mới vào bảng files với trạng thái pending.
 async function insertFileMetadata(data, transaction) {
   const request = transaction ? new sql.Request(transaction) : await createRequest();
   request.input("userId", sql.Int, data.userId);
@@ -20,6 +24,8 @@ async function insertFileMetadata(data, transaction) {
   return result.recordset[0];
 }
 
+// Tìm tệp theo mã, chủ sở hữu và các điều kiện lọc.
+// Hỗ trợ transaction với khóa dữ liệu để kiểm soát truy cập đồng thời.
 async function findOwnedFile(data, transaction) {
   const request = transaction ? new sql.Request(transaction) : await createRequest();
   request.input("fileId", sql.Int, data.fileId);
@@ -42,6 +48,7 @@ async function findOwnedFile(data, transaction) {
   return result.recordset[0] || null;
 }
 
+// Nhận quyền xử lý xác minh tệp bằng token có thời hạn 5 phút.
 async function claimFileVerification({ fileId, userId, purpose, verificationToken }) {
   const request = await createRequest();
   request.input("fileId", sql.Int, fileId).input("userId", sql.Int, userId)
@@ -55,6 +62,7 @@ async function claimFileVerification({ fileId, userId, purpose, verificationToke
   return result.rowsAffected[0] === 1;
 }
 
+// Cập nhật metadata và chuyển tệp sang trạng thái ready sau khi xác minh thành công.
 async function markFileReady(data, transaction) {
   const request = transaction ? new sql.Request(transaction) : await createRequest();
   request.input("fileId", sql.Int, data.fileId);
@@ -76,6 +84,7 @@ async function markFileReady(data, transaction) {
   return result.recordset[0] || null;
 }
 
+// Chuyển tệp sang trạng thái failed và xóa thông tin xác minh.
 async function markFileFailed({ fileId, userId, purpose, verificationToken }, transaction) {
   const request = transaction ? new sql.Request(transaction) : await createRequest();
   request.input("fileId", sql.Int, fileId);
@@ -89,6 +98,8 @@ async function markFileFailed({ fileId, userId, purpose, verificationToken }, tr
   return result.rowsAffected[0] === 1;
 }
 
+// Chuyển trạng thái tệp theo trạng thái hiện tại và trạng thái đích,
+// đồng thời kiểm tra token nếu tệp đang trong quá trình xác minh.
 async function transitionFile({ fileId, userId, purpose, from, to, verificationToken }, transaction) {
   const request = transaction ? new sql.Request(transaction) : await createRequest();
   request.input("fileId", sql.Int, fileId).input("userId", sql.Int, userId)
@@ -100,4 +111,5 @@ async function transitionFile({ fileId, userId, purpose, from, to, verificationT
   return result.rowsAffected[0] === 1;
 }
 
+// Xuất các hàm phục vụ quản lý metadata và trạng thái tệp
 module.exports = { insertFileMetadata, findOwnedFile, markFileReady, markFileFailed, transitionFile, claimFileVerification };

@@ -1,3 +1,4 @@
+// Kiểm tra Studio nạp media hiện hành/lịch sử và chặn xuất khi ảnh hoặc font không tải được.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
@@ -35,6 +36,7 @@ test('picker filters product mappings and keeps retired saved backgrounds visibl
   dom.window.close();
 });
 
+// Dựng Studio và media giả để kiểm tra việc chờ font/ảnh trước khi cho xuất PNG.
 async function studioFixture(t) {
   const { JSDOM } = require('jsdom');
   const fs = require('node:fs');

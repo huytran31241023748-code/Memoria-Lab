@@ -2,6 +2,7 @@ import { apiRequest } from '../core/api-client.js';
 import { authErrorMessage, postAuth } from '../account/request.js';
 import { confirmLogout } from '../account/confirm-logout.js';
 
+// Theo dõi phiên của người đang truy cập khu vực quản trị.
 export function mountAdminSession(document, { location = document.defaultView.location, onProfile = () => {} } = {}) {
   const view = document.defaultView;
   const content = document.querySelector('[data-admin-content]');
@@ -10,12 +11,14 @@ export function mountAdminSession(document, { location = document.defaultView.lo
   const logoutStatus = document.querySelector('[data-admin-logout-status]');
   let generation = 0;
 
+  // Chuẩn bị đường dẫn đăng nhập khi cần xác thực lại.
   function signIn() {
     const url = new URL(location.href);
     const next = encodeURIComponent(url.pathname + url.hash);
     location.assign(`/login.html?next=${next}`);
   }
 
+  // Kiểm tra vai trò trước khi cho phép tiếp tục làm việc trên trang.
   async function refresh() {
     const attempt = ++generation;
     try {
@@ -56,6 +59,7 @@ export function mountAdminSession(document, { location = document.defaultView.lo
       logout.disabled = false;
     }
   });
+  // Xác minh lại khi phiên thay đổi hoặc khi trình duyệt khôi phục trang.
   document.addEventListener('memoria:auth-changed', refresh);
   view.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
   return refresh();

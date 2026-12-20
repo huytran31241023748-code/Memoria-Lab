@@ -1,7 +1,11 @@
+-- Migration: Tạo bảng liên kết tệp ảnh với từng phiên bản thiết kế.
 SET XACT_ABORT ON;
 SET NOCOUNT ON;
+-- Kiểm tra các bảng thiết kế và tệp đã tồn tại.
+-- Nếu thiếu schema cần thiết, dừng migration.
 IF OBJECT_ID(N'dbo.design_versions', N'U') IS NULL OR OBJECT_ID(N'dbo.files', N'U') IS NULL
   THROW 52101, N'Run the approved designs and files schemas first.', 1;
+-- Tạo bảng liên kết nếu chưa tồn tại.
 IF OBJECT_ID(N'dbo.design_version_files', N'U') IS NULL
 BEGIN
   CREATE TABLE dbo.design_version_files (
@@ -18,8 +22,11 @@ BEGIN
   );
 END;
 
--- Có thể chạy trước hoặc sau 017, kể cả khi user_id đã là NOT NULL.
+-- Xác định bảng đã có cột user_id hay chưa để tương thích
+-- với các thứ tự triển khai migration khác nhau.
 DECLARE @has_owner BIT = CASE WHEN COL_LENGTH(N'dbo.design_version_files', N'user_id') IS NULL THEN 0 ELSE 1 END;
+-- Xây dựng câu lệnh chuyển dữ liệu ảnh từ canvas_config_json
+-- sang bảng liên kết; bổ sung user_id nếu cột đã tồn tại.
 DECLARE @backfill NVARCHAR(MAX) =
 N'INSERT INTO dbo.design_version_files (design_id, version_id, file_id, slot_index, filter_name'
 + CASE WHEN @has_owner=1 THEN N', user_id' ELSE N'' END + N')
@@ -38,4 +45,8 @@ WHERE TRY_CONVERT(INT, JSON_VALUE(src.value, ''$.file_id'')) IS NOT NULL
     WHERE existing.design_id = v.design_id AND existing.version_id = v.version_id
       AND existing.slot_index = TRY_CONVERT(INT, JSON_VALUE(src.value, ''$.slot_index''))
   );';
+-- Thực thi chuyển dữ liệu, chỉ lấy tệp thuộc đúng chủ sở hữu
+-- và bỏ qua các vị trí ảnh đã được ghi nhận.
 EXEC sys.sp_executesql @backfill;
+-- Phạm vi tác động: Tạo bảng design_version_files và bổ sung
+-- dữ liệu liên kết ảnh từ các phiên bản thiết kế hiện có.

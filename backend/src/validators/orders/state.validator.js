@@ -5,6 +5,7 @@ function transitionOrder(input) {
   const raw = input.params?.orderId;
   const orderId = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw;
   if (!Number.isSafeInteger(orderId) || orderId < 1 || orderId > 2147483647) throw new AppError(400, 'ORDER_ID_INVALID', 'Mã đơn không hợp lệ.');
+  // Chỉ nhận trường status với một trong các trạng thái đích mà Admin được phép gửi.
   const toStatus = input.body?.status;
   if (!['in_production','handed_over','completed'].includes(toStatus) || Object.keys(input.body || {}).some(key => key !== 'status')) throw new AppError(400, 'ORDER_STATUS_INVALID', 'Trạng thái không hợp lệ.');
   return {actorUserId: input.user.id, orderId, toStatus};

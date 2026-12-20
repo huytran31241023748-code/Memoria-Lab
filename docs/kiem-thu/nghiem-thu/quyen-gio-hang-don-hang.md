@@ -16,3 +16,9 @@ Chi tiết từng ca ở [sổ kết quả](../ket-qua.csv) (mã TC-GH, TC-LX, T
 Giới hạn: VNPay là Sandbox; chưa ghi được mã commit của bản Vercel lúc thử. BUG-04 (icon giỏ ở 4 trang Studio) và BUG-10 (nút "Cập nhật vào giỏ" trong Studio) thuộc trang Studio, đã báo Vanh/Huy. Phần chọn phường/xã ở checkout chưa nối, chờ bản vá của Vũ Huy.
 
 Không đánh dấu đạt trước khi thử. Bằng chứng và phiếu là đầu vào để viết báo cáo, không thay nội dung Chương 4/5.
+
+## Kiểm tra tích hợp PR #107 ngày 20/12/2026
+
+- Đồng bộ nhánh Giỏ hàng và Checkout với `main` sau PR #110. Giữ quyết định bỏ API gửi bản sửa đơn hàng và bản sửa kiểm thử Dashboard trên `main`.
+- Kiểm thử tự động trên Node.js 24 đạt 138/138 ca tập trung. Toàn bộ thư mục kiểm thử đạt 1.047 ca, không có lỗi, bỏ qua 3 ca cần môi trường riêng. `npm run check` đạt.
+- PR không cần migration hay biến môi trường mới. Chưa xác nhận ví voucher trên Azure SQL thật hoặc luồng thanh toán VNPay Sandbox xuyên suốt trên bản triển khai của PR.

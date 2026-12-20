@@ -5,6 +5,7 @@ const { AppError } = require('../../utils/app-error');
 const tokens = require('../../models/auth/reset-token.model');
 const { createSessionToken, hashSessionToken } = require('../../utils/auth/session-token');
 
+// Gửi email và kiểm tra trạng thái tiếp nhận từ nhà cung cấp.
 async function sendAccepted(message, eventKey) {
   try {
     const email = { ...message };
@@ -19,6 +20,7 @@ async function sendAccepted(message, eventKey) {
     throw error;
   }
 }
+// Tạo liên kết đặt lại mật khẩu có hiệu lực trong 30 phút.
 async function sendResetLink(email, token, eventKey) {
   const { origin } = readSessionCookieConfig();
   const url = new URL('/password-reset.html', origin);
@@ -26,10 +28,12 @@ async function sendResetLink(email, token, eventKey) {
   await sendAccepted({ to: email, subject: 'Memoria Lab — Khôi phục mật khẩu',
     text: `Bạn đã yêu cầu đặt lại mật khẩu Memoria Lab.\n\nMở liên kết sau để tạo mật khẩu mới:\n${url.href}\n\nLiên kết dùng một lần, có hiệu lực trong 30 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này. Không chia sẻ liên kết với người khác.` }, eventKey);
 }
+// Khóa sự kiện để tránh xử lý gửi email trùng lặp đồng thời.
 async function deliverRecoveryNotification(eventKey) {
   return notifications.withNotificationLock(eventKey, () => deliverLockedNotification(eventKey));
 }
 
+// Xử lý gửi email theo loại thông báo và cập nhật trạng thái hàng đợi.
 async function deliverLockedNotification(eventKey) {
   let claimed = false;
   let tokenHash = null;

@@ -871,35 +871,6 @@
     "dependsOn": []
   },
   {
-    "path": "backend/src/services/orders/revisions.service.js",
-    "module": "orders",
-    "owner": "Quyên",
-    "responsibility": "gửi bản sửa và yêu cầu duyệt lại",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": []
-  },
-  {
-    "path": "backend/src/controllers/orders/revisions.controller.js",
-    "module": "orders",
-    "owner": "Quyên",
-    "responsibility": "HTTP cho gửi bản sửa và yêu cầu duyệt lại",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": [
-      "backend/src/services/orders/revisions.service.js"
-    ]
-  },
-  {
-    "path": "backend/src/validators/orders/revisions.validator.js",
-    "module": "orders",
-    "owner": "Quyên",
-    "responsibility": "Đầu vào cho gửi bản sửa và yêu cầu duyệt lại",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": []
-  },
-  {
     "path": "backend/src/services/orders/pricing.service.js",
     "module": "orders",
     "owner": "Quyên",
@@ -1026,7 +997,6 @@
       "backend/src/controllers/orders/query.controller.js",
       "backend/src/controllers/orders/checkout.controller.js",
       "backend/src/controllers/orders/cancellation.controller.js",
-      "backend/src/controllers/orders/revisions.controller.js",
       "backend/src/controllers/orders/pricing.controller.js",
       "backend/src/controllers/orders/state.controller.js",
       "backend/src/controllers/orders/snapshot.controller.js",
@@ -1044,7 +1014,6 @@
       "backend/src/services/orders/query.service.js",
       "backend/src/services/orders/checkout.service.js",
       "backend/src/services/orders/cancellation.service.js",
-      "backend/src/services/orders/revisions.service.js",
       "backend/src/services/orders/pricing.service.js",
       "backend/src/services/orders/state.service.js",
       "backend/src/services/orders/snapshot.service.js",
@@ -1062,7 +1031,6 @@
       "backend/src/validators/orders/query.validator.js",
       "backend/src/validators/orders/checkout.validator.js",
       "backend/src/validators/orders/cancellation.validator.js",
-      "backend/src/validators/orders/revisions.validator.js",
       "backend/src/validators/orders/pricing.validator.js",
       "backend/src/validators/orders/state.validator.js",
       "backend/src/validators/orders/snapshot.validator.js",
@@ -2413,39 +2381,10 @@
     "dependsOn": []
   },
   {
-    "path": "backend/src/services/admin/design-approval.service.js",
-    "module": "admin",
-    "owner": "Cường",
-    "responsibility": "duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": []
-  },
-  {
-    "path": "backend/src/controllers/admin/design-approval.controller.js",
-    "module": "admin",
-    "owner": "Cường",
-    "responsibility": "HTTP cho duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": [
-      "backend/src/services/admin/design-approval.service.js"
-    ]
-  },
-  {
-    "path": "backend/src/validators/admin/design-approval.validator.js",
-    "module": "admin",
-    "owner": "Cường",
-    "responsibility": "Đầu vào cho duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": []
-  },
-  {
     "path": "backend/src/services/admin/print-access.service.js",
     "module": "admin",
     "owner": "Cường",
-    "responsibility": "chỉ cho tải file đúng bản duyệt",
+    "responsibility": "tải file đúng phiên bản đã thanh toán và sẵn sàng",
     "stage": "GĐ2–3",
     "status": "not_implemented",
     "dependsOn": []
@@ -2454,7 +2393,7 @@
     "path": "backend/src/controllers/admin/print-access.controller.js",
     "module": "admin",
     "owner": "Cường",
-    "responsibility": "HTTP cho chỉ cho tải file đúng bản duyệt",
+    "responsibility": "HTTP cho tải file đúng phiên bản đã thanh toán và sẵn sàng",
     "stage": "GĐ2–3",
     "status": "not_implemented",
     "dependsOn": [
@@ -2465,7 +2404,7 @@
     "path": "backend/src/validators/admin/print-access.validator.js",
     "module": "admin",
     "owner": "Cường",
-    "responsibility": "Đầu vào cho chỉ cho tải file đúng bản duyệt",
+    "responsibility": "Đầu vào cho tải file đúng phiên bản đã thanh toán và sẵn sàng",
     "stage": "GĐ2–3",
     "status": "not_implemented",
     "dependsOn": []
@@ -2480,7 +2419,6 @@
     "dependsOn": [
       "backend/src/controllers/admin/dashboard.controller.js",
       "backend/src/controllers/admin/order-list.controller.js",
-      "backend/src/controllers/admin/design-approval.controller.js",
       "backend/src/controllers/admin/print-access.controller.js"
     ]
   },
@@ -2494,7 +2432,6 @@
     "dependsOn": [
       "backend/src/services/admin/dashboard.service.js",
       "backend/src/services/admin/order-list.service.js",
-      "backend/src/services/admin/design-approval.service.js",
       "backend/src/services/admin/print-access.service.js"
     ]
   },
@@ -2508,7 +2445,6 @@
     "dependsOn": [
       "backend/src/validators/admin/dashboard.validator.js",
       "backend/src/validators/admin/order-list.validator.js",
-      "backend/src/validators/admin/design-approval.validator.js",
       "backend/src/validators/admin/print-access.validator.js"
     ]
   },
@@ -2844,5 +2780,138 @@
     "stage": "GĐ3",
     "status": "implemented_unverified_sql",
     "dependsOn": []
+  },
+  {
+    "path": "backend/src/routes/recommendations.routes.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Route GET /api/recommendations và POST /api/recommendations/events",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": [
+      "backend/src/controllers/recommendations.controller.js",
+      "backend/src/middlewares/optional-auth.middleware.js"
+    ]
+  },
+  {
+    "path": "backend/src/controllers/recommendations.controller.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "HTTP đề xuất: cấp cookie khách, chặn cache dùng chung",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": [
+      "backend/src/services/recommendations.service.js",
+      "backend/src/utils/recommendations/visitor-cookie.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/recommendations.service.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Điểm nối tương thích của module đề xuất",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": [
+      "backend/src/services/recommendations/recommendation.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/recommendations/recommendation.service.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Điều phối GET đề xuất: hồ sơ, chấm điểm, lọc sản phẩm đủ điều kiện, tiêu đề, timeout",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": [
+      "backend/src/services/recommendations/profile.service.js",
+      "backend/src/services/recommendations/recommendation-score.service.js",
+      "backend/src/services/recommendations/event.service.js",
+      "backend/src/models/recommendations.model.js",
+      "backend/src/services/products/catalog.service.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/recommendations/event.service.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Ghi hành vi view/search/cart_add/wishlist_add, giới hạn tần suất",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": [
+      "backend/src/models/recommendations.model.js",
+      "backend/src/validators/recommendations.validator.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/recommendations/profile.service.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Hồ sơ sở thích tạm thời từ sự kiện và dữ liệu nghiệp vụ của chính khách",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/services/recommendations/recommendation-score.service.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Chấm điểm Hybrid theo quy tắc: tìm kiếm, xem, mua, tương đồng, quan hệ",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": [
+      "backend/src/services/recommendations/text.js"
+    ]
+  },
+  {
+    "path": "backend/src/services/recommendations/text.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Chuẩn hóa tiếng Việt, tách từ, ý định tìm kiếm quà tặng",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/utils/recommendations/visitor-cookie.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Cookie khách vãng lai ngẫu nhiên, chỉ lưu SHA-256",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": [
+      "backend/src/utils/auth/session-cookie.js"
+    ]
+  },
+  {
+    "path": "backend/src/models/recommendations.model.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Truy vấn tham số hóa recommendation_events, đơn đã thanh toán, đặc trưng sản phẩm",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": []
+  },
+  {
+    "path": "backend/src/validators/recommendations.validator.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Đầu vào API đề xuất và sự kiện",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": [
+      "backend/src/services/recommendations/text.js"
+    ]
+  },
+  {
+    "path": "backend/src/middlewares/optional-auth.middleware.js",
+    "module": "recommendations",
+    "owner": "Vũ Huy",
+    "responsibility": "Nhận phiên nếu có, không chặn khách vãng lai",
+    "stage": "GĐ6",
+    "status": "implemented_local_sql",
+    "dependsOn": [
+      "backend/src/middlewares/auth.middleware.js"
+    ]
   }
 ]

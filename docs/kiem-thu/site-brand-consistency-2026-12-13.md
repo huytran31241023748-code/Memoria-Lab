@@ -28,3 +28,10 @@ Theo Huy xác nhận: thêm liên kết help.html tên Hướng dẫn & FAQ vào
 ## Review PR trước merge
 
 Preview công khai của commit 030bb68 đã mở được trong cloud browser: menu Help có Sáng tạo, không có tìm kiếm; footer desktop hiển thị email/Facebook/FAQ đúng, không thấy chồng/cắt ở viewport được cung cấp. Chưa kiểm tra tablet/mobile. CI phát hiện hai test cũ giữ CSS v3 và nút tìm kiếm. Đã cập nhật kỳ vọng v4/không tìm kiếm và baseline DOM cho các thay đổi nhận diện được Huy duyệt; không bỏ assertion hoặc skip test.
+
+## Kiểm tra tích hợp PR #108 ngày 20/12/2026
+
+- Vercel ghép chân trang khi build. Express ghép cùng mẫu khi phục vụ HTML local. JavaScript đồng bộ tên danh mục và chạy tuyết. Khi API lỗi, khách vẫn dùng được các liên kết dự phòng.
+- Giải quyết xung đột tại bốn trang Sáng tạo bằng cách giữ nội dung và chú thích theo main rồi thay chân trang. Kiểm thử DOM đối chiếu phần còn lại với main trước khi tích hợp.
+- Kiểm thử HTTP đối chiếu 19 trang cửa hàng giữa bản build và Express, xác nhận có đúng một chân trang, có liên kết điều hướng và không phục vụ tệp mẫu riêng. Kiểm thử danh mục dùng API mô phỏng cho cả phản hồi thành công và lỗi.
+- Không có migration SQL hay thay đổi biến môi trường.

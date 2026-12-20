@@ -1,3 +1,4 @@
+// Kiểm thử tích hợp Studio: mẫu và lớp thiết kế, xuất PNG, Photobooth, combo và phiên bản trong giỏ hàng.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -684,7 +685,8 @@ test("PNG export requests 2x Stage output and downloads at the exact product dim
 
 test("Studio page keeps the shared header/footer and uses local Konva assets", () => {
   const html = fs.readFileSync(path.join(root, "studio.html"), "utf8");
-  const dom = new JSDOM(html);
+  const { createSiteFooterRenderer } = require("../../scripts/render-site-footer");
+  const dom = new JSDOM(createSiteFooterRenderer(root)(html));
   try {
     const { document } = dom.window;
     assert.equal(document.querySelector("#studio-canvas")?.getAttribute("aria-label"), "Canvas thiết kế tương tác");

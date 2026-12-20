@@ -1,3 +1,4 @@
+// Giữ, tiêu thụ hoặc trả lượt voucher theo đơn; dùng cùng transaction với luồng đặt hàng/thanh toán.
 const database = require("../../config/database");
 const { AppError } = require("../../utils/app-error");
 const {
@@ -12,6 +13,7 @@ async function reserveVoucherUsage(transaction, { voucherId, userId, orderId, pa
     throw new AppError(400, "VOUCHER_INVALID_PAYMENT_METHOD", "Phương thức thanh toán không hợp lệ.");
   }
 
+  // Khóa voucher trước khi đếm và giữ lượt, tránh vượt hạn mức khi nhiều đơn đặt đồng thời.
   const lockRequest = new database.sql.Request(transaction);
   lockRequest.input("voucher_id", database.sql.Int, voucherId);
 
@@ -34,6 +36,7 @@ async function reserveVoucherUsage(transaction, { voucherId, userId, orderId, pa
     WHERE order_id = @order_id;
   `);
 
+  // Gọi lặp cùng voucher và chủ đơn không tạo lượt mới; đơn đã gắn voucher khác thì báo xung đột.
   if (existing) {
     if (existing.voucher_id === voucherId && existing.user_id === userId) {
       return;
@@ -64,6 +67,7 @@ async function reserveVoucherUsage(transaction, { voucherId, userId, orderId, pa
   `);
 }
 
+// Chỉ đổi reserved sang consumed khi thanh toán xác nhận; callback lặp không tiêu thụ thêm lượt.
 async function consumeVoucherUsage(transaction, { orderId }) {
   const request = new database.sql.Request(transaction);
   request.input("order_id", database.sql.Int, orderId);

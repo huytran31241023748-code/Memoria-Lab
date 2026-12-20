@@ -1,3 +1,4 @@
+// Endpoint ảnh sản phẩm Admin: xác thực nội dung ảnh, lưu đối tượng lên R2 và cấp URL đọc.
 const { createHash } = require("node:crypto");
 const { AppError } = require("../../utils/app-error");
 const storage = require("../../services/uploads/r2-storage.service");
@@ -8,6 +9,7 @@ const MEDIA_LIMIT = 3 * 1024 * 1024;
 const types = new Map([["image/jpeg", "jpeg"], ["image/png", "png"], ["image/webp", "webp"]]);
 const storageKey = (file) => `catalog/products/${file}`;
 
+// uploadProductImage: kiểm tra và lưu ảnh sản phẩm vào R2.
 async function uploadProductImage(req, res) {
   const buffer = req.body;
   const type = req.get("Content-Type")?.toLowerCase().split(";")[0].trim();
@@ -29,6 +31,7 @@ async function uploadProductImage(req, res) {
   res.json({ success: true, data: { image_path: `/api/products/media/${file}` } });
 }
 
+// readProductImage: xác thực tên ảnh trước khi chuyển hướng tới URL đọc an toàn.
 async function readProductImage(req, res) {
   const file = req.params.file;
   if (!/^[0-9a-f]{64}\.(jpeg|png|webp)$/.test(file)) {

@@ -1,14 +1,4 @@
-import { fillMemorySnow } from "./festive-effects.js";
-
 import { mountCurvedHeadings, mountEntryEffects } from "./presentation.js";
-
-function mountFooterSnow(view, snow) {
-  fillMemorySnow(snow, 22);
-  snow.hidden = false;
-  new view.IntersectionObserver(([entry]) => {
-    snow.classList.toggle("memory-snow--in-view", entry.isIntersecting);
-  }).observe(snow);
-}
 
 function mountLetter(view, section, reducedMotion) {
   if (section.hidden) return;
@@ -103,10 +93,10 @@ function mountAlbum(view, track, dialog, reducedMotion) {
 
 export function mountPublicMemoryEffects({ view, get }) {
   const reducedMotion = view.matchMedia("(prefers-reduced-motion: reduce)");
-  const footerSnow = get("footer-snow");
+  const footerHeadings = view.document.querySelectorAll(".site-footer .site-footer__title");
   mountCurvedHeadings(view, [
     get("title"), get("cover-heading"), get("letter-title"), get("gallery-heading"),
-    ...footerSnow.parentElement.querySelectorAll(".site-footer__title"),
+    ...footerHeadings,
   ]);
   mountLetter(view, get("letter"), reducedMotion);
   mountAlbum(view, get("photos"), get("dialog"), reducedMotion);
@@ -116,5 +106,4 @@ export function mountPublicMemoryEffects({ view, get }) {
     if (event.pointerType !== "mouse" && !reducedMotion.matches) gift.dataset.giftTapped = "";
   });
   gift.querySelector("img").addEventListener("animationend", () => { delete gift.dataset.giftTapped; });
-  mountFooterSnow(view, footerSnow);
 }

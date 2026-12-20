@@ -7,6 +7,19 @@
 - [Đơn và checkout](../../backend/src/routes/orders.routes.js), [hủy đơn](order-cancellation-request.md), [VNPay](../../backend/src/routes/payments.routes.js) và [vận chuyển](../../backend/src/routes/shipping.routes.js).
 - [Sản phẩm](../../backend/src/routes/products.routes.js), [giỏ hàng](../../backend/src/routes/cart.routes.js), [thiết kế](../../backend/src/routes/designs.routes.js) và [voucher](../../backend/src/routes/vouchers.routes.js).
 - [Kỷ niệm](../../backend/src/routes/memories.routes.js), [tải tệp](../../backend/src/routes/uploads.routes.js), [Liên hệ](../../backend/src/routes/contact.routes.js) và [Admin](../../backend/src/routes/admin.routes.js).
+- [Đề xuất sản phẩm cá nhân hóa trên trang chủ](../recommendation/api-documentation.md) (Vũ Huy; bộ tài liệu đầy đủ ở [docs/recommendation](../recommendation/README.md)).
+
+## Loại bỏ API duyệt thiết kế lỗi thời
+
+Ba route POST sau đã bị loại bỏ, không còn là API được hỗ trợ:
+
+- `/api/admin/orders/:orderId/approve`
+- `/api/admin/orders/:orderId/request-revision`
+- `/api/orders/:orderId/revisions`
+
+Với phiên đúng quyền, các URL này trả `404 API_NOT_FOUND` qua xử lý API không tồn tại, không còn trả 501 hoặc thành công giả. Middleware xác thực/phân quyền chung của Admin vẫn có thể trả 401/403 trước khi tới xử lý 404.
+
+Thanh toán VNPay thành công chuyển `awaiting_payment` → `approved` (Chờ sản xuất) trong transaction hiện có. Không có bước duyệt/sửa thiết kế sau đặt hàng. Giữ schema, dữ liệu lịch sử, các mã `pending_review`/`needs_revision` và phiên bản thiết kế đã mua. Không thay API [duyệt/từ chối yêu cầu hủy đơn](order-cancellation-request.md), [chuyển trạng thái sản xuất](admin-order-status.md) hoặc tải file SP7/SP8.
 
 ## Hồ sơ API theo các mốc bàn giao
 
@@ -58,7 +71,6 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | POST | `/api/orders` | Quyên | Đã code đơn VNPay chờ thanh toán (nhóm bỏ COD 10/12); voucher chờ Cường (PR #32, chờ merge); cần xác thực |
 | GET | `/api/orders/:orderId` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |
 | POST | `/api/orders/:orderId/cancel` | Quyên | Chưa triển khai; cần xác thực |
-| POST | `/api/orders/:orderId/revisions` | Quyên | Chưa triển khai; cần xác thực |
 | GET | `/api/memories/editor/:orderItemId` | Huy | Đọc trang của chủ đơn SP7 đã thanh toán. [API ảnh và SVG](memory-order-handoff.md) |
 | POST | `/api/memories` | Huy | Lưu nội dung vào trang của dòng SP7 đã cấp |
 | GET | `/api/memories/shared/:shareCode` | Huy | Đọc nội dung công khai khi link còn hiệu lực |
@@ -82,8 +94,6 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | PATCH | `/api/admin/reviews/:reviewId/status` | Kim Anh + Quang | Đã có code; Admin ẩn/hiện review |
 | GET | `/api/admin/dashboard` | Cường | Đã kiểm tra trên Cốc Cốc và SQL local: Customer trả 403, Admin trả 200, số liệu SQL/API/UI khớp |
 | GET | `/api/admin/orders` | Cường | Chưa triển khai; cần xác thực |
-| POST | `/api/admin/orders/:orderId/approve` | Cường | Chưa triển khai; cần xác thực |
-| POST | `/api/admin/orders/:orderId/request-revision` | Cường | Chưa triển khai; cần xác thực |
 | GET | `/api/admin/orders/:orderId/print` | Cường | Chưa triển khai; cần xác thực |
 
 Trước khi bật một endpoint, chủ phần việc bổ sung bảng: yêu cầu đầu vào, phản hồi, dữ liệu cần lưu,
@@ -572,7 +582,7 @@ Nhãn trạng thái xử lý đơn: `awaiting_payment` Chờ thanh toán · `app
 
 *g) Điểm nối QR SP7 (Huy).* `backend/src/services/orders/qr-link.service.js` gọi `issueOrderItemQr(transaction, { userId, designId, versionId })` trước khi ghi dòng SP7. Checkout ghi `memory_id` trả về trong cùng transaction. Xem [bàn giao API kỷ niệm](memory-order-handoff.md) để nối nút sau thanh toán, ảnh và mã QR in.
 
-*h) Bỏ gửi bản sửa.* Giao diện không còn nút "Gửi bản sửa", "Chờ Admin duyệt", "Gửi lại để duyệt" (QUY TẮC 12.2). Route khung `POST /api/orders/:orderId/revisions` (501) chưa gỡ khỏi bản đồ file chung; không dùng.
+*h) Bỏ gửi bản sửa.* Giao diện không còn nút "Gửi bản sửa", "Chờ Admin duyệt", "Gửi lại để duyệt" (QUY TẮC 12.2). Route khung đã được gỡ cùng hai route Admin duyệt/yêu cầu sửa; xem [ghi chú loại bỏ](#loại-bỏ-api-duyệt-thiết-kế-lỗi-thời).
 
 *i) Ví dụ tính tiền (biểu phí 20.000/30.000/40.000đ, miễn phí khi tiền hàng sau giảm ≥ 300.000đ).*
 

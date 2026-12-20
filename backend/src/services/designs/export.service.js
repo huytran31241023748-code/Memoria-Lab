@@ -14,6 +14,7 @@ const PRINT_DIMENSIONS = Object.freeze({
   A5: [1748, 2480],
 });
 
+// Chặn thao tác xuất nếu request không có ID người dùng hợp lệ.
 function requireUserId(user) {
   if (!Number.isSafeInteger(user?.id) || user.id < 1) {
     throw new AppError(401, "AUTH_REQUIRED", "Vui lòng đăng nhập để tiếp tục.");
@@ -21,6 +22,7 @@ function requireUserId(user) {
   return user.id;
 }
 
+// Kiểm tra chủ sở hữu, mục đích, trạng thái, MIME, dung lượng và kích thước file.
 function metadataIsValid(file, fileId, userId, purpose, dimensions) {
   const isOutput = purpose === "preview" || purpose === "print";
   const allowedTypes = isOutput
@@ -45,6 +47,7 @@ function createExportService({
   versions = versionModel,
   files = fileModel,
 } = {}) {
+  // Chỉ chấp nhận file đã sẵn sàng, thuộc người dùng và đúng mục đích sử dụng.
   async function requireOwnedFile({ fileId, userId, purpose, dimensions, transaction }) {
     const file = await files.findOwnedFile({
       fileId,
@@ -58,6 +61,7 @@ function createExportService({
     return file;
   }
 
+  // Gắn preview và PNG in vào phiên bản chưa có đơn hàng trong một transaction.
   async function exportDesign(command) {
     const userId = requireUserId(command.user);
     const input = validator.exportDesign(command);
@@ -200,6 +204,7 @@ function createExportService({
 }
 
 function responseDesign(design, version) {
+  // Giới hạn phản hồi ở dữ liệu thiết kế cần cho client, không trả khóa lưu trữ file.
   return {
     design_id: design.design_id,
     user_id: design.user_id,
