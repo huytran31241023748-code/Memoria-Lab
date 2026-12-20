@@ -49,6 +49,27 @@
         "implementationFile": "backend/src/services/auth/profile.service.js"
       },
       {
+        "method": "DELETE",
+        "path": "/api/auth/social/google",
+        "authenticationRequired": true,
+        "operation": "unlink",
+        "implementationFile": "backend/src/services/auth/account-removal.service.js"
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/me/deletion-code",
+        "authenticationRequired": true,
+        "operation": "requestCode",
+        "implementationFile": "backend/src/services/auth/account-removal.service.js"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/auth/me",
+        "authenticationRequired": true,
+        "operation": "remove",
+        "implementationFile": "backend/src/services/auth/account-removal.service.js"
+      },
+      {
         "method": "PATCH",
         "path": "/api/auth/me",
         "authenticationRequired": true,
