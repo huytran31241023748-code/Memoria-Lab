@@ -8,6 +8,7 @@ const store = require('../src/models/auth/account-removal.model');
 const accounts = require('../src/models/auth/account.model');
 const mail = require('../src/services/email.service');
 const { hashPassword } = require('../src/utils/auth/password');
+const database = require('../src/config/database');
 // Phiên thử chỉ có dữ liệu giả và không kết nối tài khoản thật.
 const owner = {
   user: { id: 12, role: 'customer' },
@@ -52,6 +53,43 @@ test('Mã xóa gửi về email của phiên, không dùng được từ phiên 
   assert.deepEqual(await service.remove({ ...owner, body: { otp } }), { deleted: true });
 });
 
+// Mô phỏng kết quả SQL ở từng bước để kiểm tra mã lỗi và nhánh rollback của model.
+test('Đơn, QR đang chia sẻ hoặc thư đơn chưa xử lý chặn xóa cả khi xin mã lẫn khi xác nhận', async t => {
+  const { sql } = database;
+  t.mock.method(database, 'getPool', async () => ({}));
+  t.mock.method(sql.Transaction.prototype, 'begin', async () => {});
+  const rollback = t.mock.method(sql.Transaction.prototype, 'rollback', async () => {});
+  const commit = t.mock.method(sql.Transaction.prototype, 'commit', async () => {});
+  const flags = {};
+  const queries = [];
+  t.mock.method(sql.Request.prototype, 'query', async text => {
+    queries.push(text);
+    if (text.includes('SELECT u.email')) return { recordset: [{ email: owner.auth.profile.email }] };
+    if (text.includes('AS has_open_order')) return { recordset: [flags] };
+    if (text.includes('AS matched')) return { recordset: [{ matched: 1 }] };
+    if (text.includes('AS changed')) return { recordset: [{ changed: 1 }] };
+    return { recordset: [] };
+  });
+  const sessionOwner = { id: 12, email: owner.auth.profile.email, tokenHash: owner.auth.session.tokenHash };
+  const codeDigest = Buffer.alloc(32);
+  for (const [flag, code] of [
+    ['has_open_order', 'ACCOUNT_ORDERS_PENDING'],
+    ['has_shared_memory', 'ACCOUNT_MEMORIES_SHARED'],
+    ['has_pending_order_email', 'ACCOUNT_ORDER_EMAIL_PENDING'],
+  ]) {
+    flags[flag] = 1;
+    await assert.rejects(store.reserve(sessionOwner, codeDigest), { code, status: 409 });
+    await assert.rejects(store.remove(sessionOwner, codeDigest), { code, status: 409 });
+    delete flags[flag];
+  }
+  assert.equal(rollback.mock.callCount(), 6);
+  assert.equal(commit.mock.callCount(), 0);
+  assert.equal(queries.some(query => /DELETE FROM dbo.account_deletion_codes|AS changed/.test(query)), false);
+  assert.equal(await store.reserve(sessionOwner, codeDigest), true);
+  assert.equal(await store.remove(sessionOwner, codeDigest), true);
+  assert.equal(commit.mock.callCount(), 2);
+});
+
 // Thao tác trên biểu mẫu thật với API giả để kiểm tra các bước xác nhận.
 test('Popup xóa chờ xác nhận, cho hủy và thử lại, chặn gửi trùng', async t => {
   const { mountRemoval } = await import('../../js/account/removal.js');
@@ -64,9 +102,12 @@ test('Popup xóa chờ xác nhận, cho hủy và thử lại, chặn gửi trù
   dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new dom.window.Event('close')); };
   // Ghi lại yêu cầu để phát hiện gửi lặp hoặc xóa ngay khi mở hộp thoại.
   const calls = [];
-  let destination;
+  const initialTime = Date.now();
+  const now = t.mock.method(Date, 'now', () => initialTime);
+  let blockCode, destination;
   mountRemoval(doc, async (path, options) => {
     calls.push([path, options.method]);
+    if (blockCode) throw Object.assign(new Error('Hãy xử lý trước khi xóa.'), { status: 409, code: blockCode });
     if (path.endsWith('deletion-code')) return { success: true, data: { sent: true } };
     if (JSON.parse(options.body).otp !== '012345') throw Object.assign(new Error('Sai mã'), { status: 400 });
     return { success: true, data: { deleted: true } };
@@ -81,11 +122,37 @@ test('Popup xóa chờ xác nhận, cho hủy và thử lại, chặn gửi trù
   assert.equal(dialog.open, true);
   find('[data-cancel-removal]').click();
   assert.equal(calls.length, 0);
+  for (const [code, href] of [['ACCOUNT_ORDERS_PENDING', '#orders'], ['ACCOUNT_MEMORIES_SHARED', '#designs']]) {
+    blockCode = code;
+    click();
+    submit();
+    await tick();
+    const next = find('[data-removal-next]');
+    assert.equal(next.hidden, false);
+    assert.equal(next.getAttribute('href'), href);
+    next.click();
+    assert.equal(dialog.open, false);
+  }
+  blockCode = undefined;
+  calls.length = 0;
   click();
+  assert.equal(find('[data-removal-next]').hidden, true);
   submit();
   submit();
   await tick();
   assert.deepEqual(calls, [['auth/me/deletion-code', 'POST']]);
+  find('[data-cancel-removal]').click();
+  now.mock.mockImplementation(() => initialTime + 61_000);
+  click();
+  assert.equal(find('#delete-otp').disabled, false);
+  assert.equal(find('[data-resend-delete]').disabled, false);
+  find('[data-cancel-removal]').click();
+  now.mock.mockImplementation(() => initialTime + 300_001);
+  click();
+  assert.equal(find('#delete-otp').disabled, true);
+  submit();
+  await tick();
+  assert.equal(calls.length, 2);
   // Nhập sai rồi sửa ngay trong hộp thoại trước khi chuyển về đăng nhập.
   find('#delete-otp').value = '999999';
   submit();

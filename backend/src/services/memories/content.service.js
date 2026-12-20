@@ -1,5 +1,6 @@
 const { AppError } = require("../../utils/app-error");
 const atomic = require("../../models/orders/atomic.model");
+const accounts = require("../../models/auth/account.model");
 const model = require("../../models/memories/memory.model");
 const files = require("../../models/uploads/file.model");
 const input = require("../../validators/memories/content.validator");
@@ -83,6 +84,8 @@ async function save(command, data) {
 // Bật chia sẻ dựa trên nội dung đã lưu. Trang bị khóa hoặc hết hạn sẽ không bật lại theo yêu cầu này.
 async function setSharing(command, data) {
   return atomic.runAtomic(command.transaction, async (transaction) => {
+    // Khóa hồ sơ trước khi bật chia sẻ để thao tác xóa thấy trạng thái mới nhất.
+    if (data.status === "active") await accounts.lockActiveCustomer(data.userId, transaction);
     const memory = await requirePaidMemory(data, transaction);
     requireEditable(memory);
     const photos = await model.findPhotos({ memoryId: memory.memory_id }, transaction);

@@ -13,7 +13,8 @@ export function mountRemoval(doc, request = apiRequest, navigate = url => doc.de
   const resend = field('[data-resend-delete]');
   const error = field('[role="alert"]');
   const info = field('[data-removal-info]');
-  let step, busy = false, retryAt = 0, timer;
+  const next = field('[data-removal-next]');
+  let step, busy = false, retryAt = 0, validUntil = 0, timer;
 
   // Chỉ trường thuộc bước hiện tại mới tham gia kiểm tra biểu mẫu.
   function render() {
@@ -22,7 +23,7 @@ export function mountRemoval(doc, request = apiRequest, navigate = url => doc.de
     field('#removal-title').textContent = unlink ? 'Hủy liên kết Google?' : 'Xóa tài khoản?';
     field('#removal-warning').textContent = unlink
       ? 'Bạn sẽ cần email và mật khẩu Memoria Lab để đăng nhập. Tài khoản Google của bạn vẫn được giữ nguyên.'
-      : 'Thao tác này không thể hoàn tác. Bạn sẽ mất quyền truy cập vào tài khoản, thiết kế và đơn hàng. Hồ sơ sẽ được ẩn danh. Lịch sử đơn hàng vẫn được lưu và các đơn đang xử lý không bị hủy.';
+      : 'Thao tác này không thể hoàn tác. Bạn sẽ mất quyền truy cập vào tài khoản, thiết kế và đơn hàng. Hãy xử lý các đơn còn mở và tắt chia sẻ các trang kỷ niệm QR đang mở trước khi xóa.';
     field('[data-unlink-fields]').hidden = !unlink;
     field('[data-delete-fields]').hidden = !verify;
     password.disabled = !unlink || busy;
@@ -44,10 +45,11 @@ export function mountRemoval(doc, request = apiRequest, navigate = url => doc.de
   // Mở cảnh báo trước. Chỉ gửi thư khi khách chủ động yêu cầu.
   function open(mode) {
     if (dialog.open || busy) return;
-    // Mở lại trong thời gian chờ gửi lại thì tiếp tục nhập mã đã nhận.
-    step = mode === 'delete' && retryAt > Date.now() ? 'verify' : mode;
+    // Cho nhập mã đến khi hết hạn, kể cả khi đã qua thời gian chờ gửi lại.
+    step = mode === 'delete' && validUntil > Date.now() ? 'verify' : mode;
     form.reset();
     error.hidden = true;
+    next.hidden = true;
     info.hidden = step !== 'verify';
     render();
     dialog.showModal();
@@ -60,6 +62,8 @@ export function mountRemoval(doc, request = apiRequest, navigate = url => doc.de
     if (busy || !dialog.open) return;
     busy = true;
     error.hidden = true;
+    next.hidden = true;
+    const requestedAt = Date.now();
     render();
     try {
       // Tách yêu cầu gửi mã khỏi hai yêu cầu xác nhận bằng mật khẩu hoặc OTP.
@@ -77,7 +81,8 @@ export function mountRemoval(doc, request = apiRequest, navigate = url => doc.de
         info.textContent = 'Đã gửi mã đến email của bạn. Mã có hiệu lực 5 phút trong phiên này, tối đa 5 lần thử.';
         info.hidden = false;
         // Khi gửi lại thành công, xóa mã cũ trên biểu mẫu và bắt đầu lượt chờ mới.
-        retryAt = Date.now() + 60000;
+        retryAt = requestedAt + 60_000;
+        validUntil = requestedAt + 300_000;
         clearInterval(timer);
         timer = setInterval(updateResend, 1000);
       } else {
@@ -89,6 +94,12 @@ export function mountRemoval(doc, request = apiRequest, navigate = url => doc.de
       // Nếu mất kết nối, chưa thể kết luận giao dịch ở máy chủ đã hoàn tất.
       error.hidden = false;
       error.textContent = failure.status ? failure.message : 'Chưa xác nhận được kết quả. Vui lòng kiểm tra kết nối và tải lại trang.';
+      if (failure.code === 'ACCOUNT_ORDERS_PENDING' || failure.code === 'ACCOUNT_MEMORIES_SHARED') {
+        const shared = failure.code === 'ACCOUNT_MEMORIES_SHARED';
+        next.href = shared ? '#designs' : '#orders';
+        next.textContent = shared ? 'Mở Thiết kế của tôi' : 'Mở Đơn hàng của tôi';
+        next.hidden = false;
+      }
     } finally {
       // Mở lại biểu mẫu để khách có thể sửa dữ liệu hoặc thử lại.
       busy = false;
@@ -106,6 +117,7 @@ export function mountRemoval(doc, request = apiRequest, navigate = url => doc.de
   });
   resend.addEventListener('click', () => submit(true));
   cancel.addEventListener('click', () => dialog.close());
+  next.addEventListener('click', () => dialog.close());
   // Chặn Escape khi đang gửi và xóa dữ liệu nhạy cảm khi đóng.
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
   dialog.addEventListener('close', () => {

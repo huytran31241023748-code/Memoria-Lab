@@ -32,9 +32,43 @@ function unlink(owner, checkedHash) {
   });
 }
 
+// Kiểm tra trong giao dịch giữ khóa hồ sơ. Đơn mới và thao tác bật chia sẻ dùng cùng khóa.
+async function requireRemovable(tx, bind) {
+  const result = await queryAuth(bind, `
+    SELECT
+      CASE WHEN EXISTS (
+        SELECT 1 FROM dbo.orders
+        WHERE user_id=@id AND (order_status NOT IN ('completed','cancelled')
+          OR payment_status IN ('needs_review','refund_requested'))
+      ) THEN 1 ELSE 0 END AS has_open_order,
+      CASE WHEN EXISTS (
+        SELECT 1 FROM dbo.memories m
+        JOIN dbo.order_items i ON i.memory_id=m.memory_id AND i.design_id=m.design_id AND i.product_id=7
+        JOIN dbo.orders o ON o.order_id=i.order_id AND o.user_id=m.owner_user_id
+        WHERE m.owner_user_id=@id AND m.share_status='active' AND m.locked_reason IS NULL
+          AND m.expires_at>SYSUTCDATETIME() AND o.payment_status='paid' AND o.order_status<>'cancelled'
+          AND NOT EXISTS (SELECT 1 FROM dbo.order_items duplicate
+                          WHERE duplicate.memory_id=m.memory_id AND duplicate.order_item_id<>i.order_item_id)
+      ) THEN 1 ELSE 0 END AS has_shared_memory,
+      CASE WHEN EXISTS (
+        SELECT 1 FROM dbo.email_outbox
+        WHERE user_id=@id AND kind='order_confirmation'
+          AND (status='sending' OR (status IN ('pending','failed') AND attempts<8))
+          AND COALESCE(first_attempt_at,created_at)>=DATEADD(minute,-14,SYSUTCDATETIME())
+      ) THEN 1 ELSE 0 END AS has_pending_order_email;`, tx);
+  const state = result.recordset[0];
+  if (state.has_open_order)
+    throw new AppError(409, 'ACCOUNT_ORDERS_PENDING', 'Bạn còn đơn chưa kết thúc hoặc giao dịch đang đối soát, hoàn tiền. Vui lòng kiểm tra Đơn hàng của tôi trước khi xóa tài khoản.');
+  if (state.has_shared_memory)
+    throw new AppError(409, 'ACCOUNT_MEMORIES_SHARED', 'Bạn còn trang kỷ niệm QR đang chia sẻ. Vào Thiết kế của tôi để mở trang và tắt chia sẻ trước khi xóa tài khoản.');
+  if (state.has_pending_order_email)
+    throw new AppError(409, 'ACCOUNT_ORDER_EMAIL_PENDING', 'Email xác nhận đơn đang chờ xử lý. Vui lòng thử xóa tài khoản lại sau ít phút.');
+}
+
 // Mỗi tài khoản chỉ có một mã hiện hành, kể cả khi mở nhiều cửa sổ.
 function reserve(owner, digest) {
   return withOwner(owner, async (tx, bind) => {
+    await requireRemovable(tx, bind);
     const result = await queryAuth(r => bind(r).input('digest', sql.Binary(32), digest), `
       DECLARE @now DATETIME2=SYSUTCDATETIME();
       -- Chỉ thay mã và đặt lại số lần thử khi đã qua 60 giây.
@@ -56,6 +90,8 @@ function remove(owner, digest) {
       OUTPUT CASE WHEN INSERTED.digest=@digest THEN 1 ELSE 0 END AS matched
       WHERE user_id=@id AND attempts<5 AND sent_at>DATEADD(minute,-5,SYSUTCDATETIME());`, tx);
     if (!match.recordset[0]?.matched) return false;
+    // Một đơn hoặc lượt chia sẻ có thể phát sinh sau khi gửi mã. Nếu có, hoàn tác cả lượt xác nhận.
+    await requireRemovable(tx, bind);
 
     // Giữ nguyên mã người mua, đơn hàng và phiên bản thiết kế của từng dòng đơn.
     await queryAuth(r => bind(r).input('email', sql.VarChar(254), owner.email), `

@@ -12,7 +12,9 @@ Chỉ Customer có phiên hợp lệ, đúng nguồn và thao tác trên tài kh
 
 Sau các migration hồ sơ, avatar, Wishlist và Google, chạy `backend/database/migrations/auth-account-removal.sql` trước khi triển khai API và giao diện. Cấp quyền đọc/ghi bảng mã xóa, xóa liên kết, mã đăng ký, địa chỉ, giỏ hàng và thành phần giỏ, lịch sử xem, Wishlist, cập nhật hồ sơ, phiên và mã khôi phục. Cấu hình Brevo và SESSION_SECRET như dưới đây. OTP xóa luôn bắt buộc, kể cả khi tắt OTP đăng ký.
 
-Xóa tài khoản thay email và tên, vô hiệu hóa mật khẩu, xóa số điện thoại, ngày sinh, giới tính và liên kết ảnh đại diện. Hồ sơ không còn trong danh sách Admin. Giữ mã người mua cùng lịch sử đơn, thông tin giao hàng trong đơn và các bản ghi thiết kế. Thao tác không hủy đơn, không xóa tệp R2, bài đánh giá hoặc trang kỷ niệm đã chia sẻ.
+API gửi mã và API xác nhận trả `409 ACCOUNT_ORDERS_PENDING` khi còn đơn chưa kết thúc, cần đối soát hoặc chờ hoàn tiền. `ACCOUNT_MEMORIES_SHARED` yêu cầu khách tắt chia sẻ trang QR còn hiệu lực trong Thiết kế của tôi. `ACCOUNT_ORDER_EMAIL_PENDING` yêu cầu thử lại sau nếu thư xác nhận đơn còn trong thời hạn xử lý. Lượt xác nhận bị chặn giữ nguyên tài khoản, phiên và số lần thử mã.
+
+Xóa tài khoản thay email và tên, vô hiệu hóa mật khẩu, xóa số điện thoại, ngày sinh, giới tính và liên kết ảnh đại diện. Hồ sơ không còn trong danh sách Admin. Giữ mã người mua cùng lịch sử đơn, thông tin giao hàng trong đơn và các bản ghi thiết kế. Hệ thống giữ tệp R2, bài đánh giá và bản ghi trang kỷ niệm sau khi đóng tài khoản.
 
 ## Bật trên máy phát triển
 

@@ -33,3 +33,10 @@ Trên SQL Express riêng, tạo cơ sở dữ liệu tạm từ baseline và cá
 Sau khi bỏ API xóa dành cho Admin, 35/35 ca local đạt trong account-removal, admin-users-list, admin-users-ui và email-service. Kiểm tra bằng jsdom và API giả việc cập nhật tổng số, dọn thẻ khách, ẩn phân trang khi danh sách trống và tạm dừng khi mở hộp thoại, không thao tác hoặc ẩn trang.
 
 Sau khi rà chú thích và mẫu thư, 55/55 ca local đạt trong account-access, account-removal, admin-users-list, admin-users-ui, admin-users-reviews-ui, email-service và auth-frontend. Dùng cùng OTP giả và URL HTTPS mẫu, đối chiếu tiêu đề, HTML và văn bản đăng ký với bản trong Git trước khi tách mẫu. Cả ba trùng khớp. Kiểm thử tự động so sánh thẻ HTML và kiểu trình bày giữa hai thư. Chưa gửi qua Brevo thật.
+
+
+## Điều kiện xóa tài khoản trong PR #113
+
+- 71 ca local đạt ở nhóm xác thực, tài khoản, checkout, QR và giao diện. Kiểm tra từ chối gửi và dùng OTP khi còn vướng đơn hoặc chia sẻ, giữ phiên khi bị chặn, tiếp tục nhập mã khi đã qua một phút và mở ô gửi mã mới sau năm phút.
+- 12 ca dữ liệu trên SQL Server local với truy vấn điều kiện của model. Các ca gồm đơn chờ thanh toán, đang xử lý, đối soát, hoàn tiền, đơn đã đóng, QR đã tắt hoặc hết hạn, đơn QR đã hủy và thư xác nhận mới, cũ hoặc đã gửi.
+- Nhóm thay đổi này dùng migration xóa tài khoản có sẵn của PR. Chưa áp dụng lên Azure hoặc thử nhận email thật.
