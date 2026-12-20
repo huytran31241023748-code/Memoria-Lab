@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/account.css">
   <link rel="stylesheet" href="css/account-access.css">
   <script type="module" src="js/account/social.js"></script>
+  <script type="module" src="js/account/removal.js"></script>
   <link rel="stylesheet" href="css/account-designs.css">
   <link rel="stylesheet" href="css/account-orders.css">
   <link rel="stylesheet" href="css/products.css">
@@ -204,6 +205,41 @@
             <div class="access-buttons"></div>
             <p role="status" hidden></p>
           </section>
+          <!-- Xóa tài khoản độc lập với việc Google có được cấu hình hay không. -->
+          <section class="access-panel account-removal" aria-labelledby="removal-heading">
+            <div>
+              <h2 id="removal-heading">Xóa tài khoản</h2>
+              <p>Bạn sẽ mất quyền truy cập vào tài khoản và các thiết kế đã lưu.</p>
+            </div>
+            <button type="button" class="account-action removal-danger" data-delete-account>Xóa tài khoản</button>
+          </section>
+          <p data-removal-result role="status" hidden></p>
+          <!-- Hộp thoại dùng chung lấy tiêu đề và cảnh báo theo thao tác khách vừa chọn. -->
+          <dialog class="account-dialog removal-dialog" data-removal-dialog aria-labelledby="removal-title" aria-describedby="removal-warning">
+            <form>
+              <h2 id="removal-title"></h2>
+              <p id="removal-warning"></p>
+              <!-- Xác thực mật khẩu nội bộ trước khi bỏ cách đăng nhập nhanh. -->
+              <div data-unlink-fields hidden>
+                <label for="unlink-password">Mật khẩu Memoria Lab hiện tại</label>
+                <input id="unlink-password" type="password" autocomplete="current-password" required>
+                <p>Chưa có mật khẩu Memoria Lab? <a href="password-reset.html">Đặt lại mật khẩu</a> trước khi hủy liên kết.</p>
+              </div>
+              <!-- Chỉ hiện ô nhập mã sau khi máy chủ xác nhận đã gửi yêu cầu đến Brevo. -->
+              <div data-delete-fields hidden>
+                <label for="delete-otp">Mã xác nhận gồm 6 chữ số</label>
+                <input id="delete-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                <button type="button" data-resend-delete>Gửi lại mã</button>
+              </div>
+              <!-- Tách hướng dẫn nhận mã và lỗi xác thực để trình đọc màn hình thông báo đúng lúc. -->
+              <p role="status" data-removal-info hidden></p>
+              <p role="alert" hidden></p>
+              <div class="removal-actions">
+                <button type="button" class="account-action" data-cancel-removal>Hủy</button>
+                <button type="submit" class="account-action removal-confirm"></button>
+              </div>
+            </form>
+          </dialog>
         </section>
         <!-- Người đang đăng nhập phải cung cấp mật khẩu hiện tại trước khi đặt mật khẩu mới. -->
         <section id="password" class="account-panel" aria-labelledby="password-title" hidden>
