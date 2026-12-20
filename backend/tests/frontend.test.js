@@ -92,6 +92,44 @@ test("các điểm vào mới import được toàn bộ file con theo chức n�
   }
 });
 
+test("các trang công khai, chuyển hướng và quản trị đều đặt Memoria Lab trước tên tab", () => {
+  const pages = fs.readdirSync(root).filter(file => file.endsWith(".html"));
+  for (const file of pages) {
+    const html = fs.readFileSync(path.join(root, file), "utf8");
+    const dom = new JSDOM(html);
+    assert.match(dom.window.document.title, /^Memoria Lab \| \S/, file);
+    dom.window.close();
+  }
+});
+
+test("FAQ giữ 16 câu trả lời và hỗ trợ tìm tiếng Việt, liên kết trực tiếp, xóa bộ lọc", () => {
+  const dom = new JSDOM(readPage("help.html"), {
+    url: "https://memoria.test/help.html#phi-giao",
+    runScripts: "outside-only",
+  });
+  try {
+    const { document } = dom.window;
+    assert.equal(document.querySelectorAll(".help-faq__panel:not([hidden])").length, 16);
+    dom.window.eval(fs.readFileSync(path.join(root, "js/help/faq.js"), "utf8"));
+    const input = document.querySelector("#help-search-input");
+    const visible = () => document.querySelectorAll(".help-faq__item:not([hidden])");
+    assert.equal(document.querySelector("#phi-giao-panel").hidden, false);
+    assert.equal(document.querySelector(".help-toc a[href='#giao-hang']").getAttribute("aria-current"), "location");
+    input.value = "phi giao";
+    input.dispatchEvent(new dom.window.Event("input"));
+    assert.ok(visible().length > 0 && visible().length < 16);
+    assert.equal(document.querySelector(".help-toc a[href='#ca-nhan-hoa']").hidden, true);
+    input.value = "xyz9999";
+    input.dispatchEvent(new dom.window.Event("input"));
+    assert.equal(document.querySelector("[data-help-empty]").hidden, false);
+    document.querySelector("[data-help-clear]").click();
+    assert.equal(visible().length, 16);
+    assert.equal(document.activeElement, input);
+  } finally {
+    dom.window.close();
+  }
+});
+
 test("các trang giữ nội dung nền ngoài tài khoản, nhận diện và chân trang dùng chung", () => {
   for (const [file, expectedHash] of Object.entries(staticBaseline.pages)) {
     const dom = new JSDOM(readPage(file));

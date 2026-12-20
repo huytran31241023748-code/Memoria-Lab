@@ -98,7 +98,7 @@
     selectedFrame.dataset.frame = frame.id;
     $("#back-to-selection").href = "studio-select.html?" + flowQuery;
     $("#error-back-link").href = "studio-select.html?" + flowQuery;
-    document.title = `Chụp ảnh ${product.name} – Memoria Lab`;
+    document.title = `Memoria Lab | Chụp ảnh ${product.name}`;
   }
 
   // Dựng lại các ô ảnh, thao tác chụp lại/xóa và số lượng ảnh còn thiếu.

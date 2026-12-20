@@ -22,11 +22,29 @@
     card.dataset.recoProduct = String(item.productId);
     card.dataset.recoReason = item.reasonCode || "";
     const body = card.querySelector(".product-card__body") || card;
+    const category = body.querySelector(".product-card__category");
+    const title = body.querySelector("h3");
+    const actions = body.querySelector(".product-card__actions");
+    const price = actions?.querySelector(".product-card__price");
+
+    // Cùng một sản phẩm có thể có ở khối nổi bật. Dùng ID riêng cho nhãn của thẻ gợi ý.
+    if (title?.id) {
+      title.id = "recommendation-" + title.id;
+      card.setAttribute("aria-labelledby", title.id);
+    }
+
+    // Gom danh mục và tên vào một hàng. Các hàng còn lại dành riêng cho lý do, giá và nút.
+    const identity = document.createElement("div");
+    identity.className = "home-recommendation__identity";
+    if (category) identity.appendChild(category);
+    if (title) identity.appendChild(title);
+    body.prepend(identity);
     const reason = document.createElement("p");
     reason.className = "home-recommendation__reason";
     reason.dataset.reasonCode = item.reasonCode || "";
     reason.textContent = item.reason || "Gợi ý để bạn khám phá";
-    body.insertBefore(reason, body.firstChild);
+    identity.after(reason);
+    if (price) body.insertBefore(price, actions);
     return card;
   }
 
@@ -46,6 +64,7 @@
     }
     const status = document.createElement("p");
     status.className = "home-recommendation__status";
+    status.setAttribute("role", "status");
     status.textContent = "Đang chọn gợi ý cho bạn…";
     fragment.appendChild(status);
     list.replaceChildren(fragment);

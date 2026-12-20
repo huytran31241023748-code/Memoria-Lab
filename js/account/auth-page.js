@@ -22,7 +22,7 @@ export function mountAuthPage(document, location = document.defaultView.location
     form.querySelector('[data-reset-complete]').hidden = false;
     document.querySelector('#auth-title').textContent = 'Đặt lại mật khẩu';
     document.querySelector('[data-auth-description]').textContent = 'Tạo mật khẩu mới để tiếp tục lưu giữ những khoảnh khắc của bạn.';
-    document.title = 'Đặt lại mật khẩu | Memoria Lab';
+    document.title = 'Memoria Lab | Đặt lại mật khẩu';
     form.querySelector('[type="submit"]').textContent = 'Cập nhật mật khẩu';
     // Gỡ mã khôi phục khỏi thanh địa chỉ để hạn chế mã xuất hiện trong đường dẫn giới thiệu.
     if (params.has('token')) {

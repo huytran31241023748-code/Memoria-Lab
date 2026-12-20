@@ -1,5 +1,9 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 20/12/2026 — Chỉnh khối gợi ý, FAQ và tiêu đề tab
+
+- Codex hỗ trợ rà và sửa bố cục với lý do gợi ý dài, làm nổi bật nút Xem chi tiết, sắp xếp lại FAQ, Việt hóa chú thích và chuẩn hóa thứ tự tiêu đề tab. [Hồ sơ kiểm thử](docs/kiem-thu/home-recommendations-faq-titles.md).
+
 ## 20/12/2026 — Tích hợp chân trang dùng chung trong PR #108
 
 - Codex hỗ trợ xử lý xung đột với main, ghép chân trang vào HTML khi build hoặc chạy local và kiểm tra các liên kết dự phòng khi API lỗi. [Hồ sơ kiểm thử](docs/kiem-thu/site-brand-consistency-2026-12-13.md#kiểm-tra-tích-hợp-pr-108-ngày-20122026).

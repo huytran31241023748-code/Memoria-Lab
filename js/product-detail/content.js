@@ -64,7 +64,7 @@
   function renderContent({ $, product, labels, price, breadcrumbCurrent }) {
     const article = copy[product.id];
     const summary = article?.[0] || product.description;
-    document.title = product.name + " | Memoria Lab";
+    document.title = "Memoria Lab | " + product.name;
     const meta = $('meta[name="description"]');
     if (meta) meta.content = summary;
     $(".product-detail").dataset.productId = String(product.id);

@@ -1,66 +1,67 @@
-/* Vũ Huy: accordion và tìm câu hỏi cho trang Hướng dẫn & FAQ (help.html).
-   Theo mẫu Accordion của W3C APG: button thật, aria-expanded, aria-controls.
-   Không có JavaScript thì mọi câu trả lời vẫn hiển thị và ô tìm kiếm được ẩn. */
-(function () {
+/* Tìm câu hỏi theo nội dung và mở câu trả lời từ liên kết trực tiếp. */
+(() => {
   "use strict";
 
-  var root = document.querySelector("[data-help-faq]");
+  const root = document.querySelector("[data-help-faq]");
   if (!root) return;
 
-  var items = Array.prototype.slice.call(root.querySelectorAll(".help-faq__item"));
-  var sections = Array.prototype.slice.call(root.querySelectorAll(".help-section"))
-    .filter(function (section) { return section.querySelector(".help-faq"); });
-  var searchBox = root.querySelector("[data-help-search]");
-  var input = root.querySelector("#help-search-input");
-  var status = root.querySelector("[data-help-status]");
-  var empty = root.querySelector("[data-help-empty]");
-  var clear = root.querySelector("[data-help-clear]");
+  const sections = [...root.querySelectorAll(".help-section")].filter(section => section.querySelector(".help-faq"));
+  const items = [...root.querySelectorAll(".help-faq__item")].map(node => ({
+    node,
+    trigger: node.querySelector(".help-faq__trigger"),
+    panel: node.querySelector(".help-faq__panel"),
+    text: normalize(node.textContent),
+  }));
+  const links = [...root.querySelectorAll(".help-toc a")];
+  const searchBox = root.querySelector("[data-help-search]");
+  const input = root.querySelector("#help-search-input");
+  const status = root.querySelector("[data-help-status]");
+  const empty = root.querySelector("[data-help-empty]");
+  const clear = root.querySelector("[data-help-clear]");
 
+  // Chuyển về chữ thường, bỏ dấu tiếng Việt để nhận cả câu có dấu và không dấu.
   function normalize(text) {
-    return String(text || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/g, "d")
-      .replace(/\s+/g, " ")
-      .trim();
+    return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
   }
 
-  function triggerOf(item) {
-    return item.querySelector(".help-faq__trigger");
-  }
-
+  // Dùng hidden cùng aria-expanded để nội dung đóng cũng được ẩn với trình đọc màn hình.
   function setOpen(item, open) {
-    var trigger = triggerOf(item);
-    if (!trigger) return;
-    item.classList.toggle("is-open", open);
-    trigger.setAttribute("aria-expanded", open ? "true" : "false");
+    item.trigger.setAttribute("aria-expanded", String(open));
+    item.panel.hidden = !open;
   }
 
-  function openFromHash() {
-    var id = decodeURIComponent(window.location.hash.slice(1));
-    if (!id) return;
-    var target = document.getElementById(id);
-    if (target && items.indexOf(target) !== -1) setOpen(target, true);
+  function syncHash() {
+    let id;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return;
+    }
+    const item = items.find(entry => entry.node.id === id);
+    if (item) setOpen(item, true);
+    const topicId = item?.node.closest(".help-section").id ?? id;
+    for (const link of links) {
+      if (link.hash === "#" + topicId) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
   }
-
-  var index = items.map(function (item) {
-    return { item: item, text: normalize(item.textContent) };
-  });
 
   function applySearch() {
-    var terms = normalize(input.value).split(" ").filter(Boolean);
-    var shown = 0;
-    index.forEach(function (entry) {
-      var match = terms.every(function (term) { return entry.text.indexOf(term) !== -1; });
-      entry.item.hidden = !match;
-      if (match) shown += 1;
-    });
-    sections.forEach(function (section) {
+    const terms = normalize(input.value).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const { node, text } of items) {
+      const matches = terms.every(term => text.includes(term));
+      node.hidden = !matches;
+      if (matches) shown++;
+    }
+    // Không dẫn người dùng đến nhóm đang bị lọc ẩn. Mục liên hệ luôn dùng được.
+    for (const section of sections) {
       section.hidden = !section.querySelector(".help-faq__item:not([hidden])");
-    });
-    if (empty) empty.hidden = !(terms.length && shown === 0);
-    if (status) status.textContent = terms.length ? "Có " + shown + " câu hỏi phù hợp" : "";
+      const topicLink = links.find(link => link.hash === "#" + section.id);
+      if (topicLink) topicLink.hidden = section.hidden;
+    }
+    empty.hidden = !terms.length || shown > 0;
+    status.textContent = terms.length ? "Tìm thấy " + shown + " câu hỏi" : "";
   }
 
   function clearSearch() {
@@ -69,28 +70,21 @@
     input.focus();
   }
 
-  items.forEach(function (item) { setOpen(item, false); });
-  root.setAttribute("data-faq-enhanced", "");
-  openFromHash();
-
-  root.addEventListener("click", function (event) {
-    var trigger = event.target.closest(".help-faq__trigger");
-    if (!trigger || !root.contains(trigger)) return;
-    var item = trigger.closest(".help-faq__item");
-    setOpen(item, trigger.getAttribute("aria-expanded") !== "true");
-  });
-
-  window.addEventListener("hashchange", openFromHash);
-
-  if (searchBox && input) {
-    searchBox.hidden = false;
-    input.addEventListener("input", applySearch);
-    input.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && input.value) {
-        event.preventDefault();
-        clearSearch();
-      }
-    });
-    if (clear) clear.addEventListener("click", clearSearch);
+  for (const item of items) {
+    setOpen(item, false);
+    item.trigger.addEventListener("click", () => setOpen(item, item.panel.hidden));
   }
+  root.setAttribute("data-faq-enhanced", "");
+  syncHash();
+  window.addEventListener("hashchange", syncHash);
+
+  searchBox.hidden = false;
+  input.addEventListener("input", applySearch);
+  input.addEventListener("keydown", event => {
+    if (event.key === "Escape" && input.value) {
+      event.preventDefault();
+      clearSearch();
+    }
+  });
+  clear.addEventListener("click", clearSearch);
 })();

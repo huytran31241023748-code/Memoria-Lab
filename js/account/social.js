@@ -51,7 +51,7 @@ function openProvider(unlock) {
   popup.opener = null;
   // Ghi mã kênh vào cửa sổ con để kết quả quay về đúng lượt xác thực.
   popup.sessionStorage.setItem(marker, id);
-  popup.document.title = 'Memoria Lab';
+  popup.document.title = 'Memoria Lab | Xác thực Google';
   popup.document.body.textContent = 'Đang kết nối với Google…';
   const channel = new BroadcastChannel(id);
   // Theo dõi việc đóng cửa sổ để mở lại các nút nếu khách dừng giữa chừng.
