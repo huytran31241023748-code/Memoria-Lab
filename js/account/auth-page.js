@@ -82,6 +82,8 @@ export function mountAuthPage(document, location = document.defaultView.location
   const operations = { login: submitLogin, register: submitRegistration, 'password-reset': submitPasswordReset, 'new-password': completePasswordReset };
   // Hiển thị kết quả đăng ký hoặc đặt lại mật khẩu khi trở về trang đăng nhập.
   const showStatus = message => { status.textContent = message; status.hidden = false; };
+  // Thông báo sau khi khách xác nhận xóa và được chuyển về trang đăng nhập.
+  if (mode === 'login' && params.get('deleted') === '1') showStatus('Tài khoản đã được xóa. Bạn đã đăng xuất trên tất cả thiết bị.');
   if (mode === 'login' && params.get('registered') === '1') showStatus('Đăng ký thành công. Bạn hãy đăng nhập để tiếp tục.');
   if (mode === 'login' && params.get('password_changed') === '1') showStatus('Đổi mật khẩu thành công. Vui lòng đăng nhập lại.');
   button.disabled = false;

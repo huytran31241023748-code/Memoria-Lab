@@ -91,17 +91,28 @@ async function mount() {
   if (result === 'success') return;
   // Chỉ hiển thị nút Google khi đã cấu hình trên máy chủ.
   const { data } = await apiRequest(mode === 'link' ? 'auth/social/linked' : 'auth/social', { cache: 'no-store' });
-  if (!data.providers.includes('google')) return;
+  // Đọc lại liên kết từ máy chủ trước khi báo gỡ Google thành công.
+  if (mode === 'link' && result === 'unlinked' && !data.linked?.includes('google')) {
+    const notice = document.querySelector('[data-removal-result]');
+    notice.textContent = 'Đã hủy liên kết Google. Lần sau, hãy đăng nhập bằng email và mật khẩu Memoria Lab.';
+    notice.hidden = false;
+  }
   const linked = data.linked?.includes('google') ?? false;
+  // Vẫn hiển thị nút gỡ nếu khách đã liên kết trước khi dịch vụ Google bị tắt.
+  if (!linked && !data.providers.includes('google')) return;
   if (result === 'linked' && linked) show('Đã liên kết tài khoản.');
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'access-provider google';
-  button.disabled = linked;
-  button.textContent = mode === 'link' ? (linked ? 'Đã liên kết Google' : 'Liên kết Google')
+  button.textContent = mode === 'link' ? (linked ? 'Hủy liên kết Google' : 'Liên kết Google')
     : mode === 'register' ? 'Đăng ký bằng Google' : 'Đăng nhập bằng Google';
   // Tạm khóa nút để tránh mở nhiều lượt xác thực cùng lúc.
   button.addEventListener('click', async () => {
+    // Khi đã liên kết, mở hộp nhập mật khẩu thay cho cửa sổ đăng nhập Google.
+    if (mode === 'link' && linked) {
+      panel.dispatchEvent(new CustomEvent('memoria:unlink-google'));
+      return;
+    }
     stopListening?.();
     const unlock = () => { button.disabled = false; };
     button.disabled = true;
@@ -125,6 +136,9 @@ async function mount() {
     }
   });
   panel.querySelector('.access-buttons').append(button);
+  if (mode === 'link' && linked) {
+    panel.querySelector('p').textContent = 'Bạn đang dùng Google để đăng nhập nhanh vào Memoria Lab.';
+  }
   panel.hidden = false;
 }
 mount().catch(() => {
