@@ -119,6 +119,7 @@ Ký hiệu: **Của mình** yêu cầu ID chủ sở hữu từ server trùng t�
 | Xem phản hồi của cửa hàng trên đánh giá | Có, tại sản phẩm | Có, tại sản phẩm | Xem trong quản trị | Như Guest khi xem sản phẩm | Chỉ công khai phản hồi gắn với đánh giá đang hiển thị; đánh giá bị ẩn không được trả qua API công khai |
 | Gửi/sửa phản hồi của cửa hàng | Không | Không | Có, trong quản trị | Không | API kiểm tra phiên Admin và nguồn yêu cầu; mỗi đánh giá có một phản hồi, lần lưu sau cập nhật phản hồi hiện có |
 | Xác nhận thu COD, xem dữ liệu đối soát | Không | Không; chỉ xem tình trạng thanh toán của đơn mình | Admin | Không | Kiểm tra vai trò tại API, đúng đơn COD và số phải thu từ server; chỉ xác nhận thu đủ có căn cứ mới chuyển `paid` + `collected`. Số thu lệch đưa `payment_status=needs_review`, không đổi `order_status`; giao thành công không tự ghi đã thu. Cách thu/giao lỗi chi tiết còn theo Q10–Q11 |
+| Xóa tài khoản | Không | Chỉ tự xóa bằng OTP | Không | Không | Xác thực OTP của chủ phiên, ẩn danh hồ sơ và giữ lịch sử đơn |
 | Quản lý sản phẩm, người dùng, voucher và đơn | Không | Không | Theo chức năng Admin | Không | Kiểm tra role và trạng thái tài nguyên cho từng thao tác |
 
 Phân quyền COD ở đây là đầu vào cho [quy tắc C1–C8 và trường thu COD](vu-huy-thanh-toan-van-chuyen.md#2-cod-và-đối-soát), không thay quyết định cách thu/đối soát ở Q10–Q11. Màn hình Admin chi tiết đơn đã liệt kê thao tác xác nhận thu; backend vẫn phải kiểm tra vai trò và điều kiện nghiệp vụ, không dựa vào việc nút chỉ hiện cho Admin.
