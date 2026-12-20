@@ -152,6 +152,7 @@ export function manageAdminVouchers(root, request = apiRequest, now = Date.now) 
     form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
     report($('[data-voucher-form-message]'), '');
     $('#av-form-title').textContent = voucher ? `Chỉnh sửa ${voucher.code}` : 'Tạo voucher mới';
+    form.querySelector('header [data-voucher-close]').hidden = Boolean(voucher);
     $('[data-voucher-save]').textContent = voucher ? 'Lưu thay đổi' : 'Tạo voucher';
     if (voucher) {
       for (const name of ['code', 'type', 'value', 'min_order', 'max_discount', 'scope', 'usage_limit', 'per_user_limit', 'status']) field(name).value = voucher[name] ?? '';
@@ -216,7 +217,7 @@ export function manageAdminVouchers(root, request = apiRequest, now = Date.now) 
     try {
       await request(resource, options);
       closeDialog(dialog, false); notice(successMessage);
-      // Nếu làm mới danh sách thất bại, chỉ thử đọc lại để tránh gửi lặp thao tác ghi đã thành công.
+      // Nếu làm mới thất bại, chỉ thử đọc lại để tránh gửi lặp thao tác ghi đã thành công.
       loaded = false; busy = false;
       if (!panel?.hidden) { await load(); (opener?.isConnected ? opener : $('[data-voucher-create]')).focus(); }
     } catch (error) {

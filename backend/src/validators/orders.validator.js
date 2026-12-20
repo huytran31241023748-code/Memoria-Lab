@@ -3,7 +3,6 @@ module.exports = {
   ...require("./orders/query.validator"),
   ...require("./orders/checkout.validator"),
   ...require("./orders/cancellation.validator"),
-  ...require("./orders/revisions.validator"),
   ...require("./orders/pricing.validator"),
   ...require("./orders/state.validator"),
   ...require("./orders/snapshot.validator"),

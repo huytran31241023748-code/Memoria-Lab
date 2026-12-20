@@ -1,3 +1,4 @@
+// Chuẩn hóa số liệu SQL thành hợp đồng Dashboard, từ chối nguồn sai thay vì hiển thị số 0 giả.
 const model = require("../../models/admin/metrics.model");
 const validator = require("../../validators/admin/dashboard.validator");
 const { AppError } = require("../../utils/app-error");
@@ -72,6 +73,7 @@ function productImagePath(value, field) {
   return value;
 }
 
+// AOV = tổng doanh thu / số đơn thanh toán, làm tròn đến đồng bằng BigInt để tránh sai số số thực.
 function averageOrderValue(grossVnd, paidOrderCount) {
   if (paidOrderCount === 0) {
     if (BigInt(grossVnd) !== 0n) {
@@ -116,6 +118,7 @@ function orderStatusRows(rows) {
   });
 }
 
+// Nguồn chưa khả dụng phải có count=null; chỉ nguồn đã được theo dõi mới được trả số 0.
 function actionRows(rows) {
   if (!Array.isArray(rows) || rows.length !== ACTION_DEFINITIONS.length) {
     throw new AppError(500, "ADMIN_DASHBOARD_DATA_INVALID", "Dữ liệu trạng thái xử lý Dashboard không đầy đủ.");
@@ -217,6 +220,7 @@ async function calculateDashboard(command) {
   };
   const grossVnd = response.revenue.grossVnd;
   response.averageOrderValueVnd = averageOrderValue(grossVnd, response.paidOrderCount);
+  // Đối chiếu tổng các nhóm với tổng Dashboard trước khi trả dữ liệu cho giao diện.
   const statusTotal = response.orderStatuses.reduce((total, item) => total + item.count, 0);
   const readyProductTotal = response.readyToShip.products.reduce((total, item) => total + item.quantity, 0);
   if (!Number.isSafeInteger(statusTotal) || statusTotal !== response.totalOrders

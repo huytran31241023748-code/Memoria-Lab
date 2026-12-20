@@ -1,3 +1,4 @@
+// Kiểm tra hiệu ứng đếm dùng đúng nhãn API và dừng đúng lúc đổi trang hoặc bật giảm chuyển động.
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const {JSDOM} = require("jsdom");

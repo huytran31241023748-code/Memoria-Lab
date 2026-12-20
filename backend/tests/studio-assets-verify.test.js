@@ -1,3 +1,4 @@
+// Kiểm tra manifest, quy cách và CLI bằng bản sao dữ liệu/tệp tạm, không sửa catalog nguồn.
 "use strict";
 
 const assert = require("node:assert/strict");
@@ -28,6 +29,7 @@ function errorCodes(result) {
   return new Set(result.errors.map((error) => error.code));
 }
 
+// Dùng thư mục tạm để tạo đường dẫn/cấu hình sai; luôn dọn bản sao sau ca kiểm tra.
 function withTempProject(callback) {
   const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "memoria-studio-verify-"));
   try {

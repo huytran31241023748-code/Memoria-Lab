@@ -449,7 +449,6 @@
         "backend/src/services/orders/query.service.js",
         "backend/src/services/orders/checkout.service.js",
         "backend/src/services/orders/cancellation.service.js",
-        "backend/src/services/orders/revisions.service.js",
         "backend/src/services/orders/pricing.service.js",
         "backend/src/services/orders/state.service.js",
         "backend/src/services/orders/snapshot.service.js",
@@ -653,7 +652,6 @@
         "backend/src/services/assets/management.service.js",
         "backend/src/services/admin/dashboard.service.js",
         "backend/src/services/admin/order-list.service.js",
-        "backend/src/services/admin/design-approval.service.js",
         "backend/src/services/admin/print-access.service.js"
       ],
       "technicalDocumentation": [
@@ -916,7 +914,6 @@
         "backend/src/services/orders/query.service.js",
         "backend/src/services/orders/checkout.service.js",
         "backend/src/services/orders/cancellation.service.js",
-        "backend/src/services/orders/revisions.service.js",
         "backend/src/services/orders/pricing.service.js",
         "backend/src/services/orders/state.service.js",
         "backend/src/services/orders/snapshot.service.js",
@@ -1144,7 +1141,6 @@
         "backend/src/services/dashboard.service.js",
         "js/admin/shell.js",
         "js/admin/dashboard.js",
-        "js/admin/approval.js",
         "js/admin/assets.js",
         "js/admin/vouchers.js",
         "js/admin/print.js"
@@ -1166,7 +1162,6 @@
         "backend/src/services/assets/management.service.js",
         "backend/src/services/admin/dashboard.service.js",
         "backend/src/services/admin/order-list.service.js",
-        "backend/src/services/admin/design-approval.service.js",
         "backend/src/services/admin/print-access.service.js"
       ],
       "technicalDocumentation": [
@@ -1619,7 +1614,6 @@
         "backend/src/services/dashboard.service.js",
         "js/admin/shell.js",
         "js/admin/dashboard.js",
-        "js/admin/approval.js",
         "js/admin/assets.js",
         "js/admin/vouchers.js",
         "js/admin/print.js"
@@ -2083,7 +2077,6 @@
         "backend/src/services/dashboard.service.js",
         "js/admin/shell.js",
         "js/admin/dashboard.js",
-        "js/admin/approval.js",
         "js/admin/assets.js",
         "js/admin/vouchers.js",
         "js/admin/print.js"
@@ -2555,7 +2548,6 @@
         "backend/src/services/dashboard.service.js",
         "js/admin/shell.js",
         "js/admin/dashboard.js",
-        "js/admin/approval.js",
         "js/admin/assets.js",
         "js/admin/vouchers.js",
         "js/admin/print.js"

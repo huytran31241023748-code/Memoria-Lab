@@ -1,3 +1,4 @@
+// Kiểm tra manifest tài nguyên bằng tệp cục bộ: quy cách, mapping, nguồn/license và phiên bản lịch sử.
 "use strict";
 
 const fs = require("node:fs");
@@ -248,6 +249,7 @@ function validateConfig(configPath, template, projectRoot, location, errors, exp
   return config;
 }
 
+// Đối chiếu khổ, vùng ảnh, lớp khóa và QR theo sản phẩm; không sửa cấu hình để làm kiểm tra đạt.
 function validateConfigData(config, template, projectRoot, location, errors, expectedPhotoCount) {
   if (!isRecord(config)) {
     addError(errors, "SVA-CONFIG-SHAPE", `${location}.config_path`, "config root must be an object");
@@ -486,6 +488,7 @@ function validatePreview(previewPath, manifest, projectRoot, location, errors) {
   }
 }
 
+// SP6 v1 vẫn cần giữ bốn vùng ảnh để đọc thiết kế cũ; quy cách hiện hành v2 dùng ba vùng.
 function validateHistoricalSp6(projectRoot, errors) {
   const configPath = resolveLocalFile(
     projectRoot,
@@ -770,6 +773,7 @@ function verifyManifestFile(manifestPath = DEFAULT_MANIFEST, projectRoot = PROJE
   return validateManifestData(manifest, { projectRoot });
 }
 
+// Chỉ đọc tệp và in lỗi theo mã; exit khác 0 khi manifest hoặc tài nguyên không khớp.
 function runCli() {
   const manifestPath = process.argv[2] ? path.resolve(process.cwd(), process.argv[2]) : DEFAULT_MANIFEST;
   const result = verifyManifestFile(manifestPath, PROJECT_ROOT);

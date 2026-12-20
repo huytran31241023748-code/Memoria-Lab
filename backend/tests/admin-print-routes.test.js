@@ -1,3 +1,4 @@
+// Kiểm tra HTTP quyền Admin và luồng preview bằng dữ liệu/stream giả, giữ riêng hợp đồng print-files.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');

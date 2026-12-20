@@ -806,22 +806,10 @@
     "integrationOwner": "Cường"
   },
   {
-    "path": "js/admin/approval.js",
-    "module": "admin",
-    "owner": "Cường",
-    "responsibility": "duyệt hoặc yêu cầu sửa có lý do, đúng phiên bản",
-    "status": "not_implemented",
-    "stage": "GĐ2–3; kiểm tra GĐ4–6",
-    "reportSections": "3.10",
-    "dependsOn": [
-      "js/core/not-implemented.js"
-    ]
-  },
-  {
     "path": "js/admin/print.js",
     "module": "admin",
     "owner": "Cường",
-    "responsibility": "file in đúng bản được duyệt",
+    "responsibility": "file in đúng phiên bản đã thanh toán và sẵn sàng",
     "status": "not_implemented",
     "stage": "GĐ2–3; kiểm tra GĐ4–6",
     "reportSections": "3.10",
@@ -921,7 +909,6 @@
       "js/admin/users.js",
       "js/admin/assets.js",
       "js/admin/orders.js",
-      "js/admin/approval.js",
       "js/admin/print.js",
       "js/admin/vouchers.js",
       "js/admin/reviews.js",

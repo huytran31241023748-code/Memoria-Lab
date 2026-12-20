@@ -1,3 +1,4 @@
+// Chuẩn hóa khuyến mãi và chuyển lỗi nghiệp vụ SQL thành phản hồi API phù hợp.
 const { AppError } = require("../../utils/app-error");
 const model = require("../../models/products/promotions.model");
 const validation = require("../../validators/products/promotions.validator");

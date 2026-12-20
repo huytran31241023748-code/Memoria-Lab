@@ -1,3 +1,4 @@
+// Chuẩn hóa bộ lọc và dữ liệu tài nguyên; kiểm tra license, quy cách mẫu và mốc cập nhật trước khi ghi.
 const {AppError}=require('../../utils/app-error');
 const fail=(code,message)=>{throw new AppError(400,code,message);};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -53,6 +54,7 @@ function write(body={},params={}){
   try{
    const c=typeof body.config_json==='string'?JSON.parse(body.config_json):body.config_json;
    if(!c||!Array.isArray(c.source_images)||!Array.isArray(c.image_transforms)||!Array.isArray(c.locked_zones)||!c.background||!Object.hasOwn(c,'qr_zone'))throw Error();
+   // Mỗi cặp sản phẩm/thành phần có số vùng ảnh và khổ riêng; SP7 còn bắt buộc vùng QR khóa.
    const slots={'1:1':3,'2:1':4,'3:1':4,'4:1':1,'5:1':1,'6:1':3,'7:1':3,'8:1':3,'8:2':1};
    const sizes={'1:1':'5x15','2:1':'5x15','3:1':'10x15','4:1':'10x15','5:1':'A5',
     '6:1':'A5','7:1':'5x15','8:1':'5x15','8:2':'10x15'};
@@ -63,6 +65,7 @@ function write(body={},params={}){
    configJson=JSON.stringify(c);
   }catch{fail('ASSET_CONFIG_INVALID','Cấu hình mẫu không hợp lệ với quy cách Studio.');}
  }
+ // Buộc gửi mốc đã đọc khi sửa để server phát hiện dữ liệu đã bị người khác cập nhật.
  let expectedUpdatedAt=null;
  if(resourceId){expectedUpdatedAt=body.expected_updated_at;
   if(!expectedUpdatedAt||Number.isNaN(new Date(expectedUpdatedAt).getTime()))fail('ASSET_VERSION_REQUIRED','Cần mốc cập nhật để tránh ghi đè.');}

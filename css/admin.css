@@ -8,6 +8,30 @@
   display: none !important;
 }
 
+/* Đồng bộ chữ hàng tiêu đề bảng với Đơn hàng, chỉ trong tám màn quản trị được chọn. */
+.admin-page :is(
+  [data-admin-panel="payments"],
+  [data-admin-panel="shipping"],
+  [data-admin-panel="promotions"],
+  [data-admin-panel="categories"],
+  [data-admin-panel="products"],
+  [data-admin-panel="users"],
+  [data-admin-panel="assets"],
+  [data-admin-panel="print"]
+) table > thead > tr > th {
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: var(--admin-table-heading-size, 13px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #664550;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+@media (min-width: 768px) and (max-width: 1212px) {
+  .admin-page { --admin-table-heading-size: 12px; }
+}
+
 .admin-page :focus-visible {
   outline: 3px solid var(--lavender);
   outline-offset: 3px;
@@ -25,7 +49,7 @@
 }
 
 .admin-skip-link:focus {
-  /* Giữ thanh điều hướng bàn phím trên lớp đầu trang máy tính (2) và điện thoại (46). */
+  /* Giữ liên kết điều hướng bàn phím trên lớp đầu trang desktop (2) và mobile (46). */
   z-index: 47;
   transform: translateY(0);
 }
@@ -301,7 +325,7 @@
   font-size: clamp(1.5rem, 3vw, 2rem);
 }
 
-/* Shared page titles, including titles rendered by panel modules. */
+/* Tiêu đề trang dùng chung, gồm tiêu đề do từng module panel tạo ra. */
 .admin-page .admin-main [data-admin-panel] h1,
 .admin-page .admin-main .ap-detail-title h2,
 .admin-page .admin-main #ao-title {
@@ -1269,7 +1293,7 @@
     transition: none;
   }
 }
-/* Page title typography follows the Voucher heading at every breakpoint. */
+/* Kiểu chữ tiêu đề trang đồng bộ với tiêu đề Voucher ở mọi breakpoint. */
 .admin-page .admin-main { --admin-page-title-color: var(--accent, #a84868); }
 @font-face {
   font-family: AdminPageTitle;
@@ -1287,7 +1311,7 @@
   margin-block-start: 0;
 }
 
-/* One page-heading origin, matching Voucher beside the Sales group. */
+/* Dùng chung điểm căn đầu tiêu đề, khớp vị trí Voucher bên cạnh nhóm Bán hàng. */
 .admin-page #admin-main { padding: 30px 21px; }
 .admin-page #admin-main > [data-admin-panel] { padding: clamp(1rem, 3vw, 1.75rem); }
 .admin-page #admin-main > :is([data-admin-panel="dashboard"], [data-admin-panel="products"], [data-admin-panel="orders"]) { border: 1px solid transparent; }
@@ -1301,7 +1325,7 @@
 
 .admin-page #admin-main .admin-product-detail { max-width: none; }
 
-/* Dashboard visual refinement. */
+/* Tinh chỉnh diện mạo Dashboard. */
 .admin-dashboard-sales {
   display: grid;
   gap: 9px;
@@ -1679,7 +1703,7 @@
   }
 }
 
-/* Dashboard refresh: scoped to this panel; shared shell/title rules stay intact. */
+/* Kiểu Dashboard mới chỉ áp dụng trong panel này, giữ quy tắc khung và tiêu đề dùng chung. */
 [data-admin-panel="dashboard"] .admin-dashboard-results { display:grid; gap:16px; }
 [data-admin-panel="dashboard"] .admin-dashboard-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
 [data-admin-panel="dashboard"] .admin-dashboard-card { min-height:80px; padding:12px 14px; grid-template-columns:32px minmax(0,1fr); gap:3px 10px; align-content:center; text-align:left; }
@@ -1784,7 +1808,7 @@
  [data-admin-panel="dashboard"] .admin-dashboard-action-count { font-size:14px; padding:4px 10px; }
 }
 
-/* Các báo cáo mở rộng dùng hàng riêng. Hộp thoại hiển thị lại cùng biểu đồ. */
+/* Báo cáo mở rộng dùng hàng riêng; hộp thoại gốc hiển thị lại cùng biểu đồ khi phóng to. */
 .admin-page .dash-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:stretch; }
 .admin-page .dash-pair > :only-child { grid-column:1/-1; }
 .admin-page .dash-pair > section { min-width:0; overflow-wrap:anywhere; }

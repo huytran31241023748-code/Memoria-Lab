@@ -871,35 +871,6 @@
     "dependsOn": []
   },
   {
-    "path": "backend/src/services/orders/revisions.service.js",
-    "module": "orders",
-    "owner": "Quyên",
-    "responsibility": "gửi bản sửa và yêu cầu duyệt lại",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": []
-  },
-  {
-    "path": "backend/src/controllers/orders/revisions.controller.js",
-    "module": "orders",
-    "owner": "Quyên",
-    "responsibility": "HTTP cho gửi bản sửa và yêu cầu duyệt lại",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": [
-      "backend/src/services/orders/revisions.service.js"
-    ]
-  },
-  {
-    "path": "backend/src/validators/orders/revisions.validator.js",
-    "module": "orders",
-    "owner": "Quyên",
-    "responsibility": "Đầu vào cho gửi bản sửa và yêu cầu duyệt lại",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": []
-  },
-  {
     "path": "backend/src/services/orders/pricing.service.js",
     "module": "orders",
     "owner": "Quyên",
@@ -1026,7 +997,6 @@
       "backend/src/controllers/orders/query.controller.js",
       "backend/src/controllers/orders/checkout.controller.js",
       "backend/src/controllers/orders/cancellation.controller.js",
-      "backend/src/controllers/orders/revisions.controller.js",
       "backend/src/controllers/orders/pricing.controller.js",
       "backend/src/controllers/orders/state.controller.js",
       "backend/src/controllers/orders/snapshot.controller.js",
@@ -1044,7 +1014,6 @@
       "backend/src/services/orders/query.service.js",
       "backend/src/services/orders/checkout.service.js",
       "backend/src/services/orders/cancellation.service.js",
-      "backend/src/services/orders/revisions.service.js",
       "backend/src/services/orders/pricing.service.js",
       "backend/src/services/orders/state.service.js",
       "backend/src/services/orders/snapshot.service.js",
@@ -1062,7 +1031,6 @@
       "backend/src/validators/orders/query.validator.js",
       "backend/src/validators/orders/checkout.validator.js",
       "backend/src/validators/orders/cancellation.validator.js",
-      "backend/src/validators/orders/revisions.validator.js",
       "backend/src/validators/orders/pricing.validator.js",
       "backend/src/validators/orders/state.validator.js",
       "backend/src/validators/orders/snapshot.validator.js",
@@ -2413,39 +2381,10 @@
     "dependsOn": []
   },
   {
-    "path": "backend/src/services/admin/design-approval.service.js",
-    "module": "admin",
-    "owner": "Cường",
-    "responsibility": "duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": []
-  },
-  {
-    "path": "backend/src/controllers/admin/design-approval.controller.js",
-    "module": "admin",
-    "owner": "Cường",
-    "responsibility": "HTTP cho duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": [
-      "backend/src/services/admin/design-approval.service.js"
-    ]
-  },
-  {
-    "path": "backend/src/validators/admin/design-approval.validator.js",
-    "module": "admin",
-    "owner": "Cường",
-    "responsibility": "Đầu vào cho duyệt hoặc yêu cầu sửa đúng phiên bản; phối hợp service đơn",
-    "stage": "GĐ2–3",
-    "status": "not_implemented",
-    "dependsOn": []
-  },
-  {
     "path": "backend/src/services/admin/print-access.service.js",
     "module": "admin",
     "owner": "Cường",
-    "responsibility": "chỉ cho tải file đúng bản duyệt",
+    "responsibility": "tải file đúng phiên bản đã thanh toán và sẵn sàng",
     "stage": "GĐ2–3",
     "status": "not_implemented",
     "dependsOn": []
@@ -2454,7 +2393,7 @@
     "path": "backend/src/controllers/admin/print-access.controller.js",
     "module": "admin",
     "owner": "Cường",
-    "responsibility": "HTTP cho chỉ cho tải file đúng bản duyệt",
+    "responsibility": "HTTP cho tải file đúng phiên bản đã thanh toán và sẵn sàng",
     "stage": "GĐ2–3",
     "status": "not_implemented",
     "dependsOn": [
@@ -2465,7 +2404,7 @@
     "path": "backend/src/validators/admin/print-access.validator.js",
     "module": "admin",
     "owner": "Cường",
-    "responsibility": "Đầu vào cho chỉ cho tải file đúng bản duyệt",
+    "responsibility": "Đầu vào cho tải file đúng phiên bản đã thanh toán và sẵn sàng",
     "stage": "GĐ2–3",
     "status": "not_implemented",
     "dependsOn": []
@@ -2480,7 +2419,6 @@
     "dependsOn": [
       "backend/src/controllers/admin/dashboard.controller.js",
       "backend/src/controllers/admin/order-list.controller.js",
-      "backend/src/controllers/admin/design-approval.controller.js",
       "backend/src/controllers/admin/print-access.controller.js"
     ]
   },
@@ -2494,7 +2432,6 @@
     "dependsOn": [
       "backend/src/services/admin/dashboard.service.js",
       "backend/src/services/admin/order-list.service.js",
-      "backend/src/services/admin/design-approval.service.js",
       "backend/src/services/admin/print-access.service.js"
     ]
   },
@@ -2508,7 +2445,6 @@
     "dependsOn": [
       "backend/src/validators/admin/dashboard.validator.js",
       "backend/src/validators/admin/order-list.validator.js",
-      "backend/src/validators/admin/design-approval.validator.js",
       "backend/src/validators/admin/print-access.validator.js"
     ]
   },
