@@ -1,7 +1,9 @@
 const { getPool, sql } = require('../../config/database');
 
+// Tìm phiên bản khách đã mua theo từng dòng đơn, kể cả từng thành phần của sản phẩm bộ.
 async function listAccountDesigns(userId) {
   const pool = await getPool();
+  // paid_versions giữ phiên bản đã thanh toán. cards bổ sung bản mới nhất nếu chưa trùng phiên bản đã mua.
   const result = await pool.request().input('user_id', sql.Int, userId).query(`
     WITH paid_versions AS (
       SELECT i.order_item_id, i.product_id, i.product_name_snapshot AS product_name,
@@ -53,6 +55,7 @@ async function listAccountDesigns(userId) {
     ORDER BY COALESCE(c.paid_at, c.ordered_at, v.created_at) DESC, c.order_item_id DESC, c.design_id DESC;
   `);
   return result.recordset;
+// Giữ riêng hai cờ sẵn sàng của ảnh xem trước và bản in để giao diện chỉ mở thao tác có tệp hợp lệ.
 }
 
 module.exports = { listAccountDesigns };

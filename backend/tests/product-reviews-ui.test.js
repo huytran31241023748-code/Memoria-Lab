@@ -6,6 +6,7 @@ const { JSDOM } = require('jsdom');
 const script = () => readFileSync(resolve(__dirname, '../../js/reviews/product-reviews.js'), 'utf8');
 const tick = () => new Promise(resolve => setTimeout(resolve, 30));
 
+// Mô phỏng phản hồi có dữ liệu để đối chiếu số sao và nội dung nhận xét.
 test('hiển thị sao và nhận xét thật trong vị trí Review, không thực thi nội dung khách', async t => {
   const dom = new JSDOM('<div data-review-mount></div>', {url:'https://memoria.test/product-detail.html?id=7',runScripts:'outside-only'});
   t.after(() => dom.window.close());
@@ -25,6 +26,7 @@ test('hiển thị sao và nhận xét thật trong vị trí Review, không th�
   assert.equal(mount.querySelector('script, img'),null);
 });
 
+// Phân biệt danh sách rỗng với trường hợp chưa tải được dữ liệu.
 test('phân biệt sản phẩm chưa có đánh giá với lỗi tải và cho phép thử lại', async t => {
   const dom = new JSDOM('<div data-review-mount></div>', {url:'https://memoria.test/product-detail.html?id=1',runScripts:'outside-only'});
   t.after(() => dom.window.close());

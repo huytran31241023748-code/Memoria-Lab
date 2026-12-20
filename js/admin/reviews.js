@@ -1,5 +1,6 @@
 import { apiRequest } from '../core/api-client.js';
 
+// Mã hóa ký tự đặc biệt trước khi ghép dữ liệu người dùng vào giao diện quản trị.
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusLabel = value => value === 'visible' ? 'Hiển thị' : 'Đã ẩn';
 const statusBadge = review => `<span class="ar-badge" data-status="${review.status === 'visible' ? 'visible' : 'hidden'}">${statusLabel(review.status)}</span>`;
@@ -29,7 +30,7 @@ const layout = `<section class="ar-stats" aria-label="Thống kê đánh giá">
  <nav class="ar-pagination" aria-label="Phân trang đánh giá" data-review-pagination hidden><button type="button" data-review-prev aria-label="Trang trước">‹</button><div data-review-pages></div><button type="button" data-review-next aria-label="Trang sau">›</button><span data-review-count></span></nav></section>
  <section class="ar-detail" data-review-detail aria-label="Chi tiết đánh giá"></section></div>`;
 
-// Reuse PR67's response envelope, filters, image URLs and mutation contracts.
+// Dùng lại cấu trúc phản hồi, bộ lọc, đường dẫn ảnh và quy tắc cập nhật của PR #67.
 export function manageAdminReviews({ root, request = apiRequest }) {
   if (!root) throw new Error('ADMIN_REVIEWS_ROOT_REQUIRED');
   const doc = root.ownerDocument, view = doc.defaultView, $ = selector => root.querySelector(selector);
@@ -42,11 +43,13 @@ export function manageAdminReviews({ root, request = apiRequest }) {
   const products = new Map(), drafts = new Map();
   const current = () => rows.find(row => row.review_id === selectedId);
   function rememberProducts(reviews) { for (const row of reviews) if (Number.isSafeInteger(row.product_id) && row.product_id > 0) products.set(row.product_id, row.product_name || `Sản phẩm #${row.product_id}`); }
+  // Tạo danh sách lựa chọn từ các mã sản phẩm đã ghi nhận.
   function productOptions() {
     const selected = $('[data-review-product]').value;
     $('[data-review-product]').innerHTML = '<option value="">Tất cả sản phẩm</option>' + [...products].sort((a,b) => a[1].localeCompare(b[1], 'vi')).map(([id,name]) => `<option value="${id}">${esc(name)}</option>`).join('');
     $('[data-review-product]').value = selected;
   }
+  // Tách dữ liệu nghiệp vụ khỏi phần bao ngoài của phản hồi API.
   function responseData(response) {
     const data = response?.data;
     if (!response?.success || !Array.isArray(data?.reviews) || !Number.isSafeInteger(data.total) || data.total < 0 || data.reviews.some(row => !Number.isSafeInteger(row.review_id) || row.review_id < 1 || !['visible','hidden'].includes(row.status))) throw Error('INVALID_REVIEW_RESPONSE');
@@ -86,12 +89,14 @@ export function manageAdminReviews({ root, request = apiRequest }) {
     })().finally(() => { productPromise = null; });
     return productPromise;
   }
+  // Đồng bộ bộ lọc và nút thao tác với trạng thái tải hiện tại.
   function controls() {
     root.querySelectorAll('.ar-filters select,.ar-filters button,.ar-pagination button,[data-review-select],[data-review-save],[data-review-toggle],textarea').forEach(node => { node.disabled = busy; });
     root.querySelectorAll('textarea,[data-review-save]').forEach(node => { node.disabled = busy || !replySupported(current()); });
     if (!busy) { $('[data-review-prev]').disabled = page <= 1; $('[data-review-next]').disabled = page * limit >= total; }
     $('[data-review-detail]').setAttribute('aria-busy', String(busy));
   }
+  // Dựng danh sách đánh giá và các nút chuyển trang theo kết quả truy vấn.
   function renderList() {
     $('[data-review-list-total]').textContent = `${total} đánh giá`;
     $('[data-review-list]').innerHTML = rows.map(review => `<button type="button" class="ar-row" data-review-select="${review.review_id}" aria-pressed="${selectedId === review.review_id}">
@@ -103,6 +108,7 @@ export function manageAdminReviews({ root, request = apiRequest }) {
     $('[data-review-count]').textContent = `Trang ${page}/${pages} · ${total} đánh giá`;
     $('[data-review-pagination]').hidden = !total; controls();
   }
+  // Hiển thị nội dung đầy đủ, ảnh đính kèm và phần trả lời của cửa hàng.
   function detail(message = '') {
     const review = current(), box = $('[data-review-detail]');
     if (!review) { box.innerHTML = '<p class="ar-placeholder">Chọn một đánh giá để xem chi tiết.</p>'; return; }
@@ -123,6 +129,7 @@ export function manageAdminReviews({ root, request = apiRequest }) {
     $('[data-review-list]').innerHTML = `<div class="ar-state" role="status"><p>${esc(message)}</p>${retry ? '<button type="button" data-review-retry>Thử lại</button>' : ''}</div>`;
     $('[data-review-pagination]').hidden = true; detail();
   }
+  // Bỏ qua phản hồi đến muộn sau khi người dùng đổi trang hoặc bộ lọc.
   async function load() {
     if (busy || disposed) return;
     const version = ++generation; controller?.abort(); controller = new AbortController();
@@ -154,6 +161,7 @@ export function manageAdminReviews({ root, request = apiRequest }) {
       if (!disposed && version === generation && error.name !== 'AbortError') { summaryRows=null;summaryComplete=false;statistics('Thống kê chưa khả dụng vì không tải được dữ liệu.');state(errorText(error,'Không tải được đánh giá. Vui lòng thử lại.'),true); }
     } finally { if (version === generation) root.removeAttribute('aria-busy'); }
   }
+  // Tách thao tác lưu phản hồi khỏi thao tác ẩn hoặc hiện đánh giá.
   async function mutate(kind) {
     const review = current(); if (!review || busy) return;
     if (kind === 'reply' && !replySupported(review)) return;
@@ -178,6 +186,7 @@ export function manageAdminReviews({ root, request = apiRequest }) {
       } else if (!disposed) feedback.textContent = errorText(error,kind === 'reply' ? 'Không lưu được phản hồi. Nội dung đã nhập được giữ lại. Vui lòng thử lại.' : 'Không cập nhật được trạng thái. Vui lòng thử lại.');
     } finally { busy = false; if (!disposed) controls(); }
   }
+  // Xử lý các nút từ vùng cha để danh sách vẫn hoạt động sau khi dựng lại.
   function click(event) {
     const button = event.target.closest('button'); if (!button || button.disabled) return;
     const keys = button.dataset;
@@ -195,6 +204,7 @@ export function manageAdminReviews({ root, request = apiRequest }) {
   return { load, dispose() { disposed = true; generation++; controller?.abort(); root.removeEventListener('click',click); root.removeEventListener('change',change); root.removeEventListener('input',input); root.removeEventListener('submit',submit); root.replaceChildren(); } };
 }
 
+// Chỉ tải dữ liệu khi mục đánh giá được mở trong khung quản trị.
 export function mountAdminReviews(doc = document, request = apiRequest) {
   const panel = doc.querySelector('[data-admin-panel="reviews"]'), root = panel?.querySelector('#admin-reviews-content');
   if (!root || panel.dataset.reviewsBound) return;

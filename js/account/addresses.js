@@ -3,6 +3,7 @@ import { mountWardSelect } from '../shipping/ward-select.js';
 import { selectCheckoutAddress } from '../checkout/address.js';
 import { mountAddressSearch } from './address-search.js';
 
+// Ghép tên đường với phần chi tiết nếu địa chỉ cũ chưa chứa tên đường.
 export function savedAddressDetail(address) {
   const street = address.street_address || '';
   const detail = address.detail || '';
@@ -10,6 +11,7 @@ export function savedAddressDetail(address) {
   return [street, detail].filter(Boolean).join(', ');
 }
 
+// Gửi thay đổi của sổ địa chỉ qua cùng một đường dẫn gốc.
 export function editAccountAddresses(suffix = '', method = 'GET', body) {
   return apiRequest('auth/addresses' + suffix, {
     method,
@@ -19,6 +21,7 @@ export function editAccountAddresses(suffix = '', method = 'GET', body) {
   });
 }
 
+// Gắn các điều khiển vào mục sổ địa chỉ của tài khoản hiện tại.
 export function mountAccountAddresses(document) {
   const section = document.getElementById('addresses');
   const profile = document.getElementById('profile');
@@ -39,6 +42,7 @@ export function mountAccountAddresses(document) {
   if (!wards) return;
   const citySearch = mountAddressSearch(province, 'tỉnh/thành phố');
   const wardSearch = mountAddressSearch(ward, 'phường/xã/đặc khu');
+  // Cập nhật danh sách phường, xã theo tỉnh vừa chọn.
   province.addEventListener('change', wardSearch.sync);
   const replacement = removeForm.elements.namedItem('replacement_address_id');
   let addresses = [];
@@ -48,6 +52,7 @@ export function mountAccountAddresses(document) {
   let generation = 0;
   let busy = false;
 
+  // Hiển thị kết quả thao tác ngay trong mục địa chỉ.
   function notice(message, error = false) {
     status.textContent = message;
     status.classList.toggle('account-profile-status--error', error);
@@ -55,11 +60,13 @@ export function mountAccountAddresses(document) {
 
   function option(value, text) { return new view.Option(text, value); }
 
+  // Ghép các phần địa chỉ có dữ liệu để tránh dấu phẩy thừa.
   function addressLine(address) {
     return [savedAddressDetail(address), address.ward, address.province_name || address.province_code]
       .filter(Boolean).join(', ');
   }
 
+  // Dùng chung biểu mẫu thêm và sửa, khôi phục địa phương theo dữ liệu đã lưu.
   async function fillDialog(address) {
     editId = address?.address_id ?? null;
     form.reset();
@@ -90,6 +97,7 @@ export function mountAccountAddresses(document) {
     if (!found && loading === wards.ready) wardSearch.warn('Phường/xã đã lưu không có trong danh sách của tỉnh này. Vui lòng chọn lại.');
   }
 
+  // Khi xóa địa chỉ mặc định, chuẩn bị danh sách địa chỉ thay thế.
   function confirmDelete(address) {
     deleteId = address.address_id;
     const others = addresses.filter(item => item.address_id !== deleteId);
@@ -106,6 +114,7 @@ export function mountAccountAddresses(document) {
     removeDialog.showModal();
   }
 
+  // Tạo từng thẻ từ mẫu và gắn thao tác với đúng mã địa chỉ.
   function render() {
     list.replaceChildren();
     for (const address of addresses) {
@@ -124,6 +133,7 @@ export function mountAccountAddresses(document) {
     }
   }
 
+  // Tải lại danh sách và xử lý trường hợp không đọc được sổ địa chỉ.
   async function load(message) {
     const version = ++generation;
     retry.hidden = true;
@@ -145,6 +155,7 @@ export function mountAccountAddresses(document) {
     }
   }
 
+  // Đưa lỗi về hộp thoại đang mở để người dùng có thể sửa và gửi lại.
   function showFormError(target, message) {
     if (!target) return;
     const error = target.querySelector('[data-address-form-error]');
@@ -152,6 +163,7 @@ export function mountAccountAddresses(document) {
     error.hidden = !message;
   }
 
+  // Khóa các điều khiển trong lúc cập nhật để tránh gửi cùng thao tác hai lần.
   async function mutate(target, suffix, method, body, message) {
     if (!userId || busy) return;
     busy = true;
@@ -179,6 +191,7 @@ export function mountAccountAddresses(document) {
     }
   }
 
+  // Đồng bộ mục đang hiển thị với đường dẫn trang tài khoản.
   function showSection() {
     const hash = view.location.hash;
     const current = hash === '#orders' || hash.startsWith('#orders/') ? '#orders'
@@ -203,6 +216,7 @@ export function mountAccountAddresses(document) {
     if (active && userId) load();
   }
 
+  // Khi phiên thay đổi, tách dữ liệu của chủ sổ địa chỉ trước khỏi lần tải mới.
   document.addEventListener('memoria:account-profile', event => {
     const nextId = event.detail?.id ?? null;
     if (userId === nextId) return;
@@ -229,6 +243,7 @@ export function mountAccountAddresses(document) {
   for (const modal of [dialog, removeDialog]) {
     modal.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
   }
+  // Kiểm tra lựa chọn địa phương trước khi gửi dữ liệu thêm hoặc sửa.
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!citySearch.validate() || !wardSearch.validate()) return;
@@ -244,6 +259,7 @@ export function mountAccountAddresses(document) {
     if (requestedDefault) body.is_default = true;
     mutate(form, editId === null ? '' : '/' + editId, editId === null ? 'POST' : 'PATCH', body, 'Đã lưu địa chỉ.');
   });
+  // Gửi yêu cầu xóa kèm lựa chọn thay thế nếu cần.
   removeForm.addEventListener('submit', event => {
     event.preventDefault();
     const body = replacement.disabled ? {} : { replacement_address_id: replacement.value };

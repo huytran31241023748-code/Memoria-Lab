@@ -2,11 +2,13 @@ const { AppError } = require('../../utils/app-error');
 
 function invalid(message) { throw new AppError(400, 'VALIDATION_ERROR', message); }
 
+// Từ chối trường ngoài danh sách cho phép trước khi xử lý nội dung.
 function bodyFields(body, allowed) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) invalid('Dữ liệu gửi lên không hợp lệ.');
   if (Object.keys(body).some(key => !allowed.includes(key))) invalid('Yêu cầu chứa trường không được phép.');
 }
 
+// Chuẩn hóa địa chỉ email rồi kiểm tra riêng phần tên và tên miền.
 function normalizeEmail(value) {
   if (typeof value !== 'string') invalid('Email không hợp lệ.');
   const email = value.trim();
@@ -21,6 +23,7 @@ function normalizeEmail(value) {
   return email.toLowerCase();
 }
 
+// Đếm ký tự mật khẩu theo Unicode, giữ nguyên nội dung người dùng đã nhập.
 function newPassword(value) {
   const message = 'Mật khẩu phải có 8–16 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.';
   if (typeof value !== 'string' || !value.isWellFormed()) invalid(message);
@@ -30,6 +33,7 @@ function newPassword(value) {
   return value; // Không trim, đổi chữ hoặc cắt ngắn mật khẩu.
 }
 
+// Kiểm tra tên hiển thị sau khi chuẩn hóa khoảng trắng và ký tự.
 function displayName(value) {
   if (typeof value !== 'string' || !value.isWellFormed()) invalid('Vui lòng nhập tên hiển thị hợp lệ.');
   const name = value.trim();
@@ -37,6 +41,7 @@ function displayName(value) {
   return name;
 }
 
+// Có thể bỏ trống số điện thoại. Khi nhập, số phải có mười chữ số và bắt đầu bằng 0.
 function phoneNumber(value) {
   if (value === undefined || value === null || value === '') return null;
   if (typeof value !== 'string') invalid('Số điện thoại không hợp lệ.');

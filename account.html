@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="css/style.css?v=ux-20261112">
   <link rel="stylesheet" href="css/account-entry.css">
   <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/account-access.css">
+  <script type="module" src="js/account/social.js"></script>
   <link rel="stylesheet" href="css/account-designs.css">
   <link rel="stylesheet" href="css/account-orders.css">
   <link rel="stylesheet" href="css/products.css">
@@ -66,6 +68,7 @@
     <div class="container">
       <p data-account-status role="status" aria-live="polite">Đang kiểm tra tài khoản…</p>
       <div class="account-layout" data-account-placeholder hidden>
+        <!-- Trên điện thoại, nút mở menu cho phép chuyển mục mà vẫn giữ thông tin chủ tài khoản. -->
         <aside class="account-sidebar">
           <button class="account-mobile-menu account-action" type="button" data-account-menu aria-expanded="false" aria-controls="account-sidebar-content">Menu tài khoản</button>
           <div id="account-sidebar-content">
@@ -91,6 +94,7 @@
           <button class="account-logout" type="button" data-account-logout>Đăng xuất</button>
           </div>
         </aside>
+        <!-- Danh sách và chi tiết dùng chung khu vực đơn hàng. Mã đơn trên đường dẫn quyết định nội dung cần tải. -->
         <section id="orders" class="account-panel account-orders" aria-label="Đơn hàng của tôi" hidden>
           <div data-orders-heading>
             <div class="account-panel-heading"><div><h1>Đơn hàng của tôi</h1><p>Theo dõi đơn hàng và xem lại những món quà của bạn.</p></div></div>
@@ -105,14 +109,17 @@
               <button type="button" data-order-filter="cancelled" aria-pressed="false">Đã hủy</button>
             </div>
           </div>
+          <!-- Dùng chung vùng báo lỗi và thử lại cho danh sách lẫn chi tiết đơn. -->
           <p class="order-muted" data-orders-summary></p>
           <a class="order-link" href="#orders" data-orders-back hidden>← Quay lại danh sách đơn hàng</a>
           <p role="status" aria-live="polite" data-orders-status hidden></p>
           <button class="account-action" type="button" data-orders-retry hidden>Thử lại</button>
+          <!-- Nút tải thêm thuộc danh sách, còn phần chi tiết chỉ mở khi chọn một đơn. -->
           <div data-orders-list></div>
           <button class="account-action" type="button" data-orders-more hidden>Tải thêm đơn hàng</button>
           <div data-orders-detail hidden></div>
         </section>
+        <!-- Các bộ lọc chỉ áp dụng cho sản phẩm đã lưu trong danh sách yêu thích. -->
         <section id="wishlist" class="account-panel account-wishlist" aria-labelledby="wishlist-title" hidden>
           <div class="account-panel-heading"><div><h1 id="wishlist-title">Danh sách yêu thích</h1><p>Lưu lại những sản phẩm bạn muốn xem lại.</p></div></div>
           <form class="wishlist-search" data-wishlist-filters>
@@ -128,6 +135,7 @@
           <p role="status" data-wishlist-status></p><button type="button" class="account-action" data-wishlist-retry hidden>Thử lại</button>
           <div class="product-grid product-grid--list wishlist-grid" data-wishlist-list></div>
         </section>
+        <!-- Phân biệt bản nháp có thể sửa với phiên bản đã gắn vào đơn hàng. -->
         <section id="designs" class="account-panel account-designs" aria-labelledby="designs-title" hidden>
           <div class="account-panel-heading">
             <div>
@@ -149,6 +157,7 @@
           <a class="account-action" href="studio.html" data-design-start hidden>Vào Studio</a>
           <ul class="account-design-list" data-design-list></ul>
         </section>
+        <!-- Khi chưa chỉnh sửa, hiển thị dữ liệu hồ sơ do máy chủ trả về. -->
         <section id="profile" class="account-panel" aria-labelledby="profile-title">
           <div class="account-panel-heading">
             <div>
@@ -168,6 +177,7 @@
             <div class="account-profile-wide"><dt>Email</dt><dd data-profile-email></dd></div>
             <div class="account-profile-wide"><dt>Ngày tạo tài khoản</dt><dd data-profile-created-at></dd></div>
           </dl>
+          <!-- Tách biểu mẫu chỉnh sửa để có thể hủy và quay về dữ liệu đã lưu. -->
           <form class="account-profile-form" data-profile-form hidden>
             <div class="account-profile-grid">
               <label>Họ và tên <input name="display_name" autocomplete="name" required></label>
@@ -187,7 +197,15 @@
             </div>
           </form>
           <p class="account-profile-status" data-profile-status role="status" aria-live="polite" hidden></p>
+          <!-- Chỉ hiện các lựa chọn liên kết mà máy chủ đã cấu hình cho khách hàng. -->
+          <section class="access-panel" data-social="link" hidden>
+            <h2>Đăng nhập nhanh</h2>
+            <p>Liên kết tài khoản để lần sau bạn có thể đăng nhập chỉ với một nút bấm.</p>
+            <div class="access-buttons"></div>
+            <p role="status" hidden></p>
+          </section>
         </section>
+        <!-- Người đang đăng nhập phải cung cấp mật khẩu hiện tại trước khi đặt mật khẩu mới. -->
         <section id="password" class="account-panel" aria-labelledby="password-title" hidden>
           <div class="account-panel-heading">
             <div>
@@ -209,6 +227,7 @@
             </div>
           </form>
         </section>
+        <!-- Danh sách địa chỉ dùng chung thông tin người nhận với bước thanh toán. -->
         <section id="addresses" class="account-panel" aria-labelledby="addresses-title" hidden>
           <div class="account-panel-heading">
             <div>
@@ -234,6 +253,7 @@
               </div>
             </article>
           </template>
+          <!-- Dùng chung hộp thoại thêm và sửa địa chỉ. Tỉnh đã chọn quyết định danh sách phường, xã. -->
           <dialog class="account-dialog" data-address-dialog aria-labelledby="address-form-title">
             <form class="account-profile-form" data-address-form>
               <h2 id="address-form-title"></h2>
@@ -260,6 +280,7 @@
               </div>
             </form>
           </dialog>
+          <!-- Khi xóa địa chỉ mặc định, khách cần chọn địa chỉ thay thế nếu vẫn còn địa chỉ khác. -->
           <dialog class="account-dialog" data-address-delete-dialog aria-labelledby="address-delete-title">
             <form class="account-profile-form" data-address-delete-form>
               <h2 id="address-delete-title">Xóa địa chỉ</h2>
@@ -276,6 +297,7 @@
       </div>
     </div>
   </main>
+  <!-- Xem trước ảnh mới hoặc xác nhận gỡ ảnh hiện tại trong cùng hộp thoại. -->
   <dialog class="account-avatar-dialog" data-avatar-dialog aria-labelledby="avatar-dialog-title">
     <h2 id="avatar-dialog-title">Thay đổi ảnh đại diện</h2>
     <p>Chọn ảnh JPEG, PNG hoặc WebP, tối đa 10 MB.</p>
@@ -287,8 +309,9 @@
     </div>
     <p class="account-profile-status" data-avatar-status role="status" aria-live="polite" hidden></p>
     <div class="account-profile-actions">
+      <button class="avatar-remove" type="button" data-avatar-remove hidden>Xóa avatar</button>
       <button class="account-action" type="button" data-avatar-cancel>Hủy</button>
-      <button class="btn btn--primary" type="button" data-avatar-save disabled>Lưu ảnh đại diện</button>
+      <button class="btn btn--primary" type="button" data-avatar-save disabled>Lưu ảnh</button>
     </div>
   </dialog>
   <footer class="site-footer">

@@ -3,6 +3,7 @@ import { apiRequest } from '../core/api-client.js';
 const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 const formatDate = value => value ? dateFormat.format(new Date(value)) : '';
 
+// Khởi tạo trạng thái danh sách và bộ lọc trong mục thiết kế cá nhân.
 export function mountAccountDesigns(document) {
   const panel = document.getElementById('designs');
   if (!panel) return;
@@ -20,6 +21,7 @@ export function mountAccountDesigns(document) {
   let filter = 'all';
   let state = 'idle';
 
+  // Dùng nội dung văn bản khi tạo thẻ từ dữ liệu do máy chủ trả về.
   function element(tag, className, text) {
     const node = document.createElement(tag);
     node.className = className;
@@ -34,6 +36,7 @@ export function mountAccountDesigns(document) {
   }
 
   let closePreview;
+  // Mở ảnh lớn từ thẻ đang chọn và dọn hộp xem khi người dùng đóng.
   function showPreview(image, button) {
     closePreview?.();
     const dialog = element('dialog', 'account-design-viewer');
@@ -57,6 +60,7 @@ export function mountAccountDesigns(document) {
 
   const pending = new Map();
   let active = 0;
+  // Giới hạn hai bản nháp dựng đồng thời để tránh làm chậm thao tác cuộn.
   async function nextDraft() {
     if (active >= 2 || !pending.size) return;
     const [media, draw] = pending.entries().next().value;
@@ -65,6 +69,7 @@ export function mountAccountDesigns(document) {
     try { await draw(); }
     finally { active--; nextDraft(); }
   }
+  // Chỉ giữ trong hàng đợi những thẻ đang ở gần vùng nhìn.
   const observer = view.IntersectionObserver && new view.IntersectionObserver(entries => {
     for (const entry of entries) {
       const media = entry.target;
@@ -75,6 +80,7 @@ export function mountAccountDesigns(document) {
     }
   }, {rootMargin:'120px'});
 
+  // Tạo thẻ theo loại thiết kế và vị trí trong danh sách.
   function designCard(card, index) {
     const ordered = card.status === 'ordered';
     const item = element('li', 'account-design-card');
@@ -89,6 +95,7 @@ export function mountAccountDesigns(document) {
       image.loading = index < 3 ? 'eager' : 'lazy';
       image.decoding = 'async';
       image.fetchPriority = index < 3 ? 'high' : 'auto';
+      // Xử lý riêng lỗi ảnh để các thẻ khác vẫn xem được bình thường.
       const failed = () => {
         if (image.closest('.account-design-viewer')) closePreview?.();
         media.textContent = 'Tải lại ảnh';
@@ -103,6 +110,7 @@ export function mountAccountDesigns(document) {
         } else failed();
       });
       const signal = request.signal;
+      // Dựng lại hình từ dữ liệu nháp khi cần ảnh xem trước.
       async function draw() {
         if (signal.aborted || media.disabled) return;
         observer?.unobserve(media);
@@ -125,6 +133,7 @@ export function mountAccountDesigns(document) {
           media.disabled = false;
         }
       }
+      // Mở bản xem lớn khi khách chọn vùng ảnh trên thẻ.
       media.addEventListener('click', () => {
         if (media.contains(image)) showPreview(image, media);
         else draw();
@@ -168,6 +177,7 @@ export function mountAccountDesigns(document) {
     return item;
   }
 
+  // Áp dụng bộ lọc trước khi dựng danh sách và thông báo trống.
   function render() {
     const shown = filter === 'all' ? cards : cards.filter(card => card.status === filter);
     if (state !== 'ready') {
@@ -195,6 +205,7 @@ export function mountAccountDesigns(document) {
     }
   }
 
+  // Tải thiết kế của người đang đăng nhập và xử lý lỗi có thể thử lại.
   async function load() {
     if (!userId || view.location.hash !== '#designs') return;
     closePreview?.();
@@ -230,6 +241,7 @@ export function mountAccountDesigns(document) {
       render();
     });
   }
+  // Cập nhật danh sách theo phiên để tránh hiển thị nháp của tài khoản trước.
   document.addEventListener('memoria:account-profile', event => {
     const id = event.detail?.id ?? null;
     if (id === userId) return;
@@ -245,6 +257,7 @@ export function mountAccountDesigns(document) {
     load();
   });
   retry.addEventListener('click', load);
+  // Theo dõi chuyển mục bằng đường dẫn và khi quay lại từ trang chỉnh sửa.
   view.addEventListener('hashchange', () => {
     closePreview?.();
     if (view.location.hash !== '#designs') {

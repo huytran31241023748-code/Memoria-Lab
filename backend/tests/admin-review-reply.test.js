@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const validator = require('../src/validators/reviews/moderation.validator');
 
+// Thử dữ liệu phản hồi trước khi chuyển xuống lớp lưu trữ.
 test('phản hồi đánh giá kiểm tra mã và nội dung trước khi lưu', () => {
   assert.deepEqual(validator.replyToReview({ params: { reviewId: '4' }, body: { reply: '  Cảm ơn bạn  ' } }), { reviewId: 4, reply: 'Cảm ơn bạn' });
   assert.throws(() => validator.replyToReview({ params: { reviewId: '4' }, body: { reply: '  ' } }));
@@ -9,6 +10,7 @@ test('phản hồi đánh giá kiểm tra mã và nội dung trước khi lưu',
   assert.throws(() => validator.replyToReview({ params: { reviewId: '4' }, body: { reply: 'x'.repeat(1001) } }));
 });
 
+// Gọi trực tiếp đường dẫn phản hồi để kiểm tra quyền độc lập với giao diện.
 test('route phản hồi từ chối người chưa đăng nhập và Customer', async t => {
   const express = require('express'); const app = express();
   app.use(express.json());
