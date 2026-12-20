@@ -1,5 +1,9 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 20/12/2026 — Tích hợp chân trang dùng chung trong PR #108
+
+- Codex hỗ trợ xử lý xung đột với main, ghép chân trang vào HTML khi build hoặc chạy local và kiểm tra các liên kết dự phòng khi API lỗi. [Hồ sơ kiểm thử](docs/kiem-thu/site-brand-consistency-2026-12-13.md#kiểm-tra-tích-hợp-pr-108-ngày-20122026).
+
 ## 20/12/2026 — Sửa kiểm thử HTML của PR #109
 
 - Codex cập nhật nhánh Sáng tạo từ `main`, sửa bộ so sánh HTML để bỏ qua chú thích ở bốn trang, và chạy kiểm tra đối chứng khi đổi tiêu đề thật. [Hồ sơ kiểm thử](docs/kiem-thu/nghiem-thu/vanh-thiet-ke-studio.md#kiểm-tra-tích-hợp-pr-109-ngày-20122026).

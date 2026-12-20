@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { once } = require('node:events');
 const express = require('express');
+const { createApp } = require('../src/app');
 const { buildPublic } = require('../../scripts/build-public');
 const root = path.resolve(__dirname, '../..');
 
@@ -82,15 +83,45 @@ test('bản build frontend cùng điểm vào Vercel giữ trang, API và chốt
   gateway.use(express.static(path.join(root, 'public'), { dotfiles: 'deny' }));
   gateway.use(entry);
   const server = gateway.listen(0, '127.0.0.1');
-  await once(server, 'listening');
+  const local = createApp().listen(0, '127.0.0.1');
+  await Promise.all([once(server, 'listening'), once(local, 'listening')]);
   const base = `http://127.0.0.1:${server.address().port}`;
+  const localBase = 'http://127.0.0.1:' + local.address().port;
   try {
+    let storefrontCount = 0;
     for (const file of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
       const response = await fetch(`${base}/${file}`);
       assert.equal(response.status, 200, file);
-      assert.equal(await response.text(), fs.readFileSync(path.join(root, file), 'utf8'), file);
+      const built = await response.text();
+      const source = fs.readFileSync(path.join(root, file), 'utf8');
+      const localResponse = await fetch(localBase + '/' + file);
+      assert.equal(localResponse.status, 200, file);
+      assert.equal(await localResponse.text(), built, file);
+      if (!source.includes('<div data-site-footer></div>')) {
+        assert.equal(built, source, file);
+        continue;
+      }
+      storefrontCount++;
+      assert.equal((built.match(/<footer class="site-footer">/g) || []).length, 1, file);
+      assert.match(built, /<nav[^>]+data-footer-categories/, file);
+      assert.match(built, /Capture Moments · Design Memories · Print Your Story/, file);
+      assert.match(built, /mailto:memorialabs\.service@gmail\.com/, file);
+      assert.match(built, /href="studio-select\.html"/, file);
+      assert.doesNotMatch(built, /data-site-footer/, file);
+      const markup = built.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
+      const active = markup.match(/aria-current="page" href="([^"]+)"/);
+      if (['index.html', 'products.html', 'studio-select.html', 'about.html', 'help.html', 'contact.html'].includes(file)) {
+        assert.equal(active?.[1], file);
+      } else {
+        assert.equal(active, null, file);
+      }
     }
-    assert.equal((await fetch(base + '/')).status, 200);
+    assert.equal(storefrontCount, 19);
+    const [home, localHome] = await Promise.all([fetch(base + '/'), fetch(localBase + '/')]);
+    assert.equal(home.status, 200);
+    assert.equal(localHome.status, 200);
+    assert.equal(await localHome.text(), await home.text());
+    assert.equal((await fetch(localBase + '/site-footer.fragment')).status, 404);
     for (const file of ['css/style.css', 'css/studio.css', 'js/products.js', 'js/vendor/konva.min.js', 'js/vendor/KONVA-LICENSE.txt', 'images/products/gallery/combo-overview.webp', 'favicon.ico']) {
       const response = await fetch(`${base}/${file}`);
       assert.equal(response.status, 200, file);
@@ -104,10 +135,10 @@ assert.equal((await fetch(base + '/api/products')).status, 503);
     const unknown = await fetch(base + '/api/missing');
     assert.equal(unknown.status, 404);
     assert.equal((await unknown.json()).error.code, 'API_NOT_FOUND');
-    for (const url of ['/app.js', '/package.json', '/backend/.env', '/backend/src/app.js', '/docs/trien-khai/vercel.md', '/backend/database/create-tables.sql']) {
+    for (const url of ['/app.js', '/package.json', '/site-footer.fragment', '/backend/.env', '/backend/src/app.js', '/docs/trien-khai/vercel.md', '/backend/database/create-tables.sql']) {
       assert.equal((await fetch(base + url)).status, 404, url);
     }
   } finally {
-    await new Promise(resolve => server.close(resolve));
+    await Promise.all([server, local].map(listener => new Promise(resolve => listener.close(resolve))));
   }
 });

@@ -54,12 +54,17 @@ test('không phục vụ mã backend, .env, tài liệu hoặc node_modules', as
     assert.equal((await fetch(base + url)).status, 404, url);
   }
 });
-test('giữ nguyên nội dung các trang HTML cũ khi chạy qua Express', async () => {
+test('Express giữ nguyên HTML ngoài phần chân trang dùng chung', async () => {
   const root = path.resolve(__dirname, '../..');
   for (const file of fs.readdirSync(root).filter(name => name.endsWith('.html'))) {
     const res = await fetch(base + '/' + file);
     assert.equal(res.status, 200, file);
-    assert.equal(await res.text(), fs.readFileSync(path.join(root,file),'utf8'),file);
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    const html = await res.text();
+    const normalized = source.includes('<div data-site-footer></div>')
+      ? html.replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, '<div data-site-footer></div>')
+      : html;
+    assert.equal(normalized, source, file);
   }
 });
 test('ảnh/CSS/JS hiện có được phục vụ đúng đường dẫn', async () => {
