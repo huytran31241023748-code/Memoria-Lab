@@ -19,6 +19,7 @@ function getEditorMemory(command) {
   return { userId: userId(command), orderItemId: readId(command.params?.orderItemId) };
 }
 
+// Nội dung lưu gồm ảnh có thứ tự liên tiếp. Một ID ảnh chỉ được xuất hiện một lần và không được gửi kèm trạng thái chia sẻ.
 function createMemory(command) {
   const body = command.body;
   if (!body || typeof body.title !== "string" || typeof body.message !== "string"
@@ -32,6 +33,7 @@ function createMemory(command) {
   return { userId: userId(command), orderItemId: readId(body.order_item_id), title, message: body.message, photos };
 }
 
+// Bật chia sẻ là yêu cầu riêng, chỉ nhận trường trạng thái. Các yêu cầu còn lại được kiểm tra như cập nhật nội dung.
 function updateMemory(command) {
   const id = readId(command.params?.memoryId);
   if (command.body?.share_status === "active" && Object.keys(command.body).length === 1) {

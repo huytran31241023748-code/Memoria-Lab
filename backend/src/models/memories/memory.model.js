@@ -1,5 +1,6 @@
 const { getPool, sql } = require("../../config/database");
 
+// Gắn trang kỷ niệm với chủ sở hữu, thiết kế và phiên bản đã được chuyển từ luồng đơn hàng.
 async function insertMemory({ userId, designId, versionId, publicCode }, transaction) {
   const result = await new sql.Request(transaction)
     .input("userId", sql.Int, userId)
@@ -16,6 +17,7 @@ async function insertMemory({ userId, designId, versionId, publicCode }, transac
   return result.recordset[0]?.memory_id ?? null;
 }
 
+// Tra theo dòng đơn hoặc ID trang nhưng vẫn ràng buộc chủ sở hữu và dòng sản phẩm SP7.
 async function findOwnedMemory({ userId, orderItemId, memoryId }, transaction) {
   const request = transaction ? new sql.Request(transaction) : (await getPool()).request();
   const lock = transaction ? "WITH (UPDLOCK, HOLDLOCK)" : "";
@@ -53,6 +55,7 @@ async function findPhotos({ memoryId }, transaction) {
   return result.recordset;
 }
 
+// Thay danh sách ảnh và cập nhật nội dung trong giao dịch của lời gọi để nội dung và thứ tự ảnh đồng bộ.
 async function saveMemory({ memoryId, title, message, photos }, transaction) {
   const request = new sql.Request(transaction)
     .input("memoryId", sql.Int, memoryId)
@@ -69,6 +72,7 @@ async function saveMemory({ memoryId, title, message, photos }, transaction) {
     ${rows.length ? `INSERT INTO dbo.memory_photos (memory_id, file_id, sort_no) VALUES ${rows.join(", ")};` : ""}`);
 }
 
+// Chỉ cập nhật trang thuộc đúng chủ và còn hiệu lực. Có thể trả rỗng nếu điều kiện thay đổi khi lưu.
 async function setShareStatus({ memoryId, status }, transaction) {
   const result = await new sql.Request(transaction)
     .input("memoryId", sql.Int, memoryId)

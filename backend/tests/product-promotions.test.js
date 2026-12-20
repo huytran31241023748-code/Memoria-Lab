@@ -56,7 +56,7 @@ for (const mobile of [false,true]) test('Promotions shell direct hash and single
  const {mountAdminShell}=await import('../../js/admin/shell.js');const {mountAdminPromotions}=await import('../../js/admin/promotions.js');
  mountAdminShell(d);const panel=d.querySelector('[data-admin-panel="promotions"]');let calls=0;
  const request=async()=>{calls++;return {data:[]};};mountAdminPromotions(panel,request);mountAdminPromotions(panel,request);
- await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,2); // one list + one product choice request
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,2); // Một yêu cầu danh sách và một yêu cầu đọc lựa chọn của sản phẩm.
  assert.equal(panel.hidden,false);assert.equal(panel.parentElement.id,'admin-main');
  assert.equal(d.querySelector('[data-admin-panel="print"]').parentElement.id,'admin-main');
  assert.equal(d.querySelectorAll('script[src*="admin/promotions.js"]').length,1);assert.equal(d.querySelectorAll('link[href*="admin-promotions.css"]').length,1);

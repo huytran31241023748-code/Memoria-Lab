@@ -8,6 +8,7 @@ const { JSDOM } = require("jsdom");
 const root = path.resolve(__dirname, "../..");
 const studio = import("../../js/studio/index.js");
 
+// Tạo PNG tối thiểu cho kiểm thử metadata đầu ra mà không cần ảnh của khách hoặc phiên trình duyệt thật.
 function makePngBlob(width, height) {
   const chunk = (type, data) => {
     const bytes = new Uint8Array(data.length + 12);
@@ -683,6 +684,7 @@ test("PNG export requests 2x Stage output and downloads at the exact product dim
   }
 });
 
+// Kiểm tra cấu trúc trang và đường dẫn tài nguyên bằng HTML render local. Các ca xử lý canvas dùng dữ liệu mô phỏng ở phần trên.
 test("Studio page keeps the shared header/footer and uses local Konva assets", () => {
   const html = fs.readFileSync(path.join(root, "studio.html"), "utf8");
   const { createSiteFooterRenderer } = require("../../scripts/render-site-footer");

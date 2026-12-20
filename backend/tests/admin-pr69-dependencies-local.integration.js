@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert/strict'),{createHash}=require('crypto');
-// Opt-in: isolated local database, external synthetic credentials, running PR67 + search patch server.
+// Chạy có chủ đích trên cơ sở dữ liệu local riêng, dùng thông tin thử và máy chủ có bản PR67 kèm bản sửa tìm kiếm.
 assert.equal(process.env.SQL_SERVER,'127.0.0.1');
 assert.match(process.env.SQL_DATABASE,/^MemoriaLab_CuongGD3_PR69Integration_[a-f0-9]{8}$/);
 assert.equal(process.env.ADMIN_PR69_TEST_BUCKET_CONFIRMED,'true');

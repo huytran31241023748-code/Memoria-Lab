@@ -1,3 +1,4 @@
+// Dùng cấu hình và phiên giả để kiểm tra mặc định, lỗi biến môi trường và quyền truy cập mà không cần SQL thật.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readConfig } = require('../src/config/env');

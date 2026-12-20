@@ -10,6 +10,7 @@ async function getAsset({params}) {
  if(!resource)throw new AppError(404,'ASSET_NOT_FOUND','Không tìm thấy tài nguyên.');
  return resource;
 }
+// Thêm hoặc sửa metadata tài nguyên đều đi qua kiểm tra phiên bản và hồ sơ nguồn. Chỉ kiểm tra file tải lên khi đầu vào có tham chiếu phù hợp.
 async function saveAsset({params={},body,user}){
  const input=validator.write(body,params);
  const old=input.id?await model.detail(input.kind,input.id):null;
@@ -42,6 +43,7 @@ async function saveAsset({params={},body,user}){
   throw error;
  }
 }
+// Tách thay đổi trạng thái khỏi sửa metadata để mỗi thao tác ghi giữ đúng hạn chế của tài nguyên đang được dùng.
 async function setStatus({params,body}){
  const {kind,id}=validator.id(params);
  if(!body||typeof body.is_active!=='boolean'||Object.keys(body).length!==1)

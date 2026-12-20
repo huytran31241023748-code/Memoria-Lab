@@ -97,6 +97,7 @@ function validateSp7QrZone(zone) {
   }
 }
 
+// Kiểm tra cấu trúc canvas theo sản phẩm và số ô đã lưu. Không để lớp ảnh, chữ hay sticker vượt ngoài schema mà các bộ dựng hiểu được.
 function validateCanvasConfig(value, productId, savedSlotCount) {
   let serialized;
   if (typeof value === "string") {
@@ -237,6 +238,7 @@ function validateCanvasConfig(value, productId, savedSlotCount) {
   return serialized;
 }
 
+// Tạo mới phải có định danh mẫu và cấu hình hợp lệ. Khi sửa, giữ liên hệ với thiết kế và phiên bản gốc để kiểm tra đúng dữ liệu.
 function createDesign(input = {}) {
   const body = input.body || {};
   const productId = positiveInt(body.product_id, "product_id");

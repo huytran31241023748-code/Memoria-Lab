@@ -60,7 +60,7 @@ test('build từ chối symlink trỏ ra ngoài vùng tài nguyên công khai', 
     fs.mkdirSync(path.join(fixture, 'images'));
     fs.writeFileSync(path.join(fixture, 'private.json'), '{"private":true}');
     if (process.platform === 'win32') {
-      // Junctions exercise the same escape check without requiring file-symlink privileges.
+      // Trên Windows, dùng junction để kiểm tra đường dẫn vượt khỏi thư mục cho phép mà không cần quyền tạo symlink cho tệp.
       fs.mkdirSync(path.join(fixture, 'private'));
       fs.writeFileSync(path.join(fixture, 'private/secret.json'), '{"private":true}');
       fs.symlinkSync(path.join(fixture, 'private'), path.join(fixture, 'images/leak.json'), 'junction');

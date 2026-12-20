@@ -180,7 +180,7 @@
 .admin-ps-retry[hidden],
 .admin-ps-form fieldset[hidden] { display: none; }
 
-/* Scoped payment detail; shared shipping dialogs keep their layout. */
+/* Kiểu riêng của chi tiết thanh toán; hộp thoại vận chuyển tiếp tục dùng bố cục chung. */
 #admin-payments-content .admin-pay-detail-dialog {
   width: min(960px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
   padding: 0; border: 1px solid #edced9; border-radius: 18px; color: #362b30;

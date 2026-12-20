@@ -1,4 +1,4 @@
-/* Contacts only: the shared Admin shell, Dashboard and other panels are unchanged. */
+/* Chỉ áp dụng cho hộp thư Liên hệ, không đổi bố cục chung của quản trị. */
 [data-admin-panel="contacts"] .admin-contacts-heading { margin-bottom: 24px; }
 [data-admin-panel="contacts"] .admin-contacts-heading p { margin: 8px 0 0; color: #78616b; }
 #admin-contacts-content.admin-contacts { display: block; }

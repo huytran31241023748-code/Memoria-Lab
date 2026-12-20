@@ -133,6 +133,7 @@ export function createOrderViews(document, onReview = () => {}, actions = {}) {
     article.append(footer);
     return article;
   }
+  // Quyết định nút hiển thị theo dữ liệu đơn và vận chuyển, gồm tải thành phẩm, theo dõi và các thao tác sau mua.
   function detail({ order, shipment, shippingUnavailable }) {
     const fragment = document.createDocumentFragment();
     const heading = node('div', 'order-detail-heading');

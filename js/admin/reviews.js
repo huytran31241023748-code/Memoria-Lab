@@ -130,6 +130,7 @@ export function manageAdminReviews({ root, request = apiRequest }) {
     $('[data-review-pagination]').hidden = true; detail();
   }
   // Bỏ qua phản hồi đến muộn sau khi người dùng đổi trang hoặc bộ lọc.
+  // Mỗi lượt tải mang mã riêng. Bỏ phản hồi lỗi thời khi người quản trị đổi bộ lọc hoặc rời panel để dữ liệu không ghi đè.
   async function load() {
     if (busy || disposed) return;
     const version = ++generation; controller?.abort(); controller = new AbortController();
@@ -162,6 +163,7 @@ export function manageAdminReviews({ root, request = apiRequest }) {
     } finally { if (version === generation) root.removeAttribute('aria-busy'); }
   }
   // Tách thao tác lưu phản hồi khỏi thao tác ẩn hoặc hiện đánh giá.
+  // Khóa thao tác đang ghi và chỉ đổi trạng thái hoặc nội dung phản hồi khi máy chủ trả về đúng bản ghi.
   async function mutate(kind) {
     const review = current(); if (!review || busy) return;
     if (kind === 'reply' && !replySupported(review)) return;

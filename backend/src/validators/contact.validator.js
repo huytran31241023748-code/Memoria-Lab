@@ -17,6 +17,7 @@ function field(value, max, label, required = false) {
   return text;
 }
 
+// Bắt buộc mã gửi hợp lệ và bỏ yêu cầu có dữ liệu trong trường bẫy. Chuẩn hóa email, điện thoại và mã đơn trước khi so sánh lần gửi lại.
 function submitContact({ body }) {
   if (!body || Array.isArray(body) || typeof body !== "object" || body.website) {
     throw invalid("Thông tin yêu cầu không hợp lệ.");
@@ -43,6 +44,7 @@ function contactId(value) {
   return id;
 }
 
+// Trạng thái là bộ lọc tùy chọn. Before được chuyển thành cursor mã yêu cầu cho trang tiếp theo.
 function listContacts({ query }) {
   const { status, before } = query;
   if (status !== undefined && !STATUSES.has(status)) throw invalid("Trạng thái lọc không hợp lệ.");

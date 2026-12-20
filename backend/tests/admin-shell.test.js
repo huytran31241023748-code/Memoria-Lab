@@ -294,7 +294,7 @@ test("Đổi panel và khởi tạo lặp không gọi lại API hồ sơ hoặc
   assert.equal(document.querySelector('[data-avatar-image]').hidden, false);
 });
 
-// Regression for the temporary Dashboard/Payments/Shipping integration.
+// Kiểm thử hồi quy tích hợp khu Tổng quan, Thanh toán và Vận chuyển trong khung quản trị.
 test('Three integrated screens load each CSS/module exactly once', () => {
   const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   for (const file of ['css/admin-payments-shipping.css', 'js/admin/payments.js', 'js/admin/shipping.js', 'js/admin/dashboard.js']) {

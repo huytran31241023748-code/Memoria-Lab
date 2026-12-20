@@ -41,7 +41,7 @@ test('retry after choosing a different file uploads and saves that new file; cle
   return Response.json({success:true,data:{file_id:100+uploads.length}});
  });
  selectFile('first.png');await submit();
- await submit(); // Same selection: reuse its successful upload after save failure.
+ await submit(); // Nếu vẫn chọn cùng tệp, dùng lại tệp đã tải khi thử lưu lại sau lỗi.
  selectFile('second.png');await submit();
  selectFile(null);await submit();
  assert.deepEqual(uploads,['first.png','second.png']);

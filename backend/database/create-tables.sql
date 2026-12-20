@@ -23,6 +23,7 @@ IF EXISTS (SELECT 1 FROM sys.tables WHERE schema_id=SCHEMA_ID(N'dbo') AND name I
 BEGIN TRY
 BEGIN TRANSACTION;
 
+-- Nhóm địa bàn giao hàng đặt trước tài khoản để các bảng nghiệp vụ có thể tham chiếu tỉnh và vùng.
 IF OBJECT_ID(N'dbo.shipping_zones',N'U') IS NULL
 BEGIN
 CREATE TABLE dbo.shipping_zones (
@@ -173,6 +174,7 @@ CREATE TABLE dbo.product_option_values (
 );
 END;
 
+-- Nhóm tài nguyên và phiên bản thiết kế: lưu tệp và mẫu trước khi tạo các bảng tham chiếu cấu hình của người dùng.
 IF OBJECT_ID(N'dbo.files',N'U') IS NULL
 BEGIN
 CREATE TABLE dbo.files (
@@ -323,6 +325,7 @@ CREATE TABLE dbo.memory_photos (
 );
 END;
 
+-- Nhóm giỏ, voucher và đơn: các bảng chi tiết giữ đúng cấu hình, phiên bản và giá tại bước liên quan.
 IF OBJECT_ID(N'dbo.cart_items',N'U') IS NULL
 BEGIN
 CREATE TABLE dbo.cart_items (
@@ -488,6 +491,7 @@ CREATE TABLE dbo.order_item_components (
 );
 END;
 
+-- Lượt sử dụng voucher gắn với đơn để phân biệt lượt giữ chỗ, lượt đã dùng và lượt được giải phóng.
 IF OBJECT_ID(N'dbo.voucher_redemptions',N'U') IS NULL
 BEGIN
 CREATE TABLE dbo.voucher_redemptions (

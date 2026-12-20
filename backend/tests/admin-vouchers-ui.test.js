@@ -10,7 +10,7 @@ const voucher = { voucher_id: 8, code: 'VELVET20', type: 'percent', value: 20, m
 async function setup(t, request) {
   const dom = new JSDOM(readFileSync(resolve(__dirname, '../../admin.html'), 'utf8'), { url: 'http://localhost/admin.html#vouchers' });
   t.after(() => dom.window.close());
-  // jsdom does not implement native dialog modality; exercise open/close state here.
+  // jsdom không mô phỏng đầy đủ hộp thoại native; ca này kiểm tra trạng thái mở và đóng.
   dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new dom.window.Event('close')); };
   const errors = [];

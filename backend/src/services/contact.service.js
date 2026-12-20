@@ -2,6 +2,7 @@ const model = require("../models/contact.model");
 const validator = require("../validators/contact.validator");
 const { AppError } = require("../utils/app-error");
 
+// Chuẩn hóa dữ liệu trước khi lưu. Model chịu trách nhiệm nhận biết mã gửi lặp và chọn mã biên nhận phù hợp.
 async function submitContact(command) {
   const contactId = await model.saveContact(validator.submitContact(command));
   return { contact_id: contactId };

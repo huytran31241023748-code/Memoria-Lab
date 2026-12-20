@@ -451,6 +451,7 @@ export function mountAdminPromotions(root, request = apiRequest) {
     }
   }
 
+  // Kiểm tra ngày, sản phẩm trùng lịch và mức giảm trước khi khóa biểu mẫu, để khách sửa lỗi tại đúng trường.
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (saving) return;
@@ -486,6 +487,7 @@ export function mountAdminPromotions(root, request = apiRequest) {
     find("form-fields").inert = true;
     find("close-editor").disabled = find("cancel-edit").disabled = find("save").disabled = true;
     write("save", "Đang lưu…");
+    // Gửi thời gian theo ISO. Khi API từ chối, giữ bản nhập để chỉnh sửa thay vì bắt đầu lại.
     try {
       const body = {
         name: draft.name, description: draft.description, type: draft.type, value: draft.value,

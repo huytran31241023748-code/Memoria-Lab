@@ -2,12 +2,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
-// Third-party skills retain upstream examples/links. Verify pinned bytes separately.
+// Ví dụ và liên kết của công cụ bên thứ ba giữ nguyên theo nguồn. Tính toàn vẹn của phiên bản đã chốt được kiểm tra riêng.
 const upstreamSkillRoots = new Set([
   path.join(root, "ai-development-skills/superpowers"),
   path.join(root, ".agents/skills"),
   path.join(root, ".claude/skills"),
 ]);
+// Chỉ quét tệp thuộc phạm vi dự án để đối chiếu mã và liên kết. Các thư mục được loại nằm ngoài tài nguyên do nhóm duy trì.
 function walk(dir) {
   if (upstreamSkillRoots.has(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -134,6 +135,7 @@ for (const module of manifest) {
       errors.push(`Thiếu nơi triển khai endpoint: ${route.implementationFile}`);
   }
 }
+// Đối chiếu thứ tự nạp script trên từng trang với danh mục phụ thuộc trong tài liệu kiến trúc.
 const loadOrder = JSON.parse(
   fs.readFileSync(
     path.join(root, "docs/architecture/script-load-order.json"),

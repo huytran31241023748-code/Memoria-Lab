@@ -352,7 +352,7 @@ export function loadAdminOrders(root) {
       find("[data-copy-code]").hidden = false;
       if (data.payment_method) {
         // Vẫn hiển thị chi tiết đơn nếu chưa lấy được thông tin vận chuyển.
-        try { const shipping = await apiRequest("shipping/" + encodeURIComponent(id), {cache:"no-store",signal:current.signal}); data.shipment = shipping.data; } catch { /* Order remains usable when shipping is unavailable. */ }
+        try { const shipping = await apiRequest("shipping/" + encodeURIComponent(id), {cache:"no-store",signal:current.signal}); data.shipment = shipping.data; } catch { /* Nếu API giao hàng lỗi, vẫn giữ chi tiết đơn để người quản trị xem. */ }
         if (current.signal.aborted) return;
       }
       currentOrder = data;
@@ -366,6 +366,7 @@ export function loadAdminOrders(root) {
   }
 
   // Khóa thao tác trong lúc đang ghi để hai lần bấm không gửi hai yêu cầu cập nhật.
+  // Hành động gửi theo mã đơn và nút hiện tại. Sau khi ghi thành công, mở lại dữ liệu chi tiết thay vì đoán trạng thái mới.
   async function writeOrder(button) {
     if (writing || !currentOrder) return;
     const order = currentOrder, id = String(order.order_id);
@@ -449,6 +450,7 @@ export function loadAdminOrders(root) {
   for (const input of [form.elements.from, form.elements.to]) {
     input.addEventListener("focus", dateLimits);
   }
+  // Chuẩn hóa bộ lọc ngày/trạng thái trước lúc đọc dữ liệu và quay về trang đầu khi người quản trị thay đổi điều kiện.
   function applyFilters() {
     const { q, status, cancel_requested, payment, from, to } = form.elements;
     const today = dateLimits();

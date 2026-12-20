@@ -1,4 +1,4 @@
-// Isolated Edge/CDP verification with synthetic responses; never uses a real session or database.
+// Kiểm tra riêng trên Edge qua CDP với phản hồi mô phỏng, dùng dữ liệu và phiên thử.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');

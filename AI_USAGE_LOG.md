@@ -1,5 +1,9 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## 20/12/2026 — Bổ sung và Việt hóa chú giải mã nguồn
+
+- Codex hỗ trợ rà 842 tệp mã, bổ sung hoặc Việt hóa chú giải ở 120 tệp và đối chiếu mã trước/sau để giữ nguyên xử lý. [Danh sách tệp và hồ sơ kiểm tra](docs/kiem-thu/vietnamese-source-comments.md).
+
 ## 20/12/2026 — Chỉnh khối gợi ý, FAQ và tiêu đề tab
 
 - Codex hỗ trợ rà và sửa bố cục với lý do gợi ý dài, làm nổi bật nút Xem chi tiết, sắp xếp lại FAQ, Việt hóa chú thích và chuẩn hóa thứ tự tiêu đề tab. [Hồ sơ kiểm thử](docs/kiem-thu/home-recommendations-faq-titles.md).

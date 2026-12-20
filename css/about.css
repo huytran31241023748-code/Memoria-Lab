@@ -1,10 +1,10 @@
 /* Nguồn: Vanh – css/style.css dòng 667–1150 (phần riêng trang about.html), chép nguyên văn. VHuy tách theo PA-B. */
 
 /* =========================================
-   ABOUT PAGE - MEMORIA LAB
+   TRANG GIỚI THIỆU MEMORIA LAB
 ========================================= */
 
-/* ABOUT HERO */
+/* Phần mở đầu */
 .about-hero {
     padding: 64px 0;
 }
@@ -35,7 +35,7 @@
 }
 
 
-/* OUR STORY */
+/* Câu chuyện của nhóm */
 .about-story__grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -57,7 +57,7 @@
 }
 
 
-/* SECTION HEADING */
+/* Tiêu đề các phần */
 .about-section-heading {
     max-width: 680px;
     margin: 0 auto 40px;
@@ -75,7 +75,7 @@
 }
 
 
-/* OUR VALUES */
+/* Giá trị cốt lõi */
 .about-values__grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -122,7 +122,7 @@
 }
 
 
-/* OUR PROCESS */
+/* Quy trình tạo sản phẩm */
 .about-process__grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -174,7 +174,7 @@
 }
 
 
-/* OUR AUDIENCE */
+/* Đối tượng phù hợp */
 .about-audience__grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -225,7 +225,7 @@
 }
 
 
-/* CALL TO ACTION */
+/* Nút điều hướng cuối trang */
 .about-cta {
     padding: 72px 0;
     background: #F2DDE4;
@@ -253,7 +253,7 @@
 }
 
 
-/* TABLET */
+/* Bố cục máy tính bảng */
 @media (max-width: 1023px) {
 
     .about-hero__grid {
@@ -280,7 +280,7 @@
 }
 
 
-/* MOBILE */
+/* Bố cục điện thoại */
 @media (max-width: 767px) {
 
     .about-hero {
@@ -483,7 +483,7 @@
   width: min(1200px, calc(100% - 64px));
   margin-inline: auto;
 }
-/* FIX: OUR STORY - MOBILE RESPONSIVE */
+/* Điều chỉnh phần câu chuyện trên điện thoại */
 @media screen and (max-width: 767px) {
     .about-story__grid {
         display: grid !important;

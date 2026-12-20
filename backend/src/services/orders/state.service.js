@@ -54,9 +54,11 @@ async function transitionOrder(command) {
     const order = await paymentOrder.findOrderForPayment({orderId:input.orderId,lock:true}, transaction);
     if (!order) throw new AppError(404, 'ORDER_NOT_FOUND', 'Không tìm thấy đơn hàng.');
     if (order.cancel_reason) throw new AppError(409, 'ORDER_CANCEL_REQUESTED', 'Đơn đang có yêu cầu hủy.');
+    // Chỉ cho chuyển từ đúng bước liền trước khi đơn đã thanh toán, không có yêu cầu hủy đang chờ.
     const previous = {in_production:'approved',handed_over:'in_production',completed:'handed_over'}[input.toStatus];
     if (order.order_status !== previous) throw new AppError(409, 'ORDER_TRANSITION_INVALID', 'Trạng thái đơn không phù hợp.');
     if (order.payment_method !== 'VNPAY' || order.payment_status !== 'paid') throw new AppError(409, 'ORDER_NOT_PAID', 'Đơn chưa được xác nhận thanh toán.');
+    // Bắt đầu sản xuất cần đúng bản thiết kế hoặc thành phẩm của từng dòng. Bàn giao và hoàn tất dựa vào trạng thái vận chuyển.
     if (input.toStatus === 'in_production') {
       const items = await itemModel.findItemsOfOrder({orderId:input.orderId}, transaction);
       const components = await itemModel.findComponentsOfOrder({orderId:input.orderId}, transaction);

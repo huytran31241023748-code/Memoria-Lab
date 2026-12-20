@@ -65,6 +65,7 @@
       </div>
     </div>
 
+    <!-- Hiện trạng thái tải, lỗi hoặc yêu cầu đăng nhập trước khi mở biểu mẫu cho chủ đơn. -->
     <section class="memory-card memory-gate" id="memory-gate" aria-live="polite">
       <div class="memory-skeleton" aria-hidden="true"></div>
       <h2 id="memory-gate-title">Đang mở trang kỷ niệm</h2>
@@ -78,6 +79,7 @@
           <div><span>Mã đơn hàng</span><strong id="memory-order-code"></strong></div>
           <div><span>Trạng thái</span><strong id="memory-payment-label">Đã thanh toán</strong></div>
         </section>
+        <!-- Phần nội dung và album gửi cùng yêu cầu lưu. Điều khiển chia sẻ dùng trạng thái nội dung đã lưu của trang. -->
         <section class="memory-card memory-story" aria-label="Nội dung kỷ niệm">
           <label for="memory-title">Tiêu đề trang kỷ niệm</label>
           <p class="memory-hint" id="memory-title-hint">Tên này sẽ hiện ở đầu trang khi người nhận quét mã QR.</p>
@@ -115,6 +117,7 @@
         </section>
         <div class="memory-sidebar">
           <aside class="memory-note"><strong>Thông tin về trang kỷ niệm QR</strong><p>Mã QR trên bản in giữ nguyên khi bạn sửa nội dung. Ảnh chia sẻ tách riêng với ba ảnh trên bản in.</p></aside>
+          <!-- Nút chia sẻ và liên kết QR thuộc trang của dòng đơn đang mở, không lấy từ ảnh trong album. -->
           <section class="memory-card memory-share" aria-labelledby="memory-share-heading">
             <div class="memory-card__heading"><h2 id="memory-share-heading">Trạng thái chia sẻ</h2><span class="memory-badge" id="memory-share-state"></span></div>
             <p id="memory-share-description" class="memory-hint"></p>
@@ -139,6 +142,7 @@
   <div data-site-footer></div>
   <script src="js/components/footer.js?v=2" defer></script>
 
+  <!-- Hộp thoại xem ảnh dùng chung cho các ảnh trong album. -->
   <dialog class="memory-dialog" id="memory-dialog" aria-labelledby="memory-dialog-title">
     <div class="memory-dialog__heading">
       <h2 id="memory-dialog-title"></h2>

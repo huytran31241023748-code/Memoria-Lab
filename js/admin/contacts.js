@@ -38,8 +38,8 @@ const layout = `<section class="ac-stats" aria-label="Thống kê yêu cầu li�
   </div>
   <div class="ac-toast" data-contact-toast role="status" aria-live="polite" hidden></div>`;
 
-// The existing API has cursor pagination, no totals or topic filter. Publish a
-// complete snapshot only after reaching next_before=null; never count one page.
+// API phân trang bằng cursor và chưa trả tổng số hoặc lọc chủ đề.
+// Chỉ dựng thống kê sau khi đã đọc hết các trang, tức khi next_before là null.
 export function mountAdminContacts(root, request = apiRequest) {
   if (!root) return null;
   if (mounted.has(root)) return mounted.get(root);
@@ -115,6 +115,7 @@ export function mountAdminContacts(root, request = apiRequest) {
       state(error.status === 401 ? 'Đăng nhập tài khoản quản trị để xem yêu cầu.' : 'Tài khoản này không có quyền xem yêu cầu liên hệ.', true);
     } else state(fallback, true);
   }
+  // Hủy lượt đọc cũ khi nạp lại hộp thư. Chỉ áp dụng phản hồi còn cùng mã lượt tải và panel vẫn đang mở.
   async function load() {
     if (busy || disposed) return;
     const version = ++generation;controller?.abort();controller = new AbortController();
@@ -144,6 +145,7 @@ export function mountAdminContacts(root, request = apiRequest) {
       if (!disposed && version === generation) root.removeAttribute('aria-busy');
     }
   }
+  // Chỉ đổi dòng và số liệu tổng sau khi phản hồi xác nhận đúng yêu cầu. Sau đó áp lại bộ lọc đang dùng.
   async function updateStatus() {
     const item = current();if (!item || busy || !complete) return;
     const version = generation, next = item.status === 'new' ? 'resolved' : 'new';

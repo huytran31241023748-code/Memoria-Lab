@@ -55,6 +55,7 @@
         <button aria-label="Giỏ hàng" class="icon-button" type="button">🛒</button>
       </div></div></header><main class="detail-page"><div class="container product-detail-notice" hidden="" id="product-detail-notice" role="status"></div><div class="container">
 <nav aria-label="Đường dẫn" class="breadcrumb detail-path"><a class="back-link" href="products.html">Tất cả sản phẩm</a><span aria-current="page" class="detail-path__current"></span></nav>
+<!-- Vùng gallery và thông tin mua hàng chỉ mở sau khi API trả đúng sản phẩm. Các hook tải ảnh và chuyển Studio nằm trong vùng này. -->
 <section aria-labelledby="product-title" class="product-detail" hidden=""><div class="product-gallery" role="group" aria-label="Ảnh sản phẩm">
   <input class="gallery-input" type="radio" name="gallery" id="view-1" checked hidden>
   <input class="gallery-input" type="radio" name="gallery" id="view-2" hidden>
@@ -119,6 +120,7 @@
   <textarea id="personal-note" name="personal-note" placeholder="Nhập yêu cầu cho sản phẩm" maxlength="500"></textarea>
 </details>
 </section>
+<!-- Tab chi tiết và quy cách được điền theo sản phẩm vừa tải. Tách khỏi gallery để cập nhật mà không dựng lại nút mua. -->
 <section aria-label="Thông tin chi tiết" class="product-tabs" hidden>
   <input aria-label="Mô tả" checked class="tab-input" id="tab-description" name="product-tab" type="radio">
   <input aria-label="Thông tin sản phẩm" class="tab-input" id="tab-specs" name="product-tab" type="radio">
@@ -141,6 +143,7 @@
   <div class="tab-panel" id="specs-panel"><h2>Thông số sản phẩm</h2><dl class="spec-list"></dl></div>
   <div class="tab-panel" id="reviews-panel"><h2>Đánh giá sản phẩm</h2><div data-review-mount></div></div>
 </section>
+<!-- Danh sách liên quan chỉ hiện khi có thẻ sản phẩm được dựng thành công. -->
 <section aria-labelledby="related-title" class="related-products" hidden>
   <div class="detail-related-heading">
     <h2 id="related-title">Có thể bạn cũng thích</h2>

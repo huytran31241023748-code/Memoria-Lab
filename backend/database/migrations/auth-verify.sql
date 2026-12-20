@@ -1,4 +1,4 @@
--- CHI DOC metadata tai khoan/thu sai/phien cua task 18:00; khong sua schema/du lieu.
+-- Chỉ đọc thông tin cấu trúc tài khoản, lượt đăng nhập sai và phiên. Tệp kiểm tra không ghi dữ liệu.
 SET NOCOUNT ON;
 SELECT DB_NAME() AS database_name,
        HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','CREATE TABLE') AS can_create_table,
@@ -51,4 +51,4 @@ WHERE SCHEMA_NAME(t.schema_id)=N'dbo' AND t.name IN(N'users',N'login_attempts',N
 SELECT OBJECT_NAME(fk.parent_object_id) AS table_name,fk.name AS fk_name,OBJECT_NAME(fk.referenced_object_id) AS referenced_table,fk.is_disabled,fk.is_not_trusted
 FROM sys.foreign_keys AS fk JOIN sys.tables AS t ON t.object_id=fk.parent_object_id
 WHERE SCHEMA_NAME(t.schema_id)=N'dbo' AND t.name IN(N'users',N'login_attempts',N'auth_sessions');
--- 19 cot MATCH_COLUMN_ONLY khong thay nghiem thu PK/FK/UNIQUE/CHECK/default/collation/IDENTITY.
+-- 19 cột ở kết quả MATCH_COLUMN_ONLY chỉ xác nhận phần cột. Kiểm tra riêng khóa chính, khóa ngoại, UNIQUE, CHECK, giá trị mặc định, collation và IDENTITY.

@@ -1,4 +1,4 @@
-// Isolated browser fixture server. No Azure, real sessions, emails or customer data.
+// Máy chủ dữ liệu mô phỏng cho trình duyệt; dùng phiên, email và dữ liệu thử riêng, không gọi Azure.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');

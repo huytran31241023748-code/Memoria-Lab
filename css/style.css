@@ -50,7 +50,7 @@ a {
   margin-inline: auto;
 }
 
-/* HEADER */
+/* Thanh điều hướng đầu trang */
 .site-header {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -114,7 +114,7 @@ a {
   cursor: pointer;
 }
 
-/* HERO */
+/* Phần mở đầu */
 .hero {
   padding: 64px 0;
 }
@@ -228,7 +228,7 @@ h3 {
   font-size: 12px;
 }
 
-/* SECTIONS */
+/* Các khối nội dung */
 .section {
   padding: 64px 0;
 }
@@ -259,7 +259,7 @@ h3 {
   font-weight: 600;
 }
 
-/* HOW IT WORKS */
+/* Các bước sử dụng */
 .steps-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -286,7 +286,7 @@ h3 {
   font-size: 14px;
 }
 
-/* PRODUCT PLACEHOLDERS */
+/* Vị trí dự phòng khi chưa có thẻ sản phẩm */
 .product-grid {
   display: grid;
   gap: 16px;
@@ -319,7 +319,7 @@ h3 {
   font-weight: 600;
 }
 
-/* PHOTOBOOTH / STUDIO */
+/* Khu vực Photobooth và Studio */
 .explore-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -495,7 +495,7 @@ h3 {
   gap: 24px;
 }
 
-/* TABLET (768px - 1023px: Footer 2 cột theo Mục 4 PDF) */
+/* Máy tính bảng từ 768px đến 1023px: chân trang hai cột theo mục 4 của tài liệu thiết kế. */
 @media (max-width: 1023px) {
   .container {
     width: min(100% - 48px, 1200px);
@@ -546,7 +546,7 @@ h3 {
   }
 }
 
-/* MOBILE (<= 767px: Footer 1 cột, các nhóm xếp dọc theo Mục 4 PDF) */
+/* Điện thoại từ 767px trở xuống: chân trang một cột theo mục 4 của tài liệu thiết kế. */
 @media (max-width: 767px) {
   .container {
     width: calc(100% - 32px);
@@ -913,7 +913,7 @@ h3 {
   line-height: 1.6;
 }
 
-/* Moc cuon cua cac the danh sach duoc lien ket tu trang chu. */
+/* Mốc cuộn của các thẻ danh sách được liên kết từ trang chủ. */
 #product-01,
 #product-02,
 #product-03,

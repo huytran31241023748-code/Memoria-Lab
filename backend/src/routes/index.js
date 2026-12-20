@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const router = Router();
+// Ghép đường dẫn của từng module dưới tiền tố API do ứng dụng đặt. Module con giữ phần kiểm tra quyền tương ứng.
 router.use(require('./health.routes'));
 router.use('/auth', require('./auth.routes'));
 router.use('/products', require('./products.routes'));

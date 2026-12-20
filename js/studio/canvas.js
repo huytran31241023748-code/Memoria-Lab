@@ -322,6 +322,7 @@ async function mountStudioCanvasInternal({
     });
   }
 
+  // Ảnh mới được phủ kín ô theo hình học ban đầu, sau đó giới hạn vị trí để không lộ mép trống khi kéo hoặc phóng to.
   function addImageNode(source, transform, image) {
     const bounds = initialSlotBounds.get(source.slot_index);
     const slotGroup = createSlotGroup(source);
@@ -427,6 +428,7 @@ async function mountStudioCanvasInternal({
 
   let backgroundRequest = 0;
   let backgroundReady = true;
+  // Lớp nền có thể dùng màu hoặc ảnh. Kích thước ảnh nền theo khung thiết kế, độc lập với lớp ảnh người dùng.
   async function drawBackground() {
     const request = ++backgroundRequest;
     const saved = currentConfig.background;
@@ -464,6 +466,7 @@ async function mountStudioCanvasInternal({
     backgroundLayer.batchDraw();
   }
 
+  // Trang trí được vẽ theo kiểu khung và kích thước canvas. Tách lớp này khỏi ảnh để đổi khung hoặc dựng lại nền không làm đổi vị trí ảnh.
   function drawFrameDecorations() {
     frameLayer.destroyChildren();
     trimLayer.destroyChildren();
@@ -839,6 +842,7 @@ async function mountStudioCanvasInternal({
     guideLayer.batchDraw();
   }
 
+  // Đổi tọa độ đang hiển thị về đơn vị thiết kế trước khi lưu để mở lại đúng vị trí trên màn hình có tỷ lệ khác.
   function readNodeTransform(node) {
     const slot = node.getAttr("slotIndex");
     const index = currentConfig.image_transforms.findIndex((item) => item.slot_index === slot);
@@ -1238,6 +1242,7 @@ async function mountStudioCanvasInternal({
       .map((source) => source.slot_index);
   }
 
+  // Xuất ảnh ở mật độ điểm ảnh riêng. Dùng trạng thái canvas hiện tại để vị trí, hiệu ứng và vùng cắt nhất quán với bản xem trước.
   async function exportDataUrl(pixelRatio = 2) {
     const rendering = pendingRender;
     await rendering;

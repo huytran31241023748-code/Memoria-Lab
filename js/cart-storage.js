@@ -152,6 +152,7 @@
       : null;
   }
 
+  // Định danh dòng giỏ theo sản phẩm, tùy chọn đã chuẩn hóa và ghi chú để chỉ gộp các dòng cùng cấu hình.
   function itemIdentity(productId, entry) {
     const clean = normalizeCustomization(entry);
 
@@ -162,6 +163,7 @@
     ]);
   }
 
+  // Đọc được dữ liệu cũ nhưng bỏ dòng không hợp lệ. Khi đã có danh mục, tính lại giá và nhãn theo sản phẩm hiện tại trước khi ghi lại giỏ.
   function sanitizeCartItems(data, products) {
     const report = {
       kept: 0,
@@ -313,6 +315,7 @@
     return writeRaw(JSON.stringify(items));
   }
 
+  // Khôi phục trạng thái từ trình duyệt qua cùng bộ kiểm tra dùng cho lưu giỏ, tránh đưa dữ liệu sai trở lại giao diện.
   function restore() {
     const report = {
       status: "ok",

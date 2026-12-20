@@ -156,6 +156,7 @@
     });
     window.MemoriaProductDetailPhotoState = uploadSection.getUploadedPhotoState;
 
+    // Khôi phục ảnh đang chờ của đúng dòng giỏ. Giữ thứ tự và kiểm tra lại dữ liệu cũ trước khi cho khách tiếp tục.
     async function restorePendingUploads() {
       const cartItemId = new URLSearchParams(window.location.search).get("cart_item_id");
       if (!cartItemId || (!productPageOnly && !studioSupported)) return;
@@ -200,6 +201,7 @@
     }
     void restorePendingUploads();
 
+    // Xác minh các ảnh đã chọn trước khi bàn giao. Giữ các ảnh hợp lệ trong trạng thái hiện tại nếu một lượt tải chưa hoàn tất.
     async function savePhotos() {
       if (savePhotosButton.disabled) return;
       savePhotosButton.disabled = true;

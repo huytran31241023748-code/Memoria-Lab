@@ -17,6 +17,7 @@
   };
   const format = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   let page = 1;
+  // Giữ riêng trạng thái đang tải, lỗi và danh sách rỗng. Trang hiện tại và thứ tự các đánh giá đi theo dữ liệu phản hồi.
   async function load() {
     mount.replaceChildren(node('p', 'review-notice', 'Đang tải đánh giá…'));
     try {

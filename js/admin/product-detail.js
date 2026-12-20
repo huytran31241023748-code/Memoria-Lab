@@ -321,6 +321,7 @@ export function mountProductDetail(root, { request, categories, currency, timest
     return fields;
   }
 
+  // Kiểm tra dữ liệu biểu mẫu trước khi ghi. Phản ánh lỗi về đúng trường và giữ phần đã nhập nếu yêu cầu thất bại.
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const current = screen;

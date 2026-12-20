@@ -1,4 +1,4 @@
-// A provenance URL alone is not license evidence. Missing evidence stays pending.
+// Đường dẫn nguồn chưa đủ để xác nhận giấy phép. Nếu thiếu minh chứng, giữ tài nguyên ở trạng thái chờ.
 function templateSeedLicense(template) {
   const licenseSource = typeof template.license_source === 'string' && template.license_source.trim()
     ? template.license_source.trim() : null;

@@ -250,6 +250,7 @@ function validateConfig(configPath, template, projectRoot, location, errors, exp
 }
 
 // Đối chiếu khổ, vùng ảnh, lớp khóa và QR theo sản phẩm; không sửa cấu hình để làm kiểm tra đạt.
+// Đối chiếu cấu hình của mẫu với kích thước, số ô và vùng bắt buộc theo sản phẩm. Báo sai khác ở mục cụ thể để dễ sửa đầu vào.
 function validateConfigData(config, template, projectRoot, location, errors, expectedPhotoCount) {
   if (!isRecord(config)) {
     addError(errors, "SVA-CONFIG-SHAPE", `${location}.config_path`, "config root must be an object");
@@ -444,6 +445,7 @@ function validateConfigData(config, template, projectRoot, location, errors, exp
   }
 }
 
+// Kiểm tra ảnh xem trước theo cùng thông tin tài nguyên. Tách lỗi file khỏi lỗi mô tả mẫu.
 function validatePreview(previewPath, manifest, projectRoot, location, errors) {
   if (path.extname(previewPath).toLowerCase() !== ".svg") return;
   let svg;
@@ -520,6 +522,7 @@ function validateHistoricalSp6(projectRoot, errors) {
   }
 }
 
+// Xác minh manifest theo các nhóm tệp nguồn, thể loại và liên kết mẫu, rồi gom lỗi trước khi quyết định kết quả.
 function validateManifestData(manifest, options = {}) {
   const projectRoot = path.resolve(options.projectRoot || PROJECT_ROOT);
   const errors = [];

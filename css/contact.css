@@ -1,3 +1,4 @@
+/* Bảng màu và các thành phần nền chỉ áp dụng trong trang Liên hệ. */
 .contact-page {
   --contact-wine: #852747;
   --contact-berry: #a4365a;
@@ -232,6 +233,7 @@ a.contact-channel:is(:focus-visible, :active) .contact-channel__icon { backgroun
 .contact-support__sparkles span:nth-child(5) { bottom: -19px; left: 28%; font-size: .72em; }
 .contact-support :is(a, button, input, select, textarea):focus-visible { outline-color: #e996b3; }
 
+/* Biểu mẫu dùng trạng thái gửi/lỗi riêng. Biên nhận được dựng sau khi có mã yêu cầu hợp lệ. */
 .contact-form { position: relative; z-index: 3; min-width: 0; padding: clamp(16px, 3.5vw, 34px); border: 1px solid #f3dce2; border-radius: 24px; background: #fffdfd; color: var(--contact-ink); box-shadow: 0 14px 38px rgb(65 13 31 / 20%); }
 .contact-form__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .76rem 1rem; min-inline-size: 0; padding: 0; margin: 0; border: 0; }
 .contact-form label { display: block; min-width: 0; font-size: .84rem; font-weight: 600; }
@@ -307,6 +309,7 @@ a.contact-channel:is(:focus-visible, :active) .contact-channel__icon { backgroun
   .contact-support__notes li:hover { background: #fff4f92d; border-color: #fff0ef75; }
 }
 
+/* Chỉ chạy hoạt ảnh trang trí khi khách không yêu cầu giảm chuyển động. */
 @media (prefers-reduced-motion: no-preference) {
   .contact-snow {
     display: block;
@@ -439,6 +442,7 @@ a.contact-channel:is(:focus-visible, :active) .contact-channel__icon { backgroun
   }
 }
 
+/* Giảm số cột và khoảng cách trên màn nhỏ, giữ vùng ngắm của nút và biểu mẫu. */
 @media (max-width: 980px) {
   .contact-channel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact-topics article { flex-wrap: wrap; }
@@ -467,6 +471,7 @@ a.contact-channel:is(:focus-visible, :active) .contact-channel__icon { backgroun
   .contact-form button { width: 100%; justify-content: center; }
 }
 
+/* Khi khách yêu cầu giảm chuyển động, nội dung và phản hồi gửi vẫn hiển thị bằng trạng thái tĩnh. */
 @media (prefers-reduced-motion: reduce) {
   html:has(.contact-page) { scroll-behavior: auto; }
   .contact-photo-card__image img, .contact-channel, .contact-channel__icon, .contact-topics article,

@@ -96,6 +96,7 @@ export function mountAccountHeader(document, location = document.defaultView.loc
   }
 
   // Chọn liên kết và mục điều hướng tương ứng với vai trò của phiên.
+  // Dựng thanh tài khoản từ trạng thái phiên. Phiên khách và quản trị có đích điều hướng riêng trước khi cập nhật thông báo hoặc ảnh đại diện.
   function render() {
     if (state.kind === 'user' || state.kind === 'guest') {
       const signature = state.kind === 'user' ? `${user.id}:${user.role}` : 'guest';

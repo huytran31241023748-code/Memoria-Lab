@@ -1,3 +1,4 @@
+// Dùng lỗi SQL mô phỏng để đối chiếu phân loại và cách tách nhật ký kỹ thuật khỏi phản hồi công khai.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { databaseDiagnostic, readiness } = require('../src/services/health.service');

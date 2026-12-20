@@ -181,6 +181,7 @@ async function getOrderItemPrint(command, { db = database, fileStorage = storage
 function createOrderPrintDispatcher({ db = database, processItem = getOrderItemPrint } = {}) {
   let running;
   let timer;
+  // Mỗi tiến trình chỉ chạy một lượt quét. Đánh dấu các dòng hết số lần thử trước khi lấy lô còn chờ hoặc quá hạn giữ quyền xử lý.
   async function drainPendingOrderPrints() {
     if (running) return running;
     running = (async () => {
@@ -218,6 +219,7 @@ function createOrderPrintDispatcher({ db = database, processItem = getOrderItemP
     })().finally(() => { running = undefined; });
     return running;
   }
+  // Chỉ bật bộ quét khi kho tệp đã cấu hình. Hàm dừng hủy lịch quét tiếp theo khi tiến trình đóng.
   function start() {
     if (timer || !readConfig().storage.configured) return () => {};
     const wake = () => drainPendingOrderPrints().catch(() => console.error("ORDER_PRINT_QUEUE_UNAVAILABLE"));

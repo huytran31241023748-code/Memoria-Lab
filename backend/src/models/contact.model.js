@@ -3,6 +3,7 @@ const { AppError } = require("../utils/app-error");
 
 const PAGE_SIZE = 25;
 
+// Mã gửi đồng thời là khóa chống lưu trùng. Chỉ trả biên nhận cũ nếu từng trường nội dung còn khớp.
 async function saveContact(data) {
   const pool = await getPool();
   try {
@@ -32,6 +33,7 @@ async function saveContact(data) {
   }
 }
 
+// Đọc dư một dòng để biết còn trang sau. Cursor là mã của dòng cuối đã trả.
 async function listContacts({ status, beforeId }) {
   const pool = await getPool();
   const result = await pool.request().input("status", sql.VarChar(12), status).input("beforeId", sql.Int, beforeId)
@@ -44,6 +46,7 @@ async function listContacts({ status, beforeId }) {
   return { items, next_before: result.recordset.length > PAGE_SIZE ? items.at(-1).contact_id : null };
 }
 
+// Giữ mốc xử lý khi đánh dấu đã xử lý lần nữa. Mở lại yêu cầu sẽ xóa mốc này.
 async function setContactStatus({ contactId, status }) {
   const pool = await getPool();
   const { recordset } = await pool.request().input("id", sql.Int, contactId).input("status", sql.VarChar(12), status)

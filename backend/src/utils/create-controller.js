@@ -1,3 +1,4 @@
+// Chuyển phần dữ liệu HTTP cần thiết vào tầng nghiệp vụ và thống nhất cấu trúc phản hồi thành công.
 function createController(operation) {
   return async (req, res) => {
     const data = await operation({

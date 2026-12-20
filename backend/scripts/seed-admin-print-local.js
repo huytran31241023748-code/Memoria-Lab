@@ -1,4 +1,4 @@
-// Explicit QA data only. No migrations, real payment or production bucket writes.
+// Chỉ tạo dữ liệu kiểm thử đã định rõ; giữ nguyên schema, giao dịch thật và kho tệp đang vận hành.
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -42,6 +42,7 @@ async function verifyLocal() {
   if (identity.db !== 'MemoriaLab_CuongGD3_AdminAssets' || identity.server_name !== 'PhuCuong\\SQLEXPRESS02' || identity.edition !== 4) throw Error('LOCAL_DATABASE_REQUIRED');
   return pool;
 }
+// Chỉ tạo dữ liệu thử sau khi xác nhận đúng môi trường. Các mẫu được gắn tiền tố định danh để dễ đối chiếu lượt chạy.
 async function main() {
   if (!process.argv.includes('--create') || fs.existsSync(fixturePath)) throw Error('EXPLICIT_CREATE_OR_EXISTING_FIXTURE_REVIEW_REQUIRED');
   const pool = await verifyLocal();
@@ -87,6 +88,7 @@ async function main() {
       { user: userId, purpose: kind, key: asset[`${kind}Key`], bytes: asset.bytes, width: asset.width, height: asset.height });
       asset[`${kind}FileId`] = file.file_id;
     }
+    // Tra mẫu thiết kế hiện có trước khi tạo fixture. Mỗi phiên bản tạo đúng tham chiếu mà màn sản xuất dùng để phân biệt tình trạng tệp.
     async function design(product, templateCode, assetName, group = null) {
       const [template] = await query(`SELECT TOP(1) template_id,physical_size,config_json FROM dbo.templates
         WHERE template_code=@code AND license_status='confirmed' ORDER BY template_version DESC;`, { code: templateCode });

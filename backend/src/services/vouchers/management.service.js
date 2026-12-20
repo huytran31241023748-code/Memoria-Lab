@@ -35,6 +35,7 @@ function readDate(value, label) {
   return date;
 }
 
+// Chuẩn hóa kiểu, mức giảm, giới hạn, thời gian và sản phẩm áp dụng trước khi vào giao dịch. Biểu thị cận không đặt bằng null theo hợp đồng API.
 function readVoucher(body = {}) {
   const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
   const { type, value, scope, status } = body;

@@ -1,3 +1,4 @@
+-- Tạo hộp thư Liên hệ một lần trên cơ sở dữ liệu ứng dụng. Có thể chạy lại khi bảng đã tồn tại.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 
@@ -8,6 +9,7 @@ BEGIN TRY
     BEGIN TRANSACTION;
     IF OBJECT_ID(N'dbo.contact_messages', N'U') IS NULL
     BEGIN
+        -- Mã gửi duy nhất giúp model trả lại biên nhận cũ khi khách gửi lại cùng nội dung.
         CREATE TABLE dbo.contact_messages (
             contact_id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_contact_messages PRIMARY KEY,
             request_id UNIQUEIDENTIFIER NOT NULL CONSTRAINT UQ_contact_messages_request UNIQUE,
@@ -25,6 +27,7 @@ BEGIN TRY
                 (status = 'new' AND resolved_at IS NULL) OR (status = 'resolved' AND resolved_at IS NOT NULL)
             )
         );
+        -- Hộp thư lọc theo trạng thái và đọc lùi theo mã yêu cầu để phân trang.
         CREATE INDEX IX_contact_messages_inbox ON dbo.contact_messages(status, contact_id DESC);
     END;
     COMMIT TRANSACTION;

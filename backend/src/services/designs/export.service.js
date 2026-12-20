@@ -108,6 +108,7 @@ function createExportService({
         versionId: input.versionId,
         userId,
       }, transaction);
+      // Đối chiếu từng ô với ảnh nguồn đã lưu đúng phiên bản. Tệp từ canvas gửi lên không thể thay thế liên kết ảnh nguồn trong SQL.
       const sourcesBySlot = new Map(sourceFiles.map((source) => [source.slot_index, source]));
       if (!Array.isArray(config.source_images)
         || config.source_images.length === 0
@@ -150,6 +151,7 @@ function createExportService({
         throw new AppError(422, "DESIGN_FILE_METADATA_INVALID", "Preview và PNG in phải là hai file riêng.");
       }
 
+      // Gửi lại đúng cặp tệp xem trước và tệp in là cùng một yêu cầu. Cặp khác phải tạo phiên bản mới để giữ bản đã xuất.
       if (version.preview_file_id != null || version.print_file_id != null) {
         if (version.preview_file_id === input.previewFileId
           && version.print_file_id === input.printFileId) {

@@ -1,4 +1,4 @@
-// Explicit isolated SQL test; fixture metadata has no R2 object and is never reported as a real download.
+// Kiểm thử SQL riêng theo yêu cầu; bản ghi mẫu chưa có tệp R2 nên không được tính là tải tệp thật.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');

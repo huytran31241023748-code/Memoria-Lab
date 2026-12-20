@@ -25,6 +25,7 @@ export function collectStudioFileIds(photoState) {
   return ids;
 }
 
+// Chuẩn bị dữ liệu Studio từ trang sản phẩm. Giữ mã sản phẩm, lựa chọn và ngữ cảnh dòng giỏ để bước tiếp theo mở đúng thiết kế.
 export async function beginProductStudioHandoff({
   product,
   photoState,
@@ -39,7 +40,7 @@ export async function beginProductStudioHandoff({
   const fileIds = collectStudioFileIds(photoState);
   if (productId !== Number(photoState.productId)) throw new Error("Sản phẩm và danh sách ảnh không khớp.");
 
-  // Preflight sessionStorage before creating a cart line, avoiding an orphan line if storage is blocked.
+  // Kiểm tra khả năng ghi sessionStorage trước khi tạo dòng giỏ, tránh để lại dòng không nhận được dữ liệu bàn giao.
   const probe = `${HANDOFF_KEY}:probe`;
   storage.setItem(probe, "1");
   storage.removeItem(probe);
@@ -207,6 +208,7 @@ export function collectPendingPhotoGroups(photoState) {
   return groups;
 }
 
+// Khi chuyển giỏ trình duyệt, giữ khóa dòng từ dữ liệu hiện có để kết quả được gắn lại đúng cấu hình.
 export async function mergeBrowserCart({ request, guestCartApi, targetIndex = -1, quantity }) {
   const items = typeof guestCartApi.getCart === "function" ? guestCartApi.getCart() : [];
   if (!items.length) return { cartItemId: null, items: [] };
@@ -247,6 +249,7 @@ export async function mergeBrowserCart({ request, guestCartApi, targetIndex = -1
   };
 }
 
+// Đưa ảnh đã xác minh vào dòng giỏ theo chế độ hiện tại: cập nhật dòng đang sửa hoặc thêm dòng khi bắt đầu từ trang sản phẩm.
 export async function saveProductPhotosToCart({
   product,
   photoState,

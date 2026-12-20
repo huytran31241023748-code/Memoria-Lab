@@ -9,6 +9,7 @@ const origin = "https://memoria.example.test";
 const form = { request_id: randomUUID(), full_name: "Người gửi thử", email: "help@example.test",
   topic: "product", message: "Mình muốn hỏi về quà tặng." };
 
+// Khởi động HTTP thử với tầng lưu giả lập để kiểm tra luồng biểu mẫu và quyền đọc hộp thư.
 async function start(t) {
   const previous = process.env.APP_BASE_URL;
   process.env.APP_BASE_URL = origin;

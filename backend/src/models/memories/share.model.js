@@ -1,9 +1,11 @@
 const { getPool, sql } = require("../../config/database");
 
+// Trang công khai phải đang chia sẻ, còn hiệu lực và thuộc đúng một dòng SP7 đã thanh toán, chưa hủy.
 async function findSharedContent({ shareCode, fileId }) {
   const pool = await getPool();
   const result = await pool.request()
     .input("shareCode", sql.VarChar(128), shareCode)
+    // Ảnh chia sẻ chỉ lấy từ bản sao đã sẵn sàng của chủ trang. Yêu cầu một ảnh cụ thể vẫn xét cùng điều kiện truy cập.
     .input("fileId", sql.Int, fileId ?? null)
     .query(`
       SELECT m.title, m.message, f.file_id, p.sort_no, f.storage_key, f.mime_type
