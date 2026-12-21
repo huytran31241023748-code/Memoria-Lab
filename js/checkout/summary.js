@@ -23,7 +23,7 @@ function thumbnails(item) {
   return `<div class="checkout-line__images" aria-hidden="true">${images}</div>`;
 }
 
-export function renderCheckoutSummary(cart, totals, voucherCode = "", shippingHint = "Chọn địa chỉ để tính phí") {
+export function renderCheckoutSummary(cart, totals, voucherCode = "", shippingHint = "Chọn địa chỉ để tính phí", linesExpanded = false) {
   const items = (cart?.items || []).map((item) => {
     const options = (item.options || []).map((o) => `${escapeHtml(o.option_label)}: ${escapeHtml(o.value_label)}`).join(" · ");
     const quantity = Number(item.quantity);
@@ -47,14 +47,26 @@ export function renderCheckoutSummary(cart, totals, voucherCode = "", shippingHi
         <span class="checkout-line__qty">× ${quantity}</span>
         <span class="checkout-line__total">${linePrice}</span>
       </li>`;
-  }).join("");
+  });
+  // Hai dòng đầu luôn hiện. Các dòng còn lại vẫn nằm trong giỏ dùng để tính tiền và tạo đơn.
+  const previewCount = 2;
+  const extraItems = items.slice(previewCount);
   // Phân biệt chưa có báo phí với đơn đã được miễn phí vận chuyển.
   const fee = totals.shippingFee === null
     ? `<span class="checkout-shipping-hint">${escapeHtml(shippingHint)}</span>`
     : totals.shippingFee === 0 ? "Miễn phí" : formatVnd(totals.shippingFee);
   return `
-    <ul class="checkout-lines" id="checkout-lines">${items}</ul>
-    ${cart?.items?.length > 3 ? `<button type="button" class="checkout-lines-toggle" aria-controls="checkout-lines" aria-expanded="false">Xem thêm (${cart.items.length - 3})</button>` : ""}
+    <div class="checkout-order-items">
+      <ul class="checkout-lines">${items.slice(0, previewCount).join("")}</ul>
+      ${extraItems.length ? `
+        <details class="checkout-extra-lines"${linesExpanded ? " open" : ""}>
+          <summary>
+            <span class="checkout-lines-more">Xem thêm ${extraItems.length} sản phẩm</span>
+            <span class="checkout-lines-less">Thu gọn danh sách</span>
+          </summary>
+          <ul class="checkout-lines">${extraItems.join("")}</ul>
+        </details>` : ""}
+    </div>
     <div id="checkout-voucher" class="checkout-voucher"></div>
     <dl class="cart-summary__list">
       <div class="cart-summary__row"><dt>Tổng tiền sản phẩm</dt><dd>${formatVnd(totals.subtotal)}</dd></div>

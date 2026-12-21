@@ -20,18 +20,6 @@ export async function mountCheckout(document) {
   const form = root.querySelector("#checkout-form");
   const recipientToggle = form.querySelector(".checkout-recipient-toggle");
   const recipientFields = form.querySelector("#checkout-recipient-fields");
-  const productsToggle = recipientToggle.cloneNode(true);
-  productsToggle.className = "checkout-products-toggle";
-  productsToggle.setAttribute("aria-controls", "checkout-lines");
-  root.querySelector("#checkout-summary-title").append(productsToggle);
-  function setProductsCollapsed(collapsed) {
-    productsToggle.setAttribute("aria-expanded", String(!collapsed));
-    productsToggle.setAttribute("aria-label", collapsed ? "Xem tất cả sản phẩm" : "Thu gọn danh sách sản phẩm");
-  }
-  setProductsCollapsed(false);
-  productsToggle.addEventListener("click", () => {
-    setProductsCollapsed(productsToggle.getAttribute("aria-expanded") === "true");
-  });
   // Chỉ ẩn các ô nhập, giữ nguyên dữ liệu và thẻ địa chỉ đã lưu.
   function setRecipientCollapsed(collapsed) {
     recipientFields.hidden = collapsed;
@@ -41,10 +29,7 @@ export async function mountCheckout(document) {
   }
   recipientToggle.addEventListener("click", () => setRecipientCollapsed(!recipientFields.hidden));
   document.defaultView.matchMedia?.("(width < 768px)")?.addEventListener?.("change", (event) => {
-    if (!event.matches) {
-      setRecipientCollapsed(false);
-      setProductsCollapsed(false);
-    }
+    if (!event.matches) setRecipientCollapsed(false);
   });
   const summary = root.querySelector("#checkout-summary");
   const message = root.querySelector("#checkout-message");
@@ -164,28 +149,17 @@ export async function mountCheckout(document) {
     }
   }
 
-  // Chỉ thu gọn phần hiển thị, giữ nguyên các dòng tính tiền khi đổi mã hoặc địa chỉ.
-  let linesExpanded = false;
-  function setLinesExpanded(button, expanded) {
-    linesExpanded = expanded;
-    button.setAttribute("aria-expanded", String(expanded));
-    button.textContent = expanded ? "Thu gọn" : `Xem thêm (${state.cart.items.length - 3})`;
-  }
-  summary.addEventListener("click", (event) => {
-    const button = event.target.closest(".checkout-lines-toggle");
-    if (button) setLinesExpanded(button, !linesExpanded);
-  });
-
   function refresh() {
     const after = (state.cart?.subtotal || 0) - (state.voucher?.discountTotal || 0);
     const server = state.serverTotals;
     const totals = server
       ? { subtotal: server.subtotal, discountTotal: server.discount_total, shippingFee: server.shipping_fee, grandTotal: server.grand_total }
       : computeTotals(state.cart, state.voucher, shippingFeeFor(state.quote, after));
-    summary.innerHTML = renderCheckoutSummary(state.cart, totals, state.voucher?.code, shippingHint);
-    productsToggle.hidden = state.cart.items.length < 2;
-    const toggle = summary.querySelector(".checkout-lines-toggle");
-    if (toggle && linesExpanded) setLinesExpanded(toggle, true);
+    // Giữ trạng thái mở và điểm đặt bàn phím khi bảng tiền được cập nhật.
+    const extra = summary.querySelector(".checkout-extra-lines");
+    const toggleFocused = extra?.firstElementChild === document.activeElement;
+    summary.innerHTML = renderCheckoutSummary(state.cart, totals, state.voucher?.code, shippingHint, extra?.open);
+    if (toggleFocused) summary.querySelector(".checkout-extra-lines > summary")?.focus({ preventScroll: true });
     loadPreviews();
     actions.hidden = !state.cart?.items.length;
     amount.textContent = totals.grandTotal == null ? "—" : formatVnd(totals.grandTotal);
