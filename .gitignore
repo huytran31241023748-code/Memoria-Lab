@@ -15,6 +15,11 @@ coverage/
 .DS_Store
 # Optional local Superpowers visual/session artifacts, never customer assets.
 .superpowers/
+# Bản tự nhận diện AI tạo local từ ai-development-skills/.
+/.agents/skills/
+/.claude/skills/
+/CLAUDE.md
+/GEMINI.md
 # Bản xem thử dùng dữ liệu giả chỉ chạy trên máy, không bàn giao.
 js/reviews/preview-*-local.html
 js/reviews/preview-*-local.js

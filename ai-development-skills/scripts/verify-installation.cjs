@@ -1,5 +1,4 @@
-// Kiểm tra phiên bản nguồn đã chốt và các bản sao mà công cụ tìm thấy tại thư mục riêng.
-// Bước kiểm tra này chỉ đọc tệp local, không cài gói hay chạy lệnh thay đổi ứng dụng.
+// Kiểm tra nguồn đã chốt. Chỉ --sync tạo bản nhận diện AI trên máy làm việc.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -7,8 +6,10 @@ const crypto = require('node:crypto');
 const projectRoot = path.resolve(__dirname, '../..');
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../upstream.json'), 'utf8'));
 const sourceRoot = path.join(__dirname, '../superpowers');
-const write = process.argv.includes('--sync');
-const unknown = process.argv.slice(2).filter(arg => arg !== '--sync');
+const args = process.argv.slice(2);
+const write = args.includes('--sync');
+const requireNative = write || args.includes('--check-native');
+const unknown = args.filter(arg => arg !== '--sync' && arg !== '--check-native');
 if (unknown.length) throw new Error(`Unknown arguments: ${unknown.join(', ')}`);
 const errors = [];
 // Git lưu phiên bản nguồn bằng LF, còn bản làm việc trên Windows có thể dùng CRLF.
@@ -50,9 +51,20 @@ if (errors.length) throw new Error(errors.join('\n'));
 const nativeFiles = Object.keys(manifest.sha256).filter(relative => relative.startsWith('skills/'));
 const expectedNative = new Map(nativeFiles.map(relative => [relative.slice(7), relative]));
 expectedNative.set('LICENSE', 'LICENSE');
+let checkedNative = 0;
 for (const relativeRoot of manifest.nativeRoots) {
   const nativeRoot = path.resolve(projectRoot, relativeRoot);
   if (!nativeRoot.startsWith(projectRoot + path.sep)) throw new Error('Invalid native root');
+  // Clone mới chỉ cần nguồn chính. Nếu đã có bản local của bộ skill thì kiểm tra cả bản đó.
+  const hasNativeCopy = ['LICENSE', ...manifest.skills].some(name => fs.existsSync(path.join(nativeRoot, name)));
+  if (!requireNative && !hasNativeCopy) continue;
+  const parent = path.dirname(nativeRoot);
+  for (const directory of [parent, nativeRoot]) {
+    if (fs.existsSync(directory) && fs.lstatSync(directory).isSymbolicLink()) {
+      throw new Error(`Unexpected symlink in native skill path: ${directory}`);
+    }
+  }
+  checkedNative += 1;
   for (const file of regularFiles(nativeRoot)) {
     const relative = path.relative(nativeRoot, file).split(path.sep).join('/');
     // Giữ các công cụ nhóm tự bổ sung; không ghi đè hoặc xóa tệp được tạo riêng.
@@ -72,4 +84,16 @@ for (const relativeRoot of manifest.nativeRoots) {
   }
 }
 if (errors.length) throw new Error(errors.join('\n'));
-console.log(`Superpowers ${manifest.version}: ${manifest.skills.length} skills; upstream hashes and ${manifest.nativeRoots.length} native discovery copies verified.`);
+if (write) {
+  // Tạo tệp mặc định ở lần đầu. Giữ nội dung hướng dẫn riêng nếu thành viên đã có tệp local.
+  for (const name of ['CLAUDE.md', 'GEMINI.md']) {
+    const contextSource = path.join(__dirname, '../context', name);
+    const contextTarget = path.join(projectRoot, name);
+    try {
+      fs.copyFileSync(contextSource, contextTarget, fs.constants.COPYFILE_EXCL);
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+  }
+}
+console.log(`Superpowers ${manifest.version}: ${manifest.skills.length} skills; upstream verified; ${checkedNative} native copies checked.`);

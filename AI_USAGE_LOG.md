@@ -1,5 +1,9 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## Sắp xếp hồ sơ GitHub theo repo mẫu
+
+- Codex đối chiếu repo mẫu, sắp xếp lại README và chuyển các bản sao dùng để nhận diện skill sang cách tạo local. Bản nguồn, giấy phép và nội dung khai báo AI được dẫn từ tài liệu nhóm. Phạm vi kiểm tra gồm cây tệp Git, liên kết tài liệu, đầu ra build và kiểm thử hồi quy.
+
 ## Đồng bộ tài liệu bàn giao sau PR #113
 
 - Codex đối chiếu tài liệu repo với bản đã merge, ảnh xác minh Azure, hồ sơ kiểm thử và bảng phân công Word. Cập nhật danh mục khai báo và prompt đại diện theo các bản ghi có sẵn.

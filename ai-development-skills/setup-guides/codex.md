@@ -2,7 +2,7 @@
 
 Nguồn chính thức: https://developers.openai.com/codex/skills (có thể chuyển tới ChatGPT Learn). Codex quét `.agents/skills` từ thư mục làm việc lên root repository; name/description giúp chọn skill, không có nghĩa mọi body được nạp từ đầu.
 
-1. Checkout nhánh có thay đổi, mở Memoria-Lab làm workspace.
+1. Mở Memoria Lab và chạy `node ai-development-skills/scripts/verify-installation.cjs --sync` nếu cần Codex tự nhận diện các skill.
 2. Đọc `AGENTS.md` và `ai-development-skills/PROJECT-INTEGRATION.md`.
 3. Xem `/skills` hoặc bộ chọn `$` trong CLI/IDE; tìm `systematic-debugging`, `writing-plans`, `verification-before-completion`.
 4. Yêu cầu đọc một skill và nêu đường dẫn thực tế trước khi giao task code.

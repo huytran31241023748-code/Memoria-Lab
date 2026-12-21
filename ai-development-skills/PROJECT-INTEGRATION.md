@@ -9,7 +9,7 @@
 ## Đọc và kích hoạt
 
 - Đọc `superpowers/skills/using-superpowers/SKILL.md` khi bắt đầu một nhiệm vụ phát triển nếu công cụ chưa tự nạp; sau đó chỉ nạp các skill liên quan, không đưa toàn bộ thư viện vào mọi prompt.
-- Cài theo repository dùng tên native không có namespace. Khi tài liệu viết `superpowers:writing-plans`, tìm skill `writing-plans` trong native skill list hoặc đọc `ai-development-skills/superpowers/skills/writing-plans/SKILL.md`. Không yêu cầu một plugin namespace không tồn tại.
+- Từ bản clone, đọc bản nguồn hoặc chạy `node ai-development-skills/scripts/verify-installation.cjs --sync` để công cụ nhận diện bản local. Skill local dùng tên native không có namespace. Khi tài liệu viết `superpowers:writing-plans`, tìm skill `writing-plans` trong native skill list hoặc đọc `ai-development-skills/superpowers/skills/writing-plans/SKILL.md`. Không yêu cầu một plugin namespace không tồn tại.
 - Đường dẫn phụ trong skill tính từ thư mục skill gốc. Khi một hướng dẫn nhắc thư mục cài/plugin của tác giả, dùng đường dẫn thật trong checkout này; không tự tạo đường dẫn máy hay biến môi trường giả.
 - Các reference Codex/Gemini/Claude và prompt reviewer được giữ đầy đủ. Đọc khả năng công cụ thực tế trước khi gọi; không giả công cụ subagent, terminal hoặc browser.
 - Khả năng cốt lõi là đọc skill/hướng dẫn. Hooks/plugin bootstrap, chẩn đoán session riêng từng hãng, visual companion và multi-agent có điều kiện môi trường; chưa được kiểm thử trong cả bốn ứng dụng chỉ bằng việc kiểm tra repository.

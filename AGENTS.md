@@ -31,7 +31,7 @@ Memoria Lab là website thương mại điện tử sản phẩm lưu niệm cá
 | GitHub Copilot (Agent Mode) | Hỗ trợ chuẩn hóa dữ liệu Studio, đối chiếu API lưu thiết kế và viết kiểm thử. | [Studio giai đoạn 2](docs/ai-usage/vuong-thi-anh/gd2-design-persistence.md) |
 | ChatGPT và Gemini | ChatGPT hỗ trợ phân tích và nối các thao tác sau mua. Gemini hỗ trợ thiết kế luồng và rà giao diện Photobooth/Studio. | [Chi tiết đơn hàng](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md) · [Luồng Sáng tạo](docs/ai-usage/vuong-thi-anh/gd3-sang-tao-photobooth.md) |
 
-Nhóm chuẩn bị [bộ 15 skill Superpowers](ai-development-skills/README.md) trong repo để dùng cùng công cụ tương thích. Thông tin phiên bản, nguồn và giấy phép nằm trong bộ skill. Phần tạo ảnh được khai báo cùng tệp ảnh và prompt tại [phụ lục hình ảnh AI](docs/ai-generated-images.md).
+Nhóm chuẩn bị [bộ 15 skill Superpowers](ai-development-skills/README.md) trong repo để dùng cùng công cụ tương thích. Thông tin phiên bản, nguồn và giấy phép nằm trong bộ skill. Đọc trực tiếp bản nguồn trên GitHub hoặc theo hướng dẫn tạo bản nhận diện local khi cần. Phần tạo ảnh được khai báo cùng tệp ảnh và prompt tại [phụ lục hình ảnh AI](docs/ai-generated-images.md).
 
 ## Cách giao việc và kiểm tra đầu ra
 

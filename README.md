@@ -6,6 +6,10 @@
 
 [Trải nghiệm website](https://memorialab.vercel.app/) · [Xem danh mục sản phẩm](https://memorialab.vercel.app/products.html) · [Hướng dẫn cài đặt trên máy mới](docs/SETUP_GUIDE.md)
 
+## Mục tiêu và thành viên
+
+Nhóm 4 phát triển Memoria Lab cho học phần Phát triển ứng dụng thương mại điện tử. Mục tiêu là cho phép khách tự thiết kế sản phẩm từ ảnh cá nhân, đặt in và theo dõi đơn trên cùng một website. [Xem tám thành viên, vai trò và bảng phân công](docs/bao-cao/README.md).
+
 ## Chức năng chính
 
 | Khu vực | Nội dung |
@@ -75,8 +79,10 @@ Bản cài thử từ kho mã nguồn đã được kiểm tra trên Node.js 24 
 
 | Nội dung | Tài liệu |
 | --- | --- |
-| Phạm vi và nghiệp vụ | [Yêu cầu hiện hành](REQUIREMENTS.md) · [Luồng nghiệp vụ](docs/business-workflow.md) · [Change Log](CHANGELOG.md) |
-| Triển khai và kiểm thử | [Hướng dẫn triển khai](docs/trien-khai/vercel.md) · [Hồ sơ kiểm thử](docs/kiem-thu/) |
+| Hướng dẫn người dùng | [Luồng trải nghiệm và đặt in](#luồng-trải-nghiệm-gợi-ý) · [Hướng dẫn và FAQ trên website](https://memorialab.vercel.app/help.html) |
+| Tài liệu thiết kế | [Giao diện và Figma](docs/ui-design.md) · [ERD và thiết kế dữ liệu](docs/database/erd-doi-chieu.md) · [Yêu cầu hiện hành](REQUIREMENTS.md) |
+| Tài liệu nhà phát triển | [Setup Guide](docs/SETUP_GUIDE.md) · [API](docs/api/README.md) · [Luồng nghiệp vụ](docs/business-workflow.md) · [Bản đồ mã nguồn](docs/architecture/file-map.md) |
+| Kiểm thử và triển khai | [Hồ sơ kiểm thử](docs/kiem-thu/) · [Nhật ký triển khai](docs/trien-khai/phien-ban.md) · [Change Log](CHANGELOG.md) |
 | Đóng góp và sử dụng AI | [Quy trình đóng góp](CONTRIBUTING.md) · [AI Agent](AGENTS.md) · [AI Usage Log](AI_USAGE_LOG.md) · [Khai báo ảnh sử dụng AI](docs/ai-generated-images.md) |
 
 [Mục lục tài liệu dự án](docs/README.md)
