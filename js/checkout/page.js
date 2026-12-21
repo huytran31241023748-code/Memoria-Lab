@@ -428,10 +428,16 @@ export async function mountCheckout(document) {
   summary.addEventListener("click", (event) => {
     const toggle = event.target.closest("[data-wallet-toggle]");
     if (toggle) {
+      const buttonTop = toggle.getBoundingClientRect().top;
       walletOpen = !walletOpen;
       toggle.setAttribute("aria-expanded", String(walletOpen));
       summary.querySelector(".cart-voucher__wallet").hidden = !walletOpen;
-      if (walletOpen) openWallet();
+      if (walletOpen) {
+        // Giữ nút mở ví tại vị trí khách vừa bấm khi khung rời chế độ bám màn hình.
+        const shift = toggle.getBoundingClientRect().top - buttonTop;
+        if (Math.abs(shift) > 1) view.scrollBy({ top: shift, behavior: "instant" });
+        openWallet();
+      }
     }
     if (event.target.closest("[data-wallet-expand]")) openWallet();
     if (event.target.closest("[data-voucher-remove], [data-wallet-clear]")) clearVoucher();

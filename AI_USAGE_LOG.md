@@ -3,7 +3,7 @@
 ## Điều chỉnh khung đơn hàng khi thanh toán
 
 - Codex hỗ trợ bỏ vùng cuộn riêng, thống nhất cách xem thêm sản phẩm và kiểm tra hồi quy trên ba kích thước bằng Chrome. [Hồ sơ kiểm thử](docs/kiem-thu/checkout-order-summary.md).
-- Codex hỗ trợ giữ khung đơn hàng bên phải khi cuộn xuống VNPay. Kiểm tra cả trường hợp khung vừa màn hình, mở danh sách dài và thay đổi chiều cao cửa sổ. [Kết quả kiểm tra tại bước VNPay](docs/kiem-thu/checkout-order-summary.md#giữ-toàn-bộ-khung-đơn-hàng-khi-cuộn-đến-vnpay).
+- Codex hỗ trợ giữ khung đơn hàng bên phải khi cuộn xuống VNPay, giới hạn điểm dừng ở đáy khung VNPay và để cả khung cuộn theo trang khi mở chọn mã. [Kết quả kiểm tra tại bước VNPay](docs/kiem-thu/checkout-order-summary.md#điểm-dừng-của-khung-đơn-hàng-và-thao-tác-chọn-mã).
 
 ## Sắp xếp hồ sơ GitHub theo repo mẫu
 

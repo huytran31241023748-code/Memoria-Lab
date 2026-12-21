@@ -212,13 +212,10 @@
   box-shadow: none;
 }
 @media (min-width: 769px) {
-  .checkout-summary--sticky {
+  /* Mép lưới trùng với đáy khung VNPay. Khi mở ví, cả khung tiếp tục theo cuộn trang. */
+  .checkout-summary--sticky:not(:has(.cart-voucher__toggle[aria-expanded="true"])) {
     position: sticky;
     top: var(--checkout-summary-top);
-  }
-  /* Kéo dài cột trái qua thẻ VNPay để đáy lưới không đẩy khung lên sau đầu trang. */
-  .checkout-layout:has(> .checkout-summary--sticky) .checkout-form {
-    padding-bottom: clamp(112px, 31vh, 280px);
   }
 }
 .checkout-summary .cart-summary__title {
