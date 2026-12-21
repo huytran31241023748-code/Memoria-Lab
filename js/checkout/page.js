@@ -32,19 +32,38 @@ export async function mountCheckout(document) {
     if (!event.matches) setRecipientCollapsed(false);
   });
   const summary = root.querySelector("#checkout-summary");
+  const summaryCard = summary.closest(".checkout-summary");
+  const siteHeader = document.querySelector(".site-header");
   const message = root.querySelector("#checkout-message");
   const submitButton = root.querySelector("#checkout-submit");
   const actions = root.querySelector(".checkout-actions");
   // Khi cuộn tới phần thanh toán, trả nút về tổng kết để không che thẻ VNPay.
   const paymentCard = root.querySelector("#payment-options").closest("fieldset");
   const view = document.defaultView;
+  function syncSummaryPosition() {
+    const top = Math.ceil(siteHeader?.getBoundingClientRect().height || 0) + 12;
+    const height = summaryCard.getBoundingClientRect().height;
+    // Chỉ giữ khung dưới đầu trang khi cả khung vừa màn hình. Mở nhiều dòng hoặc ví mã dài
+    // sẽ trả khung về luồng cuộn của trang để khách vẫn đọc được toàn bộ nội dung.
+    summaryCard.style.setProperty("--checkout-summary-top", `${top}px`);
+    summaryCard.classList.toggle(
+      "checkout-summary--sticky",
+      view.innerWidth > 768 && height > 0 && top + height + 12 <= view.innerHeight,
+    );
+  }
   function syncOrderBar() {
     const pin = view.innerWidth <= 600 && paymentCard.getBoundingClientRect().top > view.innerHeight;
     actions.classList.toggle("is-pinned", pin);
   }
   view.addEventListener("scroll", syncOrderBar, { passive: true });
   view.addEventListener("resize", syncOrderBar);
-  if (view.ResizeObserver) new view.ResizeObserver(syncOrderBar).observe(form);
+  view.addEventListener("resize", syncSummaryPosition);
+  if (view.ResizeObserver) {
+    new view.ResizeObserver(syncOrderBar).observe(form);
+    const summaryObserver = new view.ResizeObserver(syncSummaryPosition);
+    summaryObserver.observe(summaryCard);
+    if (siteHeader) summaryObserver.observe(siteHeader);
+  }
   const amount = root.querySelector("#checkout-actions-amount");
   const orderLabel = submitButton.textContent;
   const review = root.querySelector("#checkout-review");
@@ -166,6 +185,7 @@ export async function mountCheckout(document) {
     renderVoucher(totals.discountTotal);
     totalReady = totals.grandTotal != null;
     updateSubmitButton();
+    syncSummaryPosition();
     return totals;
   }
 
@@ -509,6 +529,7 @@ export async function mountCheckout(document) {
     refresh();
     root.querySelector("#checkout-layout").hidden = false;
     syncOrderBar();
+    syncSummaryPosition();
     addressBook.then(result => {
       if (result) return showSavedAddresses(result);
       saved.nextElementSibling.textContent = "Xem sổ địa chỉ";

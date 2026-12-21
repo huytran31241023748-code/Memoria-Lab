@@ -14,3 +14,7 @@ Kiểm tra bằng Chrome trên bản build cục bộ với dữ liệu API gi�
 - Nút Xem thêm thao tác được bằng bàn phím. Danh sách đủ 24 dòng khi mở và trở về hai dòng khi thu gọn.
 - Đổi địa chỉ, áp mã và xác nhận thông tin vẫn cập nhật tiền và điều kiện bật nút. Yêu cầu đặt hàng vẫn chứa đủ 24 mã dòng khi danh sách thu gọn, tổng tiền sau giảm và phương thức VNPay.
 - Luồng tạo đơn và nhận liên kết VNPay chạy qua phản hồi giả lập, không sử dụng đơn hoặc giao dịch thật.
+
+## Giữ toàn bộ khung đơn hàng khi cuộn đến VNPay
+
+Kiểm tra lại trên Chrome với 1 và 24 dòng, có phí vận chuyển và mã giảm giá. Ở 1366 × 768 và 820 × 1024, khi VNPay nằm giữa màn hình, khung bên phải hiển thị trọn vẹn dưới đầu trang, gồm tiêu đề, mã giảm giá, tổng tiền, ô xác nhận và nút Đặt hàng. Khi mở 24 dòng hoặc thu chiều cao cửa sổ xuống 465 px, khung trở về luồng cuộn của trang. Khi thu gọn hoặc khôi phục cửa sổ, khung được giữ lại nếu vừa vùng nhìn. Điện thoại 390 × 844 tiếp tục hiển thị một cột.
