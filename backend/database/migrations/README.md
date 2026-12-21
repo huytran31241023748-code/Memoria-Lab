@@ -2,11 +2,23 @@
 
 ## Xóa tài khoản khách hàng · 20/12/2026
 
-Áp dụng [auth-account-removal.sql](auth-account-removal.sql) **trước khi cập nhật backend** vì danh sách người dùng Admin cần cột `users.deleted_at`. Cần baseline, các migration hồ sơ, avatar, Wishlist và `auth-otp-social.sql`. Script tạo bảng mã xác nhận xóa và ràng buộc giữ hồ sơ đã xóa ở trạng thái khóa. Đã thử trên SQL Express riêng, chưa áp dụng Azure. [Quyền và thứ tự triển khai](../../../docs/api/account-otp-social.md).
+Áp dụng [auth-account-removal.sql](auth-account-removal.sql) **trước khi cập nhật backend** vì danh sách người dùng Admin cần cột `users.deleted_at`. Cần baseline, các migration hồ sơ, avatar, Wishlist và `auth-otp-social.sql`. Script tạo bảng mã xác nhận xóa và ràng buộc giữ hồ sơ đã xóa ở trạng thái khóa. Đã thử trên SQL Express riêng và xác nhận đã áp dụng trên `MemoriaLab_Dev`. Xem [kết quả xác minh](#xác-minh-gợi-ý-và-xác-thực-trên-azure-sql). [Quyền và thứ tự triển khai](../../../docs/api/account-otp-social.md).
 
 Nếu phải quay lại bản ứng dụng cũ, giữ cột, bảng và ràng buộc để bảo vệ hồ sơ đã xóa. Việc gỡ bản cập nhật không khôi phục dữ liệu đã ẩn danh.
 
 Để dựng database SQL Server mới trên máy cá nhân, theo [Setup Guide](../../../docs/SETUP_GUIDE.md). Bảng và ghi chép dưới đây mô tả từng đợt thay đổi, kết quả đã áp dụng và quy trình đối chiếu database hiện có.
+
+## Xác minh gợi ý và xác thực trên Azure SQL
+
+Database được kiểm tra là `MemoriaLab_Dev`. Huy chạy bằng Azure Query editor và cung cấp ảnh kết quả. Các mục dưới đây ghi đúng đầu ra đã đối chiếu.
+
+| Migration | Kết quả đọc lại trên Azure | Phạm vi xác nhận |
+| --- | --- | --- |
+| [031-recommendation-events.sql](031-recommendation-events.sql) · [PR #100](https://github.com/huytran31241023748-code/Memoria-Lab/pull/100) | Bảy kiểm tra đều có `problem_rows = 0`. | Xác nhận bảng, cột, khóa ngoại, CHECK, chỉ mục, dữ liệu định danh và việc giữ nguyên `product_views`. |
+| [auth-otp-social.sql](auth-otp-social.sql) · [PR #103](https://github.com/huytran31241023748-code/Memoria-Lab/pull/103) | `registration_codes` có 5 cột, `social_identities` có 4 cột. | Xác nhận hai bảng phục vụ OTP đăng ký và liên kết. Facebook đã rút khỏi phạm vi ứng dụng theo [Change Log](../../../CHANGELOG.md). |
+| [auth-account-removal.sql](auth-account-removal.sql) · [PR #113](https://github.com/huytran31241023748-code/Memoria-Lab/pull/113) | `deleted_at_bytes = 8`, bảng `account_deletion_codes` tồn tại và `lock_constraint_ok = 1`. | Xác nhận cột, bảng OTP và ràng buộc đã bật, được SQL Server tin cậy. |
+
+Kết quả này là kiểm tra cấu trúc. Kiểm thử thao tác và trạng thái giao diện được lưu riêng trong [hồ sơ kiểm thử](../../../docs/kiem-thu/) và [nhật ký triển khai](../../../docs/trien-khai/phien-ban.md).
 
 ## Trạng thái SQL dùng chung — cập nhật 14/12/2026 (giờ Việt Nam)
 
@@ -54,7 +66,7 @@ Bảy phiên bản mẫu confirmed đã thấy: **TPL-CD-01 v1, TPL-FR-01 v1, TP
 - [031-recommendation-events-rollback.sql](031-recommendation-events-rollback.sql) chỉ xóa bảng mới; từ chối khi còn dữ liệu nếu chưa đặt `@confirm_delete_events = 1`.
 - [031-recommendation-events-fixture.local.sql](031-recommendation-events-fixture.local.sql) là dữ liệu thử, chỉ chạy được trên `MemoriaLab_Reco_Local`, chặn Azure.
 - Đã chạy local 18/12/2026 (SQL Server 2022 Express `SQLEXPRESS`, DB `MemoriaLab_Reco_Local` dựng đủ nhóm 1–5 + 030): 031 ×2, verify 7/7, rollback rồi chạy lại, fixture ×2 đều OK.
-- **Chưa áp dụng `MemoriaLab_Dev` (Azure).** Người có quyền DDL chạy 031 rồi verify; KHÔNG chạy fixture. Chi tiết: [docs/recommendation/database-design.md](../../../docs/recommendation/database-design.md).
+- **Đã xác minh trên `MemoriaLab_Dev` (Azure).** Cả bảy kiểm tra cấu trúc đều có `problem_rows = 0`. Fixture gợi ý chỉ dùng trên SQL Server local. Chi tiết: [docs/recommendation/database-design.md](../../../docs/recommendation/database-design.md).
 
 ## Sửa tên template — Assets local, 12/12/2026
 

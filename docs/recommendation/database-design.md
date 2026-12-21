@@ -4,7 +4,7 @@ Bộ tài liệu: [README](README.md). Migration: [031-recommendation-events.sql
 
 ## 1. Bảng đã có được tận dụng (chỉ đọc, không đổi cấu trúc)
 
-Đã kiểm tra trực tiếp ngày 18/12/2026 bằng truy vấn catalog chỉ đọc trên DB local `MemoriaLab_Reco_Local` và `MemoriaLab_Dev` (Azure). Cả 10 bảng đều có ở hai nơi; FK và CHECK đều tồn tại. Azure chưa có `recommendation_events`.
+Đã kiểm tra trực tiếp ngày 18/12/2026 bằng truy vấn catalog chỉ đọc trên DB local `MemoriaLab_Reco_Local` và `MemoriaLab_Dev` (Azure). Cả 10 bảng đều có ở hai nơi; FK và CHECK đều tồn tại. Ở lần rà ngày 18/12, Azure chưa có `recommendation_events`. Mốc xác minh sau khi áp dụng được ghi ở cuối tài liệu.
 
 | Bảng | Cột dùng | Mục đích |
 | --- | --- | --- |
@@ -78,4 +78,4 @@ Filtered index và INCLUDE theo hướng dẫn của Microsoft Learn: truy vấn
 - Guard: bảng giả khác cấu trúc bị THROW 53102.
 - Test SQL thật: 7 câu INSERT sai (thiếu người, loại lạ, search thiếu từ khóa, view kèm từ khóa, cart_add thiếu sản phẩm, FK sản phẩm/người không tồn tại) đều bị từ chối.
 
-**Chưa áp dụng trên `MemoriaLab_Dev` (Azure).** Người có quyền DDL chạy 031 rồi chạy verify; KHÔNG chạy fixture. Khi chưa áp dụng, API trả 503 và trang chủ hiện danh mục dự phòng.
+**Đã xác minh trên `MemoriaLab_Dev` (Azure).** Sau khi áp dụng `031`, cả bảy kiểm tra có `problem_rows = 0`. Các kiểm tra này xác nhận bảng, cột, ràng buộc và chỉ mục, chưa xác nhận toàn bộ luồng gợi ý trên website. [Sổ migration Azure](../../backend/database/migrations/README.md#xác-minh-gợi-ý-và-xác-thực-trên-azure-sql).

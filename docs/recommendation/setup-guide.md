@@ -12,7 +12,7 @@ Bộ tài liệu: [README](README.md).
    - Chạy `backend/database/migrations/031-recommendation-events.sql`.
    - Chạy `031-recommendation-events-verify.sql`: mọi dòng `problem_rows` phải bằng 0.
 4. Tạo tài khoản thử: `node --env-file=backend/.env.reco-local backend/scripts/seed-auth.js`.
-5. Nạp dữ liệu thử: `031-recommendation-events-fixture.local.sql`. Fixture chỉ chạy được khi tên DB là `MemoriaLab_Reco_Local`; muốn dùng tên khác thì sửa dòng guard ngay trong fixture.
+5. Nạp dữ liệu thử: `031-recommendation-events-fixture.local.sql`. Fixture và bộ kiểm thử SQL dùng database local tên `MemoriaLab_Reco_Local`.
 
 ## 2. Cấu hình `backend/.env.reco-local` (Git bỏ qua theo `.env.*`)
 
@@ -67,7 +67,9 @@ npm run check
 
 ## 5. Áp dụng lên DB chung (việc của người có quyền DDL)
 
-1. Sao lưu hoặc ghi lại trạng thái, rồi chạy 031 và verify trên `MemoriaLab_Dev`.
+`MemoriaLab_Dev` đã có `031` và đã qua kiểm tra cấu trúc. Tra [sổ migration](../../backend/database/migrations/README.md#xác-minh-gợi-ý-và-xác-thực-trên-azure-sql) trước khi xử lý Azure. Các bước dưới đây dành cho môi trường chưa áp dụng.
+
+1. Sao lưu hoặc ghi lại trạng thái, chạy migration `031` rồi chạy script verify trên đúng database đích.
 2. Tài khoản ứng dụng cần SELECT/INSERT trên `recommendation_events` (đã có nếu là `db_datareader`/`db_datawriter`).
 3. Chưa áp dụng thì API trả 503, trang chủ tự chuyển sang danh mục dự phòng; không có trang nào bị lỗi.
 4. Hoàn tác bằng `031-recommendation-events-rollback.sql`. Script từ chối nếu còn dữ liệu, trừ khi đặt `@confirm_delete_events = 1`.

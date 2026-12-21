@@ -94,7 +94,8 @@ VNPay và dịch vụ vận chuyển là hệ thống bên ngoài, không phải
 | Xem trang kỷ niệm | Theo quyền chia sẻ Q06 | Của mình hoặc được chia sẻ | Theo quyền vận hành | Theo quyền chia sẻ Q06 |
 | Đánh giá sản phẩm | Không | Đã mua và đơn hoàn thành | Không đăng đánh giá thay khách | Không |
 | Quản lý dữ liệu cửa hàng và trạng thái | Không | Không | Có | Không |
-| Tải file in | Không | Chưa bổ sung quyền tải file in cho khách | Có | Không |
+| Tải file in | Không | Thành phẩm SP7 thuộc dòng đơn đã thanh toán đủ điều kiện, khi tệp sẵn sàng | Có, theo quyền và trạng thái đơn | Không |
+| Hủy liên kết Google và xóa tài khoản | Không | Chỉ tài khoản của mình, theo điều kiện xác nhận | Không thực hiện thay khách | Không |
 
 Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng thái tài nguyên. Không dùng việc ẩn nút trên giao diện thay cho kiểm tra quyền. Quyền chia sẻ QR là ngoại lệ có kiểm soát dành cho nội dung đã được phép chia sẻ, không áp dụng cho toàn bộ ảnh hoặc dữ liệu cá nhân của tài khoản.
 
@@ -116,6 +117,9 @@ Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng 
 | FR-AUTH-01 | Đăng ký, đăng nhập và đăng xuất | Đăng ký bằng email; xác thực thông tin đăng nhập; kết thúc phiên khi đăng xuất. | Guest, Customer, Admin đăng nhập | Must | Từ chối email đăng ký trùng và dữ liệu không hợp lệ; thông tin đúng đăng nhập được với đúng vai trò; đăng xuất làm mất quyền sử dụng phiên cũ. |
 | FR-AUTH-03 | Hồ sơ và địa chỉ | Xem, sửa thông tin cá nhân và địa chỉ nhận hàng của chính mình. | Customer, Admin với hồ sơ của mình | Must | Lưu và đọc lại đúng thông tin; từ chối sửa hồ sơ người khác; địa chỉ của đơn đã đặt không bị thay đổi chỉ vì cập nhật hồ sơ. |
 | FR-AUTH-04 | Đổi và khôi phục mật khẩu | Đổi mật khẩu có kiểm tra quyền; khôi phục qua email. | Customer, Admin | Should | Đổi mật khẩu yêu cầu xác minh thích hợp; liên kết khôi phục chỉ có hiệu lực theo cấu hình được chốt và không dùng lại sau khi đã sử dụng; không trả mật khẩu cũ. |
+| FR-AUTH-05 | Xác nhận email đăng ký | Gửi OTP qua Brevo khi bật xác thực đăng ký. | Guest | Should | Tạo tài khoản sau khi xác nhận mã hợp lệ. Mã có hạn, giới hạn lượt thử và gửi lại. |
+| FR-AUTH-06 | Đăng nhập và liên kết Google | Customer có thể đăng ký, đăng nhập, liên kết và hủy liên kết Google. | Guest, Customer | Should | Email trùng cần đăng nhập vào tài khoản hiện có trước khi liên kết. Hủy liên kết yêu cầu mật khẩu Memoria Lab hợp lệ để khách vẫn đăng nhập được. |
+| FR-AUTH-07 | Xóa tài khoản | Customer yêu cầu OTP qua email để đóng tài khoản và ẩn danh hồ sơ. | Customer | Should | Kiểm tra điều kiện cả khi gửi mã lẫn khi xác nhận. Chặn nếu còn đơn chưa kết thúc, giao dịch cần đối soát hoặc hoàn tiền, thư xác nhận đơn còn được xử lý hay QR đang chia sẻ. Khi xóa thành công thì thu hồi phiên và giữ lịch sử đơn. |
 | FR-CUS-02 | Lịch sử xem, mua và đơn | Xem sản phẩm đã xem, đã mua và đơn hàng của mình. | Customer | Must | Danh sách mua/đơn đúng tài khoản; mở được chi tiết và trạng thái; lịch sử xem không hiển thị dữ liệu riêng của tài khoản khác. |
 | FR-CUS-04 | Sản phẩm yêu thích | Thêm hoặc bỏ sản phẩm khỏi danh sách yêu thích. | Khách | Should | Khách chưa đăng nhập lưu trên trình duyệt. Khách đã đăng nhập lưu theo tài khoản. Tránh mục trùng và kiểm tra quyền khi ghi vào tài khoản. |
 
@@ -125,6 +129,7 @@ Backend phải kiểm tra xác thực, vai trò, quyền sở hữu và trạng 
 |---|---|---|---|---|---|
 | FR-HOME-01 | Trang chủ cửa hàng | Hiển thị banner/sự kiện/khuyến mãi, sản phẩm nổi bật và bán chạy. | Khách | Must | Hiển thị đúng dữ liệu được phép công khai; banner dẫn đúng trang; không hiển thị sản phẩm bị ẩn như sản phẩm đang bán. |
 | FR-HOME-03 | Giá và giảm giá | Thẻ và chi tiết sản phẩm hiển thị giá; có giá gốc, giá giảm và phần trăm giảm khi khuyến mãi có hiệu lực. | Khách | Must | Bộ dữ liệu trước/trong/sau khuyến mãi trả đúng giá; không hiện giảm giá đã hết hạn; phần trăm giảm theo quy tắc làm tròn Q09 và thống nhất với giá thực. |
+| FR-HOME-04 | Gợi ý sản phẩm cá nhân hóa | Xếp hạng sản phẩm trên Trang chủ dựa trên dữ liệu tương tác và đơn đã thanh toán, chưa hủy. | Khách | Should | Chỉ gợi ý sản phẩm đang bán, có lý do phù hợp với dữ liệu. Dùng kết quả bán chạy hoặc danh mục dự phòng khi thiếu dữ liệu hoặc API gặp lỗi. |
 | FR-PRD-01 | Danh mục và chi tiết | Xem loại quà, ảnh, mô tả, quy cách, chất liệu, phụ kiện và khả năng cá nhân hóa. | Khách | Must | Mở đúng sản phẩm; chỉ chọn biến thể tồn tại; sản phẩm có template chỉ hiển thị template tương thích; khổ và đơn vị đo rõ ràng. |
 | FR-PRD-02 | Tìm kiếm và sắp xếp | Tìm theo từ khóa, duyệt danh mục, sắp xếp giá/mới nhất/bán chạy. | Khách | Must | Trả kết quả đúng bộ dữ liệu kiểm thử; đổi thứ tự cho kết quả tương ứng; có thông báo khi không có kết quả; cách tính bán chạy được xác nhận tại Q12. |
 | FR-PRD-04 | Lọc kết hợp | Tối thiểu năm thuộc tính: loại sản phẩm, kích thước, chất liệu, khoảng giá và chủ đề. | Khách | Must | Kết hợp nhiều điều kiện cho kết quả thỏa đồng thời; xóa bộ lọc khôi phục danh sách phù hợp; kiểm tra cả trường hợp không có kết quả và khoảng giá sai. |

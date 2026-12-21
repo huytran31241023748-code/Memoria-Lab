@@ -2,7 +2,7 @@
 
 Phụ trách: Vũ Trọng Huy (Vũ Huy), GĐ6, theo yêu cầu bổ sung của giảng viên. Ngày: 18/12/2026.
 
-Trang chủ có khối **"Dành riêng cho bạn"**. Khối này dùng lịch sử tìm kiếm, lượt xem, giỏ hàng, yêu thích và **đơn đã thanh toán** của chính khách để chấm điểm từng sản phẩm, rồi hiển thị kèm lý do. Khách mới nhận sản phẩm bán chạy. Đây là thuật toán chấm điểm theo quy tắc, không phải AI.
+Khối gợi ý ở Trang chủ đổi tiêu đề theo ngữ cảnh, chẳng hạn **Gợi ý tiếp theo dành cho bạn** sau khi có lịch sử mua. Khối này dùng lịch sử tìm kiếm, lượt xem, giỏ hàng, yêu thích và **đơn đã thanh toán** của chính khách để chấm điểm từng sản phẩm, rồi hiển thị kèm lý do. Khách mới nhận sản phẩm bán chạy. Đây là thuật toán chấm điểm theo quy tắc, không phải AI.
 
 | Tài liệu | Nội dung |
 | --- | --- |
@@ -24,9 +24,9 @@ Trang chủ có khối **"Dành riêng cho bạn"**. Khối này dùng lịch s�
 - **Frontend:** `js/recommendation/recommendation-{api,ui,tracking}.js`, `css/home-recommendation.css`.
 - **Test:** `backend/tests/recommendation-{scoring,service,frontend}.test.js`, `recommendation-sql.integration.js`.
 
-## Điểm tích hợp vào file của thành viên khác
+## Điểm tích hợp ban đầu của PR #100
 
-Mọi thay đổi đều là thêm mới: không xóa code, không đổi tên hàm/ID/class/API cũ.
+Bảng ghi các điểm nối của lần bàn giao đầu tiên. Bản hiện hành đã chỉnh bố cục khối gợi ý và FAQ sau PR #111. Xem [hồ sơ kiểm thử giao diện](../kiem-thu/home-recommendations-faq-titles.md).
 
 | Tệp | Thay đổi |
 | --- | --- |
@@ -38,4 +38,4 @@ Mọi thay đổi đều là thêm mới: không xóa code, không đổi tên h
 | `backend/tests/frontend.test.js` | Loại khối đề xuất trước khi băm DOM nền của `index.html`, giống cách các khối đã duyệt khác được xử lý. |
 | `docs/architecture/*.json`, `docs/api/README.md`, `backend/database/migrations/README.md`, `CHANGELOG.md` | Đăng ký tệp, thứ tự nạp script, liên kết tài liệu. |
 
-Không sửa: `auth.middleware`, session, OTP, đăng nhập mạng xã hội, Cart/Wishlist API và JS, Checkout, VNPay/COD, Admin, quản lý sản phẩm/đơn, FAQ, `create-tables.sql`, `product_views`.
+PR #100 tái sử dụng phiên và đọc dữ liệu giỏ, yêu thích, đơn hàng, sản phẩm. Các luồng xác thực và checkout có đặc tả riêng. `product_views` được kiểm tra giữ cấu trúc sau migration `031`.

@@ -44,7 +44,7 @@ Nhóm chuẩn bị [bộ 15 skill Superpowers](ai-development-skills/README.md) 
 
 ## Ví dụ prompt và yêu cầu đã khai báo
 
-Các prompt đại diện dưới đây minh họa cách giao việc cho AI Agent trong dự án. Prompt 1–4 và 6–17 được biên soạn từ bản khai báo của tám thành viên để thể hiện ngữ cảnh, việc cần làm và đầu ra. Prompt 5 là lời nhắc gốc đã lưu. Các kết quả kiểm tra được ghi theo phiên bản và môi trường trong bản khai báo.
+Các prompt đại diện dưới đây minh họa cách giao việc cho AI Agent trong dự án. Prompt 1–4 và 6–19 được biên soạn từ bản khai báo của tám thành viên để thể hiện ngữ cảnh, việc cần làm và đầu ra. Prompt 5 là lời nhắc gốc đã lưu. Các kết quả kiểm tra được ghi theo phiên bản và môi trường trong bản khai báo.
 
 ### Tra prompt theo thành viên
 
@@ -54,9 +54,9 @@ Các prompt đại diện dưới đây minh họa cách giao việc cho AI Agen
 | Nguyễn Hoàng Kim Anh | 6. Chuyển ảnh sang luồng thiết kế · 11. API sản phẩm |
 | Vương Thị Anh | 1. Luồng Sáng tạo · 12. Lưu phiên bản Studio |
 | Nguyễn Ngọc Thuý Quyên | 2. Thao tác sau mua · 13. Checkout theo dòng giỏ |
-| Phạm Đình Quang | 7. Wishlist · 14. Khôi phục mật khẩu |
+| Phạm Đình Quang | 7. Wishlist · 14. Khôi phục mật khẩu · 18. Điều kiện xóa tài khoản |
 | Vũ Hà Phi Yến | 8. Quyền tải thành phẩm QR · 15. Dịch vụ email |
-| Vũ Trọng Huy | 9. Kết quả VNPay · 16. Phí vận chuyển |
+| Vũ Trọng Huy | 9. Kết quả VNPay · 16. Phí vận chuyển · 19. Gợi ý Trang chủ |
 | Lâm Phú Cường | 4. Tài nguyên Studio · 17. Dashboard |
 
 ### Prompt 1. Hoàn thiện luồng Sáng tạo
@@ -160,3 +160,15 @@ Biên soạn từ [Nhật ký của Vũ Trọng Huy](docs/ai-usage/vu-trong-huy/
 > Hãy đối chiếu các chỉ số Dashboard Admin với dữ liệu SQL của đơn hàng, lần thanh toán, khách hàng và giao hàng. Dùng truy vấn chỉ đọc cho phép lọc khoảng thời gian. Kiểm tra đơn thanh toán thành công, callback lặp, đơn hủy, khoảng ngày rỗng và SP8 được tính theo đơn vị combo. Bổ sung ca quyền Admin và ghi số liệu đối chiếu từ database thử riêng.
 
 Biên soạn từ [Nhật ký của Lâm Phú Cường](docs/ai-usage/lam-phu-cuong/gd3-admin-dashboard.md). Nhật ký ghi việc chạy fixture trên SQL Server local và đối chiếu kết quả API, giao diện và truy vấn SQL.
+
+### Prompt 18. Kiểm tra điều kiện xóa tài khoản
+
+> Đối chiếu luồng gửi và nhập OTP xóa tài khoản với trạng thái đơn, giao dịch hoàn tiền và chia sẻ QR. Kiểm tra khách vẫn theo dõi được đơn đang mở, có đường dẫn tắt chia sẻ và có thể nhập lại mã còn hiệu lực khi mở hộp thoại. Ghi rõ ca kiểm thử local, kết quả migration Azure và những ca cần tài khoản thử trực tuyến.
+
+Biên soạn từ [nhật ký xác thực của Phạm Đình Quang](docs/ai-usage/pham-dinh-quang/account-otp-social.md) và [hồ sơ rà PR #113](docs/kiem-thu/account-otp-social.md#điều-kiện-xóa-tài-khoản-trong-pr-113).
+
+### Prompt 19. Tích hợp gợi ý theo hành vi ở Trang chủ
+
+> Dùng lại dữ liệu tìm kiếm, lượt xem, giỏ, yêu thích và đơn đã thanh toán để xếp hạng sản phẩm đang bán. Tách dữ liệu khách vãng lai với dữ liệu Customer theo phiên và nêu lý do đề xuất. Kiểm tra API, trạng thái dự phòng và hiển thị theo từng loại người dùng. Ghi phạm vi thử trên local và kết quả xác minh migration.
+
+Biên soạn từ [nhật ký gợi ý của Vũ Trọng Huy](docs/ai-usage/vu-trong-huy/gd6-de-xuat-ca-nhan-hoa-backend.md).

@@ -10,7 +10,7 @@ Chỉ Customer có phiên hợp lệ, đúng nguồn và thao tác trên tài kh
 | POST /api/auth/me/deletion-code | `{}` | `sent: true` khi Brevo tiếp nhận. Mã gồm 6 chữ số, có hiệu lực 5 phút, tối đa 5 lần thử, gửi lại sau 60 giây. |
 | DELETE /api/auth/me | `otp` là chuỗi 6 chữ số | `deleted: true` và xóa cookie sau khi hoàn tất giao dịch. Chỉ phiên yêu cầu mã được xác nhận. |
 
-Sau các migration hồ sơ, avatar, Wishlist và Google, chạy `backend/database/migrations/auth-account-removal.sql` trước khi triển khai API và giao diện. Cấp quyền đọc/ghi bảng mã xóa, xóa liên kết, mã đăng ký, địa chỉ, giỏ hàng và thành phần giỏ, lịch sử xem, Wishlist, cập nhật hồ sơ, phiên và mã khôi phục. Cấu hình Brevo và SESSION_SECRET như dưới đây. OTP xóa luôn bắt buộc, kể cả khi tắt OTP đăng ký.
+Sau các migration hồ sơ, avatar, Wishlist và Google, chạy `backend/database/migrations/auth-account-removal.sql` trước khi triển khai API và giao diện. Cấp quyền đọc trạng thái đơn, trang kỷ niệm và thư xác nhận đơn, đọc/ghi bảng mã xóa, xóa liên kết, mã đăng ký, địa chỉ, giỏ hàng và thành phần giỏ, lịch sử xem, Wishlist, cập nhật hồ sơ, phiên và mã khôi phục. Cấu hình Brevo và SESSION_SECRET như dưới đây. OTP xóa luôn bắt buộc, kể cả khi tắt OTP đăng ký. Xem [kết quả đối chiếu migration trên Azure](../../backend/database/migrations/README.md#xác-minh-gợi-ý-và-xác-thực-trên-azure-sql).
 
 API gửi mã và API xác nhận trả `409 ACCOUNT_ORDERS_PENDING` khi còn đơn chưa kết thúc, cần đối soát hoặc chờ hoàn tiền. `ACCOUNT_MEMORIES_SHARED` yêu cầu khách tắt chia sẻ trang QR còn hiệu lực trong Thiết kế của tôi. `ACCOUNT_ORDER_EMAIL_PENDING` yêu cầu thử lại sau nếu thư xác nhận đơn còn trong thời hạn xử lý. Lượt xác nhận bị chặn giữ nguyên tài khoản, phiên và số lần thử mã.
 

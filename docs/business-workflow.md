@@ -4,7 +4,7 @@
 
 | Bước | Thao tác và xử lý | Yêu cầu |
 | --- | --- | --- |
-| 1. Chọn sản phẩm | Khách chọn quy cách, mẫu hoặc phụ kiện theo sản phẩm. | FR-PRD-01/06 |
+| 1. Chọn sản phẩm | Khách xem gợi ý Trang chủ hoặc tìm trong danh mục, sau đó chọn quy cách, mẫu hoặc phụ kiện. Gợi ý lấy từ tương tác và đơn đã thanh toán khi có dữ liệu. | FR-HOME-04, FR-PRD-01/06 |
 | 2. Chuẩn bị ảnh | SP1/2/3/5 có thể chụp qua Sáng tạo hoặc tải ảnh từ chi tiết sản phẩm vào Studio. SP4/6/7/8 dùng luồng tải ảnh theo bố cục cố định. | FR-PHO-01–06, FR-STU-01/02 |
 | 3. Cá nhân hóa | Khách chỉnh sửa, xem trước, lưu nháp hoặc đưa thiết kế vào giỏ theo quyền. SP8 có hai thành phần. | FR-STU-03–11 |
 | 4. Kiểm tra giỏ | Các thiết kế khác nhau giữ dòng riêng. Khách chọn số bản in và các dòng đủ điều kiện đặt. Những dòng khác vẫn ở giỏ. | FR-CART-01/03, FR-PRD-06 |
@@ -15,6 +15,10 @@
 ## Trang kỷ niệm SP7
 
 Hệ thống cấp mã liên kết theo dòng SP7 khi tạo đơn. Sau khi thanh toán, khách quản lý nội dung và chủ động bật chia sẻ. Mã QR trên tệp in dẫn tới trang của đúng dòng đơn. Người nhận xem khi liên kết hợp lệ, trang đang chia sẻ, còn hạn và đơn chưa bị hủy. Việc chuẩn bị thành phẩm có thể diễn ra trước khi khách chia sẻ nội dung.
+
+## Tài khoản khách hàng
+
+Khách đăng ký bằng email và xác nhận OTP khi tính năng được bật. Google hỗ trợ đăng ký, đăng nhập hoặc liên kết từ hồ sơ. Khách cần mật khẩu Memoria Lab để hủy liên kết Google. Khi xin xóa tài khoản bằng OTP, khách phải xử lý đơn hoặc giao dịch còn mở và tắt chia sẻ trang kỷ niệm còn hiệu lực. Nếu email xác nhận đơn còn được xử lý, hệ thống yêu cầu thử lại sau. Khi xóa thành công, hệ thống thu hồi phiên, ẩn danh hồ sơ và giữ lịch sử đơn. [Hợp đồng xác thực](api/account-otp-social.md).
 
 ## Ngoại lệ
 

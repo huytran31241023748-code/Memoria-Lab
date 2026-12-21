@@ -1,13 +1,27 @@
-# API nền tảng và hợp đồng cần hoàn thiện
+# Danh mục API và hồ sơ tích hợp Memoria Lab
 
 ## Tra hợp đồng hiện hành
 
 Đối chiếu [tuyến backend](../../backend/src/routes/) và [đặc tả nghiệp vụ](../../REQUIREMENTS.md) trước khi tích hợp. Các mô tả theo mốc bàn giao phía dưới lưu kết quả từng PR.
 
+- [Tài khoản, Google và OTP](account-otp-social.md), [Thiết kế của tôi](account-designs.md).
 - [Đơn và checkout](../../backend/src/routes/orders.routes.js), [hủy đơn](order-cancellation-request.md), [VNPay](../../backend/src/routes/payments.routes.js) và [vận chuyển](../../backend/src/routes/shipping.routes.js).
 - [Sản phẩm](../../backend/src/routes/products.routes.js), [giỏ hàng](../../backend/src/routes/cart.routes.js), [thiết kế](../../backend/src/routes/designs.routes.js) và [voucher](../../backend/src/routes/vouchers.routes.js).
 - [Kỷ niệm](../../backend/src/routes/memories.routes.js), [tải tệp](../../backend/src/routes/uploads.routes.js), [Liên hệ](../../backend/src/routes/contact.routes.js) và [Admin](../../backend/src/routes/admin.routes.js).
 - [Đề xuất sản phẩm cá nhân hóa trên trang chủ](../recommendation/api-documentation.md) (Vũ Huy; bộ tài liệu đầy đủ ở [docs/recommendation](../recommendation/README.md)).
+
+### Các API bổ sung ở bản hiện hành
+
+| Phương thức | Đường dẫn | Chức năng |
+| --- | --- | --- |
+| GET | `/api/auth/social`, `/api/auth/social/linked` | Đọc cấu hình đăng nhập ngoài và OTP đăng ký. Route `linked` chỉ trả trạng thái liên kết của Customer đang đăng nhập. |
+| POST, GET | `/api/auth/social/google/start`, `/api/auth/social/google/callback` | Bắt đầu và hoàn tất Google OAuth. Chế độ liên kết yêu cầu phiên Customer. |
+| DELETE | `/api/auth/social/google` | Hủy liên kết Google sau khi xác nhận mật khẩu Memoria Lab. |
+| POST, DELETE | `/api/auth/me/deletion-code`, `/api/auth/me` | Gửi OTP và xác nhận xóa tài khoản. Hai bước yêu cầu phiên Customer và kiểm tra điều kiện xóa. |
+| GET, POST | `/api/recommendations`, `/api/recommendations/events` | Đọc gợi ý theo ngữ cảnh và ghi sự kiện hợp lệ. |
+| GET, POST | `/api/designs` | Liệt kê hoặc tạo thiết kế của Customer. |
+| GET, PUT | `/api/designs/:designId` | Đọc hoặc cập nhật thiết kế của đúng chủ. |
+| POST | `/api/designs/:designId/versions` | Lưu một phiên bản mới. Xem [tuyến thiết kế](../../backend/src/routes/designs.routes.js) để tra các endpoint xuất và đọc tài nguyên. |
 
 ## Loại bỏ API duyệt thiết kế lỗi thời
 
@@ -23,6 +37,8 @@ Thanh toán VNPay thành công chuyển `awaiting_payment` → `approved` (Chờ
 
 ## Hồ sơ API theo các mốc bàn giao
 
+> Các trạng thái kiểm thử và mô tả COD trong phần này phản ánh từng mốc lưu hồ sơ. Tra danh mục hiện hành ở đầu tài liệu để tích hợp. Checkout hiện hành chỉ dùng VNPay Sandbox.
+>
 > Cập nhật 11/12/2026: tài liệu hợp đồng tích hợp các PR nền #28/#32/#34/#43. Trạng thái code trên từng nhánh có thể khác bảng tổng hợp; chưa xác nhận đã triển khai hoặc nghiệm thu toàn luồng. GĐ3 tiếp tục nối camera/upload, Studio và giỏ. Giữ tên trường theo baseline; chỉ VNPay, bỏ duyệt thiết kế. File in chỉ tải khi đúng chủ, phiên bản đã thanh toán và file sẵn sàng.
 
 
@@ -58,9 +74,9 @@ Callback VNPay không yêu cầu đăng nhập nhưng khi triển khai **bắt b
 | DELETE | `/api/auth/addresses/:addressId` | Quang | Xóa địa chỉ chính chủ; chọn địa chỉ thay thế nếu cần |
 | GET | `/api/products` | Kim Anh | Đã code; test unit mock; chưa xác minh SQL Server thật; công khai |
 | GET | `/api/products/:productId` | Kim Anh | Đã code; test unit mock; chưa xác minh SQL Server thật; công khai |
-| POST | `/api/designs` | Vanh | Chưa triển khai; cần xác thực |
-| GET | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
-| PUT | `/api/designs/:designId` | Vanh | Chưa triển khai; cần xác thực |
+| POST | `/api/designs` | Vanh | Tạo thiết kế thuộc Customer đang đăng nhập. |
+| GET | `/api/designs/:designId` | Vanh | Đọc thiết kế của đúng chủ. |
+| PUT | `/api/designs/:designId` | Vanh | Cập nhật thiết kế của đúng chủ. |
 | POST | `/api/designs/:designId/versions` | Vanh | Chưa triển khai; cần xác thực |
 | POST | `/api/designs/:designId/export` | Vanh | Chưa triển khai; cần xác thực |
 | GET | `/api/cart` | Quyên | Đã code, thử trên SQL local (PR #32, chờ merge); cần xác thực |

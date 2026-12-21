@@ -1,6 +1,6 @@
 # CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI
 
-> Mục lục theo phiên bản soạn trên repo. Tra [tài liệu báo cáo của nhóm](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit) để lấy thứ tự mục và phụ lục khi nộp. Phần COD và duyệt lại thiết kế bên dưới thuộc phạm vi trước khi điều chỉnh.
+> Đây là bản lưu theo mốc soạn ban đầu. Xem [bảng phân công theo mục lục Word đã chốt](bao-cao/phan-cong-muc-luc.csv) để tra số mục và người tổng hợp. Tra [tài liệu báo cáo của nhóm](https://docs.google.com/document/d/1OA-6P-NfmzZyJkQfp0_NhvKO3G6dSDFcY-z3MUUBN4w/edit) để lấy thứ tự mục và phụ lục khi nộp. Phần COD và duyệt lại thiết kế bên dưới thuộc phạm vi trước khi điều chỉnh.
 
 ## 1.1. Lý do lựa chọn đề tài
 

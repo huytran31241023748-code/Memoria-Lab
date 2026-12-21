@@ -15,6 +15,10 @@
 | `users` | `user_id` | `INT` | Bắt buộc | PK. Nguồn của `user_id` và `owner_user_id` ở các module sử dụng. |
 | `users` | `email`, `password_hash`, `role`, `status` | Chuỗi theo đặc tả tài khoản | Bắt buộc | Email duy nhất sau chuẩn hóa. Vai trò là `customer` hoặc `admin`. Mật khẩu lưu dạng băm. |
 | `users` | `avatar_file_id` | `INT` | `NULL` khi chưa có avatar | GĐ2 bổ sung qua migration auth-avatar; FK → files.file_id không cascade. API chỉ gắn file ready có purpose avatar và cùng user_id; chỉ chủ phiên được nhận URL đọc có hạn. |
+| `users` | `deleted_at` | `DATETIME2` | `NULL` khi chưa xóa | Thời điểm đóng tài khoản. Ràng buộc `CK_users_deleted_locked` yêu cầu hồ sơ đã xóa giữ trạng thái `locked`. |
+| `registration_codes` | `email`, `digest`, `sent_at`, `attempts`, `consumed` | `VARCHAR(254)`, `BINARY(32)`, `DATETIME2`, `TINYINT`, `BIT` | Bắt buộc, số lần thử và trạng thái đã dùng mặc định 0 | PK `email`. Mã đăng ký lưu dưới dạng giá trị băm. |
+| `social_identities` | `provider`, `subject`, `user_id`, `linked_at` | `VARCHAR(10)`, `VARCHAR(128)`, `INT`, `DATETIME2` | Bắt buộc | PK `(provider, subject)`, FK `user_id → users.user_id`, duy nhất `(user_id, provider)`. Ứng dụng hiện dùng Google. |
+| `account_deletion_codes` | `user_id`, `digest`, `sent_at`, `attempts` | `INT`, `BINARY(32)`, `DATETIME2`, `TINYINT` | Bắt buộc, số lần thử mặc định 0 | `user_id` là PK và FK đến `users`. Mỗi khách tối đa một mã hiện hành, giới hạn 5 lần thử. |
 | `auth_sessions` | `session_token_hash` | `BINARY(32)` | Bắt buộc | PK. Bản băm SHA-256 của mã phiên. |
 | `auth_sessions` | `user_id` | `INT` | Bắt buộc | FK → `users.user_id`. Một tài khoản có thể có nhiều phiên. |
 | `auth_sessions` | `created_at`, `expires_at`, `absolute_expires_at` | `DATETIME2` theo UTC | Bắt buộc | Thời điểm tạo, hạn theo hoạt động và hạn tối đa. Backend kiểm tra cả hai hạn. |
@@ -69,6 +73,8 @@ Không seed dòng `files` giả và không tự đặt hạn xóa ảnh nguồn.
 
 | Nhóm | Đối tượng bổ sung | Căn cứ |
 | --- | --- | --- |
+| Xác thực và đóng tài khoản | `registration_codes`, `social_identities`, `account_deletion_codes`, `users.deleted_at` | [OTP/Google](../../backend/database/migrations/auth-otp-social.sql) và [xóa tài khoản](../../backend/database/migrations/auth-account-removal.sql) |
+| Gợi ý sản phẩm | `recommendation_events`, gồm PK `event_id`, FK tùy chọn đến `users` và `products`, `visitor_hash`, loại sự kiện, từ khóa và thời điểm | [Migration 031](../../backend/database/migrations/031-recommendation-events.sql) và [đặc tả các trường](../recommendation/database-design.md) |
 | Liên hệ và tương tác | `contact_messages`, `wishlist_items`, `review_images` | [Migration 013](../../backend/database/migrations/013-contact-messages.sql), [Wishlist](../../backend/database/migrations/wishlist-items.sql), [ảnh đánh giá](../../backend/database/migrations/review-images.sql) |
 | Danh mục và khuyến mãi | `product_categories`, `promotion_campaigns`, `promotion_campaign_products` | [Migration 023](../../backend/database/migrations/023-product-categories.sql) và [migration 024](../../backend/database/migrations/024-product-promotions.sql) |
 | Địa giới | `wards` liên kết với danh mục tỉnh/thành để hiển thị lựa chọn địa chỉ | [Migration 025](../../backend/database/migrations/025-administrative-wards.sql) |

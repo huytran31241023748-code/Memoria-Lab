@@ -39,4 +39,5 @@ Sau khi rà chú thích và mẫu thư, 55/55 ca local đạt trong account-acce
 
 - 71 ca local đạt ở nhóm xác thực, tài khoản, checkout, QR và giao diện. Kiểm tra từ chối gửi và dùng OTP khi còn vướng đơn hoặc chia sẻ, giữ phiên khi bị chặn, tiếp tục nhập mã khi đã qua một phút và mở ô gửi mã mới sau năm phút.
 - 12 ca dữ liệu trên SQL Server local với truy vấn điều kiện của model. Các ca gồm đơn chờ thanh toán, đang xử lý, đối soát, hoàn tiền, đơn đã đóng, QR đã tắt hoặc hết hạn, đơn QR đã hủy và thư xác nhận mới, cũ hoặc đã gửi.
-- Nhóm thay đổi này dùng migration xóa tài khoản có sẵn của PR. Chưa áp dụng lên Azure hoặc thử nhận email thật.
+- Trên SQL Server local riêng, script migration chạy hai lần và giữ nguyên dữ liệu người dùng thử. Bộ hồi quy ở commit `249f243` có 1.059 ca đạt, 0 lỗi và 3 bỏ qua. Build và kiểm tra cấu trúc repo đạt. [GitHub Actions](https://github.com/huytran31241023748-code/Memoria-Lab/actions/runs/50651130105/job/156292712513).
+- Sau lượt thử local, Huy áp dụng migration trên `MemoriaLab_Dev`. Azure Query editor xác nhận `deleted_at_bytes = 8`, bảng `account_deletion_codes` tồn tại và `lock_constraint_ok = 1`. Vercel và Render đã có nút Xóa tài khoản. Lượt kiểm tra triển khai dùng truy cập chỉ đọc, chưa gửi OTP thật hay xóa tài khoản thật. [Nhật ký triển khai](../trien-khai/phien-ban.md).

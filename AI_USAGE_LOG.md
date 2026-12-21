@@ -1,5 +1,9 @@
 # Nhật ký sử dụng AI — Memoria Lab
 
+## Đồng bộ tài liệu bàn giao sau PR #113
+
+- Codex đối chiếu tài liệu repo với bản đã merge, ảnh xác minh Azure, hồ sơ kiểm thử và bảng phân công Word. Cập nhật danh mục khai báo và prompt đại diện theo các bản ghi có sẵn.
+
 ## 20/12/2026 — Rà và sửa luồng xóa tài khoản
 
 - Codex rà PR #113, bổ sung kiểm tra đơn chưa kết thúc và trang kỷ niệm còn chia sẻ, tách hạn OTP khỏi thời gian chờ gửi lại và kiểm tra hồi quy. [Hồ sơ kiểm thử](docs/kiem-thu/account-otp-social.md#điều-kiện-xóa-tài-khoản-trong-pr-113).
@@ -175,14 +179,14 @@ Tổng hợp từ 65 bản khai báo của 8 thành viên tại [docs/ai-usage](
 
 | Thành viên | Công việc có AI hỗ trợ | Ví dụ về kiểm chứng hoặc giới hạn đã ghi | Số bản khai báo |
 | --- | --- | --- | --- |
-| Trần Lâm Huy | ERD, kết nối SQL, giao diện cửa hàng, trang Liên hệ và QR SP7, quy cách ảnh và giá bản in. | Kiểm tra cấu trúc XML và đối chiếu ERD với metadata SQL. [Bản ghi](docs/ai-usage/tran-lam-huy/gd2-database-erd.md) | 25 |
+| Trần Lâm Huy | ERD, giao diện cửa hàng, Liên hệ, QR SP7, quy cách ảnh, giá bản in và điều phối tích hợp các PR. | Kiểm tra cấu trúc XML và đối chiếu ERD với metadata SQL. [Bản ghi](docs/ai-usage/tran-lam-huy/gd2-database-erd.md) | 25 |
 | Nguyễn Hoàng Kim Anh | Dữ liệu tám sản phẩm, API và giao diện sản phẩm, luồng chuyển ảnh tới Studio. | Ghi nhận 10/10 ca chuyển luồng đạt. Một số ca tích hợp giỏ và SQL chưa xác minh tại mốc đó. [Bản ghi](docs/ai-usage/nguyen-hoang-kim-anh/gd3-tich-hop-va-kiem-thu.md) | 3 |
-| Vương Thị Anh (Vanh) | Lưu phiên bản thiết kế, Studio, Photobooth, xem trước và luồng SP8. | Ghi nhận kiểm tra camera và thao tác thêm giỏ trên trình duyệt thử. Môi trường tĩnh dùng lưu tạm cho giỏ và bản nháp. [Bản ghi](docs/ai-usage/vuong-thi-anh/gd3-sang-tao-photobooth.md) | 2 |
-| Nguyễn Ngọc Thuý Quyên | Giỏ hàng, checkout, tạo đơn và các thao tác sau mua trong chi tiết đơn. | Luồng thao tác sau mua đã thử với dữ liệu giả lập. Lượt đó chưa thử VNPay Sandbox, R2 và Azure thật. [Bản ghi](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md) | 6 |
-| Phạm Đình Quang | Xác thực, hồ sơ, địa chỉ, đơn hàng, Wishlist, Review và quản lý người dùng. | Ghi nhận 8 ca riêng cho Wishlist đạt. Các ca SQL và đầu cuối trên Azure còn giới hạn tại mốc đó. [Bản ghi](docs/ai-usage/pham-dinh-quang/gd3-wishlist.md) | 13 |
-| Vũ Hà Phi Yến | Email Brevo, metadata và quyền tệp, lưu trữ R2 và bàn giao API thành phẩm có QR. | Bản ghi nêu kiểm thử backend và đối chiếu route với tài liệu API. Lượt rà tài liệu SP7 không chạy migration hay gọi lại Azure, R2, Brevo. [Bản ghi](docs/ai-usage/vu-ha-phi-yen/gd3-bo-sung-metada-upload-file-email-R2.md) | 3 |
-| Vũ Trọng Huy (Vũ Huy) | Phí vận chuyển, VNPay Sandbox, kết quả thanh toán, màn quản trị và FAQ. | Ghi nhận 46/46 ca Shipping bằng mock đạt tại mốc 10/12. Lượt đó chưa kiểm thử SQL Server thật hoặc Render. [Bản ghi](docs/ai-usage/vu-trong-huy/gd2-shipping-fee-cod-vnpay.md) | 2 |
-| Lâm Phú Cường | Admin, voucher, Dashboard, tài nguyên Studio và bàn giao thành phẩm. | Verifier ghi nhận 7 mẫu, 29 tài nguyên và 9 liên kết. SQL chạy trong cơ sở dữ liệu thử riêng. [Bản ghi](docs/ai-usage/lam-phu-cuong/gd3-studio-asset-verify.md). [Đối chiếu 30 commit Admin ngày 18/12](docs/ai-usage/lam-phu-cuong/admin-improvements-2026-12-18.md). | 11 |
+| Vương Thị Anh (Vanh) | Lưu phiên bản thiết kế, Studio, Photobooth, xem trước và luồng SP8. | Ghi nhận kiểm tra camera và thao tác thêm giỏ trên trình duyệt thử. Môi trường tĩnh dùng lưu tạm cho giỏ và bản nháp. [Bản ghi](docs/ai-usage/vuong-thi-anh/gd3-sang-tao-photobooth.md) | 13 |
+| Nguyễn Ngọc Thuý Quyên | Figma, giỏ hàng, checkout, tạo đơn, nâng cấp giao diện giỏ và thao tác sau mua. | Thử các thao tác sau mua bằng dữ liệu mô phỏng và ghi phạm vi nâng cấp giao diện giỏ. [Sau mua](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md) · [Nâng cấp giỏ](docs/ai-usage/nguyen-ngoc-thuy-quyen/nang-cap-giao-dien-gio-hang.md). | 7 |
+| Phạm Đình Quang | Xác thực, quản lý tài khoản, OTP, Google, đóng tài khoản, Wishlist, đánh giá và người dùng trong Admin. | Kiểm tra gỡ Google, mã OTP, phiên và ẩn danh hồ sơ trên local. [Khai báo xác thực](docs/ai-usage/pham-dinh-quang/account-otp-social.md). | 15 |
+| Vũ Hà Phi Yến | Email Brevo, tệp R2, ảnh, quyền tải thành phẩm QR SP7, kiểm thử triển khai và cải tiến chân trang. | Bản ghi nêu kiểm thử backend và đối chiếu route với tài liệu API. Lượt rà tài liệu SP7 không chạy migration hay gọi lại Azure, R2, Brevo. [Bản ghi](docs/ai-usage/vu-ha-phi-yen/gd3-bo-sung-metada-upload-file-email-R2.md) | 6 |
+| Vũ Trọng Huy (Vũ Huy) | FAQ, gợi ý sản phẩm cá nhân hóa, vận chuyển, VNPay Sandbox, kết quả thanh toán và màn quản trị liên quan. | Đối chiếu thuật toán, API và dữ liệu gợi ý theo hành vi. [Backend gợi ý](docs/ai-usage/vu-trong-huy/gd6-de-xuat-ca-nhan-hoa-backend.md) · [Thiết kế dữ liệu](docs/ai-usage/vu-trong-huy/gd6-de-xuat-ca-nhan-hoa-database.md). | 6 |
+| Lâm Phú Cường | Admin, voucher, Dashboard, tài nguyên Studio và bàn giao thành phẩm. | Verifier ghi nhận 7 mẫu, 29 tài nguyên và 9 liên kết. SQL chạy trong cơ sở dữ liệu thử riêng. [Bản ghi](docs/ai-usage/lam-phu-cuong/gd3-studio-asset-verify.md). [Đối chiếu 30 commit Admin ngày 18/12](docs/ai-usage/lam-phu-cuong/admin-improvements-2026-12-18.md). | 13 |
 
 ## Danh mục bản khai báo
 
@@ -229,15 +233,27 @@ Mở từng nhóm để xem đủ bản ghi. Các ví dụ prompt và yêu cầu
 </details>
 
 <details>
-<summary>Vương Thị Anh (Vanh) (2 bản)</summary>
+<summary>Vương Thị Anh (Vanh) (13 bản)</summary>
 
 - [Khai báo sử dụng AI - Giai đoạn 2 (Module Studio)](docs/ai-usage/vuong-thi-anh/gd2-design-persistence.md)
 - [Hoàn thiện luồng giao diện Sáng tạo, Photobooth & Xem trước (2026-12-11)](docs/ai-usage/vuong-thi-anh/gd3-sang-tao-photobooth.md)
 
+- [Sửa viewport, clip slot và xuất PNG](docs/ai-usage/vuong-thi-anh/gd2-studio-canvas-export.md)
+- [Hoàn thiện lưu nháp và xuất bản Cart-ready](docs/ai-usage/vuong-thi-anh/gd2-studio-cart-ready-export.md)
+- [Bỏ hoa văn nền và cố định slot ảnh](docs/ai-usage/vuong-thi-anh/gd2-studio-image-slots.md)
+- [Tối giản giao diện và trạng thái khởi tạo Studio](docs/ai-usage/vuong-thi-anh/gd2-studio-initialization.md)
+- [Triển khai Studio Konva](docs/ai-usage/vuong-thi-anh/gd2-studio-konva.md)
+- [Mở rộng Studio cho SP1, SP2, SP3 và SP5](docs/ai-usage/vuong-thi-anh/gd2-studio-product-scope.md)
+- [Kiểm tra tích hợp SQL Server của Studio](docs/ai-usage/vuong-thi-anh/gd2-studio-sql-integration-review.md)
+- [Sticker SVG, phong cách khung và thiết kế đã lưu](docs/ai-usage/vuong-thi-anh/gd2-studio-stickers-saved-designs.md)
+- [Hợp nhất Uploads và persistence Studio](docs/ai-usage/vuong-thi-anh/gd2-studio-upload-integration.md)
+- [Nối luồng tải ảnh SP1–SP8 từ trang sản phẩm](docs/ai-usage/vuong-thi-anh/gd3-studio-product-upload.md)
+- [Rà phản hồi và nối dữ liệu template cho Studio](docs/ai-usage/vuong-thi-anh/gd3-studio-template-review.md)
+
 </details>
 
 <details>
-<summary>Nguyễn Ngọc Thuý Quyên (6 bản)</summary>
+<summary>Nguyễn Ngọc Thuý Quyên (7 bản)</summary>
 
 - [Nhật ký sử dụng AI — Tạo và đọc đơn COD](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd2-don-hang-cod.md)
 - [Nhật ký sử dụng AI — Giao diện giỏ/thanh toán và sửa PR #32 theo rà soát](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd2-giao-dien-va-sua-pr32.md)
@@ -246,10 +262,12 @@ Mở từng nhóm để xem đủ bản ghi. Các ví dụ prompt và yêu cầu
 - [GĐ3 – Nối luồng đơn hàng phía khách](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd3-noi-luong-don-hang.md)
 - [Khai báo sử dụng AI – Sửa lỗi nghiệm thu giỏ hàng và thanh toán (GĐ6)](docs/ai-usage/nguyen-ngoc-thuy-quyen/gd6-sua-loi-nghiem-thu.md)
 
+- [Khai báo sử dụng AI – Nâng cấp giao diện và trải nghiệm giỏ hàng](docs/ai-usage/nguyen-ngoc-thuy-quyen/nang-cap-giao-dien-gio-hang.md)
+
 </details>
 
 <details>
-<summary>Phạm Đình Quang (13 bản)</summary>
+<summary>Phạm Đình Quang (15 bản)</summary>
 
 - [Khai báo sử dụng AI — GĐ2: Quản lý tài khoản](docs/ai-usage/pham-dinh-quang/gd2-account-management.md)
 - [Khai báo sử dụng AI — GĐ2: Xác thực mốc 18:00](docs/ai-usage/pham-dinh-quang/gd2-authentication.md)
@@ -265,27 +283,39 @@ Mở từng nhóm để xem đủ bản ghi. Các ví dụ prompt và yêu cầu
 - [GĐ3 — Điểm đánh giá sản phẩm](docs/ai-usage/pham-dinh-quang/gd3-review-rating.md)
 - [GĐ3 — Danh sách sản phẩm yêu thích](docs/ai-usage/pham-dinh-quang/gd3-wishlist.md)
 
+- [OTP và đăng nhập nhanh](docs/ai-usage/pham-dinh-quang/account-otp-social.md)
+- [GĐ3 — Xem trước và chụp ảnh đánh giá](docs/ai-usage/pham-dinh-quang/gd3-review-image-preview.md)
+
 </details>
 
 <details>
-<summary>Vũ Hà Phi Yến (3 bản)</summary>
+<summary>Vũ Hà Phi Yến (6 bản)</summary>
 
 - [AI Usage Log — Dịch vụ email dùng chung](docs/ai-usage/vu-ha-phi-yen/gd2-shared-email-service.md)
 - [AI Usage Log — GĐ3: Metadata, file/R2 và email dùng chung](docs/ai-usage/vu-ha-phi-yen/gd3-bo-sung-metada-upload-file-email-R2.md)
 - [AI Usage Log — Thiết kế tài nguyên hình ảnh dùng chung](docs/ai-usage/vu-ha-phi-yen/gd3-update-images-sources.md)
 
+- [AI Usage – GD4 Kiểm thử (Memoria Lab)](docs/ai-usage/vu-ha-phi-yen/gd4-kiem-thu.md)
+- [AI Usage Log — Hỗ trợ chú thích, Việt hóa và chuẩn hóa mã nguồn Memoria Lab](docs/ai-usage/vu-ha-phi-yen/gd6-bo-sung-comment-code.md)
+- [AI Usage Log — Xây dựng và hoàn thiện Shared Footer cho website Memoria Lab](docs/ai-usage/vu-ha-phi-yen/gd6-cai-tien-footer.md)
+
 </details>
 
 <details>
-<summary>Vũ Trọng Huy (Vũ Huy) (2 bản)</summary>
+<summary>Vũ Trọng Huy (Vũ Huy) (6 bản)</summary>
 
 - [Khai báo sử dụng AI — GĐ2: Shipping (phí giao hàng, theo dõi vận chuyển)](docs/ai-usage/vu-trong-huy/gd2-shipping-fee-cod-vnpay.md)
 - [Khai báo sử dụng AI — GĐ3: VNPay Sandbox, kết quả thanh toán, Admin thanh toán/vận chuyển, Hướng dẫn](docs/ai-usage/vu-trong-huy/gd3-thanh-toan-van-chuyen.md)
 
+- [Khai báo sử dụng AI — GĐ6: Đề xuất sản phẩm cá nhân hóa · Backend và thuật toán](docs/ai-usage/vu-trong-huy/gd6-de-xuat-ca-nhan-hoa-backend.md)
+- [Khai báo sử dụng AI — GĐ6: Đề xuất sản phẩm cá nhân hóa · Database](docs/ai-usage/vu-trong-huy/gd6-de-xuat-ca-nhan-hoa-database.md)
+- [Khai báo sử dụng AI — GĐ6: Đề xuất sản phẩm cá nhân hóa · Frontend](docs/ai-usage/vu-trong-huy/gd6-de-xuat-ca-nhan-hoa-frontend.md)
+- [Khai báo sử dụng AI — GĐ6: Thiết kế lại giao diện trang Hướng dẫn & FAQ](docs/ai-usage/vu-trong-huy/gd6-giao-dien-faq.md)
+
 </details>
 
 <details>
-<summary>Lâm Phú Cường (11 bản)</summary>
+<summary>Lâm Phú Cường (13 bản)</summary>
 
 - [Khai báo sử dụng AI — GĐ2: Admin, voucher và tài nguyên Studio](docs/ai-usage/lam-phu-cuong/gd2-admin-voucher-tai-nguyen-studio.md)
 - [Khai báo sử dụng AI — Cải tiến Admin ngày 18/12/2026](docs/ai-usage/lam-phu-cuong/admin-improvements-2026-12-18.md)
@@ -298,6 +328,9 @@ Mở từng nhóm để xem đủ bản ghi. Các ví dụ prompt và yêu cầu
 - [gd3-admin-users](docs/ai-usage/lam-phu-cuong/gd3-admin-users.md)
 - [GĐ3 — Giao diện quản lý Voucher](docs/ai-usage/lam-phu-cuong/gd3-admin-vouchers.md)
 - [Khai báo sử dụng AI — GĐ3: Verify tài nguyên Studio và SQL](docs/ai-usage/lam-phu-cuong/gd3-studio-asset-verify.md)
+
+- [Khai báo AI — chuẩn bị tích hợp Admin với main](docs/ai-usage/lam-phu-cuong/admin-main-integration-2026-12-19.md)
+- [Khai báo AI — chuẩn bị tương thích trước cho PR #104](docs/ai-usage/lam-phu-cuong/pr104-precompat-2026-12-19.md)
 
 </details>
 

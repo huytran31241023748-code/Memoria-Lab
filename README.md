@@ -10,10 +10,10 @@
 
 | Khu vực | Nội dung |
 | --- | --- |
-| Cửa hàng | Tìm kiếm, lọc, sắp xếp và xem chi tiết sản phẩm. Hiển thị lựa chọn cá nhân hóa, đánh giá và giá gốc, giá giảm khi có khuyến mãi. |
+| Cửa hàng | Tìm kiếm, lọc, sắp xếp và xem chi tiết sản phẩm. Hiển thị lựa chọn cá nhân hóa, đánh giá và giá khuyến mãi. Trang chủ gợi ý sản phẩm dựa trên tương tác và đơn đã thanh toán, có danh sách dự phòng khi dữ liệu chưa đủ. |
 | Web Photobooth và Custom Studio | Chọn mẫu, chụp ảnh bằng camera hoặc tải ảnh từ trang sản phẩm theo từng luồng. Căn ảnh, chỉnh thiết kế, xem trước, lưu bản nháp và chọn số bản in. |
 | Giỏ hàng và thanh toán | Mỗi thiết kế khác nhau giữ một dòng giỏ riêng. Khách chọn dòng đủ điều kiện, nhập địa chỉ, áp dụng voucher và thanh toán qua VNPay Sandbox. |
-| Khu vực khách hàng | Quản lý hồ sơ, địa chỉ, yêu thích và bản nháp. Xem đơn, tiếp tục thanh toán trên đơn đủ điều kiện và tải thành phẩm khi sẵn sàng. |
+| Khu vực khách hàng | Đăng ký bằng email có OTP khi bật, đăng nhập bằng Google, quản lý hồ sơ, địa chỉ, yêu thích và bản nháp. Khách có thể hủy liên kết Google hoặc yêu cầu xóa tài khoản bằng OTP khi đủ điều kiện. Xem đơn, tiếp tục thanh toán trên đơn đủ điều kiện và tải thành phẩm khi sẵn sàng. |
 | Trang kỷ niệm QR | Với SP7, khách đã thanh toán có thể tạo nội dung ảnh và lời nhắn, bật hoặc tắt chia sẻ. Người nhận quét QR trên thành phẩm để mở nội dung được chia sẻ. |
 | Quản trị | Quản lý sản phẩm, danh mục, khuyến mãi, voucher, khách hàng, đánh giá và tài nguyên Studio. Theo dõi đơn hàng, thanh toán, vận chuyển và tải tệp phục vụ sản xuất. |
 
@@ -45,7 +45,7 @@
 | Giao diện | HTML, CSS và JavaScript. Konva.js phục vụ canvas thiết kế. Vercel xuất bản giao diện và chuyển tiếp các yêu cầu `/api/*`. |
 | Backend | Node.js 24 và Express trên Render. Backend kiểm tra phiên, quyền truy cập, giá, voucher, phí giao hàng và kết quả VNPay Sandbox. |
 | Cơ sở dữ liệu | SQL Server trên Azure SQL, kết nối qua `mssql`. Tệp khởi tạo, seed và migration nằm trong `backend/database/`. |
-| Tệp và email | Cloudflare R2 lưu ảnh và thành phẩm cần kiểm soát quyền. Brevo gửi email qua HTTPS API. |
+| Tệp và email | Cloudflare R2 lưu ảnh và thành phẩm cần kiểm soát quyền. Brevo gửi email giao dịch và OTP. Google OAuth hỗ trợ đăng ký, đăng nhập và liên kết tài khoản khách hàng. |
 
 Website dùng VNPay Sandbox cho giao dịch thử. Phiên bản thiết kế đã thanh toán được lưu theo dòng đơn để xử lý và xuất đúng thành phẩm. Liên kết QR công khai chỉ cấp quyền xem nội dung kỷ niệm mà khách đã bật chia sẻ.
 
@@ -67,7 +67,7 @@ npm.cmd run db:check
 npm.cmd start
 ```
 
-Mở [http://localhost:3000](http://localhost:3000/). Kiểm tra [API health](http://localhost:3000/api/health) và [API readiness](http://localhost:3000/api/ready). Các luồng tải ảnh, gửi email và thanh toán cần cấu hình dịch vụ thử riêng. [Setup Guide — Cài đặt, thứ tự SQL và tài khoản demo](docs/SETUP_GUIDE.md).
+Mở [http://localhost:3000](http://localhost:3000/). Kiểm tra [API health](http://localhost:3000/api/health) và [API readiness](http://localhost:3000/api/ready). Các luồng tải ảnh, gửi email, Google và thanh toán cần cấu hình dịch vụ thử tương ứng. [Setup Guide — Cài đặt, thứ tự SQL và tài khoản demo](docs/SETUP_GUIDE.md).
 
 ## Kiểm tra và hồ sơ bàn giao
 

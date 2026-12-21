@@ -11,6 +11,10 @@ Frontend chạy trên [Vercel](https://memorialab.vercel.app/), API chạy trên
 | 12/12/2026 | Cập nhật dữ liệu và cấu trúc Azure SQL | Tại mốc kiểm tra, ghi nhận 49 bảng, 3 biểu phí giao hàng đã duyệt, cùng các cập nhật cho Studio, Liên hệ, Wishlist và ảnh đánh giá. | [Kết quả đối chiếu Azure SQL](#cập-nhật-database-dùng-chung--12122026) |
 | 13–14/12/2026 | Cập nhật nghiệp vụ và địa giới trên Azure SQL | Ghi nhận các đợt cập nhật file thành phẩm, danh mục, khuyến mãi, địa giới, tài nguyên Studio và cách tính giá bản in. Chi tiết và giới hạn đối chiếu ghi theo từng script. | [Sổ migration Azure SQL](../../backend/database/migrations/README.md) |
 | 16/12/2026 | Kiểm tra website và API công khai | Trang chủ, API qua Vercel, API trực tiếp trên Render và readiness đều trả HTTP 200. API danh mục trả 8 sản phẩm, API tài nguyên trả 7 mẫu Studio. | [Kết quả kiểm tra trực tuyến](#kiểm-tra-trực-tuyến--16122026) |
+| 20/12/2026 | Gợi ý Trang chủ và xác thực | Đối chiếu `031`, bảng OTP đăng ký, liên kết Google và migration xóa tài khoản trên `MemoriaLab_Dev`. SQL chạy trước khi merge PR #113. | [Kết quả kiểm tra Azure SQL](../../backend/database/migrations/README.md#xác-minh-gợi-ý-và-xác-thực-trên-azure-sql) |
+| 20/12/2026 | Giao diện sau PR #113 | Render đã có nút Xóa tài khoản trong khi Vercel còn phục vụ PR #112. Lần kiểm tra sau đó, cả hai địa chỉ trả HTTP 200 và đã có nút. API readiness trực tiếp trên Render báo SQL đã kết nối. | [Commit merge PR #113](https://github.com/huytran31241023748-code/Memoria-Lab/commit/32a16113ed32a2724df1894bd05cc49d7f38ffbc) · [Vercel](https://memorialab.vercel.app/account.html) · [Render](https://memoria-lab.onrender.com/account.html) |
+
+Ở mốc 20/12, kiểm tra trực tuyến chỉ đọc HTML và trạng thái kết nối. Lượt này chưa gửi OTP thật, thử Google thật hoặc xóa tài khoản thật.
 
 ## Kiểm tra trực tuyến — 16/12/2026
 

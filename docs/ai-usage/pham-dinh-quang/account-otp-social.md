@@ -1,5 +1,7 @@
 # OTP và đăng nhập nhanh
 
+Bản hiện hành hỗ trợ OTP đăng ký, Google và thao tác hủy liên kết hoặc xóa tài khoản của Customer. Ghi chép thử Facebook dưới đây thuộc giai đoạn phát triển trước khi gỡ tích hợp. [Nhật ký thay đổi](../../../CHANGELOG.md) · [Hợp đồng xác thực](../../api/account-otp-social.md).
+
 Codex hỗ trợ dùng chung mẫu thư đăng ký và xóa tài khoản, bổ sung chú thích tiếng Việt theo từng khối xử lý và kiểm thử nội dung HTML, văn bản thuần với Brevo mô phỏng.
 
 Codex hỗ trợ bổ sung giao diện hồ sơ, xác nhận email Brevo, đăng ký Google, liên kết Google và Facebook, migration và kiểm thử. Yêu cầu là tích hợp với phiên hiện có và hướng dẫn cấu hình khi chưa có khóa. Phạm vi kiểm chứng ghi tại [hồ sơ kiểm thử](../../kiem-thu/account-otp-social.md).

@@ -12,7 +12,7 @@ Bộ tài liệu: [README](README.md). Ngày chạy: 18/12/2026, trên máy củ
 | Guard bảng cũ khác cấu trúc | THROW 53102 như thiết kế. |
 | CHECK/FK (test `recommendation-sql.integration.js`) | 7 câu INSERT sai đều bị từ chối. |
 | Fixture local ×2 | OK cả hai lần. Fixture tự chặn DB khác và Azure. |
-| Dữ liệu thử trên DB chung | **Không có.** Azure chỉ chạy `db:check` (`SELECT 1`) và truy vấn catalog/sản phẩm chỉ đọc. |
+| Dữ liệu thử trên DB chung | Ở lượt thử ngày 18/12, Azure chỉ chạy `db:check` và truy vấn chỉ đọc. Fixture `031` dùng trên SQL Server local. |
 
 ## 2. Test tự động
 
@@ -70,6 +70,6 @@ Ca lỗi duy nhất của `npm test` là *"Dashboard chọn cả tám KPI, giữ
 
 ## 6. Chưa kiểm được
 
-- **Azure:** 031 chưa áp dụng (cần người có quyền DDL).
+- **Gợi ý đầu cuối trên Azure:** đã xác nhận cấu trúc `031` sau lượt thử local, với bảy mục `problem_rows = 0`. Chưa dùng kết quả cấu trúc để kết luận toàn bộ chức năng đã nghiệm thu. [Sổ migration](../../backend/database/migrations/README.md#xác-minh-gợi-ý-và-xác-thực-trên-azure-sql).
 - **Môi trường HTTPS:** cookie `__Host-memoria_visitor` mới kiểm bằng unit test, chưa chạy trên HTTPS thật.
 - **`cart_add` trên trình duyệt thật với sản phẩm cần thiết kế:** đã kiểm bằng jsdom và HTTP; luồng giỏ đầy đủ không chạy lại vì thuộc module khác.

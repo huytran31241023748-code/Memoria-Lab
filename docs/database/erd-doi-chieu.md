@@ -12,9 +12,11 @@ Sơ đồ Draw.io mô tả cấu trúc ở commit e11b978. Các bảng và quan 
 
 ## Đối chiếu sau migration
 
-Khi dựng SQL Server local từ đầu theo [Setup Guide](../SETUP_GUIDE.md), lượt kiểm tra ngày 16/12/2026 ghi nhận **55 bảng dbo, 464 cột và 109 khóa ngoại** sau khi áp dụng đầy đủ nhóm migration trong hướng dẫn. Đây là kết quả của database kiểm thử riêng. Tra bằng chứng của Azure SQL theo từng mốc ở [sổ migration](../../backend/database/migrations/README.md).
+Lượt cài thử ngày 16/12/2026 ghi nhận 55 bảng dbo, 464 cột và 109 khóa ngoại ở mốc đó. Sau PR #113, lượt cài mới theo [Setup Guide](../SETUP_GUIDE.md) chạy đủ 43 script và ghi nhận 59 bảng dbo. Hai kết quả thuộc các database local riêng. Tra bằng chứng Azure theo từng mốc ở [sổ migration](../../backend/database/migrations/README.md).
 
 Các phần bổ sung so với sơ đồ baseline gồm tài khoản yêu thích, ảnh đánh giá, hộp thư Liên hệ, quan hệ tệp nguồn với phiên bản thiết kế, danh mục sản phẩm, chương trình khuyến mãi, danh mục phường/xã và ánh xạ tài nguyên Studio. Migration cũng bổ sung dữ liệu thành phẩm SP7 và đơn giá bản in thêm trong dòng đơn. Các nhóm và tệp SQL tương ứng được liệt kê trong [từ điển dữ liệu](tu-dien-du-lieu.md).
+
+Từ các PR #100, #103 và #113, phạm vi sau migration bổ sung `recommendation_events` liên kết tùy chọn với `users` và `products`, `social_identities` và `account_deletion_codes` liên kết với `users`, `registration_codes` dùng email làm khóa chính và cột `users.deleted_at`. Xem [từ điển tài khoản và phiên](tu-dien-du-lieu.md#1-tài-khoản-và-phiên-đăng-nhập) và [đặc tả bảng gợi ý](../recommendation/database-design.md#3-bảng-mới-dborecommendation_events).
 
 Các bảng đối chiếu bên dưới giữ thông tin tại thời điểm thiết kế baseline. Luồng thanh toán, QR và bàn giao thành phẩm hiện hành theo [đặc tả dự án](../../REQUIREMENTS.md) và [Change Log](../../CHANGELOG.md).
 
