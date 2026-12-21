@@ -9,7 +9,7 @@
 | Cài đặt và chạy trên máy mới | [Setup Guide](SETUP_GUIDE.md) |
 | Triển khai và kiểm thử | [Hướng dẫn triển khai](trien-khai/vercel.md), [nhật ký phiên bản](trien-khai/phien-ban.md), [kiểm thử](kiem-thu/), [minh chứng](minh-chung/README.md) |
 | Làm việc và bàn giao | [Quy ước](QUY_UOC_DU_AN.md), [đóng góp](../CONTRIBUTING.md), [bàn giao](ban-giao/README.md), [báo cáo](bao-cao/README.md) |
-| AI | [Hướng dẫn dành cho AI Agent](../AGENTS.md), [AI Usage Log](../AI_USAGE_LOG.md), [khai báo ảnh AI](ai-generated-images.md) |
+| AI | [Hướng dẫn dành cho AI Agent](../AGENTS.md), [Bộ hướng dẫn AI](ai-development-skills/README.md), [AI Usage Log](../AI_USAGE_LOG.md), [khai báo ảnh AI](ai-generated-images.md) |
 | Hồ sơ theo giai đoạn | [Kế hoạch](../PROJECT_PLAN.md), [đặc tả giai đoạn 1](giai-doan-1/README.md), [nhật ký tích hợp](../INTEGRATION_LOG.md), [lịch sử](lich-su/) · [ghi chú các nhánh cũ](lich-su/note-nhanh/) |
 
 Hồ sơ bàn giao, ảnh, ca kiểm thử và kế hoạch được lưu theo mốc đã thực hiện. Khi sử dụng trong báo cáo, đối chiếu ngày, môi trường và phiên bản của từng minh chứng.

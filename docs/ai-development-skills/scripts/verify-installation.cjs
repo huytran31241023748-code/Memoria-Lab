@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const projectRoot = path.resolve(__dirname, '../..');
+const projectRoot = path.resolve(__dirname, '../../..');
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../upstream.json'), 'utf8'));
 const sourceRoot = path.join(__dirname, '../superpowers');
 const args = process.argv.slice(2);

@@ -15,7 +15,7 @@ coverage/
 .DS_Store
 # Optional local Superpowers visual/session artifacts, never customer assets.
 .superpowers/
-# Bản tự nhận diện AI tạo local từ ai-development-skills/.
+# Bản tự nhận diện AI tạo local từ docs/ai-development-skills/.
 /.agents/skills/
 /.claude/skills/
 /CLAUDE.md

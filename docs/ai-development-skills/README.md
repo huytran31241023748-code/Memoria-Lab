@@ -14,13 +14,13 @@ Bộ skill AI dùng chung cho phát triển Memoria Lab. Nguồn chính dễ tì
 
 ## Bắt đầu
 
-1. Mở checkout Memoria Lab và đọc [AGENTS.md](../AGENTS.md), [phạm vi hiện hành](../REQUIREMENTS.md) và [hướng dẫn áp dụng](PROJECT-INTEGRATION.md).
-2. Nếu công cụ cần tự nhận diện, chạy `node ai-development-skills/scripts/verify-installation.cjs --sync` từ gốc. Lệnh cũng tạo `CLAUDE.md` và `GEMINI.md` local khi chưa có. Giữ tệp hướng dẫn riêng đã tồn tại.
+1. Mở checkout Memoria Lab và đọc [AGENTS.md](../../AGENTS.md), [phạm vi hiện hành](../../REQUIREMENTS.md) và [hướng dẫn áp dụng](PROJECT-INTEGRATION.md).
+2. Nếu công cụ cần tự nhận diện, chạy `node docs/ai-development-skills/scripts/verify-installation.cjs --sync` từ gốc. Lệnh cũng tạo `CLAUDE.md` và `GEMINI.md` local khi chưa có. Giữ tệp hướng dẫn riêng đã tồn tại.
 3. Mở lại phiên AI hoặc làm mới danh sách skill. Xác nhận tên và đường dẫn skill đã nạp. Có thể đọc trực tiếp `superpowers/skills/` trên các công cụ dùng GitHub làm tài liệu tham chiếu.
 
 Ví dụ prompt để kiểm tra khả năng đọc (không sửa code):
 
-> Đọc AGENTS.md, ai-development-skills/PROJECT-INTEGRATION.md và skill systematic-debugging trong repo này. Nêu đường dẫn thực tế và tóm tắt cách bạn sẽ điều tra lỗi upload. Chưa sửa code, chưa chạy migration và chưa đẩy commit.
+> Đọc AGENTS.md, docs/ai-development-skills/PROJECT-INTEGRATION.md và skill systematic-debugging trong repo này. Nêu đường dẫn thực tế và tóm tắt cách bạn sẽ điều tra lỗi upload. Chưa sửa code, chưa chạy migration và chưa đẩy commit.
 
 ## Chọn workflow
 
@@ -42,19 +42,19 @@ Các skill còn lại nằm đầy đủ trong thư viện. Skill dùng nhiều 
 Từ thư mục gốc repository:
 
 ```sh
-node ai-development-skills/scripts/verify-installation.cjs
+node docs/ai-development-skills/scripts/verify-installation.cjs
 npm run check
 npm run build
 npm test
 ```
 
-`npm run check` kiểm tra bản nguồn và đối chiếu bản nhận diện nếu bản đó đã được tạo. Dùng `node ai-development-skills/scripts/verify-installation.cjs --check-native` để xác nhận đủ cả hai bản local. GitHub Actions dùng bản nguồn từ checkout sạch.
+`npm run check` kiểm tra bản nguồn và đối chiếu bản nhận diện nếu bản đó đã được tạo. Dùng `node docs/ai-development-skills/scripts/verify-installation.cjs --check-native` để xác nhận đủ cả hai bản local. GitHub Actions dùng bản nguồn từ checkout sạch.
 
 Khi cập nhật upstream, chọn đúng commit đã review, xác nhận giấy phép rồi cập nhật snapshot và mã đối chiếu trong `upstream.json`. Thành viên cập nhật bản local khi cần:
 
 ```sh
-node ai-development-skills/scripts/verify-installation.cjs --sync
-node ai-development-skills/scripts/verify-installation.cjs
+node docs/ai-development-skills/scripts/verify-installation.cjs --sync
+node docs/ai-development-skills/scripts/verify-installation.cjs
 ```
 
 Lệnh `--sync` chỉ chép snapshot đã được manifest xác minh sang các bản nhận diện; không tải internet, sửa website hoặc chạy SQL. Không sửa tay bản `.agents/skills`/`.claude/skills` mà quên nguồn gốc. Skill riêng của dự án phải dùng tên khác để không trùng tên upstream.

@@ -114,7 +114,7 @@ Có 120 tệp mã nguồn thay đổi. Năm tệp thuộc cả nhóm cần giả
 | Tệp | Ví dụ sau Việt hóa |
 | --- | --- |
 | [`about.html`](../../about.html) | 1. Phần mở đầu |
-| [`ai-development-skills/scripts/verify-installation.cjs`](../../ai-development-skills/scripts/verify-installation.cjs) | Kiểm tra phiên bản nguồn đã chốt và các bản sao mà công cụ tìm thấy tại thư mục riêng. |
+| [`docs/ai-development-skills/scripts/verify-installation.cjs`](../ai-development-skills/scripts/verify-installation.cjs) | Kiểm tra phiên bản nguồn đã chốt và các bản sao mà công cụ tìm thấy tại thư mục riêng. |
 | [`backend/database/migrations/026-admin-studio-assets.sql`](../../backend/database/migrations/026-admin-studio-assets.sql) | Migration 026: thông tin mô tả tài nguyên Studio và liên kết với sản phẩm. |
 | [`backend/database/migrations/designs-seed.sql`](../../backend/database/migrations/designs-seed.sql) | Tạo bản nháp Studio thử cho khách A và sản phẩm 7, có thể chạy lại. |
 | [`backend/scripts/seed-admin-print-local.js`](../../backend/scripts/seed-admin-print-local.js) | Chỉ tạo dữ liệu kiểm thử đã định rõ; giữ nguyên schema, giao dịch thật và kho tệp đang vận hành. |

@@ -1,6 +1,6 @@
 # Quyết định người dùng đã xác nhận — 10/12/2026
 
-> Phạm vi chụp tại ngày 10/12/2026. Dùng [REQUIREMENTS.md](../REQUIREMENTS.md) và [Change Log](../CHANGELOG.md) để tra phiên bản hiện hành và các quyết định sau mốc này.
+> Phạm vi chụp tại ngày 10/12/2026. Dùng [REQUIREMENTS.md](../../REQUIREMENTS.md) và [Change Log](../../CHANGELOG.md) để tra phiên bản hiện hành và các quyết định sau mốc này.
 
 Snapshot phục vụ AI đọc dự án. Nguồn: trưởng nhóm xác nhận trực tiếp trong cuộc trao đổi ngày 10/12/2026. Đây là **phạm vi đã chốt, không phải báo cáo đã code/merge/test xong**. Nhiều tài liệu cũ còn COD/duyệt/Vercel toàn bộ; không lấy chúng để đảo quyết định mới. Xác minh code/nhánh/phiên bản triển khai trước khi báo tiến độ.
 

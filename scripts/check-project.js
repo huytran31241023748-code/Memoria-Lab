@@ -4,7 +4,7 @@ const { spawnSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 // Ví dụ và liên kết của công cụ bên thứ ba giữ nguyên theo nguồn. Tính toàn vẹn của phiên bản đã chốt được kiểm tra riêng.
 const upstreamSkillRoots = new Set([
-  path.join(root, "ai-development-skills/superpowers"),
+  path.join(root, "docs/ai-development-skills/superpowers"),
   path.join(root, ".agents/skills"),
   path.join(root, ".claude/skills"),
 ]);
@@ -20,7 +20,7 @@ function walk(dir) {
 const errors = [];
 const files = walk(root);
 const skillCheck = spawnSync(process.execPath, [
-  path.join(root, "ai-development-skills/scripts/verify-installation.cjs"),
+  path.join(root, "docs/ai-development-skills/scripts/verify-installation.cjs"),
 ], { encoding: "utf8" });
 if (skillCheck.status !== 0) {
   errors.push(`Bộ skill AI: ${skillCheck.stderr || skillCheck.stdout || "Không chạy được kiểm tra"}`);

@@ -2,7 +2,7 @@
 
 ## Sắp xếp hồ sơ GitHub theo repo mẫu
 
-- Codex đối chiếu repo mẫu, sắp xếp lại README và chuyển các bản sao dùng để nhận diện skill sang cách tạo local. Bản nguồn, giấy phép và nội dung khai báo AI được dẫn từ tài liệu nhóm. Phạm vi kiểm tra gồm cây tệp Git, liên kết tài liệu, đầu ra build và kiểm thử hồi quy.
+- Codex đối chiếu repo mẫu, sắp xếp lại README, gom bộ hướng dẫn vào `docs/ai-development-skills/` và chuyển các bản sao dùng để nhận diện skill sang cách tạo local. Bản nguồn, giấy phép và nội dung khai báo AI được dẫn từ tài liệu nhóm. Phạm vi kiểm tra gồm cây tệp Git, liên kết tài liệu, đầu ra build và kiểm thử hồi quy.
 
 ## Đồng bộ tài liệu bàn giao sau PR #113
 
